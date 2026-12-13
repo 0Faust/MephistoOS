@@ -163,7 +163,8 @@ Singleton {
         command: ["sh", "-c", 'mkdir -p "$1" && chmod 700 "$1" && rm -f "$2"', "sh", root.runtimeDir, root.socketPath]
         onExited: code => {
             root.socketReady = code === 0;
-            // no start here: the process comes up when a screenshot asks for it (wake)
+            if (root.socketReady && root.pending)
+                root.wake();
         }
     }
     SocketServer {
@@ -199,6 +200,12 @@ Singleton {
         environment: ({
                 "ANGELOS_CIRCLE_SOCK": root.socketPath
             })
+        stdout: SplitParser {
+            onRead: line => {
+                if (line.trim())
+                    console.log("circle: " + line);
+            }
+        }
         stderr: SplitParser {
             onRead: line => {
                 if (line.trim())
