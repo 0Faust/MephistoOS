@@ -14,7 +14,7 @@ Singleton {
     // and an older angel-niri answer Err, and the windows stay under them, dimmed
     property bool desktopUnder: false
     function _hideWindows() {
-        if (Niri.nativeMinimize)
+        if (!DemoGuard.nested && Niri.nativeMinimize)
             Niri.request({
                 "Action": {
                     "SetHideWindowsLayer": {

@@ -37,11 +37,6 @@ Scope {
 
             readonly property int u: Theme.u
             readonly property bool desktop10: Theme.desktop10
-            readonly property string dir: Quickshell.env("XDG_RUNTIME_DIR") + "/angel-niri/preview"
-            // from 1: the pictures of the last time at once, so the cards look like their windows
-            // from the first frame (on angel-niri the windows themselves are gone by then)
-            property int tick: 1
-
             readonly property var desks: Niri.workspacesOn(output).slice().sort((a, b) => a.idx - b.idx)
             readonly property var desk: desks.find(d => d.is_active) || null
             readonly property string deskKey: desks.map(d => d.id).join(",")
@@ -71,7 +66,7 @@ Scope {
                 return Niri.windows.find(w => w.id === id) || null;
             }
             function hiddenFromStream(w) {
-                return !!w && Privacy.hiddenNow.some(a => a.id === w.app_id);
+                return Niri.previewPrivate(w);
             }
             function appName(w) {
                 const e = w && w.app_id ? DesktopEntries.heuristicLookup(w.app_id) : null;
@@ -138,40 +133,14 @@ Scope {
             function sizeOf(w) {
                 const l = Niri.layoutOf(w);
                 const s = l ? l.tile_size : null;
-                return s && s[0] > 0 && s[1] > 0 ? [s[0], s[1]] : [800, 600];
+                return s && s[0] > 0 && s[1] > 0 ? s : [800, 600];
             }
             // the cards' room: under the desks, a title line under each card
             // never more than ~0.45 of a window: a card that nearly fills the screen loses the
             // sense of an overview (the owner, 25.10)
             readonly property var cells: grid(ids.map(id => sizeOf(winById(id))), stage.width, stage.height - u * 12, u * 16, desktop10 ? 0.65 : 0.45)
 
-            // pictures: every window of this monitor once as it opens, the desk shown each second
-            function snap(list) {
-                if (!Niri.nativeMinimize)
-                    return;
-                for (const w of list)
-                    if (!hiddenFromStream(w))
-                        Niri.action("SnapshotWindow", {
-                            "id": w.id,
-                            "path": dir + "/" + w.id + ".png"
-                        });
-                reload.restart();
-            }
-            Component.onCompleted: {
-                snap(desks.reduce((all, d) => all.concat(windowsOf(d)), []));
-                opening.start();
-            }
-            Timer {
-                interval: 1000
-                repeat: true
-                running: Niri.nativeMinimize
-                onTriggered: win.snap(win.windowsOf(win.desk))
-            }
-            Timer {
-                id: reload
-                interval: 300
-                onTriggered: win.tick++
-            }
+            Component.onCompleted: opening.start()
 
             // 0: the windows where they stand, 1: laid out; back to 0 as it closes
             property real progress: 0
@@ -446,14 +415,10 @@ Scope {
                                     y: win.u * 3 + cell.y
                                     width: cell.w
                                     height: cell.h
-                                    Image {
+                                    WindowPreview {
                                         id: miniShot
                                         anchors.fill: parent
-                                        fillMode: Image.PreserveAspectFit
-                                        asynchronous: false
-                                        cache: false
-                                        smooth: true
-                                        source: mini.w && Niri.nativeMinimize && win.tick > 0 && !win.hiddenFromStream(mini.w) ? "file://" + win.dir + "/" + mini.w.id + ".png?" + win.tick : ""
+                                        windowInfo: mini.w
                                     }
                                     AppIcon {
                                         visible: miniShot.status !== Image.Ready
@@ -670,14 +635,10 @@ Scope {
                                 color: Serp.accent
                             }
                         }
-                        Image {
+                        WindowPreview {
                             id: shot
                             anchors.fill: parent
-                            fillMode: Image.PreserveAspectFit
-                            asynchronous: false
-                            cache: false
-                            smooth: true
-                            source: card.w && Niri.nativeMinimize && win.tick > 0 && !card.hidden ? "file://" + win.dir + "/" + card.w.id + ".png?" + win.tick : ""
+                            windowInfo: card.w
                         }
                         Rectangle {
                             anchors.fill: parent
@@ -751,14 +712,12 @@ Scope {
                                     win.dropDesk = -1;
                                     if (to === -2 && card.w)
                                         win.openDesk(card.modelData);
-                                    else if (to >= 0 && card.w && to !== card.w.workspace_id)
-                                        Niri.action("MoveWindowToWorkspace", {
-                                            "window_id": card.modelData,
-                                            "reference": {
-                                                "Id": to
-                                            },
-                                            "focus": false
-                                        });
+                                    else if (to >= 0 && card.w && to !== card.w.workspace_id) {
+                                        const id = card.modelData;
+                                        const destination = Niri.workspaceById(to);
+                                        if (destination)
+                                            win.leave("desk", () => Niri.moveWindowToWorkspace(id, destination.idx));
+                                    }
                                     return;
                                 }
                                 if (m.button === Qt.MiddleButton)

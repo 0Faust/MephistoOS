@@ -8,6 +8,8 @@ import qs.config
 import qs.services
 import qs.modules
 import qs.modules.background
+import qs.modules.alttab
+import qs.modules.mission
 import qs.modules.bar
 import qs.modules.workspace
 import qs.modules.island
@@ -25,6 +27,8 @@ ShellRoot {
 
     Background {}
     Bar {}
+    AltTabHost {}
+    MissionControl {}
     // The real AngelOS Start: one overlay per screen, opened by the Start
     // button (Shell.toggleStart), closed by Esc or a click outside.
     StartOverlay {}

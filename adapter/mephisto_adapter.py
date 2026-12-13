@@ -40,7 +40,7 @@ EVENTS = ["windows", "workspaces", "outputs", "theme"]
 THEMES = ("classic", "relic")
 DEFAULT_THEME = "classic"
 STATE_VERSION = 1
-BROADCAST_DELAY = 0.05
+BROADCAST_DELAY = 0.01
 IPC_TIMEOUT = 2.0
 ALLOWED_ACTIONS = {
     "workspace-switch",
@@ -166,8 +166,8 @@ class Adapter:
 
     # ---------------------------------------------------------------- state
     def snapshot(self) -> dict[str, Any]:
-        focused = next((w for w in self.windows if isinstance(w, dict) and w.get("focused")), None)
-        active = next((w for w in self.workspaces if isinstance(w, dict) and w.get("focused")), None)
+        focused = next((w for w in self.windows if isinstance(w, dict) and w.get("active")), None)
+        active = next((w for w in self.workspaces if isinstance(w, dict) and w.get("active")), None)
         return {
             "type": "state",
             "version": STATE_VERSION,
@@ -318,6 +318,15 @@ class Adapter:
             if isinstance(workspace, int) and not 1 <= workspace <= 64:
                 raise ValueError("workspace position must be 1 to 64")
             request["workspace"] = workspace
+            if action == "window-move-to-workspace" and message.get("window") is not None:
+                # Umbriel moves the focused window. Select and verify the dragged card first.
+                target = str(message["window"])
+                if not self._known_window(target):
+                    raise ValueError(f"unknown window: {target}")
+                await self._request({"cmd": "action", "action": "window-focus", "window": target})
+                focused = await self._request({"cmd": "focused-window"})
+                if not isinstance(focused, dict) or focused.get("id") != target:
+                    raise ValueError("window lost focus before workspace move")
         elif action in ("window-focus", "window-close", "window-minimize"):
             window_id = message.get("window")
             if window_id is None and action == "window-close":
@@ -341,7 +350,8 @@ class Adapter:
                 request["skip_confirmation"] = True
 
         reply = await self._request(request)
-        log(f"action {action}: ok")
+        detail = f" window={request['window']}" if "window" in request else ""
+        log(f"action {action}{detail}: ok")
         return reply
 
     async def _layout_loop(self) -> None:

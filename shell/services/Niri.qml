@@ -142,13 +142,14 @@ Singleton {
             "workspace_id": _wsAlias(w.workspace || ""),
             "app_id": w.app_id || "",
             "title": w.title || "",
-            "is_focused": !!w.active || !!w.focused,
+            "is_focused": !!w.active,
             "is_floating": !!w.floating,
             "is_minimized": !!w.minimized,
             "is_urgent": !!w.urgent,
             "output": w.output || "",
             "layout": {
                 "pos_in_scrolling_layout": [column, row],
+                "tile_size": [w.w || 0, w.h || 0],
                 "x": w.x || 0,
                 "y": w.y || 0,
                 "width": w.w || 0,
@@ -178,9 +179,12 @@ Singleton {
         const windowList = Array.isArray(message.windows) ? message.windows : [];
         const mapped = windowList.map(_mapWindow);
         const focused = mapped.find(w => w.is_focused);
-        if (focused)
-            focusedWindowId = focused.id;
+        if (!focused && focusedWindowId >= 0) {
+            focusLostId = focusedWindowId;
+            focusLostAt = Date.now();
+        }
         windows = mapped;
+        focusedWindowId = focused ? focused.id : -1;
         taskWindows = mapped;
 
         const layouts = message.keyboard_layouts;
@@ -267,6 +271,19 @@ Singleton {
         return m ? m[1] : name.slice(0, 2).toUpperCase();
     }
 
+    readonly property var privateApps: {
+        try {
+            return JSON.parse(Quickshell.env("MEPHISTO_PRIVATE_APPS"));
+        } catch (error) {
+            return null;
+        }
+    }
+    function previewPrivate(w) {
+        const live = w && windows.find(item => item.raw_id === w.raw_id);
+        return !connected || !live || !live.raw_id || !live.app_id || live.app_id !== w.app_id
+            || !Array.isArray(privateApps) || privateApps.includes(live.app_id) || Privacy.has(live.app_id);
+    }
+
     function titleOf(w) {
         titleTick;
         return w ? w.title || "" : "";
@@ -351,7 +368,7 @@ Singleton {
             closeWindow(a.id);
         } else if (name === "MoveWindowToWorkspace") {
             const ref = a.reference || {};
-            moveWindowToWorkspace(a.window_id !== undefined ? a.window_id : a.id, ref.Index);
+            moveWindowToWorkspace(a.window_id !== undefined ? a.window_id : a.id, ref.Id !== undefined ? _workspacePosition(ref.Id) : ref.Index);
         } else if (name === "MinimizeWindow") {
             _action("window-minimize", { "window": _raw(a.id) });
         } else if (name === "Quit") {
@@ -393,6 +410,14 @@ Singleton {
         _action("keyboard-layout-next");
     }
     function openSpareDesk(output, windowId) {
+        const desks = workspacesOn(output);
+        const next = Math.max(0, ...desks.map(ws => ws.idx)) + 1;
+        if (next > 64)
+            return;
+        if (windowId !== undefined && windowId >= 0)
+            moveWindowToWorkspace(windowId, next);
+        else
+            _action("workspace-switch", { "workspace": next });
     }
     function powerOffMonitors() {
     }

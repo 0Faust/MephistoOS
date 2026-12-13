@@ -7,8 +7,8 @@ import qs.services
 import qs.widgets
 
 // The windows of a task button (modules/bar/parts/Tasks), a picture of each under its title:
-// live on angel-niri (snapshot-window once a second while it shows), a minimized one the picture
-// it left with (services/Minimize). A click on one brings that window up. Opened by resting the
+// one fresh toplevel capture each second while visible, including minimized windows.
+// A click on one brings that window up. Opened by resting the
 // pointer on a button, or by clicking a group of one app's windows.
 PopupWindow {
     id: root
@@ -18,8 +18,6 @@ PopupWindow {
     property bool above: true
     property bool pinned: false            // a group clicked open
     readonly property bool hovered: hov.hovered
-    readonly property string dir: Quickshell.env("XDG_RUNTIME_DIR") + "/angel-niri/preview"
-    property int tick: 0
     signal picked(var win)
     // the window whose picture the pointer is on (Tasks: Aero Peek)
     property var peekWin: null
@@ -42,29 +40,6 @@ PopupWindow {
     implicitWidth: box.width
     implicitHeight: box.height
     visible: false
-
-    // a fresh picture of each window a second; the images reload a beat later, once it is saved
-    Timer {
-        interval: 1000
-        repeat: true
-        triggeredOnStart: true
-        running: root.visible && Niri.nativeMinimize
-        onTriggered: {
-            for (const w of root.wins) {
-                if (!Minimize.isMinimized(w))
-                    Niri.action("SnapshotWindow", {
-                        "id": w.id,
-                        "path": root.dir + "/" + w.id + ".png"
-                    });
-            }
-            reload.restart();
-        }
-    }
-    Timer {
-        id: reload
-        interval: 300
-        onTriggered: root.tick++
-    }
 
     PxBox {
         id: box
@@ -113,7 +88,7 @@ PopupWindow {
                         PxText {
                             anchors.verticalCenter: parent.verticalCenter
                             width: parent.width - Theme.u * 9
-                            text: Niri.titleOf(tile.modelData) || tile.modelData.app_id || "?"
+                            text: (!Niri.previewPrivate(tile.modelData) && Niri.titleOf(tile.modelData)) || tile.modelData.app_id || "?"
                             elide: Text.ElideRight
                             font.bold: tile.modelData.is_focused
                             color: Theme.relic && tile.modelData.is_focused ? Theme.relicInk : Theme.text
@@ -126,17 +101,13 @@ PopupWindow {
                         height: root.tileH
                         prominent: Theme.relic && pick.containsMouse
                         color: pick.containsMouse ? (Theme.relic ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.55) : Theme.accent) : Theme.face
-                        Image {
+                        WindowPreview {
                             id: shot
                             anchors.fill: parent
                             anchors.margins: Theme.u * 2
-                            fillMode: Image.PreserveAspectFit
-                            // loaded at once: an async reload blanks the picture every second
-                            asynchronous: false
-                            cache: false
-                            smooth: true
+                            windowInfo: tile.modelData
+                            opened: root.visible
                             opacity: tile.minimized ? 0.6 : 1
-                            source: tile.minimized ? (Minimize.shots[tile.modelData.id] || "") : Niri.nativeMinimize && root.tick > 0 ? "file://" + root.dir + "/" + tile.modelData.id + ".png?" + root.tick : ""
                         }
                         // no picture (plain niri, or not saved yet): the app's icon
                         AppIcon {

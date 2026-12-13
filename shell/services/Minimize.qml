@@ -444,7 +444,7 @@ Singleton {
         const w = Niri.windows.find(x => x.id === id);
         if (!w)
             return;
-        if (!isMinimized(w)) {
+        if (DemoGuard.nested || !isMinimized(w)) {
             Niri.focusWindow(id);
             return;
         }

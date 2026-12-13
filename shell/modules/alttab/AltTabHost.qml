@@ -6,15 +6,13 @@ import Quickshell.Wayland
 import qs.config
 import qs.services
 import qs.widgets
-import qs.modules.serp  // serp-skin
 
 // The Alt+Tab switcher (services/AltTab) on the screen Alt+Tab was pressed on.
 // It exists only while it is shown, so a quick Alt+Tab tap never takes the
 // keyboard from the app. Keys: Tab / arrows move, Enter or letting Alt go
 // picks, Esc cancels, Delete closes the highlighted window; the mouse picks too, and a
 // click beside the switcher (on any screen) cancels it.
-// ⌘Tab (AltTab.mode "apps"), and Alt+Tab in Golden Gate, show the apps the Mac way (AltTabMac);
-// letting the key go picks.
+// The nested session uses the AngelOS pixel switcher for both approved skins.
 Scope {
     LazyLoader {
         active: AltTab.shown
@@ -58,13 +56,21 @@ Scope {
                 id: keys
                 anchors.fill: parent
                 focus: true
+                Component.onCompleted: forceActiveFocus()
+                Window.onActiveChanged: if (Window.active) forceActiveFocus()
+
+                function received(name) {
+                    AltTab.inputReceipt = AltTab.serial + ":" + name;
+                }
                 Keys.onPressed: e => {
                     const k = e.key;
-                    if (k === Qt.Key_Escape)
+                    if (k === Qt.Key_Escape) {
+                        keys.received("Escape");
                         AltTab.cancel();
-                    else if (k === Qt.Key_Return || k === Qt.Key_Enter || k === Qt.Key_Space)
+                    } else if (k === Qt.Key_Return || k === Qt.Key_Enter || k === Qt.Key_Space) {
+                        keys.received("confirm");
                         AltTab.commit();
-                    else if (k === Qt.Key_Tab || k === Qt.Key_Right || k === Qt.Key_Down)
+                    } else if (k === Qt.Key_Tab || k === Qt.Key_Right || k === Qt.Key_Down)
                         AltTab.select((AltTab.index + 1) % AltTab.items.length);
                     else if (k === Qt.Key_Backtab || k === Qt.Key_Left || k === Qt.Key_Up)
                         AltTab.select((AltTab.index - 1 + AltTab.items.length) % AltTab.items.length);
@@ -77,41 +83,14 @@ Scope {
                 // the fallback when the keyboard watcher is not allowed to read keys
                 Keys.onReleased: e => {
                     const mod = AltTab.modKey === "meta" ? [Qt.Key_Meta, Qt.Key_Super_L, Qt.Key_Super_R] : [Qt.Key_Alt, Qt.Key_AltGr];
-                    if (mod.includes(e.key)) {
-                        if (!AltTab.demo)
+                    if (AltTab.modKey !== "manual" && mod.includes(e.key)) {
+                        if (!AltTab.demo) {
+                            keys.received("release");
                             AltTab.commit();
+                        }
                         e.accepted = true;
                     }
                 }
-            }
-
-            // while the demon rules (Y2K → Angel or demon → Alt+Tab in hell): "hell" — hell's
-            // own switcher (AltTabHell), "skin" — the chosen style re-inked in hell's palette
-            // (shaders/hell_ink.frag) with the circle's rim, "" — untouched
-            readonly property bool hellOwn: Angel.demon && Config.y2k.hellAltTab === "hell"
-            readonly property bool hellSkin: Angel.demon && Config.y2k.hellAltTab === "skin"
-            readonly property int skinPad: 0
-            // Golden Gate's ⌘Tab panel is Liquid Glass: niri blurs under its rounded slab
-            readonly property bool win10: Theme.desktop10 && AltTab.mode === "windows" && !hellOwn
-            BackgroundEffect.blurRegion: Serp.on ? (Serp.blurOn && !win.hellOwn ? serpAtBlur : null) : AltTab.mode === "apps" && GoldenGate.on && GoldenGate.blurOn ? atBlur : win.win10 && Theme.desktop10Glass ? win10Blur : null  // serp-skin
-            // serp-skin: niri's blur under the skin's island, and the wallpaper for its liquid glass
-            Region {
-                id: serpAtBlur
-                item: stage
-                radius: Math.min(Serp.px(24), Math.round(Serp.radius * 1.4))
-            }
-            SerpBackdrop {
-                id: serpAtBack
-                origin: Qt.point(0, 0)
-            }
-            Region {
-                id: win10Blur
-                item: stage
-            }
-            Region {
-                id: atBlur
-                item: stage
-                radius: GoldenGate.px(26)
             }
 
             MouseArea {
@@ -125,10 +104,10 @@ Scope {
                 anchors.centerIn: parent
                 width: Math.min(implicitWidth, win.width - Theme.u * 16)
                 height: implicitHeight
-                implicitWidth: view.item ? view.item.implicitWidth : 0
-                implicitHeight: (view.item ? view.item.implicitHeight : 0) + win.skinPad
+                implicitWidth: view.implicitWidth
+                implicitHeight: view.implicitHeight
                 opacity: 0
-                scale: win.win10 ? 1 : 0.94   // Windows 10's switcher only fades in
+                scale: 0.94
                 Component.onCompleted: {
                     opacity = 1;
                     scale = 1;
@@ -149,129 +128,10 @@ Scope {
                     anchors.fill: parent
                     acceptedButtons: Qt.AllButtons
                 }
-                Loader {
+                AltTabAngel {
                     id: view
                     anchors.fill: parent
-                    anchors.topMargin: win.skinPad
-                    sourceComponent: Serp.on && !win.hellOwn ? serpLook : AltTab.mode === "apps" ? mac : win.hellOwn ? hell : win.win10 ? win10 : AltTab.style === "ngo" ? ngo : AltTab.style === "y2k" ? y2k : angelos  // serp-skin
-                    layer.enabled: win.hellSkin
-                    layer.effect: ShaderEffect {
-                        property real keep: 0.35
-                        fragmentShader: Qt.resolvedUrl("../../shaders/hell_ink.frag.qsb")
-                        property color plate: Theme.hellPlate
-                        property color face: Theme.mix(Theme.hellRim, Theme.hellFace, 0.4)
-                        property color dim: Theme.hellTextDim
-                        property color text: Theme.hellText
-                        property color accent: Theme.hellAccent
-                    }
-                }
-                // the hell version: the circle's rim on the switcher's edges
-                HellEdge {
-                    visible: win.hellSkin
-                    anchors.fill: view
-                    seed: 4
-                }
-            }
-            Component {
-                id: angelos
-                AltTabAngel {
                     host: win
-                }
-            }
-            Component {
-                id: ngo
-                AltTabNgo {
-                    host: win
-                }
-            }
-            Component {
-                id: y2k
-                AltTabY2k {
-                    host: win
-                }
-            }
-            Component {
-                id: hell
-                AltTabHell {
-                    host: win
-                }
-            }
-            // serp-skin: the skin's switcher
-            Component {
-                id: serpLook
-                SerpAltTab {
-                    host: win
-                    backdrop: serpAtBack
-                }
-            }
-            // Desktop 10: Windows 10's thumbnails (the style chosen for the other skins stays)
-            Component {
-                id: win10
-                AltTabWin10 {
-                    host: win
-                }
-            }
-            Component {
-                id: mac
-                AltTabMac {
-                    host: win
-                }
-            }
-
-            RightClickGuard {}
-        }
-    }
-    // the stream's view of the switcher (angel-niri): covers over the pictures of apps hidden
-    // from the stream (Privacy). It is drawn only into screencasts, so the owner sees every
-    // picture and the viewers a card with the app's icon, as before. Mapped after the switcher,
-    // so it lies over it on the same layer.
-    LazyLoader {
-        active: AltTab.shown && AltTab.castCovers.length > 0 && Niri.nativeMinimize
-        PanelWindow {
-            screen: Shell.screenByName(AltTab.screenName) || Shell.focusedScreen
-            color: "transparent"
-            exclusionMode: ExclusionMode.Ignore
-            anchors {
-                top: true
-                bottom: true
-                left: true
-                right: true
-            }
-            mask: Region {}
-            WlrLayershell.namespace: "angelos-alttab-cast"
-            WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-            Component.onCompleted: Niri.action("SetCastOnlyLayer", {
-                "namespace": "angelos-alttab-cast",
-                "on": true
-            })
-            Component.onDestruction: AltTab.castReady = false
-            // a few frames for the covers to reach the screen before the pictures under them show
-            Timer {
-                running: true
-                interval: 80
-                onTriggered: AltTab.castReady = true
-            }
-            Repeater {
-                model: AltTab.castCovers
-                Rectangle {
-                    required property var modelData
-                    x: modelData.x
-                    y: modelData.y
-                    width: modelData.w
-                    height: modelData.h
-                    color: "#1f1f1f"
-                    Rectangle {
-                        anchors.centerIn: parent
-                        width: Math.min(parent.width, Math.round(parent.height * 16 / 9))
-                        height: parent.height
-                        color: Qt.alpha("#ffffff", 0.06)
-                        AppIcon {
-                            anchors.centerIn: parent
-                            appId: modelData.app
-                            size: 48
-                        }
-                    }
                 }
             }
             RightClickGuard {}

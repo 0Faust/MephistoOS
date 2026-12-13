@@ -521,6 +521,27 @@ IpcHandler {
         return "ok";
     }
     // Mission Control (Mod+W, modules/mission): the windows of the desk laid out, the desks on top
+    function nestedEscape(): void {
+        if (AltTab.active)
+            AltTab.cancel();
+        else if (DemoGuard.nested)
+            Niri._action("session-quit");
+    }
+    function switchWindowStatus(): string {
+        return JSON.stringify({
+            serial: AltTab.serial,
+            active: AltTab.active,
+            receipt: AltTab.inputReceipt,
+            selected: AltTab.current ? (AltTab.current.raw_id || String(AltTab.current.id)) : ""
+        });
+    }
+    function switchWindow(direction: string): void {
+        if (direction === "cancel") {
+            AltTab.cancel();
+            return;
+        }
+        AltTab.step(direction === "prev" || direction === "manual-prev" ? -1 : 1, direction.startsWith("manual"));
+    }
     function mission(): void {
         if (Shell.setupLocked)
             return;

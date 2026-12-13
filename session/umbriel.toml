@@ -14,6 +14,11 @@ options = "grp:alt_shift_toggle"
 track_layout = "global"
 
 [keybinds]
+"Alt+Tab" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos switchWindow next', repeat = false }
+"Alt+Shift+Tab" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos switchWindow prev', repeat = false }
+"F8" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos switchWindow manual-next', repeat = false }
+"Shift+F8" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos switchWindow manual-prev', repeat = false }
+"F9" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos mission', repeat = false }
 # Shortcuts from the active AngelOS pixel profile. Mod is Alt in a nested window.
 "Mod+Return" = { action = "spawn foot", repeat = false }
 "Mod+KP_Enter" = { action = "spawn foot", repeat = false }
@@ -25,7 +30,7 @@ track_layout = "global"
 "Mod+Shift+Return" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos settings wallpaper', repeat = false }
 "Mod+Shift+Q" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos session', repeat = false }
 "Mod+Q" = { action = "window-close", repeat = false }
-"Mod+Escape" = { action = "session-quit", repeat = false }
+"Mod+Escape" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos nestedEscape', repeat = false }
 "Mod+1" = "workspace-switch --index 1"
 "Mod+2" = "workspace-switch --index 2"
 "Mod+3" = "workspace-switch --index 3"

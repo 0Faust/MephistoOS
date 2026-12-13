@@ -86,6 +86,7 @@ Item {
                             cursorShape: Qt.PointingHandCursor
                             onClicked: {
                                 AltTab.select(card.index);
+                                AltTab.inputReceipt = AltTab.serial + ":click";
                                 AltTab.commit();
                             }
                         }
@@ -101,7 +102,7 @@ Item {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideMiddle
-                    text: "♡ " + (AltTab.current ? (Niri.titleOf(AltTab.current) || root.host.appName(AltTab.current)) : "")
+                    text: "♡ " + (AltTab.current ? ((!Niri.previewPrivate(AltTab.current) && Niri.titleOf(AltTab.current)) || root.host.appName(AltTab.current)) : "")
                     font.bold: true
                 }
                 PxText {

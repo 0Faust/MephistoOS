@@ -1,11 +1,11 @@
 #!/usr/bin/env fish
-# Run MephistoOS stage 2 in a nested Umbriel window on the current Wayland
+# Run MephistoOS stage 3 in a nested Umbriel window on the current Wayland
 # session.  Everything lives under a fresh HOME/XDG tree; the host session,
 # its niri config and the angelos profile are only read, never written.
 
 # Keep the flags: argparse rewrites $argv, and the private-bus re-exec needs them.
 set -l original_argv $argv
-argparse -n (status basename) 'screenshot=' 'keep' 'headless' 'windows=' -- $argv
+argparse -n (status basename) 'screenshot=' 'keep' 'headless' 'windows=' 'stage3-check=' -- $argv
 or exit 1
 set -l script (realpath (status filename))
 set -l repo (realpath (dirname $script)/..)
@@ -100,8 +100,11 @@ set -gx MEPHISTO_KEYBOARD_LAYOUTS ru,us
 set -gx MEPHISTO_KEYBOARD_INDEX 0
 # Nested demo: power, sleep, logout, lock and maintenance never touch the host.
 set -gx MEPHISTO_NESTED 1
+set -l private_apps (python3 $repo/session/preview_policy.py $host_home/.config/angelos/privacy.json $repo/session/umbriel.toml $session/umbriel.toml)
+or exit 1
+set -gx MEPHISTO_PRIVATE_APPS $private_apps
 
-echo "MephistoOS stage 2"
+echo "MephistoOS stage 3"
 echo "  Umbriel: $umbriel"
 echo "  Сессия:  $session"
 echo "  Родительский Wayland: $parent_socket"
@@ -115,11 +118,12 @@ if test -d $host_home/mephisto-build-deps/wlroots020/usr/lib
     end
 end
 if set -q _flag_headless
+    set -gx MEPHISTO_HEADLESS 1
     env LD_LIBRARY_PATH=$umbriel_lib WLR_BACKENDS=headless WLR_RENDERER=pixman \
-        $umbriel -c $repo/session/umbriel.toml >$session/compositor.log 2>&1 &
+        $umbriel -c $session/umbriel.toml >$session/compositor.log 2>&1 &
 else
     env LD_LIBRARY_PATH=$umbriel_lib WAYLAND_DISPLAY=$parent_socket WLR_BACKENDS=wayland \
-        $umbriel -c $repo/session/umbriel.toml >$session/compositor.log 2>&1 &
+        $umbriel -c $session/umbriel.toml >$session/compositor.log 2>&1 &
 end
 set -l compositor $last_pid
 
@@ -199,6 +203,13 @@ if not kill -0 $shell 2>/dev/null
     exit 1
 end
 
+if set -q _flag_stage3_check
+    env MEPHISTO_UMBRIEL=$umbriel LD_LIBRARY_PATH=$umbriel_lib python3 $repo/probes/stage3.py $_flag_stage3_check
+    set -l result $status
+    kill $shell $adapter $compositor 2>/dev/null
+    exit $result
+end
+
 if set -q _flag_screenshot
     set -l shots (realpath -m $_flag_screenshot)
     mkdir -p $shots
@@ -230,7 +241,7 @@ end
 
 echo "  Адаптер: $MEPHISTO_ADAPTER_SOCKET"
 echo "  Логи:    $session/{compositor,adapter,shell}.log"
-echo "  Клавиши: Mod+Return foot · Mod+Q close · Mod+1..4 workspace · Mod+Shift+1..4 move · Mod+Escape quit"
+echo "  Клавиши: Mod+Return foot · Mod+Q close · Mod+1..4 workspace · Mod+Shift+1..4 move · F8 switch · F9 overview · Mod+Escape quit"
 echo "  Закройте вложенное окно или нажмите Ctrl+C, чтобы завершить."
 wait $shell
 set -l shell_status $status

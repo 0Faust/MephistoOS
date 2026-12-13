@@ -67,11 +67,26 @@ Singleton {
         }
         function onFocusedWindowIdChanged() {
             // cycling does not focus anything; only the pick does, at the end
-            if (Niri.focusedWindowId >= 0)
+            if (Niri.focusedWindowId >= 0) {
+                root._expectedFocusId = -1;
                 root.mru = [Niri.focusedWindowId].concat(root.mru.filter(id => id !== Niri.focusedWindowId));
+            }
         }
         function onWindowsChanged() {
             const ids = Niri.windows.map(w => w.id);
+            if (root._expectedFocusId >= 0 && !ids.includes(root._expectedFocusId))
+                root._expectedFocusId = -1;
+            if (root.active && root.mode === "windows") {
+                const selected = root.current ? root.current.id : -1;
+                const live = root.items.filter(w => ids.includes(w.id));
+                if (!live.length)
+                    root.cancel();
+                else if (live.length !== root.items.length) {
+                    root.items = live;
+                    const pos = live.findIndex(w => w.id === selected);
+                    root.index = pos >= 0 ? pos : Math.min(root.index, live.length - 1);
+                }
+            }
             if (!root.mru.length) {
                 root._seed();
                 return;
@@ -114,13 +129,17 @@ Singleton {
     property int index: 0
     property string screenName: ""
     readonly property var current: items[index] || null
+    property string inputReceipt: ""
     property int serial: 0                   // bumps per open (the window restarts its intro)
+    property int _preOpenFocusId: -1         // window focused before exclusive layer took the seat
+    property int _expectedFocusId: -1        // window focus is returning/moving to after close
+    property real _expectedFocusAt: 0
     // the cards of apps hidden from the stream (Privacy), where they are on the switcher's screen:
     // [{x, y, w, h, app}] — AltTabHost covers them in the stream only (angel-niri's cast-only layer)
     property var castCovers: []
     property bool castReady: false           // the covers are up: the private pictures may show
 
-    function step(dir) {
+    function step(dir, manual) {
         if (!ours || Shell.locked || Shell.setupLocked)
             return;
         // the skin's own switcher: with Golden Gate Alt+Tab is the Mac one (the apps, as ⌘Tab
@@ -134,9 +153,12 @@ Singleton {
             if (list.length === 0)
                 return;
             mode = "windows";
-            modKey = "alt";
+            modKey = manual ? "manual" : "alt";
             items = list;
-            const focused = list.findIndex(w => w.id === Niri.focusedWindowId);
+            const pending = _expectedFocusId >= 0 && (Date.now() - _expectedFocusAt) < 500 ? _expectedFocusId : -1;
+            const currentFocused = Niri.focusedWindowId >= 0 ? Niri.focusedWindowId : pending;
+            _preOpenFocusId = currentFocused;
+            const focused = list.findIndex(w => w.id === currentFocused);
             // A panel or an empty desk can have keyboard focus instead of an eligible window.
             if (focused === -1)
                 index = dir < 0 ? list.length - 1 : 0;
@@ -147,8 +169,11 @@ Singleton {
             active = true;
             serial++;
             watcher.running = false;
-            watcher.running = true;
-            showTimer.restart();
+            watcher.running = !manual && Quickshell.env("MEPHISTO_HEADLESS") !== "1";
+            if (manual)
+                reveal();
+            else
+                showTimer.restart();
             guard.restart();
             return;
         }
@@ -272,10 +297,19 @@ Singleton {
             return;
         if (apps)
             activateApp(w, out);
-        else if (w.id !== Niri.focusedWindowId)
-            Niri.focusWindow(w.id);
+        else {
+            _expectedFocusId = w.id;
+            _expectedFocusAt = Date.now();
+            mru = [w.id].concat(mru.filter(id => id !== w.id));
+            if (w.id !== Niri.focusedWindowId)
+                Niri.focusWindow(w.id);
+        }
     }
     function cancel() {
+        if (active && !demo && _preOpenFocusId >= 0) {
+            _expectedFocusId = _preOpenFocusId;
+            _expectedFocusAt = Date.now();
+        }
         close();
     }
     // Delete on the pick, or a card's ×: the window closes, the switcher stays on the rest
@@ -392,7 +426,7 @@ Singleton {
     property bool niriRead: false
     property string log: ""
     function apply() {
-        if (Shell.dev || writer.running)
+        if (DemoGuard.nested || Shell.dev || writer.running)
             return;
         writing = niriWant;
         writer.command = ["python3", Quickshell.shellDir + "/scripts/window-config.py", JSON.stringify({
@@ -413,7 +447,7 @@ Singleton {
     }
     Process {
         id: reader
-        running: true
+        running: !DemoGuard.nested
         command: ["python3", Quickshell.shellDir + "/scripts/window-config.py"]
         stdout: StdioCollector {
             onStreamFinished: {
