@@ -30,6 +30,28 @@ MY_SECTION = "# ─── MephistoOS: мои хоткеи (Настройки �
 MODS = {"mod": "mod", "super": "mod", "win": "mod", "ctrl": "ctrl", "control": "ctrl", "shift": "shift", "alt": "alt"}
 
 
+def normalize_action(action: str) -> str:
+    """Convert any legacy niri spawn-sh / quoted-argv syntax into Umbriel's `spawn <cmd>`."""
+    act = str(action or "").strip()
+    if act.startswith("spawn-sh "):
+        rest = act[len("spawn-sh "):].strip()
+        if len(rest) >= 2 and rest[0] == '"' and rest[-1] == '"':
+            try:
+                rest = json.loads(rest)
+            except ValueError:
+                rest = rest[1:-1]
+        return f"spawn {rest}"
+    if act.startswith('spawn "'):
+        # Convert `spawn "gtk-launch" "kitty"` -> `spawn gtk-launch kitty`
+        import shlex
+        try:
+            parts = shlex.split(act[len("spawn "):])
+            return "spawn " + " ".join(shlex.quote(p) for p in parts)
+        except ValueError:
+            pass
+    return act
+
+
 def norm_key(key: str) -> str:
     parts = key.split("+")
     mods = sorted(MODS.get(p.lower(), p.lower()) for p in parts[:-1])
@@ -132,7 +154,7 @@ def apply_ops(text: str, ops: list[dict]) -> str:
         elif kind == "set":
             b = by_id[int(op["id"])]
             new_key = str(op.get("key", b["key"])).strip()
-            new_act = str(op.get("action", b["action"])).strip()
+            new_act = normalize_action(op.get("action", b["action"]))
             if not KEY_OK.match(new_key):
                 raise ValueError(f"Invalid key: {new_key}")
             if not new_act:
@@ -145,7 +167,7 @@ def apply_ops(text: str, ops: list[dict]) -> str:
             replaced[b["line"]] = format_bind_line(new_key, new_act, b.get("props") or None)
         elif kind == "add":
             new_key = str(op.get("key", "")).strip()
-            new_act = str(op.get("action", "")).strip()
+            new_act = normalize_action(op.get("action", ""))
             if not KEY_OK.match(new_key):
                 raise ValueError(f"Invalid key: {new_key}")
             if not new_act:
@@ -165,7 +187,7 @@ def apply_ops(text: str, ops: list[dict]) -> str:
         out.append(replaced.get(idx, line))
 
     if added:
-        _, (_, end2) = keybinds_span(out)
+        _, end2 = keybinds_span(out)
         insert_at = end2
         while insert_at > 0 and out[insert_at - 1].strip() == "":
             insert_at -= 1

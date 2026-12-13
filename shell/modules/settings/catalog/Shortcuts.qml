@@ -236,14 +236,14 @@ CatPage {
                             let action = "", title = "";
                             if (addGroup.kind === "app") {
                                 const app = StartApps.apps.find(a => a.id === addGroup.appId);
-                                action = 'spawn "gtk-launch" ' + JSON.stringify(addGroup.appId);
+                                action = "spawn gtk-launch " + addGroup.appId;
                                 title = app ? app.name : addGroup.appId;
                             } else if (addGroup.kind === "action") {
                                 const c = Keybinds.catalog[addGroup.actionIndex];
                                 action = c.action;
                                 title = c.label;
                             } else {
-                                action = "spawn-sh " + JSON.stringify(cmdField.text.trim());
+                                action = "spawn " + cmdField.text.trim();
                                 title = cmdField.text.trim();
                             }
                             Keybinds.apply([

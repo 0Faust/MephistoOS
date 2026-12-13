@@ -20,7 +20,7 @@ Singleton {
     property string log: ""
     property bool failed: false
     readonly property bool busy: writer.running
-    readonly property string ipc: "angelos ipc call angelos "
+    readonly property string ipc: 'qs -p "$MEPHISTO_SHELL" ipc call angelos '
 
     function refresh() {
         if (!reader.running)
@@ -120,6 +120,20 @@ Singleton {
 
     // ---- what an action does, in words ----
     readonly property var niriNames: ({
+            "window-close": I18n.t("Закрыть окно", "Close window"),
+            "window-toggle-fullscreen": I18n.t("Окно во весь экран", "Fullscreen window"),
+            "window-toggle-floating": I18n.t("Плавающее / в сетке", "Toggle floating"),
+            "window-toggle-maximize": I18n.t("Развернуть колонку", "Maximize column"),
+            "window-toggle-maximize-to-edges": I18n.t("Развернуть окно до краёв", "Maximize window to edges"),
+            "overview-toggle": I18n.t("Обзор", "Overview"),
+            "column-center": I18n.t("Центрировать колонку", "Center column"),
+            "column-toggle-tabbed": I18n.t("Вкладки колонки", "Toggle tabbed column"),
+            "window-cycle-primary-extent": I18n.t("Переключить ширину колонки", "Cycle column width"),
+            "workspace-focus-previous": I18n.t("Прошлый рабочий стол", "Previous workspace"),
+            "scratchpad-toggle": I18n.t("Показать/скрыть scratchpad", "Toggle scratchpad"),
+            "window-toggle-scratchpad": I18n.t("Окно в scratchpad", "Send window to scratchpad"),
+            "shortcuts-inhibit-toggle": I18n.t("Вернуть хоткеи у игры/окна", "Toggle shortcut inhibit"),
+            "session-quit": I18n.t("Выйти из сессии", "Quit session"),
             "close-window": I18n.t("Закрыть окно", "Close window"),
             "fullscreen-window": I18n.t("Окно во весь экран", "Fullscreen window"),
             "toggle-window-floating": I18n.t("Плавающее / в сетке", "Toggle floating"),
@@ -301,14 +315,14 @@ Singleton {
             "icon": "chip"
         }
     ]
-    // niri actions offered when adding a shortcut
-    readonly property var niriActions: ["close-window", "fullscreen-window", "maximize-column", "maximize-window-to-edges", "toggle-window-floating", "toggle-overview", "center-column", "toggle-column-tabbed-display", "switch-preset-column-width", "focus-workspace-previous", "screenshot", "screenshot-screen", "screenshot-window", "power-off-monitors", "show-hotkey-overlay"]
+    // Umbriel actions offered when adding a shortcut
+    readonly property var niriActions: ["window-close", "window-toggle-fullscreen", "window-toggle-maximize", "window-toggle-maximize-to-edges", "window-toggle-floating", "overview-toggle", "column-center", "column-toggle-tabbed", "window-cycle-primary-extent", "workspace-focus-previous", "scratchpad-toggle", "window-toggle-scratchpad", "shortcuts-inhibit-toggle"]
     readonly property var catalog: angelosActions.map(a => ({
-                "label": "angelOS · " + a.label,
-                "action": "spawn-sh " + JSON.stringify(ipc + a.call),
+                "label": "MephistoOS · " + a.label,
+                "action": "spawn " + ipc + a.call,
                 "icon": a.icon
             })).concat(niriActions.map(n => ({
-                "label": "niri · " + niriNames[n],
+                "label": "Umbriel · " + (niriNames[n] || n),
                 "action": n,
                 "icon": "window"
             })))
@@ -335,13 +349,13 @@ Singleton {
         const name = a[0] || "";
         if (name === "spawn-sh" || name === "spawn") {
             const cmd = name === "spawn-sh" ? a[1] || "" : a.slice(1).join(" ");
-            const m = cmd.match(/(?:(?:qs -c angelos|angelos) ipc call angelos|angelos) (\S+)(.*)$/);
+            const m = cmd.match(/(?:(?:qs\s+-p\s+\S+|qs\s+-c\s+angelos|angelos|mephisto)\s+ipc\s+call\s+angelos|angelos)\s+(\S+)(.*)$/);
             if (m) {
                 const call = (m[1] + m[2]).trim();
                 const known = angelosActions.find(x => x.call === call || x.call.split(" ")[0] === m[1] && !x.call.includes(" "));
                 return {
-                    "label": known ? known.label : (b.title || call).replace(/^angelOS:\s*/, ""),
-                    "detail": "angelOS · " + call,
+                    "label": known ? known.label : (b.title || call).replace(/^(?:angelOS|MephistoOS):\s*/, ""),
+                    "detail": "MephistoOS · " + call,
                     "icon": known ? known.icon : "heart",
                     "appId": ""
                 };
