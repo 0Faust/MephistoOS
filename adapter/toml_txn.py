@@ -23,7 +23,14 @@ import tempfile
 import time
 
 
-DEFAULT_UMBRIEL = Path.home() / "umbriel-ae24886b/build/umbriel"
+def _default_umbriel() -> Path:
+    current = Path.home() / "umbriel-current/build/umbriel"
+    if current.is_file() and os.access(current, os.X_OK):
+        return current
+    return Path.home() / "umbriel-ae24886b/build/umbriel"
+
+
+DEFAULT_UMBRIEL = _default_umbriel()
 DEFAULT_LIB = Path.home() / "mephisto-build-deps/wlroots020/usr/lib"
 MAX_BACKUPS = 20
 

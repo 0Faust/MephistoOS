@@ -13,7 +13,9 @@ import subprocess as sp
 import sys
 
 
-UMBRIEL = Path(os.environ.get("MEPHISTO_UMBRIEL", Path.home() / "umbriel-ae24886b/build/umbriel"))
+_CUR_UMBRIEL = Path.home() / "umbriel-current/build/umbriel"
+_DEFAULT_UMBRIEL = _CUR_UMBRIEL if (_CUR_UMBRIEL.is_file() and os.access(_CUR_UMBRIEL, os.X_OK)) else (Path.home() / "umbriel-ae24886b/build/umbriel")
+UMBRIEL = Path(os.environ.get("MEPHISTO_UMBRIEL", _DEFAULT_UMBRIEL))
 UMBRIEL_LIB = Path.home() / "mephisto-build-deps/wlroots020/usr/lib"
 
 

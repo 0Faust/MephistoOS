@@ -5,7 +5,13 @@ set -euo pipefail
 
 SCRIPT_PATH="$(realpath "${BASH_SOURCE[0]}")"
 REPO="$(realpath "$(dirname "$SCRIPT_PATH")/..")"
-UMBRIEL="${MEPHISTO_UMBRIEL:-$HOME/umbriel-ae24886b/build/umbriel}"
+if [[ -n "${MEPHISTO_UMBRIEL:-}" ]]; then
+    UMBRIEL="$MEPHISTO_UMBRIEL"
+elif [[ -x "$HOME/umbriel-current/build/umbriel" ]]; then
+    UMBRIEL="$HOME/umbriel-current/build/umbriel"
+else
+    UMBRIEL="$HOME/umbriel-ae24886b/build/umbriel"
+fi
 UMBRIEL_LIB="$HOME/mephisto-build-deps/wlroots020/usr/lib"
 
 export MEPHISTO_SHELL="$REPO/shell"

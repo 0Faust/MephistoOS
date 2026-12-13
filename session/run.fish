@@ -11,7 +11,11 @@ set -l script (realpath (status filename))
 set -l repo (realpath (dirname $script)/..)
 set -l umbriel $MEPHISTO_UMBRIEL
 if test -z "$umbriel"
-    set umbriel $HOME/umbriel-ae24886b/build/umbriel
+    if test -x $HOME/umbriel-current/build/umbriel
+        set umbriel $HOME/umbriel-current/build/umbriel
+    else
+        set umbriel $HOME/umbriel-ae24886b/build/umbriel
+    end
 end
 
 if not test -x $umbriel
