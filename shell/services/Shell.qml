@@ -405,7 +405,7 @@ Singleton {
                 continue;
             const rects = [];
             for (const w of wins) {
-                if (w.workspace_id !== ws.id)
+                if (w.workspace_id !== ws.id || w.is_minimized)
                     continue;
                 const l = w.layout;
                 const sz = l ? l.window_size : null;
@@ -424,7 +424,7 @@ Singleton {
             }
             const total = s.width * s.height;
             let area = 0;
-            const lone = rects.filter(r => r.alone && (r.x2 - r.x1) * (r.y2 - r.y1) >= 0.95 * total);
+            const lone = rects.filter(r => r.alone && (r.x2 - r.x1) * (r.y2 - r.y1) >= 0.88 * total);
             if (lone.length)
                 area = total;
             else {
@@ -447,7 +447,7 @@ Singleton {
                     area += len * (xs[i + 1] - xs[i]);
                 }
             }
-            res[s.name] = area >= 0.95 * total;
+            res[s.name] = area >= 0.88 * total;
         }
         const prev = _coveredMap || ({});
         const keys = new Set(Object.keys(prev).concat(Object.keys(res)));
