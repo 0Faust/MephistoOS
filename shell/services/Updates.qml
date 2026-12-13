@@ -319,12 +319,11 @@ Singleton {
     }
     function restartShell() {
         askRestart = false;
-        // `angelos restart` restarts the live instance: never from a dev one
         if (Shell.dev) {
-            console.log("angelOS dev: restart skipped");
+            console.log("MephistoOS dev: restart skipped");
             return;
         }
-        Quickshell.execDetached([Quickshell.shellDir + "/bin/angelos", "restart"]);
+        Quickshell.execDetached([Quickshell.shellDir + "/bin/mephisto", "restart"]);
     }
     function restartLater() {
         askRestart = false;

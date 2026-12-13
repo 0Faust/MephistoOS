@@ -327,7 +327,7 @@ CatPage {
                     PxButton {
                         icon: "power"
                         text: I18n.t("Перезапустить оболочку", "Restart the shell")
-                        onClicked: Quickshell.execDetached([Quickshell.shellDir + "/bin/angelos", "restart"])
+                        onClicked: Updates.restartShell()
                     }
                 }
             }
@@ -865,11 +865,11 @@ CatPage {
         CatButton {
             text: I18n.t("Перезапустить оболочку", "Restart shell")
             icon: "refresh"
-            onClicked: Quickshell.reload(true)
+            onClicked: Updates.restartShell()
             CatButton {
-                text: I18n.t("Перечитать niri", "Reload niri")
+                text: I18n.t("Перечитать конфиг Umbriel", "Reload Umbriel config")
                 icon: "refresh"
-                onClicked: Niri.action("LoadConfigFile", {})
+                onClicked: Quickshell.execDetached([Quickshell.shellDir + "/bin/mephisto", "reload-umbriel"])
             }
             CatButton {
                 text: I18n.t("Папка настроек", "Settings folder")

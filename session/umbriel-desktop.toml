@@ -40,6 +40,8 @@ natural_scroll = true
 
 # Guaranteed emergency exit back to SDDM even if Quickshell is down
 "Mod+Shift+E" = { action = "session-quit skip-confirmation", repeat = false }
+# Restart MephistoOS shell in place (keeps Umbriel and all open windows)
+"Mod+Shift+R" = { action = 'spawn "$MEPHISTO_SHELL/bin/mephisto" restart', repeat = false }
 
 # Window management, Umbriel layouts & scratchpad
 "Mod+Q" = { action = "window-close", repeat = false }

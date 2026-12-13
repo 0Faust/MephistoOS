@@ -1,0 +1,130 @@
+#!/usr/bin/env bash
+# MephistoOS shell control CLI: restart/reload Quickshell and Umbriel without leaving the session.
+set -euo pipefail
+
+SCRIPT_PATH="$(realpath "${BASH_SOURCE[0]}")"
+SHELL_DIR="${MEPHISTO_SHELL:-$(realpath "$(dirname "$SCRIPT_PATH")/..")}"
+REPO="$(realpath "$SHELL_DIR/..")"
+UMBRIEL="${MEPHISTO_UMBRIEL:-$HOME/umbriel-ae24886b/build/umbriel}"
+UMBRIEL_LIB="$HOME/mephisto-build-deps/wlroots020/usr/lib"
+
+export MEPHISTO_SHELL="$SHELL_DIR"
+export MEPHISTO_CONFIG_DIR="${MEPHISTO_CONFIG_DIR:-$HOME/.config/mephistoos}"
+export MEPHISTO_STATE_DIR="${MEPHISTO_STATE_DIR:-$HOME/.local/state/mephistoos}"
+export MEPHISTO_CACHE_DIR="${MEPHISTO_CACHE_DIR:-$HOME/.cache/mephistoos}"
+RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+export MEPHISTO_ADAPTER_DIR="${MEPHISTO_ADAPTER_DIR:-$RUNTIME_DIR/mephistoos-adapter}"
+export MEPHISTO_ADAPTER_SOCKET="${MEPHISTO_ADAPTER_SOCKET:-$MEPHISTO_ADAPTER_DIR/control.sock}"
+
+LOG_DIR="$MEPHISTO_STATE_DIR"
+mkdir -p "$LOG_DIR" "$MEPHISTO_CONFIG_DIR" "$MEPHISTO_CACHE_DIR"
+
+umbriel_run() {
+    local ld="$UMBRIEL_LIB"
+    if [[ -n "${LD_LIBRARY_PATH:-}" ]]; then
+        ld="$UMBRIEL_LIB:$LD_LIBRARY_PATH"
+    fi
+    env LD_LIBRARY_PATH="$ld" "$UMBRIEL" "$@"
+}
+
+reload_umbriel() {
+    local runtime_toml="$RUNTIME_DIR/mephistoos-umbriel.toml"
+    local privacy_json="$MEPHISTO_CONFIG_DIR/privacy.json"
+    if [[ ! -f "$privacy_json" && -f "$HOME/.config/angelos/privacy.json" ]]; then
+        privacy_json="$HOME/.config/angelos/privacy.json"
+    fi
+    local tmp_toml="$RUNTIME_DIR/.mephistoos-umbriel.tmp.toml"
+    local private_apps
+    private_apps="$(python3 "$REPO/session/preview_policy.py" "$privacy_json" "$REPO/session/umbriel-desktop.toml" "$tmp_toml")"
+    if umbriel_run config validate -c "$tmp_toml" >/dev/null 2>&1; then
+        mv -f "$tmp_toml" "$runtime_toml"
+        export MEPHISTO_PRIVATE_APPS="$private_apps"
+        if [[ -n "${UMBRIEL_SOCKET:-}" ]]; then
+            umbriel_run msg config-reload >/dev/null 2>&1 || true
+        fi
+    else
+        rm -f "$tmp_toml"
+        echo "mephisto: umbriel-desktop.toml failed validation; keeping previous config" >&2
+        return 1
+    fi
+}
+
+restart_adapter() {
+    pkill -f "adapter/mephisto_adapter.py" 2>/dev/null || true
+    sleep 0.2
+    nohup python3 "$REPO/adapter/mephisto_adapter.py" >"$LOG_DIR/adapter.log" 2>&1 </dev/null &
+    for _ in $(seq 1 30); do
+        [[ -S "$MEPHISTO_ADAPTER_SOCKET" ]] && break
+        sleep 0.1
+    done
+}
+
+restart_shell() {
+    # Refresh built-in plugins so cleaned plugins stay in sync.
+    if [[ -d "$SHELL_DIR/plugins" ]]; then
+        mkdir -p "$MEPHISTO_CONFIG_DIR/plugins"
+        rm -rf "$MEPHISTO_CONFIG_DIR/plugins/mac-eq" "$MEPHISTO_CONFIG_DIR/plugins/skin-morph"
+        cp -R "$SHELL_DIR/plugins/." "$MEPHISTO_CONFIG_DIR/plugins/" 2>/dev/null || true
+    fi
+
+    # Refresh MEPHISTO_PRIVATE_APPS from current privacy.json.
+    local privacy_json="$MEPHISTO_CONFIG_DIR/privacy.json"
+    if [[ ! -f "$privacy_json" && -f "$HOME/.config/angelos/privacy.json" ]]; then
+        privacy_json="$HOME/.config/angelos/privacy.json"
+    fi
+    local tmp_toml="$RUNTIME_DIR/.mephistoos-priv.tmp.toml"
+    MEPHISTO_PRIVATE_APPS="$(python3 "$REPO/session/preview_policy.py" "$privacy_json" "$REPO/session/umbriel-desktop.toml" "$tmp_toml" 2>/dev/null || echo "[]")"
+    rm -f "$tmp_toml"
+    export MEPHISTO_PRIVATE_APPS
+
+    # Stop only the MephistoOS Quickshell instance (never touch Umbriel or user windows).
+    qs -p "$SHELL_DIR" kill >/dev/null 2>&1 || true
+    pkill -f "qs -p $SHELL_DIR" 2>/dev/null || true
+    sleep 0.25
+
+    nohup env QML_DISABLE_DISK_CACHE=1 QT_QPA_PLATFORM=wayland QT_WAYLAND_DISABLE_WINDOWDECORATION=1 \
+        qs -p "$SHELL_DIR" >"$LOG_DIR/shell.log" 2>&1 </dev/null &
+    echo "mephisto: shell restarted (log: $LOG_DIR/shell.log)"
+}
+
+cmd="${1:-help}"
+shift || true
+
+case "$cmd" in
+    restart)
+        restart_shell
+        ;;
+    reload)
+        reload_umbriel
+        restart_shell
+        ;;
+    reload-compositor|reload-umbriel)
+        reload_umbriel
+        ;;
+    restart-adapter)
+        restart_adapter
+        ;;
+    restart-all)
+        reload_umbriel
+        restart_adapter
+        restart_shell
+        ;;
+    ipc)
+        exec qs -p "$SHELL_DIR" ipc call angelos "$@"
+        ;;
+    log)
+        exec tail -n 60 -f "$LOG_DIR/shell.log"
+        ;;
+    *)
+        cat <<'EOF'
+MephistoOS CLI:
+  mephisto restart            Restart Quickshell in place (keeps Umbriel & windows)
+  mephisto reload             Validate/reload Umbriel config + restart Quickshell
+  mephisto reload-umbriel     Validate & reload Umbriel config only
+  mephisto restart-adapter    Restart mephisto_adapter.py
+  mephisto restart-all        Reload Umbriel + restart adapter + restart Quickshell
+  mephisto ipc <fn> [args]    Call shell IPC handler
+  mephisto log                Follow ~/.local/state/mephistoos/shell.log
+EOF
+        ;;
+esac
