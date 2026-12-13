@@ -50,6 +50,14 @@ ALLOWED_ACTIONS = {
     "window-minimize",
     "window-restore-minimized",
     "window-move-to-workspace",
+    "window-toggle-fullscreen",
+    "window-toggle-maximize",
+    "window-toggle-floating",
+    "window-move-to-output-next",
+    "window-toggle-scratchpad",
+    "scratchpad-toggle",
+    "workspace-set-layout",
+    "layout-toggle-split",
     "session-quit",
     "keyboard-layout-next",
 }
@@ -327,9 +335,9 @@ class Adapter:
                 focused = await self._request({"cmd": "focused-window"})
                 if not isinstance(focused, dict) or focused.get("id") != target:
                     raise ValueError("window lost focus before workspace move")
-        elif action in ("window-focus", "window-close", "window-minimize"):
+        elif action in ("window-focus", "window-close", "window-minimize", "window-toggle-floating"):
             window_id = message.get("window")
-            if window_id is None and action == "window-close":
+            if window_id is None and action in ("window-close", "window-toggle-floating"):
                 focused = self.snapshot().get("focused_window")
                 window_id = focused.get("id") if isinstance(focused, dict) else None
             if window_id is None or not str(window_id):
@@ -338,6 +346,23 @@ class Adapter:
             if not self._known_window(window_id):
                 raise ValueError(f"unknown window: {window_id}")
             request["window"] = window_id
+        elif action in ("window-toggle-fullscreen", "window-toggle-maximize", "window-move-to-output-next"):
+            if message.get("window") is not None:
+                target = str(message["window"])
+                if not self._known_window(target):
+                    raise ValueError(f"unknown window: {target}")
+                await self._request({"cmd": "action", "action": "window-focus", "window": target})
+        elif action == "workspace-set-layout":
+            layout = str(message.get("layout", "")).strip()
+            if layout not in ("scrolling", "dwindle", "master", "stacking", "toggle"):
+                raise ValueError(f"unknown layout: {layout}")
+            request["layout"] = layout
+        elif action in ("scratchpad-toggle", "window-toggle-scratchpad"):
+            pad = message.get("scratchpad")
+            if isinstance(pad, str) and pad.strip():
+                request["scratchpad"] = pad.strip()
+        elif action == "layout-toggle-split":
+            pass
         elif action == "spawn":
             command = message.get("command")
             if not isinstance(command, str) or not command.strip():

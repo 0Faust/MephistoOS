@@ -14,6 +14,9 @@ import qs.modules.bar
 import qs.modules.workspace
 import qs.modules.island
 import qs.modules.halo
+import qs.modules.capture
+import qs.modules.clipboard
+import qs.modules.launcher
 import qs.modules.settings
 import qs.modules.notifications
 import qs.modules.osd
@@ -51,6 +54,21 @@ ShellRoot {
     IslandProbe {}
     IslandEar {}
     HaloHost {}
+    // Screenshot editor & pinned screenshots
+    Loader {
+        active: ShotEdit.open
+        sourceComponent: ShotEditor {}
+    }
+    ShotPins {}
+    // Launcher & Clipboard overlays (Stage 4 Phase C)
+    Loader {
+        active: Shell.launcherOpen
+        sourceComponent: Launcher {}
+    }
+    Loader {
+        active: Shell.clipboardOpen
+        sourceComponent: ClipboardPicker {}
+    }
 
     // The adapter owns the theme. Keep the AngelOS skin in step with it so a
     // `mephisto-ctl theme relic|classic` switches the real panel.

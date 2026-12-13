@@ -26,17 +26,29 @@ natural_scroll = true
 "Mod+X" = { action = "spawn gtk-launch waterfox", repeat = false }
 "Mod+A" = { action = "spawn gtk-launch steam", repeat = false }
 "Mod+Space" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos startMenu ""', repeat = false }
+"Mod+D" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos launcher', repeat = false }
+"Mod+V" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos clipboard', repeat = false }
 "Mod+S" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos settings appearance', repeat = false }
 "Mod+Shift+Return" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos settings wallpaper', repeat = false }
 "Mod+Shift+Q" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos session', repeat = false }
 
+# Screenshots (Circle overlay / region / screen / window)
+"Print" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos capture', repeat = false }
+"Mod+Shift+S" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos capture', repeat = false }
+"Ctrl+Shift+2" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos shotScreen', repeat = false }
+"Ctrl+Shift+3" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos shotWindow', repeat = false }
+
 # Guaranteed emergency exit back to SDDM even if Quickshell is down
 "Mod+Shift+E" = { action = "session-quit skip-confirmation", repeat = false }
 
-# Window management
+# Window management, Umbriel layouts & scratchpad
 "Mod+Q" = { action = "window-close", repeat = false }
 "Mod+F" = { action = "window-toggle-fullscreen", repeat = false }
+"Mod+M" = { action = "window-toggle-maximize", repeat = false }
 "Mod+Shift+Space" = { action = "window-toggle-floating", repeat = false }
+"Mod+Shift+L" = { action = "workspace-set-layout toggle scrolling dwindle master stacking", repeat = false }
+"Mod+Minus" = { action = "scratchpad-toggle", repeat = false }
+"Mod+Shift+Minus" = { action = "window-toggle-scratchpad", repeat = false }
 "Mod+Left" = "window-focus-left"
 "Mod+Right" = "window-focus-right"
 "Mod+Up" = "window-focus-up"

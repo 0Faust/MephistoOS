@@ -399,12 +399,25 @@ Singleton {
     }
 
     function fullscreenWindow(id) {
+        _action("window-toggle-fullscreen", id !== undefined && id >= 0 ? { "window": _raw(id) } : {});
     }
     function maximizeWindow(id) {
+        _action("window-toggle-maximize", id !== undefined && id >= 0 ? { "window": _raw(id) } : {});
     }
     function toggleFloating(id) {
+        _action("window-toggle-floating", id !== undefined && id >= 0 ? { "window": _raw(id) } : {});
     }
     function moveWindowToMonitor(id, output) {
+        _action("window-move-to-output-next", id !== undefined && id >= 0 ? { "window": _raw(id) } : {});
+    }
+    function setWorkspaceLayout(mode) {
+        _action("workspace-set-layout", { "layout": String(mode || "toggle") });
+    }
+    function toggleScratchpad(name) {
+        _action("scratchpad-toggle", name ? { "scratchpad": String(name) } : {});
+    }
+    function toggleWindowScratchpad(name) {
+        _action("window-toggle-scratchpad", name ? { "scratchpad": String(name) } : {});
     }
     function switchLayout(next) {
         _action("keyboard-layout-next");

@@ -14,7 +14,7 @@ import qs.config
 Singleton {
     id: root
 
-    readonly property string screenshotTool: Config.home + "/.local/bin/niri-screenshot-region"
+    readonly property string screenshotTool: Quickshell.shellDir + "/scripts/mephisto-screenshot.sh"
     readonly property string recordTool: Config.home + "/.local/bin/niri-record-region"
 
     // the recorder is there (the dotfiles put it): Golden Gate's menu offers
@@ -46,7 +46,7 @@ Singleton {
     function screenshot(screen) {
         Achievements.note("screenshot");
         if (Config.capture.classic)
-            launch(screenshotTool, "niri msg action screenshot");
+            launch(screenshotTool, "true");
         else
             CircleHost.start(screen || "", 0.3);
     }
@@ -93,17 +93,29 @@ Singleton {
             "noThumb": !!o.noThumb
         });
     }
-    // the whole screen or a window (Ctrl+Shift+2/3, the window's menu), kept as the overlay keeps
-    // its pick: niri takes it into a file of ours (written once it has some bytes and a moment
-    // more), saveShot the rest.
-    // window: niri's id, -1 the focused one
+    // the whole screen or a window (Ctrl+Shift+2/3, the window's menu), kept via saveShot.
+    // window: shell window alias id, -1 the focused one, undefined the focused screen
     function shotWhole(window) {
         Achievements.note("screenshot");
         const path = Config.cacheDir + "/shot-" + Date.now() + ".png";
-        const what = window === undefined ? ["screenshot-screen"] : ["screenshot-window"].concat(window >= 0 ? ["--id", String(window)] : []);
+        let cmd;
+        if (window === undefined) {
+            const out = Niri.focusedOutput || Shell.primaryName;
+            cmd = out ? ["grim", "-o", out, path] : ["grim", path];
+        } else {
+            const target = window >= 0 ? Niri.windows.find(w => w.id === window) : Niri.focusedWindow;
+            const l = target ? target.layout : null;
+            if (l && l.width > 0 && l.height > 0) {
+                const geom = Math.round(l.x) + "," + Math.round(l.y) + " " + Math.round(l.width) + "x" + Math.round(l.height);
+                cmd = ["grim", "-g", geom, path];
+            } else {
+                const out = Niri.focusedOutput || Shell.primaryName;
+                cmd = out ? ["grim", "-o", out, path] : ["grim", path];
+            }
+        }
         wholeRun.createObject(root, {
             "path": path,
-            "command": ["sh", "-c", 'niri msg action "$@" --write-to-disk true --path "$0" >/dev/null && for i in $(seq 40); do [ -s "$0" ] && sleep 0.1 && exit 0; sleep 0.05; done; exit 1', path].concat(what)
+            "command": ["sh", "-c", 'mkdir -p "$(dirname "$1")" && shift && exec "$@"', "sh", path].concat(cmd)
         });
     }
     Component {
@@ -305,12 +317,6 @@ Singleton {
     function record() {
         launch(recordTool, 'notify-send -a angelOS "' + I18n.t("Запись экрана не установлена: нет niri-record-region", "Screen recording isn't installed: niri-record-region is missing") + '"');
     }
-    // the Golden Gate skin's ⇧⌘3 / ⇧⌘4 / ⇧⌘5 menu (scripts/mac-screenshot.sh: screen | region |
-    // window | record): a picture of the screen, of a part, of the focused window, a video
-    readonly property string macTool: Quickshell.shellDir + "/scripts/mac-screenshot.sh"
-    function mac(kind) {
-        launch(macTool, "niri msg action screenshot", [kind]);
-    }
     // each call its own timer: one shared, a second call within 220 ms dropped the first
     function launch(tool, fallback, args) {
         later.createObject(root, {
@@ -329,7 +335,7 @@ Singleton {
             interval: 220
             running: true
             onTriggered: {
-                Quickshell.execDetached(["sh", "-c", 't="$1"; f="$2"; shift 2; [ -x "$t" ] || exec sh -c "$f"; niri msg action spawn -- "$t" "$@" >/dev/null 2>&1 || exec "$t" "$@"', "sh", tool, fallback].concat(args));
+                Quickshell.execDetached(["sh", "-c", 't="$1"; f="$2"; shift 2; [ -x "$t" ] || exec sh -c "$f"; exec "$t" "$@"', "sh", tool, fallback].concat(args));
                 lt.destroy();
             }
         }

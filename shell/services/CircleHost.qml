@@ -154,7 +154,7 @@ Singleton {
                 return;
             root.pending = null;
             console.warn("CircleHost: the overlay's process is not there, the classic selector instead");
-            Capture.launch(Capture.screenshotTool, "niri msg action screenshot");
+            Capture.launch(Capture.screenshotTool, "true");
         }
     }
 

@@ -33,10 +33,11 @@ if [[ ! -f "$MEPHISTO_CONFIG_DIR/settings.json" && -d "$HOME/.config/angelos" ]]
     rm -rf "$SEED_TMP"
 fi
 
-# Ensure built-in plugins are available without clobbering user plugins.
+# Refresh built-in MephistoOS plugins (cleaned of excluded themes) without touching user plugins.
 if [[ -d "$REPO/shell/plugins" ]]; then
     mkdir -p "$MEPHISTO_CONFIG_DIR/plugins"
-    cp -Rn "$REPO/shell/plugins/." "$MEPHISTO_CONFIG_DIR/plugins/" 2>/dev/null || true
+    rm -rf "$MEPHISTO_CONFIG_DIR/plugins/mac-eq" "$MEPHISTO_CONFIG_DIR/plugins/skin-morph"
+    cp -R "$REPO/shell/plugins/." "$MEPHISTO_CONFIG_DIR/plugins/" 2>/dev/null || true
 fi
 
 # Generate runtime Umbriel config with privacy block_capture rules.
