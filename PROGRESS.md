@@ -35,3 +35,11 @@
 `services/Niri.qml` переписан как фасад адаптера. Он сохраняет публичный API AngelOS (`workspaces`, `windows`, `focusWindow`, `focusWorkspace`, `moveWindowToWorkspace`, `layoutOf`, `titleOf` и сигналы), читает снимок `state.json` по `MEPHISTO_ADAPTER_SOCKET` и отправляет действия в адаптер. ID окон Umbriel — строки; фасад выдаёт им стабильные числовые псевдонимы и возвращает строку в действиях. Тема адаптера связана с `Config.settingsUi.skin`, поэтому `mephisto-ctl theme relic|classic` переключает настоящую панель.
 
 Проверено на чистой сборке `ae24886b` во вложенной сессии: оболочка загрузилась без ошибок конфигурации, `Background` и настоящая панель `Bar` отрисованы, показаны области 1–4 из снимка адаптера. Сняты `/tmp/mephisto-shots3/classic.png` и `relic.png`; они отличаются, значит смена скина работает. Предупреждения: нет шейдеров `.qsb`, нет `story/`, `scripts/privacy-look.py` и ключей niri — это ещё не перенесённые части. Исключённые темы (macOS/Golden Gate, Serp, Control Center) пока физически лежат в `modules/` для загрузки импортов; их удаление и чистка ссылок — следующий шаг.
+
+## Этап 1: сравнение с живым профилем
+
+`session/copy_config.py` копирует живой профиль AngelOS в временный HOME только для чтения источника: `settings.json` (без `plugins.data` и без токенов), `save.json`, `plugins/`, `~/.local/state/angelos` (без `backups`) и `~/.local/share/fonts`. Файлы с токенами пропускаются. `bar.autoHide` в копии выключен, чтобы панель попала в снимок.
+
+`session/run.fish --headless --screenshot DIR` поднимает Umbriel с backend `headless` и выходом `HEADLESS-1` 1920x1080. Проверено: снимки ровно 1920x1080. `session/umbriel.toml` задаёт режим для `WL-1` и `HEADLESS-1`.
+
+Активный профиль: скин `classic`, `appearance.mode=dark`, `px=2`, обои `wallpaper.live`, виджеты рабочего стола включены, `island.enabled=true`, шрифт Pixeloid Sans. На снимке совпали обои, часы `clock.exe`, `system.exe`, `disks.exe`, `music.exe`, `picture.exe`, панель с «пуск» и пиксельный шрифт. Не совпали: нет верхнего островка, нет строки погоды в `clock.exe` (сервис Weather не отдаёт `deg/icon/words`), нет уведомления о версии Qt, часть правых значков-плагинов (`cat`, `speedtest`, `codex-companion`) не установлена в `plugins/`. Quickshell собран под Qt 6.12.0, в системе 6.12.1: оболочка запустилась и отрисовалась, падений не было; систему не обновлял.

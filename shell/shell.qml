@@ -9,6 +9,7 @@ import qs.services
 import qs.modules.background
 import qs.modules.bar
 import qs.modules.workspace
+import qs.modules.island
 import qs.widgets
 
 // MephistoOS — real AngelOS shell, adapted to Umbriel via the adapter.
@@ -18,6 +19,8 @@ ShellRoot {
 
     Background {}
     Bar {}
+    IslandProbe {}
+    IslandEar {}
 
     // The adapter owns the theme. Keep the AngelOS skin in step with it so a
     // `mephisto-ctl theme relic|classic` switches the real panel.

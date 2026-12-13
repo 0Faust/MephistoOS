@@ -39,3 +39,9 @@ in_capture = true
 # stage-1 workspace strip visible before any window is opened.
 [output.WL-1]
 min_workspaces = 4
+mode = "1920x1080@60"
+
+# Headless screenshots use a fixed 1920x1080 output.
+[output.HEADLESS-1]
+min_workspaces = 4
+mode = "1920x1080@60"

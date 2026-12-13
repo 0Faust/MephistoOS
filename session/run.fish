@@ -3,7 +3,7 @@
 # session.  Everything lives under a fresh HOME/XDG tree; the host session,
 # its niri config and the angelos profile are only read, never written.
 
-argparse -n (status basename) 'screenshot=' 'keep' -- $argv
+argparse -n (status basename) 'screenshot=' 'keep' 'headless' -- $argv
 or exit 1
 
 set -l script (realpath (status filename))
@@ -33,27 +33,36 @@ if not set -q DBUS_SESSION_BUS_ADDRESS
     exec dbus-run-session -- (status fish-path) $script $argv
 end
 
-if not set -q WAYLAND_DISPLAY
-    echo "Нет WAYLAND_DISPLAY: запустите из графической сессии." >&2
-    exit 1
-end
 if not set -q XDG_RUNTIME_DIR
     echo "Нет XDG_RUNTIME_DIR." >&2
     exit 1
 end
 
-set -l parent_socket $WAYLAND_DISPLAY
-if not string match -q '/*' -- $parent_socket
-    set parent_socket "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY"
-end
-if not test -S $parent_socket
-    echo "Родительский Wayland-сокет не найден: $parent_socket" >&2
-    exit 1
+set -l parent_socket "(headless 1920x1080)"
+if not set -q _flag_headless
+    if not set -q WAYLAND_DISPLAY
+        echo "Нет WAYLAND_DISPLAY: запустите из графической сессии." >&2
+        exit 1
+    end
+    set parent_socket $WAYLAND_DISPLAY
+    if not string match -q '/*' -- $parent_socket
+        set parent_socket "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY"
+    end
+    if not test -S $parent_socket
+        echo "Родительский Wayland-сокет не найден: $parent_socket" >&2
+        exit 1
+    end
 end
 
+set -l host_home $HOME
 set -l session (mktemp -d "$HOME/mephisto-session.XXXXXX")
 mkdir -p $session/home $session/run $session/config $session/state $session/data $session/cache
 chmod 700 $session $session/run
+
+# Copy the live AngelOS profile into the temporary HOME (read-only source,
+# no secrets).  Absolute wallpaper paths keep working because they point at
+# the real Pictures folder.
+python3 $repo/session/copy_config.py $host_home $session/home
 
 set -gx HOME $session/home
 set -gx XDG_RUNTIME_DIR $session/run
@@ -61,6 +70,10 @@ set -gx XDG_CONFIG_HOME $session/config
 set -gx XDG_STATE_HOME $session/state
 set -gx XDG_DATA_HOME $session/data
 set -gx XDG_CACHE_HOME $session/cache
+# Make the copied pixel fonts visible to fontconfig in this HOME.
+if command -q fc-cache
+    fc-cache -f >/dev/null 2>&1
+end
 set -gx XDG_SESSION_TYPE wayland
 set -gx XDG_CURRENT_DESKTOP MephistoOS
 set -gx GDK_BACKEND wayland
@@ -71,8 +84,13 @@ echo "  Umbriel: $umbriel"
 echo "  Сессия:  $session"
 echo "  Родительский Wayland: $parent_socket"
 
-env WAYLAND_DISPLAY=$parent_socket WLR_BACKENDS=wayland \
-    $umbriel -c $repo/session/umbriel.toml >$session/compositor.log 2>&1 &
+if set -q _flag_headless
+    env WLR_BACKENDS=headless WLR_RENDERER=pixman \
+        $umbriel -c $repo/session/umbriel.toml >$session/compositor.log 2>&1 &
+else
+    env WAYLAND_DISPLAY=$parent_socket WLR_BACKENDS=wayland \
+        $umbriel -c $repo/session/umbriel.toml >$session/compositor.log 2>&1 &
+end
 set -l compositor $last_pid
 
 set -l sock ""
