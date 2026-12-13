@@ -13,7 +13,6 @@ import qs.widgets
 // The weather (services/Weather, Open-Meteo) is on unless its right-click toggle says no.
 // In hell (Theme.realm): Roman numerals in blackletter over a pentagram, the degrees Roman
 // too, and between three and four in the night the date gives way to "hora diaboli".
-// macOS look (DesktopWidgets.macLook): the time large in SF Pro, the date under it.
 Item {
     id: root
 
@@ -28,10 +27,9 @@ Item {
     readonly property bool weatherOn: st.weather !== false && Forecast.ok
     readonly property var wx: Forecast.now || ({})
 
-    readonly property bool mac: DesktopWidgets.macLook
     readonly property bool hell: Theme.hell
-    readonly property var body: mac ? macCol : hell ? hellBody : heavenBody
-    implicitWidth: mac ? Math.max(DesktopWidgets.mpx(150), macCol.implicitWidth) : body.implicitWidth + (size === "s" ? 0 : Theme.u * 8)
+    readonly property var body: hell ? hellBody : heavenBody
+    implicitWidth: body.implicitWidth + (size === "s" ? 0 : Theme.u * 8)
     implicitHeight: body.implicitHeight
     readonly property var locale: Qt.locale(I18n.english ? "en_US" : "ru_RU")
     // "понедельник, 5 октября" ("d MMMM" keeps the month's genitive in Russian)
@@ -43,32 +41,6 @@ Item {
         id: clock
         enabled: !Shell.hiddenScreen(root.screenName)
         precision: root.seconds ? SystemClock.Seconds : SystemClock.Minutes
-    }
-
-    // ---- macOS look (one layout) ----
-    Column {
-        id: macCol
-        visible: root.mac
-        spacing: DesktopWidgets.mpx(2)
-        MacWidgetText {
-            text: root.dateText
-            size: 15
-            weight: Font.DemiBold
-            role: "secondary"
-        }
-        MacWidgetText {
-            text: I18n.time(clock.date, root.seconds)
-            size: root.seconds ? 46 : 58
-            weight: Font.DemiBold
-            lineHeightMode: Text.ProportionalHeight
-            lineHeight: 0.92
-        }
-        MacWidgetText {
-            visible: root.weatherOn
-            text: Forecast.deg(root.wx.temp) + "  " + Forecast.words(root.wx.code) + (Forecast.place ? " · " + Forecast.place.name : "")
-            size: 13
-            role: "secondary"
-        }
     }
 
     // ---- heaven ----
@@ -86,7 +58,7 @@ Item {
     }
     Item {
         id: heavenBody
-        visible: !root.mac && !root.hell
+        visible: !root.hell
         implicitWidth: root.size === "s" ? sCol.implicitWidth : root.size === "l" ? lCol.implicitWidth : mRow.implicitWidth
         implicitHeight: root.size === "s" ? sCol.implicitHeight : root.size === "l" ? lCol.implicitHeight : mRow.implicitHeight
         anchors.horizontalCenter: parent.horizontalCenter
@@ -295,7 +267,7 @@ Item {
     }
     Column {
         id: hellBody
-        visible: root.hell && !root.mac
+        visible: root.hell
         anchors.horizontalCenter: parent.horizontalCenter
         spacing: Theme.u * (root.size === "l" ? 3 : 1)
         PxText {

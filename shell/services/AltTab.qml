@@ -35,16 +35,6 @@ Singleton {
             "hint": I18n.t("пиксельное окошко " + I18n.exe("alt+tab") + " в цветах темы, выбранное — в розовой рамке с сердечком", "a pixel " + I18n.exe("alt+tab") + " window in the theme colours, the pick framed in pink with a heart")
         },
         {
-            "id": "ngo",
-            "label": "NEEDY GIRL OVERDOSE",
-            "hint": I18n.t("окно Windose: пастельные полоски, клетчатый фон, скачущее сердце над выбранным и реплики Ame", "a Windose window: pastel stripes, a checkered back, a heart bouncing over the pick and Ame's lines")
-        },
-        {
-            "id": "y2k",
-            "label": "Y2K ✧",
-            "hint": I18n.t("глянцевая хромированная панель-пузырь, радужные карточки и мерцающие звёздочки", "a glossy chrome bubble panel, iridescent cards and twinkling sparkles")
-        },
-        {
             "id": "niri",
             "label": I18n.t("Как в niri", "niri's own"),
             "hint": I18n.t("встроенный переключатель niri с живыми превью окон", "niri's built-in switcher with live window previews")
@@ -142,12 +132,6 @@ Singleton {
     function step(dir, manual) {
         if (!ours || Shell.locked || Shell.setupLocked)
             return;
-        // the skin's own switcher: with Golden Gate Alt+Tab is the Mac one (the apps, as ⌘Tab
-        // shows them), with the pixel skins their pixel ones. Alt still picks on release
-        if (GoldenGate.on && (!active || mode === "apps")) {
-            stepApps(dir, "alt");
-            return;
-        }
         if (!active) {
             const list = candidates();
             if (list.length === 0)

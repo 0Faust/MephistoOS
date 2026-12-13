@@ -14,8 +14,6 @@ import qs.widgets
 //   L  the meters, the last minute of CPU and GPU in columns, the three busiest programs
 //      (scripts/top-procs.py, running only while an L is on show)
 // In hell (Theme.realm) the same numbers as Heat, Inferno, Souls and Cauldron, in meters of fire.
-// macOS look (DesktopWidgets.macLook): four rings with the load in the middle, the network
-// on a line of its own under them.
 Item {
     id: root
 
@@ -73,9 +71,8 @@ Item {
     property var _netLast: null
     property string cpuTempPath: ""
 
-    readonly property bool mac: DesktopWidgets.macLook
-    implicitWidth: mac ? macCol.implicitWidth : size === "s" ? sGrid.implicitWidth : Theme.u * (size === "l" ? 150 : 130)
-    implicitHeight: mac ? macCol.implicitHeight : size === "s" ? sGrid.implicitHeight : col.implicitHeight
+    implicitWidth: size === "s" ? sGrid.implicitWidth : Theme.u * (size === "l" ? 150 : 130)
+    implicitHeight: size === "s" ? sGrid.implicitHeight : col.implicitHeight
 
     function human(bps) {
         const k = bps / 1024;
@@ -169,7 +166,7 @@ Item {
     Process {
         id: sysmonProc
         running: root.procActive
-        command: root.size === "l" && !root.mac ? ["python3", "-u", Quickshell.shellDir + "/scripts/sysmon-watch.py", "--procs", "--interval", "5"] : ["python3", "-u", Quickshell.shellDir + "/scripts/sysmon-watch.py", "--interval", "5"]
+        command: root.size === "l" ? ["python3", "-u", Quickshell.shellDir + "/scripts/sysmon-watch.py", "--procs", "--interval", "5"] : ["python3", "-u", Quickshell.shellDir + "/scripts/sysmon-watch.py", "--interval", "5"]
         stdout: SplitParser {
             onRead: line => {
                 let msg;
@@ -197,126 +194,12 @@ Item {
         onExited: root.intelGpu = -1
     }
 
-    // ---- macOS look ----
-    // the Repeaters below count these and their delegates read them by index: a model bound to
-    // the readings themselves rebuilt every gauge on each new number (2 s)
-    readonly property var macReadings: [
-        {
-            "k": "CPU",
-            "v": root.cpu,
-            "d": root.deg(root.cpuTemp)
-        },
-        {
-            "k": "GPU",
-            "v": root.gpu,
-            "d": root.deg(root.gpuTemp)
-        },
-        {
-            "k": I18n.t("ОЗУ", "RAM"),
-            "v": root.ram,
-            "d": root.ramText
-        },
-        {
-            "k": "VRAM",
-            "v": root.vram,
-            "d": root.vramText
-        }
-    ]
     readonly property var sReadings: [...root.readings.filter(r => r.id === "cpu" || r.id === "gpu" || r.id === "ram"), {
         "k": I18n.t("Сеть", "Net"),
         "id": "net",
         "big": "↓ " + root.human(root.rx).replace(/ .*/, ""),
         "c": Theme.ok
     }]
-    readonly property real vram: vramText ? parseFloat(vramText) / Math.max(1, parseFloat(vramText.split("/")[1])) : -1
-    function pct(v) {
-        return v < 0 ? "—" : Math.round(v * 100) + "%";
-    }
-    function deg(t) {
-        return t > 0 ? Math.round(t) + "°C" : "";
-    }
-    Column {
-        id: macCol
-        visible: root.mac
-        spacing: DesktopWidgets.mpx(12)
-        Row {
-            spacing: DesktopWidgets.mpx(10)
-            Repeater {
-                model: root.macReadings.length
-                Column {
-                    id: gauge
-                    readonly property var modelData: root.macReadings[index]
-                    required property int index
-                    width: DesktopWidgets.mpx(72)
-                    spacing: DesktopWidgets.mpx(2)
-                    MacRing {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        // a reading every 2 s, each gauge on its own beat: eased, the wallpaper window under them never rested
-                        animate: false
-                        width: DesktopWidgets.mpx(60)
-                        height: width
-                        lineWidth: DesktopWidgets.mpx(7)
-                        value: gauge.modelData.v
-                        color: DesktopWidgets.macColors[gauge.index]
-                        MacWidgetText {
-                            anchors.centerIn: parent
-                            text: root.pct(gauge.modelData.v)
-                            size: 13
-                            weight: Font.DemiBold
-                        }
-                    }
-                    Item {
-                        width: 1
-                        height: DesktopWidgets.mpx(4)
-                    }
-                    MacWidgetText {
-                        width: parent.width
-                        horizontalAlignment: Text.AlignHCenter
-                        text: gauge.modelData.k
-                        size: 11
-                        weight: Font.DemiBold
-                        role: "secondary"
-                    }
-                    MacWidgetText {
-                        width: parent.width
-                        horizontalAlignment: Text.AlignHCenter
-                        text: gauge.modelData.d || " "
-                        size: 11
-                        role: "tertiary"
-                    }
-                }
-            }
-        }
-        Rectangle {
-            width: parent.width
-            height: 1
-            color: DesktopWidgets.macSeparator
-        }
-        Row {
-            width: parent.width
-            MacWidgetText {
-                width: parent.width * 0.3
-                text: I18n.t("Сеть", "Network")
-                size: 12
-                weight: Font.DemiBold
-                role: "secondary"
-            }
-            MacWidgetText {
-                width: parent.width * 0.35
-                horizontalAlignment: Text.AlignRight
-                text: "↓ " + root.human(root.rx)
-                size: 12
-                weight: Font.Medium
-            }
-            MacWidgetText {
-                width: parent.width * 0.35
-                horizontalAlignment: Text.AlignRight
-                text: "↑ " + root.human(root.tx)
-                size: 12
-                weight: Font.Medium
-            }
-        }
-    }
 
     // ---- pixel and hell ----
     function vramOf() {
@@ -369,7 +252,7 @@ Item {
     // S: four numbers, two by two
     Grid {
         id: sGrid
-        visible: !root.mac && root.size === "s"
+        visible: root.size === "s"
         columns: 2
         columnSpacing: Theme.u * 6
         rowSpacing: Theme.u * 2
@@ -399,7 +282,7 @@ Item {
     // M and L: the meters (L: the last minute under CPU and GPU, the busiest programs at the end)
     Column {
         id: col
-        visible: !root.mac && root.size !== "s"
+        visible: root.size !== "s"
         width: parent.width
         spacing: Theme.u * 3
 

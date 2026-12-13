@@ -29,11 +29,6 @@ Item {
     property int decimals: 0
     property bool showValue: true
     readonly property string settingsSkin: Theme.settingsSkinFor(root.parent)
-    // the P5 settings window draws like the classic look, in its own colours
-    readonly property bool classicLike: settingsSkin === "classic" || settingsSkin === "p5"
-    // the Golden Gate skin's System Settings: a Mac slider — a thin track, the accent up to a
-    // round white knob
-    readonly property bool mac: settingsSkin === "goldengate"
     property real valueScale: 1
     readonly property bool dragging: mouse.pressed
     signal moved(real value)
@@ -82,7 +77,6 @@ Item {
 
     PxBox {
         id: track
-        visible: root.classicLike
         anchors.left: parent.left
         anchors.right: valueLabel.visible ? valueLabel.left : parent.right
         anchors.rightMargin: valueLabel.visible ? Theme.u * 4 : 0
@@ -108,44 +102,8 @@ Item {
         }
     }
 
-    Rectangle {
-        visible: root.mac
-        x: track.x
-        anchors.verticalCenter: track.verticalCenter
-        width: track.width
-        height: Serp.on ? Serp.px(6) : GoldenGate.px(4)  // serp-skin
-        radius: height / 2
-        color: Serp.on ? Serp.surface2 : GoldenGate.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.12)  // serp-skin
-        Rectangle {
-            width: Math.max(parent.height, thumb.x - track.x + thumb.width / 2)
-            height: parent.height
-            radius: parent.radius
-            color: GoldenGate.accent
-        }
-    }
-    Rectangle {
-        visible: !root.classicLike && !root.mac
-        x: track.x
-        y: track.y
-        width: track.width
-        height: track.height
-        radius: root.settingsSkin === "stream" ? Theme.u * 2 : height / 2
-        color: root.settingsSkin === "stream" ? Theme.streamPanel : Theme.windoseSticker
-        border.width: Math.max(1, Theme.u / 2)
-        border.color: root.settingsSkin === "stream" ? Theme.streamLive : Theme.windoseLine
-        Rectangle {
-            x: Theme.u
-            anchors.verticalCenter: parent.verticalCenter
-            width: Math.max(0, (parent.width - Theme.u * 2) * root.frac)
-            height: parent.height - Theme.u * 2
-            radius: parent.radius
-            color: root.settingsSkin === "stream" ? Theme.streamLive : Theme.windoseRose
-        }
-    }
-
     PxBox {
         id: thumb
-        visible: root.classicLike
         width: root.flatChrome ? Theme.fit(5) : Theme.u * 9
         height: root.flatChrome ? Theme.fit(10) : Theme.u * 12
         flat: root.flatChrome || root.p5 || Theme.zine
@@ -162,29 +120,6 @@ Item {
             ink: Theme.relic ? Theme.relicGold : Theme.edge
         }
     }
-    Rectangle {
-        visible: root.mac
-        width: GoldenGate.px(20)
-        height: width
-        radius: width / 2
-        anchors.verticalCenter: track.verticalCenter
-        x: thumb.x + (thumb.width - width) / 2
-        color: Serp.on ? Serp.accent : "#ffffff"  // serp-skin
-        border.width: Serp.on ? Serp.px(2) : 1  // serp-skin
-        border.color: Serp.on ? Serp.base : Qt.rgba(0, 0, 0, mouse.pressed ? 0.25 : 0.14)  // serp-skin
-    }
-    Rectangle {
-        visible: !root.classicLike && !root.mac
-        width: thumb.width
-        height: thumb.height
-        anchors.verticalCenter: track.verticalCenter
-        x: thumb.x
-        radius: root.settingsSkin === "windose" ? width / 2 : Theme.u * 2
-        color: root.settingsSkin === "stream" ? Theme.ngoSticker : Theme.windoseSticker
-        border.width: Math.max(1, Theme.u / 2)
-        border.color: root.settingsSkin === "stream" ? Theme.streamLive : Theme.windoseLine
-    }
-
     PxText {
         id: valueLabel
         visible: root.showValue

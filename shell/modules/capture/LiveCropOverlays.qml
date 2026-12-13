@@ -145,7 +145,7 @@ Scope {
                     width: win.previewWidth + inset * 2
                     height: chrome.height + picture.height + grip.height + inset * 2
                     prominent: Theme.relic
-                    edgeColor: obsButton.checked ? Theme.danger : Theme.relic ? Theme.relicGold : Serp.on ? Serp.accent : Theme.edge
+                    edgeColor: obsButton.checked ? Theme.danger : Theme.relic ? Theme.relicGold : Theme.edge
                     shadow: true
 
                     HoverHandler {
@@ -156,7 +156,7 @@ Scope {
                         id: chrome
                         width: parent.width
                         height: actions.buttonSize + win.u * 2
-                        color: Theme.relic ? Theme.faceAlt : Serp.on ? Serp.base : Theme.menuHeader
+                        color: Theme.relic ? Theme.faceAlt : Theme.menuHeader
                         opacity: card.chromeActive ? 1.0 : 0.42
                         Behavior on opacity {
                             NumberAnimation {

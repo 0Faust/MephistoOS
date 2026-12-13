@@ -341,8 +341,7 @@ Singleton {
             const sound = n.urgency === NotificationUrgency.Critical ? "error" : root.isScreenshot(entry) ? "screenshot" : Sounds.events.includes(own) ? own : "notify";
             if (root.isScreenshot(entry))
                 Achievements.note("screenshot");
-            // Golden Gate's shutter sounds under Do Not Disturb too (like a Mac's)
-            if (!dnd || (sound === "screenshot" && GoldenGate.on))
+            if (!dnd)
                 Sounds.play(sound);
         }
     }

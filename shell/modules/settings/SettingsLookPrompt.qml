@@ -6,7 +6,6 @@ import Quickshell.Wayland
 import qs.config
 import qs.services
 import qs.widgets
-import qs.modules.serp  // serp-skin
 
 // Asked once, over the Settings window the first time it opens: the familiar look (Windows 11)
 // or the new one (P5) — services/SettingsLook. The answer opens Settings again in the look picked;
@@ -15,7 +14,7 @@ import qs.modules.serp  // serp-skin
 PanelWindow {
     id: win
 
-    readonly property bool wanted: Config.ready && Config.setup.complete && !Config.settingsUi.lookAsked && !Quickshell.env("ANGELOS_TEST") && Quickshell.env("ANGELOS_SETTINGS_OLD") !== "1" && Config.settingsUi.skin !== "goldengate" && !(Angel.demon && HellLook.settingsPick !== "")
+    readonly property bool wanted: Config.ready && Config.setup.complete && !Config.settingsUi.lookAsked && !Quickshell.env("ANGELOS_TEST") && Quickshell.env("ANGELOS_SETTINGS_OLD") !== "1" && !(Angel.demon && HellLook.settingsPick !== "")
     property bool later: false
     screen: Shell.focusedScreen
     visible: wanted && Shell.settingsOpen && !later && !StreamMode.active && !Shell.setupLocked && !Shell.locked
@@ -27,7 +26,7 @@ PanelWindow {
     }
     // takes input: a question over Settings, a click beside the card is «later»
     exclusionMode: ExclusionMode.Ignore
-    color: Serp.on ? Qt.alpha(Serp.crust, 0.25) : Qt.alpha(Theme.shadow, 0.35)  // serp-skin
+    color: Qt.alpha(Theme.shadow, 0.35)
     WlrLayershell.namespace: "angelos-settings-look"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: visible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
@@ -51,7 +50,6 @@ PanelWindow {
 
     PxWindow {
         anchors.centerIn: parent
-        visible: !Serp.on  // serp-skin: SerpDialog* draws
         width: Theme.u * 220
         height: titleHeight + col.implicitHeight + Theme.pad * 2 + Theme.u * 8
         title: I18n.t("Настройки", "Settings")
@@ -98,8 +96,6 @@ PanelWindow {
             }
         }
     }
-
-    SerpDialogLook { id: serpDlg; host: win }  // serp-skin
 
     RightClickGuard {}
 }

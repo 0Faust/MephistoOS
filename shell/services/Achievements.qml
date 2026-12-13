@@ -470,7 +470,7 @@ Singleton {
         v.weekday = new Date().getDay();
         v.calmDays = Math.max(0, Math.floor((t - Math.max(from, Story.player.lastThrow || 0)) / 86400000));
         v.closeOwn = Object.keys(close).filter(c => Story.closeStepOf((close[c] || {}).points || 0) >= 3).length;
-        v.mac = GoldenGate.on;
+        v.mac = false;
         v.earned = earned;
         v.chapters = Object.keys(((Story.novelState || {}).done) || {}).length;
         return v;
@@ -557,9 +557,8 @@ Singleton {
                 root.note("lock");
         }
         function onStartScreenChanged() {
-            // the kind: the pixel skins' Start looks (Golden Gate's Spotlight is not one of them)
             if (Shell.startScreen !== "")
-                root.note("start.open", GoldenGate.on ? "" : StartPrefs.current);
+                root.note("start.open", StartPrefs.current);
         }
     }
     Connections {

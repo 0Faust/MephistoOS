@@ -35,7 +35,6 @@ CatPage {
         icon: "close"
         CatChoice {
             id: rightRow
-            present: !Theme.desktop10
             preview: "TaskClose"
             label: I18n.t("ПКМ по кнопке окна на панели", "Right-click a window button")
             hint: ({
@@ -95,11 +94,6 @@ CatPage {
         title: "Alt+Tab"
         advanced: true
         icon: "layers"
-        CatNote {
-            present: GoldenGate.on
-            dim: true
-            text: I18n.t("В Golden Gate Alt+Tab – маковский переключатель программ, стили ниже вернутся с другим скином.", "In Golden Gate Alt+Tab is the Mac app switcher; the styles below come back with another skin.")
-        }
         CatNote {
             dim: true
             text: I18n.t("Держи Alt и жми Tab, отпусти — переключится. Shift+Tab — назад, Esc — отмена, Delete — закрыть окно.", "Hold Alt and press Tab, let go to switch. Shift+Tab: back, Esc: cancel, Delete: close the window.")
@@ -341,9 +335,9 @@ CatPage {
         name: "kick"
         title: I18n.t("Окна", "Windows")
         icon: "window"
-        present: WindowPulse.supported && !GoldenGate.on
+        present: WindowPulse.supported
         CatToggle {
-            present: WindowPulse.supported && !GoldenGate.on
+            present: WindowPulse.supported
             label: I18n.t("Окна вздрагивают под бочку", "Windows spring on the kick")
             hint: I18n.t("Пока играет песня, на каждый удар бочки окна на миг становятся на пиксель-два больше. Окна во весь экран (игры, видео) не трогаются. Видно и на стриме.", "While a song plays, each kick makes the windows a pixel or two bigger for a moment. Fullscreen windows (games, videos) stay put. Shows on the stream too.")
             checked: Config.windows.kickPulse === true
@@ -356,27 +350,26 @@ CatPage {
         icon: "window"
         CatToggle {
             label: I18n.t("Desktop: окна как в обычной системе", "Desktop: windows as on a usual system")
-            hint: GoldenGate.on ? I18n.t("в Golden Gate всегда Desktop; на пиксельном скине вернётся то, что выбрано здесь", "Golden Gate is always Desktop; the pixel skins get back what is picked here") : Niri.nativeMinimize ? I18n.t("окна поверх друг друга, с заголовком и кнопками _ □ X, как в Windows: тащи за заголовок, к краю — половина экрана, в угол — четверть, вверх — во весь; потряс окно — остальные свернулись. Выключишь — Лента: колонки вернутся как были. Mod+Ctrl+Shift+M или значок на панели", "Windows over each other with a title bar and _ □ X, as in Windows: drag by the title, to an edge for half the screen, a corner for a quarter, the top for all of it; shake one and the rest minimize. Off, the Strip: the columns come back as they were. Mod+Ctrl+Shift+M or the bar's button") : I18n.t("окна открываются поверх друг друга и двигаются мышью, как в Windows. Выключишь — Лента: окна встанут в колонки", "Windows open over each other and move with the mouse, as in Windows. Off, the Strip: windows stand in columns")
-            enabled: !GoldenGate.on
+            hint: Niri.nativeMinimize ? I18n.t("окна поверх друг друга, с заголовком и кнопками _ □ X, как в Windows: тащи за заголовок, к краю — половина экрана, в угол — четверть, вверх — во весь; потряс окно — остальные свернулись. Выключишь — Лента: колонки вернутся как были. Mod+Ctrl+Shift+M или значок на панели", "Windows over each other with a title bar and _ □ X, as in Windows: drag by the title, to an edge for half the screen, a corner for a quarter, the top for all of it; shake one and the rest minimize. Off, the Strip: the columns come back as they were. Mod+Ctrl+Shift+M or the bar's button") : I18n.t("окна открываются поверх друг друга и двигаются мышью, как в Windows. Выключишь — Лента: окна встанут в колонки", "Windows open over each other and move with the mouse, as in Windows. Off, the Strip: windows stand in columns")
             checked: WindowConfig.floatAll
             onToggled: c => WindowConfig.setFloatAll(c)
         }
         CatToggle {
-            present: Niri.nativeMinimize && !GoldenGate.on
+            present: Niri.nativeMinimize
             label: I18n.t("Каждая сторона помнит свои окна", "Each side keeps its windows")
             hint: I18n.t("Лента и Desktop помнят свои окна: какие были свёрнуты, на каких столах и в каком порядке стояли колонки, где стояли окна в Desktop. Вернёшься на сторону — всё станет как было.", "The Strip and Desktop each remember their windows: which were minimized, on which desks and in what column order, where they stood in Desktop. Come back to a side and it's as it was.")
             checked: Config.windows.stackMemory === true
             onToggled: c => Config.windows.stackMemory = c
         }
         CatToggle {
-            present: Niri.nativeMinimize && !GoldenGate.on
+            present: Niri.nativeMinimize
             label: I18n.t("Бросок окон между столами", "Throwing windows between desks")
             hint: I18n.t("Входишь в Desktop — окна с других столов прилетают по одному, каждое своей дорогой; с дальних врезаются в верх экрана, и монитор «ломается»: чёрное пятно растёкшейся матрицы, линии, битые пиксели. Сначала заживают пиксели, потом втягивается пятно. Выходишь — окна улетают вниз. Звуки — в «Системных звуках».", "Entering Desktop, the windows of other desks fly in one by one, each its own way; the far ones slam into the top and the monitor breaks: a black blot of leaked crystal, lines, dead pixels. The pixels heal first, then the blot pulls back. Leaving, they fall off the bottom. Sounds are in System sounds.")
             checked: Config.windows.deskThrow
             onToggled: c => Config.windows.deskThrow = c
         }
         CatLink {
-            present: WindowPulse.supported && !GoldenGate.on
+            present: WindowPulse.supported
             label: I18n.t("Окна вздрагивают под бочку", "Windows spring on the kick")
             hint: I18n.t("в «Музыке и ритме»", "In Music and rhythm")
             page: "rhythm"
@@ -390,7 +383,7 @@ CatPage {
             onToggled: c => Config.windows.ditherWheel = c
         }
         CatChoice {
-            present: Niri.nativeMinimize && !GoldenGate.on && Config.windows.deskThrow
+            present: Niri.nativeMinimize && Config.windows.deskThrow
             label: I18n.t("Сила броска", "How hard they're thrown")
             hint: Config.windows.deskThrowFeel === "calm" ? I18n.t("окна прилетают быстро и садятся со стуком, экран не ломается", "The windows come quickly and land with a knock; the screen doesn't break") : Config.windows.deskThrowFeel === "wild" ? I18n.t("паузы между окнами дольше, за ними пиксельный шлейф, экран трясёт сильнее, пятно больше и держится ~11 с", "Longer pauses between windows, pixel trails behind them, a harder shake, a bigger blot that lasts ~11 s") : I18n.t("дальние окна по одному, с замиранием на ударе и шлейфом; экран ломается на ~8 с", "The far windows one by one, freezing at the hit, with a trail; the screen breaks for ~8 s")
             model: [
@@ -411,7 +404,6 @@ CatPage {
             onActivated: v => Config.windows.deskThrowFeel = v
         }
         CatChoice {
-            present: !GoldenGate.on
             label: I18n.t("Кнопки окна", "Window buttons")
             hint: Config.windows.buttonLook === "keys" ? I18n.t("квадратные клавиши с тёмной обводкой, «закрыть» на красном — у заголовков angelOS и у GTK-программ", "Square keys with a dark outline, close on red: angelOS's title bars and GTK apps") : I18n.t("только значки × _ □, под мышью — плашка, у «закрыть» красная — у заголовков angelOS и у GTK-программ", "Just the glyphs × _ □, a plate under the pointer, red for close: angelOS's title bars and GTK apps")
             model: [
@@ -507,35 +499,35 @@ CatPage {
                 })
         }
         CatToggle {
-            present: Niri.nativeMinimize && !GoldenGate.on
+            present: Niri.nativeMinimize
             label: I18n.t("Пиксельные углы", "Pixel corners")
             hint: I18n.t("Углы окон программ — пиксельной лесенкой.", "App window corners as a pixel staircase.")
             checked: Config.windows.pixelCorners
             onToggled: c => Config.windows.pixelCorners = c
         }
         CatToggle {
-            present: Niri.nativeMinimize && !GoldenGate.on
+            present: Niri.nativeMinimize
             label: I18n.t("Пиксельные тени", "Pixel shadows")
             hint: I18n.t("тень под окнами из точек, редеющих к краю; у активного окна — свечение цветом акцента. Только в Ленте: в Desktop окна без теней", "Shadows of dots thinning out at the edge; the focused window glows in the accent. Strip only: Desktop windows have none")
             checked: Config.windows.pixelShadow
             onToggled: c => Config.windows.pixelShadow = c
         }
         CatToggle {
-            present: Niri.nativeMinimize && !GoldenGate.on
+            present: Niri.nativeMinimize
             label: I18n.t("Пиксельный обзор", "Pixel overview")
             hint: I18n.t("обзор всех столов (Win+Tab): чёткие миниатюры без размытия, пиксельная рамка и номер у каждого стола", "The overview of all desks (Win+Tab): sharp thumbnails without blur, a pixel frame and a number by each desk")
             checked: Config.windows.pixelOverview
             onToggled: c => Config.windows.pixelOverview = c
         }
         CatToggle {
-            present: Niri.nativeMinimize && !GoldenGate.on
+            present: Niri.nativeMinimize
             label: I18n.t("Тусклые неактивные окна", "Dim inactive windows")
             hint: I18n.t("поверх окон, в которых ты сейчас не работаешь, — редкая сетка тёмных точек. Только в Ленте: в Desktop окна без точек", "A sparse grid of dark dots over the windows you aren't working in. Strip only: Desktop windows have none")
             checked: Config.windows.inactiveDim
             onToggled: c => Config.windows.inactiveDim = c
         }
         CatCustom {
-            present: Niri.nativeMinimize && !GoldenGate.on && Config.windows.inactiveDim
+            present: Niri.nativeMinimize && Config.windows.inactiveDim
             label: I18n.t("На мониторах", "On the monitors")
             hint: I18n.t("ни один не выбран — на всех; на рабочих мониторах точки лучше выключить", "none picked: on all of them; better off on the monitors you work on")
             CatBox {
@@ -891,7 +883,7 @@ CatPage {
         }
         CatChoice {
             // Desktop on a pixel skin: always _ □ X (services/ThemeExport)
-            present: Config.decor.gtkButtons && !(WindowConfig.floatAll && !GoldenGate.on)
+            present: Config.decor.gtkButtons && !WindowConfig.floatAll
             label: I18n.t("Кнопки в заголовке", "Title bar buttons")
             model: [
                 {

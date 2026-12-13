@@ -18,14 +18,12 @@ import qs.widgets
 // and run only in the widget's face (`face`, DesktopWidgetHost) — its input copy (shown over
 // the player's buttons) would share the FIFO and the config. A watchdog restarts a
 // cava that stopped printing frames (B4).
-// macOS look (DesktopWidgets.macLook): round-capped capsules in the theme's two accents.
 Item {
     id: root
 
     property string screenName
     property var widget
     property bool face: true                 // the input copy draws nothing and runs nothing
-    property bool mac: DesktopWidgets.macLook
     property int rows: 14                    // the pixel bars' height, in blocks
     property real fitWidth: 0                // > 0: the bars stretch to this width
     readonly property bool passive: true     // nothing to click: no input copy needed
@@ -127,13 +125,11 @@ Item {
     readonly property string conf: Quickshell.env("HOME") + "/.cache/angelos/cava-" + (widget ? widget.uid : "x") + ".conf"
     readonly property string fifo: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/angelos-cava-" + (widget ? widget.uid : "x") + ".fifo"
 
-    readonly property int macBar: DesktopWidgets.mpx(bars > 40 ? 4 : 5)
-    readonly property int macGap: DesktopWidgets.mpx(3)
     readonly property int block: Theme.u * 2
     readonly property int blockGap: Math.max(1, Theme.u / 2)
     readonly property int barW: fitWidth > 0 ? Math.max(Theme.u, Math.floor((fitWidth - Theme.u * (bars - 1)) / bars)) : Theme.u * 2
-    implicitWidth: mac ? bars * (macBar + macGap) - macGap : fitWidth > 0 ? fitWidth : Theme.u * 6 * bars / 2 + Theme.u * 4
-    implicitHeight: mac ? DesktopWidgets.mpx(88) : rows * (block + blockGap) + Theme.u * 9
+    implicitWidth: fitWidth > 0 ? fitWidth : Theme.u * 6 * bars / 2 + Theme.u * 4
+    implicitHeight: rows * (block + blockGap) + Theme.u * 9
 
     FileView {
         id: confFile
@@ -231,63 +227,18 @@ Item {
     }
 
     PxText {
-        visible: root.missing && !root.mac
+        visible: root.missing
         anchors.centerIn: parent
         text: I18n.t("нужен cava: sudo pacman -S cava", "needs cava: sudo pacman -S cava")
         dim: true
     }
 
-    // ---- macOS look ----
-    MacWidgetText {
-        visible: root.missing && root.mac
-        anchors.centerIn: parent
-        width: parent.width
-        horizontalAlignment: Text.AlignHCenter
-        wrapMode: Text.Wrap
-        text: I18n.t("Нужен cava: sudo pacman -S cava", "Needs cava: sudo pacman -S cava")
-        role: "secondary"
-    }
     Row {
-        visible: root.mac && !root.missing
-        anchors.bottom: parent.bottom
-        anchors.horizontalCenter: parent.horizontalCenter
-        spacing: root.macGap
-        Repeater {
-            model: root.mac ? root.bars : 0
-            Item {
-                id: capsule
-                required property int index
-                width: root.macBar
-                height: root.height
-                Rectangle {
-                    anchors.bottom: parent.bottom
-                    width: parent.width
-                    height: Math.max(width, (root.levels[capsule.index] || 0) * parent.height)
-                    radius: width / 2
-                    antialiasing: true
-                    gradient: Gradient {
-                        GradientStop {
-                            position: 0
-                            color: DesktopWidgets.macColors[0]
-                        }
-                        GradientStop {
-                            position: 1
-                            color: DesktopWidgets.macColors[1]
-                        }
-                    }
-                    opacity: (root.levels[capsule.index] || 0) > 0.01 ? 1 : 0.35
-                }
-            }
-        }
-    }
-
-    Row {
-        visible: !root.mac
         anchors.bottom: parent.bottom
         anchors.horizontalCenter: parent.horizontalCenter
         spacing: Theme.u
         Repeater {
-            model: root.mac ? 0 : root.bars
+            model: root.bars
             Item {
                 id: bar
                 required property int index
@@ -311,7 +262,7 @@ Item {
                     anchors.bottom: parent.bottom
                     spacing: root.blockGap
                     Repeater {
-                        model: root.mac ? 0 : root.rows
+                        model: root.rows
                         Rectangle {
                             required property int index
                             // the Column stacks downwards and skips the hidden: the first lit

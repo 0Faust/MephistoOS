@@ -51,7 +51,7 @@ Singleton {
     // bar it stays), not slid away. Out of sight its notifications, the volume, the game's cards
     // and the moments go the usual way, as on Windows, and the lyrics back to the bar
     function seen(name) {
-        return on(name) && (!hidden || GoldenGate.haloInBar) && !dodged.includes(name);
+        return on(name) && !hidden && !dodged.includes(name);
     }
     readonly property bool seenSomewhere: Shell.screens.some(s => seen(s.name))
 

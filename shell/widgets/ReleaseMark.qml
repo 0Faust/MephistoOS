@@ -9,7 +9,7 @@ import qs.services
 // so every new release names itself. It sits in a free corner: none a desktop widget covers
 // (`obstacles`: the widgets' faces) and not the angel's (modules/y2k/AngelHelper stands in a
 // bottom corner of her screen), off the bar's edge; Config.wallpaper.releaseMarkCorner
-// pins one. Not in Golden Gate, not before the first release.
+// pins one. Not before the first release.
 Item {
     id: root
 
@@ -18,7 +18,7 @@ Item {
     property var backdropRelease: null
 
     readonly property var release: backdropRelease || Updates.release
-    readonly property bool wanted: Config.wallpaper.releaseMark && !!release && !!release.number && !GoldenGate.on
+    readonly property bool wanted: Config.wallpaper.releaseMark && !!release && !!release.number
     // a layered scene showing the release's name behind its leaves (WallpaperView) already says it
     readonly property var ws: Niri.activeWorkspace(screenName)
     readonly property string scene: Wallpapers.sceneOf(Wallpapers.resolve(screenName, ws ? ws.idx : 1))

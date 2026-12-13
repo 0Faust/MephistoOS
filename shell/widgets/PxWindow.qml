@@ -11,15 +11,11 @@ Item {
     Accessible.name: title
 
     property bool hell: false
-    // the settings skins (Config.settingsUi.skin): "" / classic, windose (a candy NGO window:
-    // pink rim, ink outline, white buttons) or stream (a broadcast panel with a LIVE pill)
-    property string skin: Config.settingsUi.skin === "windose" ? "windose" : ""
-    readonly property bool windose: skin === "windose" && !hell
-    readonly property bool streamSkin: skin === "stream" && !hell
-    readonly property bool relic: Theme.relic && !hell && !windose && !streamSkin
-    readonly property string settingsSkin: windose ? "windose" : streamSkin ? "stream" : "classic"
+    property string skin: ""
+    readonly property bool relic: Theme.relic && !hell
+    readonly property string settingsSkin: "classic"
     // the window by day: the title a solid plate, a rule of the outline's colour under it
-    readonly property bool zine: Theme.zine && !hell && !windose && !streamSkin
+    readonly property bool zine: Theme.zine && !hell
     property bool flamesLive: true         // (kept for plugins: hell's rim is still now, HellAmbient moves it)
     property bool trim: true               // hell's rim (a copy drawn over its twin leaves it to it)
     // a desktop widget in the Relic skin: wider padding and the blackletter title (the frame comes
@@ -62,10 +58,10 @@ Item {
         prominent: root.active && (!root.compact || root.relic)
         outline: true
         hell: root.hell
-        color: root.windose ? Theme.windosePaper : root.streamSkin ? Theme.streamBg : root.hell && root.bodyColor.a > 0 ? Theme.hellPanel : root.relic ? Theme.desk : root.bodyColor
-        edgeColor: root.windose ? Theme.windoseLine : root.hell ? Theme.hellEdge : Theme.edge
-        hiColor: root.windose ? Theme.mix(Theme.windosePaper, Theme.text, 0.15) : root.hell ? Theme.hellHi : Theme.hi
-        loColor: root.windose ? Theme.windoseLine : root.hell ? Theme.hellLo : Theme.lo
+        color: root.hell && root.bodyColor.a > 0 ? Theme.hellPanel : root.relic ? Theme.desk : root.bodyColor
+        edgeColor: root.hell ? Theme.hellEdge : Theme.edge
+        hiColor: root.hell ? Theme.hellHi : Theme.hi
+        loColor: root.hell ? Theme.hellLo : Theme.lo
         shadow: root.shadow
         shadowColor: root.hell ? Qt.alpha(Theme.shadow, Theme.shadowAlpha) : Theme.popShadow
     }
@@ -88,9 +84,9 @@ Item {
         y: frame.inset + Theme.u * (root.gilded ? 4 : 1) + (widgetFrame9Slice.visible ? Theme.u * (root.gilded ? 3 : 2) : 0)
         width: root.width - 2 * x
         height: root.titleHeight
-        color: widgetFrame9Slice.visible ? "transparent" : root.windose ? Theme.windoseRose : root.streamSkin ? Theme.streamPanel : root.hell ? (root.active ? Theme.mix(Theme.hellFaceAlt, Theme.hellRim, 0.25) : Theme.hellFace) : root.relic ? (root.active ? (Theme.relicDark ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.22) : Theme.title1) : Theme.face) : root.active ? (root.zine ? Theme.title1 : Theme.menuHeader) : Theme.faceAlt
-        // Windose: the candy gradient; Relic: crimson-to-obsidian (dark) or calm vellum-stone (light)
-        gradient: root.windose ? candy : (root.relic && root.active && !widgetFrame9Slice.visible) ? (Theme.relicDark ? relicGrad : relicLightGrad) : null
+        color: widgetFrame9Slice.visible ? "transparent" : root.hell ? (root.active ? Theme.mix(Theme.hellFaceAlt, Theme.hellRim, 0.25) : Theme.hellFace) : root.relic ? (root.active ? (Theme.relicDark ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.22) : Theme.title1) : Theme.face) : root.active ? (root.zine ? Theme.title1 : Theme.menuHeader) : Theme.faceAlt
+        // Relic: crimson-to-obsidian (dark) or calm vellum-stone (light)
+        gradient: (root.relic && root.active && !widgetFrame9Slice.visible) ? (Theme.relicDark ? relicGrad : relicLightGrad) : null
         Gradient {
             id: relicGrad
             orientation: Gradient.Horizontal
@@ -102,18 +98,6 @@ Item {
             orientation: Gradient.Horizontal
             GradientStop { position: 0; color: "#d5cbb8" }
             GradientStop { position: 1; color: "#e4ddd0" }
-        }
-        Gradient {
-            id: candy
-            orientation: Gradient.Horizontal
-            GradientStop {
-                position: 0
-                color: Theme.windoseRose
-            }
-            GradientStop {
-                position: 1
-                color: Theme.windoseLavender
-            }
         }
 
         MouseArea {
@@ -132,29 +116,12 @@ Item {
             PxIcon {
                 name: root.icon
                 anchors.verticalCenter: parent.verticalCenter
-                ink: root.hell ? Theme.hellEdge : root.windose ? Theme.windoseInk : root.relic ? (Theme.relicDark ? "#090407" : Theme.edge) : Theme.edge
-                fill: root.hell ? Theme.hellTextDim : root.windose ? Theme.windoseSticker : root.relic ? Theme.relicGold : "#ffffff"
-                light: root.hell ? Theme.hellText : root.windose ? Theme.windoseLavender : root.relic ? (Theme.relicDark ? "#faecc8" : Theme.hi) : Theme.accent3
-                fill2: root.hell ? Theme.hellRim : root.windose ? Theme.windoseRose : root.relic ? Theme.relicCrimson : "#ffffff"
-                body: root.hell ? Theme.hellFace : root.windose ? Theme.windoseSticker : root.relic ? Theme.faceAlt : "#ffffff"
+                ink: root.hell ? Theme.hellEdge : root.relic ? (Theme.relicDark ? "#090407" : Theme.edge) : Theme.edge
+                fill: root.hell ? Theme.hellTextDim : root.relic ? Theme.relicGold : "#ffffff"
+                light: root.hell ? Theme.hellText : root.relic ? (Theme.relicDark ? "#faecc8" : Theme.hi) : Theme.accent3
+                fill2: root.hell ? Theme.hellRim : root.relic ? Theme.relicCrimson : "#ffffff"
+                body: root.hell ? Theme.hellFace : root.relic ? Theme.faceAlt : "#ffffff"
                 bad: root.hell ? Theme.hellAccent : Theme.danger
-            }
-            // stream: the red LIVE pill before the title
-            Rectangle {
-                visible: root.streamSkin
-                anchors.verticalCenter: parent.verticalCenter
-                width: liveLabel.implicitWidth + Theme.u * 6
-                height: liveLabel.implicitHeight + Theme.u
-                radius: height / 2
-                color: Theme.streamLive
-                PxText {
-                    id: liveLabel
-                    anchors.centerIn: parent
-                    text: "● LIVE"
-                    kind: "tiny"
-                    font.bold: true
-                    color: Theme.selectText
-                }
             }
             PxText {
                 text: root.title
@@ -163,10 +130,9 @@ Item {
                 readonly property bool gothic: (root.hell || relicTitle) && Theme.latin(root.title)
                 font.family: gothic ? Theme.fontHell : root.compact ? Theme.fontBody : Theme.fontTitle
                 font.pixelSize: gothic ? Theme.hellPx(Theme.fs) : root.compact ? Theme.sizeBody : Theme.sizeTitle
-                font.bold: root.windose
-                antialiasing: relicTitle ? false : !(fractional && !script && !mac)
-                renderType: relicTitle ? Text.NativeRendering : script || mac || zoomed ? Text.QtRendering : Text.NativeRendering
-                color: root.windose ? Theme.text : root.streamSkin ? Theme.streamText : root.hell ? Theme.hellText : root.gilded ? Theme.relicInk : root.zine && root.active ? Theme.titleText : Theme.text
+                antialiasing: relicTitle ? false : !(fractional && !script)
+                renderType: relicTitle ? Text.NativeRendering : script || zoomed ? Text.QtRendering : Text.NativeRendering
+                color: root.hell ? Theme.hellText : root.gilded ? Theme.relicInk : root.zine && root.active ? Theme.titleText : Theme.text
                 style: root.gilded && Theme.relicDark ? Text.Outline : Text.Normal
                 styleColor: root.gilded && Theme.relicDark ? "#090407" : Qt.alpha(Theme.edge, 0.45)
                 anchors.verticalCenter: parent.verticalCenter
@@ -232,15 +198,15 @@ Item {
                         anchors.fill: parent
                         sunken: tbMouse.pressed
                         hell: root.hell
-                        edgeColor: root.windose ? Theme.windoseLine : root.hell ? Theme.hellEdge : root.relic && (tb.modelData.id === "close" || tbMouse.containsMouse) ? Theme.relicGold : Theme.edge
-                        color: root.relic && tb.modelData.id === "close" ? (tbMouse.containsMouse ? Qt.lighter(Theme.relicCrimson, 1.15) : Theme.relicCrimson) : tbMouse.containsMouse && tb.modelData.id === "close" ? (root.hell ? Theme.hellBlood : Theme.danger) : root.windose ? Theme.windoseSticker : root.streamSkin ? Theme.streamBg : root.hell ? Theme.hellFace : Theme.face
+                        edgeColor: root.hell ? Theme.hellEdge : root.relic && (tb.modelData.id === "close" || tbMouse.containsMouse) ? Theme.relicGold : Theme.edge
+                        color: root.relic && tb.modelData.id === "close" ? (tbMouse.containsMouse ? Qt.lighter(Theme.relicCrimson, 1.15) : Theme.relicCrimson) : tbMouse.containsMouse && tb.modelData.id === "close" ? (root.hell ? Theme.hellBlood : Theme.danger) : root.hell ? Theme.hellFace : Theme.face
                     }
                     PxIcon {
                         anchors.centerIn: parent
                         anchors.horizontalCenterOffset: tbMouse.pressed ? Theme.u : 0
                         name: tb.modelData.icon
                         pixel: Math.max(1, Math.floor(Theme.u * (root.compact ? 0.5 : 1)))
-                        ink: (root.relic && tb.modelData.id === "close") || (tbMouse.containsMouse && tb.modelData.id === "close") ? "#ffffff" : root.windose ? Theme.windoseInk : root.streamSkin ? Theme.streamText : root.hell ? Theme.hellText : (Theme.dark ? Theme.text : Theme.edge)
+                        ink: (root.relic && tb.modelData.id === "close") || (tbMouse.containsMouse && tb.modelData.id === "close") ? "#ffffff" : root.hell ? Theme.hellText : (Theme.dark ? Theme.text : Theme.edge)
                     }
                     MouseArea {
                         id: tbMouse
@@ -306,15 +272,6 @@ Item {
             rightMargin: frame.inset + root.bodyPadding + (widgetFrame9Slice.visible ? Theme.u * 4 : 0)
             bottomMargin: frame.inset + root.bodyPadding + (widgetFrame9Slice.visible ? Theme.u * 5 : 0)
         }
-    }
-
-    WindoseDecor {
-        visible: root.windose && !root.compact && root.width >= Theme.u * 180 && root.height >= Theme.u * 110
-        x: bar.x + Theme.u
-        y: bar.y + bar.height + Theme.u
-        width: bar.width - Theme.u * 2
-        height: root.height - y - frame.inset - Theme.u
-        z: 2
     }
 
     // ---- hell's rim: over the frame and the title, no input ----

@@ -27,20 +27,12 @@ PxButton {
     onClicked: pop.toggle()
 
     // built when the pointer comes to the button, gone a while after it closed (LazyPopup)
-    // (Desktop 10: Windows 10's network flyout)
     LazyPopup {
         id: pop
-        panelId: Theme.desktop10 ? "desktop10-network" : "wired"
+        panelId: "wired"
         anchorItem: root
         warm: root.hovered
-        popup: Theme.desktop10 ? flyout : classic
-    }
-    Component {
-        id: flyout
-        Desktop10NetworkFlyout {
-            anchorItem: root
-            above: root.above
-        }
+        popup: classic
     }
     Component {
         id: classic

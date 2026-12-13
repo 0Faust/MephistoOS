@@ -14,11 +14,9 @@ Singleton {
     id: root
 
     property var data: ({})
-    // the Golden Gate skin has a tree of its own (tree.json "mac"): its look-and-feel pages and the
-    // system pages without the pixel skins' groups; the pixel tree is not shown meanwhile
-    readonly property bool mac: GoldenGate.on && !!data.mac
-    readonly property bool desktop10: Theme.desktop10 && !(Angel.demon && HellLook.settingsPick !== "")
-    readonly property var tree: mac ? data.mac : data
+    readonly property bool mac: false
+    readonly property bool desktop10: false
+    readonly property var tree: data
     FileView {
         id: file
         path: Quickshell.shellDir + "/modules/settings/tree.json"
@@ -85,13 +83,8 @@ Singleton {
             }))
     // "needs": the hardware a page is about ("battery", "touchpad", "laptop"): a desktop doesn't
     // see the laptop's pages, in developer mode neither (the laptop stand fakes one to look)
-    // Desktop 10's own pages, the ones with nothing that works there and the groups it drops
-    // (tree.json "desktop10")
-    readonly property var d10: desktop10 && data.desktop10 || ({})
-    readonly property var desktop10Without: d10.without || []
-    readonly property var desktop10Drop: d10.drop || []
     function shown(p) {
-        return !!p && !(desktop10 && desktop10Without.includes(p.id)) && (!p.owner || Owner.enabled) && (!p.developer || Config.developer.enabled) && (!p.game || Story.enabled) && (!p.needs || Laptop.has(p.needs));
+        return !!p && (!p.owner || Owner.enabled) && (!p.developer || Config.developer.enabled) && (!p.game || Story.enabled) && (!p.needs || Laptop.has(p.needs));
     }
     // every page of the tree (the hidden ones too), id -> {id, label, icon, hint, blocks, open,
     // category, owner, developer}; "open": its groups shown open (a page of sub-pages only)
@@ -109,17 +102,13 @@ Singleton {
             };
         for (const c of tree.categories || []) {
             for (const p of c.pages || []) {
-                // in hell the wallpaper page stays hell's
-                const ov = (d10.pages || {})[p.id] && !(p.id === "wallpaper" && Wallpapers.hellOn) ? d10.pages[p.id] : null;
-                const q = ov ? Object.assign({}, p, ov) : p;
-                const keep = b => !desktop10Drop.includes(b);
-                const top = ov && ov.blocks ? ov.blocks : (p.blocks || []).filter(keep);
-                const more = ov && ov.more ? ov.more : (p.more || []).filter(keep);
+                const top = p.blocks || [];
+                const more = p.more || [];
                 m[p.id] = {
                     "id": p.id,
-                    "label": label(q),
+                    "label": label(p),
                     "icon": p.icon || c.icon,
-                    "hint": hint(q),
+                    "hint": hint(p),
                     // every group of the page; "top" shows at once, "more" folded under «Ещё…»
                     "blocks": top.concat(more),
                     "top": top,
@@ -127,9 +116,9 @@ Singleton {
                     // pages next door ("lens", "game:y2k/hell" — a page, and a group on it)
                     "links": p.links || [],
                     // a live preview over the page: {scene (widgets/previews), key: "section.key" its variant}
-                    "preview": ov && "preview" in ov ? ov.preview : p.preview || null,
+                    "preview": p.preview || null,
                     "open": p.open || [],
-                    "category": ov && ov.category || c.id,
+                    "category": c.id,
                     "owner": !!p.owner,
                     "developer": !!p.developer,
                     "game": !!p.game,

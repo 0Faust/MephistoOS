@@ -12,7 +12,7 @@ Singleton {
     id: root
 
     property bool supported: false
-    readonly property bool on: supported && Config.ready && Config.windows.kickPulse === true && !GoldenGate.on
+    readonly property bool on: supported && Config.ready && Config.windows.kickPulse === true
     onOnChanged: Bass.windowsListen = on
     Component.onCompleted: {
         if (!Niri.available)

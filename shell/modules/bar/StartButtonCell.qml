@@ -22,8 +22,8 @@ PxButton {
         return Math.round(unit * n);
     }
     // the face's ink, as PxButton picks it for its own icon
-    readonly property color ink: mac ? GoldenGate.label : settingsSkin !== "classic" ? (accent || checked ? Theme.selectText : Theme.text) : accent ? Theme.selectText : (Theme.dark ? Theme.text : Theme.edge)
-    readonly property color textInk: mac ? GoldenGate.label : accent || (checked && settingsSkin !== "classic") ? Theme.selectText : Theme.text
+    readonly property color ink: settingsSkin !== "classic" ? (accent || checked ? Theme.selectText : Theme.text) : accent ? Theme.selectText : (Theme.dark ? Theme.text : Theme.edge)
+    readonly property color textInk: accent || (checked && settingsSkin !== "classic") ? Theme.selectText : Theme.text
 
     width: px(15)
     height: px(15)
@@ -31,8 +31,8 @@ PxButton {
     Accessible.name: button.label || ""
 
     Column {
-        x: Math.floor((root.width - width) / 2) + (root.down && !root.mac ? root.iu : 0)
-        y: Math.floor((root.height - height) / 2) + (root.down && !root.mac ? root.iu : 0)
+        x: Math.floor((root.width - width) / 2) + (root.down ? root.iu : 0)
+        y: Math.floor((root.height - height) / 2) + (root.down ? root.iu : 0)
         spacing: root.px(2)
         Item {
             x: Math.floor((parent.width - width) / 2)

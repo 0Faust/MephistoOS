@@ -483,18 +483,14 @@ Item {
         id: artFrom
         Item {
             readonly property real room: parent ? parent.room : Theme.u * 200
-            implicitWidth: Config.setup.from === "mac" ? Math.round(room * 0.8) : pic.width
-            implicitHeight: Config.setup.from === "mac" ? Math.round(room * 0.5) : pic.height
+            implicitWidth: pic.width
+            implicitHeight: pic.height
             FromPic {
                 id: pic
-                visible: Config.setup.from !== "" && Config.setup.from !== "mac"
+                visible: Config.setup.from !== ""
                 anchors.centerIn: parent
                 kind: Config.setup.from
                 pixel: Theme.u * 6
-            }
-            GoldenGateMini {
-                visible: Config.setup.from === "mac"
-                anchors.fill: parent
             }
             PxIcon {
                 visible: Config.setup.from === ""
@@ -783,8 +779,7 @@ Item {
         }
     }
 
-    // the look: the pixel angelOS or Golden Gate (a Mac's; its keys only if asked for).
-    // Config.setup.from says "mac" for the hints further on
+    // the look: classic pixel angelOS or Relic
     Component {
         id: from
         Column {
@@ -796,8 +791,8 @@ Item {
                     width: parent.cardWidth
                     label: I18n.t("Пиксельный angelOS", "The pixel angelOS")
                     hint: I18n.t("панель, Нимб и окна в пикселях", "the bar, the Halo and the windows in pixels")
-                    checked: Config.settingsUi.skin !== "goldengate"
-                    onPicked: root.pickSkin(false)
+                    checked: Config.settingsUi.skin !== "relic"
+                    onPicked: root.pickSkin("classic")
                     PxIcon {
                         anchors.horizontalCenter: parent.horizontalCenter
                         name: "window"
@@ -806,32 +801,23 @@ Item {
                 }
                 Choice {
                     width: parent.cardWidth
-                    label: "Golden Gate"
-                    hint: I18n.t("вид как на Mac: строка меню, Dock, Spotlight; окна всегда поверх друг друга", "a Mac's look: the menu bar, the Dock, Spotlight; windows always over each other")
-                    checked: Config.settingsUi.skin === "goldengate"
-                    onPicked: root.pickSkin(true)
-                    FromPic {
+                    label: "Relic"
+                    hint: I18n.t("античная графика и чистые линии", "antique graphics and clean lines")
+                    checked: Config.settingsUi.skin === "relic"
+                    onPicked: root.pickSkin("relic")
+                    PxIcon {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        kind: "mac"
-                        pixel: Theme.u * 3
+                        name: "sparkle"
+                        pixel: Theme.u * 4
                     }
                 }
             }
-            PxToggle {
-                visible: Config.settingsUi.skin === "goldengate"
-                width: parent.width
-                // (spelt out: the pixel font has no ⌘)
-                text: I18n.t("Сочетания клавиш как на Mac: Command — это клавиша Windows (Win+Q завершить, Win+W закрыть окно, Win+Пробел Spotlight…)", "Mac keyboard shortcuts: Command is the Windows key (Win+Q quit, Win+W close window, Win+Space Spotlight…)")
-                checked: Config.mac.keys
-                onToggled: v => Config.mac.keys = v
-            }
         }
     }
-    function pickSkin(mac) {
-        Config.setup.from = mac ? "mac" : "";
-        GoldenGate.setSkin(mac ? "goldengate" : "classic");
+    function pickSkin(skin) {
+        Config.setup.from = "";
+        Config.settingsUi.skin = skin === "relic" ? "relic" : "classic";
         Config.settingsUi.skinChosen = true;
-        wizard.macByWizard = mac;
     }
     // a little picture of each system, drawn in pixels (no logos: shapes that recall them)
     component FromPic: Item {
@@ -856,11 +842,6 @@ Item {
                     color: Theme.accent
                 }
             }
-        }
-        // a Mac: a little Golden Gate desktop
-        GoldenGateMini {
-            visible: fp.kind === "mac"
-            anchors.fill: parent
         }
         PxIcon {
             visible: fp.kind === "linux" || fp.kind === "new"
@@ -999,7 +980,7 @@ Item {
                 wrapMode: Text.Wrap
                 kind: "tiny"
                 dim: true
-                text: Config.settingsUi.skin === "goldengate" && Config.mac.keys ? I18n.t("Листать ленту: Mod+Shift+колесо мыши. Окно на весь экран — двойной щелчок по заголовку.", "Scroll the ribbon: Mod+Shift+mouse wheel. Full screen: double-click the title bar.") : I18n.t("Листать ленту: Mod+← / Mod+→ или Mod+Shift+колесо мыши. Окно во всю ширину — Mod+Shift+F, во весь экран — Mod+F.", "Scroll the ribbon: Mod+← / Mod+→ or Mod+Shift+mouse wheel. Full width: Mod+Shift+F, full screen: Mod+F.")
+                text: I18n.t("Листать ленту: Mod+← / Mod+→ или Mod+Shift+колесо мыши. Окно во всю ширину — Mod+Shift+F, во весь экран — Mod+F.", "Scroll the ribbon: Mod+← / Mod+→ or Mod+Shift+mouse wheel. Full width: Mod+Shift+F, full screen: Mod+F.")
             }
         }
     }
@@ -2250,8 +2231,7 @@ Item {
         Column {
             spacing: Theme.u * 4
             Repeater {
-                readonly property bool macKeys: Config.settingsUi.skin === "goldengate" && Config.mac.keys
-                model: [[["Mod", "Space"], macKeys ? "Spotlight" : I18n.t("программы", "apps")], [["Mod", "S"], I18n.t("настройки", "Settings")], macKeys ? [["Mod", "W"], I18n.t("закрыть окно", "close a window")] : [["Mod", "Q"], I18n.t("закрыть окно", "close a window")], macKeys ? [["Mod", "Shift", I18n.t("колесо", "wheel")], I18n.t("листать ленту окон", "scroll the window ribbon")] : [["Mod", "←", "→"], I18n.t("листать ленту окон", "scroll the window ribbon")], [["Mod", "Shift", "Esc"], I18n.t("все сочетания клавиш", "every shortcut")]]
+                model: [[["Mod", "Space"], I18n.t("программы", "apps")], [["Mod", "S"], I18n.t("настройки", "Settings")], [["Mod", "Q"], I18n.t("закрыть окно", "close a window")], [["Mod", "←", "→"], I18n.t("листать ленту окон", "scroll the window ribbon")], [["Mod", "Shift", "Esc"], I18n.t("все сочетания клавиш", "every shortcut")]]
                 Item {
                     id: keyRow
                     required property var modelData

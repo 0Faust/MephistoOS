@@ -23,7 +23,7 @@ import qs.config
 Singleton {
     id: root
 
-    readonly property bool wanted: GoldenGate.on && Config.mac.appMenus
+    readonly property bool wanted: false
     // the frontmost app's window. While the menu bar (or another shell surface) has the keyboard
     // niri reports no focused window — the app stays frontmost: the active window of the focused
     // desktop, as macOS keeps the app's menus while you are in its menu bar

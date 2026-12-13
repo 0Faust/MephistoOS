@@ -109,7 +109,7 @@ Item {
         openNew(page);
         return true;
     }
-    readonly property Item frame: desktop10 ? viewLoader : mac ? macFrame : pxFrame
+    readonly property Item frame: pxFrame
     readonly property var pageItem: atHome ? null : shownPage.item
     // the page in front is up: its loaded page, or P5's own rows for it (P5 draws the catalog itself)
     readonly property bool pageUp: atHome ? false : p5 ? !!p5Loader.item && p5Loader.item.pageId === win.settingsNav.settingsPage && p5Loader.item.pageReady : !!shownPage.item
@@ -123,18 +123,11 @@ Item {
     // (the letter, lust's dress, is handwritten too)
     readonly property var scriptHost: grimoire || dressId === "letter" ? win.Window.window : null
     readonly property var inkHost: hellDress ? win.Window.window : null
-    // Classic stays the default; Windose and Stream are optional settings skins. Golden Gate is
-    // the whole desktop's skin (services/GoldenGate): here it is macOS's System Settings — its
-    // own view (views/MacView.qml), the Windows 11 look's cards drawn as a Mac's grouped rows
-    readonly property string skin: ["classic", "windose", "stream", "relic", "goldengate", "serp"].includes(Config.settingsUi.skin) ? Config.settingsUi.skin : "classic"  // serp-skin
-    readonly property bool mac: (skin === "goldengate" || skin === "serp") && !hellDress  // serp-skin
-    readonly property string settingsSkin: hellDress ? "classic" : mac ? "goldengate" : fluent ? "classic" : skin
-    readonly property var macHost: mac ? win.Window.window : null
+    readonly property string skin: ["classic", "relic"].includes(Config.settingsUi.skin) ? Config.settingsUi.skin : "classic"
+    readonly property string settingsSkin: hellDress ? "classic" : fluent ? "classic" : skin
     // the P5 window (modules/settings/p5) when it is the look picked (services/SettingsLook): its own
-    // frame, sections, card and search, the settings straight from the catalog; hell's dresses
-    // and Golden Gate keep theirs
-    readonly property bool desktop10: Theme.desktop10 && !hellDress
-    readonly property bool p5: !hellDress && !mac && !desktop10 && SettingsLook.p5
+    // frame, sections, card and search, the settings straight from the catalog; hell's dresses keep theirs
+    readonly property bool p5: !hellDress && SettingsLook.p5
     // (there is no simple view or Expert any more: every page is a click away)
     readonly property bool expert: true
 
@@ -147,16 +140,15 @@ Item {
             "hint": I18n.t("категории слева, карточки справа", "categories on the left, cards on the right")
         }
     ]
-    // two looks only (2026-10-07): Windows 11 for the pixel skins, System Settings for Golden Gate
-    readonly property string viewId: desktop10 ? "desktop10" : mac ? (skin === "serp" ? "serp" : "mac") : "win11"  // serp-skin
+    readonly property string viewId: "win11"
     // the Windows 11 look: a category with several pages has a page of its own ("cat:<id>",
     // CategoryPage), sub-pages unfold in place (PxGroup), every setting is a card (SettingRow)
-    readonly property bool fluent: viewId === "desktop10" || viewId === "win11" || viewId === "mac" || viewId === "serp"  // serp-skin
+    readonly property bool fluent: viewId === "win11"
     readonly property bool pixelLayout: skin === "classic" && !p5 && !hellDress && viewId === "win11"
     readonly property var viewItem: viewLoader.item
     // a folder of icons / the tiles: "home" is the view's own screen, no page on it
-    readonly property bool hasHome: desktop10 || viewId === "controlpanel" || viewId === "tiles"
-    readonly property bool atHome: hasHome && (win.settingsNav.settingsPage === "home" || win.settingsNav.settingsPage === "more" || (desktop10 && win.settingsNav.settingsPage === "main"))
+    readonly property bool hasHome: viewId === "controlpanel" || viewId === "tiles"
+    readonly property bool atHome: hasHome && (win.settingsNav.settingsPage === "home" || win.settingsNav.settingsPage === "more")
     // properties: a section's pages and a page's sub-pages are its tabs, not links on the page
     readonly property bool ownsSubpages: viewId === "properties"
     // the grimoire's spread is the sidebar laid out as a book
@@ -314,13 +306,6 @@ Item {
             win.redirect();
         }
     }
-    // the skin changed the tree (SettingsTree.mac): a page the other one has leads to its place
-    Connections {
-        target: SettingsTree
-        function onMacChanged() {
-            win.redirect();
-        }
-    }
     function redirect() {
         const r = SettingsTree.resolve(win.settingsNav.settingsPage);
         if (r.page === win.settingsNav.settingsPage)
@@ -375,7 +360,7 @@ Item {
         return false;
     }
     function goHome() {
-        win.settingsNav.settingsPage = hasHome && !desktop10 ? "home" : "main";
+        win.settingsNav.settingsPage = hasHome ? "home" : "main";
         win.settingsNav.settingsSub = "";
     }
     // a page's subtitle, its first sentence (from the search index): the tiles' small print
@@ -760,10 +745,10 @@ Item {
             anchors.fill: parent
             anchors.margins: -Theme.u * 2
             z: 100
-            color: Qt.alpha(Serp.on ? Serp.accent : Theme.accent, 0.12)  // serp-skin
-            radius: Serp.on ? Serp.radius : 0  // serp-skin
+            color: Qt.alpha(Theme.accent, 0.12)
+            radius: 0
             border.width: Math.max(2, Theme.u)
-            border.color: Serp.on ? Serp.accent : Theme.accent  // serp-skin
+            border.color: Theme.accent
             SequentialAnimation on opacity {
                 running: true
                 PauseAnimation {
@@ -785,10 +770,7 @@ Item {
     // while this has the focus: ↓ from an empty search field, or a click into it
     readonly property bool navActive: navFocus.activeFocus
     function focusNav() {
-        if (desktop10 && viewItem)
-            viewItem.focusNavigation();
-        else
-            navFocus.forceActiveFocus();
+        navFocus.forceActiveFocus();
     }
     function navKey(e) {
         if (viewItem && viewItem.navKey && viewItem.navKey(e))
@@ -918,21 +900,9 @@ Item {
         }
     }
 
-    // the Golden Gate skin: a Mac window — niri rounds and shadows it (templates/niri-mac.kdl), the
-    // view draws the traffic lights and the toolbar
-    Rectangle {
-        id: macFrame
-        visible: win.mac
-        anchors.fill: parent
-        color: win.viewId === "serp" ? "transparent" : GoldenGate.contentBg  // serp-skin: SerpView draws its own card
-        Item {
-            id: macHost
-            anchors.fill: parent
-        }
-    }
     PxWindow {
         id: pxFrame
-        visible: !win.hellDress && !win.mac && !win.p5 && !win.desktop10
+        visible: !win.hellDress && !win.p5
         anchors.fill: parent
         anchors.rightMargin: Config.appearance.shadows ? Theme.u * 2 : 0
         anchors.bottomMargin: Config.appearance.shadows ? Theme.u * 2 : 0
@@ -979,18 +949,12 @@ Item {
     Loader {
         id: viewLoader
         active: !win.p5
-        parent: win.desktop10 ? win : win.mac ? macHost : !win.hellDress ? viewHost : win.spread ? offstage : win.dressed ? (dressLoader.item ? dressLoader.item.viewSlot : offstage) : book.viewSlot
+        parent: !win.hellDress ? viewHost : win.spread ? offstage : win.dressed ? (dressLoader.item ? dressLoader.item.viewSlot : offstage) : book.viewSlot
         anchors.fill: parent
         layer.enabled: (win.grimoire && !win.spread) || win.dressed
         layer.effect: inkFx
         function load() {
-            const v = win.desktop10 ? {
-                "file": "Desktop10View.qml"
-            } : win.viewId === "serp" ? {  // serp-skin
-                "file": "SerpView.qml"
-            } : win.viewId === "mac" ? {
-                "file": "MacView.qml"
-            } : win.views.find(x => x.id === win.viewId) || win.views[0];
+            const v = win.views.find(x => x.id === win.viewId) || win.views[0];
             setSource(Qt.resolvedUrl("views/" + v.file), {
                 "view": win
             });
@@ -1089,11 +1053,10 @@ Item {
         PxField {
             id: searchInput
             keepFocus: true
-            desktop10Search: win.desktop10
             width: parent.width
             kind: win.viewItem && win.viewItem.searchBig ? "title" : "body"
             icon: "search"
-            placeholder: win.viewId === "win11" || win.desktop10 ? I18n.t("Поиск настроек", "Search settings")
+            placeholder: win.viewId === "win11" ? I18n.t("Поиск настроек", "Search settings")
                 : win.viewItem && win.viewItem.searchBig ? I18n.t("Что настроить?", "What would you like to change?") : I18n.t("Поиск", "Search")
             onEdited: {
                 win.query = text;
@@ -1115,10 +1078,6 @@ Item {
                 } else if (e.key === Qt.Key_Tab || (e.key === Qt.Key_Right && searchInput.input.cursorPosition === searchInput.text.length)) {
                     if (win.acceptGhost())
                         e.accepted = true;
-                    else if (win.desktop10 && e.key === Qt.Key_Tab && !win.searching) {
-                        win.focusNav();
-                        e.accepted = true;
-                    }
                 } else if (e.key === Qt.Key_Down) {
                     // results first; the history when it is open; with nothing typed ↓ walks the view's navigation
                     if (win.showHistory)
@@ -1236,8 +1195,8 @@ Item {
                         readonly property bool picked: win.hsel === index
                         width: resultCol.width
                         height: histRow.implicitHeight + Theme.u * 4
-                        color: Serp.on ? (picked ? Serp.selected : hm.containsMouse ? Serp.hover : "transparent") : picked ? Theme.select : hm.containsMouse ? Theme.mix(Theme.face, Theme.accent, 0.15) : "transparent"  // serp-skin
-                        radius: Serp.on ? Serp.radiusSmall : 0  // serp-skin
+                        color: picked ? Theme.select : hm.containsMouse ? Theme.mix(Theme.face, Theme.accent, 0.15) : "transparent"
+                        radius: 0
                         MouseArea {
                             id: hm
                             anchors.fill: parent
@@ -1253,7 +1212,7 @@ Item {
                             PxIcon {
                                 name: "clock"
                                 anchors.verticalCenter: parent.verticalCenter
-                                ink: Serp.on ? (hist.picked ? Serp.accent : Serp.subtext0) : hist.picked ? Theme.selectText : (Theme.dark ? Theme.text : Theme.edge)  // serp-skin
+                                ink: hist.picked ? Theme.selectText : (Theme.dark ? Theme.text : Theme.edge)
                             }
                             Column {
                                 width: hist.width - Theme.u * 20 - histX.width
@@ -1261,7 +1220,7 @@ Item {
                                     width: parent.width
                                     text: hist.modelData.q
                                     elide: Text.ElideRight
-                                    color: Serp.on ? (hist.picked ? Serp.accent : Serp.text) : hist.picked ? Theme.selectText : Theme.text  // serp-skin
+                                    color: hist.picked ? Theme.selectText : Theme.text
                                 }
                                 PxText {
                                     visible: text !== ""
@@ -1269,7 +1228,7 @@ Item {
                                     text: hist.modelData.title ? "→ " + hist.modelData.title : ""
                                     kind: "tiny"
                                     elide: Text.ElideRight
-                                    color: Serp.on ? Serp.subtext0 : hist.picked ? Theme.selectText : Theme.textDim  // serp-skin
+                                    color: hist.picked ? Theme.selectText : Theme.textDim
                                 }
                             }
                             PxButton {
@@ -1320,8 +1279,8 @@ Item {
                         readonly property bool picked: win.sel === index
                         width: resultCol.width
                         height: resRow.implicitHeight + Theme.u * 4
-                        color: Serp.on ? (picked ? Serp.selected : rm.containsMouse ? Serp.hover : "transparent") : picked ? Theme.select : rm.containsMouse ? Theme.mix(Theme.face, Theme.accent, 0.15) : "transparent"  // serp-skin
-                        radius: Serp.on ? Serp.radiusSmall : 0  // serp-skin
+                        color: picked ? Theme.select : rm.containsMouse ? Theme.mix(Theme.face, Theme.accent, 0.15) : "transparent"
+                        radius: 0
                         Row {
                             id: resRow
                             x: Theme.u * 3
@@ -1330,7 +1289,7 @@ Item {
                             PxIcon {
                                 name: res.modelData.icon || "gear"
                                 anchors.verticalCenter: parent.verticalCenter
-                                ink: Serp.on ? (res.picked ? Serp.accent : Serp.subtext0) : res.picked ? Theme.selectText : (Theme.dark ? Theme.text : Theme.edge)  // serp-skin
+                                ink: res.picked ? Theme.selectText : (Theme.dark ? Theme.text : Theme.edge)
                             }
                             Column {
                                 width: res.width - Theme.u * 20 - (resToggle.visible ? resToggle.width + Theme.u * 4 : 0)
@@ -1339,7 +1298,7 @@ Item {
                                     text: res.modelData.title
                                     elide: Text.ElideRight
                                     font.bold: res.modelData.kind === "page"
-                                    color: Serp.on ? (res.picked ? Serp.accent : Serp.text) : res.picked ? Theme.selectText : Theme.text  // serp-skin
+                                    color: res.picked ? Theme.selectText : Theme.text
                                 }
                                 // where it is; found through a concept («рулетка») says so first
                                 PxText {
@@ -1348,7 +1307,7 @@ Item {
                                     text: (res.modelData.related ? "≈ " + res.modelData.related + (res.modelData.crumb || res.modelData.hint ? "  ·  " : "") : "") + (res.modelData.crumb || res.modelData.hint)
                                     kind: "tiny"
                                     elide: Text.ElideRight
-                                    color: Serp.on ? Serp.subtext0 : res.picked ? Theme.selectText : Theme.textDim  // serp-skin
+                                    color: res.picked ? Theme.selectText : Theme.textDim
                                 }
                             }
                         }

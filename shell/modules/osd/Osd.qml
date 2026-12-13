@@ -32,7 +32,7 @@ PanelWindow {
     }
 
     screen: Shell.focusedScreen
-    visible: (shown || fade.running) && !Serp.on  // serp-skin
+    visible: shown || fade.running
     anchors.top: Place.top(pos)
     anchors.bottom: Place.bottom(pos)
     anchors.left: Place.left(pos)
@@ -114,7 +114,7 @@ PanelWindow {
         target: WindowConfig
         function onModeFlipped(desktop, locked) {
             win.flagIcon = desktop ? "layers" : "strip";
-            win.flagText = locked ? I18n.t("Golden Gate — всегда Desktop", "Golden Gate is always Desktop") : desktop ? "Desktop" : I18n.t("Лента", "Strip");
+            win.flagText = desktop ? "Desktop" : I18n.t("Лента", "Strip");
             if (desktop && !locked && !Config.windows.desktopHintSeen) {
                 Config.windows.desktopHintSeen = true;
                 win.show("hint");

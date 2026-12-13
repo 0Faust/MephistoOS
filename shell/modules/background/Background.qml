@@ -8,7 +8,6 @@ import qs.services
 import qs.modules.desktop
 import qs.modules.capture
 import qs.modules.happiness
-import qs.modules.mac
 import qs.modules.y2k
 import qs.widgets
 import "../../services/DesktopPlacement.js" as Placement
@@ -21,9 +20,8 @@ import "../../services/DesktopPlacement.js" as Placement
 //                       overview, but gets no input
 //   angelos-desktop   — transparent, drawn inside every workspace: the widgets'
 //                       input copies (invisible unless a button in them is used,
-//                       see DesktopWidgetHost), the right-click menu, the
-//                       sparkle trail and, in Golden Gate, a glass card under
-//                       every desk in niri's overview (MacOverviewCard)
+//                       see DesktopWidgetHost), the right-click menu and the
+//                       sparkle trail
 // and, under angel-niri while windows stand behind a layered wallpaper (services/SceneBehind),
 // a bottom-layer one:
 //   angelos-scene-behind — the scene's nearer layers once more over each such window (niri draws
@@ -117,8 +115,6 @@ Variants {
             Item {
                 id: faceArea
                 anchors.fill: parent
-                anchors.topMargin: Serp.on ? Serp.barHeight + Serp.px(8) : 0  // serp-skin
-                anchors.bottomMargin: Serp.on && Serp.cfg.dock && !Serp.dockAutohideOn ? Serp.px(Serp.cfg.dockSize) + Serp.px(40) : 0  // serp-skin
                 // the music's wave out of the CRT passes through the widgets as through the scene
                 // (shaders/scene_kick, the wall's own kick), and the meteor's blast; not while they
                 // are moved about
@@ -147,8 +143,6 @@ Variants {
                         y: face ? face.y + depth.shift.y + depth.shadowOffset.y : 0
                         width: face ? face.width : 0
                         height: face ? face.height : 0
-                        radius: face && face.mac ? DesktopWidgets.macRadius * face.zoom : 0
-                        antialiasing: !!face && face.mac
                         color: depth ? depth.shade : "transparent"
                         opacity: face ? face.opacity : 0
                     }
@@ -221,17 +215,7 @@ Variants {
             WlrLayershell.namespace: "angelos-desktop"
             WlrLayershell.keyboardFocus: scope.roomInput ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
-            // (not in Golden Gate: no glitter behind a Mac's pointer)
-            readonly property bool sparkles: !GoldenGate.on && !Theme.desktop10 && Config.y2k.sparkles && Heaven.has("fx.sparkles") && (!(Config.y2k.sparkleScreens || []).length || Config.y2k.sparkleScreens.includes(modelData.name)) && StreamMode.effectsOn(modelData.name)
-
-            // Golden Gate: in niri's overview every desk on a glass card (MacOverviewCard)
-            BackgroundEffect.blurRegion: deskCardLoader.item && deskCardLoader.item.blurring ? deskCardLoader.item.region : null
-            Loader {
-                id: deskCardLoader
-                anchors.fill: parent
-                active: GoldenGate.on
-                sourceComponent: MacOverviewCard {}
-            }
+            readonly property bool sparkles: Config.y2k.sparkles && Heaven.has("fx.sparkles") && (!(Config.y2k.sparkleScreens || []).length || Config.y2k.sparkleScreens.includes(modelData.name)) && StreamMode.effectsOn(modelData.name)
             // where the pointer is, over the widgets too (Pointer: the demon's glass
             // clears up as it comes near)
             HoverHandler {
@@ -255,13 +239,13 @@ Variants {
                 selectionEnabled: !Niri.overviewOpen
                 // any of angelOS's popups (the clock's calendar, a flyout, a menu) holds the pointer grab too
                 menuOpen: menu.visible || menu.reopening || !!PopupManager.active
-                accent: Theme.hell ? Theme.hellAccent : Theme.relic ? Theme.relicGold : Serp.on ? Serp.accent : Theme.accent
+                accent: Theme.hell ? Theme.hellAccent : Theme.relic ? Theme.relicGold : Theme.accent
                 fillColor: Theme.relic && !Theme.hell ? Qt.alpha(Theme.relicCrimson, 0.16) : Qt.alpha(accent, 0.13)
                 borderColor: Qt.alpha(accent, 0.92)
-                cornerRadius: Serp.on ? Serp.radiusSmall : 0
+                cornerRadius: 0
                 badgeText: DesktopWidgets.editMode && DesktopWidgets.selectedUids.length > 0 ? I18n.t(DesktopWidgets.selectedUids.length + " выбрано", DesktopWidgets.selectedUids.length + " selected") : ""
-                badgeBg: Theme.relic ? Theme.faceAlt : Serp.on ? Serp.base : Qt.alpha(Theme.face, 0.9)
-                badgeFg: Theme.relic ? Theme.relicGold : Serp.on ? Serp.text : Theme.text
+                badgeBg: Theme.relic ? Theme.faceAlt : Qt.alpha(Theme.face, 0.9)
+                badgeFg: Theme.relic ? Theme.relicGold : Theme.text
                 stroke: Math.max(1, Math.round(Theme.u / 2))
                 animate: !Motion.still && StreamMode.effectsOn(win.modelData.name)
 
@@ -273,12 +257,10 @@ Variants {
                 }
                 onMiddlePressed: (x, y) => {
                     menu.close();
-                    if (!GoldenGate.on)
-                        ring.openRing(x, y);
+                    ring.openRing(x, y);
                 }
                 onMiddleReleased: (x, y) => ring.release(x, y)
-                // Golden Gate: Finder's desktop menu in the skin's glass (MacMenus)
-                onMenu: (x, y) => GoldenGate.on ? MacMenus.openDesktop(win.modelData.name, x, y) : menu.openAt(x, y)
+                onMenu: (x, y) => menu.openAt(x, y)
                 onDismissMenu: win.closeDesktopPopups(false)
                 onOtherClicked: m => {
                     // the middle button's ring stays: it closes by itself
@@ -356,8 +338,6 @@ Variants {
             Item {
                 id: deskArea
                 anchors.fill: parent
-                anchors.topMargin: Serp.on ? Serp.barHeight + Serp.px(8) : 0  // serp-skin
-                anchors.bottomMargin: Serp.on && Serp.cfg.dock && !Serp.dockAutohideOn ? Serp.px(Serp.cfg.dockSize) + Serp.px(40) : 0  // serp-skin
                 // a switch the shell prepares waits for an input copy on show to be gone
                 Connections {
                     target: deskArea.Window.window
@@ -457,13 +437,6 @@ Variants {
             Loader {
                 active: win.modelData === Shell.screens[0]
                 sourceComponent: TitleIcons {}
-            }
-            // the pixel skins' flight into the taskbar (Golden Gate has its own in MacDesktop)
-            Loader {
-                active: !GoldenGate.on && Minimize.flightMs > 0
-                sourceComponent: MacMinimizeFx {
-                    modelData: win.modelData
-                }
             }
             // a right click on a window's title bar (angel-niri's stacking mode): its menu here
             Connections {

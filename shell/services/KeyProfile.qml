@@ -24,19 +24,9 @@ Singleton {
     property string error: ""
     property string pendingSkin: ""
     readonly property bool busy: switcher.running || pendingSkin !== ""
-    Binding {
-        target: Config
-        property: "desktop10Ready"
-        value: root.profile === "desktop10" && Niri.desktop10Supported
-    }
 
     function profileFor(skin) {
-        return skin === "desktop10" ? skin : skin === "goldengate" && Config.mac.keys ? "macos" : "pixel";
-    }
-
-    function desktop10Error() {
-        return I18n.t("Для «Рабочего стола 10» нужен angel-niri с поддержкой его оконных действий.",
-                      "Desktop 10 needs an angel-niri build with its window actions.");
+        return "pixel";
     }
 
     function refuse(reason) {
@@ -49,30 +39,15 @@ Singleton {
     function selectSkin(skin) {
         if (busy)
             return I18n.t("Профиль ещё переключается", "The profile is still switching");
-        if (skin === Config.settingsUi.skin && profile === profileFor(skin))
+        const next = skin === "relic" ? "relic" : "classic";
+        if (next === Config.settingsUi.skin && profile === profileFor(next))
             return "ok";
-        if (skin === "desktop10" && !Niri.desktop10Supported) {
-            refuse(desktop10Error());
-            return error;
-        }
-        pendingSkin = skin;
-        apply(profileFor(skin));
+        pendingSkin = next;
+        apply(profileFor(next));
         return "pending";
     }
 
-    function restorePreviousSkin() {
-        const previous = Config.settingsUi.desktop10PreviousSkin;
-        Config.settingsUi.skin = previous !== "desktop10" && GoldenGate.skins.includes(previous) ? previous : "classic";
-    }
-
     function sync() {
-        if (want === "desktop10" && !Niri.desktop10Supported) {
-            if (Niri.available && !Niri.desktop10Probed)
-                return;
-            refuse(desktop10Error());
-            restorePreviousSkin();
-            return;
-        }
         if (profile !== want)
             apply(want);
     }
@@ -105,13 +80,6 @@ Singleton {
         interval: 1000
         onTriggered: root.sync()
     }
-    Connections {
-        target: Niri
-        function onDesktop10ProbedChanged() {
-            if (root.live && root.want === "desktop10")
-                settle.restart();
-        }
-    }
 
     Process {
         id: switcher
@@ -126,12 +94,8 @@ Singleton {
                 root.profile = r.profile || "";
                 if (r.error) {
                     root.refuse(r.error);
-                    if (!skin && root.want === "desktop10")
-                        root.restorePreviousSkin();
                 } else {
                     if (skin) {
-                        if (skin === "desktop10" && Config.settingsUi.skin !== skin)
-                            Config.settingsUi.desktop10PreviousSkin = Config.settingsUi.skin;
                         Config.settingsUi.skin = skin;
                         Config.settingsUi.skinChosen = true;
                     }
@@ -140,8 +104,6 @@ Singleton {
                 }
             } catch (e) {
                 root.refuse(String(e));
-                if (!skin && root.want === "desktop10")
-                    root.restorePreviousSkin();
             }
             if (root._again) {
                 root._again = false;

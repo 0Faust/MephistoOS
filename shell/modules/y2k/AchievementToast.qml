@@ -6,8 +6,6 @@ import Quickshell.Wayland
 import qs.config
 import qs.services
 import qs.widgets
-import qs.modules.serp  // serp-skin
-import "../../widgets/MacIcons.js" as MacIcons
 
 // "Achievement earned": a card slides down at the top of the main screen (under the bar),
 // stays a few seconds and goes; the next one in the line follows (services/Achievements).
@@ -25,7 +23,6 @@ Scope {
     readonly property bool hell: !!card && (!!card.hell || Theme.hell)
     readonly property bool diary: !!card && card.kind === "diary"
     readonly property bool hasThing: !!card && !!card.thing && !!card.texture
-    readonly property bool mac: Skin.mac && !hell
     // where: the main screen, or the first one the stream does not show
     readonly property var screen: {
         const all = [Shell.primaryScreen].concat(Quickshell.screens.filter(s => s !== Shell.primaryScreen));
@@ -127,10 +124,10 @@ Scope {
             id: win
             screen: root.screen
             anchors.top: true
-            margins.top: root.mac ? GoldenGate.px(8) : Theme.u * 4
+            margins.top: Theme.u * 4
             implicitWidth: Math.max(body.implicitWidth, Skin.px(300)) + pad * 2
             implicitHeight: body.implicitHeight + pad * 2 + (root.hell ? Theme.u * 6 : 0)
-            readonly property int pad: root.mac ? GoldenGate.px(14) : Theme.u * 3
+            readonly property int pad: Theme.u * 3
             exclusionMode: ExclusionMode.Normal
             exclusiveZone: 0
             color: "transparent"
@@ -138,10 +135,6 @@ Scope {
             WlrLayershell.namespace: "angelos-achievement"
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
-            // serp-skin: the wallpaper in screen space for the island's liquid glass
-            SerpBackdrop {
-                id: serpToastBack
-            }
             // the card: hover holds it, a click opens the page (or the diary)
             MouseArea {
                 id: cardMouse
@@ -166,16 +159,8 @@ Scope {
                 width: win.width - win.pad * 2
                 height: body.implicitHeight
 
-                // serp-skin: the skin's island (Golden Gate's glass card steps aside)
-                SGlass {
-                    visible: Serp.on && !root.hell
-                    anchors.fill: parent
-                    backdrop: serpToastBack
-                    radius: Math.min(Serp.radius * 1.4, Serp.px(24))
-                }
-                // ---- pixel and Golden Gate ----
                 SkinCard {
-                    visible: !root.hell && !Serp.on  // serp-skin
+                    visible: !root.hell
                     anchors.fill: parent
                     padding: 0
                 }
@@ -294,15 +279,14 @@ Scope {
 
                 Item {
                     id: body
-                    // the controls and words inside take the Mac look in Golden Gate (SkinCard is only the backing)
-                    readonly property string settingsSkin: root.mac ? "goldengate" : Theme.settingsSkinFor(frame)
-                    readonly property int pad: root.mac ? GoldenGate.px(14) : root.hell ? Theme.u * 7 : Theme.u * 4
-                    readonly property int spacing: root.mac ? GoldenGate.px(10) : Theme.u * 3
+                    readonly property string settingsSkin: Theme.settingsSkinFor(frame)
+                    readonly property int pad: root.hell ? Theme.u * 7 : Theme.u * 4
+                    readonly property int spacing: Theme.u * 3
                     width: parent.width
                     height: parent.height
                     implicitHeight: content.implicitHeight + pad * 2
                     // the card's own width: from the words, inside bounds
-                    implicitWidth: plate.width + texts.width + (root.mac ? GoldenGate.px(12) : Theme.u * 4) + pad * 2
+                    implicitWidth: plate.width + texts.width + Theme.u * 4 + pad * 2
 
                     Column {
                         id: content
@@ -312,20 +296,19 @@ Scope {
                         spacing: body.spacing
 
                         Row {
-                            spacing: root.mac ? GoldenGate.px(12) : Theme.u * 4
+                            spacing: Theme.u * 4
 
                             // the icon on a plate: the accent, or hell's burning seal
                             Item {
                                 id: plate
-                                width: root.mac ? GoldenGate.px(44) : root.hell ? Theme.u * 24 : Theme.u * 18
+                                width: root.hell ? Theme.u * 24 : Theme.u * 18
                                 height: width
                                 anchors.verticalCenter: parent.verticalCenter
                                 Rectangle {
                                     visible: !root.hell
                                     anchors.fill: parent
-                                    radius: root.mac ? width / 2 : 0
-                                    color: root.mac ? Skin.accent : Theme.mix(Theme.face, Theme.accent, 0.35)
-                                    border.width: root.mac ? 0 : Math.max(1, Theme.u / 2)
+                                    color: Theme.mix(Theme.face, Theme.accent, 0.35)
+                                    border.width: Math.max(1, Theme.u / 2)
                                     border.color: Theme.edge
                                 }
                                 Rectangle {
@@ -343,30 +326,22 @@ Scope {
                                     animate: !root.still
                                 }
                                 PxIcon {
-                                    visible: !root.mac
                                     anchors.centerIn: parent
                                     name: root.card ? root.card.icon : "star"
                                     pixel: Math.max(1, Theme.u)
                                     fill: root.hell ? Theme.hellGold : Theme.accent
                                     ink: root.hell ? Theme.hellBody : (Theme.dark ? Theme.text : Theme.edge)
                                 }
-                                MacIcon {
-                                    visible: root.mac
-                                    anchors.centerIn: parent
-                                    name: root.card ? MacIcons.fromPixel(root.card.icon) || "star" : "star"
-                                    color: Serp.on ? Serp.onAccent : "#ffffff"  // serp-skin
-                                    size: GoldenGate.px(22)
-                                }
                             }
                             Column {
                                 id: texts
                                 width: Math.max(Skin.px(220), Math.min(Skin.px(380), Math.max(title.implicitWidth, desc.implicitWidth, reward.implicitWidth)))
-                                spacing: root.mac ? GoldenGate.px(2) : Theme.u
+                                spacing: Theme.u
                                 anchors.verticalCenter: parent.verticalCenter
                                 PxText {
                                     width: parent.width
                                     kind: "tiny"
-                                    color: root.hell ? Theme.hellGold : Serp.on ? Serp.subtext1 : Theme.textDim  // serp-skin
+                                    color: root.hell ? Theme.hellGold : Theme.textDim
                                     font.letterSpacing: root.hell ? 1.5 : 0
                                     elide: Text.ElideRight
                                     text: root.hell ? root.header().toUpperCase() : root.header()
@@ -376,9 +351,9 @@ Scope {
                                     width: parent.width
                                     kind: "title"
                                     font.bold: !root.hell
-                                    font.family: root.hell ? Theme.fontHell : mac ? (Serp.on ? Serp.font : Theme.macFont) : Theme.fontTitle  // serp-skin
+                                    font.family: root.hell ? Theme.fontHell : Theme.fontTitle
                                     font.pixelSize: root.hell ? Math.round(basePx * 1.35) : basePx
-                                    color: root.hell ? Theme.hellText : Serp.on ? Serp.text : Theme.text  // serp-skin
+                                    color: root.hell ? Theme.hellText : Theme.text
                                     wrapMode: Text.Wrap
                                     text: root.card ? root.card.name : ""
                                 }
@@ -387,8 +362,8 @@ Scope {
                                     visible: text !== ""
                                     width: parent.width
                                     wrapMode: Text.Wrap
-                                    color: root.hell ? Theme.hellTextDim : Serp.on ? Serp.subtext1 : Theme.text  // serp-skin
-                                    font.family: root.hell ? Theme.fontHellText : mac ? (Serp.on ? Serp.font : Theme.macFont) : Theme.fontBody  // serp-skin
+                                    color: root.hell ? Theme.hellTextDim : Theme.text
+                                    font.family: root.hell ? Theme.fontHellText : Theme.fontBody
                                     text: root.card ? root.card.desc : ""
                                 }
                                 PxText {
@@ -396,7 +371,7 @@ Scope {
                                     visible: text !== "" && !root.hasThing
                                     width: parent.width
                                     wrapMode: Text.Wrap
-                                    color: root.hell ? Theme.hellGold : root.mac ? Skin.accent : Theme.text
+                                    color: root.hell ? Theme.hellGold : Theme.text
                                     font.bold: true
                                     text: root.card && root.card.reward ? (root.hell ? I18n.t("✠ Взято из рая: ", "✠ Taken from heaven: ") : I18n.t("✧ Открыто в раю: ", "✧ Opened in heaven: ")) + root.card.reward : ""
                                 }
@@ -411,15 +386,14 @@ Scope {
                             Row {
                                 id: slotRow
                                 width: parent.width
-                                spacing: root.mac ? GoldenGate.px(12) : Theme.u * 4
+                                spacing: Theme.u * 4
                                 // the slot: a sunken square, the thing in it bobbing
                                 Rectangle {
                                     id: slot
-                                    width: root.mac ? GoldenGate.px(64) : Theme.u * 26
+                                    width: Theme.u * 26
                                     height: width
-                                    radius: root.mac ? GoldenGate.px(12) : 0
-                                    color: root.hell ? Qt.alpha(Theme.hellBlood, 0.25) : root.mac ? (Serp.on ? Serp.surface0 : Qt.rgba(0, 0, 0, GoldenGate.dark ? 0.25 : 0.06)) : Theme.sunken  // serp-skin
-                                    border.width: root.mac ? 0 : Math.max(1, Theme.u / 2)
+                                    color: root.hell ? Qt.alpha(Theme.hellBlood, 0.25) : Theme.sunken
+                                    border.width: Math.max(1, Theme.u / 2)
                                     border.color: root.hell ? Theme.hellGold : Theme.edge
                                     // a glint across the slot
                                     Rectangle {
@@ -427,7 +401,7 @@ Scope {
                                         width: parent.width * 0.8
                                         height: width
                                         radius: width / 2
-                                        color: root.hell ? Theme.hellGold : Serp.on ? Serp.accent : Theme.accent  // serp-skin
+                                        color: root.hell ? Theme.hellGold : Theme.accent
                                         opacity: 0.12 + bob.t * 0.1
                                     }
                                     PxIcon {
@@ -473,14 +447,14 @@ Scope {
                                         width: parent.width
                                         font.bold: true
                                         wrapMode: Text.Wrap
-                                        color: root.hell ? Theme.hellGold : Serp.on ? Serp.text : Theme.text  // serp-skin
+                                        color: root.hell ? Theme.hellGold : Theme.text
                                         text: root.diary ? Diary.title() : root.card && root.card.thing ? I18n.t("В карточке лежит: ", "Left in the card: ") + Heaven.label(root.card.thing) : ""
                                     }
                                     PxText {
                                         visible: text !== ""
                                         width: parent.width
                                         kind: "tiny"
-                                        color: root.hell ? Theme.hellTextDim : Serp.on ? Serp.subtext1 : Theme.textDim  // serp-skin
+                                        color: root.hell ? Theme.hellTextDim : Theme.textDim
                                         wrapMode: Text.Wrap
                                         text: root.card ? root.card.thingDesc || "" : ""
                                     }

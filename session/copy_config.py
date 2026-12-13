@@ -90,10 +90,21 @@ def main() -> int:
                 plugins.pop("searchHistory", None)
                 data["plugins"] = plugins
             data = {key: sanitize(value) for key, value in data.items() if key in KEEP_SETTINGS}
+            # Fallback any removed skin/style to classic / angelos.
+            if isinstance(data.get("settingsUi"), dict):
+                data["settingsUi"] = dict(data["settingsUi"])
+                if data["settingsUi"].get("skin") not in ("classic", "relic"):
+                    data["settingsUi"]["skin"] = "classic"
             # The nested copy keeps the bar visible so a screenshot can be compared.
             if isinstance(data.get("bar"), dict):
                 data["bar"] = dict(data["bar"])
                 data["bar"]["autoHide"] = False
+                if data["bar"].get("startStyle") == "tiles":
+                    data["bar"]["startStyle"] = "classic"
+            if isinstance(data.get("alttab"), dict):
+                data["alttab"] = dict(data["alttab"])
+                if data["alttab"].get("style") not in ("angelos", "niri"):
+                    data["alttab"]["style"] = "angelos"
             # The nested output is WL-1 or HEADLESS-1, not eDP-1: show the Halo everywhere.
             if isinstance(data.get("halo"), dict):
                 data["halo"] = dict(data["halo"])

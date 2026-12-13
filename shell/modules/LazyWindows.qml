@@ -34,30 +34,16 @@ Scope {
     // launcher (~28 MB) is built in the background once the boot screen is gone and stays, so
     // Mod+Space shows it at once instead of building it first (~75 ms)
     readonly property bool launcherWarm: Quickshell.env("ANGELOS_SETTINGS_WARM") !== "0" && !Shell.bootOpen && !Shell.bootCover
-    // Desktop 10: Start, the search and the action center are built once the boot screen is gone
-    // and stay, so the Start key, the taskbar and Win+S / Win+A show them at once (the owner
-    // traded memory for it, 09.12)
-    readonly property bool desktop10Warm: Theme.desktop10 && !Shell.bootOpen && !Shell.bootCover
     Connections {
         target: Shell
         function onLauncherOpenChanged() {
-            if (Shell.launcherOpen && Serp.on) {  // serp-skin: Start instead
-                Shell.launcherOpen = false;
-                const pre = Shell.launcherPrefill;
-                Shell.launcherPrefill = "";
-                if (pre)
-                    Shell.startPrefill = pre;
-                if (Shell.startScreen !== "" && !pre)
-                    Shell.closeStart();
-                else
-                    Shell.openStart("");
-            } else if (Shell.launcherOpen)
+            if (Shell.launcherOpen)
                 launcherLoader.active = true;
         }
     }
     LazyLoader {
         id: launcherLoader
-        activeAsync: (launcherKeep.alive || root.launcherWarm) && !Serp.on  // serp-skin
+        activeAsync: launcherKeep.alive || root.launcherWarm
         Launcher {}
     }
 
@@ -69,28 +55,8 @@ Scope {
         ms: 40000
     }
     LazyLoader {
-        active: startKeep.alive || root.desktop10Warm
+        active: startKeep.alive
         StartOverlay {}
-    }
-    // Desktop 10's search flyout (Shell.openSearch): built when it opens, kept a while
-    Linger {
-        id: searchKeep
-        when: Shell.searchScreen !== ""
-        ms: 40000
-    }
-    LazyLoader {
-        active: (searchKeep.alive || root.desktop10Warm) && Theme.desktop10
-        Desktop10Search {}
-    }
-    // Desktop 10's action center (Shell.toggleActionCenter): built when it opens, kept a while
-    Linger {
-        id: actionsKeep
-        when: Shell.actionCenterScreen !== ""
-        ms: 40000
-    }
-    LazyLoader {
-        active: (actionsKeep.alive || root.desktop10Warm) && Theme.desktop10
-        Desktop10ActionCenter {}
     }
 
     // heaven's chest (services/Chests): built when one opens
@@ -124,7 +90,7 @@ Scope {
         when: Shell.clipboardOpen
     }
     LazyLoader {
-        active: clipboardKeep.alive && !Serp.on  // serp-skin
+        active: clipboardKeep.alive
         ClipboardPanel {}
     }
 

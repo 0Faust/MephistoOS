@@ -18,12 +18,11 @@ PxButton {
 
     compact: true
     flat: true
-    // Desktop 10: the speaker's waves follow the level, as Windows 10's
-    icon: Audio.muted || Audio.volume <= 0.001 ? "speakerMute" : Theme.desktop10 ? (Audio.volume < 0.34 ? "speaker0" : Audio.volume < 0.67 ? "speaker1" : "speaker2") : "speaker"
+    icon: Audio.muted || Audio.volume <= 0.001 ? "speakerMute" : "speaker"
     // the number only for a moment after the volume changes (the wheel, the keys, the mixer): it
     // slides out of the key and back in, the icon alone the rest of the time
     // (the hell bar keeps the number always)
-    text: showPercent && !Theme.desktop10 && (told.running || barInk) ? Math.round(Audio.volume * 100) + "%" : ""
+    text: showPercent && (told.running || barInk) ? Math.round(Audio.volume * 100) + "%" : ""
     checked: pop.visible
     clip: true
     Behavior on implicitWidth {
@@ -63,24 +62,16 @@ PxButton {
     }
 
     // built when the pointer comes to the button, gone a while after it closed (LazyPopup)
-    // (Desktop 10: Windows 10's volume flyout instead of the mixer window)
     LazyPopup {
         id: pop
-        panelId: Theme.desktop10 ? "desktop10-volume" : I18n.exe(I18n.t("звук", "audio"))
+        panelId: I18n.exe(I18n.t("звук", "audio"))
         anchorItem: root
         warm: root.hovered
-        popup: Theme.desktop10 ? flyout : mixer
+        popup: mixer
     }
     Component {
         id: mixer
         MixerPanel {
-            anchorItem: root
-            above: root.above
-        }
-    }
-    Component {
-        id: flyout
-        Desktop10VolumeFlyout {
             anchorItem: root
             above: root.above
         }

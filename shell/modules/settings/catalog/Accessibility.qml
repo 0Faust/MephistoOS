@@ -17,14 +17,9 @@ CatPage {
         icon: "eye"
         CatToggle {
             label: I18n.t("Уменьшить прозрачность", "Reduce transparency")
-            hint: GoldenGate.on ? I18n.t("стекло Golden Gate становится сплошным", "Golden Gate's glass turns solid") : I18n.t("панели сплошные, без размытия под ними", "solid panels, nothing blurred under them")
-            checked: GoldenGate.on ? Config.mac.reduceTransparency : !Config.appearance.blur
-            onToggled: v => {
-                if (GoldenGate.on)
-                    Config.mac.reduceTransparency = v;
-                else
-                    Config.appearance.blur = !v;
-            }
+            hint: I18n.t("панели сплошные, без размытия под ними", "solid panels, nothing blurred under them")
+            checked: !Config.appearance.blur
+            onToggled: v => Config.appearance.blur = !v
         }
         CatToggle {
             label: I18n.t("Повышенный контраст", "Increase contrast")

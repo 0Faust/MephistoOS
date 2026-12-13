@@ -3,7 +3,6 @@ import Quickshell
 import Quickshell.Io
 import qs.config
 import qs.services
-import qs.modules.mac
 
 // `qs -c angelos ipc call angelos <fn> [args]` — the `angelos` CLI wraps this.
 IpcHandler {
@@ -92,14 +91,6 @@ IpcHandler {
     function startText(text: string): void {
         if (Shell.setupLocked)
             return;
-        if (Theme.desktop10) {
-            // Win+S again closes it, as on Windows
-            if (text === "")
-                Shell.toggleSearch(Niri.focusedOutput);
-            else
-                Shell.openSearch(Niri.focusedOutput, text);
-            return;
-        }
         if (StartPrefs.current === "classic") {
             launcherText(text);
             return;
@@ -933,70 +924,19 @@ IpcHandler {
             "underMore": Object.keys(n.more)
         });
     }
-    // the Settings window's look: `angelos settingsView win11|p5` (no argument: which one; under
-    // Golden Gate it is System Settings whatever is picked). Comes with the next opening
+    // the Settings window's look: `angelos settingsView win11|p5` (no argument: which one).
+    // Comes with the next opening
     function settingsView(view: string): string {
         const looks = ["win11", "p5"];
         const v = String(view || "").trim().toLowerCase();
         if (v === "")
-            return (GoldenGate.on ? "mac" : SettingsLook.picked) + "  (" + looks.join(" | ") + ")";
+            return SettingsLook.picked + "  (" + looks.join(" | ") + ")";
         if (!looks.includes(v))
             return "unknown view " + v + ": " + looks.join(" | ");
         Config.settingsUi.look = v;
         Config.settingsUi.lookAsked = true;
         return "ok";
     }
-    // what Settings wear: `angelos settingsSkin windose` (no argument: which one)
-    function settingsSkin(skin: string): string {
-        const s = String(skin || "").trim().toLowerCase();
-        if (s === "")
-            return Config.settingsUi.skin + "  (" + GoldenGate.skins.join(" | ") + ")";
-        const result = GoldenGate.setSkin(s);
-        if (result === "ok")
-            Config.settingsUi.skinChosen = true;
-        return result;
-    }
-    // the Golden Gate menu bar from the keyboard (macOS: Control-F2): the menu `index` of the
-    // focused screen's bar opens with its first item selected (0 = angelOS's, 1 = the app's,
-    // -1: the app's); ←/→, ↑/↓, Enter and Esc from there
-    function macMenu(index: int): string {
-        if (Shell.setupLocked || !GoldenGate.on)
-            return "the Golden Gate skin is off";
-        const scr = Shell.focusedScreen ? Shell.focusedScreen.name : "";
-        const i = index < 0 ? 1 : index;
-        const xs = MacMenus.titleX[scr] || [];
-        MacMenus.open(scr, i, xs[i] || 0, true);
-        return MacMenus.isOpen ? "ok" : "no menu " + i;
-    }
-    // ⌘Q of the Golden Gate skin's Mac shortcuts: the frontmost app quits — its own Quit when it
-    // has one (by D-Bus), else every window of it closes through niri (the app may still ask)
-    function macQuit(): string {
-        if (Shell.setupLocked || !GoldenGate.on)
-            return "the Golden Gate skin is off";
-        // ⌘Q while ⌘Tab is up (⌘ still held): the app picked there quits, the switcher stays
-        const picked = AltTab.pickedApp;
-        if (picked) {
-            for (const w of picked.windows)
-                Niri.closeWindow(w.id);
-            const rest = AltTab.items.filter(a => a !== picked);
-            if (!rest.length)
-                AltTab.cancel();
-            else {
-                AltTab.items = rest;
-                AltTab.index = Math.min(AltTab.index, rest.length - 1);
-            }
-            return "ok";
-        }
-        if (!AppMenu.window)
-            return "nothing to quit";
-        const app = AppMenu.menus.length ? AppMenu.menus[0].items.find(it => /^(app|s):quit$/.test(it.id)) : null;
-        AppMenu.trigger(app || AppMenu.item("app:quit", "", {
-            "kind": "quit"
-        }));
-        return "ok";
-    }
-    // ⌘M of the Golden Gate skin's Mac shortcuts: the frontmost window goes to the Dock
-    // (services/Minimize); with a window id: that one. "restore <id>" brings one back.
     // the focused window minimized (the pixel keys' Mod+Z); back from the taskbar or Alt+Tab
     function minimize(): string {
         const w = Niri.focusedWindow;
@@ -1009,147 +949,8 @@ IpcHandler {
     function showDesktop(): string {
         if (Shell.setupLocked)
             return "locked";
-        DeskMenu.showDesktop(Theme.desktop10 ? "" : Niri.focusedOutput);
+        DeskMenu.showDesktop(Niri.focusedOutput);
         return "ok";
-    }
-    function desktop10Desk(action: string): void {
-        if (!Theme.desktop10 || Shell.locked || Shell.setupLocked || !Niri.focusedOutput)
-            return;
-        const output = Niri.focusedOutput;
-        if (action === "create")
-            Mission.desktop10Desks.createDesk(output);
-        else if (action === "close") {
-            const desk = Niri.activeWorkspace(output);
-            if (desk)
-                Mission.desktop10Desks.closeDesk(output, desk.id);
-        }
-    }
-    function desktop10Arrow(direction: string): void {
-        if (Theme.desktop10 && !Shell.locked && !Shell.setupLocked && ["left", "right", "up", "down"].includes(direction))
-            Niri.action("StackingArrow", { "direction": direction });
-    }
-    function macMinimize(): string {
-        if (!GoldenGate.on || !AppMenu.window)
-            return "nothing to minimize";
-        Minimize.request(AppMenu.window.id, "keys");
-        return "ok";
-    }
-    // ⌘H of the Golden Gate skin's Mac keys: the frontmost app hides (all its windows go,
-    // services/Minimize.hide; its Dock icon or ⌘Tab brings them back) — while ⌘Tab is up, the
-    // app picked there
-    function macHide(): string {
-        if (Shell.setupLocked || !GoldenGate.on)
-            return "the Golden Gate skin is off";
-        const picked = AltTab.pickedApp;
-        const w = picked ? picked.windows.find(x => !Minimize.isMinimized(x)) : AppMenu.window;
-        if (!w)
-            return "nothing to hide";
-        Minimize.hide(w.id);
-        if (picked)
-            AltTab.cancel();
-        return "ok";
-    }
-    // ⇧⌘5: the screenshot menu on the focused screen, above the Dock (MacMenus.openShot)
-    function macShotMenu(): string {
-        const scr = Shell.focusedScreen;
-        if (Shell.setupLocked || !GoldenGate.on || !scr)
-            return "the Golden Gate skin is off";
-        MacMenus.openShot(scr.name, scr.width / 2, scr.height - (GoldenGate.dockEdge === "bottom" ? Minimize.dockZone[scr.name] || 0 : 0) - GoldenGate.px(12));
-        return MacMenus.isOpen ? "ok" : "no menu";
-    }
-    function macHidden(): string {
-        return JSON.stringify(Minimize.hiddenWindows.map(w => ({
-                    "id": w.id,
-                    "app_id": w.app_id,
-                    "title": w.title
-                })));
-    }
-    function macMinimized(): string {
-        return JSON.stringify(Minimize.windows.map(w => ({
-                    "id": w.id,
-                    "app_id": w.app_id,
-                    "title": w.title,
-                    "shot": Minimize.shots[w.id] || ""
-                })));
-    }
-    function macRestore(id: string): string {
-        Minimize.restore(parseInt(id));
-        return "ok";
-    }
-    // Settings → Appearance → "Reset the theme's settings to the defaults" (GoldenGate.themeKeys);
-    // "Undo" in Settings brings them back. Returns how many changed
-    function macResetTheme(): string {
-        Config.flush();
-        return String(GoldenGate.resetTheme());
-    }
-    // a left click on the Dock's app `id` (its entry id or app id) on the focused screen, as the
-    // Dock's own click does it (tests)
-    function macDockOpen(id: string): string {
-        if (!GoldenGate.on)
-            return "the Golden Gate skin is off";
-        const it = MacDockModel.apps.find(a => a.id === id);
-        if (!it)
-            return "no app " + id;
-        MacDockModel.open(it, Niri.focusedOutput);
-        return it.name;
-    }
-    // what the menu bar shows now, as JSON (the report's table, tests): the app, where its menus
-    // come from, the titles and their items
-    function macMenuState(): string {
-        return JSON.stringify({
-            "app": AppMenu.appId,
-            "name": AppMenu.appName,
-            "source": AppMenu.source,
-            "ambiguous": !!AppMenu.report.ambiguous,
-            "registrar": AppMenu.registrar,
-            "pid": AppMenu.pid,
-            "reported": [AppMenu.report.pid, AppMenu.report.source],
-            "menus": AppMenu.menus.map(m => ({
-                        "title": m.title,
-                        "items": m.items.map(it => it.type === "separator" ? "—" : (it.label || "") + (it.type === "submenu" ? " ›" : "") + (it.enabled === false ? " (off)" : "") + (it.act ? " [" + it.act.kind + "]" : ""))
-                    }))
-        });
-    }
-    // Open or close Notification Center on the focused screen.
-    function macPanel(kind: string): string {
-        if (!GoldenGate.on)
-            return "the Golden Gate skin is off";
-        if (kind === "") {
-            GoldenGate.closePanel();
-            return "closed";
-        }
-        if (kind !== "nc")
-            return "unknown panel";
-        const scr = Shell.focusedScreen;
-        GoldenGate.togglePanel(kind, scr ? scr.name : "");
-        return GoldenGate.panel === kind ? "open" : "closed";
-    }
-    // the Dock menu of its item `index` (0 = the first app), as a right click would open it
-    function macDockMenu(index: int): string {
-        if (!GoldenGate.on)
-            return "the Golden Gate skin is off";
-        const it = MacDockModel.apps[index];
-        const scr = Shell.focusedScreen;
-        if (!it || !scr)
-            return "no item " + index;
-        MacMenus.openDock(scr.name, it, scr.width / 2, scr.height - GoldenGate.px(Config.mac.dockSize) - GoldenGate.px(30));
-        return it.name;
-    }
-    // the desktop's menu (a right click on the wallpaper) in the middle of the focused screen
-    function macDeskMenu(): string {
-        const scr = Shell.focusedScreen;
-        if (!GoldenGate.on || !scr)
-            return "the Golden Gate skin is off";
-        MacMenus.openDesktop(scr.name, scr.width / 2, scr.height / 3);
-        return MacMenus.menu ? MacMenus.menu.items.filter(it => it.label).map(it => it.label).join(", ") : "no menu";
-    }
-    // a status item's menu on the focused screen: wifi | bluetooth | sound | input
-    function macStatus(kind: string): string {
-        if (!GoldenGate.on)
-            return "the Golden Gate skin is off";
-        const scr = Shell.focusedScreen;
-        MacMenus.openStatus(scr ? scr.name : "", kind, scr ? scr.width - GoldenGate.px(120) : 0);
-        return MacMenus.isOpen ? "ok" : "no menu " + kind;
     }
     // a key on the open Settings window, for tests and scripts (ANGELOS_DEV only):
     // `angelos settingsKey down` — what the view's navigation does with it
@@ -1648,11 +1449,6 @@ IpcHandler {
         Audio.changed("volume");
     }
     function panel(name: string, output: string): bool {
-        // Desktop 10's action center (Win+A) is a panel of its own at the screen's edge
-        if (Theme.desktop10 && name === "desktop10-actions") {
-            Shell.toggleActionCenter(output || Niri.focusedOutput);
-            return true;
-        }
         return PopupManager.showPanel(name, output);
     }
     function taskLabels(show: bool): void {

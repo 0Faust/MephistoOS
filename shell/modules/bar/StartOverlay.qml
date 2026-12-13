@@ -6,12 +6,10 @@ import Quickshell.Wayland
 import qs.config
 import qs.services
 import qs.widgets
-import qs.modules.mac
-import qs.modules.serp  // serp-skin
 
 // Start menu as a layer-shell overlay: opens from the Start button, from a
 // Meta tap or over IPC, takes the keyboard and closes on a click outside.
-// Looks (Settings → Bar → Start): classic Win98 list, Windows 11 panel (the Win10 skin: tiles) — by the button;
+// Looks (Settings → Bar → Start): classic Win98 list, Windows 11 panel — by the button;
 // iPhone-like grid, PSP XMB — the whole screen; Spotlight — a search pill centred in the
 // upper third. All of them animate
 // through `reveal` (0 → 1) and share the body interface: closeRequested, current,
@@ -29,16 +27,15 @@ Variants {
         // while the demon rules Start goes to hell (Y2K → Angel or demon → Start in hell):
         // "skin" — your look in a hell version (re-inked, shaders/hell_ink.frag, the circle's rim),
         // "hell" — hell's own menu (StartHell), "" — untouched
-        readonly property bool hellish: !Theme.desktop10 && Angel.demon && Config.y2k.hellStart === "hell"
-        readonly property bool hellSkin: !Theme.desktop10 && Angel.demon && Config.y2k.hellStart === "skin"
-        // the Golden Gate skin: its own Spotlight (modules/mac/MacSpotlight)
-        readonly property string style: hellish ? "hell" : Serp.on ? "serp" : GoldenGate.on ? "mac" : StartPrefs.current  // serp-skin
+        readonly property bool hellish: Angel.demon && Config.y2k.hellStart === "hell"
+        readonly property bool hellSkin: Angel.demon && Config.y2k.hellStart === "skin"
+        readonly property string style: hellish ? "hell" : StartPrefs.current
         readonly property bool full: style === "fullscreen" || style === "xmb"
-        readonly property bool spot: style === "spotlight" || style === "mac" || style === "serp"  // serp-skin
+        readonly property bool spot: style === "spotlight"
         property bool shown: false
         property real reveal: 0
         // this look's deep settings (services/StartPrefs: Settings → Bar → Start → Fine-tune)
-        readonly property var prefs: StartPrefs.of(Theme.desktop10 && style === "tiles" ? "desktop10" : style === "hell" ? "classic" : style === "mac" || style === "serp" ? "spotlight" : style)  // serp-skin
+        readonly property var prefs: StartPrefs.of(style === "hell" ? "classic" : style)
 
         screen: modelData
         visible: shown
@@ -170,37 +167,16 @@ Variants {
             width: win.button.width
             height: win.button.height
         }
-        // (the pixel Spotlight's pill and list are near opaque; its box is mostly air. Golden
-        // Gate's is Liquid Glass: blur under its capsule and its results only)
-        readonly property var macLook: win.style === "mac" && body.item && body.item.capsuleItem ? body.item : null
-        // (Golden Gate's: none while it drops in. Its regions follow the capsule and the panel, and
-        // those don't move inside the body that does: the blur stayed where the first frame had
-        // them, Theme.u * 10 higher, a second band of glass over the capsule. Set anew at rest)
-        // (none while it fades in or out either: niri's blur is all or nothing, it does not fade
+        // (the pixel Spotlight's pill and list are near opaque; its box is mostly air.
+        // None while it fades in or out either: niri's blur is all or nothing, it does not fade
         // with the menu — a full-strength frosted box flashed in before the menu and stayed after it)
-        BackgroundEffect.blurRegion: !win.shown ? null : win.macLook ? (GoldenGate.blurOn && !revealAnim.running ? macBlur : null) : (Theme.desktop10 ? Theme.desktop10Glass : Config.appearance.blur) && !win.spot && win.open && !revealAnim.running && !handOver.running ? blurRegion : null
+        BackgroundEffect.blurRegion: !win.shown ? null : Config.appearance.blur && !win.spot && win.open && !revealAnim.running && !handOver.running ? blurRegion : null
         Region {
             id: blurRegion
             item: win.full ? catcher : body
             Region {
                 item: win.full ? catcher : lane
                 intersection: Intersection.Intersect
-            }
-        }
-        Region {
-            id: macBlur
-            Region {
-                item: win.macLook ? win.macLook.capsuleItem : null
-                radius: win.macLook ? win.macLook.capsuleItem.radius : 0
-            }
-            Region {
-                item: win.macLook && win.macLook.panelItem.visible ? win.macLook.panelItem : null
-                radius: win.macLook ? win.macLook.panelItem.radius : 0
-            }
-            // an app's menu (a right click in Spotlight)
-            Region {
-                item: win.macLook && win.macLook.menuItem && win.macLook.menuItem.visible ? win.macLook.menuItem : null
-                radius: GoldenGate.menuRadius
             }
         }
 
@@ -245,8 +221,7 @@ Variants {
             clip: edged
             Loader {
                 id: body
-                // Desktop 10: kept built on the taskbar's screen (modules/LazyWindows desktop10Warm)
-                active: keep.alive || (Theme.desktop10 && !!Shell.startButtons[win.screenName])
+                active: keep.alive
                 // the room the look has on this screen: a look taller than that (big fonts, a big art
                 // pixel, its own Scale, a small or 2× screen) fits itself in (`room` of the looks: fewer
                 // rows, a scrolling list) instead of running off the screen
@@ -260,17 +235,16 @@ Variants {
                 // Settings → Bar → Start: auto keeps classic at the button and win11 centred;
                 // left / center / right pin either of them there. Fullscreen fills.
                 // (whole pixels at rest: the button's place comes from mapToItem and may be fractional)
-                // (Desktop 10: flush on the taskbar and the screen's edge, as Windows 10's)
-                readonly property int barGap: Theme.desktop10 ? 0 : Theme.u * 2
+                readonly property int barGap: Theme.u * 2
                 readonly property real restY: Math.round(win.side ? Math.max(Theme.u * 4, Math.min(win.height - height - Theme.u * 4, win.button.y)) : win.above ? win.button.y - height - barGap : win.button.y + win.button.height + barGap)
-                readonly property string align: win.spot ? "center" : Theme.desktop10 ? "button" : Config.bar.startAlign && Config.bar.startAlign !== "auto" ? Config.bar.startAlign : win.style === "win11" ? "center" : "button"
+                readonly property string align: win.spot ? "center" : Config.bar.startAlign && Config.bar.startAlign !== "auto" ? Config.bar.startAlign : win.style === "win11" ? "center" : "button"
                 readonly property real edge: Theme.u * 4
-                readonly property real sideX: Theme.desktop10 ? (win.side === "left" ? win.button.x + win.button.width : win.button.x - width) : win.side === "left" ? win.button.x + win.button.width + Theme.u * 4 : win.button.x - width - Theme.u * 4
+                readonly property real sideX: win.side === "left" ? win.button.x + win.button.width + Theme.u * 4 : win.button.x - width - Theme.u * 4
                 x: Math.round(win.full ? 0 : win.side && !win.spot && (align === "button" || align === "center") ? sideX : align === "center" ? (win.width - width) / 2 : align === "left" ? edge : align === "right" ? win.width - width - edge : Math.max(barGap, Math.min(win.width - width - barGap, win.button.x)))
                 // win11 (and anything over a centred taskbar) slides up like Windows 11;
                 // Fine-tune → Animation can make any of them fade, slide or zoom instead
                 readonly property string kind: win.prefs.animKind || "auto"
-                readonly property bool slides: kind === "slide" || (kind === "auto" && (win.style === "win11" || win.style === "tiles" || Config.bar.taskbarAlign === "center"))
+                readonly property bool slides: kind === "slide" || (kind === "auto" && (win.style === "win11" || Config.bar.taskbarAlign === "center"))
                 readonly property bool zooms: kind === "zoom" || (kind === "auto" && (win.style === "classic" || win.style === "hell") && !slides)
                 // Spotlight: a fifth down the screen, dropping in a little
                 y: win.full ? 0 : win.spot ? Math.round(win.height * 0.2) - (kind === "auto" || kind === "slide" ? (1 - win.reveal) * Theme.u * 10 : 0) : restY + (slides && !win.side ? (win.above ? 1 : -1) * (1 - win.reveal) * Theme.u * 24 : 0) - lane.y
@@ -284,10 +258,7 @@ Variants {
                         "fullscreen": fullComp,
                         "xmb": xmbComp,
                         "win11": win11Comp,
-                        "tiles": tilesComp,
                         "spotlight": spotComp,
-                        "mac": macComp,
-                        "serp": serpComp,  // serp-skin
                         "hell": hellComp
                     })[win.style] || classicComp
                 // hell's version of whatever look this is
@@ -345,12 +316,6 @@ Variants {
             StartWin11 {}
         }
         Component {
-            id: tilesComp
-            StartTiles {
-                roomWidth: win.width - Theme.u * 4
-            }
-        }
-        Component {
             id: fullComp
             StartFullscreen {
                 reveal: win.reveal
@@ -369,15 +334,6 @@ Variants {
         Component {
             id: spotComp
             StartSpotlight {}
-        }
-        Component {
-            id: macComp
-            MacSpotlight {}
-        }
-        // serp-skin: Start in the Serpantinum look
-        Component {
-            id: serpComp
-            SerpLauncher {}
         }
         Component {
             id: hellComp

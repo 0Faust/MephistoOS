@@ -7,7 +7,6 @@ import Quickshell.Io
 import qs.config
 import qs.services
 import qs.widgets
-import "../../../widgets/MacIcons.js" as MacIcons
 import qs.modules.settings.kit
 
 // Community Plugins — angelOS's one place for plugins (services/CommunityPlugins): everything
@@ -276,23 +275,14 @@ CatPage {
                             y: Theme.u * 4
                             width: parent.width - Theme.u * 8
                             spacing: Theme.u * 5
-                            // its icon: the pixel one, a line icon in the Mac look
                             Item {
                                 id: cardIcon
-                                readonly property bool mac: Skin.mac && !Skin.hell
-                                width: mac ? GoldenGate.px(24) : pxIcon.width
-                                height: mac ? GoldenGate.px(24) : pxIcon.height
+                                width: pxIcon.width
+                                height: pxIcon.height
                                 PxIcon {
                                     id: pxIcon
-                                    visible: !cardIcon.mac
                                     name: card.modelData.icon || "plug"
                                     pixel: Theme.u * 2
-                                }
-                                MacIcon {
-                                    visible: cardIcon.mac
-                                    name: MacIcons.fromPixel(card.modelData.icon || "") || "puzzle"
-                                    size: GoldenGate.px(24)
-                                    color: Theme.accent
                                 }
                             }
                             Column {

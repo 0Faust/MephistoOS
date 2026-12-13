@@ -17,7 +17,6 @@ Item {
     onCheckedChanged: _held = undefined
     property string text: ""
     readonly property string settingsSkin: Theme.settingsSkinFor(root.parent)
-    readonly property bool mac: settingsSkin === "goldengate"
     // the P5 settings window: two plates, ВКЛ and ВЫКЛ, the one that holds black
     readonly property bool p5: settingsSkin === "p5"
     signal toggled(bool checked)
@@ -66,48 +65,17 @@ Item {
         return Infinity;
     }
 
-    // Desktop 10: «On» / «Off» beside the switch, as Windows 10's
-    readonly property string shownText: text !== "" ? text : flatChrome && Theme.desktop10 ? (shown ? I18n.t("Вкл.", "On") : I18n.t("Откл.", "Off")) : ""
+    readonly property string shownText: text
     implicitWidth: track.width + (label.visible ? label.implicitWidth + Theme.u * 5 : 0)
     implicitHeight: Math.max(track.height, label.implicitHeight)
     width: Math.max(track.width, Math.min(implicitWidth, room))
     opacity: enabled ? 1 : 0.45
 
-    // the Golden Gate skin's System Settings: a Mac switch — the accent when on, a white knob
-    Rectangle {
-        visible: root.mac
-        width: track.width
-        height: track.height
-        anchors.verticalCenter: parent.verticalCenter
-        radius: height / 2
-        color: root.shown ? GoldenGate.accent : Serp.on ? Serp.surface2 : GoldenGate.dark ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(0, 0, 0, 0.1)  // serp-skin
-        Behavior on color {
-            ColorAnimation {
-                duration: Motion.ms(150)
-            }
-        }
-        Rectangle {
-            width: parent.height - GoldenGate.px(4)
-            height: width
-            radius: width / 2
-            y: GoldenGate.px(2)
-            x: root.shown ? parent.width - width - GoldenGate.px(2) : GoldenGate.px(2)
-            color: Serp.on ? (root.shown ? Serp.onAccent : Serp.subtext1) : "#ffffff"  // serp-skin
-            border.width: Serp.on ? 0 : 1  // serp-skin
-            border.color: Qt.rgba(0, 0, 0, 0.08)
-            Behavior on x {
-                NumberAnimation {
-                    duration: Motion.ms(160)
-                    easing.type: Easing.OutCubic
-                }
-            }
-        }
-    }
     PxBox {
         id: track
-        visible: root.settingsSkin === "classic" && !root.flatChrome
-        width: root.flatChrome ? Theme.fit(22) : root.mac ? GoldenGate.px(38) : root.p5 ? p5Row.implicitWidth : Theme.u * 26
-        height: root.flatChrome ? Theme.fit(11) : root.mac ? GoldenGate.px(22) : root.p5 ? p5Row.implicitHeight : Theme.u * 13
+        visible: !root.flatChrome && !root.p5
+        width: root.flatChrome ? Theme.fit(22) : root.p5 ? p5Row.implicitWidth : Theme.u * 26
+        height: root.flatChrome ? Theme.fit(11) : root.p5 ? p5Row.implicitHeight : Theme.u * 13
         anchors.verticalCenter: parent.verticalCenter
         sunken: true
         prominent: Theme.relic && root.shown
@@ -168,7 +136,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         radius: height / 2
         color: root.shown ? Theme.accent : "transparent"
-        border.width: root.shown ? 0 : Theme.desktop10 ? 2 : 1
+        border.width: root.shown ? 0 : 1
         border.color: Theme.textDim
         Rectangle {
             width: parent.height - 8
@@ -208,35 +176,6 @@ Item {
             }
         }
     }
-    Rectangle {
-        visible: root.settingsSkin !== "classic" && !root.mac && !root.p5
-        width: track.width
-        height: track.height
-        anchors.verticalCenter: parent.verticalCenter
-        radius: root.settingsSkin === "windose" ? height / 2 : Theme.u * 2
-        color: root.shown ? Theme.mix(Theme.face, Theme.accent, 0.36) : Theme.sunken
-        border.width: Math.max(1, Theme.u / 2)
-        border.color: root.settingsSkin === "windose" ? Theme.windoseLine : Theme.streamLive
-        Rectangle {
-            width: parent.height - Theme.u * 2
-            height: width
-            y: Theme.u
-            x: root.shown ? parent.width - width - Theme.u : Theme.u
-            radius: root.settingsSkin === "windose" ? width / 2 : Theme.u * 2
-            color: root.shown ? Theme.accent : Theme.faceAlt
-            border.width: Math.max(1, Theme.u / 2)
-            border.color: root.settingsSkin === "windose" ? Theme.windoseLine : Theme.streamLive
-            Behavior on x { NumberAnimation { duration: Theme.fast } }
-            PxIcon {
-                visible: root.settingsSkin === "windose"
-                anchors.centerIn: parent
-                name: "heartSmall"
-                pixel: Math.max(1, Theme.u - 1)
-                ink: root.shown ? Theme.selectText : Theme.text
-            }
-        }
-    }
-
     PxText {
         id: label
         visible: root.shownText !== ""

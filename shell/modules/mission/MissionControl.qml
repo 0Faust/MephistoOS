@@ -6,7 +6,6 @@ import Quickshell.Wayland
 import qs.config
 import qs.services
 import qs.widgets
-import qs.modules.serp  // serp-skin
 
 // Mission Control (services/Mission, Mod+W), like a Mac's: the windows of the monitor's desk come
 // out of their places into a grid without overlap, its desks sit in a strip on top. A click on a
@@ -36,7 +35,6 @@ Scope {
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 
             readonly property int u: Theme.u
-            readonly property bool desktop10: Theme.desktop10
             readonly property var desks: Niri.workspacesOn(output).slice().sort((a, b) => a.idx - b.idx)
             readonly property var desk: desks.find(d => d.is_active) || null
             readonly property string deskKey: desks.map(d => d.id).join(",")
@@ -138,7 +136,7 @@ Scope {
             // the cards' room: under the desks, a title line under each card
             // never more than ~0.45 of a window: a card that nearly fills the screen loses the
             // sense of an overview (the owner, 25.10)
-            readonly property var cells: grid(ids.map(id => sizeOf(winById(id))), stage.width, stage.height - u * 12, u * 16, desktop10 ? 0.65 : 0.45)
+            readonly property var cells: grid(ids.map(id => sizeOf(winById(id))), stage.width, stage.height - u * 12, u * 16, 0.45)
 
             Component.onCompleted: opening.start()
 
@@ -204,16 +202,15 @@ Scope {
             Item {
                 anchors.fill: parent
                 focus: true
-                activeFocusOnTab: win.desktop10
                 Keys.onPressed: e => {
                     const n = win.ids.length;
                     if (e.key === Qt.Key_Escape)
                         win.leave();
                     else if ((e.key === Qt.Key_Return || e.key === Qt.Key_Enter) && win.sel >= 0 && win.sel < n)
                         win.focusAndLeave(win.ids[win.sel]);
-                    else if (n && (e.key === Qt.Key_Right || e.key === Qt.Key_Down || !win.desktop10 && e.key === Qt.Key_Tab))
+                    else if (n && (e.key === Qt.Key_Right || e.key === Qt.Key_Down || e.key === Qt.Key_Tab))
                         win.sel = (win.sel + 1) % n;
-                    else if (n && (e.key === Qt.Key_Left || e.key === Qt.Key_Up || !win.desktop10 && e.key === Qt.Key_Backtab))
+                    else if (n && (e.key === Qt.Key_Left || e.key === Qt.Key_Up || e.key === Qt.Key_Backtab))
                         win.sel = (win.sel - 1 + n) % n;
                     else
                         return;
@@ -225,7 +222,7 @@ Scope {
             // titles; the windows under them — well
             Rectangle {
                 anchors.fill: parent
-                color: Qt.alpha(Serp.on ? Serp.crust : "#000000", (Mission.desktopUnder ? 0.3 : 0.78) * win.progress)  // serp-skin
+                color: Qt.alpha("#000000", (Mission.desktopUnder ? 0.3 : 0.78) * win.progress)
             }
             MouseArea {
                 anchors.fill: parent
@@ -234,27 +231,19 @@ Scope {
             }
 
             // ---- the desks ----
-            readonly property real deskW: desktop10 ? Theme.fit(70) : Math.round(Math.min(width * 0.12, u * 110))
+            readonly property real deskW: Math.round(Math.min(width * 0.12, u * 110))
             readonly property real deskH: Math.round(deskW * height / Math.max(1, width))
             property int dropDesk: -1          // the desk under a dragged card (-2: the "+")
             // angel-niri's Desktop keeps no empty desk at the end: a new one comes from "+" (a click
             // goes there, a window dropped on it goes along); the last desk empty, it is there
-            readonly property bool plus: desktop10 ? Niri.nativeMinimize : WindowConfig.newDeskShown(output)
+            readonly property bool plus: WindowConfig.newDeskShown(output)
             function openDesk(windowId) {
-                if (desktop10)
-                    Mission.desktop10Desks.createDesk(output, windowId);
-                else
-                    Niri.openSpareDesk(output, windowId);
+                Niri.openSpareDesk(output, windowId);
             }
             // the clean desk 0 above desk 1 (angel-niri, Niri.zeroDesk): first in the strip; a
             // window dropped on it makes it desk 1 (niri puts a new desk 0 above)
             readonly property var zero: Niri.zeroDesk(output)
             function deskAt(x, y) {
-                if (desktop10) {
-                    const p = deskStrip.mapFromItem(contentItem, x, y);
-                    if (p.x < 0 || p.y < 0 || p.x >= deskStrip.width || p.y >= deskStrip.height)
-                        return -1;
-                }
                 if (zeroTile.visible) {
                     const p = zeroTile.mapFromItem(win.contentItem, x, y);
                     if (p.x >= 0 && p.y >= 0 && p.x < zeroTile.width && p.y < zeroTile.height)
@@ -277,47 +266,21 @@ Scope {
                 id: deskStrip
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: Math.round(win.u * 8 - (1 - win.progress) * (height + win.u * 8))
-                width: win.desktop10 ? Math.min(deskRow.width, win.width - win.u * 16) : deskRow.width
+                width: deskRow.width
                 height: deskRow.height
                 contentWidth: deskRow.width
                 contentHeight: height
-                clip: win.desktop10
-                interactive: win.desktop10 && contentWidth > width
+                interactive: false
                 boundsBehavior: Flickable.StopAtBounds
                 flickableDirection: Flickable.HorizontalFlick
-                WheelHandler {
-                    enabled: deskStrip.interactive
-                    onWheel: e => {
-                        const delta = e.angleDelta.x || e.angleDelta.y;
-                        deskStrip.contentX = Math.max(0, Math.min(deskStrip.contentWidth - deskStrip.width, deskStrip.contentX - delta));
-                        e.accepted = true;
-                    }
-                }
-            }
-            // serp-skin: the wallpaper for the liquid glass, and the strip's island
-            SerpBackdrop {
-                id: serpMissionBack
-                origin: Qt.point(0, 0)
-            }
-            SGlass {
-                parent: deskStrip.contentItem
-                visible: Serp.on
-                anchors.fill: deskRow
-                anchors.margins: -Serp.px(12)
-                anchors.bottomMargin: -Serp.px(6)
-                backdrop: serpMissionBack
-                radius: Math.min(Serp.px(24), Math.round(Serp.radius * 1.4))
-                opacity: win.progress
             }
             Row {
                 id: deskRow
                 parent: deskStrip.contentItem
-                // serp-skin: its labels in the skin's font and colours; as before otherwise
-                readonly property string settingsSkin: Serp.on ? "goldengate" : Theme.settingsSkinFor(win.contentItem)
                 spacing: win.u * 6
                 Item {
                     id: zeroTile
-                    visible: !win.desktop10 && !!win.zero
+                    visible: !!win.zero
                     width: win.deskW
                     height: win.deskH + win.u * 10
                     readonly property bool hot: !!win.zero && win.dropDesk === win.zero.id || zeroArea.containsMouse
@@ -325,23 +288,14 @@ Scope {
                         id: zeroBox
                         width: win.deskW
                         height: win.deskH
-                        color: Serp.on ? "transparent" : zeroTile.hot ? Theme.accent : Theme.face  // serp-skin
+                        color: zeroTile.hot ? Theme.accent : Theme.face
                         edgeColor: win.zero && win.zero.is_active ? Theme.accent : Theme.edge
-                        outline: !Serp.on  // serp-skin
-                        flat: Serp.on || Theme.zine  // serp-skin
-                        SerpMissionTile {  // serp-skin
-                            visible: Serp.on
-                            anchors.fill: parent
-                            hot: zeroTile.hot
-                            current: !!win.zero && win.zero.is_active
-                            plus: true
-                        }
+                        flat: Theme.zine
                         PxIcon {
                             anchors.centerIn: parent
                             name: "plus"
                             pixel: win.u * 2
                             ink: zeroTile.hot ? "#ffffff" : Theme.textDim
-                            visible: !Serp.on  // serp-skin
                         }
                     }
                     PxText {
@@ -351,7 +305,7 @@ Scope {
                         horizontalAlignment: Text.AlignHCenter
                         elide: Text.ElideRight
                         text: I18n.t("Чистый стол", "Clean desk")
-                        color: Serp.on ? Serp.text : "#ffffff"  // serp-skin
+                        color: "#ffffff"
                         font.bold: !!win.zero && win.zero.is_active
                     }
                     MouseArea {
@@ -387,17 +341,9 @@ Scope {
                             id: deskBox
                             width: win.deskW
                             height: win.deskH
-                            color: Serp.on ? "transparent" : win.dropDesk === deskTile.modelData.id ? Theme.accent : Theme.face  // serp-skin
-                            edgeColor: deskTile.current ? Theme.accent : win.desktop10 ? Theme.menuBorder : Theme.edge
-                            outline: !Serp.on  // serp-skin
-                            flat: win.desktop10 || Serp.on || Theme.zine  // serp-skin
-                            SerpMissionTile {  // serp-skin
-                                visible: Serp.on
-                                anchors.fill: parent
-                                hot: win.dropDesk === deskTile.modelData.id
-                                current: deskTile.current
-                                plus: deskTile.list.length === 0
-                            }
+                            color: win.dropDesk === deskTile.modelData.id ? Theme.accent : Theme.face
+                            edgeColor: deskTile.current ? Theme.accent : Theme.edge
+                            flat: Theme.zine
                             readonly property var minis: win.grid(deskTile.list.map(w => win.sizeOf(w)), width - win.u * 6, height - win.u * 6, win.u * 2)
                             Repeater {
                                 model: deskTile.list.length
@@ -429,7 +375,7 @@ Scope {
                                 }
                             }
                             PxIcon {
-                                visible: deskTile.list.length === 0 && !win.desktop10 && !Serp.on  // serp-skin
+                                visible: deskTile.list.length === 0
                                 anchors.centerIn: parent
                                 name: "plus"
                                 pixel: win.u * 2
@@ -443,7 +389,7 @@ Scope {
                             horizontalAlignment: Text.AlignHCenter
                             elide: Text.ElideRight
                             text: win.deskName(deskTile.modelData)
-                            color: Serp.on ? Serp.text : "#ffffff"  // serp-skin
+                            color: "#ffffff"
                             font.bold: deskTile.current
                         }
                         DeskHit {
@@ -452,25 +398,6 @@ Scope {
                             onClicked: {
                                 const id = deskTile.modelData.id;
                                 win.leave("desk", () => Niri.focusWorkspace(id));
-                            }
-                        }
-                        PxButton {
-                            anchors.top: parent.top
-                            anchors.right: parent.right
-                            visible: win.desktop10 && win.desks.length > 1
-                            flatChrome: true
-                            compact: true
-                            icon: "close"
-                            Accessible.name: I18n.t("Закрыть ", "Close ") + win.deskName(deskTile.modelData)
-                            Keys.onEscapePressed: win.leave()
-                            onClicked: {
-                                const id = deskTile.modelData.id;
-                                win.leave("desk", () => Mission.desktop10Desks.closeDesk(win.output, id));
-                            }
-                            Rectangle {
-                                anchors.fill: parent
-                                z: -1
-                                color: Theme.menuSurface
                             }
                         }
                     }
@@ -484,22 +411,14 @@ Scope {
                         id: plusBox
                         width: win.deskW
                         height: win.deskH
-                        color: Serp.on ? "transparent" : win.dropDesk === -2 || plusArea.containsMouse ? Theme.accent : Theme.face  // serp-skin
+                        color: win.dropDesk === -2 || plusArea.containsMouse ? Theme.accent : Theme.face
                         edgeColor: Theme.edge
-                        outline: !Serp.on  // serp-skin
-                        flat: win.desktop10 || Serp.on || Theme.zine  // serp-skin
-                        SerpMissionTile {  // serp-skin
-                            visible: Serp.on
-                            anchors.fill: parent
-                            hot: win.dropDesk === -2 || plusArea.containsMouse
-                            plus: true
-                        }
+                        flat: Theme.zine
                         PxIcon {
                             anchors.centerIn: parent
                             name: "plus"
                             pixel: win.u * 2
                             ink: win.dropDesk === -2 || plusArea.containsMouse ? "#ffffff" : Theme.textDim
-                            visible: !Serp.on  // serp-skin
                         }
                     }
                     PxText {
@@ -509,7 +428,7 @@ Scope {
                         horizontalAlignment: Text.AlignHCenter
                         elide: Text.ElideRight
                         text: I18n.t("Новый стол", "New desk")
-                        color: Serp.on ? Serp.text : "#ffffff"  // serp-skin
+                        color: "#ffffff"
                     }
                     DeskHit {
                         id: plusArea
@@ -524,8 +443,6 @@ Scope {
 
             component DeskHit: MouseArea {
                 id: hit
-                activeFocusOnTab: win.desktop10
-                Accessible.ignored: !win.desktop10
                 Accessible.role: Accessible.Button
                 Accessible.onPressAction: clicked(null)
                 Keys.onEscapePressed: win.leave()
@@ -534,10 +451,6 @@ Scope {
                         hit.clicked(null);
                         e.accepted = true;
                     }
-                }
-                onActiveFocusChanged: if (activeFocus && deskStrip.interactive) {
-                    const x = mapToItem(deskStrip.contentItem, 0, 0).x;
-                    deskStrip.contentX = Math.max(x + width - deskStrip.width, Math.min(x, deskStrip.contentX));
                 }
                 Rectangle {
                     anchors.fill: parent
@@ -552,8 +465,6 @@ Scope {
             Item {
                 id: stage
                 x: win.u * 16
-                // serp-skin: the titles in the skin's font; as before otherwise
-                readonly property string settingsSkin: Serp.on ? "goldengate" : Theme.settingsSkinFor(win.contentItem)
                 y: deskStrip.y + win.deskH + win.u * 24
                 width: win.width - win.u * 32
                 height: win.height - y - win.u * 16
@@ -624,16 +535,9 @@ Scope {
                         PxBox {
                             anchors.fill: parent
                             anchors.margins: -win.u * 2
-                            color: card.lit && !Serp.on ? Theme.accent : "transparent"  // serp-skin
-                            outline: card.lit && !Serp.on  // serp-skin
+                            color: card.lit ? Theme.accent : "transparent"
+                            outline: card.lit
                             flat: true
-                            // serp-skin: the picked window in a rounded accent frame
-                            Rectangle {
-                                visible: Serp.on && card.lit
-                                anchors.fill: parent
-                                radius: Serp.radiusSmall
-                                color: Serp.accent
-                            }
                         }
                         WindowPreview {
                             id: shot
@@ -643,26 +547,14 @@ Scope {
                         Rectangle {
                             anchors.fill: parent
                             visible: shot.status !== Image.Ready
-                            color: Serp.on ? Serp.solid : Theme.face  // serp-skin
-                            radius: Serp.on ? Serp.radiusSmall : 0  // serp-skin
+                            color: Theme.face
                             AppIcon {
                                 anchors.centerIn: parent
                                 appId: card.w ? card.w.app_id || "" : ""
                                 size: Math.max(win.u * 8, Math.min(parent.width, parent.height) * 0.3)
                             }
                         }
-                        // serp-skin: the title on a small plate of the skin
-                        Rectangle {
-                            visible: Serp.on
-                            anchors.centerIn: serpTitleRow
-                            width: serpTitleRow.width + Serp.px(18)
-                            height: serpTitleRow.height + Serp.px(8)
-                            radius: height / 2
-                            color: Serp.solid
-                            opacity: win.progress
-                        }
                         Row {
-                            id: serpTitleRow  // serp-skin
                             anchors.horizontalCenter: parent.horizontalCenter
                             y: parent.height + win.u * 3
                             spacing: win.u * 2
@@ -676,7 +568,7 @@ Scope {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: Math.min(implicitWidth, Math.max(win.u * 30, card.width - win.u * 9))
                                 elide: Text.ElideRight
-                                color: Serp.on ? Serp.text : "#ffffff"  // serp-skin
+                                color: "#ffffff"
                                 text: card.hidden ? win.appName(card.w) : Niri.titleOf(card.w) || win.appName(card.w)
                             }
                         }
@@ -731,7 +623,7 @@ Scope {
                 PxText {
                     visible: win.ids.length === 0
                     anchors.centerIn: parent
-                    color: Serp.on ? Serp.text : "#ffffff"  // serp-skin
+                    color: "#ffffff"
                     opacity: win.progress
                     text: I18n.t("На этом столе нет окон", "No windows on this desk")
                 }

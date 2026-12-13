@@ -5,8 +5,7 @@ import qs.widgets
 import qs.modules.bar
 import "."
 
-// Codex on the panel. Pixel: the pixel mascot. Mac look (Skin.mac, the Golden Gate menu bar):
-// the "terminal" line icon and the numbers in the bar's ink, the popup a glass popover.
+// Codex on the panel: the pixel mascot and usage label.
 Item {
     id: root
 
@@ -25,9 +24,8 @@ Item {
         return CodexState.fiveLeft >= 0 ? CodexState.fiveLeft + "%" : (CodexState.weekLeft >= 0 ? CodexState.weekLeft + "%" : "—");
     }
     visible: !plugin || plugin.get("barAlways", true) || CodexState.state !== "none"
-    readonly property bool mac: Skin.mac
-    implicitWidth: visible ? row.implicitWidth + (mac ? Skin.px(4) : Theme.u * 4) : 0
-    implicitHeight: mac ? Skin.px(18) : Theme.u * 13
+    implicitWidth: visible ? row.implicitWidth + Theme.u * 4 : 0
+    implicitHeight: Theme.u * 13
 
     Row {
         id: row
@@ -35,17 +33,15 @@ Item {
         spacing: Skin.px(4)
         Mascot {
             anchors.verticalCenter: parent.verticalCenter
-            pixel: root.mac ? GoldenGate.px(2) : Theme.u
-            mono: root.mac
-            monoColor: Skin.ink(root.screenName)
+            pixel: Theme.u
         }
         PxText {
             visible: root.label !== ""
             anchors.verticalCenter: parent.verticalCenter
             text: root.label
             readonly property real remaining: root.mode === "week" ? CodexState.weekLeft : CodexState.fiveLeft
-            color: root.mac ? (CodexState.hasLimits && root.mode !== "today" && remaining >= 0 && remaining < 20 ? Skin.danger : Skin.ink(root.screenName)) : CodexState.hasLimits && root.mode !== "today" ? CodexState.colorFor(remaining, Theme) : Theme.text
-            font.bold: !root.mac
+            color: CodexState.hasLimits && root.mode !== "today" ? CodexState.colorFor(remaining, Theme) : Theme.text
+            font.bold: true
         }
     }
     readonly property bool barOpen: popup.visible
@@ -74,8 +70,8 @@ Item {
         BarPopup {
             panelId: "codex"
             anchorItem: root
-            above: BarLayout.bottom && !root.mac
-            title: Skin.title(Skin.mac ? "Codex" : "codex")
+            above: BarLayout.bottom
+            title: Skin.title("codex")
             icon: "terminal"
             contentWidth: Skin.px(380)
             contentHeight: Skin.px(380)

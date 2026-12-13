@@ -11,7 +11,7 @@ Item {
     property string screenName
     property var widget
 
-    readonly property real side: Skin.macWidgets ? DesktopWidgets.mpx(230) : Theme.u * 112
+    readonly property real side: Theme.u * 112
     implicitWidth: side
     implicitHeight: col.implicitHeight
 
@@ -37,7 +37,6 @@ Item {
             visible: root.plugin ? root.plugin.get("deskLimits", true) : true
             width: parent.width
             compact: true
-            mac: Skin.macWidgets
             hell: Theme.hell
         }
         PxText {
@@ -47,7 +46,7 @@ Item {
             wrapMode: Text.Wrap
             maximumLineCount: 3
             kind: Brain.spoken ? "body" : "tiny"
-            font.family: Serp.on ? Serp.font : Skin.macWidgets ? Skin.font : Theme.fontBody  // serp-skin
+            font.family: Theme.fontBody
             color: Theme.hell ? (Brain.spoken ? Theme.hellText : Theme.hellTextDim) : (Brain.spoken ? Skin.text : Skin.textDim)
         }
     }

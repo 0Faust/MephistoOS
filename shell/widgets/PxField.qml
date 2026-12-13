@@ -5,7 +5,6 @@ import "A11y.js" as A11y
 
 Item {
     id: root
-    property bool desktop10Search: false
     // inside the P5 settings window: its colours (Theme.tone)
     readonly property bool p5: settingsSkin === "p5"
 
@@ -16,11 +15,6 @@ Item {
     property string icon: ""
     property string kind: "body"
     readonly property string settingsSkin: Theme.settingsSkinFor(root.parent)
-    // the P5 settings window draws like the classic look, in its own colours
-    readonly property bool classicLike: settingsSkin === "classic" || settingsSkin === "relic" || settingsSkin === "p5"
-    // the Golden Gate skin's System Settings: a Mac field (a capsule with a magnifier for the
-    // search, rounded otherwise), the accent's ring while typing
-    readonly property bool mac: settingsSkin === "goldengate"
     // Enter applies and leaves the field, Esc just leaves it (issue #9) — unless
     // the field is the whole point of its window (launcher, search, passwords)
     property bool keepFocus: false
@@ -35,7 +29,7 @@ Item {
 
     // in a box marked fixedWidth (SettingRow's control column) no wider than it, as PxSegmented
     implicitWidth: parent && parent.fixedWidth === true ? Math.min(Theme.u * 100, parent.width) : Theme.u * 100
-    implicitHeight: mac ? input.font.pixelSize + GoldenGate.px(14) : input.font.pixelSize + Theme.u * 10
+    implicitHeight: input.font.pixelSize + Theme.u * 10
 
     function focusField() {
         input.forceActiveFocus();
@@ -45,40 +39,14 @@ Item {
         onTapped: input.forceActiveFocus()
     }
 
-    Rectangle {
-        visible: root.mac
-        anchors.fill: parent
-        anchors.margins: -GoldenGate.px(3)
-        radius: height / 2
-        color: "transparent"
-        border.width: GoldenGate.px(3)
-        border.color: Qt.alpha(GoldenGate.accent, 0.45)
-        opacity: input.activeFocus ? 1 : 0
-    }
-    Rectangle {
-        visible: root.mac
-        anchors.fill: parent
-        radius: root.icon === "search" ? height / 2 : GoldenGate.px(7)
-        color: GoldenGate.dark ? Qt.rgba(1, 1, 1, 0.1) : "#ffffff"
-        border.width: 1
-        border.color: GoldenGate.separator
-    }
-    Rectangle {
-        visible: root.desktop10Search
-        anchors.fill: parent
-        radius: 5
-        color: Theme.sunken
-        border.width: input.activeFocus ? 2 : 1
-        border.color: input.activeFocus ? Theme.accent : Theme.edge
-    }
     PxBox {
         anchors.fill: parent
-        visible: root.classicLike && !Theme.relic && !root.desktop10Search
+        visible: !Theme.relic
         color: Theme.toneOf(root.settingsSkin, "sunken")
-        edgeColor: input.activeFocus ? (Theme.relic ? Theme.relicGold : Theme.accent) : Theme.toneOf(root.settingsSkin, "edge")
+        edgeColor: input.activeFocus ? Theme.accent : Theme.toneOf(root.settingsSkin, "edge")
     }
     BorderImage {
-        visible: root.classicLike && Theme.relic
+        visible: Theme.relic
         anchors.fill: parent
         source: visible ? Qt.resolvedUrl("../assets/relic/halo_input_9slice_48x28.png") : ""
         border { left: 8; right: 8; top: 6; bottom: 6 }
@@ -96,31 +64,14 @@ Item {
             color: Theme.relicGold
         }
     }
-    Rectangle {
-        visible: !root.classicLike && !root.mac
-        anchors.fill: parent
-        radius: root.settingsSkin === "stream" ? Theme.u * 2 : 0
-        color: root.settingsSkin === "stream" ? Theme.streamPanel : Theme.windoseSticker
-        border.width: Math.max(1, Theme.u / 2)
-        border.color: input.activeFocus ? Theme.accent : root.settingsSkin === "stream" ? Theme.mix(Theme.streamLive, Theme.streamPanel, 0.4) : Theme.windoseLine
-    }
 
-    MacIcon {
-        visible: root.mac && root.icon !== ""
-        anchors.centerIn: ico
-        name: root.icon === "search" ? "search" : "circle-help"
-        size: GoldenGate.px(15)
-        stroke: 2
-        color: GoldenGate.secondaryLabel
-    }
     PxIcon {
         id: ico
-        opacity: root.mac ? 0 : 1
         visible: root.icon !== ""
         name: root.icon || "search"
         x: Theme.u * 5
         anchors.verticalCenter: parent.verticalCenter
-        ink: root.settingsSkin === "stream" ? Theme.streamLive : root.settingsSkin === "windose" ? Theme.windoseRose : Theme.dark ? Theme.toneOf(root.settingsSkin, "text") : Theme.toneOf(root.settingsSkin, "edge")
+        ink: Theme.dark ? Theme.toneOf(root.settingsSkin, "text") : Theme.toneOf(root.settingsSkin, "edge")
     }
 
     TextInput {
@@ -132,15 +83,15 @@ Item {
         anchors.rightMargin: Theme.u * 5
         anchors.verticalCenter: parent.verticalCenter
         clip: true
-        color: Serp.on && root.mac ? Serp.text : Theme.toneOf(root.settingsSkin, "text")  // serp-skin
+        color: Theme.toneOf(root.settingsSkin, "text")
         selectionColor: Theme.select
         selectedTextColor: Theme.selectText
         // handwritten in the grimoire (Theme.scriptWindows), like PxText
         readonly property bool script: Theme.scriptWindows.length > 0 && Theme.scriptWindows.includes(Window.window)
-        font.family: script ? Theme.fontScript : root.mac ? (Serp.on ? Serp.font : Theme.macFont) : root.kind === "title" ? Theme.fontTitle : Theme.fontBody  // serp-skin
-        font.pixelSize: script ? Theme.scriptPx(root.kind === "title" ? Theme.sizeTitle : Theme.sizeBody) : root.mac ? GoldenGate.px(root.kind === "title" ? 15 : 13) : root.kind === "title" ? Theme.sizeTitle : Theme.sizeBody
-        font.hintingPreference: root.mac || Theme.desktop10 ? Font.PreferVerticalHinting : Font.PreferFullHinting
-        renderType: script || root.mac || Theme.desktop10 ? Text.QtRendering : Text.NativeRendering
+        font.family: script ? Theme.fontScript : root.kind === "title" ? Theme.fontTitle : Theme.fontBody
+        font.pixelSize: script ? Theme.scriptPx(root.kind === "title" ? Theme.sizeTitle : Theme.sizeBody) : root.kind === "title" ? Theme.sizeTitle : Theme.sizeBody
+        font.hintingPreference: Font.PreferFullHinting
+        renderType: script ? Text.QtRendering : Text.NativeRendering
         echoMode: root.password ? TextInput.Password : TextInput.Normal
         passwordCharacter: "♥"
         selectByMouse: true
@@ -172,8 +123,8 @@ Item {
 
         cursorDelegate: Rectangle {
             id: caret
-            width: root.mac ? 1 : Theme.u * 2
-            color: root.mac ? GoldenGate.label : Theme.accent
+            width: Theme.u * 2
+            color: Theme.accent
             visible: input.activeFocus
             onVisibleChanged: opacity = 1
             SequentialAnimation on opacity {

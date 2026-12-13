@@ -277,7 +277,7 @@ Singleton {
         const w = b.window, it = b.item;
         const p = it.mapToItem(w.contentItem, 0, 0);
         const s = w.slide || 0;
-        const e = w.edge || (Theme.desktop10 ? Config.desktop10Appearance.barEdge : Config.bar.edge) || "bottom";
+        const e = w.edge || Config.bar.edge || "bottom";
         const px = p.x + (e === "left" ? s : e === "right" ? -s : 0);
         const py = p.y + (e === "bottom" ? -s : e === "top" ? s : 0);
         const a = w.anchors || {};
@@ -595,13 +595,7 @@ Singleton {
             e.QT_QPA_PLATFORMTHEME = was && !/^gtk/.test(was) ? was : null;
         }
         e.ANGELOS_PRE_QT_QPA_PLATFORMTHEME = null;
-        // Qt's own title bars: the shell keeps them off for itself (bin/angelos); the apps draw
-        // theirs in Golden Gate (Adwaita's frame, the buttons in GTK's order — niri's
-        // prefer-no-csd is off there, templates/niri-mac.kdl), not in the pixel skins
-        if (GoldenGate.on) {
-            e.QT_WAYLAND_DISABLE_WINDOWDECORATION = null;
-            e.QT_WAYLAND_DECORATION = "adwaita";
-        } else if (Quickshell.env("ANGELOS_PRE_QT_WAYLAND_DISABLE_WINDOWDECORATION") != null) {
+        if (Quickshell.env("ANGELOS_PRE_QT_WAYLAND_DISABLE_WINDOWDECORATION") != null) {
             e.QT_WAYLAND_DISABLE_WINDOWDECORATION = _pre("QT_WAYLAND_DISABLE_WINDOWDECORATION");
         }
         e.ANGELOS_PRE_QT_WAYLAND_DISABLE_WINDOWDECORATION = null;
@@ -642,12 +636,7 @@ Singleton {
         return !!id && list.some(x => String(x).toLowerCase() === id);
     }
     function envFor(appId) {
-        if (!GoldenGate.on || !ownFrame(appId))
-            return childEnv;
-        return Object.assign({}, childEnv, {
-            "QT_WAYLAND_DECORATION": null,
-            "QT_WAYLAND_DISABLE_WINDOWDECORATION": "1"
-        });
+        return childEnv;
     }
     function exec(cmd, workingDirectory, appId) {
         const ctx = {

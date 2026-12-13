@@ -70,7 +70,7 @@ Singleton {
         if (!p)
             return;
         if (p.skin)
-            GoldenGate.setSkin(p.skin);
+            Config.settingsUi.skin = p.skin === "relic" ? "relic" : "classic";
         if (p.mode)
             Config.appearance.mode = p.mode;
         if (p.customAccent)

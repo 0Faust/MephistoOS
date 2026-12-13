@@ -14,7 +14,7 @@ Singleton {
     // it stands upright (BarContent.vertical) and its menus open sideways (`side`)
     readonly property var edges: ["bottom", "top", "left", "right"]
     readonly property string edge: {
-        const selected = Theme.desktop10 ? Config.desktop10Appearance.barEdge : Config.bar.edge;
+        const selected = Config.bar.edge;
         return edges.includes(selected) ? selected : "bottom";
     }
     readonly property bool vertical: edge === "left" || edge === "right"
@@ -22,7 +22,7 @@ Singleton {
     readonly property bool bottom: edge === "bottom"
     // while the demon rules the looks have hell versions of their own (Y2K → Bar in hell):
     // the content re-inked (shaders/hell_ink.frag), the frame each style's own — not the dock
-    readonly property bool hell: !Theme.desktop10 && Config.ready && Angel.demon && Config.y2k.hellBar
+    readonly property bool hell: Config.ready && Angel.demon && Config.y2k.hellBar
     readonly property var defaults: ({
             "left": ["start", "workspaces", "tasks"],
             "center": ["runner", "lyrics"],
@@ -194,7 +194,7 @@ Singleton {
         // the equalizer: not with a RØDECaster plugged in (services/Eq, `offered`)
         if (id === "eq" && !Eq.offered)
             return false;
-        if (id === "winmode" && (!Niri.nativeMinimize || GoldenGate.on))
+        if (id === "winmode" && !Niri.nativeMinimize)
             return false;
         if (id === "aiGroup")
             return aiGrouped;

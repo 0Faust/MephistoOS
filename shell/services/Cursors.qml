@@ -40,49 +40,6 @@ Singleton {
     // sparkle (angelOS Pixel); cold for good, angelOS's own arrow frosts over (angelOS Frost).
     // Someone else's theme stays as it is.
     readonly property int angelStep: Story.ready ? Story.angelStep : 0
-    // the Golden Gate skin: macOS's black arrow — "macOS" (ful1e5/apple_cursor, redrawn, GPL-3.0,
-    // the catalog's "macos") when it is installed, else capitaine-cursors (drawn after macOS's
-    // cursors, LGPL-3.0, from the distribution) — while it is on and the demon doesn't rule; the
-    // cursor before it comes back when it goes (Config.cursor.beforeMac). Settings → Golden Gate →
-    // «Pixel Mac cursor» (Config.mac.pixelCursor, off by default): angelOS Mac Pixel instead, the
-    // same cursors as 12×12 pixel art with a halo (frostpix's pc-kit, after apple_cursor, GPL-3.0)
-    readonly property bool macInstalled: catalog.some(e => e.theme === "macOS" && e.installed)
-    readonly property string macTheme: Config.mac.pixelCursor && other.includes("angelOS-MacPixel") ? "angelOS-MacPixel" : macInstalled ? "macOS" : "capitaine-cursors"
-    readonly property bool macCursor: (GoldenGate.on || serpArrow || d10Arrow) && !hellOn && (serpArrow || d10Arrow || macInstalled || other.includes(macTheme))  // serp-skin
-    // Desktop 10: Windows' white arrow (the catalog's "windows", We10XOS, GPL-3.0), fetched on the
-    // first visit; asked once whether to keep it (Config.desktop10Appearance.cursorAsked), after
-    // that Settings → Cursor → «Курсор Windows»
-    readonly property bool d10Want: Config.ready && Theme.desktop10 && !GoldenGate.on && !Serp.on && Config.desktop10Appearance.windowsCursor
-    readonly property bool d10Installed: catalog.some(e => e.theme === "We10XOS" && e.installed)
-    readonly property bool d10Arrow: d10Want && d10Installed
-    property bool _d10Tried: false
-    function d10Fetch() {
-        if (d10Want && _listed && !d10Installed && !_d10Tried && !worker.running && !Shell.dev) {
-            _d10Tried = true;
-            install("windows", false);
-        }
-    }
-    onD10WantChanged: Qt.callLater(d10Fetch)
-    onD10ArrowChanged: if (d10Arrow && !Config.desktop10Appearance.cursorAsked && !Shell.dev) {
-        Config.desktop10Appearance.cursorAsked = true;
-        d10Ask.running = true;
-    }
-    Process {
-        id: d10Ask
-        command: ["notify-send", "-a", "angelOS", "--wait", "-t", "60000", "-A", "keep=" + I18n.t("Оставить", "Keep"), "-A", "back=" + I18n.t("Вернуть прежний", "Put mine back"), "-A", "pick=" + I18n.t("Другие курсоры", "Other cursors"), I18n.t("Курсор как в Windows", "A Windows cursor"), I18n.t("В «Рабочем столе 10» стрелка теперь как в Windows. Сменить можно в Параметрах → Курсор.", "Desktop 10 now has Windows' arrow. Change it in Settings → Cursor.")]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const a = text.trim();
-                if (a === "back")
-                    Config.desktop10Appearance.windowsCursor = false;
-                else if (a === "pick")
-                    Shell.openSettings("cursor");
-            }
-        }
-    }
-    // serp-skin: keep the user's chosen crisp cursor instead of forcing soft angelOS-Serp
-    readonly property bool serpArrow: false
-    readonly property string skinArrow: serpArrow ? "angelOS-Serp" : d10Arrow ? "We10XOS" : macTheme
     // angelOS Glitter is one of heaven's things (services/Heaven): until it is earned the
     // pick stays, angelOS Pixel is worn instead
     readonly property bool glitterOk: Heaven.has("cursor.glitter")
@@ -90,8 +47,6 @@ Singleton {
         return t === "angelOS-Glitter" && !glitterOk ? "angelOS-Pixel" : t;
     }
     readonly property string heavenTheme: {
-        if (macCursor)
-            return skinArrow;  // serp-skin
         if (theme === "angelOS-Glitter" && !glitterOk)
             return angelStep >= 3 ? "angelOS-Frost" : "angelOS-Pixel";
         const own = theme === "angelOS-Pixel" || theme === "angelOS-Glitter";
@@ -141,9 +96,6 @@ Singleton {
     function apply(themeName, sz) {
         if (worker.running)
             return;
-        // a pick of one's own in Desktop 10 takes the place of Windows' arrow
-        if (d10Arrow && themeName !== "We10XOS")
-            Config.desktop10Appearance.windowsCursor = false;
         Config.cursor.theme = themeName;
         Config.cursor.size = sz;
         if (Shell.dev) {
@@ -198,14 +150,6 @@ Singleton {
         _attempt = "";
         Qt.callLater(sync);
     }
-    onMacCursorChanged: {
-        _attempt = "";
-        Qt.callLater(sync);
-    }
-    onMacThemeChanged: if (macCursor) {
-        _attempt = "";
-        Qt.callLater(sync);
-    }
     // a new circle, a new mood step: the circle's cursor changes — only then
     onHellThemeChanged: if (hellOn) {
         _attempt = "";
@@ -247,23 +191,6 @@ Singleton {
                 "size": sz
             };
         const now = status.niri ? status.niri[0] : "";
-        // the skin's arrow on; off again, the one before it back
-        if (macCursor && now !== skinArrow) {  // serp-skin
-            if (!Config.cursor.beforeMac)
-                Config.cursor.beforeMac = now || status.gsettings || "Adwaita";
-            return {
-                "theme": skinArrow,  // serp-skin
-                "size": sz
-            };
-        }
-        if (!macCursor && (now === macTheme || now === "angelOS-Serp" || now === "We10XOS") && Config.cursor.beforeMac) {  // serp-skin
-            const back = Config.cursor.theme ? heavenTheme : Config.cursor.beforeMac;
-            Config.cursor.beforeMac = "";
-            return {
-                "theme": back,
-                "size": sz
-            };
-        }
         if (Config.cursor.theme && now !== heavenTheme && (now === Config.cursor.theme || now === "angelOS-Frost" || now === "angelOS-Pixel" || now === "angelOS-Glitter"))
             return {
                 "theme": heavenTheme,
@@ -326,7 +253,6 @@ Singleton {
                     root.status = r.status || {};
                     root._listed = true;
                     Qt.callLater(root.sync);
-                    Qt.callLater(root.d10Fetch);
                 } catch (e) {}
             }
         }

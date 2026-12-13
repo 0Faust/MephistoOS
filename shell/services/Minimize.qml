@@ -520,13 +520,9 @@ Singleton {
     // property: the magnification moves them every frame). Motion off: no flight, as before.
     // Genie (the window bends and pours into the Dock) or Scale (it shrinks into it), as macOS's
     // "Minimise windows using"; Genie takes a little longer, as there
-    readonly property string effect: !GoldenGate.on ? "pixel" : Config.mac.minimizeEffect === "scale" ? "scale" : "genie"
-    // (drawn by MacMinimizeFx: Golden Gate's from modules/mac/MacDesktop, the pixel skins' from
-    // Background.qml — where none is up nothing would land, and a window flying back would never come;
-    // the pixel skins on angel-niri: a pixel Scale into the taskbar, the snapshot a mosaic of art
-    // pixels (Background.qml mounts the same MacMinimizeFx, Tasks.qml writes the slots)
+    readonly property string effect: "pixel"
     // (a bar on the left or right: the funnel only goes up or down, so no flight there)
-    readonly property int flightMs: GoldenGate.on ? Motion.ms(effect === "genie" ? 380 : 260) : nativeStyle ? 0 : Niri.nativeMinimize && ["top", "bottom"].includes(Config.bar.edge || "bottom") ? Motion.ms(250) : 0
+    readonly property int flightMs: nativeStyle ? 0 : Niri.nativeMinimize && ["top", "bottom"].includes(Config.bar.edge || "bottom") ? Motion.ms(250) : 0
     // flightMs is 0 where no MacMinimizeFx is up: nothing would land a flight, and a window
     // waiting for its landing never came back (#111)
     readonly property bool canFly: flightMs > 0 && !Shell.desktopHeld
@@ -726,7 +722,7 @@ Singleton {
     function _sendStyle() {
         if (!Niri.available)
             return;
-        const on = Theme.desktop10;
+        const on = false;
         Niri.request({
             "Action": {
                 "SetMinimizeStyle": {
@@ -739,12 +735,6 @@ Singleton {
             if (root.nativeStyle)
                 targetsLater.restart();
         }, true);
-    }
-    Connections {
-        target: Theme
-        function onDesktop10Changed() {
-            root._sendStyle();
-        }
     }
     Connections {
         target: Niri

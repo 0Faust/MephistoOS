@@ -24,7 +24,7 @@ Singleton {
     property bool tried: false              // a download once a session, not again on failure
     readonly property bool ready: dir !== ""
     readonly property bool busy: worker.running
-    readonly property bool wanted: GoldenGate.on && Config.mac.dockMacIcons
+    readonly property bool wanted: false
 
     function file(kind, name) {
         return name && have[kind + "/" + name] ? "file://" + dir + "/" + kind + "/scalable/" + name + ".svg" : "";
@@ -111,13 +111,6 @@ Singleton {
         refresh()
     Component.onCompleted: if (wanted)
         refresh()
-    Connections {
-        target: GoldenGate
-        function onLiveChanged() {
-            if (root.wanted && GoldenGate.live && !root.ready)
-                root.refresh();
-        }
-    }
 
     Process {
         id: lister
@@ -152,7 +145,7 @@ Singleton {
                 h[kind + "/" + n] = true;
         have = h;
         dir = r.installed ? r.dir : "";
-        if (!r.installed && wanted && !tried && GoldenGate.live)
+        if (!r.installed && wanted && !tried)
             install();
     }
 }

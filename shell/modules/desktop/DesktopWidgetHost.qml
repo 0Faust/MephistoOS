@@ -30,9 +30,6 @@ import qs.widgets
 // handle toggles edit mode, Ctrl + wheel (or the wheel in edit mode) zooms it, a right
 // click on a bare spot opens the widget's menu (size S/M/L, frame, its options, remove —
 // DesktopMenu.openWidget). Built-in widgets get their layout as `size` ("s" | "m" | "l").
-// macOS look (DesktopWidgets.macLook, Settings → Widgets → Style): a Golden Gate card
-// (MacWidgetCard) with no title bar — in edit mode the whole card is the handle, a double
-// click on a bare spot of it toggles edit mode, its face blurs the wallpaper (`backdrop`).
 // Heaven and hell (Theme.realm): in hell the frame is the circle's, with its rim
 // (PxWindow.hell, HellEdge) and the built-in widgets draw their own hell look; a plugin
 // that doesn't ("realms" in its manifest) is re-inked by shaders/hell_widget.
@@ -44,10 +41,7 @@ Item {
     required property string uid
     required property string screenName
     required property Item area
-    // the face's wallpaper (Background: WallpaperView), blurred under a macOS card
     property Item backdrop: null
-    // a macOS card instead of the pixel window (not in hell: the circle's look stays)
-    readonly property bool mac: DesktopWidgets.macLook
     property string role: "input"            // input | face
     readonly property bool face: role === "face"
     readonly property var body: content.item
@@ -64,16 +58,14 @@ Item {
     readonly property bool wants: has ? liveWants : !face && faceTwin ? faceTwin.wants : keptWants
     readonly property var groupOrigin: DesktopWidgets.drag.group ? DesktopWidgets.drag.group[uid] : null
     readonly property bool dragging: DesktopWidgets.drag.uid === uid || !!groupOrigin
-    // window | plate | none (DesktopWidgets.frameOf); the macOS card has its own
+    // window | plate | none (DesktopWidgets.frameOf)
     readonly property string frameKind: DesktopWidgets.frameOf(widget)
-    readonly property bool windowed: !mac && frameKind === "window"
-    // the frame on show: the pixel window, the plate (or none) or the macOS card
-    readonly property Item frame: mac ? macFrame.item : windowed ? pxFrame : plate.item
-    // what drags it: the pixel window's title bar, the plate, or the macOS card (in edit mode)
-    // the macOS card stays put outside edit mode (Golden Gate); in Serpantinum it drags (serp-skin)
-    readonly property bool cardFixed: mac && !Serp.on
-    readonly property MouseArea grip: mac ? (macFrame.item ? macFrame.item.dragArea : null) : windowed ? pxFrame.titleMouse : (plate.item ? plate.item.dragArea : null)
-    readonly property Item gripBar: mac ? macFrame.item : windowed ? pxFrame.titleBar : plate.item
+    readonly property bool windowed: frameKind === "window"
+    // the frame on show: the pixel window or the plate (or none)
+    readonly property Item frame: windowed ? pxFrame : plate.item
+    // what drags it: the pixel window's title bar or the plate
+    readonly property MouseArea grip: windowed ? pxFrame.titleMouse : (plate.item ? plate.item.dragArea : null)
+    readonly property Item gripBar: windowed ? pxFrame.titleBar : plate.item
     // S / M / L for the built-in widgets ("" for plugins)
     readonly property string size: DesktopWidgets.sizeOf(widget)
     // the plate's name tab: the pointer on it (its input copy says so), edit mode, a drag
@@ -83,12 +75,9 @@ Item {
     readonly property bool fxOn: StreamMode.effectsOn(screenName)
     readonly property bool burningHere: DesktopWidgets.burning && fxOn
     readonly property real recolor: Theme.hell && !selfHell ? 1 : 0
-    // serp-skin: a serp face takes the widget's zoom itself (modules/serp/widgets/*: px()),
-    // so the host draws it at natural size — text is rasterized at the final size, not stretched
-    readonly property bool serpWidget: Serp.on && !!info && !info.plugin && Serp.widgetFaces.includes(info.type.charAt(0).toUpperCase() + info.type.slice(1))
     readonly property real widgetScale: DesktopWidgets.scaleOf(widget)
     // 70–130 %: the frame is drawn scaled, the host takes the scaled size
-    readonly property real zoom: serpWidget ? 1 : widgetScale
+    readonly property real zoom: widgetScale
     signal contextMenu(real x, real y)
     signal interactionStarted()
 
@@ -109,21 +98,6 @@ Item {
     property real keptH: 0
     readonly property real contentW: has ? content.implicitWidth : !face && faceTwin ? faceTwin.contentW : keptW
     readonly property real contentH: has ? content.implicitHeight : !face && faceTwin ? faceTwin.contentH : keptH
-    // the macOS card's fixed size and the content's scale in it (DesktopWidgets.macCard).
-    // serp-skin: Serp widgets already scale themselves via px(), so keep scale = 1 (never stretch NativeRendering text).
-    readonly property var card: {
-        if (!mac)
-            return null;
-        const c = DesktopWidgets.macCard(size, contentW, contentH, !info || !info.plugin);
-        if (!serpWidget)
-            return c;
-        const pad = DesktopWidgets.macPad * 2;
-        return {
-            "w": Math.max(c.w, DesktopWidgets.fit(Math.ceil(contentW + pad))),
-            "h": Math.max(c.h, DesktopWidgets.fit(Math.ceil(contentH + pad))),
-            "scale": 1
-        };
-    }
 
     function clampX(v) {
         return Math.max(0, Math.min(area.width - width, v));
@@ -236,15 +210,14 @@ Item {
             if (DesktopWidgets.editMode || (w.modifiers & Qt.ControlModifier) || DesktopWidgets.ctrlHeld) {
                 const notch = (w.angleDelta.y || w.angleDelta.x) / 120;
                 if (notch)
-                    DesktopWidgets.setScale(host.uid, host.widgetScale + notch * 0.05);  // serp-skin: the face's own zoom
+                    DesktopWidgets.setScale(host.uid, host.widgetScale + notch * 0.05);
             } else {
                 w.accepted = false;
             }
         }
     }
 
-    // ---- dragging by the title bar (PxWindow's own title MouseArea), or by the whole
-    // macOS card in edit mode (MacWidgetCard.dragArea) ----
+    // ---- dragging by the title bar (PxWindow's own title MouseArea) or by the plate ----
     property point dragStart
     property point dragOrigin
     function endDrag(canceled) {
@@ -267,10 +240,7 @@ Item {
         target: host.grip
         enabled: !host.face
         function onPressed(m) {
-            // a Golden Gate card moves only in edit mode (outside it the press is the content's;
-            // Serpantinum's cards move by any bare spot, as the plate); a pinned widget only in
-            // edit mode too
-            if ((host.cardFixed || (host.widget && host.widget.locked)) && !DesktopWidgets.editMode)
+            if (host.widget && host.widget.locked && !DesktopWidgets.editMode)
                 return;
             host.interactionStarted();
             host.dragStart = host.grip.mapToItem(host.area, m.x, m.y);
@@ -314,11 +284,6 @@ Item {
     }
     Binding {
         target: plate.item ? plate.item.dragArea : null
-        property: "cursorShape"
-        value: host.dragging ? Qt.ClosedHandCursor : DesktopWidgets.editMode ? Qt.OpenHandCursor : Qt.ArrowCursor
-    }
-    Binding {
-        target: macFrame.item ? macFrame.item.dragArea : null
         property: "cursorShape"
         value: host.dragging ? Qt.ClosedHandCursor : DesktopWidgets.editMode ? Qt.OpenHandCursor : Qt.ArrowCursor
     }
@@ -371,8 +336,6 @@ Item {
         return found;
     }
     function isTitleDrag(px, py) {
-        if (cardFixed && !DesktopWidgets.editMode)
-            return false;
         const p = host.mapToItem(gripBar, px, py);
         const t = targetAt(px, py, "clicked");
         return p.x >= 0 && p.y >= 0 && p.x < gripBar.width && p.y < gripBar.height && (!t || t.item === grip);
@@ -436,7 +399,7 @@ Item {
     // host's (0, 0)
     Item {
         id: canvas
-        readonly property int pad: host.mac ? DesktopWidgets.mpx(44) : Theme.u * 12
+        readonly property int pad: Theme.u * 12
         x: -pad
         y: -pad
         width: host.width + pad * 2
@@ -448,7 +411,7 @@ Item {
             readonly property real mode: DesktopWidgets.burnTo === "heaven" ? 1 : 0
             readonly property real recolor: host.recolor
             readonly property real seed: (host.uid.length * 7.31) % 13
-            readonly property size cell: Qt.size(Theme.u * host.widgetScale / Math.max(1, canvas.width), Theme.u * host.widgetScale / Math.max(1, canvas.height))  // serp-skin
+            readonly property size cell: Qt.size(Theme.u * host.widgetScale / Math.max(1, canvas.width), Theme.u * host.widgetScale / Math.max(1, canvas.height))
             readonly property rect box: Qt.rect(canvas.pad / canvas.width, canvas.pad / canvas.height, (canvas.pad + host.width) / canvas.width, (canvas.pad + host.height) / canvas.height)
             readonly property color cDark: Theme.hellBody
             readonly property color cBlood: Theme.hellBlood
@@ -486,14 +449,13 @@ Item {
 
             Loader {
                 id: content
-                // the pixel window's body, the plate's, or the card's
-                parent: host.mac ? (macFrame.item ? macFrame.item.bodyItem : null) : host.windowed ? pxFrame.bodyItem : (plate.item ? plate.item.bodyItem : null)
+                // the pixel window's body or the plate's
+                parent: host.windowed ? pxFrame.bodyItem : (plate.item ? plate.item.bodyItem : null)
                 width: implicitWidth
                 height: implicitHeight
-                // in the middle of a frame the grid made bigger; in the macOS card scaled to it
-                scale: host.card ? host.card.scale : 1
-                x: parent ? host.card ? Math.round((parent.width - width) / 2) : Math.max(0, Math.floor((parent.width - width) / 2)) : 0
-                y: parent ? host.card ? Math.round((parent.height - height) / 2) : Math.max(0, Math.floor((parent.height - height) / 2)) : 0
+                // in the middle of a frame the grid made bigger
+                x: parent ? Math.max(0, Math.floor((parent.width - width) / 2)) : 0
+                y: parent ? Math.max(0, Math.floor((parent.height - height) / 2)) : 0
                 // the input copy of a widget with nothing to click runs nothing: the face shows it
                 visible: host.face || host.interactive
                 // back after it was away: built in the background (no frame is late for it),
@@ -543,12 +505,6 @@ Item {
                         host.checkInput();
                     }
                 }
-                // serp-skin: the skin's faces come and go with the skin
-                readonly property bool serpFace: Serp.on
-                onSerpFaceChanged: if (status !== Loader.Null) {
-                    source = "";
-                    load();
-                }
                 function load() {
                     if (!host.wantContent || !host.widget || !host.info)
                         return;
@@ -564,10 +520,10 @@ Item {
                         // the built-in ones take their layout and frame too
                         if (host.info.sizes) {
                             props.size = Qt.binding(() => host.size);
-                            props.frameKind = Qt.binding(() => host.mac ? "mac" : host.frameKind);
+                            props.frameKind = Qt.binding(() => host.frameKind);
                             props.face = host.face;
                         }
-                        setSource(Serp.on && Serp.widgetFaces.includes(name) ? Qt.resolvedUrl("../serp/widgets/" + name + "Widget.qml") : Qt.resolvedUrl("widgets/" + name + "Widget.qml"), props);  // serp-skin
+                        setSource(Qt.resolvedUrl("widgets/" + name + "Widget.qml"), props);
                     }
                 }
             }
@@ -576,7 +532,7 @@ Item {
         // the plate (or none): built only when it is the frame
         Loader {
             id: plate
-            active: !host.mac && !host.windowed
+            active: !host.windowed
             x: canvas.pad
             y: canvas.pad
             sourceComponent: WidgetPlate {
@@ -593,29 +549,6 @@ Item {
                 closable: DesktopWidgets.editMode
                 title: DesktopWidgets.titleOf(host.info)
                 icon: host.info ? host.info.icon : "heart"
-                onCloseClicked: DesktopWidgets.remove(host.uid)
-            }
-        }
-
-        // the macOS card: built only in the macOS look (its glass is a blur of the wallpaper)
-        Loader {
-            id: macFrame
-            active: host.mac
-            x: canvas.pad
-            y: canvas.pad
-            sourceComponent: MacWidgetCard {
-                scale: host.zoom
-                readonly property bool zoomedFrame: host.zoom !== 1
-                transformOrigin: Item.TopLeft
-                width: host.card ? host.card.w : 0
-                height: host.card ? host.card.h : 0
-                editing: DesktopWidgets.editMode && !host.face
-                closable: DesktopWidgets.editMode
-                glassBody: !host.overFace
-                shadow: Config.appearance.shadows && !host.overFace
-                backdrop: host.face ? host.backdrop : null
-                backdropOrigin: Qt.point(host.x, host.y)
-                backdropScale: host.zoom
                 onCloseClicked: DesktopWidgets.remove(host.uid)
             }
         }

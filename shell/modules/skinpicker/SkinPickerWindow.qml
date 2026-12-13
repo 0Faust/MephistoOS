@@ -8,8 +8,7 @@ import qs.services
 import qs.widgets
 
 // Quick skin switcher overlay (Mod+Ctrl+T, `angelos skinpicker`): switch between
-// Relic, Serpantinum, Classic, Golden Gate, Win10, Windose, and Stream with arrow
-// keys + Enter or a single click, without opening Settings.
+// Relic and Classic with arrow keys + Enter or a single click, without opening Settings.
 Scope {
     LazyLoader {
         active: Shell.skinPickerOpen
@@ -17,12 +16,12 @@ Scope {
         PanelWindow {
             id: win
             readonly property int u: Theme.u
-            readonly property var skins: ["relic", "serp", "classic", "goldengate", "win10", "windose", "stream"]
+            readonly property var skins: ["relic", "classic"]
             readonly property int cols: Math.max(2, Math.min(4, Math.floor((width - u * 28) / (u * 96))))
             property int cursor: Math.max(0, skins.indexOf(Config.settingsUi.skin || "classic"))
 
             function pick(id) {
-                GoldenGate.setSkin(id);
+                Config.settingsUi.skin = id;
                 Config.settingsUi.skinChosen = true;
                 Shell.skinPickerOpen = false;
             }
@@ -117,11 +116,6 @@ Scope {
             }
             Shortcut { sequence: "1"; onActivated: win.pick(win.skins[0]) }
             Shortcut { sequence: "2"; onActivated: win.pick(win.skins[1]) }
-            Shortcut { sequence: "3"; onActivated: win.pick(win.skins[2]) }
-            Shortcut { sequence: "4"; onActivated: win.pick(win.skins[3]) }
-            Shortcut { sequence: "5"; onActivated: win.pick(win.skins[4]) }
-            Shortcut { sequence: "6"; onActivated: win.pick(win.skins[5]) }
-            Shortcut { sequence: "7"; onActivated: win.pick(win.skins[6]) }
 
             PxBox {
                 id: sheet
@@ -178,7 +172,7 @@ Scope {
                             kind: "tiny"
                             dim: true
                             elide: Text.ElideRight
-                            text: I18n.t("←→, 1–7 и Enter · Esc — закрыть", "←→, 1–7 & Enter · Esc closes")
+                            text: I18n.t("←→, 1–2 и Enter · Esc — закрыть", "←→, 1–2 & Enter · Esc closes")
                         }
                     }
                     PxButton {

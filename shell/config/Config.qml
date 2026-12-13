@@ -21,8 +21,6 @@ Singleton {
     // a second process that only reads the settings (the screenshot overlay's, services/CircleHost):
     // it never writes settings.json, nor repairs or backs it up — the shell does
     readonly property bool readOnly: Quickshell.env("ANGELOS_CONFIG_READONLY") === "1"
-    // KeyProfile sets this after the selector and compositor have accepted the session's skin.
-    property bool desktop10Ready: false
     // settings.json is read and it parsed. One that doesn't parse (cut short by a crash or a
     // power cut: it is written in place) is put right first, see JsonRescue — read as it was
     // it meant "every default", and that was written back a moment later
@@ -201,9 +199,11 @@ Singleton {
             adapter.appearance.language = lang;
     }
     // old values of keys that are gone, put right on load (before the snapshot: not an Undo step;
-    // the change is saved like any other). 2026-10-20: the Start looks Windose and Wii are
-    // gone — their users get win11, and those looks' Fine-tune sets go with them
+    // the change is saved like any other).
     function _migrate() {
+        const ui = adapter.settingsUi;
+        if (ui && ui.skin !== "classic" && ui.skin !== "relic")
+            ui.skin = "classic";
         // 21.10: one shape for the right-click menus — the desktop's ring, gloss and tiles looks
         // went, and so did its flyouts (Вид, Создать, Обои, Открыть, Ещё): a layout that had them
         // is the old one, it starts from the new defaults (the own entries kept)
@@ -222,13 +222,14 @@ Singleton {
         const bar = adapter.bar;
         if (!bar)
             return;
-        if (bar.startStyle === "windose" || bar.startStyle === "wii")
+        if (bar.startStyle === "windose" || bar.startStyle === "wii" || bar.startStyle === "tiles")
             bar.startStyle = "win11";
         const prefs = bar.startPrefs;
-        if (prefs && (prefs.windose !== undefined || prefs.wii !== undefined)) {
+        if (prefs && (prefs.windose !== undefined || prefs.wii !== undefined || prefs.tiles !== undefined)) {
             const kept = Object.assign({}, prefs);
             delete kept.windose;
             delete kept.wii;
+            delete kept.tiles;
             bar.startPrefs = kept;
         }
     }

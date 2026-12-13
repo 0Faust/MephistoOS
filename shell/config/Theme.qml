@@ -23,7 +23,7 @@ Singleton {
     // night: the mode itself (the wallpaper's night variant, the lock's sky, what the programs
     // are told). dark: the interface has light text on dark surfaces — at night, and by day
     // in a day look that is dark
-    readonly property string appearanceMode: desktop10 ? Config.desktop10Appearance.mode : Config.appearance.mode
+    readonly property string appearanceMode: Config.appearance.mode
     readonly property bool night: appearanceMode === "dark" || (appearanceMode === "auto" && autoDark)
     readonly property bool dark: relic ? true : night || (!!dayLook && dayLook.dark === true)
 
@@ -152,8 +152,8 @@ Singleton {
             }
         })
     readonly property string dayLookId: Config.appearance.dayLook in dayLooks ? Config.appearance.dayLook : "dusk"
-    // the look on now: null at night, in the Golden Gate skin and for "scheme"
-    readonly property var dayLook: night || macLook || relic || desktop10 || dayLookId === "scheme" ? null : dayLooks[dayLookId]
+    // the look on now: null at night, in Relic and for "scheme"
+    readonly property var dayLook: night || relic || dayLookId === "scheme" ? null : dayLooks[dayLookId]
 
     function generated(isDark) {
         // the accent "from the wallpaper" is heaven's only: hell wears hell's own, one for every
@@ -498,44 +498,8 @@ Singleton {
         return f.desk ? f : Object.assign({}, legacyFor(isDark), f);
     }
     readonly property var schemeFlavor: (flavors[Config.appearance.flavor] || flavors.overdose)[night ? "dark" : "light"]
-    // Windows 10's own colours (1909): the dark and the light «mode for Windows», its blue (or the
-    // accent picked in Personalization → Colors); surfaces neutral grey, never tinted by the accent
-    readonly property color desktop10Accent: /^#[0-9a-f]{6}$/i.test(Config.desktop10Appearance.accent || "") ? Config.desktop10Appearance.accent : "#0078d7"
-    readonly property var desktop10Palette: dark ? ({
-        desk: "#101010", face: "#1f1f1f", faceAlt: "#2b2b2b", sunken: "#191919",
-        text: "#ffffff", textDim: "#ababab", edge: "#434343",
-        accent: hex(desktop10Accent), accent2: hex(mix(desktop10Accent, "#ffffff", 0.35)),
-        title1: Config.desktop10Appearance.accentBorders ? hex(desktop10Accent) : "#2b2b2b", title2: "#2b2b2b"
-    }) : ({
-        desk: "#e6e6e6", face: "#f2f2f2", faceAlt: "#e6e6e6", sunken: "#ffffff",
-        text: "#000000", textDim: "#5d5d5d", edge: "#c4c4c4",
-        accent: hex(desktop10Accent), accent2: hex(mix(desktop10Accent, "#000000", 0.25)),
-        title1: Config.desktop10Appearance.accentBorders ? hex(desktop10Accent) : "#ffffff", title2: "#ffffff"
-    })
-    // Windows 10's taskbar and its flyouts (Start, the action center): darker than the windows,
-    // the accent's own shade with «Start, taskbar, and action center», see-through with
-    // «Transparency effects» (and blurred, when the compositor blurs)
-    // (as on Windows 10, only in the dark mode)
-    readonly property bool desktop10AccentSurfaces: dark && Config.desktop10Appearance.accentSurfaces
-    readonly property bool desktop10Glass: Config.desktop10Appearance.transparency && Config.appearance.blur
-    readonly property color desktop10TaskbarSolid: desktop10AccentSurfaces ? mix(desktop10Accent, "#000000", 0.55) : dark ? "#101010" : "#eeeeee"
-    readonly property color desktop10Taskbar: Qt.alpha(desktop10TaskbarSolid, desktop10Glass ? 1 - Math.max(0, Math.min(0.6, Config.desktop10Appearance.taskbarClear)) : 1)
-    readonly property color desktop10FlyoutSolid: desktop10AccentSurfaces ? mix(desktop10Accent, "#000000", 0.45) : dark ? "#1f1f1f" : "#e4e4e4"
-    readonly property color desktop10Flyout: Qt.alpha(desktop10FlyoutSolid, desktop10Alpha(0.92))
-    // a see-through surface's opacity: `base` as it was drawn at the default «Start and flyouts»
-    // transparency (8 %), moved along with the setting; solid without Transparency effects
-    function desktop10Alpha(base) {
-        return desktop10Glass ? Math.max(0.3, Math.min(1, base + 0.08 - Math.max(0, Math.min(0.6, Config.desktop10Appearance.flyoutClear)))) : 1;
-    }
-    readonly property color desktop10Graphite: "#202731"
-    readonly property var flavor: desktop10 ? desktop10Palette : dayLook || schemeFlavor
+    readonly property var flavor: dayLook || schemeFlavor
 
-    // ---- the Golden Gate skin (Config.settingsUi.skin "goldengate"): macOS 27's colours ----
-    // While the skin is on and the demon doesn't rule, the palette is a Mac's — light or dark,
-    // the accent picked in its Appearance — so everything that follows angelOS's colours (GTK,
-    // Qt, the terminals, Telegram, Steam, the browsers, the shell's own pixel windows) looks like
-    // a Mac too. services/GoldenGate takes its accent from here.
-    readonly property bool macLook: Config.ready && Config.settingsUi.skin === "goldengate" && realm !== "hell"
     // Relic / Sanctum: the active colour roles are isolated from the user's chosen flavour.
     // The demon's realm retains its own HellLook palette, rather than repainting story scenes.
     readonly property bool relic: Config.relicSkin && realm !== "hell"
@@ -578,95 +542,10 @@ Singleton {
             ansi: [fl.desk, "#e36b78", "#8eaf73", "#d8b56b", fl.accent2, fl.accent, "#72b7b0", fl.text, fl.textDim, "#f58b98", "#aacf93", "#efd18b", fl.accent2, fl.accent, "#92d7d0", fl.text]
         }, fl);
     }
-    readonly property var macAccents: ({
-            "blue": ["#0088ff", "#0091ff"],
-            "purple": ["#a550a7", "#bf5af2"],
-            "pink": ["#f74f9e", "#ff6aa8"],
-            "red": ["#ff5257", "#ff6961"],
-            "orange": ["#f7821b", "#ff9f0a"],
-            "yellow": ["#ffc600", "#ffd60a"],
-            "green": ["#62ba46", "#4cd964"],
-            "graphite": ["#8c8c8c", "#98989d"]
-        })
-    // Golden Gate under the wallpaper's colour (Config.mac.wallpaperTint)
-    readonly property bool macTint: macLook && !!Config.mac.wallpaperTint && /^#[0-9a-f]{6}$/i.test(Config.mac.wallpaperAccent || "")
-    readonly property color macSeed: macTint ? Qt.color(Config.mac.wallpaperAccent) : "#0091ff"
-    // the seed at a Mac accent's brightness; a grey picture gives graphite
-    function macTone(isDark, hueShift) {
-        const s = macSeed;
-        const grey = s.hslSaturation < 0.12;
-        return hex(Qt.hsla((s.hslHue + (hueShift || 0) + 1) % 1, grey ? s.hslSaturation : Math.min(0.9, Math.max(0.55, s.hslSaturation)), isDark ? 0.62 : 0.5, 1));
-    }
-    // a surface leaned toward the wallpaper, as macOS tints its windows
-    function macTinted(c, k) {
-        return macTint ? hex(mix(Qt.color(c), macSeed, k === undefined ? (dark ? 0.07 : 0.05) : k)) : c;
-    }
-    readonly property color macAccent: macTint ? macTone(dark) : (macAccents[Config.mac.accent] || macAccents.blue)[dark ? 1 : 0]
-    readonly property var macBaseRaw: dark ? ({
-            desk: "#1c1c1e",
-            face: "#242426",
-            faceAlt: "#2c2c2e",
-            sunken: "#1a1a1c",
-            text: "#f5f5f7",
-            textDim: "#98989d",
-            titleText: "#ffffff",
-            hi: "#3a3a3c",
-            lo: "#141416",
-            edge: "#0a0a0b",
-            accent: "#0091ff",
-            accent2: "#5e5ce6",
-            accent3: "#ff9f0a",
-            accent4: "#bf5af2",
-            title1: "#0091ff",
-            title2: "#5e5ce6",
-            danger: "#ff453a",
-            ok: "#30d158",
-            selectText: "#ffffff",
-            shadow: "#000000",
-            // Terminal.app's "Basic" colours, dark
-            ansi: ["#000000", "#c23621", "#25bc24", "#adad27", "#492ee1", "#d338d3", "#33bbc8", "#cbcccd", "#818383", "#fc391f", "#31e722", "#eaec23", "#5833ff", "#f935f8", "#14f0f0", "#e9ebeb"]
-        }) : ({
-            desk: "#e8e8ea",
-            face: "#f5f5f7",
-            faceAlt: "#ececee",
-            sunken: "#ffffff",
-            text: "#1d1d1f",
-            textDim: "#86868b",
-            titleText: "#1d1d1f",
-            hi: "#ffffff",
-            lo: "#d2d2d7",
-            edge: "#b8b8bd",
-            accent: "#0088ff",
-            accent2: "#5856d6",
-            accent3: "#ff9500",
-            accent4: "#af52de",
-            title1: "#0088ff",
-            title2: "#5856d6",
-            danger: "#ff3b30",
-            ok: "#28c840",
-            selectText: "#ffffff",
-            shadow: "#000000",
-            // Terminal.app's "Basic" colours
-            ansi: ["#000000", "#990000", "#00a600", "#999900", "#0000b2", "#b200b2", "#00a6b2", "#bfbfbf", "#666666", "#e50000", "#00d900", "#e5e500", "#0000ff", "#e500e5", "#00e5e5", "#e5e5e5"]
-        })
-    // the Mac's surfaces tinted by the wallpaper, its accents from it
-    readonly property var macBase: !macTint ? macBaseRaw : Object.assign({}, macBaseRaw, {
-            desk: macTinted(macBaseRaw.desk),
-            face: macTinted(macBaseRaw.face),
-            faceAlt: macTinted(macBaseRaw.faceAlt),
-            sunken: macTinted(macBaseRaw.sunken),
-            hi: macTinted(macBaseRaw.hi),
-            lo: macTinted(macBaseRaw.lo),
-            accent: hex(macAccent),
-            title1: hex(macAccent),
-            accent2: macTone(dark, 0.08),
-            title2: macTone(dark, 0.08)
-        })
-    readonly property var base: macLook ? macBase : relic ? relicPalette : baseOf(flavor, dark, night)
-    // (Desktop 10: Windows' neutral greys, the accent stays out of the surfaces)
-    readonly property color menuSurface: relic ? face : desktop10 ? (dark ? "#2b2b2b" : "#f2f2f2") : mix(face, accent, dark ? 0.08 : 0.04)
-    readonly property color menuHeader: relic ? faceAlt : desktop10 ? (dark ? "#3a3a3a" : "#e6e6e6") : mix(faceAlt, accent, dark ? 0.16 : 0.10)
-    readonly property color menuBorder: relic ? relicGold : desktop10 ? (dark ? "#595959" : "#a0a0a0") : mix(faceAlt, accent, 0.32)
+    readonly property var base: relic ? relicPalette : baseOf(flavor, dark, night)
+    readonly property color menuSurface: relic ? face : mix(face, accent, dark ? 0.08 : 0.04)
+    readonly property color menuHeader: relic ? faceAlt : mix(faceAlt, accent, dark ? 0.16 : 0.10)
+    readonly property color menuBorder: relic ? relicGold : mix(faceAlt, accent, 0.32)
 
     // ---- tokens ----
     readonly property color desk: base.desk
@@ -682,12 +561,12 @@ Singleton {
     readonly property color hi: base.hi
     readonly property color lo: highContrast ? mix(base.lo, dark ? "#ffffff" : "#000000", 0.35) : base.lo
     readonly property color edge: highContrast ? mix(base.edge, dark ? "#ffffff" : "#000000", 0.35) : base.edge
-    readonly property color accent: macLook ? macAccent : relic ? base.accent : flavor.accent
-    readonly property color accent2: macLook ? macBase.accent2 : relic ? base.accent2 : flavor.accent2
+    readonly property color accent: relic ? base.accent : flavor.accent
+    readonly property color accent2: relic ? base.accent2 : flavor.accent2
     readonly property color accent3: base.accent3
     readonly property color accent4: base.accent4
-    readonly property color title1: macLook ? macAccent : relic ? base.title1 : flavor.title1
-    readonly property color title2: macLook ? macBase.title2 : relic ? base.title2 : flavor.title2
+    readonly property color title1: relic ? base.title1 : flavor.title1
+    readonly property color title2: relic ? base.title2 : flavor.title2
     readonly property color danger: base.danger
     readonly property color ok: base.ok
     readonly property color select: accent
@@ -695,14 +574,8 @@ Singleton {
     readonly property color selectText: relic ? base.selectText : zine ? (luminance(accent) > 0.3 ? "#17141f" : "#ffffff") : base.selectText
     readonly property color shadow: base.shadow
     // by day the interface is a zine: flat boxes (widgets/PxBox), an outline, a solid shadow
-    readonly property bool zine: !night && !macLook && !relic && !desktop10
+    readonly property bool zine: !night && !relic
     readonly property real shadowAlpha: zine ? (dayLook && dayLook.shadowAlpha || 1) : dark ? 0.55 : 0.35
-    // the Win10 skin (Config.settingsUi.skin "win10", the 2026-10-27 references): angelOS classic
-    // with RetroUI's bubbles, hard shadows, striped progress and Start tiles (StartTiles).
-    // The paradise only — hell and Golden Gate keep their own.
-    readonly property bool win10: Config.ready && Config.settingsUi.skin === "win10" && !hell && !macLook
-    readonly property bool desktop10: Config.ready && Config.settingsUi.skin === "desktop10"
-        && (Config.desktop10Ready || Config.readOnly || Quickshell.env("ANGELOS_DEV") === "1" || Quickshell.env("ANGELOS_TEST") === "1")
     // the system icon theme changed under a running shell (ThemeExport counts it): image://icon/
     // urls don't name the theme, so the image cache kept handing out the old icons until a
     // restart. A bumped count makes every url new; Quickshell's provider reads "?fallback=" only
@@ -714,9 +587,8 @@ Singleton {
     }
     // Relic always uses the original crisp pixel glyphs; other skins keep the user's choice.
     readonly property string iconStyle: relic ? "angelos" : Config.appearance.iconStyle || "angelos"
-    // the shell's own windows and menus (PxWindow, MenuLook): Win10's is a hard shadow stepped off
-    // down-right, solid like RetroUI's; else the soft one
-    readonly property color popShadow: win10 ? shadow : Qt.alpha(shadow, shadowAlpha)
+    // the shell's own windows and menus (PxWindow, MenuLook)
+    readonly property color popShadow: Qt.alpha(shadow, shadowAlpha)
     readonly property var ansi: base.ansi
 
     // translucent panel background (blur shows through)
@@ -735,20 +607,6 @@ Singleton {
     readonly property color ngoPaper: face
     readonly property color ngoPaperText: text
     readonly property color ngoSticker: dark ? faceAlt : face
-    // Windose uses the same palette with quieter surfaces and restrained accents.
-    // Stream keeps the saturated ngo tokens above.
-    readonly property color windoseRose: mix(accent, face, dark ? 0.5 : 0.36)
-    readonly property color windoseLavender: mix(accent2, face, dark ? 0.55 : 0.42)
-    readonly property color windosePaper: mix(face, accent2, dark ? 0.09 : 0.035)
-    readonly property color windoseSticker: mix(faceAlt, face, dark ? 0.22 : 0.35)
-    readonly property color windoseInk: mix(text, face, dark ? 0.22 : 0.28)
-    readonly property color windoseLine: mix(accent2, face, dark ? 0.65 : 0.62)
-    readonly property color windoseTitle: mix(accent, text, dark ? 0.38 : 0.52)
-    readonly property color streamBg: desk
-    readonly property color streamPanel: face
-    readonly property color streamText: text
-    readonly property color streamDim: textDim
-    readonly property color streamLive: accent
 
     // Only controls inside SettingsView inherit its skin.
     // under a frame scaled by a fraction (a zoomed desktop widget): native glyphs would be
@@ -945,14 +803,6 @@ Singleton {
     // the windows whose content is re-inked on paper (the grimoire, a circle's dress): their
     // pictures come out as engravings the right way round (widgets/GrimoirePhoto)
     readonly property var inkWindows: settingsViews.map(v => v.inkHost).filter(w => !!w)
-    // the window in the Golden Gate skin's System Settings look (SettingsView): every PxText in it
-    // is set in the skin's font at macOS's sizes (widgets/PxText)
-    property var macWindow: null
-    // the skin's font: Inter (open, drawn close to SF Pro; the fonts catalog fetches it), or
-    // Config.mac.font if installed, else a plain sans
-    readonly property var macFamilies: Qt.fontFamilies()
-    readonly property string macFont: Config.mac.font && macFamilies.includes(Config.mac.font) ? Config.mac.font : macFamilies.includes("Inter") ? "Inter" : macFamilies.includes("Inter Variable") ? "Inter Variable" : macFamilies.includes("Noto Sans") ? "Noto Sans" : "sans-serif"
-    readonly property string macMono: macFamilies.includes("JetBrains Mono") ? "JetBrains Mono" : macFamilies.includes("Noto Sans Mono") ? "Noto Sans Mono" : "monospace"
     function scriptPx(px) {
         return Math.round(px * 1.38);
     }
@@ -982,11 +832,9 @@ Singleton {
     readonly property string defaultTitleFont: "Pixeloid Sans"
     readonly property string defaultBodyFont: "CozetteVector"
     readonly property string defaultMonoFont: "Pixeloid Mono"
-    readonly property bool desktop10HasSegoe: macFamilies.includes("Segoe UI")
-    readonly property string desktop10Font: Config.desktop10Appearance.font === "Segoe UI" && desktop10HasSegoe ? "Segoe UI" : macFamilies.includes("Inter") ? "Inter" : "Noto Sans"
-    readonly property string fontTitle: desktop10 ? desktop10Font : Config.appearance.fontTitle || defaultTitleFont
-    readonly property string fontBody: desktop10 ? desktop10Font : Config.appearance.fontBody || defaultBodyFont
-    readonly property string fontMono: desktop10 ? (macFamilies.includes("Cascadia Mono") ? "Cascadia Mono" : macMono) : Config.appearance.fontMono || defaultMonoFont
+    readonly property string fontTitle: Config.appearance.fontTitle || defaultTitleFont
+    readonly property string fontBody: Config.appearance.fontBody || defaultBodyFont
+    readonly property string fontMono: Config.appearance.fontMono || defaultMonoFont
     // glyph cell of known pixel fonts (scripts/fonts.py keeps the same numbers)
     readonly property var fontNative: ({
             "Pixeloid Sans": 9,
@@ -1018,7 +866,7 @@ Singleton {
             return Math.max(1, Math.round(base * fs));
         return n * Math.max(1, Math.round(Math.max(1, Math.round(base / n)) * fs));
     }
-    readonly property int sizeTiny: fontPx(desktop10 ? 11 : 9, fontTitle)
+    readonly property int sizeTiny: fontPx(9, fontTitle)
     readonly property int sizeBody: fontPx(13, fontBody)
     readonly property int sizeTitle: fontPx(18, fontTitle)
     readonly property int sizeBig: fontPx(27, fontTitle)
@@ -1072,7 +920,7 @@ Singleton {
         const isDark = own ? false : dark;
         const p = {
             mode: isDark ? "dark" : "light",
-            flavor: macLook ? "goldengate" : Config.appearance.flavor
+            flavor: Config.appearance.flavor
         };
         const keys = ["desk", "face", "faceAlt", "sunken", "text", "textDim", "titleText", "hi", "lo", "edge", "accent", "accent2", "accent3", "accent4", "title1", "title2", "danger", "ok", "select", "selectText", "shadow"];
         for (const k of keys)

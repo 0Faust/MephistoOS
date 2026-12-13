@@ -176,13 +176,13 @@ Scope {
                                     width: parent.width
                                     spacing: win.u * 2
                                     Repeater {
-                                        model: [["classic", "Classic"], ["relic", "Relic"], ["serp", "Serp"], ["goldengate", "Golden Gate"], ["win10", "Win10"]]
+                                        model: [["classic", "Classic"], ["relic", "Relic"]]
                                         PxButton {
                                             required property var modelData
                                             compact: true
                                             text: modelData[1]
                                             checked: (Config.settingsUi.skin || "classic") === modelData[0]
-                                            onClicked: GoldenGate.setSkin(modelData[0])
+                                            onClicked: Config.settingsUi.skin = modelData[0]
                                         }
                                     }
                                 }

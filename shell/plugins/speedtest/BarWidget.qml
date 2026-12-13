@@ -5,9 +5,7 @@ import qs.widgets
 import qs.modules.bar
 import "."
 
-// The panel button. Pixel: a flat PxButton with the gauge icon. Mac (Skin.mac, the Golden Gate
-// menu bar): a monochrome line icon in the bar's ink, like a macOS menu bar extra; "…" while
-// a test runs. The popup (BarPopup) frames itself for the look.
+// The panel button: a flat PxButton with the gauge icon.
 Item {
     id: root
 
@@ -20,14 +18,12 @@ Item {
     readonly property string icon: btn.icon
     readonly property string text: btn.text
     readonly property bool barOpen: popup.visible
-    readonly property bool mac: Skin.mac
 
-    implicitWidth: mac ? macRow.implicitWidth : btn.implicitWidth
-    implicitHeight: mac ? Skin.px(18) : btn.implicitHeight
+    implicitWidth: btn.implicitWidth
+    implicitHeight: btn.implicitHeight
 
     PxButton {
         id: btn
-        visible: !root.mac
         anchors.fill: parent
         compact: true
         flat: true
@@ -39,37 +35,12 @@ Item {
         onClicked: popup.toggle()
     }
 
-    Row {
-        id: macRow
-        visible: root.mac
-        anchors.centerIn: parent
-        spacing: Skin.px(3)
-        MacIcon {
-            anchors.verticalCenter: parent.verticalCenter
-            name: "gauge"
-            size: Skin.px(16)
-            stroke: 2
-            color: Skin.ink(root.screenName)
-        }
-        MacText {
-            visible: Speed.running
-            anchors.verticalCenter: parent.verticalCenter
-            text: "…"
-            color: Skin.ink(root.screenName)
-        }
-    }
-    MouseArea {
-        visible: root.mac
-        anchors.fill: parent
-        onClicked: popup.toggle()
-    }
-
     BarPopup {
         id: popup
         panelId: "speedtest"
         anchorItem: root
-        above: BarLayout.bottom && !root.mac
-        title: Skin.title(Skin.mac ? I18n.t("Спидтест", "Speedtest") : "speedtest")
+        above: BarLayout.bottom
+        title: Skin.title("speedtest")
         icon: "gauge"
         contentWidth: Skin.px(300)
         contentHeight: Skin.px(410)

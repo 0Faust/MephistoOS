@@ -14,10 +14,6 @@ Item {
     property var currentValue
     property string placeholder: "—"
     readonly property string settingsSkin: Theme.settingsSkinFor(root.parent)
-    // the P5 settings window draws like the classic look, in its own colours
-    readonly property bool classicLike: settingsSkin === "classic" || settingsSkin === "p5"
-    // the Golden Gate skin's System Settings: a Mac pop-up button (the value and ⌃⌄), a glass menu
-    readonly property bool mac: settingsSkin === "goldengate"
     signal activated(var value)
 
     Accessible.role: Accessible.ComboBox
@@ -55,47 +51,12 @@ Item {
 
     // in a box marked fixedWidth (SettingRow's control column) no wider than it, as PxSegmented
     implicitWidth: parent && parent.fixedWidth === true ? Math.min(Theme.u * 100, parent.width) : Theme.u * 100
-    implicitHeight: mac ? GoldenGate.px(28) : Theme.sizeBody + Theme.u * 10
+    implicitHeight: Theme.sizeBody + Theme.u * 10
 
     PxBox {
         anchors.fill: parent
-        visible: root.classicLike
         sunken: true
         color: Theme.toneOf(root.settingsSkin, "sunken")
-    }
-    Rectangle {
-        visible: root.mac
-        anchors.fill: parent
-        radius: GoldenGate.px(7)
-        color: GoldenGate.dark ? Qt.rgba(1, 1, 1, mouse.containsMouse ? 0.18 : 0.12) : mouse.containsMouse ? "#fafafa" : "#ffffff"
-        border.width: 1
-        border.color: GoldenGate.separator
-        Column {
-            anchors.right: parent.right
-            anchors.rightMargin: GoldenGate.px(8)
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: -GoldenGate.px(4)
-            MacIcon {
-                name: "chevron-up"
-                size: GoldenGate.px(11)
-                stroke: 2.6
-                color: GoldenGate.secondaryLabel
-            }
-            MacIcon {
-                name: "chevron-down"
-                size: GoldenGate.px(11)
-                stroke: 2.6
-                color: GoldenGate.secondaryLabel
-            }
-        }
-    }
-    Rectangle {
-        visible: !root.classicLike && !root.mac
-        anchors.fill: parent
-        radius: root.settingsSkin === "stream" ? Theme.u * 2 : 0
-        color: root.settingsSkin === "stream" ? Theme.streamPanel : Theme.windoseSticker
-        border.width: Math.max(1, Theme.u / 2)
-        border.color: root.settingsSkin === "stream" ? Theme.streamLive : Theme.windoseLine
     }
     PxText {
         anchors.left: parent.left
@@ -113,7 +74,6 @@ Item {
         anchors.margins: Theme.u * 2
         width: height
         sunken: mouse.pressed
-        visible: root.classicLike
         edgeColor: Theme.relic ? (mouse.containsMouse || popup.opened ? Theme.relicGold : Theme.relicBronze) : Theme.edge
         PxIcon {
             anchors.centerIn: parent
@@ -121,12 +81,6 @@ Item {
             pixel: Math.max(1, Theme.u - 1)
             ink: Theme.relic ? Theme.relicGold : (Theme.dark ? Theme.text : Theme.edge)
         }
-    }
-    PxIcon {
-        visible: !root.classicLike && !root.mac
-        anchors.centerIn: arrow
-        name: "arrowDown"
-        ink: root.settingsSkin === "stream" ? Theme.streamLive : Theme.windoseInk
     }
     MouseArea {
         id: mouse
@@ -152,20 +106,10 @@ Item {
             list.forceActiveFocus();
         }
 
-        background: Item {
-            PxBox {
-                anchors.fill: parent
-                visible: !root.mac
-                color: Theme.toneOf(root.settingsSkin, "face")
-                edgeColor: Theme.relic ? Theme.relicGold : Theme.edge
-                shadow: true
-            }
-            MacGlass {
-                anchors.fill: parent
-                visible: root.mac
-                radius: GoldenGate.px(10)
-                fill: GoldenGate.glass(0.3)
-            }
+        background: PxBox {
+            color: Theme.toneOf(root.settingsSkin, "face")
+            edgeColor: Theme.relic ? Theme.relicGold : Theme.edge
+            shadow: true
         }
         contentItem: ListView {
             id: list
@@ -204,8 +148,7 @@ Item {
                 readonly property bool highlighted: optMouse.containsMouse || (list.activeFocus && root.activeFocusOnTab && list.currentIndex === index)
                 width: list.width
                 height: Theme.sizeBody + Theme.u * 7
-                radius: root.mac ? GoldenGate.px(6) : 0
-                color: highlighted ? (root.mac ? GoldenGate.accent : Theme.select) : index === root.currentIndex && !root.mac ? Theme.toneOf(root.settingsSkin, "faceAlt") : "transparent"
+                color: highlighted ? Theme.select : index === root.currentIndex ? Theme.toneOf(root.settingsSkin, "faceAlt") : "transparent"
                 Row {
                     anchors.left: parent.left
                     anchors.leftMargin: Theme.u * 4
