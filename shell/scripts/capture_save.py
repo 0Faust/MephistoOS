@@ -31,12 +31,18 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def settings():
+    cfg_dir = os.environ.get("MEPHISTO_CONFIG_DIR")
+    candidates = [os.path.join(cfg_dir, "settings.json")] if cfg_dir else []
     base = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
-    try:
-        with open(os.path.join(base, "angelos/settings.json")) as f:
-            return json.load(f).get("capture") or {}
-    except (OSError, ValueError):
-        return {}
+    candidates.append(os.path.join(base, "mephistoos/settings.json"))
+    candidates.append(os.path.join(base, "angelos/settings.json"))
+    for path in candidates:
+        try:
+            with open(path) as f:
+                return json.load(f).get("capture") or {}
+        except (OSError, ValueError):
+            continue
+    return {}
 
 
 def cut(frame, rect):

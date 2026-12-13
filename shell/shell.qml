@@ -54,9 +54,10 @@ ShellRoot {
     IslandProbe {}
     IslandEar {}
     HaloHost {}
-    // Screenshot editor & pinned screenshots
+    // Screenshot preview, editor & pinned screenshots
+    ShotPreview {}
     Loader {
-        active: ShotEdit.open
+        active: ShotEdit.editing
         sourceComponent: ShotEditor {}
     }
     ShotPins {}

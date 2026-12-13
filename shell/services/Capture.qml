@@ -14,7 +14,7 @@ import qs.config
 Singleton {
     id: root
 
-    readonly property string screenshotTool: Quickshell.shellDir + "/scripts/mephisto-screenshot.sh"
+    readonly property string screenshotTool: Quickshell.shellDir + "/scripts/mephisto-screenshot-region.py"
     readonly property string recordTool: Config.home + "/.local/bin/niri-record-region"
 
     // the recorder is there (the dotfiles put it): Golden Gate's menu offers

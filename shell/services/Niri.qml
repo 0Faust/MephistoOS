@@ -150,6 +150,9 @@ Singleton {
             "layout": {
                 "pos_in_scrolling_layout": [column, row],
                 "tile_size": [w.w || 0, w.h || 0],
+                "window_size": [w.w || 0, w.h || 0],
+                "tile_pos_in_workspace_view": [w.x || 0, w.y || 0],
+                "window_offset_in_tile": [0, 0],
                 "x": w.x || 0,
                 "y": w.y || 0,
                 "width": w.w || 0,
