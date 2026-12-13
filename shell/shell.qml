@@ -15,20 +15,9 @@ import qs.modules.workspace
 import qs.modules.island
 import qs.modules.halo
 import qs.modules.capture
-import qs.modules.chalk
 import qs.modules.clipboard
-import qs.modules.convert
-import qs.modules.keycast
-import qs.modules.keysheet
 import qs.modules.launcher
-import qs.modules.lens
-import qs.modules.lenssearch
-import qs.modules.quicklook
 import qs.modules.settings
-import qs.modules.sidebar
-import qs.modules.skinpicker
-import qs.modules.themestudio
-import qs.modules.wallpicker
 import qs.modules.notifications
 import qs.modules.osd
 import qs.modules.lock
@@ -80,50 +69,6 @@ ShellRoot {
     Loader {
         active: Shell.clipboardOpen
         sourceComponent: ClipboardPicker {}
-    }
-    Loader {
-        active: Sidebar.open
-        sourceComponent: SidebarHost {}
-    }
-    Loader {
-        active: KeySheet.open
-        sourceComponent: KeySheetWindow {}
-    }
-    Loader {
-        active: WallPicker.open
-        sourceComponent: WallPickerWindow {}
-    }
-    Loader {
-        active: Shell.skinPickerOpen
-        sourceComponent: SkinPickerWindow {}
-    }
-    Loader {
-        active: Lens.open
-        sourceComponent: LensOverlay {}
-    }
-    Loader {
-        active: LensSearch.open
-        sourceComponent: LensWindow {}
-    }
-    Loader {
-        active: Chalk.held || Chalk.shown
-        sourceComponent: ChalkOverlay {}
-    }
-    Loader {
-        active: QuickLook.open
-        sourceComponent: QuickLookWindow {}
-    }
-    Loader {
-        active: Convert.open
-        sourceComponent: ConvertRing {}
-    }
-    Loader {
-        active: ThemeStudio.open
-        sourceComponent: ThemeStudioWindow {}
-    }
-    Loader {
-        active: KeyCast.on
-        sourceComponent: KeyCastOverlay {}
     }
 
     // The adapter owns the theme. Keep the AngelOS skin in step with it so a
