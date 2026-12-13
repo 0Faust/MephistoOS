@@ -208,9 +208,10 @@ def stand_screen(settings, want):
         return want
     streamed = set(((settings.get("stream") or {}).get("screens")) or [])
     try:
-        outs = json.loads(subprocess.run(["niri", "msg", "--json", "outputs"], capture_output=True,
-                                         text=True, timeout=5).stdout or "{}")
-        names = [n for n, o in outs.items() if o.get("current_mode") is not None]
+        rt = os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}"
+        state_path = os.path.join(os.environ.get("MEPHISTO_ADAPTER_DIR") or os.path.join(rt, "mephistoos-adapter"), "state.json")
+        outs = json.loads(Path(state_path).read_text(encoding="utf-8")).get("outputs") or []
+        names = [o["name"] for o in outs if isinstance(o, dict) and o.get("name") and o.get("enabled", True)]
     except Exception:
         names = []
     free = [n for n in sorted(names) if n not in streamed]
@@ -245,7 +246,7 @@ class Stand:
         wd = os.environ.get("WAYLAND_DISPLAY", "wayland-1")
         e["WAYLAND_DISPLAY"] = wd if wd.startswith("/") else os.path.join(os.environ.get("XDG_RUNTIME_DIR", ""), wd)
         e.update(quickshell()[1])
-        for k in ("NIRI_SOCKET", "__GLX_VENDOR_LIBRARY_NAME", "QT_PLUGIN_PATH", "QSG_RHI_BACKEND"):
+        for k in ("UMBRIEL_SOCKET", "MEPHISTO_ADAPTER_SOCKET", "MEPHISTO_ADAPTER_DIR", "__GLX_VENDOR_LIBRARY_NAME", "QT_PLUGIN_PATH", "QSG_RHI_BACKEND"):
             if os.environ.get(k):
                 e[k] = os.environ[k]
         for pair in self.extra_env.split():
