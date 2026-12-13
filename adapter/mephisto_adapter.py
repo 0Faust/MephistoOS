@@ -53,6 +53,7 @@ ALLOWED_ACTIONS = {
     "window-toggle-fullscreen",
     "window-toggle-maximize",
     "window-toggle-floating",
+    "window-move-to",
     "window-move-to-output-next",
     "window-toggle-scratchpad",
     "scratchpad-toggle",
@@ -348,6 +349,14 @@ class Adapter:
             if not self._known_window(window_id):
                 raise ValueError(f"unknown window: {window_id}")
             request["window"] = window_id
+        elif action == "window-move-to":
+            window_id = str(message.get("window") or "")
+            if window_id and not self._known_window(window_id):
+                raise ValueError(f"unknown window: {window_id}")
+            anchor = str(message.get("anchor") or "top_left")
+            x = int(message.get("x", 0))
+            y = int(message.get("y", 0))
+            request["args"] = [anchor, str(x), str(y)] + (["--window", window_id] if window_id else [])
         elif action in ("window-toggle-fullscreen", "window-toggle-maximize", "window-move-to-output-next"):
             if message.get("window") is not None:
                 target = str(message["window"])

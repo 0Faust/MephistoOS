@@ -1,208 +1,172 @@
 #!/usr/bin/env python3
-"""Windows in Desktop open where and as big as they were closed (Settings → Windows → Program
-places → «Every program where it was closed»; off by default: the owner's way is pins by hand).
+"""Remember and restore floating window positions via the MephistoOS Umbriel adapter.
 
-Listens to `niri msg -j event-stream`. Every floating window's last place (tile_pos_in_workspace_view)
-and size (window_size) is kept; at its closing, written by app-id to
-~/.local/state/angelos/window-memory.json. When a program opens its first window (none of its own
-open) in Desktop, the window goes to that place and size (set-window-width/height,
-move-floating-window by id). Programs pinned by hand (angel-niri's windows.json) are left to
-their pins. The shell says whether Desktop is on: a line "desk on" / "desk off" on stdin.
+Subscribes to $MEPHISTO_ADAPTER_SOCKET (newline-delimited state snapshots).
+Saves each closed floating window's (x, y, w, h, output) by app_id into
+$MEPHISTO_STATE_DIR/window-memory.json, and moves the first newly opened
+floating window of that app back to its remembered coordinates via `window-move-to`.
 
   window-memory.py            the watcher (services/WindowConfig runs it)
   window-memory.py list       what is kept
   window-memory.py forget [APP_ID]   forget one program, or all
 """
+from __future__ import annotations
+
 import json
 import os
-import subprocess
+import socket
 import sys
 import threading
 import time
 from pathlib import Path
 
 HOME = Path.home()
-STATE_DIR = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state")
-STATE = STATE_DIR / "angelos/window-memory.json"
-PINS = STATE_DIR / "angel-niri/windows.json"
-# the shell's own windows and the like
+STATE_DIR = Path(os.environ.get("MEPHISTO_STATE_DIR") or (HOME / ".local/state/mephistoos"))
+STATE = STATE_DIR / "window-memory.json"
+RUNTIME = Path(os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}")
+ADAPTER_SOCK = Path(os.environ.get("MEPHISTO_ADAPTER_SOCKET") or (RUNTIME / "mephistoos-adapter/control.sock"))
 SKIP = {"", "quickshell", "org.quickshell"}
 MIN_W, MIN_H = 200, 120
 desk = False
 
 
-def load():
+def load() -> dict:
     try:
-        return json.loads(STATE.read_text())
+        return json.loads(STATE.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
 
 
-def save(mem):
+def save(mem: dict) -> None:
     STATE.parent.mkdir(parents=True, exist_ok=True)
     tmp = STATE.with_suffix(".tmp")
-    tmp.write_text(json.dumps(mem, ensure_ascii=False, indent=1, sort_keys=True))
+    tmp.write_text(json.dumps(mem, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
     tmp.replace(STATE)
 
 
-def pinned(app):
+def send_adapter(payload: dict) -> None:
+    if not ADAPTER_SOCK.exists():
+        return
     try:
-        return app in (json.loads(PINS.read_text()).get("pins") or {})
-    except (OSError, ValueError, AttributeError):
-        return False
-
-
-def niri(*args):
-    return subprocess.run(["niri", "msg", *args], capture_output=True, text=True)
-
-
-def outputs():
-    try:
-        out = {}
-        for name, o in json.loads(niri("-j", "outputs").stdout).items():
-            lg = o.get("logical") or {}
-            if lg:
-                out[name] = (lg["width"], lg["height"])
-        return out
-    except (ValueError, AttributeError, KeyError):
-        return {}
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
+            s.settimeout(2.0)
+            s.connect(str(ADAPTER_SOCK))
+            s.sendall((json.dumps(payload, ensure_ascii=False) + "\n").encode("utf-8"))
+    except OSError:
+        pass
 
 
 class Memory:
-    def __init__(self):
+    def __init__(self) -> None:
         self.mem = load()
-        self.windows = {}      # id -> the window as last known
-        self.geo = {}          # id -> {"x","y","w","h","output"}
-        self.workspaces = {}   # id -> output
-        self.seen = set()      # there at the start, or done with
+        self.windows: dict[str, dict] = {}
+        self.geo: dict[str, dict] = {}
+        self.outputs: dict[str, tuple[int, int]] = {}
+        self.seen: set[str] = set()
         self.started = False
 
-    def on_workspaces(self, wss):
-        self.workspaces = {w["id"]: w.get("output") for w in wss}
+    def ingest(self, snap: dict) -> None:
+        outs: dict[str, tuple[int, int]] = {}
+        for o in snap.get("outputs") or []:
+            ls = o.get("logical_size") or {}
+            if o.get("name") and ls.get("width") and ls.get("height"):
+                outs[str(o["name"])] = (int(ls["width"]), int(ls["height"]))
+        if outs:
+            self.outputs = outs
 
-    def note(self, w):
-        self.windows[w["id"]] = w
-        lay = w.get("layout") or {}
-        pos, size = lay.get("tile_pos_in_workspace_view"), lay.get("window_size")
-        if w.get("is_floating") and pos and size:
-            self.geo[w["id"]] = {
-                "x": round(pos[0]), "y": round(pos[1]),
-                "w": int(size[0]), "h": int(size[1]),
-                "output": self.workspaces.get(w.get("workspace_id")),
-            }
+        current: dict[str, dict] = {}
+        for w in snap.get("windows") or []:
+            wid = str(w.get("id") or "")
+            if not wid:
+                continue
+            current[wid] = w
+            if w.get("floating") and w.get("w", 0) >= MIN_W and w.get("h", 0) >= MIN_H:
+                self.geo[wid] = {
+                    "x": int(round(w.get("x", 0))),
+                    "y": int(round(w.get("y", 0))),
+                    "w": int(w.get("w", 0)),
+                    "h": int(w.get("h", 0)),
+                    "output": w.get("output") or "",
+                }
 
-    def on_windows(self, ws):
-        for w in ws:
-            self.note(w)
-            if not self.started:
-                self.seen.add(w["id"])
-        self.started = True
-
-    def on_opened_or_changed(self, w):
-        new = w["id"] not in self.windows and w["id"] not in self.seen
-        self.note(w)
-        if new:
-            self.seen.add(w["id"])
-            self.restore(w)
-
-    def on_layouts(self, changes):
-        for wid, lay in changes:
-            w = self.windows.get(wid)
-            if w is not None:
-                self.note(dict(w, layout=lay))
-
-    def on_closed(self, wid):
-        w = self.windows.pop(wid, None)
-        g = self.geo.pop(wid, None)
-        self.seen.discard(wid)
-        if not w or not g or not w.get("is_floating") or not desk or w.get("is_minimized"):
+        if not self.started:
+            self.windows = current
+            self.seen = set(current.keys())
+            self.started = True
             return
-        app = w.get("app_id") or ""
-        if app in SKIP or g["w"] < MIN_W or g["h"] < MIN_H:
-            return
-        self.mem[app] = g
-        save(self.mem)
 
-    def restore(self, w):
-        app = w.get("app_id") or ""
+        # Closed windows: save last floating geometry
+        for wid in list(self.windows.keys()):
+            if wid not in current:
+                old = self.windows.pop(wid)
+                g = self.geo.pop(wid, None)
+                self.seen.discard(wid)
+                if old.get("floating") and g and desk and not old.get("minimized"):
+                    app = str(old.get("app_id") or "")
+                    if app not in SKIP and g["w"] >= MIN_W and g["h"] >= MIN_H:
+                        self.mem[app] = g
+                        save(self.mem)
+
+        # Newly opened floating windows: restore position
+        for wid, w in current.items():
+            if wid not in self.windows and wid not in self.seen:
+                self.seen.add(wid)
+                self.restore(wid, w, current)
+        self.windows = current
+
+    def restore(self, wid: str, w: dict, current: dict[str, dict]) -> None:
+        app = str(w.get("app_id") or "")
         g = self.mem.get(app)
-        if not g or app in SKIP or not desk or pinned(app):
+        if not g or app in SKIP or not desk or not w.get("floating"):
             return
-        # the program's first window only: a second one and dialogs open as usual
-        if any(o.get("app_id") == app and o["id"] != w["id"] for o in self.windows.values()):
+        if any(o.get("app_id") == app and oid != wid for oid, o in current.items()):
             return
-        threading.Thread(target=self.place, args=(w["id"], g), daemon=True).start()
+        threading.Thread(target=self.place, args=(wid, g, str(w.get("output") or "")), daemon=True).start()
 
-    def place(self, wid, g):
-        # let angel-niri show the window (and its throw) first
+    def place(self, wid: str, g: dict, out_name: str) -> None:
         time.sleep(0.15)
-        w = self.windows.get(wid)
-        if not w or not w.get("is_floating"):
-            return
-        outs = outputs()
-        out = self.workspaces.get(w.get("workspace_id"))
-        sw, sh = outs.get(out) or next(iter(outs.values()), (1920, 1080))
-        ww, wh = min(g["w"], sw), min(g["h"], sh)
-        # kept on the screen (another monitor, another resolution)
-        x = max(0, min(g["x"], sw - min(ww, 120)))
-        y = max(0, min(g["y"], sh - 60))
-        i = str(wid)
-        niri("action", "set-window-width", "--id", i, str(ww))
-        niri("action", "set-window-height", "--id", i, str(wh))
-        niri("action", "move-floating-window", "--id", i, "-x", str(x), "-y", str(y))
-        # move-floating-window counts from the working area (no bars), the IPC position from the
-        # screen's edge: see where it stood and move it by the difference
-        time.sleep(0.1)
-        pos = self.pos_of(wid)
-        if pos:
-            dx, dy = x - round(pos[0]), y - round(pos[1])
-            if dx or dy:
-                niri("action", "move-floating-window", "--id", i, "-x", f"{dx:+d}", "-y", f"{dy:+d}")
-
-    def pos_of(self, wid):
-        try:
-            for w in json.loads(niri("-j", "windows").stdout):
-                if w["id"] == wid:
-                    return (w.get("layout") or {}).get("tile_pos_in_workspace_view")
-        except (ValueError, KeyError):
-            pass
-        return None
+        sw, sh = self.outputs.get(out_name) or next(iter(self.outputs.values()), (1920, 1080))
+        x = max(0, min(int(g["x"]), sw - min(int(g["w"]), 120)))
+        y = max(0, min(int(g["y"]), sh - 60))
+        send_adapter({
+            "type": "action",
+            "action": "window-move-to",
+            "window": wid,
+            "anchor": "top_left",
+            "x": x,
+            "y": y,
+        })
 
 
-def read_shell():
+def read_shell() -> None:
     global desk
     for line in sys.stdin:
         if line.startswith("desk "):
             desk = line.split()[1] == "on"
-    os._exit(0)   # the shell is gone
+    os._exit(0)
 
 
-def serve():
+def serve() -> None:
     threading.Thread(target=read_shell, daemon=True).start()
-    m = Memory()
+    mem = Memory()
     while True:
-        p = subprocess.Popen(["niri", "msg", "-j", "event-stream"], stdout=subprocess.PIPE, text=True)
-        for line in p.stdout:
-            try:
-                ev = json.loads(line)
-                k, v = next(iter(ev.items()))
-            except (ValueError, StopIteration, AttributeError):
-                continue
-            if k == "WorkspacesChanged":
-                m.on_workspaces(v["workspaces"])
-            elif k == "WindowsChanged":
-                m.on_windows(v["windows"])
-            elif k == "WindowOpenedOrChanged":
-                m.on_opened_or_changed(v["window"])
-            elif k == "WindowLayoutsChanged":
-                m.on_layouts(v["changes"])
-            elif k == "WindowClosed":
-                m.on_closed(v["id"])
-        p.wait()
-        time.sleep(2)  # niri restarted: connect again
+        try:
+            with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
+                s.connect(str(ADAPTER_SOCK))
+                with s.makefile("r", encoding="utf-8") as fh:
+                    for line in fh:
+                        try:
+                            msg = json.loads(line)
+                        except ValueError:
+                            continue
+                        if isinstance(msg, dict) and msg.get("type") == "state":
+                            mem.ingest(msg)
+        except OSError:
+            pass
+        time.sleep(2)
 
 
-def main():
+def main() -> int:
     a = sys.argv[1:]
     if not a:
         serve()
@@ -223,4 +187,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())

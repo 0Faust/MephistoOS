@@ -87,7 +87,8 @@ angel-niri добавляет нативное сворачивание и сн�
 - `probes/mephisto_perf.py`: подтверждён `eDP-1` 1920×1080@144,00 Гц, `scale=1.0` (встроенная матрица не заявляет аппаратные VRR/HDR — проверка HDR/VRR на внешнем мониторе остаётся **не проверено**).
 - `install.sh --dry-run` и `install.sh --uninstall --dry-run`: прошли (`config: ok`); боевая установка и откат — **не проверено**.
 - Плагины (`community-plugins.py`, `plugin-studio.py`): переведены на `MEPHISTO_CONFIG_DIR` / `MEPHISTO_STATE_DIR` / `MEPHISTO_CACHE_DIR`; автотест ZIP-установки (`1.0.0`) → обновления (`2.0.0`) → отката (`1.0.0`) во временном `HOME` прошёл без создания `~/.config/angelos`.
-- Чистый 300-секундный замер после оптимизации, плавность кадров (`mpv` p50/p95/p99) и приватность через PipeWire/портал — **не проверено**.
+- Приватность через PipeWire и портал (`xdg-desktop-portal-wlr` + `~/.config/xdg-desktop-portal/MephistoOS-portals.conf` + `mephisto privacy on/off`): проверена пользователем вручную — работает.
+- Чистый 300-секундный замер после оптимизации и плавность кадров (`mpv` p50/p95/p99) — **не проверено**.
 
 Исходная ведомость перечисляет OFL для Pixeloid, Pixelify Sans, Caveat, Jacquard и Departure Mono, MIT для Cozette, CC BY 4.0 для Pixora, отдельные лицензии наборов пиктограмм и GPLv3 для SDDM pixel-cyberpunk. Для пиксельного арта и фонов сохранить авторские записи. В THIRD-PARTY.md указаны три изображения Wallhaven и четыре звука osu-mini с неизвестным происхождением. В CREDITS.md у pc-kit нет опубликованной лицензии. Перед распространением сверить включённые файлы с notices и разрешениями, в особенности дополнительные ресурсы Relic и внешних плагинов. [Ведомость исходного проекта](https://github.com/0Faust/AngelOS-Dotfiles/blob/62998e1e/THIRD-PARTY.md) · [Заимствования форка](https://github.com/0Faust/AngelOS-Dotfiles/blob/62998e1e/CREDITS.md)
 
