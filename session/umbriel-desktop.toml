@@ -56,6 +56,7 @@ natural_scroll = true
 # ─── Screenshots (AngelOS Circle overlay / region / screen / window) ───
 "Print" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos capture', repeat = false }
 "Mod+Shift+S" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos capture', repeat = false }
+"Mod+Shift+R" = { action = 'spawn "$MEPHISTO_SHELL/scripts/mephisto-record-region.sh"', repeat = false }
 "Ctrl+Shift+2" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos shotScreen', repeat = false }
 "Ctrl+Shift+3" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos shotWindow', repeat = false }
 
