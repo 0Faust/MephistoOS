@@ -202,6 +202,10 @@ enabled = true
 
 [appearance.blur]
 enabled = true
+optimized = true
+client_requests = false
+passes = 2
+radius = 5
 
 [animation.workspaces]
 enabled = true
@@ -210,3 +214,6 @@ curve = "ease-out-cubic"
 
 [input.focus]
 follows_mouse = "sloppy"
+
+[environment]
+QT_QPA_PLATFORMTHEME = "qt6ct"
