@@ -10,7 +10,7 @@ Gtk.init()
 loop = GLib.MainLoop()
 win = Gtk.Window(title="MephistoOS · drag/throw")
 win.set_default_size(360, 150)
-win.set_child(Gtk.Label(label="Потяните здесь вправо и отпустите кнопку"))
+win.set_child(Gtk.Label(label="Потяните вправо и отпустите кнопку, не останавливаясь"))
 
 
 def emit(kind, gesture, x, y):
