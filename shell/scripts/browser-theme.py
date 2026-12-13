@@ -353,9 +353,6 @@ def reopen(b, argv):
     argv = argv + (["--restore-last-session"] if b["kind"] == "chromium" else [])
     if os.environ.get("ANGELOS_BROWSER_NO_REOPEN"):
         return True
-    if os.environ.get("NIRI_SOCKET") and shutil.which("niri"):
-        if subprocess.run(["niri", "msg", "action", "spawn", "--"] + argv, capture_output=True).returncode == 0:
-            return True
     subprocess.Popen(argv, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     return True
 

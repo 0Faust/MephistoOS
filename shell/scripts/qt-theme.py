@@ -494,45 +494,47 @@ def write_conf(cp):
 ENV_RE = re.compile(r'^(\s*)QT_QPA_PLATFORMTHEME\s+"([^"]*)"(.*)$', re.M)
 
 
+def _umbriel_toml():
+    return Path(__file__).resolve().parent.parent.parent / "session" / "umbriel-desktop.toml"
+
+
+def _read_umbriel_theme_env():
+    target = _umbriel_toml()
+    if not target.exists():
+        return ""
+    try:
+        import tomllib
+        env = tomllib.loads(target.read_text(encoding="utf-8")).get("environment") or {}
+        return str(env.get("QT_QPA_PLATFORMTHEME", ""))
+    except Exception:
+        return ""
+
+
 def niri_env(on):
-    """QT_QPA_PLATFORMTHEME in niri's environment block: qt6ct, or back to what it was"""
-    if not NIRI.exists():
+    """Set or unset QT_QPA_PLATFORMTHEME in Umbriel's [environment] transactionally (never touches ~/.config/niri)."""
+    target = _umbriel_toml()
+    if not target.exists():
         return None
-    text = NIRI.read_text()
-    m = ENV_RE.search(text)
-    if on:
-        if m and m.group(2) == "qt6ct":
-            return "already"
-        if m:
-            new = text[:m.start()] + '%sQT_QPA_PLATFORMTHEME "qt6ct" %s"%s"' % (m.group(1), MARK, m.group(2)) + text[m.end():]
-        else:
-            env = re.search(r"^(\s*)environment\s*\{\s*$", text, re.M)
-            if not env:
-                return None
-            ind = env.group(1) + "    "
-            new = text[:env.end()] + '\n%sQT_QPA_PLATFORMTHEME "qt6ct" %s""' % (ind, MARK) + text[env.end():]
-    else:
-        if not m or MARK not in m.group(3):
-            return m.group(2) if m else None
-        was = m.group(3).split(MARK, 1)[1].strip().strip('"')
-        # a GTK platform theme is not brought back: Qt apps would draw GTK menus and dialogs
-        # (CachyOS's niri config ships "gtk3"); without one Qt uses its own
-        if was.startswith("gtk"):
-            was = ""
-        if was:
-            new = text[:m.start()] + '%sQT_QPA_PLATFORMTHEME "%s"' % (m.group(1), was) + text[m.end():]
-        else:
-            # it was not set at all: drop the line
-            end = m.end() + 1 if text[m.end():m.end() + 1] == "\n" else m.end()
-            new = text[:m.start()] + text[end:]
-    tmp = NIRI.with_name(NIRI.name + ".angelos-tmp")
-    tmp.write_text(new)
-    tmp.replace(NIRI)
+    cur = _read_umbriel_theme_env()
+    if on and cur == "qt6ct":
+        return "already"
+    if not on and cur != "qt6ct":
+        return cur or None
+    repo = Path(__file__).resolve().parent.parent.parent
+    sys.path.insert(0, str(repo / "adapter"))
+    import toml_txn
+    old = target.read_text(encoding="utf-8")
+    new = toml_txn.upsert_section_keys(old, "environment", {"QT_QPA_PLATFORMTHEME": "qt6ct" if on else None})
+    if new == old:
+        return "already" if on else None
+    res = toml_txn.apply_config(target, new)
+    if not res.get("ok"):
+        return None
     return "set" if on else "restored"
 
 
 def session_env(value):
-    """systemd's user manager and D-Bus activation: apps started outside niri's spawn"""
+    """systemd's user manager and D-Bus activation: apps started outside Umbriel's spawn"""
     if value:
         cmds = [["systemctl", "--user", "set-environment", "QT_QPA_PLATFORMTHEME=" + value],
                 ["dbus-update-activation-environment", "QT_QPA_PLATFORMTHEME=" + value]]
@@ -546,22 +548,17 @@ def session_env(value):
 
 
 def original_theme():
-    if not NIRI.exists():
-        return ""
-    m = ENV_RE.search(NIRI.read_text())
-    if not m:
-        return ""
-    return m.group(3).split(MARK, 1)[1].strip().strip('"') if MARK in m.group(3) else m.group(2)
+    return ""
 
 
 def status():
-    m = ENV_RE.search(NIRI.read_text()) if NIRI.exists() else None
+    cur = _read_umbriel_theme_env()
     cp = configparser.RawConfigParser()
     if CONF.exists():
         cp.read(CONF)
     print(json.dumps({
-        "on": bool(m and m.group(2) == "qt6ct" and MARK in m.group(3)),
-        "niri": m.group(2) if m else "",
+        "on": cur == "qt6ct",
+        "niri": cur,
         "platformTheme": os.environ.get("QT_QPA_PLATFORMTHEME", ""),
         "qt6ct": Path("/usr/lib/qt6/plugins/platformthemes/libqt6ct.so").exists() or Path("/usr/lib64/qt6/plugins/platformthemes/libqt6ct.so").exists(),
         "stylesheet": cp.get("Interface", "stylesheets", fallback="") == str(QSS),
