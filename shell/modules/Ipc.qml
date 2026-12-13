@@ -738,6 +738,22 @@ IpcHandler {
             return "no widget " + uid + "; have: " + Object.keys(DesktopWidgets.faces).join(", ");
         return f.grabToImage(r => r.saveToFile(path)) ? "ok (saving " + path + ")" : "grab failed";
     }
+    // Settings tree & active page status for automated verification
+    function settingsStatus(): string {
+        const v = Shell.settingsView;
+        return JSON.stringify({
+            "open": Shell.settingsOpen,
+            "skin": Config.settingsUi.skin,
+            "categories": SettingsTree.categories.map(c => ({
+                "id": c.id,
+                "label": c.label,
+                "pages": c.pages
+            })),
+            "page": v ? v.settingsNav.settingsPage : "",
+            "pageUp": v ? v.pageUp : false,
+            "viewId": v ? v.viewId : ""
+        });
+    }
     // the open Settings as they are drawn (also under other windows), saved to a file
     function settingsShot(path: string): string {
         const v = Shell.settingsView;

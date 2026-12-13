@@ -17,8 +17,7 @@ Item {
     signal picked
 
     readonly property int u: Theme.u
-    // Desktop 10: Windows 11's look — rounded parts with a gap between, plain pixels, not art ones
-    readonly property bool win11: Theme.desktop10
+    readonly property bool win11: false
     readonly property int k: win11 ? 1 : u
     readonly property var layouts: SnapAssist.layoutsFor(screen)
     readonly property real aspect: screen && screen.width > 0 ? screen.height / screen.width : 9 / 16
@@ -87,7 +86,7 @@ Item {
                         radius: root.win11 ? 4 : 0
                         border.width: root.win11 && !lit ? 1 : 0
                         border.color: Qt.alpha(Theme.text, 0.14)
-                        color: root.win11 ? (lit ? Theme.desktop10Accent : Theme.dark ? "#3a3a3a" : "#e3e3e3") : lit ? (root.t.lit || Theme.select) : (root.t.tileBg || Theme.face)
+                        color: lit ? (root.t.lit || Theme.select) : (root.t.tileBg || Theme.face)
                         Behavior on color {
                             enabled: root.win11
                             ColorAnimation {

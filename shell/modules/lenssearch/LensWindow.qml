@@ -35,7 +35,7 @@ Scope {
                 id: view
                 anchors.fill: parent
                 readonly property int u: Theme.u
-                readonly property string sans: Theme.macFont
+                readonly property string sans: Theme.fontBody
                 readonly property bool done: LensSearch.status === "results"
                 property string tab: "visual"
                 onDoneChanged: if (done)
@@ -475,7 +475,7 @@ Scope {
                             elide: Text.ElideRight
                             textFormat: Text.PlainText
                             color: Theme.text
-                            font.family: Theme.macFont
+                            font.family: Theme.fontBody
                             font.pixelSize: Theme.sizeBody
                             text: card.modelData.title || ""
                         }
@@ -515,7 +515,7 @@ Scope {
                             elide: Text.ElideRight
                             textFormat: Text.PlainText
                             color: Theme.textDim
-                            font.family: Theme.macFont
+                            font.family: Theme.fontBody
                             font.pixelSize: Theme.sizeTiny
                             text: card.modelData.extra || ""
                         }

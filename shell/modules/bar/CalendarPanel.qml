@@ -10,12 +10,11 @@ import qs.widgets
 BarPopup {
     id: root
 
-    title: Theme.relic || Theme.desktop10 ? I18n.t("Календарь", "Calendar") : I18n.exe(I18n.t("календарь", "calendar"))
+    title: Theme.relic ? I18n.t("Календарь", "Calendar") : I18n.exe(I18n.t("календарь", "calendar"))
     panelId: "calendar"                  // `angelos panel calendar`, a gesture (services/Gestures)
     icon: "calendar"
     contentWidth: Theme.u * 170
-    flatChrome: Theme.desktop10
-    contentHeight: Theme.desktop10 ? grid.y + grid.height : Theme.u * 255
+    contentHeight: Theme.u * 255
 
     property date month: new Date()
     property date today: new Date()
@@ -30,8 +29,7 @@ BarPopup {
     onVisibleChanged: if (visible) {
         today = new Date();
         month = today;
-        if (!Theme.desktop10)
-            Notifs.markRead();
+        Notifs.markRead();
     }
 
     readonly property var days: {
@@ -57,7 +55,6 @@ BarPopup {
                 anchors.verticalCenter: parent.verticalCenter
                 compact: true
                 icon: "arrowLeft"
-                flatChrome: Theme.desktop10
                 Accessible.name: I18n.t("Предыдущий месяц", "Previous month")
                 onClicked: root.month = new Date(root.month.getFullYear(), root.month.getMonth() - 1, 1)
             }
@@ -97,7 +94,6 @@ BarPopup {
                 anchors.verticalCenter: parent.verticalCenter
                 compact: true
                 icon: "arrowRight"
-                flatChrome: Theme.desktop10
                 Accessible.name: I18n.t("Следующий месяц", "Next month")
                 onClicked: root.month = new Date(root.month.getFullYear(), root.month.getMonth() + 1, 1)
             }
@@ -139,14 +135,8 @@ BarPopup {
                         border.width: Theme.u
                         border.color: Theme.relicGold
                     }
-                    Rectangle {
-                        anchors.fill: parent
-                        anchors.margins: 1
-                        visible: day.today && Theme.desktop10
-                        color: Theme.accent
-                    }
                     PxIcon {
-                        visible: !Theme.relic && !Theme.desktop10 && day.today
+                        visible: !Theme.relic && day.today
                         anchors.centerIn: parent
                         name: "heart"
                         pixel: Theme.u
@@ -155,7 +145,7 @@ BarPopup {
                         anchors.centerIn: parent
                         visible: day.modelData > 0
                         text: day.modelData
-                        color: day.today ? (Theme.desktop10 ? Theme.inkOn(Theme.accent) : Theme.relic ? "#f4e6cf" : "#ffffff") : Theme.text
+                        color: day.today ? (Theme.relic ? "#f4e6cf" : "#ffffff") : Theme.text
                         font.bold: day.today
                     }
                 }
@@ -176,7 +166,6 @@ BarPopup {
         }
 
         Row {
-            visible: !Theme.desktop10
             width: parent.width
             spacing: Theme.u * 2
             PxText {
@@ -216,7 +205,6 @@ BarPopup {
         }
 
         PxBox {
-            visible: !Theme.desktop10
             width: parent.width
             height: parent.height - y
             sunken: !Theme.relic

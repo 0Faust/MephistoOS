@@ -10,26 +10,19 @@ Item {
     property string screenName: ""
     property bool vertical: false
 
-    activeFocusOnTab: Theme.desktop10
     Accessible.focusable: true
     Accessible.onPressAction: DeskMenu.showDesktop(root.screenName)
-    Keys.onPressed: event => {
-        if (Theme.desktop10 && [Qt.Key_Space, Qt.Key_Enter, Qt.Key_Return].includes(event.key)) {
-            DeskMenu.showDesktop(screenName);
-            event.accepted = true;
-        }
-    }
     Accessible.role: Accessible.Button
     Accessible.name: I18n.t("Показать рабочий стол", "Show the desktop")
 
-    implicitWidth: vertical ? Theme.u * 14 : Theme.desktop10 ? Math.max(12, Theme.u * 5) : Theme.u * 3
+    implicitWidth: vertical ? Theme.u * 14 : Theme.u * 3
     implicitHeight: vertical ? Theme.u * 3 : Theme.u * 14
 
     Rectangle {
         anchors.fill: parent
-        anchors.margins: Theme.desktop10 ? 0 : Theme.u
+        anchors.margins: Theme.u
         color: Theme.relic ? (area.containsMouse ? Theme.relicGold : Theme.relicBronze) : Theme.accent
-        opacity: area.containsMouse || root.activeFocus ? (Theme.relic ? 0.9 : 0.6) : (Theme.relic ? 0.45 : Theme.desktop10 ? 0.1 : 0.18)
+        opacity: area.containsMouse || root.activeFocus ? (Theme.relic ? 0.9 : 0.6) : (Theme.relic ? 0.45 : 0.18)
     }
     MouseArea {
         id: area

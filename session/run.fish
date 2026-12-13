@@ -5,7 +5,7 @@
 
 # Keep the flags: argparse rewrites $argv, and the private-bus re-exec needs them.
 set -l original_argv $argv
-argparse -n (status basename) 'screenshot=' 'keep' 'headless' 'windows=' 'stage3-check=' -- $argv
+argparse -n (status basename) 'screenshot=' 'keep' 'headless' 'windows=' 'stage3-check=' 'stage4b-check=' -- $argv
 or exit 1
 set -l script (realpath (status filename))
 set -l repo (realpath (dirname $script)/..)
@@ -205,6 +205,13 @@ end
 
 if set -q _flag_stage3_check
     env MEPHISTO_UMBRIEL=$umbriel LD_LIBRARY_PATH=$umbriel_lib python3 $repo/probes/stage3.py $_flag_stage3_check
+    set -l result $status
+    kill $shell $adapter $compositor 2>/dev/null
+    exit $result
+end
+
+if set -q _flag_stage4b_check
+    env MEPHISTO_UMBRIEL=$umbriel MEPHISTO_SHELL_LOG=$session/shell.log LD_LIBRARY_PATH=$umbriel_lib python3 $repo/probes/stage4b.py $_flag_stage4b_check
     set -l result $status
     kill $shell $adapter $compositor 2>/dev/null
     exit $result

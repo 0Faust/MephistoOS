@@ -14,7 +14,7 @@ Singleton {
 
     property string status: "off"      // off | starting | ready | noperm | noevdev | error
     // a dev instance next to the live one would open a second menu on every tap
-    readonly property bool wanted: Config.ready && (Theme.desktop10 || Config.bar.metaTap || Config.bar.keySheetHold) && (!Shell.dev || Quickshell.env("ANGELOS_DEV_TAP") === "1")
+    readonly property bool wanted: Config.ready && (Config.bar.metaTap || Config.bar.keySheetHold) && (!Shell.dev || Quickshell.env("ANGELOS_DEV_TAP") === "1")
 
     function coversOutput(w) {
         const s = Shell.screenByName(Niri.focusedOutput);
@@ -23,7 +23,7 @@ Singleton {
         return !!s && !!size && size[0] >= s.width && size[1] >= s.height;
     }
     function tap() {
-        if (!Theme.desktop10 && !Config.bar.metaTap)
+        if (!Config.bar.metaTap)
             return;
         if (Shell.locked || Shell.sessionOpen || Shell.clipboardOpen || Idle.active)
             return;
@@ -39,7 +39,7 @@ Singleton {
         }
         if (Shell.startScreen === "" && !Config.bar.metaTapFullscreen && coversOutput(Niri.focusedWindow))
             return;   // games and fullscreen video keep the keyboard
-        Shell.toggleStart(Theme.desktop10 ? Niri.focusedOutput : "");
+        Shell.toggleStart("");
     }
 
     Process {

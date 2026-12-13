@@ -14,7 +14,7 @@ import qs.widgets
 // is the compositor's while it drags (angel-niri tells where it is): nothing here takes input.
 Scope {
     LazyLoader {
-        active: SnapAssist.bar !== null && !Theme.desktop10
+        active: SnapAssist.bar !== null
         PanelWindow {
             id: win
 
@@ -68,6 +68,4 @@ Scope {
             RightClickGuard {}
         }
     }
-    // Desktop 10: Windows 11's own
-    SnapBarWin11 {}
 }

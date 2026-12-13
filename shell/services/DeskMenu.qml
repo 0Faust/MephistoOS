@@ -517,8 +517,6 @@ Singleton {
     // ctx: {screen, win (a niri window, the task's), uid (the widget's)}; an entry that has
     // nothing to do there (one monitor, no process) is left out
     function menu(target, ctx) {
-        if (Theme.desktop10 && target === "task" && ctx.win)
-            return desktop10WindowMenu(ctx);
         const l = layout(target);
         const quick = l.quick.map(id => build(target, id, ctx)).filter(x => !!x);
         let items = l.items.map(id => build(target, id, ctx)).filter(x => !!x);
@@ -961,10 +959,6 @@ Singleton {
         }
     }
     function showDesktop(screen) {
-        if (Theme.desktop10) {
-            Niri.action("ShowDesktop", { "output": screen || null, "full": true });
-            return;
-        }
         if (!Niri.nativeMinimize)
             return minimizeDesk(screen);
         const scr = screen || Niri.focusedOutput || "";

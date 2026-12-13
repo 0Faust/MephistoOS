@@ -167,7 +167,7 @@ Singleton {
             t = Theme.iconPath(n, true) || Theme.iconPath(n.toLowerCase(), true) || "";
             _c.themed[n] = t;
         }
-        return t || (Theme.desktop10 ? "" : StdIcon.pixel(n));
+        return t || StdIcon.pixel(n);
     }
 
     // ---- /proc, one process at a time ----

@@ -143,16 +143,6 @@ Singleton {
         const everyId = (tree.categories || []).reduce((a, c) => a.concat((c.pages || []).filter(p => root.shown(p)).map(p => p.id)), []);
         for (const c of tree.categories || []) {
             let ids = (c.pages || []).filter(p => root.shown(p)).map(p => p.id);
-            // Desktop 10 moves a page to another category ("category", "at")
-            for (const id of Object.keys(d10.pages || {})) {
-                const o = d10.pages[id];
-                if (!o.category)
-                    continue;
-                if (o.category === c.id && everyId.includes(id) && !ids.includes(id))
-                    ids.splice(o.at ?? ids.length, 0, id);
-                else if (o.category !== c.id)
-                    ids = ids.filter(x => x !== id);
-            }
             for (const p of pluginPages) {
                 const a = after[p.plugin] || p.near;
                 if (a && ids.includes(a))
@@ -236,12 +226,6 @@ Singleton {
             };
         // a page file's id whose groups went to one page
         const p = groupPages[id];
-        // the Golden Gate tree: a page only the pixel skins have leads to its first page
-        if (!p && mac)
-            return {
-                "page": tree.fallback || accountPage,
-                "to": ""
-            };
         return {
             "page": p || id,
             "to": ""

@@ -14,20 +14,19 @@ Item {
     readonly property bool p5: settingsSkin === "p5"
     readonly property bool relic: Theme.relic && !hell && !p5
     property color color: hell ? Theme.hellFace : p5 ? Theme.p5Paper2 : Theme.face
-    property int bevel: Theme.desktop10 ? 1 : settingsSkin === "windose" ? Math.max(1, Math.floor(Theme.u / 2)) : Theme.u
+    property int bevel: Theme.u
     property bool sunken: false
     property bool outline: true
     property int cornerStep: 0           // optional two-step pixel corners
     property bool prominent: false
     readonly property color relicFrame: prominent ? Theme.relicGold : Theme.relicBronze
-    // (Desktop 10: Windows 10's one flat pixel of outline, no bevel)
-    property bool flat: !relic && (settingsSkin === "windose" || p5 || (Theme.zine && !hell) || Theme.desktop10)
+    property bool flat: !relic && (p5 || (Theme.zine && !hell))
     property bool shadow: false
     property int shadowSize: Theme.u * 2
     property color shadowColor: Qt.alpha(Theme.shadow, Theme.shadowAlpha)
-    property color hiColor: hell ? Theme.hellHi : settingsSkin === "windose" ? Theme.windoseLine : Theme.hi
-    property color loColor: hell ? Theme.hellLo : settingsSkin === "windose" ? Theme.windoseLine : Theme.lo
-    property color edgeColor: hell ? Theme.hellEdge : settingsSkin === "windose" ? Theme.windoseLine : p5 ? Theme.p5Black : Theme.edge
+    property color hiColor: hell ? Theme.hellHi : Theme.hi
+    property color loColor: hell ? Theme.hellLo : Theme.lo
+    property color edgeColor: hell ? Theme.hellEdge : p5 ? Theme.p5Black : Theme.edge
     readonly property int ob: outline ? bevel : 0
     // Crisp 1u obsidian outline + 1u gold/bronze rim (2u inset on buttons, 3u on large panels).
     property bool largeRelicFrame: width >= Theme.u * 60 && height >= Theme.u * 50

@@ -154,9 +154,6 @@ Singleton {
             root.next(output, area);
         }
         function onWindowDraggedNearTop(id, output, pos, dropped) {
-            // Desktop 10: Windows 11's bar (modules/snap/SnapBarWin11), unless switched off
-            if (Theme.desktop10 && !Config.desktop10Appearance.snapBar)
-                return;
             if (dropped && pos)
                 root.barDropped(id, output, pos);
             root.bar = pos && !dropped ? {

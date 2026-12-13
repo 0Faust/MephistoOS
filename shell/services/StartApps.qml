@@ -146,11 +146,7 @@ Singleton {
         };
     }
     function monitorForWindow(window) {
-        if (!Theme.desktop10 || !window?.app_id || window.workspace_id == null)
-            return "";
-        const output = Config.desktop10Appearance.appMonitors?.[taskKey(window.app_id, window.pid)];
-        const workspace = Niri.workspaceById(window.workspace_id);
-        return workspace && output && output !== workspace.output && monitorOutputs.includes(output) ? output : "";
+        return "";
     }
 
     function launch(app) {

@@ -48,7 +48,8 @@ Scope {
                 if (!ws)
                     return "";
                 const names = Config.workspaces.names || {};
-                const name = names[ws.output + ":" + ws.idx] || ws.name || "";
+                const rawName = ws.name && ws.name !== String(ws.idx) ? ws.name : "";
+                const name = names[ws.output + ":" + ws.idx] || rawName || "";
                 return (name ? name : I18n.t("стол ", "desk ") + ws.idx) + (Quickshell.screens.length > 1 ? " · " + ws.output : "");
             }
 

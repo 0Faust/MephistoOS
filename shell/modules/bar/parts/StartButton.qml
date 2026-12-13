@@ -21,8 +21,8 @@ Item {
 
     // in hell (Y2K → Angel or demon → Start in hell) the button is hers: the circle's dark
     // colours and the Hell wordmark, still
-    readonly property bool hellish: !Theme.desktop10 && Angel.demon && !!Config.y2k.hellStart
-    readonly property bool capsule: !Theme.desktop10 && Config.bar.startButtonStyle === "capsule"
+    readonly property bool hellish: Angel.demon && !!Config.y2k.hellStart
+    readonly property bool capsule: Config.bar.startButtonStyle === "capsule"
     readonly property bool open: Shell.startScreen !== "" && Shell.startScreen === screenName
     readonly property bool relicLook: Theme.relic && !hellish && !barInk
 
@@ -39,7 +39,6 @@ Item {
         icon: ""
         hell: root.hellish
         barInk: root.barInk
-        flatChrome: Theme.desktop10
         flat: root.barGrid && !root.relicLook
         // pushed in (or Start open): a darker face, not the accent tint the logo's own colours vanish into
         downColor: root.relicLook ? Theme.mix(Theme.face, Theme.relicCrimson, 0.55) : Theme.mix(Theme.face, Theme.lo, Theme.dark ? 0.6 : 0.45)
@@ -49,12 +48,12 @@ Item {
         AngelLogo {
             id: logo
             anchors.centerIn: parent
-            anchors.horizontalCenterOffset: btn.down && !Theme.desktop10 ? Theme.u : 0
-            anchors.verticalCenterOffset: btn.down && !Theme.desktop10 ? Theme.u : 0
+            anchors.horizontalCenterOffset: btn.down ? Theme.u : 0
+            anchors.verticalCenterOffset: btn.down ? Theme.u : 0
             // Settings → Bar → Logo → "Wordmark on the Start button": off leaves the emblem
-            emblemOnly: Theme.desktop10 || root.small || Config.bar.logoText === false
-            emblemName: Theme.desktop10 ? "heart" : (emblemNames.includes(Config.bar.logoEmblem) ? Config.bar.logoEmblem : "heart")
-            horns: Theme.desktop10 ? false : Angel.demon || Story.marked
+            emblemOnly: root.small || Config.bar.logoText === false
+            emblemName: emblemNames.includes(Config.bar.logoEmblem) ? Config.bar.logoEmblem : "heart"
+            horns: Angel.demon || Story.marked
             hell: root.hellish || root.barInk
         }
         kind: root.small ? "body" : "title"

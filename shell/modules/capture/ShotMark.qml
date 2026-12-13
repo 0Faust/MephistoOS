@@ -136,7 +136,7 @@ Item {
                 anchors.centerIn: parent
                 text: root.mark.n
                 color: Qt.colorEqual(root.mark.c, "#ffffff") || root.mark.c === "#ffd23f" ? "#111111" : "white"
-                font.family: Theme.macFont
+                font.family: Theme.fontBody
                 font.bold: true
                 font.pixelSize: root.mark.s * 0.55
             }
@@ -149,7 +149,7 @@ Item {
             y: root.mark.y
             text: root.mark.s
             color: root.mark.c
-            font.family: root.mark.pixel ? Theme.fontTitle : Theme.macFont
+            font.family: root.mark.pixel ? Theme.fontTitle : Theme.fontBody
             font.bold: true
             font.pixelSize: root.mark.size
             // readable on any picture: a thin outline of the other tone

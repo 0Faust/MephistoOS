@@ -54,8 +54,7 @@ PanelWindow {
     readonly property int peek: Math.max(2, Theme.u)
 
     readonly property bool hell: BarLayout.hell
-    // Desktop 10: Windows 10's 40 px (30 with «Use small taskbar buttons»), grown with big text
-    readonly property int barHeight: Theme.desktop10 ? (Config.desktop10Appearance.smallButtons ? Math.max(30, Theme.fit(15)) : Math.max(40, Theme.fit(22))) : Theme.barHeight
+    readonly property int barHeight: Theme.barHeight
     // how deep the bar is from its edge: its height across, its width upright (room for the
     // icons, the clock and the tray's arrow)
     readonly property int thick: vertical ? Theme.u * 36 : barHeight
@@ -92,14 +91,14 @@ PanelWindow {
     color: "transparent"
     WlrLayershell.namespace: "angelos-bar"
     WlrLayershell.layer: WlrLayer.Top
-    WlrLayershell.keyboardFocus: Theme.desktop10 ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     // the edge it keeps from windows, for the screenshot selector (services/Zones)
     ZoneReport {
         win: win
         key: "taskbar"
     }
 
-    BackgroundEffect.blurRegion: Config.appearance.blur && (!win.autoHide || win.up) && (!Theme.desktop10 || Config.desktop10Appearance.transparency) ? blurRegion : null
+    BackgroundEffect.blurRegion: Config.appearance.blur && (!win.autoHide || win.up) ? blurRegion : null
     Region {
         id: blurRegion
         item: box
@@ -123,8 +122,8 @@ PanelWindow {
             x: win.edge === "left" ? -win.slide : win.edge === "right" ? win.slide : 0
             y: win.edge === "bottom" ? win.slide : win.edge === "top" ? -win.slide : 0
         }
-        color: win.hell ? "transparent" : Theme.relic ? Theme.desk : Theme.desktop10 ? Theme.desktop10Taskbar : Theme.panel
-        flat: Theme.desktop10 || (!Theme.relic && (settingsSkin === "windose" || p5 || (Theme.zine && !win.hell)))
+        color: win.hell ? "transparent" : Theme.relic ? Theme.desk : Theme.panel
+        flat: !Theme.relic && (settingsSkin === "windose" || p5 || (Theme.zine && !win.hell))
         hell: win.hell
         outline: false
 
@@ -142,9 +141,9 @@ PanelWindow {
         Rectangle {
             // a thin see-through line on the side facing the desktop, like Windows 11's: it
             // parts the wallpaper from the bar without standing out (the text colour, faint)
-            visible: !win.hell && !Theme.desktop10
+            visible: !win.hell
             width: win.vertical ? Theme.u : box.width
-            height: win.vertical ? box.height : Theme.desktop10 ? 1 : Theme.u
+            height: win.vertical ? box.height : Theme.u
             x: win.edge === "left" ? box.width - box.inset - Theme.u : -box.inset
             y: win.edge === "top" ? box.height - box.inset - Theme.u : -box.inset
             color: Theme.relic ? Theme.relicGold : taskbarContent.pixelBar ? Theme.pixelDivider : Qt.alpha(Theme.text, Theme.dark ? 0.13 : 0.16)
@@ -172,13 +171,13 @@ PanelWindow {
         BarContent {
             id: taskbarContent
             anchors.fill: parent
-            anchors.leftMargin: win.vertical || Theme.desktop10 ? 0 : Theme.u * 2
-            anchors.rightMargin: win.vertical || Theme.desktop10 ? 0 : Theme.u * 2
+            anchors.leftMargin: win.vertical ? 0 : Theme.u * 2
+            anchors.rightMargin: win.vertical ? 0 : Theme.u * 2
             screenName: win.modelData.name
             barWindow: win
             vertical: win.vertical
             compact: win.compact || win.vertical
-            itemHeight: Theme.desktop10 ? win.barHeight : Theme.fit(15)
+            itemHeight: Theme.fit(15)
         }
     }
 

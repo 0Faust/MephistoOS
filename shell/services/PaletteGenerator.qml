@@ -42,8 +42,7 @@ Singleton {
     readonly property string wallpaper: Wallpapers.origin(Wallpapers.resolve(screenName, workspace ? workspace.idx : 1))
     // never in hell: there the colours are the circle's (Theme.generated), whatever the picture
     readonly property bool auto: Config.ready && Config.appearance.flavor === "wallpaper" && Config.appearance.autoWallpaperColors && !Wallpapers.hellOn
-    // Golden Gate's "Colour from the wallpaper" follows the picture as well
-    readonly property bool macAuto: Config.ready && Theme.macLook && !!Config.mac.wallpaperTint && !Wallpapers.hellOn
+    readonly property bool macAuto: false
     onMacAutoChanged: if (macAuto)
         autoTimer.restart()
 

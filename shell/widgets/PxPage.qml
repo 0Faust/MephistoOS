@@ -19,7 +19,7 @@ PxScroll {
     readonly property string settingsSkin: Theme.settingsSkinFor(root.parent)
     // the Windows 11 look: the view says where you are (big crumbs), sub-pages unfold in place
     readonly property bool fluent: Theme.fluentFor(root.parent)
-    property color headingColor: settingsSkin === "windose" ? Theme.windoseTitle : settingsSkin === "stream" ? Theme.streamLive : Theme.dark ? Theme.accent : Theme.toneOf(root.settingsSkin, "edge")
+    property color headingColor: Theme.dark ? Theme.accent : Theme.toneOf(root.settingsSkin, "edge")
     property color subtitleColor: Theme.toneOf(root.settingsSkin, "textDim")
     default property alias items: col.data
     readonly property int innerWidth: col.width
@@ -146,7 +146,7 @@ PxScroll {
         y: root.embedded ? 0 : Theme.gap
         width: parent.width - x * 2
         columns: root.cardColumns
-        spacing: root.pixelCards && !root.p5 ? Theme.gap * 2 : Theme.u * (root.fluent ? 5 : root.settingsSkin === "stream" ? 6 : 8)
+        spacing: root.pixelCards && !root.p5 ? Theme.gap * 2 : Theme.u * (root.fluent ? 5 : 8)
         onVisibleChanged: if (visible && root.pixelCards && !root.p5)
             later()
         resizing: root.resizing
@@ -174,13 +174,6 @@ PxScroll {
                 }
             }
             PxText {
-                visible: root.settingsSkin !== "classic" && root.settingsSkin !== "goldengate"
-                text: root.settingsSkin === "stream" ? "● LIVE  /  angelOS" : "▸ " + I18n.exe("settings") + " / angelOS"
-                kind: "tiny"
-                color: root.settingsSkin === "stream" ? Theme.streamLive : Theme.windoseLavender
-                font.bold: true
-            }
-            PxText {
                 // a long heading in big fonts wraps instead of running off the page
                 visible: !root.fluent
                 width: Math.min(implicitWidth, parent.width)
@@ -188,12 +181,6 @@ PxScroll {
                 text: root.focusGroup || root.heading
                 kind: "big"
                 color: root.headingColor
-            }
-            Rectangle {
-                visible: root.settingsSkin !== "classic" && root.settingsSkin !== "goldengate"
-                width: parent.width
-                height: Theme.u * (root.settingsSkin === "stream" ? 2 : 1)
-                color: root.settingsSkin === "stream" ? Theme.streamLive : Theme.windoseRose
             }
             PxText {
                 visible: root.subtitle !== "" && root.focusGroup === ""
@@ -210,7 +197,7 @@ PxScroll {
             visible: root.links.length > 0
             width: parent.width
             height: links.implicitHeight + inset * 2
-            color: root.settingsSkin === "classic" ? Theme.mix(Theme.toneOf(root.settingsSkin, "face"), Theme.toneOf(root.settingsSkin, "faceAlt"), 0.35) : root.settingsSkin === "stream" ? Theme.streamPanel : Theme.windosePaper
+            color: Theme.mix(Theme.toneOf(root.settingsSkin, "face"), Theme.toneOf(root.settingsSkin, "faceAlt"), 0.35)
             Column {
                 id: links
                 width: parent.width

@@ -36,7 +36,7 @@ Item {
     PxIcon {
         anchors.centerIn: parent
         visible: root.resolved === ""
-        name: Theme.desktop10 ? "app" : "window"
+        name: "window"
         pixel: Math.max(1, Math.floor(root.size / 10))
     }
 }

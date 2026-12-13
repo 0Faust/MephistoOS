@@ -46,7 +46,7 @@ Scope {
             WlrLayershell.namespace: "angelos-snap-bar"
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-            BackgroundEffect.blurRegion: Theme.desktop10Glass ? blur : null
+            BackgroundEffect.blurRegion: null
             Region {
                 id: blur
                 item: box
@@ -91,7 +91,7 @@ Scope {
                 opacity: win.part ? 1 : 0
                 color: Qt.alpha(Theme.dark ? "#ffffff" : "#000000", 0.10)
                 border.width: 1
-                border.color: Qt.alpha(Theme.desktop10Accent, 0.9)
+                border.color: Qt.alpha(Theme.accent, 0.9)
                 Behavior on x {
                     enabled: preview.opacity > 0
                     NumberAnimation {
@@ -139,7 +139,7 @@ Scope {
                 width: win.open ? openW : win.tabW
                 height: win.open ? openH : win.tabH
                 radius: 8
-                color: Theme.desktop10Flyout
+                color: Theme.panel
                 border.width: 1
                 border.color: Theme.dark ? "#3c3c3c" : "#c8c8c8"
                 clip: true
@@ -242,10 +242,7 @@ Scope {
     Connections {
         target: SnapAssist
         function onBarChanged() {
-            if (SnapAssist.bar && Theme.desktop10) {
-                win11.shown = true;
-                win11.leaving = false;
-            } else if (win11.shown) {
+            if (win11.shown) {
                 win11.leaving = true;
             }
         }

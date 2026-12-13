@@ -684,7 +684,7 @@ Item {
             height: Math.round(modelData.h * canvas.k)
             opacity: appear
             scale: 0.97 + 0.03 * appear
-            radius: Theme.macLook ? canvas.u * 3 : 0
+            radius: 0
             color: hot ? Qt.alpha(Theme.accent, 0.14) : Qt.alpha(Theme.accent, 0.04)
             border.width: hot ? Math.max(2, canvas.u) : Math.max(1, canvas.u / 2)
             border.color: hot ? Qt.alpha("white", 0.95) : Qt.alpha(Theme.accent, 0.5)
@@ -753,7 +753,7 @@ Item {
                 y: Math.round(modelData.y * canvas.k) - canvas.u
                 width: Math.round(modelData.w * canvas.k) + canvas.u * 2
                 height: Math.round(modelData.h * canvas.k) + canvas.u * 2
-                radius: Theme.macLook ? canvas.u : 0
+                radius: 0
                 color: on ? Qt.alpha(Theme.accent, 0.34) : Qt.alpha(Theme.accent2, textMode ? 0.12 : 0.07)
                 border.width: Math.max(1, canvas.u / 2)
                 border.color: Qt.alpha(on ? Theme.accent : Theme.accent2, on ? 0.95 : textMode ? 0.55 : 0.45)
@@ -783,7 +783,7 @@ Item {
         y: r.y - canvas.u * 2
         width: r.width + canvas.u * 4
         height: r.height + canvas.u * 4
-        radius: Theme.macLook ? canvas.u * 2 : 0
+        radius: 0
         color: Qt.alpha(Theme.accent, 0.16)
         border.width: Math.max(2, canvas.u)
         border.color: Qt.alpha("white", 0.9)

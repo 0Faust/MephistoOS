@@ -137,7 +137,7 @@ Singleton {
         }
     }
     // what the screens show: hell's once it is painted (until then the last picture stays)
-    readonly property bool desktop10: Theme.desktop10 && !hellOn
+    readonly property bool desktop10: false
     readonly property var heavenWall: desktop10 ? Config.desktop10Wall : Config.wallpaper
     readonly property var shown: hellOn && hellWall ? hellWall : heavenWall
     readonly property string desktop10Default: releasesDir + "/03-principality/wall-1-night.png"
