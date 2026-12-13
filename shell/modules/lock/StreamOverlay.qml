@@ -720,15 +720,6 @@ Item {
         y: meters.visible ? meters.y + meters.height + Theme.u * 6 : topRow.y + topRow.height + Theme.u * 8
         width: Theme.u * 120
     }
-    StreamCam {
-        id: cam
-        visible: Config.lock.streamCam
-        x: Theme.u * 10
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: Theme.u * 10
-        width: Theme.u * 120
-        lockScope: root.lockScope
-    }
 
     // ---- alert (top middle) ----
     PxBox {

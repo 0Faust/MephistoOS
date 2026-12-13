@@ -190,22 +190,6 @@ Item {
         y: Math.round(root.height * 0.29)
         heart: Theme.accent
     }
-    LockAngel {
-        id: angel
-        visible: Config.lock.heavenAngel && root.primary
-        lockScope: root.lockScope
-        // a portrait screen has less room beside the gate: she is smaller there
-        px: Math.max(1, Math.round(Math.min(root.height, root.width * 0.75) * 0.26 / 120))
-        // the login plate rises over the gate: she steps aside, next to it
-        x: Math.round(Math.max(-width * 0.1, root.awake && root.primary ? Math.min(gate.x - width * 0.74, cardHolder.x - width * 0.82) : gate.x - width * 0.74))
-        y: Math.round(gate.y + gate.height - height - gate.cell * 3)
-        Behavior on x {
-            NumberAnimation {
-                duration: Motion.ms(320)
-                easing.type: Easing.OutQuad
-            }
-        }
-    }
     // what she says
     Item {
         visible: angel.visible && angel.say !== ""

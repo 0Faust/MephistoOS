@@ -187,9 +187,7 @@ CatPage {
                                     opacity: sk.have ? 1 : 0.35
                                     layer.enabled: sk.modelData !== null
                                     layer.smooth: false
-                                    layer.effect: AngelSkinFx {
-                                        skin: sk.modelData
-                                    }
+
                                 }
                                 PxIcon {
                                     visible: !sk.have

@@ -60,14 +60,10 @@ Scope {
     SetupWizard {}
     Installer {}
     PluginHost {}
-    AngelHelper {}
-    StreamerCast {}
     PrivacyCast {}
-    NovelHost {}
     HeavenRays {}
     AchievementToast {}
     ScreenQuake {}
-    HellFxOverlay {}
     CircleTransition {}
     BootScreen {}
     SnapAssistView {}

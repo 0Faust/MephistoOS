@@ -141,22 +141,4 @@ Item {
     }
 
     // she sleeps in the corner
-    LockAngel {
-        visible: Config.idle.aodAngel
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        anchors.rightMargin: root.u * 10 + root.walk[root.step][0] * root.u * 2
-        anchors.bottomMargin: root.u * 10
-        px: Math.max(1, Math.round(Math.min(root.width, root.height) * 0.12 / 120))
-        mood: "sleep"
-        opacity: 0.55
-        // what she listens to at the lock; here nobody types
-        lockScope: QtObject {
-            property bool unlocking: false
-            property int fails: 0
-            signal shake
-            signal success
-            signal typed(int length, bool added)
-        }
-    }
 }
