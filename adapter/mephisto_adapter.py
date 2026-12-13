@@ -36,7 +36,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-EVENTS = ["windows", "workspaces", "outputs", "theme"]
+EVENTS = ["windows", "workspaces", "outputs", "theme", "keyboard_layout"]
 THEMES = ("classic", "relic")
 DEFAULT_THEME = "classic"
 STATE_VERSION = 1
@@ -278,6 +278,8 @@ class Adapter:
             self.outputs = data
         elif event == "theme" and isinstance(data, dict):
             self.compositor_theme = data
+        elif event == "keyboard_layout" and isinstance(data, dict):
+            self.keyboard_layouts = data
         else:
             return
         self._mark_dirty()
@@ -384,11 +386,9 @@ class Adapter:
         while not self.stop_event.is_set():
             try:
                 reply = await self._request({"cmd": "keyboard-layouts"})
-                if isinstance(reply, dict) and reply.get("names") != (self.keyboard_layouts or {}).get("names"):
+                if isinstance(reply, dict) and reply != self.keyboard_layouts:
                     self.keyboard_layouts = reply
                     self._mark_dirty()
-                else:
-                    self.keyboard_layouts = reply
             except (RuntimeError, OSError, asyncio.TimeoutError, ValueError):
                 pass
             with contextlib.suppress(asyncio.TimeoutError):

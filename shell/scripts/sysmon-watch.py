@@ -167,15 +167,22 @@ def main(argv: list[str]) -> int:
         if want_procs:
             cur_t, cur_p = read_procs_snap()
             dt = max(0.1, cur_t - prev_t)
-            ranked = []
+            # Sum CPU ticks across all processes sharing the same program name
+            # (browsers, Electron apps, compilers, games spawn many worker processes).
+            spent: dict[str, int] = {}
             for pid, (name, ticks) in cur_p.items():
-                if pid in prev_p:
-                    d = ticks - prev_p[pid][1]
-                    if d > 0:
-                        pct = (d / hz) / dt * 100.0 / ncpu
-                        ranked.append((pct, name))
-            ranked.sort(reverse=True)
-            top = [{"name": n, "cpu": round(p, 1)} for p, n in ranked[:3]]
+                before = prev_p.get(pid)
+                if before is not None and before[0] == name:
+                    d = ticks - before[1]
+                else:
+                    d = ticks if ticks > 0 else 0
+                if d > 0:
+                    spent[name] = spent.get(name, 0) + d
+            ranked = sorted(
+                (( (d / hz) / dt * 100.0 / ncpu, name) for name, d in spent.items()),
+                reverse=True,
+            )
+            top = [{"name": n, "cpu": round(p, 1)} for p, n in ranked[:5]]
             print(json.dumps({"t": "procs", "v": top}), flush=True)
             prev_t, prev_p = cur_t, cur_p
 
