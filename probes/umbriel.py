@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Four isolated Umbriel experiments. All compositor IPC goes through Adapter."""
 import argparse
+from collections import deque
 from contextlib import ExitStack
 import json
 import os
@@ -80,7 +81,10 @@ class Stand:
 
 
 def marker(image):
-    return sum(r>170 and g<90 and b>170 for r,g,b in image.convert("RGB").getdata())
+    r, g, b = image.convert("RGB").split()
+    mask = ImageChops.multiply(r.point(lambda x: 255 * (x > 170)),
+                               g.point(lambda x: 255 * (x < 90)))
+    return ImageChops.multiply(mask, b.point(lambda x: 255 * (x > 170))).histogram()[255]
 
 
 def thumbnails(s):
@@ -146,68 +150,122 @@ def effects(s):
         stop(proc)
 
 
-def drag(s):
-    proc,w=s.terminal("throw","22aa44")
-    try:
-        wid=w["id"]
-        s.adapter.action("window-move-to","top_left",20,30,"--window",wid)
-        time.sleep(.3)
-        samples=[]
-        def position(phase):
-            win=s.window(wid)
-            samples.append((phase,time.monotonic(),win["x"],win["y"]))
-        position("start")
-        if s.pointer:
-            import selectors
-            pad = sp.Popen([sys.executable,str(HERE/"gesture.py")],env=s.env,
-                           stdout=sp.PIPE,text=True,bufsize=1)
-            s.stack.callback(stop,pad)
-            try:
-                with selectors.DefaultSelector() as events:
-                    events.register(pad.stdout,selectors.EVENT_READ)
-                    deadline=time.monotonic()+45
-                    while time.monotonic()<deadline:
-                        if not events.select(.25):
+def pointer_events(s):
+    # The producer timestamps and flushes independently of slow compositor round trips.
+    path = s.out / "gesture.jsonl"
+    with path.open("wb") as writer, path.open() as reader, (s.out / "gesture.log").open("w") as errors:
+        pad = sp.Popen([sys.executable, str(HERE / "gesture.py")], env=s.env,
+                       stdout=writer, stderr=errors)
+        try:
+            deadline = time.monotonic() + 45
+            while time.monotonic() < deadline:
+                start = reader.tell()
+                line = reader.readline()
+                if line.endswith("\n"):
+                    event = json.loads(line)
+                    yield event
+                    if event["kind"] == "release":
+                        return
+                else:
+                    reader.seek(start)
+                    if pad.poll() is not None and not line:
+                        # Process may have written its final record just before exit.
+                        if reader.tell() < path.stat().st_size:
                             continue
-                        line=pad.stdout.readline()
-                        if not line:
-                            raise RuntimeError("Окно ввода закрылось до отпускания кнопки")
-                        data=json.loads(line)
-                        if data=="release":
-                            break
-                        dx,dy=data
-                        if dx or dy:
-                            s.adapter.action("window-move-by",dx,dy,"--window",wid)
-                            position("drag")
-                    else:
-                        raise RuntimeError("За 45 секунд жест не получен")
-            finally:
-                stop(pad)
-        else:
-            for step in range(6):
-                s.adapter.action("window-move-by",9,3,"--window",wid)
-                time.sleep(.035)
-                position("drag")
-        if len(samples)<3:
-            raise RuntimeError("Недостаточно точек для оценки скорости")
-        a,b=samples[-3],samples[-1]
-        vx,vy=((b[i]-a[i])/(b[1]-a[1]) for i in (2,3))
-        for step in range(12):
-            dt=.04
-            dx,dy=round(vx*dt),round(vy*dt)
-            if not (dx or dy):
-                break
-            s.adapter.action("window-move-by",dx,dy,"--window",wid)
-            time.sleep(dt)
-            position("throw")
-            vx*=.80
-            vy*=.80
-        s.shot("after-throw")
-        if samples[-1][2:]==b[2:] or samples[0][2:]==b[2:]:
-            raise RuntimeError("Геометрия окна не подтверждает перенос и инерцию")
-        return {"input":"pointer" if s.pointer else "synthetic drag and release","samples":samples}
-    finally:
-        stop(proc)
+                        raise RuntimeError("Окно жеста закрылось до отпускания кнопки")
+                    time.sleep(.01)
+            raise RuntimeError("Истекло время ожидания отпускания кнопки")
+        finally:
+            stop(pad)
+
+
+def synthetic_events():
+    # Timestamps describe the simulated gesture, not the slow IPC consumption:
+    # otherwise every move round trip inserts a pause before the release.
+    start = time.monotonic()
+    for i in range(7):
+        yield {"kind": "update" if i else "begin", "x": 9*i, "y": 3*i,
+               "t": start + .035*i}
+    yield {"kind": "release", "x": 54, "y": 18, "t": start + .035*7}
+
+
+def release_velocity(events):
+    # Use the last 120 ms of pointer motion, including the final time spent at rest.
+    end = events[-1]
+    cutoff = end["t"] - .12
+    for left, right in zip(events, list(events)[1:]):
+        if right["t"] <= cutoff or right["t"] <= left["t"]:
+            continue
+        start = max(left["t"], cutoff)
+        duration = end["t"] - start
+        if duration <= 0:
+            continue
+        frac = (start - left["t"]) / (right["t"] - left["t"])
+        return tuple((end[k] - (left[k] + frac*(right[k]-left[k]))) / duration for k in ("x","y"))
+    return 0., 0.
+
+
+def drag(s):
+    with (s.out / "drag.jsonl").open("w", buffering=1) as trace, ExitStack() as cleanup:
+        def log(kind, **fields):
+            print(json.dumps({"kind": kind, "t": time.monotonic(), **fields}), file=trace)
+        try:
+            proc, w = s.terminal("throw", "22aa44")
+            cleanup.callback(stop, proc)
+            wid = w["id"]
+            def position():
+                window = s.window(wid)
+                return (window["x"], window["y"])
+            s.adapter.action("window-move-to", "center", 0, 0, "--window", wid)
+            time.sleep(.3)
+            origin = position()
+            final = origin
+            log("start", window=wid, position=origin)
+            events = deque()
+            cursor = (0, 0)
+            def move(phase, delta):
+                before = position()
+                log("request", phase=phase, delta=delta, before=before)
+                if any(delta):
+                    s.adapter.action("window-move-by", *delta, "--window", wid)
+                after = position()
+                log("geometry", phase=phase, before=before, after=after, delta=delta)
+                return after
+            stream = pointer_events(s) if s.pointer else synthetic_events()
+            cleanup.callback(stream.close)
+            for event in stream:
+                events.append(event)
+                while len(events) > 2 and events[1]["t"] <= event["t"] - .12:
+                    events.popleft()
+                velocity = release_velocity(events)
+                log("input", event=event, velocity_px_s=velocity)
+                xy = round(event["x"]), round(event["y"])
+                final = move("drag", (xy[0]-cursor[0], xy[1]-cursor[1]))
+                cursor = xy
+            vx, vy = release_velocity(events)
+            log("release_velocity", vx=vx, vy=vy, unit="logical_px/s", position=final)
+            if final == origin:
+                raise RuntimeError("Жест не дал итогового смещения окна; см. drag.jsonl")
+            release_at = final
+            for step in range(12):
+                delta = round(vx*.04), round(vy*.04)
+                log("inertia", vx=vx, vy=vy, delta=delta)
+                if not any(delta):
+                    if step == 0:
+                        raise RuntimeError("Скорость при отпускании недостаточна для шага в один пиксель")
+                    break
+                final = move("throw", delta)
+                if step == 0 and final == release_at:
+                    raise RuntimeError("Команда инерции не изменила координаты (возможен край экрана)")
+                time.sleep(.04)
+                vx *= .8
+                vy *= .8
+            s.shot("after-throw")
+            return {"input": "pointer" if s.pointer else "synthetic", "origin": origin,
+                    "release": release_at, "final": final, "trace": "drag.jsonl"}
+        except Exception as error:
+            log("error", exception=type(error).__name__, message=str(error))
+            raise
 
 
 def privacy(s):
@@ -233,6 +291,8 @@ def privacy(s):
             try:
                 with Image.open(s.shot("direct-"+kind,w["id"])) as img:
                     direct=marker(img)
+            except sp.TimeoutExpired as e:
+                direct={"status":"timeout", "timeout_s":e.timeout, "frame_received":False}
             except (sp.SubprocessError,OSError) as e:
                 direct={"error":str(e)}
             time.sleep(.3)
@@ -255,6 +315,8 @@ def privacy(s):
     results["output_grim_verified"]=(c["screen_marker"]>200 and p["screen_marker"]==0)
     results["direct_grim_verified"]=(isinstance(c["direct_marker"],int) and c["direct_marker"]>200
                                       and p["direct_marker"]==0)
+    if isinstance(p["direct_marker"], dict) and p["direct_marker"].get("status") == "timeout":
+        results["direct_grim_verified"] = None
     return results
 
 
@@ -280,7 +342,8 @@ def main():
         path.mkdir(mode=0o700)
         env[key]=str(path)
     env.update(WAYLAND_DISPLAY=str(parent),WLR_BACKENDS="wayland",GDK_BACKEND="wayland")
-    report={"binary":binary,"runtime":str(root)}
+    report={"binary":binary,"runtime":str(root),
+            "version":sp.check_output([binary, "--version"], text=True, timeout=5).strip()}
     with ExitStack() as stack:
         log=stack.enter_context((out/"compositor.log").open("w"))
         compositor=sp.Popen(["dbus-run-session","--",binary,"-c",str(HERE/"config.toml")],
@@ -296,20 +359,31 @@ def main():
             if compositor.poll() is not None:
                 raise RuntimeError("Umbriel завершился; см. compositor.log")
             return next((root/"run").glob("umbriel-wayland-*.sock"),None)
-        sock=until(ipc_socket,12)
+        try:
+            sock=until(ipc_socket,12)
+        except RuntimeError as error:
+            report["startup_error"] = str(error)
+            (out/"summary.json").write_text(json.dumps(report,indent=2)+"\n")
+            print(out/"summary.json", file=sys.stderr)
+            return 1
         env.update(UMBRIEL_SOCKET=str(sock),WAYLAND_DISPLAY=sock.name[len("umbriel-"):-len(".sock")])
-        s=Stand(binary,env,out,stack)
-        s.pointer=args.pointer
         for test in (thumbnails,effects,drag,privacy):
             try:
-                report[test.__name__]=test(s)
-            except (OSError,RuntimeError,sp.SubprocessError,ValueError,StopIteration) as e:
-                report[test.__name__]={"error":str(e)}
+                with ExitStack() as scope:
+                    stand = Stand(binary, env, out, scope)
+                    stand.pointer = args.pointer
+                    report[test.__name__]=test(stand)
+            except (OSError,RuntimeError,sp.SubprocessError,ValueError,KeyError,TypeError,StopIteration) as e:
+                report[test.__name__]={"error":str(e), "exception":type(e).__name__}
             (out/"summary.json").write_text(json.dumps(report,indent=2)+"\n")
     print(out/"summary.json")
-    return int(any("error" in report[t] for t in ("thumbnails","effects","drag","privacy"))
-               or not all(report["privacy"].get(k) for k in
-               ("screen_recording_verified","output_grim_verified","direct_grim_verified")))
+    if any("error" in report[t] for t in ("thumbnails", "effects", "drag", "privacy")):
+        return 1
+    channels = [report["privacy"][key] for key in
+                ("screen_recording_verified", "output_grim_verified", "direct_grim_verified")]
+    if False in channels:
+        return 1
+    return 2 if None in channels else 0
 
 
 if __name__=="__main__":
