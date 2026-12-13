@@ -119,6 +119,7 @@ natural_scroll = true
 "Mod+W" = { action = "column-toggle-tabbed", repeat = false }
 "Mod+Shift+Space" = { action = "window-toggle-floating", repeat = false }
 "Mod+Alt+V" = { action = "window-focus-switch-floating", repeat = false }
+"Mod+Alt+Space" = { action = "workspace-set-layout toggle scrolling dwindle master stacking", repeat = false }
 "Mod+Ctrl+Shift+M" = { action = "workspace-set-layout toggle scrolling dwindle master stacking", repeat = false }
 "Mod+Grave" = { action = "scratchpad-toggle", repeat = false }
 "Mod+Shift+Grave" = { action = "window-toggle-scratchpad", repeat = false }
@@ -186,8 +187,8 @@ corner_radius = 4
 enabled = false
 
 [colors.border]
-focused = "#b35a57"
-unfocused = "#1a151a"
+focused = "#8ab3af"
+unfocused = "#171c21"
 outer = "#1A1720FF"
 
 [effects]
@@ -206,3 +207,6 @@ enabled = true
 enabled = true
 duration_ms = 380
 curve = "ease-out-cubic"
+
+[input.focus]
+follows_mouse = "sloppy"

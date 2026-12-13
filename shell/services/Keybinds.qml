@@ -130,6 +130,7 @@ Singleton {
             "column-toggle-tabbed": I18n.t("Вкладки колонки", "Toggle tabbed column"),
             "window-cycle-primary-extent": I18n.t("Переключить ширину колонки", "Cycle column width"),
             "workspace-focus-previous": I18n.t("Прошлый рабочий стол", "Previous workspace"),
+            "workspace-set-layout": I18n.t("Раскладка окон (scrolling/dwindle/master/stacking)", "Workspace layout (scrolling/dwindle/master/stacking)"),
             "scratchpad-toggle": I18n.t("Показать/скрыть scratchpad", "Toggle scratchpad"),
             "window-toggle-scratchpad": I18n.t("Окно в scratchpad", "Send window to scratchpad"),
             "shortcuts-inhibit-toggle": I18n.t("Вернуть хоткеи у игры/окна", "Toggle shortcut inhibit"),
@@ -316,7 +317,7 @@ Singleton {
         }
     ]
     // Umbriel actions offered when adding a shortcut
-    readonly property var niriActions: ["window-close", "window-toggle-fullscreen", "window-toggle-maximize", "window-toggle-maximize-to-edges", "window-toggle-floating", "overview-toggle", "column-center", "column-toggle-tabbed", "window-cycle-primary-extent", "workspace-focus-previous", "scratchpad-toggle", "window-toggle-scratchpad", "shortcuts-inhibit-toggle"]
+    readonly property var niriActions: ["window-close", "window-toggle-fullscreen", "window-toggle-maximize", "window-toggle-maximize-to-edges", "window-toggle-floating", "overview-toggle", "column-center", "column-toggle-tabbed", "window-cycle-primary-extent", "workspace-focus-previous", "workspace-set-layout", "scratchpad-toggle", "window-toggle-scratchpad", "shortcuts-inhibit-toggle"]
     readonly property var catalog: angelosActions.map(a => ({
                 "label": "MephistoOS · " + a.label,
                 "action": "spawn " + ipc + a.call,

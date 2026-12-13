@@ -194,8 +194,6 @@ Singleton {
         // the equalizer: not with a RØDECaster plugged in (services/Eq, `offered`)
         if (id === "eq" && !Eq.offered)
             return false;
-        if (id === "winmode" && !Niri.nativeMinimize)
-            return false;
         if (id === "aiGroup")
             return aiGrouped;
         if (id === "more")

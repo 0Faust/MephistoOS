@@ -3,16 +3,47 @@ import qs.config
 import qs.services
 import qs.widgets
 
-// Desktop or the Strip (services/WindowConfig, angel-niri's stacking): which one the windows are
-// in now, a click for the other. Not in Golden Gate, which is always Desktop (BarLayout.valid).
-// Right click: Settings → Windows.
+// Umbriel workspace layout switcher on the taskbar: cycles scrolling → dwindle → master → stacking.
+// Left click: next layout; right click: Settings → Windows.
 PxButton {
-    Accessible.name: I18n.t("Режим окон", "Window mode")
-    Accessible.description: WindowConfig.floatAll ? "Desktop" : I18n.t("Лента", "Strip")
+    id: btn
+
+    readonly property var modes: ["scrolling", "dwindle", "master", "stacking"]
+    readonly property string current: {
+        const ws = Niri.state && Niri.state.active_workspace ? Niri.state.active_workspace : null;
+        const m = ws && ws.layout ? String(ws.layout) : "scrolling";
+        return modes.includes(m) ? m : "scrolling";
+    }
+    readonly property var labels: ({
+            "scrolling": I18n.t("Лента (scrolling)", "Scrolling"),
+            "dwindle": I18n.t("Сетка (dwindle)", "Dwindle"),
+            "master": I18n.t("Мастер (master)", "Master"),
+            "stacking": I18n.t("Стопка (stacking)", "Stacking")
+        })
+    readonly property var shortLabels: ({
+            "scrolling": "SCR",
+            "dwindle": "DWN",
+            "master": "MST",
+            "stacking": "STK"
+        })
+    readonly property var icons: ({
+            "scrolling": "strip",
+            "dwindle": "grid",
+            "master": "window",
+            "stacking": "layers"
+        })
+
+    Accessible.name: I18n.t("Раскладка окон", "Window layout")
+    Accessible.description: labels[current] || current
 
     compact: true
     flat: true
-    icon: WindowConfig.floatAll ? "layers" : "strip"
-    onClicked: WindowConfig.setFloatAll(!WindowConfig.floatAll)
+    icon: icons[current] || "strip"
+    text: shortLabels[current] || "SCR"
+    onClicked: {
+        const idx = modes.indexOf(current);
+        const next = modes[(idx + 1) % modes.length];
+        Niri.setWorkspaceLayout(next);
+    }
     onRightClicked: Shell.openSettings("windows")
 }
