@@ -53,3 +53,15 @@
 - Островок: добавлен `HaloHost`; в копии настроек `halo.screens=[]`, чтобы показывать его на `WL-1`/`HEADLESS-1`.
 - Плагины: `run.fish` докладывает встроенные `shell/plugins` (включая `cat`, `speedtest`, `codex-companion`) в копию профиля, не перезаписывая пользовательские.
 - Сборка: системный пакет `wlroots0.20` удалён в 15:31. Для запуска скачаны официальные пакеты `wlroots0.20`, `tomlplusplus`, `libliftoff` и распакованы в `~/mephisto-build-deps/wlroots020`; `LD_LIBRARY_PATH` задаётся только для Umbriel. Система не менялась.
+
+## Этап 1: меню «Пуск»
+
+- Причина: `shell.qml` не создавал `StartOverlay`. Кнопка «пуск» вызывала `Shell.toggleStart`, состояние менялось, но окна меню не было. Теперь `StartOverlay` и `Ipc` подключены в `shell.qml`.
+- Проверено реальным вводом во вложенной сессии (headless, `wayland-0`):
+  - клик по кнопке «пуск» открывает меню;
+  - клик мимо меню закрывает его;
+  - Esc закрывает меню;
+  - клик по строке рекомендации запускает приложение (открылось окно `qt6ct`);
+  - поиск + Enter запускает `foot` (число процессов выросло).
+- Снимки: `screenshots/stage1-compare/start-classic.png`, `start-relic.png`.
+- Осталось предупреждение `Binding loop detected for property relicInset` в `StartWin11.qml` (только в relic). Отрисовке не мешает.
