@@ -725,8 +725,8 @@ def sandbox_probe(bwrap):
 class Studio:
     def __init__(self, home=None, emit=None, api=None, cli=None, runtime=True):
         self.home = Path(home) if home else Path.home()
-        self.config = self.home / ".config/angelos"
-        self.state = self.home / ".local/state/angelos/studio"
+        self.config = Path(os.environ["MEPHISTO_CONFIG_DIR"]) if (home is None and os.environ.get("MEPHISTO_CONFIG_DIR")) else (self.home / ".config/mephistoos")
+        self.state = (Path(os.environ["MEPHISTO_STATE_DIR"]) if (home is None and os.environ.get("MEPHISTO_STATE_DIR")) else (self.home / ".local/state/mephistoos")) / "studio"
         self.keys = self.config / "studio/credentials.json"
         self.session_file = self.state / "session.json"
         self.plugins = self.config / "plugins"
@@ -1025,8 +1025,8 @@ class Studio:
                               "Здесь дорабатываются только плагины с простым ID (латиница, цифры, дефисы).")
         path = self.plugins / pid
         if path.is_symlink() or not path.is_dir() or not (path / "manifest.json").is_file():
-            raise StudioError("This plugin is not installed in ~/.config/angelos/plugins.",
-                              "Этот плагин не установлен в ~/.config/angelos/plugins.")
+            raise StudioError("This plugin is not installed in ~/.config/mephistoos/plugins.",
+                              "Этот плагин не установлен в ~/.config/mephistoos/plugins.")
         return path
 
     def read_plugin(self, path):

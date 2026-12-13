@@ -91,7 +91,7 @@ if [[ "$IMPORT_ANGELOS" -eq 1 || ! -f "$CONFIG_DIR/settings.json" ]]; then
 fi
 
 # 5. Sync cleaned built-in plugins
-rm -rf "$CONFIG_DIR/plugins/mac-eq" "$CONFIG_DIR/plugins/skin-morph"
+rm -rf "$CONFIG_DIR/plugins/mac-eq" "$CONFIG_DIR/plugins/skin-morph" "$CONFIG_DIR/plugins/osu-mini"
 cp -R "$REPO/shell/plugins/." "$CONFIG_DIR/plugins/"
 
 echo ""

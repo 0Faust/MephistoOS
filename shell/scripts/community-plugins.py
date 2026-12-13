@@ -55,8 +55,26 @@ def _home(home=None):
     return home if home is not None else Path.home()
 
 
+def _config_dir(home=None):
+    if home is None and os.environ.get("MEPHISTO_CONFIG_DIR"):
+        return Path(os.environ["MEPHISTO_CONFIG_DIR"])
+    return _home(home) / ".config/mephistoos"
+
+
+def _state_dir(home=None):
+    if home is None and os.environ.get("MEPHISTO_STATE_DIR"):
+        return Path(os.environ["MEPHISTO_STATE_DIR"])
+    return _home(home) / ".local/state/mephistoos"
+
+
+def _cache_dir(home=None):
+    if home is None and os.environ.get("MEPHISTO_CACHE_DIR"):
+        return Path(os.environ["MEPHISTO_CACHE_DIR"])
+    return _home(home) / ".cache/mephistoos"
+
+
 def _snapshots(plugin_id, home=None):
-    return _home(home) / ".local/state/angelos/plugin-backups" / plugin_id
+    return _state_dir(home) / "plugin-backups" / plugin_id
 
 
 def _bundled_version(plugin_id):
@@ -93,7 +111,7 @@ def _prune(plugin_id, home=None):
 
 def load_dir(plugin_id, destination, home=None):
     """a fresh path to the plugin for the shell (Plugin Studio's scheme)"""
-    root = _home(home) / ".cache/angelos/plugin-load"
+    root = _cache_dir(home) / "plugin-load"
     root.mkdir(parents=True, exist_ok=True)
     for old in root.glob(plugin_id + ".*"):
         if old.is_symlink():
@@ -202,8 +220,8 @@ def install(plugin_id, version, home=None, existing_version=None):
 
 
 def _place(data, plugin_id, version, home=None, existing_version=None):
-    """the archive's plugin into ~/.config/angelos/plugins/<id>: a snapshot of the old one first"""
-    plugins_dir = _home(home) / ".config/angelos/plugins"
+    """the archive's plugin into ~/.config/mephistoos/plugins/<id>: a snapshot of the old one first"""
+    plugins_dir = _config_dir(home) / "plugins"
     if plugins_dir.is_symlink():
         raise ValueError("Plugin directory is a symbolic link")
     plugins_dir.mkdir(parents=True, exist_ok=True)
@@ -267,7 +285,7 @@ GITHUB = re.compile(r"https://github\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+?)(?
 
 
 def _sources_file(home=None):
-    return _home(home) / ".local/state/angelos/plugin-sources.json"
+    return _state_dir(home) / "plugin-sources.json"
 
 
 def sources(home=None):
@@ -350,7 +368,7 @@ def sideload(source, home=None, expect_id=None):
         raise ValueError(f"The new archive is another plugin ({plugin_id}), not {expect_id}")
     # over an installed copy: an update with a snapshot (rollback works as for the catalog)
     existing = None
-    current = _home(home) / ".config/angelos/plugins" / plugin_id / "manifest.json"
+    current = _config_dir(home) / "plugins" / plugin_id / "manifest.json"
     if current.is_file():
         try:
             existing = str(json.loads(current.read_text(encoding="utf-8")).get("version") or "0")
@@ -372,7 +390,7 @@ def sideload_check(home=None):
     """the plugins from outside the registry; a GitHub one gets its latest ref and «update»"""
     out = []
     for plugin_id, src in sorted(sources(home).items()):
-        if not isinstance(src, dict) or not (_home(home) / ".config/angelos/plugins" / plugin_id).is_dir():
+        if not isinstance(src, dict) or not (_config_dir(home) / "plugins" / plugin_id).is_dir():
             continue
         row = {"id": plugin_id, "kind": src.get("kind", ""), "source": src.get("source", ""),
                "ref": src.get("ref", ""), "version": src.get("version", ""), "latest": "", "update": False}
@@ -403,13 +421,13 @@ def rollback(plugin_id, home=None):
     note_path = notes[-1]
     note = json.loads(note_path.read_text(encoding="utf-8"))
     snapshot = note_path.with_suffix("")
-    destination = _home(home) / ".config/angelos/plugins" / plugin_id
+    destination = _config_dir(home) / "plugins" / plugin_id
     if destination.is_symlink():
         raise ValueError("Existing plugin is a symbolic link")
     # the version that did not load is kept too (in the trash: Settings → Plugins → Removed)
     failed = None
     if destination.exists():
-        trash = _home(home) / ".local/state/angelos/plugin-trash"
+        trash = _state_dir(home) / "plugin-trash"
         trash.mkdir(parents=True, exist_ok=True)
         failed = trash / (time.strftime("%Y%m%d-%H%M%S") + "-" + plugin_id)
         n = 1
@@ -434,7 +452,7 @@ def retire(home=None):
     with its snapshots (nothing is deleted), its settings stay in settings.json"""
     out = []
     for plugin_id in RETIRED:
-        folder = _home(home) / ".config/angelos/plugins" / plugin_id
+        folder = _config_dir(home) / "plugins" / plugin_id
         if folder.is_dir() and not folder.is_symlink():
             target = _stamp_dir(_snapshots(plugin_id, home))
             version = ""

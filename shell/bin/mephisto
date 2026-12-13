@@ -71,7 +71,7 @@ restart_shell() {
     # Refresh built-in plugins so cleaned plugins stay in sync.
     if [[ -d "$SHELL_DIR/plugins" ]]; then
         mkdir -p "$MEPHISTO_CONFIG_DIR/plugins"
-        rm -rf "$MEPHISTO_CONFIG_DIR/plugins/mac-eq" "$MEPHISTO_CONFIG_DIR/plugins/skin-morph"
+        rm -rf "$MEPHISTO_CONFIG_DIR/plugins/mac-eq" "$MEPHISTO_CONFIG_DIR/plugins/skin-morph" "$MEPHISTO_CONFIG_DIR/plugins/osu-mini"
         cp -R "$SHELL_DIR/plugins/." "$MEPHISTO_CONFIG_DIR/plugins/" 2>/dev/null || true
     fi
 
