@@ -16,8 +16,14 @@ import qs.modules.island
 import qs.modules.halo
 import qs.modules.capture
 import qs.modules.clipboard
+import qs.modules.idle
+import qs.modules.keysheet
 import qs.modules.launcher
 import qs.modules.settings
+import qs.modules.sidebar
+import qs.modules.skinpicker
+import qs.modules.voxtype
+import qs.modules.wallpicker
 import qs.modules.notifications
 import qs.modules.osd
 import qs.modules.lock
@@ -70,6 +76,12 @@ ShellRoot {
         active: Shell.clipboardOpen
         sourceComponent: ClipboardPicker {}
     }
+    SidebarHost {}
+    VoxIndicator {}
+    IdleScreen {}
+    KeySheetWindow {}
+    WallPickerWindow {}
+    SkinPickerWindow {}
 
     // The adapter owns the theme. Keep the AngelOS skin in step with it so a
     // `mephisto-ctl theme relic|classic` switches the real panel.

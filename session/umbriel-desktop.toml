@@ -13,54 +13,113 @@ tap = true
 natural_scroll = true
 
 [keybinds]
+# ─── Alt+Tab & Overview ───
 "Alt+Tab" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos switchWindow next', repeat = false }
 "Alt+Shift+Tab" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos switchWindow prev', repeat = false }
+"Mod+Tab" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos mission', repeat = false }
 "F9" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos mission', repeat = false }
-"Mod+W" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos mission', repeat = false }
 
-# Applications & shell overlays
+# ─── Applications (AngelOS pixel profile + user binds) ───
 "Mod+Return" = { action = "spawn foot", repeat = false }
 "Mod+KP_Enter" = { action = "spawn foot", repeat = false }
-"Mod+T" = { action = "spawn kitty", repeat = false }
+"Mod+T" = { action = "spawn kitty --single-instance", repeat = false }
+"Mod+E" = { action = "spawn nautilus", repeat = false }
 "Mod+Z" = { action = "spawn gtk-launch firefox", repeat = false }
 "Mod+X" = { action = "spawn gtk-launch waterfox", repeat = false }
 "Mod+A" = { action = "spawn gtk-launch steam", repeat = false }
-"Mod+Space" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos startMenu ""', repeat = false }
-"Mod+D" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos launcher', repeat = false }
-"Mod+V" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos clipboard', repeat = false }
+
+# ─── MephistoOS / AngelOS Shell Overlays ───
+"Mod+Space" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos launcher', repeat = false }
 "Mod+S" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos settings appearance', repeat = false }
 "Mod+Shift+Return" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos settings wallpaper', repeat = false }
+"Mod+Slash" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos keysheet', repeat = false }
+"Mod+Ctrl+W" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos wallpicker', repeat = false }
+"Mod+Ctrl+T" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos skinpicker', repeat = false }
+"Mod+V" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos clipboard', repeat = false }
+"Mod+Shift+C" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos pickColor', repeat = false }
+"Mod+Alt+G" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos clip', repeat = false }
+"Mod+Alt+L" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos lock', repeat = false }
+"Mod+Alt+T" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos theme toggle', repeat = false }
+"Mod+Alt+Y" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos showLyrics', repeat = false }
+"Mod+Alt+I" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos islandToggle', repeat = false }
+"Mod+D" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos showDesktop', repeat = false }
 "Mod+Shift+Q" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos session', repeat = false }
+"Ctrl+Alt+Delete" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos session', repeat = false }
+"Ctrl+Shift+Escape" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos taskManager', repeat = false }
+"Mod+Shift+V" = { action = "spawn voxtype record toggle", repeat = false }
 
-# Screenshots (Circle overlay / region / screen / window)
+# ─── Screenshots (AngelOS Circle overlay / region / screen / window) ───
 "Print" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos capture', repeat = false }
 "Mod+Shift+S" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos capture', repeat = false }
 "Ctrl+Shift+2" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos shotScreen', repeat = false }
 "Ctrl+Shift+3" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos shotWindow', repeat = false }
 
+# ─── Session & Shell Control ───
+"Mod+Escape" = { action = "shortcuts-inhibit-toggle", repeat = false }
 # Guaranteed emergency exit back to SDDM even if Quickshell is down
 "Mod+Shift+E" = { action = "session-quit skip-confirmation", repeat = false }
 # Restart MephistoOS shell in place (keeps Umbriel and all open windows)
-"Mod+Shift+R" = { action = 'spawn "$MEPHISTO_SHELL/bin/mephisto" restart', repeat = false }
+"Mod+Ctrl+Shift+R" = { action = 'spawn "$MEPHISTO_SHELL/bin/mephisto" restart', repeat = false }
 
-# Window management, Umbriel layouts & scratchpad
+# ─── Window Focus & Movement ───
 "Mod+Q" = { action = "window-close", repeat = false }
-"Mod+F" = { action = "window-toggle-fullscreen", repeat = false }
-"Mod+M" = { action = "window-toggle-maximize", repeat = false }
-"Mod+Shift+Space" = { action = "window-toggle-floating", repeat = false }
-"Mod+Shift+L" = { action = "workspace-set-layout toggle scrolling dwindle master stacking", repeat = false }
-"Mod+Minus" = { action = "scratchpad-toggle", repeat = false }
-"Mod+Shift+Minus" = { action = "window-toggle-scratchpad", repeat = false }
+"Alt+F4" = { action = "window-close", repeat = false }
+
 "Mod+Left" = "window-focus-left"
-"Mod+Right" = "window-focus-right"
-"Mod+Up" = "window-focus-up"
-"Mod+Down" = "window-focus-down"
 "Mod+H" = "window-focus-left"
+"Mod+Right" = "window-focus-right"
 "Mod+L" = "window-focus-right"
+"Mod+Up" = "window-focus-up"
 "Mod+K" = "window-focus-up"
+"Mod+Down" = "window-focus-down"
 "Mod+J" = "window-focus-down"
 
-# Workspaces 1..9
+"Mod+Ctrl+Left" = "column-move-left"
+"Mod+Ctrl+H" = "column-move-left"
+"Mod+Ctrl+Right" = "column-move-right"
+"Mod+Ctrl+L" = "column-move-right"
+"Mod+Ctrl+Up" = "window-move-up"
+"Mod+Ctrl+K" = "window-move-up"
+"Mod+Ctrl+Down" = "window-move-down"
+"Mod+Ctrl+J" = "window-move-down"
+
+"Mod+Home" = "column-focus-first"
+"Mod+End" = "column-focus-last"
+"Mod+Ctrl+Home" = "column-move-to-first"
+"Mod+Ctrl+End" = "column-move-to-last"
+
+"Mod+BracketLeft" = "window-consume-or-expel-left"
+"Mod+BracketRight" = "window-consume-or-expel-right"
+"Mod+Comma" = "window-consume-left"
+"Mod+Period" = "window-consume-or-expel-right"
+
+# ─── Monitors ───
+"Mod+Shift+Left" = "output-focus-left"
+"Mod+Shift+Right" = "output-focus-right"
+"Mod+Shift+Up" = "output-focus-up"
+"Mod+Shift+Down" = "output-focus-down"
+"Mod+Shift+Ctrl+Left" = "column-move-to-output-left"
+"Mod+Shift+Ctrl+Right" = "column-move-to-output-right"
+"Mod+Shift+Ctrl+Up" = "column-move-to-output-up"
+"Mod+Shift+Ctrl+Down" = "column-move-to-output-down"
+
+# ─── Layout, Sizing, Modes & Umbriel Scratchpad ───
+"Mod+R" = "window-cycle-primary-extent"
+"Mod+Alt+R" = "window-cycle-primary-extent-back"
+"Mod+Ctrl+R" = "window-cycle-secondary-extent"
+"Mod+C" = "column-center"
+"Mod+F" = { action = "window-toggle-fullscreen", repeat = false }
+"Mod+Shift+F" = { action = "window-toggle-maximize", repeat = false }
+"Mod+M" = { action = "window-toggle-maximize-to-edges", repeat = false }
+"Mod+W" = { action = "column-toggle-tabbed", repeat = false }
+"Mod+Shift+Space" = { action = "window-toggle-floating", repeat = false }
+"Mod+Alt+V" = { action = "window-focus-switch-floating", repeat = false }
+"Mod+Ctrl+Shift+M" = { action = "workspace-set-layout toggle scrolling dwindle master stacking", repeat = false }
+"Mod+Grave" = { action = "scratchpad-toggle", repeat = false }
+"Mod+Shift+Grave" = { action = "window-toggle-scratchpad", repeat = false }
+
+# ─── Workspaces 1..9 & Previous ───
+"Mod+O" = { action = "workspace-focus-last", repeat = false }
 "Mod+1" = "workspace-switch --index 1"
 "Mod+2" = "workspace-switch --index 2"
 "Mod+3" = "workspace-switch --index 3"
@@ -89,11 +148,16 @@ natural_scroll = true
 "Mod+Ctrl+8" = "column-move-to-workspace --index 8"
 "Mod+Ctrl+9" = "column-move-to-workspace --index 9"
 
-# Volume & brightness
-"XF86AudioRaiseVolume" = "spawn wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+"
-"XF86AudioLowerVolume" = "spawn wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
-"XF86AudioMute" = { action = "spawn wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle", repeat = false }
-"XF86AudioMicMute" = { action = "spawn wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle", repeat = false }
+# ─── Media, Volume (via AngelOS OSD) & Brightness ───
+"XF86AudioRaiseVolume" = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos volumeUp'
+"XF86AudioLowerVolume" = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos volumeDown'
+"XF86AudioMute" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos mute', repeat = false }
+"XF86AudioMicMute" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos micMute', repeat = false }
+"XF86AudioNext" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos media next', repeat = false }
+"XF86AudioPrev" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos media previous', repeat = false }
+"XF86AudioPlay" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos media toggle', repeat = false }
+"XF86AudioPause" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos media pause', repeat = false }
+"XF86AudioStop" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos media pause', repeat = false }
 "XF86MonBrightnessUp" = "spawn brightnessctl set 5%+"
 "XF86MonBrightnessDown" = "spawn brightnessctl set 5%-"
 
