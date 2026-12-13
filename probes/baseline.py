@@ -47,7 +47,7 @@ def snapshot(niri):
         name, _, ticks, start, _ = rows[pid]
         try:
             mem = (PROC / str(pid) / "smaps_rollup").read_text()
-        except FileNotFoundError:
+        except (FileNotFoundError, ProcessLookupError):
             continue
         pss = int(re.search(r"^Pss:\s+(\d+)", mem, re.M)[1])
         result[(pid, start)] = (ticks, pss, name)

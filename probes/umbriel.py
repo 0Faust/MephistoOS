@@ -62,7 +62,7 @@ class Stand:
 
     def terminal(self, kind,color):
         app = "mephisto-probe-"+kind
-        proc = self.spawn(["foot","-a",app,"-o","colors.background="+color,
+        proc = self.spawn(["foot","-a",app,"-o","colors-dark.background="+color,
                            "/usr/bin/sleep","240"],kind)
         def mapped():
             if proc.poll() is not None:
