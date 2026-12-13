@@ -25,6 +25,26 @@ import time
 
 DEFAULT_UMBRIEL = Path.home() / "umbriel-ae24886b/build/umbriel"
 DEFAULT_LIB = Path.home() / "mephisto-build-deps/wlroots020/usr/lib"
+MAX_BACKUPS = 20
+
+
+def state_backups_dir() -> Path:
+    base = Path(os.environ.get("MEPHISTO_STATE_DIR") or (Path.home() / ".local" / "state" / "mephistoos"))
+    d = base / "backups"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def runtime_lock_dir() -> Path:
+    base = Path(os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}") / "mephistoos"
+    base.mkdir(parents=True, exist_ok=True)
+    return base
+
+
+def prune_backups(backup_dir: Path, target_name: str, keep: int = MAX_BACKUPS) -> None:
+    existing = sorted(backup_dir.glob(f"{target_name}.bak.*"), key=lambda p: p.stat().st_mtime)
+    for old in existing[:-keep]:
+        old.unlink(missing_ok=True)
 
 
 def umbriel_env() -> dict[str, str]:
@@ -155,7 +175,8 @@ def upsert_section_keys(text: str, section: str, updates: dict[str, object]) -> 
 
 @contextmanager
 def locked(path: Path):
-    with path.with_name(path.name + ".lock").open("a") as handle:
+    lock_file = runtime_lock_dir() / f"{path.name}.lock"
+    with lock_file.open("a") as handle:
         fcntl.flock(handle, fcntl.LOCK_EX)
         yield
 
@@ -201,8 +222,10 @@ def apply_config(
             token_val = f"{os.getpid()}-{time.time_ns()}"
             backup_path: Path | None = None
             if target.exists():
-                backup_path = target.with_name(f"{target.name}.bak.{token_val}")
+                bdir = state_backups_dir()
+                backup_path = bdir / f"{target.name}.bak.{token_val}"
                 shutil.copy2(target, backup_path)
+                prune_backups(bdir, target.name)
 
             result = {
                 "ok": True,

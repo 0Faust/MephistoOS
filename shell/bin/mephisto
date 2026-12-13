@@ -85,9 +85,10 @@ restart_shell() {
     rm -f "$tmp_toml"
     export MEPHISTO_PRIVATE_APPS
 
-    # Stop only the MephistoOS Quickshell instance (never touch Umbriel or user windows).
+    # Stop only the MephistoOS Quickshell instance and its Circle overlay child (never touch Umbriel or user windows).
     qs -p "$SHELL_DIR" kill >/dev/null 2>&1 || true
     pkill -f "qs -p $SHELL_DIR" 2>/dev/null || true
+    pkill -f "angelos/circle-root" 2>/dev/null || true
     sleep 0.25
 
     nohup env QT_QPA_PLATFORM=wayland QT_WAYLAND_DISABLE_WINDOWDECORATION=1 \

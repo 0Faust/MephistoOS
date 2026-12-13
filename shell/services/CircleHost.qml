@@ -34,11 +34,9 @@ Singleton {
     readonly property string socketPath: runtimeDir + (Shell.dev ? "/circle-dev.sock" : "/circle.sock")
     readonly property string rootDir: runtimeDir + (Shell.dev ? "/circle-root-dev" : "/circle-root")
     property bool socketReady: false
-    // Started on the first screenshot and stopped after ten quiet minutes: the overlay's own
-    // Quickshell is a whole second process (~87 MB) that a screenshot tool used now and then
-    // should not hold all day. The hooks below start it before opening, so the first shot
-    // after a quiet while pays the start (the 3 s fallback still guards a broken start).
-    readonly property int idleStopMs: 10 * 60 * 1000
+    // Started on the first screenshot and stopped after two quiet minutes so it stays warm
+    // for back-to-back captures without holding a ~200 MiB second Quickshell process all day.
+    readonly property int idleStopMs: 2 * 60 * 1000
     property double lastUse: 0
     property bool stopping: false
 
@@ -243,9 +241,9 @@ Singleton {
         running: root.keepWarm && root.socketReady && !proc.running && !root.test
         onTriggered: root.wake()
     }
-    // ten quiet minutes and the overlay's process goes (only when keepWarm is disabled)
+    // two quiet minutes and the overlay's process goes (only when keepWarm is disabled)
     Timer {
-        interval: 60000
+        interval: 20000
         repeat: true
         running: !root.keepWarm && proc.running && !root.open && !root.test
         onTriggered: {
