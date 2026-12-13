@@ -1,0 +1,13 @@
+.local/bin/mouse-coalesce
+.local/bin/niri-cast-privacy
+.local/bin/niri-game-mode
+.local/bin/niri-ocr
+.local/bin/niri-ocr-region
+.local/bin/niri-record-overlay
+.local/bin/niri-record-overlay-simple
+.local/bin/niri-record-region
+.local/bin/niri-record-region-simple
+.local/bin/niri-screenshot-region
+.local/bin/niri-screenshot-region-simple
+.local/bin/polkit-agent-guard
+.local/bin/voxtype-indicator

@@ -1,0 +1,8 @@
+12:36:48.530 [[32mINF[0m] [[34mfdlimit[0m] raised RLIMIT_NOFILE 4096 -> 1048576
+12:36:48.530 [[32mINF[0m] [[34mmain[0m] starting umbriel version=1.0.0 commit=v1.0.0-46-g8c24f1d7b4c2-dirty
+12:36:48.532 [[32mINF[0m] [[34mwlr[0m] [backend/backend.c:342] Loading user-specified backends due to WLR_BACKENDS: wayland
+12:36:48.532 [[32mINF[0m] [[34mwlr[0m] [backend/wayland/backend.c:591] Creating wayland backend
+12:36:48.532 [[31mERR[0m] [[34mwlr[0m] [backend/wayland/backend.c:612] Could not connect to remote display: Operation not permitted
+12:36:48.532 [[31mERR[0m] [[34mwlr[0m] [backend/backend.c:355] failed to add backend 'wayland'
+12:36:48.533 [[31mERR[0m] [[34mmain[0m] failed to create wlr_backend
+nested exit 1

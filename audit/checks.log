@@ -1,0 +1,14 @@
+62998e1eac080a3774915043b943f8ce2df45bbd
+fork/main:.config/quickshell/angelos/widgets/SettingsSkinCard.qml:25:            "classic": [I18n.t("Классика angelOS", "angelOS classic"), I18n.t("пиксельные окна Win98", "Win98 pixel windows")],
+fork/main:.config/quickshell/angelos/widgets/SettingsSkinCard.qml:30:            "relic": [I18n.t("Реликвия", "Relic / Sanctum"), I18n.t("кармин, золото и старый пергамент", "crimson, gilding and parchment")],
+86f633f8a920c19a04f2d18d6fa37e9426538521
+fork/fix/novel-reload-and-launcher-loop:.config/quickshell/angelos/widgets/SettingsSkinCard.qml:15:            "classic": [I18n.t("Классика angelOS", "angelOS classic"), I18n.t("пиксельные окна Win98", "Win98 pixel windows")],
+a2333ae4942ae2e3bf3d184d4827007cac316a35
+fork/fix/serp-dock-autohide:.config/quickshell/angelos/widgets/SettingsSkinCard.qml:16:            "classic": [I18n.t("Классика angelOS", "angelOS classic"), I18n.t("пиксельные окна Win98", "Win98 pixel windows")],
+1528dfb4cc31edd41f7e8460926c9acdbe4724a2
+HEAD:.config/quickshell/angelos/widgets/SettingsSkinCard.qml:25:            "classic": [I18n.t("Классика angelOS", "angelOS classic"), I18n.t("пиксельные окна Win98", "Win98 pixel windows")],
+HEAD:.config/quickshell/angelos/widgets/SettingsSkinCard.qml:30:            "relic": [I18n.t("Реликвия", "Relic / Sanctum"), I18n.t("кармин, золото и старый пергамент", "crimson, gilding and parchment")],
+Relic contract: assets, interactive picker, palettes and shell hooks passed
+Relic contract: taskbar and frame regression guards passed
+Catacombs: text, dim text, selected CTA all >= 4.5:1
+Relic contrast: 7 pairs passed
