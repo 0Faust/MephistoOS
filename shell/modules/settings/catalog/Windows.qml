@@ -731,6 +731,19 @@ CatPage {
                     center: v
                 })
         }
+        CatChoice {
+            label: I18n.t("Раскладка рабочего стола", "Workspace layout")
+            hint: I18n.t("Колонки (scrolling), dwindle, master или stacking.", "Columns (scrolling), dwindle, master or stacking.")
+            combo: true
+            model: [
+                { "label": "scrolling", "value": "scrolling" },
+                { "label": "dwindle", "value": "dwindle" },
+                { "label": "master", "value": "master" },
+                { "label": "stacking", "value": "stacking" }
+            ]
+            currentValue: (Niri.activeWorkspace(Niri.focusedOutput) || {}).layout || "scrolling"
+            onActivated: v => Niri.setWorkspaceLayout(v)
+        }
         CatSlider {
             label: I18n.t("Отступ между окнами", "Window gap")
             from: 0
