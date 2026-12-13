@@ -90,19 +90,40 @@ ShellRoot {
     KeySheetWindow {}
     WallPickerWindow {}
     SkinPickerWindow {}
-    PluginHost {}
-    LensOverlay {}
-    LensWindow {}
-    ChalkOverlay {}
-    QuickLookWindow {}
-    ConvertRing {}
-    ThemeStudioWindow {}
+    Loader {
+        active: Config.ready
+        sourceComponent: PluginHost {}
+    }
+    Loader {
+        active: Lens.open
+        sourceComponent: LensOverlay {}
+    }
+    Loader {
+        active: LensSearch.open
+        sourceComponent: LensWindow {}
+    }
+    Loader {
+        active: Chalk.held || Chalk.shown
+        sourceComponent: ChalkOverlay {}
+    }
+    Loader {
+        active: QuickLook.open
+        sourceComponent: QuickLookWindow {}
+    }
+    Loader {
+        active: Convert.open
+        sourceComponent: ConvertRing {}
+    }
+    Loader {
+        active: ThemeStudio.open
+        sourceComponent: ThemeStudioWindow {}
+    }
     Loader {
         active: KeyCast.on
         sourceComponent: KeyCastOverlay {}
     }
     Loader {
-        active: !DemoGuard.nested
+        active: !DemoGuard.nested && Config.ready
         sourceComponent: PolkitDialog {}
     }
 
