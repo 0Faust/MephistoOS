@@ -15,13 +15,21 @@ import qs.modules.workspace
 import qs.modules.island
 import qs.modules.halo
 import qs.modules.capture
+import qs.modules.chalk
 import qs.modules.clipboard
+import qs.modules.convert
 import qs.modules.idle
+import qs.modules.keycast
 import qs.modules.keysheet
 import qs.modules.launcher
+import qs.modules.lens
+import qs.modules.lenssearch
+import qs.modules.polkit
+import qs.modules.quicklook
 import qs.modules.settings
 import qs.modules.sidebar
 import qs.modules.skinpicker
+import qs.modules.themestudio
 import qs.modules.voxtype
 import qs.modules.wallpicker
 import qs.modules.notifications
@@ -82,6 +90,21 @@ ShellRoot {
     KeySheetWindow {}
     WallPickerWindow {}
     SkinPickerWindow {}
+    PluginHost {}
+    LensOverlay {}
+    LensWindow {}
+    ChalkOverlay {}
+    QuickLookWindow {}
+    ConvertRing {}
+    ThemeStudioWindow {}
+    Loader {
+        active: KeyCast.on
+        sourceComponent: KeyCastOverlay {}
+    }
+    Loader {
+        active: !DemoGuard.nested
+        sourceComponent: PolkitDialog {}
+    }
 
     // The adapter owns the theme. Keep the AngelOS skin in step with it so a
     // `mephisto-ctl theme relic|classic` switches the real panel.

@@ -47,7 +47,7 @@ PRIVACY_JSON="$MEPHISTO_CONFIG_DIR/privacy.json"
 if [[ ! -f "$PRIVACY_JSON" && -f "$HOME/.config/angelos/privacy.json" ]]; then
     PRIVACY_JSON="$HOME/.config/angelos/privacy.json"
 fi
-PRIVATE_APPS="$(python3 "$REPO/session/preview_policy.py" "$PRIVACY_JSON" "$REPO/session/umbriel-desktop.toml" "$RUNTIME_TOML")"
+PRIVATE_APPS="$(python3 "$REPO/session/preview_policy.py" --when-enabled "$PRIVACY_JSON" "$REPO/session/umbriel-desktop.toml" "$RUNTIME_TOML")"
 export MEPHISTO_PRIVATE_APPS="$PRIVATE_APPS"
 
 COMPOSITOR_PID=""

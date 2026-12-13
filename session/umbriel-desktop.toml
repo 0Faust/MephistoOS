@@ -47,6 +47,11 @@ natural_scroll = true
 "Ctrl+Alt+Delete" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos session', repeat = false }
 "Ctrl+Shift+Escape" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos taskManager', repeat = false }
 "Mod+Shift+V" = { action = "spawn voxtype record toggle", repeat = false }
+"Mod+Shift+X" = { action = 'spawn "$MEPHISTO_SHELL/bin/mephisto" privacy toggle', repeat = false }
+"Mod+Shift+K" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos keycast', repeat = false }
+"Mod+Alt+Equal" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos lens in', repeat = false }
+"Mod+Alt+Minus" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos lens out', repeat = false }
+"Mod+Alt+0" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos lens close', repeat = false }
 
 # ─── Screenshots (AngelOS Circle overlay / region / screen / window) ───
 "Print" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos capture', repeat = false }
