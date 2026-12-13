@@ -759,7 +759,7 @@ JsonAdapter {
     // the game: angelOS is a story played over the real desktop (services/Story, story/).
     // The player's save is its own file (~/.config/angelos/save.json), not here.
     property JsonObject game: JsonObject {
-        property bool enabled: true         // false: plain dotfiles — no angel, demon, novel or hell (installer ANGELOS_GAME=0, the setup wizard, `angelos game off`)
+        property bool enabled: false        // false: plain dotfiles — no angel, demon, novel or hell (installer ANGELOS_GAME=0, the setup wizard, `angelos game off`)
         property bool diaryTab: true        // the diary's bookmark on a screen edge (modules/diary/DiaryTab), once its key is had
         property string diaryEdge: "left"   // left | right | top | bottom — where the bookmark sits (dragged there)
         property real diaryOffset: 0.35     // its place along that edge, 0..1

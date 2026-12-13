@@ -699,7 +699,7 @@ Singleton {
     //   color: Theme.hell ? Theme.hellEmber : Theme.accent
     // Plugins declare that they draw both in manifest.json: "realms": ["heaven", "hell"].
     property string realm: "heaven"
-    readonly property bool hell: realm === "hell"
+    readonly property bool hell: false
     // hell's palette: the circle's (config/HellLook.qml, story/circles.json), not the flavour's
     readonly property color hellBody: HellLook.palette.body
     readonly property color hellFace: HellLook.palette.face
