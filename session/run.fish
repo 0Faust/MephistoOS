@@ -74,6 +74,8 @@ set -gx XDG_CONFIG_HOME $session/home/.config
 set -e NIRI_SOCKET
 set -gx DBUS_SYSTEM_BUS_ADDRESS unix:path=$session/run/unavailable-system-bus
 set -gx MEPHISTO_SHELL $repo/shell
+set -gx MEPHISTO_STATE_DIR $session/home/.local/state/angelos
+set -gx ANGELOS_CLIPBOARD_DIR $MEPHISTO_STATE_DIR/clipboard
 set -gx XDG_STATE_HOME $session/state
 set -gx XDG_DATA_HOME $session/data
 set -gx XDG_CACHE_HOME $session/cache

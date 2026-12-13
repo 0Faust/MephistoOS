@@ -49,99 +49,34 @@ ShellRoot {
         onTriggered: root.overlaysReady = true
     }
 
+    Component.onCompleted: Clipboard.history
+    Component.onDestruction: {
+        Config.persist();
+        Story.persist();
+    }
+
     Background {}
     Bar {}
     AltTabHost {}
     MissionControl {}
-    // The real AngelOS Start: one overlay per screen, opened by the Start
-    // button (Shell.toggleStart), closed by Esc or a click outside.
-    StartOverlay {}
     Ipc {}
-    // Settings opens over the desk (P5 look) or as a window, as AngelOS chooses.
-    Loader {
-        active: SettingsLook.overDesk
-        sourceComponent: SettingsOverlay {}
-    }
-    Loader {
-        active: !SettingsLook.overDesk
-        sourceComponent: SettingsWindow {}
-    }
     NotificationPopups {}
     Osd {}
     Lock {}
-    SessionMenu {}
-    SessionConfirm {}
     DemoBanner {}
     IslandProbe {}
     IslandEar {}
     HaloHost {}
-    // Screenshot preview, editor & pinned screenshots
     ShotPreview {}
+    ShotPins {}
+
     Loader {
         active: ShotEdit.editing
         sourceComponent: ShotEditor {}
     }
-    ShotPins {}
-    // Launcher & Clipboard overlays (Stage 4 Phase C)
-    Loader {
-        active: Shell.launcherOpen
-        sourceComponent: Launcher {}
-    }
-    Loader {
-        active: Shell.clipboardOpen
-        sourceComponent: ClipboardPicker {}
-    }
-    Loader {
+    LazyLoader {
         active: root.overlaysReady
-        sourceComponent: WorkspaceFx {}
-    }
-    Loader {
-        active: root.overlaysReady && Sidebar.open
-        sourceComponent: SidebarHost {}
-    }
-    Loader {
-        active: root.overlaysReady && KeySheet.shown
-        sourceComponent: KeySheetWindow {}
-    }
-    Loader {
-        active: root.overlaysReady && WallPicker.open
-        sourceComponent: WallPickerWindow {}
-    }
-    Loader {
-        active: root.overlaysReady && Shell.skinPickerOpen
-        sourceComponent: SkinPickerWindow {}
-    }
-    Loader {
-        active: root.overlaysReady && Lens.open
-        sourceComponent: LensOverlay {}
-    }
-    Loader {
-        active: root.overlaysReady && LensSearch.open
-        sourceComponent: LensWindow {}
-    }
-    Loader {
-        active: root.overlaysReady && (Chalk.held || Chalk.shown)
-        sourceComponent: ChalkOverlay {}
-    }
-    Loader {
-        active: root.overlaysReady && QuickLook.open
-        sourceComponent: QuickLookWindow {}
-    }
-    Loader {
-        active: root.overlaysReady && Convert.open
-        sourceComponent: ConvertRing {}
-    }
-    Loader {
-        active: root.overlaysReady && ThemeStudio.open
-        sourceComponent: ThemeStudioWindow {}
-    }
-    Loader {
-        active: root.overlaysReady && KeyCast.on
-        sourceComponent: KeyCastOverlay {}
-    }
-    Loader {
-        active: root.overlaysReady && !DemoGuard.nested
-        sourceComponent: PolkitDialog {}
+        DesktopFeatures {}
     }
 
     // The adapter owns the theme. Keep the AngelOS skin in step with it so a

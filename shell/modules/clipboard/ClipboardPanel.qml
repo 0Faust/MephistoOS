@@ -257,7 +257,6 @@ PanelWindow {
         }
     }
     function opened() {
-        Clipboard.aim();
         kind = "all";
         kinds.currentValue = "all";
         selectTab(Clipboard.restorePickerTab());

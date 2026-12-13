@@ -16,8 +16,18 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(REPO / "adapter"))
 import toml_txn  # noqa: E402
+import keybinds as shortcuts  # noqa: E402
 
 TARGET = REPO / "session" / "umbriel-desktop.toml"
+IPC_ACTION = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos '
+BINDINGS = {
+    "streamAngel": {"Mod+Alt+A": IPC_ACTION + "streamer view"},
+    "lens": {
+        "Mod+Alt+Equal": IPC_ACTION + "lens in",
+        "Mod+Alt+Minus": IPC_ACTION + "lens out",
+        "Mod+Alt+0": IPC_ACTION + "lens close",
+    },
+}
 CENTER_TO_TOML = {"never": "never", "always": "always", "on-overflow": "on_overflow"}
 CENTER_FROM_TOML = {v: k for k, v in CENTER_TO_TOML.items()}
 
@@ -33,6 +43,33 @@ def _read_toml() -> tuple[str, dict]:
     text = TARGET.read_text(encoding="utf-8") if TARGET.exists() else ""
     data = tomllib.loads(text) if text else {}
     return text, data
+
+
+def binding_state(entries: dict, expected: dict) -> bool | None:
+    actions = {
+        shortcuts.norm_key(key): value.get("action") if isinstance(value, dict) else value
+        for key, value in entries.items()
+    }
+    matches = [actions.get(shortcuts.norm_key(key)) == action for key, action in expected.items()]
+    if all(matches):
+        return True
+    return None if any(matches) else False
+
+
+def update_bindings(text: str, changes: dict) -> str:
+    binds = {shortcuts.norm_key(b["key"]): b for b in shortcuts.parse(text)[2]}
+    ops = []
+    for setting, expected in BINDINGS.items():
+        if setting not in changes:
+            continue
+        for key, action in expected.items():
+            bind = binds.get(shortcuts.norm_key(key))
+            matches = bind is not None and bind["action"] == action
+            if changes[setting] and not matches:
+                ops.append({"op": "add", "key": key, "action": action})
+            elif not changes[setting] and matches:
+                ops.append({"op": "delete", "id": bind["id"]})
+    return shortcuts.apply_ops(text, ops) if ops else text
 
 
 def current() -> dict:
@@ -58,15 +95,19 @@ def current() -> dict:
         "apps": {},
         "taskmgr": None,
         "alttab": "switchWindow" in binds_blob,
-        "lens": "lens in" in binds_blob,
+        "lens": binding_state(keybinds, BINDINGS["lens"]),
         "quit": "game off" in binds_blob,
-        "streamAngel": False,
+        "streamAngel": binding_state(keybinds, BINDINGS["streamAngel"]),
         "chalk": "chalk" in binds_blob,
         "peek": "showDesktop" in binds_blob,
     }
 
 
 def apply(changes: dict) -> None:
+    unsupported = changes.keys() - {"gaps", "center", "defaultWidth", "presets", "frame", *BINDINGS}
+    if unsupported:
+        raise ValueError("Unsupported Umbriel window preferences: " + ", ".join(sorted(unsupported)))
+
     text, _ = _read_toml()
     updated = text
 
@@ -113,6 +154,9 @@ def apply(changes: dict) -> None:
         updated = toml_txn.upsert_section_keys(updated, "layout.scrolling", scrolling_upd)
     if appearance_upd:
         updated = toml_txn.upsert_section_keys(updated, "appearance", appearance_upd)
+
+    if changes.keys() & BINDINGS.keys():
+        updated = update_bindings(updated, changes)
 
     if updated == text:
         print("No changes")

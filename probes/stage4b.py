@@ -62,17 +62,25 @@ def main():
                 if not settings_status()["open"]:
                     shell_call("settings", "theme")
 
+            def _open_with_categories():
+                s = settings_status()
+                return s if (s["open"] and len(s["categories"]) >= 8) else None
+
             st = wait_for(
                 f"{theme}: окно настроек открыто и боковая панель заполнена",
-                lambda: (s := settings_status()) if s["open"] and len(s["categories"]) >= 8 else None,
+                _open_with_categories,
             )
             theme_report["categories"] = len(st["categories"])
             theme_report["viewId"] = st["viewId"]
 
             # Verify "theme" loaded (not stuck on account)
+            def _theme_page_loaded():
+                s = settings_status()
+                return s if (s["page"] == "theme" and s["pageUp"]) else None
+
             st = wait_for(
                 f"{theme}: раздел theme загружен",
-                lambda: (s := settings_status()) if s["page"] == "theme" and s["pageUp"] else None,
+                _theme_page_loaded,
             )
             time.sleep(0.3)
             shot(f"settings-{theme}")
@@ -87,9 +95,13 @@ def main():
                     if settings_status()["page"] != page_id:
                         shell_call("settings", page_id)
                     try:
+                        def _page_loaded(pid=page_id):
+                            s = settings_status()
+                            return s["open"] and s["page"] == pid and s["pageUp"]
+
                         wait_for(
                             f"{theme}: раздел {page_id} загружен",
-                            lambda pid=page_id: (s := settings_status())["open"] and s["page"] == pid and s["pageUp"],
+                            _page_loaded,
                             timeout=4.0,
                         )
                         theme_report["pages_checked"] += 1

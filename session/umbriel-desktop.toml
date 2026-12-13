@@ -25,7 +25,6 @@ natural_scroll = true
 "Mod+T" = { action = "spawn kitty --single-instance", repeat = false }
 "Mod+E" = { action = "spawn nautilus", repeat = false }
 "Mod+Z" = { action = "spawn gtk-launch firefox", repeat = false }
-"Mod+X" = { action = "spawn gtk-launch waterfox", repeat = false }
 "Mod+A" = { action = "spawn gtk-launch steam", repeat = false }
 
 # ─── MephistoOS / AngelOS Shell Overlays ───
@@ -167,6 +166,10 @@ natural_scroll = true
 "XF86MonBrightnessUp" = "spawn brightnessctl set 5%+"
 "XF86MonBrightnessDown" = "spawn brightnessctl set 5%-"
 
+# ─── MephistoOS: мои хоткеи (Настройки → Горячие клавиши) ───
+"Mod+X" = { action = "spawn gtk-launch helium", repeat = false }
+"Mod+Alt+A" = { action = "spawn qs -p \"$MEPHISTO_SHELL\" ipc call angelos streamer view", repeat = false }
+
 [colors]
 background = "#e6dabf"
 text_primary = "#17141f"
@@ -183,8 +186,8 @@ corner_radius = 4
 enabled = false
 
 [colors.border]
-focused = "#B3779FFF"
-unfocused = "#1A1720FF"
+focused = "#b35a57"
+unfocused = "#1a151a"
 outer = "#1A1720FF"
 
 [effects]
@@ -192,3 +195,14 @@ in_capture = true
 
 [output.eDP-1]
 mode = "1920x1080@144"
+
+[animation]
+enabled = true
+
+[appearance.blur]
+enabled = true
+
+[animation.workspaces]
+enabled = true
+duration_ms = 380
+curve = "ease-out-cubic"

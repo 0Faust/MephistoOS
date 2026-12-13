@@ -10,7 +10,7 @@
   clipboard.py copy             reads one JSON entry on stdin, puts it back with wl-copy
   clipboard.py prune ID...      deletes stored images whose ids are not listed
 
-Images live in ~/.local/state/angelos/clipboard/<sha256-prefix>.<ext> (0700 dir,
+Images live in ~/.local/state/mephistoos/clipboard/<sha256-prefix>.<ext> (0700 dir,
 0600 files). Content marked by password managers is never stored.
 """
 import hashlib
@@ -22,7 +22,8 @@ import struct
 import subprocess
 import sys
 
-STORE = Path(os.environ.get("ANGELOS_CLIPBOARD_DIR", str(Path.home() / ".local/state/angelos/clipboard")))
+STATE = Path(os.environ.get("MEPHISTO_STATE_DIR") or Path.home() / ".local/state/mephistoos")
+STORE = Path(os.environ.get("ANGELOS_CLIPBOARD_DIR") or STATE / "clipboard")
 IMAGE_TYPES = ("image/png", "image/jpeg", "image/webp", "image/gif", "image/bmp")
 EXT = {"image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif", "image/bmp": "bmp"}
 MAX_IMAGE = 32 * 1024 * 1024
@@ -171,9 +172,12 @@ def capture():
 
 
 def stored_path(entry):
-    """Only files inside the store, named as capture() names them."""
+    """Old MephistoOS image entries may still point at the shared AngelOS directory."""
     path = Path(str(entry.get("path", "")))
-    if not NAME_RE.fullmatch(path.name) or path.parent.resolve() != STORE.resolve() or path.is_symlink():
+    allowed = {STORE.resolve()}
+    if not os.environ.get("ANGELOS_CLIPBOARD_DIR"):
+        allowed.add((Path.home() / ".local/state/angelos/clipboard").resolve())
+    if not NAME_RE.fullmatch(path.name) or path.parent.resolve() not in allowed or path.is_symlink():
         return None
     return path
 

@@ -500,10 +500,7 @@ CatPage {
                         anchors.verticalCenter: parent.verticalCenter
                         // kept = saved, as Windows does: «Keep» used to leave it live only, back as it was
                         // after a reboot (16.10)
-                        onClicked: {
-                            Outputs.keep();
-                            Outputs.save();
-                        }
+                        onClicked: Outputs.keep()
                     }
                     PxButton {
                         id: backBtn
@@ -529,17 +526,13 @@ CatPage {
                     icon: "check"
                     accent: true
                     enabled: !Outputs.busy
-                    onClicked: {
-                        Outputs.apply();
-                        if (!Outputs.undo)
-                            Outputs.save();
-                    }
+                    onClicked: Outputs.apply(true)
                 }
                 PxButton {
                     text: I18n.t("Только попробовать", "Just try")
                     icon: "eye"
                     enabled: !Outputs.busy
-                    onClicked: Outputs.apply()
+                    onClicked: Outputs.apply(false)
                 }
                 PxButton {
                     text: I18n.t("Сбросить", "Reset")

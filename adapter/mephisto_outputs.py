@@ -72,33 +72,56 @@ def update_toml_outputs(text: str, outputs: dict) -> str:
     return text
 
 
-def main() -> int:
-    if len(sys.argv) < 2:
-        print(json.dumps({"ok": False, "error": "usage: mephisto_outputs.py apply|save|confirm [json]"}))
-        return 2
-    cmd = sys.argv[1]
-    if cmd == "confirm":
-        res = toml_txn.confirm_change(TOKEN_FILE)
-        print(json.dumps(res, ensure_ascii=False))
-        return 0 if res.get("ok") else 1
-
-    payload = json.loads(sys.argv[2]) if len(sys.argv) > 2 else {}
-    outputs = payload.get("outputs") if isinstance(payload, dict) else {}
-    if not isinstance(outputs, dict) or not outputs:
-        print(json.dumps({"ok": False, "error": "no outputs provided"}))
-        return 1
-
-    # Always update runtime TOML (for live compositor reload); on `save`, also persist to DESKTOP_TOML.
-    target = RUNTIME_TOML if RUNTIME_TOML.exists() else DESKTOP_TOML
+def write_outputs(target: Path, outputs: dict, timeout: float = 0.0) -> dict:
     candidate = update_toml_outputs(target.read_text(encoding="utf-8"), outputs)
-    timeout = 15.0 if cmd == "apply" else 0.0
-    res = toml_txn.apply_config(target, candidate, confirm_timeout=timeout, token_file=TOKEN_FILE)
-    if res.get("ok") and cmd == "save" and target != DESKTOP_TOML and DESKTOP_TOML.exists():
-        persisted = update_toml_outputs(DESKTOP_TOML.read_text(encoding="utf-8"), outputs)
-        res_p = toml_txn.apply_config(DESKTOP_TOML, persisted, confirm_timeout=0.0)
-        res["persisted"] = res_p.get("ok", False)
-    print(json.dumps(res, ensure_ascii=False))
-    return 0 if res.get("ok") else 1
+    return toml_txn.apply_config(target, candidate, confirm_timeout=timeout, token_file=TOKEN_FILE)
+
+
+def change_outputs(cmd: str, payload: dict) -> dict:
+    target = RUNTIME_TOML
+    outputs = payload.get("outputs")
+    with toml_txn.locked(TOKEN_FILE):
+        pending = TOKEN_FILE.read_text().strip() if TOKEN_FILE.exists() else None
+        if cmd in ("confirm", "revert"):
+            if not pending or payload.get("token", pending) != pending:
+                return {"ok": False, "expired": True, "error": "Monitor preview is no longer active"}
+            if cmd == "revert":
+                if not re.fullmatch(r"[0-9]+-[0-9]+", pending):
+                    raise ValueError("Invalid monitor preview token")
+                backup = target.with_name(f"{target.name}.bak.{pending}")
+                with toml_txn.locked(target):
+                    toml_txn.restore_backup(target, backup)
+                    toml_txn.reload_compositor(toml_txn.DEFAULT_UMBRIEL, target)
+            elif payload.get("persist") and target != DESKTOP_TOML:
+                if not isinstance(outputs, dict) or not outputs:
+                    raise ValueError("No confirmed outputs provided")
+                result = write_outputs(DESKTOP_TOML, outputs)
+                if not result["ok"]:
+                    return result
+            return toml_txn.confirm_change(TOKEN_FILE, pending)
+        if cmd not in ("apply", "save"):
+            raise ValueError(f"Unknown monitor command: {cmd}")
+        if not isinstance(outputs, dict) or not outputs:
+            raise ValueError("No outputs provided")
+        if pending:
+            return {"ok": False, "error": "A monitor preview is awaiting confirmation"}
+        if cmd == "save":
+            return write_outputs(DESKTOP_TOML, outputs)
+        if not target.is_file():
+            return {"ok": False, "error": "Live Umbriel session configuration is unavailable"}
+        return write_outputs(target, outputs, timeout=15.0)
+
+
+def main() -> int:
+    try:
+        payload = json.loads(sys.argv[2]) if len(sys.argv) > 2 else {}
+        if not isinstance(payload, dict) or len(sys.argv) < 2:
+            raise ValueError("Expected a monitor command and a JSON object")
+        result = change_outputs(sys.argv[1], payload)
+    except (OSError, ValueError, RuntimeError) as error:
+        result = {"ok": False, "error": str(error)}
+    print(json.dumps(result, ensure_ascii=False))
+    return 0 if result["ok"] else 1
 
 
 if __name__ == "__main__":

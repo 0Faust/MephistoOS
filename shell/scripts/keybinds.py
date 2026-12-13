@@ -24,7 +24,7 @@ import toml_txn  # noqa: E402
 TARGET = REPO / "session" / "umbriel-desktop.toml"
 SECTION_RE = re.compile(r"^\s*#\s*[─—-]{2,}\s*(.+?)\s*[─—-]{2,}\s*$")
 HEADER_RE = re.compile(r"^\s*\[([^\[\]]+)\]\s*(?:#.*)?$")
-BIND_LINE_RE = re.compile(r'^(\s*)"([^"]+)"\s*=\s*(.+?)\s*$')
+BIND_LINE_RE = re.compile(r"""^\s*(?:"([^"]+)"|'([^']+)'|([A-Za-z0-9_-]+))\s*=\s*(.+?)\s*$""")
 KEY_OK = re.compile(r"^(?:(?:Mod|Super|Win|Ctrl|Control|Shift|Alt)\+)*[A-Za-z0-9_]+$", re.I)
 MY_SECTION = "# ─── MephistoOS: мои хоткеи (Настройки → Горячие клавиши) ───"
 MODS = {"mod": "mod", "super": "mod", "win": "mod", "ctrl": "ctrl", "control": "ctrl", "shift": "shift", "alt": "alt"}
@@ -96,8 +96,8 @@ def parse(text: str) -> tuple[list[str], tuple[int, int], list[dict], list[str]]
         bm = BIND_LINE_RE.match(line)
         if not bm:
             continue
-        key = bm.group(2)
-        rhs = bm.group(3)
+        key = bm.group(1) or bm.group(2) or bm.group(3)
+        rhs = bm.group(4)
         action = rhs
         props: dict[str, object] = {}
         try:

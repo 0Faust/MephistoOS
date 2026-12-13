@@ -48,7 +48,7 @@ reload_umbriel() {
             done
         fi
         if [[ -n "${UMBRIEL_SOCKET:-}" ]]; then
-            umbriel_run msg config-reload || true
+            umbriel_run msg config-reload
         fi
     else
         rm -f "$tmp_toml"

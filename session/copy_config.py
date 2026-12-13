@@ -125,7 +125,7 @@ def main() -> int:
     state_src = Path(sys.argv[1]) / ".local" / "state" / "angelos"
     if state_src.is_dir():
         for path in state_src.iterdir():
-            if not path.is_file() or path.name == "backups":
+            if not path.is_file() or path.name in ("backups", "clipboard.json"):
                 continue
             copy_file(path, dest_root / ".local" / "state" / "angelos" / path.name)
 

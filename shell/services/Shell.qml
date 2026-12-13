@@ -148,8 +148,10 @@ Singleton {
     onClipboardOpenChanged: {
         if (clipboardOpen && setupLocked)
             clipboardOpen = false;
-        else if (clipboardOpen)
+        else if (clipboardOpen) {
+            Clipboard.aim();
             closeTransient("clipboard");
+        }
     }
     onSkinPickerOpenChanged: {
         if (skinPickerOpen && setupLocked)

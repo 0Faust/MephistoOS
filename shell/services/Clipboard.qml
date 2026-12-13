@@ -8,7 +8,7 @@ import qs.config
 
 // MIME-aware clipboard history via `wl-paste --watch scripts/clipboard.py capture`.
 // Text entries stay in clipboard.json; images are private files under
-// ~/.local/state/angelos/clipboard/ (removed together with their entry).
+// ~/.local/state/mephistoos/clipboard/ (removed together with their entry).
 // Favourites (`fav: true`, issue #21) never fall off the end, survive "Clear"
 // and go only by hand (Delete, or "Clear favourites").
 Singleton {
@@ -95,6 +95,7 @@ Singleton {
     }
 
     function copy(entry) {
+        pasteWait.stop();
         copier.pasteTo = null;
         if (copier.running)
             copier.running = false;
@@ -134,7 +135,7 @@ Singleton {
         onTriggered: {
             tries++;
             // the history's surface has to be gone and the keyboard back in the window
-            const back = !Shell.clipboardOpen && tries >= 2 && (!Niri.ready || Niri.focusedWindowId === to.id);
+            const back = !Shell.clipboardOpen && tries >= 2 && Niri.ready && Niri.focusedWindowId === to.id;
             if (back) {
                 stop();
                 paster.command = root.pasteKeys(to.app_id);
@@ -174,16 +175,9 @@ Singleton {
             Quickshell.execDetached(["python3", root.helper, "prune"].concat(root.history.filter(h => h.kind === "image").map(h => h.id)))
     }
 
-    // watchers left behind by a shell that crashed or was killed keep running
-    // (and capturing twice): clear them before starting ours
-    Process {
-        id: sweep
-        running: !Shell.dev
-        command: ["pkill", "-f", "^wl-paste --watch python3 " + root.helper + " capture"]
-        onExited: watcher.running = true
-    }
     Process {
         id: watcher
+        running: !Shell.dev
         // The helper inspects MIME types and returns one JSON object per change.
         // setpriv: wl-paste dies together with the shell, even if the shell crashes
         command: ["setpriv", "--pdeathsig", "TERM", "wl-paste", "--watch", "python3", root.helper, "capture"]

@@ -173,8 +173,8 @@ Singleton {
         onTriggered: root.refresh()
     }
 
-    // ---- the niri keys (cfg/angelos-windows.kdl through window-config.py, like Alt+Tab) ----
-    property bool niriKeys: false
+    // null means that only some of the three Umbriel shortcuts are configured.
+    property var niriKeys: null
     property bool niriRead: false
     property string log: ""
     function sync() {
@@ -200,7 +200,7 @@ Singleton {
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
-                    root.niriKeys = !!JSON.parse(text).lens;
+                    root.niriKeys = JSON.parse(text).lens;
                     root.niriRead = true;
                     root.sync();
                 } catch (e) {}

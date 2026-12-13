@@ -49,7 +49,7 @@ fi
 
 # 1. Dependency checks
 missing=()
-for cmd in qs python3 grim slurp wl-copy tesseract wf-recorder; do
+for cmd in qs python3 grim slurp wl-copy wl-paste wtype setpriv tesseract wf-recorder; do
     command -v "$cmd" >/dev/null 2>&1 || missing+=("$cmd")
 done
 if [[ ! -x "$UMBRIEL" ]]; then

@@ -1333,10 +1333,7 @@ Item {
                         icon: "check"
                         text: I18n.t("Оставить", "Keep")
                         anchors.verticalCenter: parent.verticalCenter
-                        onClicked: {
-                            Outputs.keep();
-                            Outputs.save();
-                        }
+                        onClicked: Outputs.keep()
                     }
                     PxButton {
                         id: setupBackBtn

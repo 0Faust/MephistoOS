@@ -95,7 +95,7 @@ Singleton {
     property var draft: ({})          // name -> {mode, scale, transform, x, y, vrr, off}
     property var live: ({})           // the same as niri runs it now (the last query)
     property string log: ""
-    property bool busy: applier.running || saver.running
+    readonly property bool busy: worker.running || undo !== null
 
     readonly property var transforms: [
         {
@@ -228,7 +228,7 @@ Singleton {
     // The nested session reads the adapter, not the host niri: a monitor change
     // must never reach the real machine.
     readonly property bool nested: DemoGuard.nested
-    function syncNested() {
+    function syncNested(force = false) {
         const o = {};
         for (const item of ((Niri.state || {}).outputs || [])) {
             const size = item.logical_size || { "width": 1920, "height": 1080 };
@@ -253,7 +253,7 @@ Singleton {
             };
         }
         // Unrelated adapter updates must preserve pending edits in Settings.
-        if (JSON.stringify(o) === JSON.stringify(outputs))
+        if (!force && JSON.stringify(o) === JSON.stringify(outputs))
             return;
         outputs = o;
         const d = {};
@@ -279,7 +279,7 @@ Singleton {
         }
     }
     function refresh() {
-        syncNested();
+        syncNested(true);
     }
     Component.onCompleted: refresh()
 
@@ -290,116 +290,82 @@ Singleton {
         draft = d;
     }
 
-    // live apply (not persisted). A turned, switched off or re-moded screen may be unreadable:
-    // it comes back as it was in 15 s unless kept (keep) — the Windows way
-    property var undo: null           // the layout before such a change, until kept or put back
+    property var undo: null
+    property var previewOutputs: ({})
+    property string previewToken: ""
+    property bool persistOnKeep: true
     property int confirmLeft: 0
-    property bool reverting: false
-    function apply() {
-        if (nested && DemoGuard.block("monitor change"))
+
+    function apply(persist = true) {
+        if (busy || (nested && DemoGuard.block("monitor change")))
             return;
-        const risky = Object.keys(draft).some(n => {
-            const a = draft[n], b = live[n];
-            return b && (a.transform !== b.transform || a.mode !== b.mode || a.scale !== b.scale || a.off !== b.off);
-        });
-        if (risky && !undo)
-            undo = JSON.parse(JSON.stringify(live));
-        _run();
-        if (undo) {
-            confirmLeft = 15;
-            confirmTimer.restart();
-        }
+        previewOutputs = JSON.parse(JSON.stringify(draft));
+        persistOnKeep = persist;
+        run("apply", {outputs: previewOutputs});
     }
     function keep() {
-        undo = null;
-        confirmLeft = 0;
-        confirmTimer.stop();
-        if (!nested)
-            Quickshell.execDetached(["python3", Quickshell.shellDir + "/../adapter/mephisto_outputs.py", "confirm"]);
+        if (undo !== null && !worker.running)
+            run("confirm", {token: previewToken, persist: persistOnKeep, outputs: previewOutputs});
     }
     function revert() {
-        if (!undo)
-            return;
-        draft = undo;
-        keep();
-        reverting = true;
-        _run();
+        if (undo !== null && !worker.running)
+            run("revert", {token: previewToken});
+    }
+    function run(action, payload) {
+        worker.action = action;
+        worker.command = ["python3", Quickshell.shellDir + "/../adapter/mephisto_outputs.py", action, JSON.stringify(payload)];
+        worker.running = true;
+    }
+    function clearPreview() {
+        confirmTimer.stop();
+        confirmLeft = 0;
+        previewToken = "";
+        undo = null;
     }
     Timer {
         id: confirmTimer
         interval: 1000
         repeat: true
         onTriggered: {
-            root.confirmLeft--;
-            if (root.confirmLeft <= 0)
+            root.confirmLeft = Math.max(0, root.confirmLeft - 1);
+            if (!root.confirmLeft && !worker.running) {
+                stop();
                 root.revert();
-        }
-    }
-    function _run() {
-        if (nested && DemoGuard.block("monitor change"))
-            return;
-        applier.command = ["python3", Quickshell.shellDir + "/../adapter/mephisto_outputs.py", reverting ? "save" : "apply", JSON.stringify({
-                "outputs": draft
-            })];
-        applier.running = true;
-    }
-
-    Process {
-        id: applier
-        stderr: StdioCollector {
-            onStreamFinished: {
-                root.log = text ? text : root.reverting ? I18n.t("вернула как было ♡", "Put back as it was ♡") : I18n.t("применено ♡ (до перезапуска Umbriel — сохрани, чтобы запомнить)", "Applied ♡ Save to config to keep changes after restarting Umbriel.");
-                root.reverting = false;
             }
         }
-        onExited: refreshTimer.restart()
-    }
-    Timer {
-        id: refreshTimer
-        interval: 600
-        onTriggered: root.refresh()
-    }
-
-    // persist through scripts/niri_outputs.py: monitor.kdl with "Make Model Serial" names and the
-    // exact modes niri lists, `include "monitor.kdl"` moved first in config.kdl when another block
-    // would win (niri uses the first matching one), checked on a staged copy, backed up first
-    function save() {
-        if (nested && DemoGuard.block("monitor save"))
-            return;
-        saver.command = ["python3", Quickshell.shellDir + "/../adapter/mephisto_outputs.py", "save", JSON.stringify({
-                "outputs": draft,
-                "primary": Config.system.primaryScreen || ""
-            })];
-        saver.running = true;
-    }
-    function noteText(n) {
-        if (n.code === "include")
-            return I18n.t("config.kdl теперь подключает monitor.kdl первым — иначе niri брал другой блок и сбрасывал герцы", "config.kdl now includes monitor.kdl first; before, niri used another block and dropped the refresh rate");
-        if (n.code === "ignored")
-            return n.output + I18n.t(": блок в ", ": the block in ") + n.files.join(", ") + I18n.t(" больше не действует (niri берёт первый)", " no longer applies (niri uses the first one)");
-        if (n.code === "mode")
-            return n.output + ": " + n.from + " → " + n.to + I18n.t(" (точная частота из списка niri)", " (the exact rate niri lists)");
-        return "";
     }
     Process {
-        id: saver
+        id: worker
+        property string action
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
-                    const r = JSON.parse(text);
-                    if (r.error)
-                        root.log = I18n.t("не сохранено: ", "Not saved: ") + r.error;
-                    else
-                        root.log = [I18n.t("сохранено ♡ переживёт перезагрузку. Бэкап: ", "Saved ♡ it survives a reboot. Backup: ") + r.backup].concat(r.notes.map(root.noteText).filter(s => s)).join("\n");
+                    const result = JSON.parse(text);
+                    if (!result.ok) {
+                        if (result.expired)
+                            root.clearPreview();
+                        root.log = result.error;
+                    } else if (worker.action === "apply") {
+                        root.previewToken = result.confirm_token;
+                        root.undo = root.live;
+                        root.confirmLeft = result.confirm_timeout;
+                        root.log = "";
+                        confirmTimer.restart();
+                    } else {
+                        root.clearPreview();
+                        if (worker.action === "revert")
+                            root.log = I18n.t("Прежние настройки восстановлены.", "Previous settings restored.");
+                        else
+                            root.log = root.persistOnKeep ? I18n.t("Настройки монитора сохранены.", "Monitor settings saved.") : I18n.t("Режим оставлен до выхода из сеанса.", "Mode kept for this session.");
+                    }
                 } catch (e) {
-                    root.log = text.trim();
+                    root.log = text.trim() || String(e);
                 }
             }
         }
         stderr: StdioCollector {
-            onStreamFinished: if (text.trim())
-                console.warn("niri_outputs.py: " + text.trim())
+            onStreamFinished: if (text.trim()) root.log = text.trim()
         }
-        onExited: Qt.callLater(root.primaryStatus)
+        onExited: refreshLater.restart()
     }
 }

@@ -10,6 +10,7 @@ Every GUI config write goes through:
 """
 from __future__ import annotations
 
+from contextlib import contextmanager
 import argparse
 import fcntl
 import json
@@ -65,6 +66,7 @@ def reload_compositor(umbriel_bin: Path, target: Path | None = None) -> None:
             capture_output=True,
             text=True,
             timeout=10,
+            check=True,
         )
         return
     sock = discover_umbriel_socket()
@@ -78,6 +80,7 @@ def reload_compositor(umbriel_bin: Path, target: Path | None = None) -> None:
         capture_output=True,
         text=True,
         timeout=5,
+        check=True,
     )
 
 
@@ -150,6 +153,23 @@ def upsert_section_keys(text: str, section: str, updates: dict[str, object]) -> 
     return "".join(lines[: sec_start + 1] + new_body + lines[sec_end:])
 
 
+@contextmanager
+def locked(path: Path):
+    with path.with_name(path.name + ".lock").open("a") as handle:
+        fcntl.flock(handle, fcntl.LOCK_EX)
+        yield
+
+
+def restore_backup(target: Path, backup: Path) -> None:
+    with tempfile.NamedTemporaryFile(dir=target.parent, delete=False) as temp:
+        tmp = Path(temp.name)
+    try:
+        shutil.copy2(backup, tmp)
+        os.replace(tmp, target)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
 def apply_config(
     target: Path,
     candidate_text: str,
@@ -159,11 +179,7 @@ def apply_config(
 ) -> dict:
     target = target.resolve()
     target.parent.mkdir(parents=True, exist_ok=True)
-    lock_path = target.with_suffix(target.suffix + ".lock")
-
-    with lock_path.open("w", encoding="utf-8") as lock_fh:
-        fcntl.flock(lock_fh.fileno(), fcntl.LOCK_EX)
-
+    with locked(target):
         with tempfile.NamedTemporaryFile(
             "w",
             dir=str(target.parent),
@@ -175,19 +191,18 @@ def apply_config(
             tmp.write(candidate_text)
             tmp_path = Path(tmp.name)
 
+        armed_token = None
         try:
             ok, detail = validate_toml(umbriel_bin, tmp_path)
             if not ok:
                 tmp_path.unlink(missing_ok=True)
                 return {"ok": False, "stage": "validate", "error": detail}
 
+            token_val = f"{os.getpid()}-{time.time_ns()}"
             backup_path: Path | None = None
             if target.exists():
-                backup_path = target.with_name(f"{target.name}.bak.{int(time.time())}")
+                backup_path = target.with_name(f"{target.name}.bak.{token_val}")
                 shutil.copy2(target, backup_path)
-
-            os.replace(tmp_path, target)
-            reload_compositor(umbriel_bin, target)
 
             result = {
                 "ok": True,
@@ -198,8 +213,8 @@ def apply_config(
 
             if confirm_timeout > 0 and backup_path is not None:
                 tok = token_file or target.with_suffix(".pending-confirm")
-                token_val = f"{os.getpid()}-{time.time_ns()}"
                 tok.write_text(token_val, encoding="utf-8")
+                armed_token = tok
                 sp.Popen(
                     [
                         sys.executable,
@@ -226,8 +241,20 @@ def apply_config(
                 result["confirm_token"] = token_val
                 result["confirm_file"] = str(tok)
                 result["confirm_timeout"] = confirm_timeout
+            os.replace(tmp_path, target)
+            try:
+                reload_compositor(umbriel_bin, target)
+            except Exception:
+                if backup_path:
+                    restore_backup(target, backup_path)
+                    reload_compositor(umbriel_bin, target)
+                else:
+                    target.unlink(missing_ok=True)
+                raise
             return result
         except Exception as err:
+            if armed_token is not None:
+                armed_token.unlink(missing_ok=True)
             tmp_path.unlink(missing_ok=True)
             return {"ok": False, "stage": "apply", "error": str(err)}
 
@@ -244,15 +271,13 @@ def confirm_change(token_file: Path, token: str | None = None) -> dict:
 
 def run_watchdog(target: Path, backup: Path, token_file: Path, token: str, timeout: float, umbriel_bin: Path) -> int:
     time.sleep(max(0.1, timeout))
-    if not token_file.exists():
-        return 0
-    if token_file.read_text(encoding="utf-8").strip() != token:
-        return 0
-    # Confirmation never arrived: atomically roll back to backup.
-    if backup.exists():
-        shutil.copy2(backup, target)
-        reload_compositor(umbriel_bin, target)
-    token_file.unlink(missing_ok=True)
+    with locked(token_file):
+        if not token_file.exists() or token_file.read_text().strip() != token:
+            return 0
+        with locked(target):
+            restore_backup(target, backup)
+            reload_compositor(umbriel_bin, target)
+        token_file.unlink()
     return 0
 
 
@@ -286,7 +311,8 @@ def main() -> int:
         print(json.dumps(res, ensure_ascii=False))
         return 0 if res.get("ok") else 1
     if args.cmd == "confirm":
-        res = confirm_change(args.token_file, args.token)
+        with locked(args.token_file):
+            res = confirm_change(args.token_file, args.token)
         print(json.dumps(res, ensure_ascii=False))
         return 0 if res.get("ok") else 1
     if args.cmd == "watchdog":
