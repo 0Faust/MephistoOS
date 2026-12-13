@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=MephistoOS (Umbriel)
+Comment=MephistoOS Wayland session on Umbriel
+Exec=/usr/local/bin/mephistoos-session
+Type=Application
+DesktopNames=MephistoOS
