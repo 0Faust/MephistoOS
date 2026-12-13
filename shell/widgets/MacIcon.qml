@@ -13,4 +13,3 @@ Item {
     implicitWidth: 0
     implicitHeight: 0
 }
-EOF
