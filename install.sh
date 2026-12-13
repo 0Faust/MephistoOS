@@ -56,6 +56,9 @@ if [[ ! -x "$UMBRIEL" ]]; then
     echo "ERROR: Umbriel binary not found: $UMBRIEL" >&2
     exit 1
 fi
+if [[ ! -f /usr/share/xdg-desktop-portal/portals/wlr.portal ]]; then
+    missing+=("xdg-desktop-portal-wlr")
+fi
 if [[ "${#missing[@]}" -gt 0 ]]; then
     echo "WARNING: optional/required tools missing: ${missing[*]}" >&2
 fi
@@ -71,9 +74,17 @@ if [[ "$DRY_RUN" -eq 1 ]]; then
     exit 0
 fi
 
-# 3. Install user CLI
-mkdir -p "$HOME/.local/bin" "$CONFIG_DIR/plugins" "$CONFIG_DIR/backups"
+# 3. Install user CLI and MephistoOS-only portal config (never affects niri/AngelOS)
+mkdir -p "$HOME/.local/bin" "$CONFIG_DIR/plugins" "$CONFIG_DIR/backups" "$HOME/.config/xdg-desktop-portal"
 ln -sf "$REPO/shell/bin/mephisto" "$HOME/.local/bin/mephisto"
+if [[ ! -f "$HOME/.config/xdg-desktop-portal/MephistoOS-portals.conf" ]]; then
+    cat >"$HOME/.config/xdg-desktop-portal/MephistoOS-portals.conf" <<'EOF'
+[preferred]
+default=gtk
+org.freedesktop.impl.portal.ScreenCast=wlr
+org.freedesktop.impl.portal.Screenshot=wlr
+EOF
+fi
 echo "Installed CLI: $HOME/.local/bin/mephisto"
 
 # 4. Seed or re-import sanitized AngelOS settings (with versioned backup)

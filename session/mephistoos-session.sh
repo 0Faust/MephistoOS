@@ -24,6 +24,19 @@ unset NIRI_SOCKET
 mkdir -p "$MEPHISTO_CONFIG_DIR" "$MEPHISTO_STATE_DIR" "$MEPHISTO_CACHE_DIR"
 LOG_DIR="$MEPHISTO_STATE_DIR"
 
+# Route PipeWire ScreenCast/Screenshot to xdg-desktop-portal-wlr for XDG_CURRENT_DESKTOP=MephistoOS only.
+PORTAL_DIR="$HOME/.config/xdg-desktop-portal"
+PORTAL_CONF="$PORTAL_DIR/MephistoOS-portals.conf"
+if [[ ! -f "$PORTAL_CONF" ]]; then
+    mkdir -p "$PORTAL_DIR"
+    cat >"$PORTAL_CONF" <<'EOF'
+[preferred]
+default=gtk
+org.freedesktop.impl.portal.ScreenCast=wlr
+org.freedesktop.impl.portal.Screenshot=wlr
+EOF
+fi
+
 # Seed ~/.config/mephistoos once from ~/.config/angelos (read-only source, no secrets).
 if [[ ! -f "$MEPHISTO_CONFIG_DIR/settings.json" && -d "$HOME/.config/angelos" ]]; then
     SEED_TMP="$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/mephisto-seed.XXXXXX")"
