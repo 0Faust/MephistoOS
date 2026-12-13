@@ -1,0 +1,449 @@
+#!/usr/bin/env python3
+"""MephistoOS adapter: the only process that speaks to Umbriel's IPC.
+
+The shell (Quickshell) and helper scripts talk to a small Unix control socket
+owned by this adapter.  The adapter keeps one subscription to the compositor
+(windows, workspaces, outputs, theme), keeps a snapshot in memory, writes it
+atomically to state.json, and broadcasts it to every connected control client.
+
+Protocol (newline-delimited JSON on the control socket):
+
+  adapter -> client   {"type":"state", ...snapshot...}
+  client -> adapter   {"type":"get-state"}
+                      {"type":"ping"}
+                      {"type":"theme-set","theme":"classic|relic"}
+                      {"type":"theme-toggle"}
+                      {"type":"action","action":"workspace-switch","workspace":2}
+                      {"type":"action","action":"window-focus","window":"<id>"}
+                      {"type":"action","action":"window-close","window":"<id>"}
+                      {"type":"action","action":"spawn","command":"foot"}
+
+Only the actions in ALLOWED_ACTIONS are forwarded.  Window IDs are checked
+against the last snapshot so a stale panel cannot close an unrelated window.
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import contextlib
+import json
+import os
+import signal
+import socket
+import sys
+import time
+from pathlib import Path
+from typing import Any
+
+EVENTS = ["windows", "workspaces", "outputs", "theme"]
+THEMES = ("classic", "relic")
+DEFAULT_THEME = "classic"
+STATE_VERSION = 1
+BROADCAST_DELAY = 0.05
+IPC_TIMEOUT = 2.0
+ALLOWED_ACTIONS = {
+    "workspace-switch",
+    "window-focus",
+    "window-close",
+    "spawn",
+    "window-minimize",
+    "window-restore-minimized",
+    "window-move-to-workspace",
+    "session-quit",
+}
+
+
+def log(message: str) -> None:
+    print(f"[adapter] {message}", file=sys.stderr, flush=True)
+
+
+def runtime_dir() -> Path:
+    value = os.environ.get("XDG_RUNTIME_DIR")
+    if not value:
+        raise SystemExit("XDG_RUNTIME_DIR is not set")
+    return Path(value)
+
+
+def default_state_dir() -> Path:
+    return Path(os.environ.get("MEPHISTO_ADAPTER_DIR", runtime_dir() / "mephistoos-adapter"))
+
+
+def find_compositor_socket() -> Path | None:
+    explicit = os.environ.get("UMBRIEL_SOCKET")
+    if explicit:
+        return Path(explicit)
+    display = os.environ.get("WAYLAND_DISPLAY")
+    if display:
+        candidate = runtime_dir() / f"umbriel-{display}.sock"
+        if candidate.exists():
+            return candidate
+    matches = sorted(runtime_dir().glob("umbriel-*.sock"))
+    if len(matches) == 1:
+        return matches[0]
+    return None
+
+
+def atomic_write(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    temporary = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    temporary.write_text(text, encoding="utf-8")
+    os.chmod(temporary, 0o600)
+    os.replace(temporary, path)
+
+
+class Adapter:
+    def __init__(self, state_dir: Path, control_socket: Path) -> None:
+        self.state_dir = state_dir
+        self.control_socket = control_socket
+        self.state_file = state_dir / "state.json"
+        self.theme_file = state_dir / "theme.json"
+        self.theme = self._load_theme()
+        self.windows: list[Any] = []
+        self.workspaces: list[Any] = []
+        self.outputs: list[Any] = []
+        self.compositor_theme: dict[str, Any] | None = None
+        self.connected = False
+        self.started_at = time.time()
+        self.updated_at = self.started_at
+        self.clients: set[asyncio.StreamWriter] = set()
+        self.stop_event = asyncio.Event()
+        self._flush_task: asyncio.Task[None] | None = None
+        self._ipc_task: asyncio.Task[None] | None = None
+        self._server: asyncio.AbstractServer | None = None
+        self._last_socket_error: str | None = None
+
+    # ---------------------------------------------------------------- theme
+    def _load_theme(self) -> str:
+        try:
+            raw = json.loads(self.theme_file.read_text(encoding="utf-8"))
+            theme = raw.get("theme") if isinstance(raw, dict) else None
+            if theme in THEMES:
+                return theme
+        except (FileNotFoundError, OSError, ValueError):
+            pass
+        return DEFAULT_THEME
+
+    def _save_theme(self) -> None:
+        atomic_write(self.theme_file, json.dumps({"theme": self.theme}, ensure_ascii=False) + "\n")
+
+    def set_theme(self, theme: str) -> None:
+        if theme not in THEMES:
+            raise ValueError(f"unknown theme: {theme}")
+        if theme == self.theme:
+            return
+        self.theme = theme
+        self._save_theme()
+        log(f"theme -> {theme}")
+        self._mark_dirty()
+
+    def toggle_theme(self) -> None:
+        self.set_theme("relic" if self.theme == "classic" else "classic")
+
+    # ---------------------------------------------------------------- state
+    def snapshot(self) -> dict[str, Any]:
+        focused = next((w for w in self.windows if isinstance(w, dict) and w.get("focused")), None)
+        active = next((w for w in self.workspaces if isinstance(w, dict) and w.get("focused")), None)
+        return {
+            "type": "state",
+            "version": STATE_VERSION,
+            "adapter_pid": os.getpid(),
+            "adapter_started_at": self.started_at,
+            "updated_at": self.updated_at,
+            "connected": self.connected,
+            "theme": self.theme,
+            "compositor_theme": self.compositor_theme,
+            "focused_window": focused,
+            "active_workspace": active,
+            "windows": self.windows,
+            "workspaces": self.workspaces,
+            "outputs": self.outputs,
+        }
+
+    def _mark_dirty(self) -> None:
+        self.updated_at = time.time()
+        if self._flush_task is None or self._flush_task.done():
+            self._flush_task = asyncio.create_task(self._flush_later())
+
+    async def _flush_later(self) -> None:
+        await asyncio.sleep(BROADCAST_DELAY)
+        await self._publish()
+
+    async def _publish(self) -> None:
+        snapshot = self.snapshot()
+        try:
+            atomic_write(self.state_file, json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")) + "\n")
+        except OSError as error:
+            log(f"cannot write state.json: {error}")
+        line = json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")) + "\n"
+        for writer in list(self.clients):
+            try:
+                writer.write(line.encode("utf-8"))
+                await asyncio.wait_for(writer.drain(), 0.5)
+            except (ConnectionError, BrokenPipeError, asyncio.TimeoutError, OSError):
+                self.clients.discard(writer)
+                with contextlib.suppress(Exception):
+                    writer.close()
+
+    def _set_connected(self, connected: bool, detail: str | None = None) -> None:
+        if connected != self.connected or detail != self._last_socket_error:
+            self.connected = connected
+            self._last_socket_error = detail
+            log(detail or f"compositor {'connected' if connected else 'disconnected'}")
+            self._mark_dirty()
+
+    # -------------------------------------------------------------- Umbriel
+    async def _ipc_loop(self) -> None:
+        delay = 0.25
+        while not self.stop_event.is_set():
+            writer: asyncio.StreamWriter | None = None
+            try:
+                path = find_compositor_socket()
+                if path is None:
+                    raise FileNotFoundError("Umbriel socket not found")
+                reader, writer = await asyncio.wait_for(asyncio.open_unix_connection(path), IPC_TIMEOUT)
+                request = json.dumps({"cmd": "subscribe", "events": EVENTS}) + "\n"
+                writer.write(request.encode("utf-8"))
+                await writer.drain()
+                self._set_connected(True, "compositor connected")
+                delay = 0.25
+                while not self.stop_event.is_set():
+                    line = await reader.readline()
+                    if not line:
+                        break
+                    self._handle_ipc_line(line)
+            except (FileNotFoundError, ConnectionError, OSError, asyncio.TimeoutError) as error:
+                self._set_connected(False, f"compositor unavailable: {error}")
+            except asyncio.CancelledError:
+                break
+            finally:
+                if writer is not None:
+                    writer.close()
+                    with contextlib.suppress(Exception):
+                        await writer.wait_closed()
+            self._set_connected(False, "compositor disconnected")
+            with contextlib.suppress(asyncio.TimeoutError):
+                await asyncio.wait_for(self.stop_event.wait(), delay)
+            delay = min(delay * 2, 2.0)
+
+    def _handle_ipc_line(self, raw: bytes) -> None:
+        try:
+            message = json.loads(raw.decode("utf-8"))
+        except (UnicodeDecodeError, ValueError):
+            return
+        if not isinstance(message, dict):
+            return
+        event = message.get("event")
+        data = message.get("data")
+        if event == "windows" and isinstance(data, list):
+            self.windows = data
+        elif event == "workspaces" and isinstance(data, list):
+            self.workspaces = data
+        elif event == "outputs" and isinstance(data, list):
+            self.outputs = data
+        elif event == "theme" and isinstance(data, dict):
+            self.compositor_theme = data
+        else:
+            return
+        self._mark_dirty()
+
+    async def _request(self, request: dict[str, Any], timeout: float = IPC_TIMEOUT) -> Any:
+        path = find_compositor_socket()
+        if path is None:
+            raise RuntimeError("Umbriel socket not found")
+        reader, writer = await asyncio.wait_for(asyncio.open_unix_connection(path), timeout)
+        try:
+            writer.write((json.dumps(request, ensure_ascii=False) + "\n").encode("utf-8"))
+            await writer.drain()
+            line = await asyncio.wait_for(reader.readline(), timeout)
+            if not line:
+                raise RuntimeError("compositor closed the request connection")
+            reply = json.loads(line.decode("utf-8"))
+            if not isinstance(reply, dict):
+                raise RuntimeError("malformed compositor reply")
+            if "err" in reply:
+                raise RuntimeError(str(reply["err"]))
+            if "ok" not in reply:
+                raise RuntimeError("malformed compositor reply")
+            return reply["ok"]
+        finally:
+            writer.close()
+            with contextlib.suppress(Exception):
+                await writer.wait_closed()
+
+    def _known_window(self, window_id: str) -> bool:
+        return any(isinstance(w, dict) and str(w.get("id")) == window_id for w in self.windows)
+
+    async def _run_action(self, message: dict[str, Any]) -> Any:
+        action = message.get("action")
+        if action not in ALLOWED_ACTIONS:
+            raise ValueError(f"action not allowed: {action}")
+        request: dict[str, Any] = {"cmd": "action", "action": action}
+
+        if action in ("workspace-switch", "window-move-to-workspace"):
+            workspace = message.get("workspace")
+            if isinstance(workspace, bool) or not isinstance(workspace, (int, str)):
+                raise ValueError(f"{action} needs workspace")
+            # Umbriel distinguishes a numeric position from a named
+            # workspace by the JSON type: "2" is a name, 2 is position 2.
+            if isinstance(workspace, str) and workspace.isdecimal():
+                workspace = int(workspace)
+            if isinstance(workspace, int) and not 1 <= workspace <= 64:
+                raise ValueError("workspace position must be 1 to 64")
+            request["workspace"] = workspace
+        elif action in ("window-focus", "window-close", "window-minimize"):
+            window_id = message.get("window")
+            if window_id is None and action == "window-close":
+                focused = self.snapshot().get("focused_window")
+                window_id = focused.get("id") if isinstance(focused, dict) else None
+            if window_id is None or not str(window_id):
+                raise ValueError(f"{action} needs window")
+            window_id = str(window_id)
+            if not self._known_window(window_id):
+                raise ValueError(f"unknown window: {window_id}")
+            request["window"] = window_id
+        elif action == "spawn":
+            command = message.get("command")
+            if not isinstance(command, str) or not command.strip():
+                raise ValueError("spawn needs command")
+            request["command"] = command.strip()
+        elif action == "window-restore-minimized":
+            pass
+        elif action == "session-quit":
+            if bool(message.get("skip_confirmation")):
+                request["skip_confirmation"] = True
+
+        reply = await self._request(request)
+        log(f"action {action}: ok")
+        return reply
+
+    # --------------------------------------------------------------- control
+    async def _send(self, writer: asyncio.StreamWriter, message: dict[str, Any]) -> None:
+        writer.write((json.dumps(message, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8"))
+        await writer.drain()
+
+    async def _handle_client(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+        self.clients.add(writer)
+        try:
+            await self._send(writer, self.snapshot())
+            while True:
+                line = await reader.readline()
+                if not line:
+                    break
+                if len(line) > 65536:
+                    await self._send(writer, {"type": "error", "error": "request too long"})
+                    break
+                try:
+                    message = json.loads(line.decode("utf-8"))
+                    if not isinstance(message, dict):
+                        raise ValueError("object expected")
+                    await self._handle_control(message, writer)
+                except (ValueError, KeyError, TypeError) as error:
+                    await self._send(writer, {"type": "error", "error": str(error)})
+                except (RuntimeError, OSError, asyncio.TimeoutError) as error:
+                    await self._send(writer, {"type": "error", "error": str(error)})
+        except (ConnectionError, BrokenPipeError):
+            pass
+        finally:
+            self.clients.discard(writer)
+            with contextlib.suppress(Exception):
+                writer.close()
+                await writer.wait_closed()
+
+    async def _handle_control(self, message: dict[str, Any], writer: asyncio.StreamWriter) -> None:
+        kind = message.get("type")
+        if kind == "get-state":
+            await self._send(writer, self.snapshot())
+        elif kind == "ping":
+            await self._send(writer, {"type": "pong", "time": time.time()})
+        elif kind == "theme-set":
+            self.set_theme(str(message.get("theme")))
+            await self._send(writer, {"type": "ack", "request": "theme-set", "theme": self.theme})
+        elif kind == "theme-toggle":
+            self.toggle_theme()
+            await self._send(writer, {"type": "ack", "request": "theme-toggle", "theme": self.theme})
+        elif kind == "action":
+            action = str(message.get("action"))
+            try:
+                await self._run_action(message)
+            except (ValueError, RuntimeError, OSError, asyncio.TimeoutError) as error:
+                await self._send(writer, {"type": "error", "request": action, "error": str(error)})
+                return
+            await self._send(writer, {"type": "ack", "request": action})
+        else:
+            await self._send(writer, {"type": "error", "error": f"unknown message type: {kind}"})
+
+    # ------------------------------------------------------------------ run
+    async def run(self) -> None:
+        self.state_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+        os.chmod(self.state_dir, 0o700)
+        if self.control_socket.exists():
+            probe = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+            try:
+                probe.connect(str(self.control_socket))
+            except OSError:
+                self.control_socket.unlink()
+            else:
+                probe.close()
+                raise SystemExit(f"adapter already running on {self.control_socket}")
+            finally:
+                probe.close()
+        self._server = await asyncio.start_unix_server(
+            self._handle_client, path=str(self.control_socket), limit=2**20
+        )
+        os.chmod(self.control_socket, 0o600)
+        log(f"control socket {self.control_socket}")
+        log(f"state file {self.state_file}")
+        # Publish an initial state immediately so a client that connects before
+        # Umbriel is up still sees the theme and a disconnected flag.
+        await self._publish()
+        self._ipc_task = asyncio.create_task(self._ipc_loop())
+        await self.stop_event.wait()
+        log("stopping")
+        if self._ipc_task is not None:
+            self._ipc_task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await self._ipc_task
+        for writer in list(self.clients):
+            with contextlib.suppress(Exception):
+                writer.close()
+        if self._server is not None:
+            self._server.close()
+            await self._server.wait_closed()
+        with contextlib.suppress(FileNotFoundError):
+            self.control_socket.unlink()
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--state-dir",
+        type=Path,
+        default=default_state_dir(),
+        help="directory for state.json, theme.json and control.sock",
+    )
+    parser.add_argument("--socket", type=Path, help="control socket path (default: STATE_DIR/control.sock)")
+    return parser.parse_args()
+
+
+def main() -> int:
+    args = parse_args()
+    control_socket = args.socket or (args.state_dir / "control.sock")
+
+    async def runner() -> None:
+        adapter = Adapter(args.state_dir.resolve(), control_socket.resolve())
+        loop = asyncio.get_running_loop()
+        for signum in (signal.SIGINT, signal.SIGTERM):
+            with contextlib.suppress(NotImplementedError):
+                loop.add_signal_handler(signum, adapter.stop_event.set)
+        await adapter.run()
+
+    try:
+        asyncio.run(runner())
+    except KeyboardInterrupt:
+        pass
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

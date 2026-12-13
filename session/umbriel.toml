@@ -1,0 +1,41 @@
+[general]
+# Nested Umbriel defaults Mod to Alt; make that explicit for the demo.
+mod_key = "Alt"
+# The session script starts the adapter and the shell after the IPC socket is
+# ready, so the compositor itself has no autostart entries.
+autostart = []
+# The keybind cheatsheet would cover the panel in screenshots and demos.
+show_cheatsheet = false
+
+[keybinds]
+# Stage 1: the keys needed to exercise the panel and a window.
+"Mod+Return" = { action = "spawn foot", repeat = false }
+"Mod+Q" = { action = "window-close", repeat = false }
+"Mod+Escape" = { action = "session-quit", repeat = false }
+"Mod+1" = "workspace-switch --index 1"
+"Mod+2" = "workspace-switch --index 2"
+"Mod+3" = "workspace-switch --index 3"
+"Mod+4" = "workspace-switch --index 4"
+"Mod+Shift+1" = "window-move-to-workspace --index 1"
+"Mod+Shift+2" = "window-move-to-workspace --index 2"
+"Mod+Shift+3" = "window-move-to-workspace --index 3"
+"Mod+Shift+4" = "window-move-to-workspace --index 4"
+
+[colors]
+background = "#e6dabf"
+text_primary = "#17141f"
+text_muted = "#5d5666"
+accent_primary = "#fb407f"
+accent_secondary = "#7b4fc9"
+
+[appearance]
+corner_radius = 2
+
+[effects]
+# Keep the stage 1 session plain; the probes enable a screen effect explicitly.
+in_capture = true
+
+# The nested test output is always WL-1.  Four empty positions make the
+# stage-1 workspace strip visible before any window is opened.
+[output.WL-1]
+min_workspaces = 4
