@@ -138,10 +138,31 @@ class Adapter:
         self.theme = theme
         self._save_theme()
         log(f"theme -> {theme}")
+        task = asyncio.create_task(self._apply_borders())
+        task.add_done_callback(lambda _: None)
         self._mark_dirty()
 
     def toggle_theme(self) -> None:
         self.set_theme("relic" if self.theme == "classic" else "classic")
+
+    async def _apply_borders(self) -> None:
+        """Give Umbriel the AngelOS focus-ring colours of the current theme."""
+        colors = {
+            # angelos.kdl: focus-ring #b3779f, inactive #1a1720; relic takes the gold.
+            "classic": ("#B3779FFF", "#1A1720FF", "#1A1720FF"),
+            "relic": ("#E5B34BFF", "#2B060DFF", "#2B060DFF"),
+        }
+        focused, unfocused, outer = colors.get(self.theme, colors["classic"])
+        for key, value in (
+            ("colors.border.focused", focused),
+            ("colors.border.unfocused", unfocused),
+            ("colors.border.outer", outer),
+        ):
+            try:
+                await self._request({"cmd": "config set", "args": [key, value]})
+            except (RuntimeError, OSError, asyncio.TimeoutError, ValueError) as error:
+                log(f"border colour not set ({key}): {error}")
+                return
 
     # ---------------------------------------------------------------- state
     def snapshot(self) -> dict[str, Any]:
@@ -210,6 +231,8 @@ class Adapter:
                 writer.write(request.encode("utf-8"))
                 await writer.drain()
                 self._set_connected(True, "compositor connected")
+                task = asyncio.create_task(self._apply_borders())
+                task.add_done_callback(lambda _: None)
                 delay = 0.25
                 while not self.stop_event.is_set():
                     line = await reader.readline()

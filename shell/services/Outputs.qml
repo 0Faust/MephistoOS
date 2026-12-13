@@ -16,6 +16,8 @@ Singleton {
     property string primaryLog: ""
     // "" = automatic (the widest screen); niri is left as it is then
     function setPrimary(name) {
+        if (nested && DemoGuard.block("primary monitor"))
+            return;
         Config.system.primaryScreen = name;
         primaryLog = "";
         if (!name || Shell.dev)
@@ -49,6 +51,8 @@ Singleton {
             Qt.callLater(root.primaryStatus)
     }
     function primaryStatus() {
+        if (nested)
+            return;
         if (primary.running)
             return;
         primary.command = ["python3", Quickshell.shellDir + "/scripts/primary-output.py", "status"];
@@ -60,7 +64,7 @@ Singleton {
     // rate at the same size, live and saved (scripts/niri_outputs.py best); a mode the user chose
     // in Settings → Monitor or wrote in monitor.kdl is never touched.
     function autoRefresh() {
-        if (Shell.dev || bestRate.running)
+        if (nested || Shell.dev || bestRate.running)
             return;
         bestRate.running = true;
     }
@@ -84,7 +88,7 @@ Singleton {
     // Settings → Battery → «60 Hz on battery» (#120): off the charger the laptop's own screen
     // goes to the rate nearest 60 at the same size, live only (monitor.kdl untouched); back on
     // the charger it gets the mode it had, else its fastest again (autoRefresh)
-    readonly property bool batteryHz: Config.ready && !Shell.dev && Config.laptop.batteryHz && Power.discharging && Object.keys(outputs).length > 0
+    readonly property bool batteryHz: !nested && Config.ready && !Shell.dev && Config.laptop.batteryHz && Power.discharging && Object.keys(outputs).length > 0
     property var hzBack: ({})         // name -> its mode before
     onBatteryHzChanged: {
         const back = {};
@@ -282,7 +286,65 @@ Singleton {
         return m.width + "×" + m.height + " @ " + (m.refresh_rate / 1000).toFixed(2) + I18n.t(" Гц", " Hz") + (m.is_preferred ? " ★" : "");
     }
 
+    // The nested session reads the adapter, not the host niri: a monitor change
+    // must never reach the real machine.
+    readonly property bool nested: DemoGuard.nested
+    function syncNested() {
+        const o = {};
+        for (const item of ((Niri.state || {}).outputs || [])) {
+            const size = item.logical_size || { "width": 1920, "height": 1080 };
+            const modes = (item.modes || []).map(m => ({
+                    "width": m.width,
+                    "height": m.height,
+                    "refresh_rate": m.refresh_mhz || 60000,
+                    "is_preferred": !!m.preferred,
+                    "current": !!m.current
+                }));
+            if (!modes.length)
+                modes.push({ "width": size.width, "height": size.height, "refresh_rate": 60000, "current": true });
+            o[item.name] = {
+                "name": item.name,
+                "make": item.make || "",
+                "model": item.model || "Umbriel",
+                "serial": item.serial || "",
+                "modes": modes,
+                "current_mode": Math.max(0, modes.findIndex(m => m.current)),
+                "logical": { "scale": item.scale || 1, "x": (item.position || {}).x || 0, "y": (item.position || {}).y || 0, "transform": "Normal" },
+                "vrr_enabled": false
+            };
+        }
+        // Unrelated adapter updates must preserve pending edits in Settings.
+        if (JSON.stringify(o) === JSON.stringify(outputs))
+            return;
+        outputs = o;
+        const d = {};
+        for (const name in o) {
+            const m = o[name].modes[o[name].current_mode];
+            d[name] = {
+                "mode": modeString(m),
+                "scale": o[name].logical.scale,
+                "transform": "normal",
+                "x": o[name].logical.x,
+                "y": o[name].logical.y,
+                "vrr": false,
+                "off": false
+            };
+        }
+        draft = d;
+        live = JSON.parse(JSON.stringify(d));
+    }
+    Connections {
+        target: Niri
+        function onStateChanged() {
+            if (root.nested)
+                root.syncNested();
+        }
+    }
     function refresh() {
+        if (nested) {
+            syncNested();
+            return;
+        }
         query.running = true;
         primaryStatus();
     }
@@ -332,6 +394,8 @@ Singleton {
     property int confirmLeft: 0
     property bool reverting: false
     function apply() {
+        if (nested && DemoGuard.block("monitor change"))
+            return;
         const risky = Object.keys(draft).some(n => {
             const a = draft[n], b = live[n];
             return b && (a.transform !== b.transform || a.mode !== b.mode || a.scale !== b.scale || a.off !== b.off);
@@ -368,6 +432,8 @@ Singleton {
         }
     }
     function _run() {
+        if (nested && DemoGuard.block("monitor change"))
+            return;
         const cmds = [];
         for (const name in draft) {
             const d = draft[name];
@@ -408,6 +474,8 @@ Singleton {
     // exact modes niri lists, `include "monitor.kdl"` moved first in config.kdl when another block
     // would win (niri uses the first matching one), checked on a staged copy, backed up first
     function save() {
+        if (nested && DemoGuard.block("monitor save"))
+            return;
         saver.command = ["python3", Quickshell.shellDir + "/scripts/niri_outputs.py", "save", JSON.stringify({
                 "outputs": draft,
                 "primary": Config.system.primaryScreen || ""

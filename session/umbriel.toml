@@ -14,8 +14,16 @@ options = "grp:alt_shift_toggle"
 track_layout = "global"
 
 [keybinds]
-# Stage 1: the keys needed to exercise the panel and a window.
+# Shortcuts from the active AngelOS pixel profile. Mod is Alt in a nested window.
 "Mod+Return" = { action = "spawn foot", repeat = false }
+"Mod+KP_Enter" = { action = "spawn foot", repeat = false }
+"Mod+T" = { action = "spawn kitty", repeat = false }
+"Mod+Z" = { action = "spawn gtk-launch firefox", repeat = false }
+"Mod+X" = { action = "spawn gtk-launch waterfox", repeat = false }
+"Mod+A" = { action = "spawn gtk-launch steam", repeat = false }
+"Mod+S" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos settings appearance', repeat = false }
+"Mod+Shift+Return" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos settings wallpaper', repeat = false }
+"Mod+Shift+Q" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos session', repeat = false }
 "Mod+Q" = { action = "window-close", repeat = false }
 "Mod+Escape" = { action = "session-quit", repeat = false }
 "Mod+1" = "workspace-switch --index 1"
@@ -27,6 +35,31 @@ track_layout = "global"
 "Mod+Shift+3" = "window-move-to-workspace --index 3"
 "Mod+Shift+4" = "window-move-to-workspace --index 4"
 
+"Mod+Ctrl+1" = "column-move-to-workspace --index 1"
+"Mod+Ctrl+2" = "column-move-to-workspace --index 2"
+"Mod+Ctrl+3" = "column-move-to-workspace --index 3"
+"Mod+Ctrl+4" = "column-move-to-workspace --index 4"
+"Mod+Ctrl+5" = "column-move-to-workspace --index 5"
+"Mod+Ctrl+6" = "column-move-to-workspace --index 6"
+"Mod+Ctrl+7" = "column-move-to-workspace --index 7"
+"Mod+Ctrl+8" = "column-move-to-workspace --index 8"
+"Mod+Ctrl+9" = "column-move-to-workspace --index 9"
+"Mod+5" = "workspace-switch --index 5"
+"Mod+6" = "workspace-switch --index 6"
+"Mod+7" = "workspace-switch --index 7"
+"Mod+8" = "workspace-switch --index 8"
+"Mod+9" = "workspace-switch --index 9"
+"Mod+Left" = "window-focus-left"
+"Mod+Right" = "window-focus-right"
+"Mod+Up" = "window-focus-up"
+"Mod+Down" = "window-focus-down"
+"Mod+H" = "window-focus-left"
+"Mod+L" = "window-focus-right"
+"Mod+K" = "window-focus-up"
+"Mod+J" = "window-focus-down"
+"Mod+F" = "window-toggle-fullscreen"
+"Mod+Shift+Space" = "window-toggle-floating"
+
 [colors]
 background = "#e6dabf"
 text_primary = "#17141f"
@@ -35,7 +68,18 @@ accent_primary = "#fb407f"
 accent_secondary = "#7b4fc9"
 
 [appearance]
-corner_radius = 2
+# AngelOS draws a thin focus ring, 4 px corners and no shadow.
+border_width = 2
+outer_border_width = 0
+corner_radius = 4
+
+[appearance.shadow]
+enabled = false
+
+[colors.border]
+focused = "#B3779FFF"
+unfocused = "#1A1720FF"
+outer = "#1A1720FF"
 
 [effects]
 # Keep the stage 1 session plain; the probes enable a screen effect explicitly.

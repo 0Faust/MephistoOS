@@ -30,7 +30,8 @@ Item {
     property color edgeColor: hell ? Theme.hellEdge : settingsSkin === "windose" ? Theme.windoseLine : p5 ? Theme.p5Black : Theme.edge
     readonly property int ob: outline ? bevel : 0
     // Crisp 1u obsidian outline + 1u gold/bronze rim (2u inset on buttons, 3u on large panels).
-    readonly property int relicInset: outline ? (width >= Theme.u * 60 && height >= Theme.u * 50 ? Theme.u * 3 : Theme.u * 2) : Theme.u
+    property bool largeRelicFrame: width >= Theme.u * 60 && height >= Theme.u * 50
+    readonly property int relicInset: outline ? (largeRelicFrame ? Theme.u * 3 : Theme.u * 2) : Theme.u
     readonly property int inset: relic ? relicInset : ob + (flat ? 0 : bevel)
     default property alias content: inner.data
 

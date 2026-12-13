@@ -194,6 +194,8 @@ Singleton {
 
     // logind straight away: suspend | hibernate | poweroff (the stand's fake bus gets it there)
     function sleep(kind) {
+        if (DemoGuard.nested && DemoGuard.block("power " + kind))
+            return;
         const m = kind === "hibernate" ? "Hibernate" : kind === "poweroff" ? "PowerOff" : "Suspend";
         Quickshell.execDetached(["busctl", "call", "--system", "org.freedesktop.login1", "/org/freedesktop/login1", "org.freedesktop.login1.Manager", m, "b", "true"]);
     }

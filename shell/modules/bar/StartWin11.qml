@@ -10,6 +10,8 @@ import qs.widgets
 // recommended row, user + power at the bottom. Right-click pins/unpins.
 PxBox {
     id: root
+    // The menu height includes the frame inset through chrome.
+    largeRelicFrame: width >= Theme.u * 60
 
     signal closeRequested
     // a right click on an app (StartApps.menuFor): StartOverlay opens the menu at x, y in `item`

@@ -12,10 +12,14 @@ import qs.modules.bar
 import qs.modules.workspace
 import qs.modules.island
 import qs.modules.halo
+import qs.modules.settings
+import qs.modules.notifications
+import qs.modules.osd
+import qs.modules.lock
+import qs.modules.session
 import qs.widgets
 
 // MephistoOS — real AngelOS shell, adapted to Umbriel via the adapter.
-// Stage 1 minimal: background + bar only. Other modules are added later.
 ShellRoot {
     settings.watchFiles: Quickshell.env("ANGELOS_DEV") === "1"
 
@@ -25,6 +29,21 @@ ShellRoot {
     // button (Shell.toggleStart), closed by Esc or a click outside.
     StartOverlay {}
     Ipc {}
+    // Settings opens over the desk (P5 look) or as a window, as AngelOS chooses.
+    Loader {
+        active: SettingsLook.overDesk
+        sourceComponent: SettingsOverlay {}
+    }
+    Loader {
+        active: !SettingsLook.overDesk
+        sourceComponent: SettingsWindow {}
+    }
+    NotificationPopups {}
+    Osd {}
+    Lock {}
+    SessionMenu {}
+    SessionConfirm {}
+    DemoBanner {}
     IslandProbe {}
     IslandEar {}
     HaloHost {}

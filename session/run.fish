@@ -1,11 +1,12 @@
 #!/usr/bin/env fish
-# Run MephistoOS stage 1 in a nested Umbriel window on the current Wayland
+# Run MephistoOS stage 2 in a nested Umbriel window on the current Wayland
 # session.  Everything lives under a fresh HOME/XDG tree; the host session,
 # its niri config and the angelos profile are only read, never written.
 
+# Keep the flags: argparse rewrites $argv, and the private-bus re-exec needs them.
+set -l original_argv $argv
 argparse -n (status basename) 'screenshot=' 'keep' 'headless' 'windows=' -- $argv
 or exit 1
-
 set -l script (realpath (status filename))
 set -l repo (realpath (dirname $script)/..)
 set -l umbriel $MEPHISTO_UMBRIEL
@@ -29,8 +30,11 @@ end
 
 # Quickshell and portals expect a session bus.  Re-exec once inside one so
 # the compositor, the adapter and the shell share the same bus.
-if not set -q DBUS_SESSION_BUS_ADDRESS
-    exec dbus-run-session -- (status fish-path) $script $argv
+# Always start a private session bus.  The host bus already has a notification
+# server and the user's own shell; the nested demo must not share it.
+if not set -q _MEPHISTO_PRIVATE_BUS
+    set -gx _MEPHISTO_PRIVATE_BUS 1
+    exec env -u DBUS_SESSION_BUS_ADDRESS dbus-run-session -- (status fish-path) -- $script $original_argv
 end
 
 if not set -q XDG_RUNTIME_DIR
@@ -56,7 +60,7 @@ end
 
 set -l host_home $HOME
 set -l session (mktemp -d "$HOME/mephisto-session.XXXXXX")
-mkdir -p $session/home $session/run $session/config $session/state $session/data $session/cache
+mkdir -p $session/home $session/run $session/state $session/data $session/cache
 chmod 700 $session $session/run
 
 # Copy the live AngelOS profile into the temporary HOME (read-only source,
@@ -66,7 +70,10 @@ python3 $repo/session/copy_config.py $host_home $session/home
 
 set -gx HOME $session/home
 set -gx XDG_RUNTIME_DIR $session/run
-set -gx XDG_CONFIG_HOME $session/config
+set -gx XDG_CONFIG_HOME $session/home/.config
+set -e NIRI_SOCKET
+set -gx DBUS_SYSTEM_BUS_ADDRESS unix:path=$session/run/unavailable-system-bus
+set -gx MEPHISTO_SHELL $repo/shell
 set -gx XDG_STATE_HOME $session/state
 set -gx XDG_DATA_HOME $session/data
 set -gx XDG_CACHE_HOME $session/cache
@@ -91,8 +98,10 @@ set -gx QT_QPA_PLATFORM wayland
 # Mirror the session config for the bar's RU indicator.
 set -gx MEPHISTO_KEYBOARD_LAYOUTS ru,us
 set -gx MEPHISTO_KEYBOARD_INDEX 0
+# Nested demo: power, sleep, logout, lock and maintenance never touch the host.
+set -gx MEPHISTO_NESTED 1
 
-echo "MephistoOS stage 1"
+echo "MephistoOS stage 2"
 echo "  Umbriel: $umbriel"
 echo "  Сессия:  $session"
 echo "  Родительский Wayland: $parent_socket"

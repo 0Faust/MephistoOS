@@ -123,6 +123,16 @@ def main() -> int:
     if weather_cache.is_file():
         copy_file(weather_cache, dest_root / ".cache" / "angelos" / "weather.json")
 
+    # Keybinds (Settings → Shortcuts) and the terminal theme come from the live
+    # profile.  These are plain config files; secrets are still filtered.
+    for name in ("niri", "kitty", "foot"):
+        src_dir = Path(sys.argv[1]) / ".config" / name
+        if src_dir.is_dir():
+            for path in src_dir.rglob("*"):
+                if not path.is_file():
+                    continue
+                copy_file(path, dest_root / ".config" / name / path.relative_to(src_dir))
+
     fonts_src = Path(sys.argv[1]) / ".local" / "share" / "fonts"
     if fonts_src.is_dir():
         for path in fonts_src.rglob("*"):

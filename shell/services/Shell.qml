@@ -104,6 +104,12 @@ Singleton {
 
     function lock() {
         closeStart();
+        // Nested demo: show the lock screen, but never take a real session lock.
+        if (DemoGuard.nested) {
+            DemoGuard.block("lock");
+            lockPreview = true;
+            return;
+        }
         locked = true;
     }
 
@@ -768,6 +774,14 @@ Singleton {
     readonly property bool sessionFake: Quickshell.env("ANGELOS_TEST") === "1" || dev
     property var sessionRan: []
     function sessionNow(id) {
+        if (DemoGuard.nested) {
+            if (id === "lock") {
+                lock();
+                return;
+            }
+            DemoGuard.block(id);
+            return;
+        }
         if (sessionFake && sessionAsks.includes(id)) {
             sessionRan = sessionRan.concat([id]);
             console.log("[test] session " + id + " skipped");
@@ -805,6 +819,10 @@ Singleton {
     // the black stays up however long the freezing and the GPU take
     property bool asleep: false
     function suspend() {
+        if (DemoGuard.nested) {
+            DemoGuard.block("suspend");
+            return;
+        }
         if (sleepFx)
             return;
         closeTransient("");

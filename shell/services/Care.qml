@@ -43,6 +43,8 @@ Singleton {
         picked = p;
     }
     function scan() {
+        if (DemoGuard.nested && DemoGuard.block("care scan"))
+            return;
         if (scanner.running || cleaner.running)
             return;
         finished = false;
@@ -50,6 +52,8 @@ Singleton {
         Achievements.note("explore", "care");
     }
     function start() {
+        if (DemoGuard.nested && DemoGuard.block("care run"))
+            return;
         const ids = items.filter(i => isPicked(i.id)).map(i => i.id);
         if (!ids.length || cleaner.running)
             return;
@@ -63,6 +67,8 @@ Singleton {
     }
     // the button everywhere else: open the page and look at once
     function open() {
+        if (DemoGuard.nested && DemoGuard.block("care"))
+            return;
         Shell.openSettings("care");
         if (!report || Date.now() - lastScan > 60000)
             scan();
