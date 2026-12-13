@@ -83,6 +83,9 @@ Singleton {
     property var _idMap: ({})
     property var _origId: ({})
     property int _nextId: 0
+    property var _wsMap: ({})
+    property var _wsOrig: ({})
+    property int _nextWsId: 0
 
     function _alias(raw) {
         const key = String(raw);
@@ -98,6 +101,18 @@ Singleton {
         return _origId[id] !== undefined ? _origId[id] : String(id);
     }
 
+    function _wsAlias(raw) {
+        const key = String(raw);
+        if (key === "")
+            return 0;
+        if (_wsMap[key] !== undefined)
+            return _wsMap[key];
+        _nextWsId += 1;
+        _wsMap[key] = _nextWsId;
+        _wsOrig[_nextWsId] = key;
+        return _nextWsId;
+    }
+
     // ----------------------------------------------------------- state ingest
     function isHidden(ws) {
         return !!ws && String(ws.name || "").indexOf(hiddenPrefix) === 0;
@@ -105,7 +120,8 @@ Singleton {
 
     function _mapWorkspace(ws) {
         return {
-            "id": ws.id,
+            "id": _wsAlias(ws.id),
+            "raw_id": String(ws.id),
             "idx": ws.index,
             "name": ws.name !== undefined ? String(ws.name) : String(ws.index),
             "output": ws.output || "",
@@ -123,7 +139,7 @@ Singleton {
         return {
             "id": id,
             "raw_id": String(w.id),
-            "workspace_id": w.workspace || "",
+            "workspace_id": _wsAlias(w.workspace || ""),
             "app_id": w.app_id || "",
             "title": w.title || "",
             "is_focused": !!w.active || !!w.focused,
@@ -268,7 +284,9 @@ Singleton {
     }
 
     function workspaceById(id) {
-        return workspaces.find(w => w.id === id) || allWorkspaces.find(w => w.id === id) || null;
+        const key = String(id);
+        return workspaces.find(w => w.id === id || w.raw_id === key)
+            || allWorkspaces.find(w => w.id === id || w.raw_id === key) || null;
     }
 
     function sortedWindows(list) {
@@ -300,6 +318,11 @@ Singleton {
     function _workspacePosition(id) {
         const ws = workspaceById(id);
         return ws ? ws.idx : Number(id);
+    }
+
+    function _workspaceRaw(id) {
+        const ws = workspaceById(id);
+        return ws ? ws.raw_id : String(id);
     }
 
     // ---------------------------------------------------------------- actions
