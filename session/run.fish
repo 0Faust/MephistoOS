@@ -3,7 +3,7 @@
 # session.  Everything lives under a fresh HOME/XDG tree; the host session,
 # its niri config and the angelos profile are only read, never written.
 
-argparse -n (status basename) 'screenshot=' 'keep' 'headless' -- $argv
+argparse -n (status basename) 'screenshot=' 'keep' 'headless' 'windows=' -- $argv
 or exit 1
 
 set -l script (realpath (status filename))
@@ -70,25 +70,46 @@ set -gx XDG_CONFIG_HOME $session/config
 set -gx XDG_STATE_HOME $session/state
 set -gx XDG_DATA_HOME $session/data
 set -gx XDG_CACHE_HOME $session/cache
-# Make the copied pixel fonts visible to fontconfig in this HOME.
+# fontconfig reads user fonts from $XDG_DATA_HOME/fonts when that is set, so
+# put the copied pixel fonts there as well as in ~/.local/share/fonts.
+if test -d $session/home/.local/share/fonts
+    mkdir -p $session/data/fonts
+    cp -a $session/home/.local/share/fonts/. $session/data/fonts/
+end
 if command -q fc-cache
     fc-cache -f >/dev/null 2>&1
+end
+# Install the built-in AngelOS plugins that the live profile does not carry.
+if test -d $repo/shell/plugins
+    cp -rn $repo/shell/plugins/. $session/home/.config/angelos/plugins/
 end
 set -gx XDG_SESSION_TYPE wayland
 set -gx XDG_CURRENT_DESKTOP MephistoOS
 set -gx GDK_BACKEND wayland
 set -gx QT_QPA_PLATFORM wayland
+# Nested outputs have no physical keyboard, so Umbriel reports no layouts.
+# Mirror the session config for the bar's RU indicator.
+set -gx MEPHISTO_KEYBOARD_LAYOUTS ru,us
+set -gx MEPHISTO_KEYBOARD_INDEX 0
 
 echo "MephistoOS stage 1"
 echo "  Umbriel: $umbriel"
 echo "  Сессия:  $session"
 echo "  Родительский Wayland: $parent_socket"
 
+# The clean build links wlroots 0.20; keep a private copy for the beta system.
+set -l umbriel_lib ""
+if test -d $host_home/mephisto-build-deps/wlroots020/usr/lib
+    set umbriel_lib $host_home/mephisto-build-deps/wlroots020/usr/lib
+    if set -q LD_LIBRARY_PATH
+        set umbriel_lib "$umbriel_lib:$LD_LIBRARY_PATH"
+    end
+end
 if set -q _flag_headless
-    env WLR_BACKENDS=headless WLR_RENDERER=pixman \
+    env LD_LIBRARY_PATH=$umbriel_lib WLR_BACKENDS=headless WLR_RENDERER=pixman \
         $umbriel -c $repo/session/umbriel.toml >$session/compositor.log 2>&1 &
 else
-    env WAYLAND_DISPLAY=$parent_socket WLR_BACKENDS=wayland \
+    env LD_LIBRARY_PATH=$umbriel_lib WAYLAND_DISPLAY=$parent_socket WLR_BACKENDS=wayland \
         $umbriel -c $repo/session/umbriel.toml >$session/compositor.log 2>&1 &
 end
 set -l compositor $last_pid
@@ -151,7 +172,7 @@ if not test -S $MEPHISTO_ADAPTER_SOCKET
     exit 1
 end
 
-qs -p $repo/shell >$session/shell.log 2>&1 &
+env QML_DISABLE_DISK_CACHE=1 qs -p $repo/shell >$session/shell.log 2>&1 &
 set -l shell $last_pid
 
 function stop_session --on-signal INT --on-signal TERM
@@ -173,7 +194,14 @@ if set -q _flag_screenshot
     set -l shots (realpath -m $_flag_screenshot)
     mkdir -p $shots
     echo "  Скриншоты: $shots"
-    sleep 2
+    if set -q _flag_windows
+        for i in (seq $_flag_windows)
+            python3 $repo/adapter/mephisto-ctl.py action spawn --command foot >/dev/null 2>&1
+            sleep 1
+        end
+    end
+    # Give the sysmon helper scripts time to fill GPU, VRAM and the process list.
+    sleep 6
     if command -q grim
         grim $shots/classic.png
         python3 $repo/adapter/mephisto-ctl.py theme relic >/dev/null

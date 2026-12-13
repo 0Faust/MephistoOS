@@ -25,8 +25,8 @@ Item {
     readonly property bool passive: true     // nothing to click: no input copy needed
     readonly property var st: widget && widget.settings ? widget.settings : ({})
     readonly property bool seconds: !!st.seconds
-    readonly property bool weatherOn: st.weather !== false && Weather.ok
-    readonly property var wx: Weather.now || ({})
+    readonly property bool weatherOn: st.weather !== false && Forecast.ok
+    readonly property var wx: Forecast.now || ({})
 
     implicitWidth: body.implicitWidth + (size === "s" ? 0 : Serp.px(16))
     implicitHeight: body.implicitHeight
@@ -84,14 +84,14 @@ Item {
             SIcon {
                 visible: root.size === "s" && root.weatherOn
                 anchors.verticalCenter: parent.verticalCenter
-                name: SerpIcons.weather(Weather.now)
+                name: SerpIcons.weather(Forecast.now)
                 size: Serp.px(12)
                 color: Serp.subtext0
             }
             SText {
                 visible: root.size === "s" && root.weatherOn
                 anchors.verticalCenter: parent.verticalCenter
-                text: Weather.deg(root.wx.temp)
+                text: Forecast.deg(root.wx.temp)
                 size: Serp.smallSize
                 bold: true
                 color: Serp.text
@@ -116,19 +116,19 @@ Item {
                 spacing: Serp.px(7)
                 SIcon {
                     anchors.verticalCenter: parent.verticalCenter
-                    name: SerpIcons.weather(Weather.now)
+                    name: SerpIcons.weather(Forecast.now)
                     size: Serp.px(root.size === "l" ? 18 : 15)
                     color: Serp.accent
                 }
                 SText {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: Weather.deg(root.wx.temp)
+                    text: Forecast.deg(root.wx.temp)
                     size: Serp.px(root.size === "l" ? 15 : 13)
                     bold: true
                 }
                 SText {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: Weather.words(root.wx.code)
+                    text: Forecast.words(root.wx.code)
                     size: Serp.px(root.size === "l" ? 14 : 12)
                     color: Serp.subtext0
                 }
@@ -152,7 +152,7 @@ Item {
                     SText {
                         id: chipText
                         anchors.centerIn: parent
-                        text: chip.index === 0 ? I18n.t("ощущается ", "feels like ") + Weather.deg(root.wx.feels) + " · " + I18n.t("ветер ", "wind ") + Math.round(root.wx.wind || 0) + I18n.t(" м/с", " m/s") : "↑ " + Weather.deg(root.wx.max) + "  ↓ " + Weather.deg(root.wx.min) + (Weather.place ? " · " + Weather.place.name : "")
+                        text: chip.index === 0 ? I18n.t("ощущается ", "feels like ") + Forecast.deg(root.wx.feels) + " · " + I18n.t("ветер ", "wind ") + Math.round(root.wx.wind || 0) + I18n.t(" м/с", " m/s") : "↑ " + Forecast.deg(root.wx.max) + "  ↓ " + Forecast.deg(root.wx.min) + (Forecast.place ? " · " + Forecast.place.name : "")
                         size: Serp.smallSize
                         color: Serp.subtext0
                     }

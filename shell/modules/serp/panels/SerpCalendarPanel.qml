@@ -42,7 +42,7 @@ Item {
     // ---- the sun ----
     readonly property var sun: {
         const d = now;
-        const p = Weather.place;
+        const p = Forecast.place;
         if (!p || p.lat === undefined || p.lon === undefined)
             return {
                 "rise": 7,
@@ -444,12 +444,12 @@ Item {
             transform: Translate {
                 y: (1 - root.st(0.24)) * Serp.px(16)
             }
-            readonly property var w: Weather.now
+            readonly property var w: Forecast.now
 
             Column {
                 anchors.centerIn: parent
                 spacing: Serp.px(8)
-                visible: !Weather.ok
+                visible: !Forecast.ok
                 SIcon {
                     anchors.horizontalCenter: parent.horizontalCenter
                     name: "cloud"
@@ -458,14 +458,14 @@ Item {
                 }
                 SText {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: Weather.busy ? "Узнаю погоду…" : "Погода недоступна"
+                    text: Forecast.busy ? "Узнаю погоду…" : "Погода недоступна"
                     size: Serp.px(14)
                     color: Serp.subtext0
                 }
             }
 
             Column {
-                visible: Weather.ok
+                visible: Forecast.ok
                 width: parent.width
                 spacing: Serp.px(10)
                 y: Serp.px(6)
@@ -488,12 +488,12 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 0
                         SText {
-                            text: wx.w ? Weather.deg(wx.w.temp) : ""
+                            text: wx.w ? Forecast.deg(wx.w.temp) : ""
                             size: Serp.px(36)
                             black: true
                         }
                         SText {
-                            text: wx.w ? root.cap(Weather.words(wx.w.code)) : ""
+                            text: wx.w ? root.cap(Forecast.words(wx.w.code)) : ""
                             size: Serp.px(13)
                             color: Serp.subtext1
                         }
@@ -509,7 +509,7 @@ Item {
                     }
                     SText {
                         width: wx.width - Serp.px(20)
-                        text: Weather.place ? Weather.place.name || "" : ""
+                        text: Forecast.place ? Forecast.place.name || "" : ""
                         size: Serp.px(12)
                         color: Serp.subtext0
                     }
@@ -526,7 +526,7 @@ Item {
                             {
                                 "label": "Ощущается",
                                 "icon": "activity",
-                                "value": wx.w ? Weather.deg(wx.w.feels) : "—"
+                                "value": wx.w ? Forecast.deg(wx.w.feels) : "—"
                             },
                             {
                                 "label": "Ветер",
@@ -536,12 +536,12 @@ Item {
                             {
                                 "label": "Мин",
                                 "icon": "chevron-down",
-                                "value": wx.w ? Weather.deg(wx.w.min) : "—"
+                                "value": wx.w ? Forecast.deg(wx.w.min) : "—"
                             },
                             {
                                 "label": "Макс",
                                 "icon": "chevron-up",
-                                "value": wx.w ? Weather.deg(wx.w.max) : "—"
+                                "value": wx.w ? Forecast.deg(wx.w.max) : "—"
                             }
                         ]
                         SCard {

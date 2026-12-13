@@ -395,20 +395,20 @@ PanelWindow {
             // the dock on a bottom bar; otherwise both go back to the centre island (no doubles)
             SButton {
                 id: wxBtn
-                visible: win.clockSide && Serp.cfg.barWeather && Weather.ok
+                visible: win.clockSide && Serp.cfg.barWeather && Forecast.ok
                 anchors.verticalCenter: parent.verticalCenter
                 active: Serp.isOpen("weather", win.screenName)
                 Row {
                     spacing: Serp.px(5)
                     SIcon {
                         anchors.verticalCenter: parent.verticalCenter
-                        name: SerpIcons.weather(Weather.now)
+                        name: SerpIcons.weather(Forecast.now)
                         size: Serp.px(15)
                         color: Serp.accent
                     }
                     SText {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: Weather.now ? Weather.deg(Weather.now.temp) : ""
+                        text: Forecast.now ? Forecast.deg(Forecast.now.temp) : ""
                         size: Serp.px(11.5)
                         bold: true
                     }
@@ -575,17 +575,17 @@ PanelWindow {
             }
             Row {
                 id: wx
-                visible: Serp.cfg.barWeather && Weather.ok
+                visible: Serp.cfg.barWeather && Forecast.ok
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: Serp.px(6)
                 SIcon {
                     anchors.verticalCenter: parent.verticalCenter
-                    name: SerpIcons.weather(Weather.now)
+                    name: SerpIcons.weather(Forecast.now)
                     size: Serp.px(15)
                 }
                 SText {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: Weather.now ? Weather.deg(Weather.now.temp) : ""
+                    text: Forecast.now ? Forecast.deg(Forecast.now.temp) : ""
                     size: Serp.px(12)
                 }
             }

@@ -51,6 +51,7 @@ ALLOWED_ACTIONS = {
     "window-restore-minimized",
     "window-move-to-workspace",
     "session-quit",
+    "keyboard-layout-next",
 }
 
 
@@ -103,6 +104,7 @@ class Adapter:
         self.workspaces: list[Any] = []
         self.outputs: list[Any] = []
         self.compositor_theme: dict[str, Any] | None = None
+        self.keyboard_layouts: dict[str, Any] | None = None
         self.connected = False
         self.started_at = time.time()
         self.updated_at = self.started_at
@@ -110,6 +112,7 @@ class Adapter:
         self.stop_event = asyncio.Event()
         self._flush_task: asyncio.Task[None] | None = None
         self._ipc_task: asyncio.Task[None] | None = None
+        self._layout_task: asyncio.Task[None] | None = None
         self._server: asyncio.AbstractServer | None = None
         self._last_socket_error: str | None = None
 
@@ -153,6 +156,7 @@ class Adapter:
             "connected": self.connected,
             "theme": self.theme,
             "compositor_theme": self.compositor_theme,
+            "keyboard_layouts": self.keyboard_layouts,
             "focused_window": focused,
             "active_workspace": active,
             "windows": self.windows,
@@ -317,6 +321,21 @@ class Adapter:
         log(f"action {action}: ok")
         return reply
 
+    async def _layout_loop(self) -> None:
+        """Poll Umbriel's keyboard layouts so the bar can show RU/EN."""
+        while not self.stop_event.is_set():
+            try:
+                reply = await self._request({"cmd": "keyboard-layouts"})
+                if isinstance(reply, dict) and reply.get("names") != (self.keyboard_layouts or {}).get("names"):
+                    self.keyboard_layouts = reply
+                    self._mark_dirty()
+                else:
+                    self.keyboard_layouts = reply
+            except (RuntimeError, OSError, asyncio.TimeoutError, ValueError):
+                pass
+            with contextlib.suppress(asyncio.TimeoutError):
+                await asyncio.wait_for(self.stop_event.wait(), 2.0)
+
     # --------------------------------------------------------------- control
     async def _send(self, writer: asyncio.StreamWriter, message: dict[str, Any]) -> None:
         writer.write((json.dumps(message, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8"))
@@ -398,12 +417,17 @@ class Adapter:
         # Umbriel is up still sees the theme and a disconnected flag.
         await self._publish()
         self._ipc_task = asyncio.create_task(self._ipc_loop())
+        self._layout_task = asyncio.create_task(self._layout_loop())
         await self.stop_event.wait()
         log("stopping")
         if self._ipc_task is not None:
             self._ipc_task.cancel()
             with contextlib.suppress(asyncio.CancelledError):
                 await self._ipc_task
+        if self._layout_task is not None:
+            self._layout_task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await self._layout_task
         for writer in list(self.clients):
             with contextlib.suppress(Exception):
                 writer.close()

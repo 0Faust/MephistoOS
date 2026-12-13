@@ -25,8 +25,8 @@ Item {
     readonly property bool passive: true     // nothing to click: no input copy needed
     readonly property var st: widget && widget.settings ? widget.settings : ({})
     readonly property bool seconds: !!st.seconds
-    readonly property bool weatherOn: st.weather !== false && Weather.ok
-    readonly property var wx: Weather.now || ({})
+    readonly property bool weatherOn: st.weather !== false && Forecast.ok
+    readonly property var wx: Forecast.now || ({})
 
     readonly property bool mac: DesktopWidgets.macLook
     readonly property bool hell: Theme.hell
@@ -65,7 +65,7 @@ Item {
         }
         MacWidgetText {
             visible: root.weatherOn
-            text: Weather.deg(root.wx.temp) + "  " + Weather.words(root.wx.code) + (Weather.place ? " · " + Weather.place.name : "")
+            text: Forecast.deg(root.wx.temp) + "  " + Forecast.words(root.wx.code) + (Forecast.place ? " · " + Forecast.place.name : "")
             size: 13
             role: "secondary"
         }
@@ -112,7 +112,7 @@ Item {
                 PxIcon {
                     visible: root.weatherOn
                     anchors.verticalCenter: parent.verticalCenter
-                    name: Weather.icon(root.wx.code, root.wx.day)
+                    name: Forecast.icon(root.wx.code, root.wx.day)
                     pixel: Math.max(1, Theme.u - 1)
                     ink: Theme.relic ? "#090407" : (Theme.dark ? Theme.text : Theme.edge)
                     fill: Theme.relic ? "#e5c9a8" : Theme.accent
@@ -124,7 +124,7 @@ Item {
                 PxText {
                     visible: root.weatherOn
                     anchors.verticalCenter: parent.verticalCenter
-                    text: Weather.deg(root.wx.temp)
+                    text: Forecast.deg(root.wx.temp)
                     kind: "tiny"
                     font.bold: true
                     color: Theme.relic ? Theme.relicGold : Theme.text
@@ -167,7 +167,7 @@ Item {
                 topPadding: Theme.u * 2
                 PxIcon {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    name: Weather.icon(root.wx.code, root.wx.day)
+                    name: Forecast.icon(root.wx.code, root.wx.day)
                     pixel: Theme.u * 2
                     ink: Theme.relic ? "#090407" : (Theme.dark ? Theme.text : Theme.edge)
                     fill: Theme.relic ? "#e5c9a8" : Theme.accent
@@ -178,7 +178,7 @@ Item {
                 }
                 PxText {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: Weather.deg(root.wx.temp)
+                    text: Forecast.deg(root.wx.temp)
                     kind: "title"
                     font.bold: true
                     color: Theme.relic ? Theme.relicGold : Theme.text
@@ -252,7 +252,7 @@ Item {
                 spacing: Theme.u * 5
                 PxIcon {
                     anchors.verticalCenter: parent.verticalCenter
-                    name: Weather.icon(root.wx.code, root.wx.day)
+                    name: Forecast.icon(root.wx.code, root.wx.day)
                     pixel: Theme.u * 3
                     ink: Theme.relic ? "#090407" : (Theme.dark ? Theme.text : Theme.edge)
                     fill: Theme.relic ? "#e5c9a8" : Theme.accent
@@ -265,18 +265,18 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: Theme.u
                     PxText {
-                        text: Weather.deg(root.wx.temp) + "  " + Weather.words(root.wx.code)
+                        text: Forecast.deg(root.wx.temp) + "  " + Forecast.words(root.wx.code)
                         kind: "title"
                         font.bold: true
                         color: Theme.relic ? Theme.relicInk : Theme.text
                     }
                     PxText {
-                        text: I18n.t("ощущается ", "feels like ") + Weather.deg(root.wx.feels) + " · " + I18n.t("ветер ", "wind ") + Math.round(root.wx.wind || 0) + I18n.t(" м/с", " m/s")
+                        text: I18n.t("ощущается ", "feels like ") + Forecast.deg(root.wx.feels) + " · " + I18n.t("ветер ", "wind ") + Math.round(root.wx.wind || 0) + I18n.t(" м/с", " m/s")
                         kind: "tiny"
                         dim: true
                     }
                     PxText {
-                        text: "↑ " + Weather.deg(root.wx.max) + "  ↓ " + Weather.deg(root.wx.min) + (Weather.place ? "  · " + Weather.place.name : "")
+                        text: "↑ " + Forecast.deg(root.wx.max) + "  ↓ " + Forecast.deg(root.wx.min) + (Forecast.place ? "  · " + Forecast.place.name : "")
                         kind: "tiny"
                         dim: true
                     }
@@ -335,7 +335,7 @@ Item {
         PxText {
             visible: root.weatherOn
             anchors.horizontalCenter: parent.horizontalCenter
-            text: root.hellDeg(root.wx.temp) + (root.size === "l" ? "  ·  " + Weather.words(root.wx.code) + "  ·  ↑ " + root.hellDeg(root.wx.max) + "  ↓ " + root.hellDeg(root.wx.min) : "")
+            text: root.hellDeg(root.wx.temp) + (root.size === "l" ? "  ·  " + Forecast.words(root.wx.code) + "  ·  ↑ " + root.hellDeg(root.wx.max) + "  ↓ " + root.hellDeg(root.wx.min) : "")
             font.family: Theme.hellCovers(text) ? Theme.fontHell : Theme.fontHellText
             font.pixelSize: Theme.hellCovers(text) ? Theme.hellPx(Theme.fs) : Theme.hellTextPx(Theme.fs)
             color: Theme.hellTextDim

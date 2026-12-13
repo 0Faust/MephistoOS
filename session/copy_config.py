@@ -94,6 +94,10 @@ def main() -> int:
             if isinstance(data.get("bar"), dict):
                 data["bar"] = dict(data["bar"])
                 data["bar"]["autoHide"] = False
+            # The nested output is WL-1 or HEADLESS-1, not eDP-1: show the Halo everywhere.
+            if isinstance(data.get("halo"), dict):
+                data["halo"] = dict(data["halo"])
+                data["halo"]["screens"] = []
         (dest / "settings.json").write_text(
             json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
@@ -113,6 +117,11 @@ def main() -> int:
             if not path.is_file() or path.name == "backups":
                 continue
             copy_file(path, dest_root / ".local" / "state" / "angelos" / path.name)
+
+    # Reuse the last weather answer so the clock shows weather offline.
+    weather_cache = Path(sys.argv[1]) / ".cache" / "angelos" / "weather.json"
+    if weather_cache.is_file():
+        copy_file(weather_cache, dest_root / ".cache" / "angelos" / "weather.json")
 
     fonts_src = Path(sys.argv[1]) / ".local" / "share" / "fonts"
     if fonts_src.is_dir():

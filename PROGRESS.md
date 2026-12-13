@@ -43,3 +43,13 @@
 `session/run.fish --headless --screenshot DIR` поднимает Umbriel с backend `headless` и выходом `HEADLESS-1` 1920x1080. Проверено: снимки ровно 1920x1080. `session/umbriel.toml` задаёт режим для `WL-1` и `HEADLESS-1`.
 
 Активный профиль: скин `classic`, `appearance.mode=dark`, `px=2`, обои `wallpaper.live`, виджеты рабочего стола включены, `island.enabled=true`, шрифт Pixeloid Sans. На снимке совпали обои, часы `clock.exe`, `system.exe`, `disks.exe`, `music.exe`, `picture.exe`, панель с «пуск» и пиксельный шрифт. Не совпали: нет верхнего островка, нет строки погоды в `clock.exe` (сервис Weather не отдаёт `deg/icon/words`), нет уведомления о версии Qt, часть правых значков-плагинов (`cat`, `speedtest`, `codex-companion`) не установлена в `plugins/`. Quickshell собран под Qt 6.12.0, в системе 6.12.1: оболочка запустилась и отрисовалась, падений не было; систему не обновлял.
+
+## Этап 1: исправления после сравнения
+
+- Шрифт: причина была в `XDG_DATA_HOME`. fontconfig читает пользовательские шрифты из `$XDG_DATA_HOME/fonts`, а сессия задаёт свой `XDG_DATA_HOME`. Копия шрифтов теперь кладётся ещё и туда, затем `fc-cache`. Часы и тексты виджетов стали пиксельными (Pixeloid/Cozette).
+- Погода: синглтон `Weather` не создавался из-за цикла при старте (`Component creation is recursing`). Он переименован в `Forecast`, а `Binding { target: ... }` в `DesktopWidgets.qml` заменён на `Timer`, чтобы не трогать синглтон во время создания. Ошибки `deg/icon/words` ушли, погода показывается.
+- Мониторинг: скопированы `scripts/`, `story/`, `shaders/`, `bin/`; `sysmon.exe` показывает CPU, GPU, RAM, VRAM и три процесса. Intel GPU пуст: пакет `intel-gpu-tools` в системе не установлен.
+- Раскладка: адаптер опрашивает `keyboard-layouts`; у вложенного выхода нет клавиатуры, поэтому для сессии заданы `MEPHISTO_KEYBOARD_LAYOUTS=ru,us`. В панели виден `RU`.
+- Островок: добавлен `HaloHost`; в копии настроек `halo.screens=[]`, чтобы показывать его на `WL-1`/`HEADLESS-1`.
+- Плагины: `run.fish` докладывает встроенные `shell/plugins` (включая `cat`, `speedtest`, `codex-companion`) в копию профиля, не перезаписывая пользовательские.
+- Сборка: системный пакет `wlroots0.20` удалён в 15:31. Для запуска скачаны официальные пакеты `wlroots0.20`, `tomlplusplus`, `libliftoff` и распакованы в `~/mephisto-build-deps/wlroots020`; `LD_LIBRARY_PATH` задаётся только для Umbriel. Система не менялась.

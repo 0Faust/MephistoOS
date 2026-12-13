@@ -153,7 +153,7 @@ PanelWindow {
     // between them; a side that has nothing to show (no weather yet, screen time not counted)
     // is left empty; both sides empty and the arc: the bare ring, as it was ----
     function restHas(k) {
-        return k === "clock" || (k === "weather" && Weather.ok) || (k === "screen" && !!Config.wellbeing.track);
+        return k === "clock" || (k === "weather" && Forecast.ok) || (k === "screen" && !!Config.wellbeing.track);
     }
     readonly property string restLeft: restHas(Config.halo.idleLeft) ? Config.halo.idleLeft : "none"
     // the right side turns through the ones the left doesn't show (Settings → «Change every»)
@@ -181,7 +181,7 @@ PanelWindow {
     // the cat sleeps after a minute with no input (a film without touching anything too)
     // after sunset (the weather's city; Settings → Halo → «Dim at night») the resting Halo dims
     // and the cat falls asleep after 20 s instead of a minute
-    readonly property bool night: Config.halo.nightDim !== false && Weather.ok && !!Weather.now && Weather.now.day === false
+    readonly property bool night: Config.halo.nightDim !== false && Forecast.ok && !!Forecast.now && Forecast.now.day === false
     IdleWatch {
         id: napWatch
         enabled: win.shown && win.restCat
@@ -2271,7 +2271,7 @@ PanelWindow {
         PxIcon {
             visible: rb.what !== "clock" && rb.what !== "music"
             anchors.verticalCenter: parent.verticalCenter
-            name: rb.what === "weather" ? (Weather.ok ? Weather.icon(Weather.now.code, Weather.now.day) : "sun") : "monitor"
+            name: rb.what === "weather" ? (Forecast.ok ? Forecast.icon(Forecast.now.code, Forecast.now.day) : "sun") : "monitor"
         }
         // the Relic's resting clock keeps the reference's little gilded cross before the time
         Item {
@@ -2297,7 +2297,7 @@ PanelWindow {
             anchors.verticalCenter: parent.verticalCenter
             width: Math.min(implicitWidth, Math.max(0, rb.maxW - (rb.what !== "clock" ? win.u * 12 : 0)))
             elide: Text.ElideRight
-            text: rb.what === "clock" ? Qt.formatTime(new Date(win.now), "hh:mm") : rb.what === "weather" ? (Weather.ok ? Weather.deg(Weather.now.temp) : "") : rb.what === "screen" ? Wellbeing.fmt(Wellbeing.todaySeconds) : ""
+            text: rb.what === "clock" ? Qt.formatTime(new Date(win.now), "hh:mm") : rb.what === "weather" ? (Forecast.ok ? Forecast.deg(Forecast.now.temp) : "") : rb.what === "screen" ? Wellbeing.fmt(Wellbeing.todaySeconds) : ""
         }
     }
 
@@ -3253,19 +3253,19 @@ PanelWindow {
                 spacing: win.u * 2
                 PxIcon {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    name: Weather.ok ? Weather.icon(Weather.now.code, Weather.now.day) : "sun"
+                    name: Forecast.ok ? Forecast.icon(Forecast.now.code, Forecast.now.day) : "sun"
                     pixel: win.u * 2
                 }
                 PxText {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: Weather.ok ? Weather.deg(Weather.now.temp) : "—"
+                    text: Forecast.ok ? Forecast.deg(Forecast.now.temp) : "—"
                     kind: "big"
                 }
                 RunText {
                     width: bigTile.width - win.u * 10
                     anchors.horizontalCenter: parent.horizontalCenter
                     align: Text.AlignHCenter
-                    text: Weather.ok ? Weather.words(Weather.now.code) : I18n.t("Погода ещё не пришла", "No weather yet")
+                    text: Forecast.ok ? Forecast.words(Forecast.now.code) : I18n.t("Погода ещё не пришла", "No weather yet")
                     dim: true
                 }
             }
@@ -3294,9 +3294,9 @@ PanelWindow {
                         text: Qt.locale(I18n.english ? "en_US" : "ru_RU").toString(new Date(win.now), "dddd, d MMMM")
                     }
                     RunText {
-                        visible: Weather.ok && tc.song
+                        visible: Forecast.ok && tc.song
                         width: parent.room
-                        text: Weather.ok ? Weather.deg(Weather.now.temp) + " " + Weather.words(Weather.now.code) : ""
+                        text: Forecast.ok ? Forecast.deg(Forecast.now.temp) + " " + Forecast.words(Forecast.now.code) : ""
                         dim: true
                     }
                 }

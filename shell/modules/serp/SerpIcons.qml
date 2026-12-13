@@ -9,7 +9,7 @@ Singleton {
     function weather(now) {
         if (!now)
             return "cloud";
-        const k = Weather.kind(now.code);
+        const k = Forecast.kind(now.code);
         return k === "clear" ? (now.day === false ? "moon" : "sun") : k === "partly" ? "sun-dim" : k === "rain" || k === "storm" ? "zap" : k === "fog" ? "wind" : "cloud";
     }
     function net() {

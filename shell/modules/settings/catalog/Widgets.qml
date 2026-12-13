@@ -392,7 +392,7 @@ CatPage {
                             SettingRow {
                                 visible: !!card.w && card.w.type === "clock"
                                 label: I18n.t("Погода", "Weather")
-                                hint: Weather.ok ? Weather.deg(Weather.now.temp) + " · " + Weather.words(Weather.now.code) + " · " + Weather.place.name : Weather.error ? I18n.t("не получилось: ", "failed: ") + Weather.error : I18n.t("город — в «Все виджеты» ниже", "The city: under All widgets below")
+                                hint: Forecast.ok ? Forecast.deg(Forecast.now.temp) + " · " + Forecast.words(Forecast.now.code) + " · " + Forecast.place.name : Forecast.error ? I18n.t("не получилось: ", "failed: ") + Forecast.error : I18n.t("город — в «Все виджеты» ниже", "The city: under All widgets below")
                                 PxToggle {
                                     checked: card.st.weather !== false
                                     onToggled: c => DesktopWidgets.setSetting(card.modelData, "weather", c)
@@ -656,7 +656,7 @@ CatPage {
         }
         CatField {
             label: I18n.t("Город для погоды", "Weather city")
-            hint: Weather.place ? I18n.t("сейчас: ", "now: ") + Weather.place.name + (Weather.place.from === "ip" ? I18n.t(" (по IP)", " (by IP)") : "") : I18n.t("пусто — по IP (ip-api.com); погода — Open-Meteo, раз в 30 минут", "Empty: by IP (ip-api.com); the weather from Open-Meteo, every 30 minutes")
+            hint: Forecast.place ? I18n.t("сейчас: ", "now: ") + Forecast.place.name + (Forecast.place.from === "ip" ? I18n.t(" (по IP)", " (by IP)") : "") : I18n.t("пусто — по IP (ip-api.com); погода — Open-Meteo, раз в 30 минут", "Empty: by IP (ip-api.com); the weather from Open-Meteo, every 30 minutes")
             placeholder: I18n.t("по IP", "by IP")
             text: Config.desktop.weatherCity
             // Weather waits for the typing to stop before it asks

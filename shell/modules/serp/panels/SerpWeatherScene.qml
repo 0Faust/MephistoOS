@@ -6,7 +6,7 @@ import qs.modules.serp
 
 // serp-skin: the weather panel's little sky (after Serpantinum's weather scenes): the sun with
 // turning rays, or the moon and twinkling stars at night, drifting clouds, rain streaks, snow,
-// a storm's flash, fog bands — chosen by Weather.kind(code) and day / night. Plain Items only;
+// a storm's flash, fog bands — chosen by Forecast.kind(code) and day / night. Plain Items only;
 // every animation runs only while `live` (the panel is shown). Drawn on the right side, the
 // words of the hero stay on the left.
 Item {

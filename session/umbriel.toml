@@ -7,6 +7,12 @@ autostart = []
 # The keybind cheatsheet would cover the panel in screenshots and demos.
 show_cheatsheet = false
 
+# Match the owner's Russian-first keyboard so the bar shows RU.
+[input.keyboard]
+layout = "ru,us"
+options = "grp:alt_shift_toggle"
+track_layout = "global"
+
 [keybinds]
 # Stage 1: the keys needed to exercise the panel and a window.
 "Mod+Return" = { action = "spawn foot", repeat = false }

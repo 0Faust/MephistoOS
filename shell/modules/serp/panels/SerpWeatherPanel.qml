@@ -22,16 +22,16 @@ Item {
     implicitWidth: Serp.px(480)
     implicitHeight: Serp.px(470)
 
-    readonly property var now: Weather.now
-    readonly property bool ok: Weather.ok
-    readonly property string kind: now ? Weather.kind(now.code) : "cloudy"
+    readonly property var now: Forecast.now
+    readonly property bool ok: Forecast.ok
+    readonly property string kind: now ? Forecast.kind(now.code) : "cloudy"
     readonly property bool day: !now || now.day !== false
     // the weather's own colour (his notification scenes): sun yellow, night blue, rain blue…
     readonly property color tint: kind === "clear" ? (day ? Serp.yellow : Serp.blue) : kind === "partly" ? Serp.peach : kind === "rain" ? Serp.blue : kind === "storm" ? Serp.yellow : kind === "snow" ? Serp.teal : Serp.teal
 
     Component.onCompleted: {
-        if (!Weather.now || Date.now() - (Weather.now.at || 0) > Weather.refreshMs)
-            Weather.refresh();
+        if (!Forecast.now || Date.now() - (Forecast.now.at || 0) > Forecast.refreshMs)
+            Forecast.refresh();
     }
 
     function cap(s) {
@@ -80,11 +80,11 @@ Item {
         SIcon {
             id: waitIcon
             anchors.horizontalCenter: parent.horizontalCenter
-            name: Weather.busy ? "refresh-cw" : "cloud"
+            name: Forecast.busy ? "refresh-cw" : "cloud"
             size: Serp.px(30)
-            color: Weather.busy ? Serp.accent : Serp.surface2
+            color: Forecast.busy ? Serp.accent : Serp.surface2
             RotationAnimator on rotation {
-                running: Weather.busy && root.visible && !root.ok
+                running: Forecast.busy && root.visible && !root.ok
                 loops: Animation.Infinite
                 from: 0
                 to: 360
@@ -94,14 +94,14 @@ Item {
         }
         SText {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: Weather.busy ? "Узнаю погоду…" : "Погода недоступна"
+            text: Forecast.busy ? "Узнаю погоду…" : "Погода недоступна"
             size: Serp.px(15)
             black: true
         }
         SText {
             anchors.horizontalCenter: parent.horizontalCenter
-            visible: !Weather.busy
-            text: Weather.error || "нет ответа от Open-Meteo"
+            visible: !Forecast.busy
+            text: Forecast.error || "нет ответа от Open-Meteo"
             size: Serp.px(11.5)
             dim: true
         }
@@ -111,7 +111,7 @@ Item {
         }
         SButton {
             anchors.horizontalCenter: parent.horizontalCenter
-            visible: !Weather.busy
+            visible: !Forecast.busy
             flat: false
             ground: Serp.accent
             implicitHeight: Serp.px(32)
@@ -131,7 +131,7 @@ Item {
                     color: Serp.onAccent
                 }
             }
-            onClicked: Weather.refresh()
+            onClicked: Forecast.refresh()
         }
     }
 
@@ -213,14 +213,14 @@ Item {
                     }
                     SText {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: root.now ? root.cap(Weather.words(root.now.code)) : ""
+                        text: root.now ? root.cap(Forecast.words(root.now.code)) : ""
                         size: Serp.px(13)
                         bold: true
                         color: Serp.subtext1
                     }
                 }
                 SText {
-                    text: root.now ? Weather.deg(root.now.temp) : "—"
+                    text: root.now ? Forecast.deg(root.now.temp) : "—"
                     size: Serp.px(68)
                     black: true
                 }
@@ -228,14 +228,14 @@ Item {
                     spacing: Serp.px(6)
                     SIcon {
                         anchors.verticalCenter: parent.verticalCenter
-                        name: Weather.place && Weather.place.from === "ip" ? "globe" : "house"
+                        name: Forecast.place && Forecast.place.from === "ip" ? "globe" : "house"
                         size: Serp.px(12)
                         color: Serp.subtext0
                     }
                     SText {
                         anchors.verticalCenter: parent.verticalCenter
                         width: Math.min(implicitWidth, hero.width * 0.5)
-                        text: Weather.place ? Weather.place.name : ""
+                        text: Forecast.place ? Forecast.place.name : ""
                         size: Serp.px(12)
                         dim: true
                     }
@@ -300,7 +300,7 @@ Item {
                 icon: "user"
                 iconTint: root.tint
                 label: "Ощущается"
-                value: root.now ? Weather.deg(root.now.feels) : "—"
+                value: root.now ? Forecast.deg(root.now.feels) : "—"
                 note: root.feelsWord()
             }
             Tile {
@@ -314,14 +314,14 @@ Item {
                 icon: "chevron-down"
                 iconTint: Serp.blue
                 label: "Мин"
-                value: root.now ? Weather.deg(root.now.min) : "—"
+                value: root.now ? Forecast.deg(root.now.min) : "—"
                 note: "за сегодня"
             }
             Tile {
                 icon: "chevron-up"
                 iconTint: Serp.peach
                 label: "Макс"
-                value: root.now ? Weather.deg(root.now.max) : "—"
+                value: root.now ? Forecast.deg(root.now.max) : "—"
                 note: "за сегодня"
             }
         }
@@ -348,7 +348,7 @@ Item {
                 SText {
                     anchors.right: parent.right
                     anchors.top: parent.top
-                    text: root.now ? "сейчас " + Weather.deg(root.now.temp) : ""
+                    text: root.now ? "сейчас " + Forecast.deg(root.now.temp) : ""
                     size: Serp.px(11)
                     bold: true
                     color: root.tint
@@ -357,7 +357,7 @@ Item {
                     id: lo
                     anchors.left: parent.left
                     anchors.bottom: parent.bottom
-                    text: root.now ? Weather.deg(root.now.min) : ""
+                    text: root.now ? Forecast.deg(root.now.min) : ""
                     size: Serp.px(11)
                     bold: true
                     color: Serp.blue
@@ -366,7 +366,7 @@ Item {
                     id: hi
                     anchors.right: parent.right
                     anchors.bottom: parent.bottom
-                    text: root.now ? Weather.deg(root.now.max) : ""
+                    text: root.now ? Forecast.deg(root.now.max) : ""
                     size: Serp.px(11)
                     bold: true
                     color: Serp.peach
@@ -434,16 +434,16 @@ Item {
             }
             SText {
                 Layout.fillWidth: true
-                text: (Weather.error ? Weather.error + " · показываю на " : "обновлено в ") + root.at() + " · Open-Meteo"
+                text: (Forecast.error ? Forecast.error + " · показываю на " : "обновлено в ") + root.at() + " · Open-Meteo"
                 size: Serp.px(11)
-                color: Weather.error ? Serp.red : Serp.subtext0
+                color: Forecast.error ? Serp.red : Serp.subtext0
             }
             SButton {
                 flat: false
                 ground: Serp.surface0
                 implicitHeight: Serp.px(30)
                 padH: Serp.px(12)
-                enabled: !Weather.busy
+                enabled: !Forecast.busy
                 Row {
                     spacing: Serp.px(6)
                     SIcon {
@@ -451,29 +451,29 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         name: "refresh-cw"
                         size: Serp.px(13)
-                        color: Weather.busy ? Serp.accent : Serp.text
+                        color: Forecast.busy ? Serp.accent : Serp.text
                         RotationAnimator on rotation {
-                            running: Weather.busy && root.visible
+                            running: Forecast.busy && root.visible
                             loops: Animation.Infinite
                             from: 0
                             to: 360
                             duration: 1000
                         }
                         Connections {
-                            target: Weather
+                            target: Forecast
                             function onBusyChanged() {
-                                if (!Weather.busy)
+                                if (!Forecast.busy)
                                     spin.rotation = 0;
                             }
                         }
                     }
                     SText {
-                        text: Weather.busy ? "Обновляю…" : "Обновить"
+                        text: Forecast.busy ? "Обновляю…" : "Обновить"
                         size: Serp.px(12)
                         bold: true
                     }
                 }
-                onClicked: Weather.refresh()
+                onClicked: Forecast.refresh()
             }
         }
     }

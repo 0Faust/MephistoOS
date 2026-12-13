@@ -583,10 +583,12 @@ Singleton {
     }
     // the clocks that show the weather keep it coming (services/Weather)
     readonly property bool weatherWanted: widgets.some(w => w.type === "clock" && !(w.settings && w.settings.weather === false))
-    Binding {
-        target: Weather
-        property: "wanted"
-        value: root.weatherWanted || Halo.weatherWanted || StartPrefs.current === "tiles" || Serp.on  // serp-skin
+    // Applied after startup: touching the singleton while this file is created
+    // made QML abort its creation as a recursive singleton.
+    Timer {
+        interval: 0
+        running: true
+        onTriggered: Forecast.wanted = root.weatherWanted || Halo.weatherWanted || StartPrefs.current === "tiles" || Serp.on  // serp-skin
     }
     // ---- choosing a file or a folder for a widget (the picture; the desktop's file chooser,
     // scripts/pick-file.py), from Settings → Widgets or the widget's right-click menu ----

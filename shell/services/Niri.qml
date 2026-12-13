@@ -183,6 +183,20 @@ Singleton {
         windows = mapped;
         taskWindows = mapped;
 
+        const layouts = message.keyboard_layouts;
+        if (layouts && Array.isArray(layouts.names)) {
+            keyboardLayouts = layouts.names;
+            currentLayout = layouts.current_index || 0;
+        } else {
+            const codes = (Quickshell.env("MEPHISTO_KEYBOARD_LAYOUTS") || "").split(",");
+            if (codes.length > 0 && codes[0] !== "") {
+                const names = { ru: "Russian", us: "English (US)", ua: "Ukrainian", by: "Belarusian",
+                                kz: "Kazakh", de: "German", fr: "French", jp: "Japanese" };
+                keyboardLayouts = codes.map(c => names[c.trim()] || c.trim());
+                currentLayout = Number(Quickshell.env("MEPHISTO_KEYBOARD_INDEX") || 0);
+            }
+        }
+
         ready = true;
         if (first)
             windowsReset();
@@ -342,6 +356,8 @@ Singleton {
             _action("window-minimize", { "window": _raw(a.id) });
         } else if (name === "Quit") {
             _action("session-quit", { "skip_confirmation": true });
+        } else if (name === "SwitchLayout") {
+            _action("keyboard-layout-next");
         }
         // Other niri actions have no Umbriel adapter equivalent yet.
     }
@@ -374,6 +390,7 @@ Singleton {
     function moveWindowToMonitor(id, output) {
     }
     function switchLayout(next) {
+        _action("keyboard-layout-next");
     }
     function openSpareDesk(output, windowId) {
     }

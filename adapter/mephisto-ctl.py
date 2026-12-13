@@ -69,7 +69,7 @@ def main() -> int:
     action.add_argument("name")
     action.add_argument("value", nargs="?")
     action.add_argument("--window")
-    action.add_argument("--command")
+    action.add_argument("--command", dest="spawn_command")
 
     args = parser.parse_args()
     if args.command == "state":
@@ -84,8 +84,8 @@ def main() -> int:
     message = {"type": "action", "action": args.name}
     if args.window is not None:
         message["window"] = args.window
-    if args.command is not None:
-        message["command"] = args.command
+    if args.spawn_command is not None:
+        message["command"] = args.spawn_command
     if args.value is not None:
         if args.name in ("workspace-switch", "window-move-to-workspace"):
             try:

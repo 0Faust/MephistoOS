@@ -87,7 +87,7 @@ PxBox {
                 "key": "~music",
                 "live": "music"
             });
-        if (sizes["~weather"] !== "off" && Weather.ok)
+        if (sizes["~weather"] !== "off" && Forecast.ok)
             t.push({
                 "key": "~weather",
                 "live": "weather"
@@ -548,7 +548,7 @@ PxBox {
             visible: tile.modelData.live === "weather"
             x: tile.wide ? root.px(5) : Math.floor((tile.width - width) / 2)
             y: tile.wide ? Math.floor((tile.height - height) / 2) : root.px(4)
-            name: Weather.now ? Weather.icon(Weather.now.code, Weather.now.day) || "cloud" : "cloud"
+            name: Forecast.now ? Forecast.icon(Forecast.now.code, Forecast.now.day) || "cloud" : "cloud"
             pixel: root.iu * 2
             fill: tile.ink
             ink: tile.ink
@@ -557,7 +557,7 @@ PxBox {
             visible: tile.modelData.live === "weather" && !tile.wide
             anchors.horizontalCenter: parent.horizontalCenter
             y: tile.height - height - root.px(2)
-            text: Weather.now ? Weather.deg(Weather.now.temp) : ""
+            text: Forecast.now ? Forecast.deg(Forecast.now.temp) : ""
             color: tile.ink
         }
         Column {
@@ -566,13 +566,13 @@ PxBox {
             anchors.verticalCenter: parent.verticalCenter
             width: tile.width - x - root.px(3)
             PxText {
-                text: Weather.now ? Weather.deg(Weather.now.temp) : ""
+                text: Forecast.now ? Forecast.deg(Forecast.now.temp) : ""
                 kind: "big"
                 color: tile.ink
             }
             PxText {
                 width: parent.width
-                text: Weather.now ? Weather.words(Weather.now.code) + (Weather.place && Weather.place.name ? " · " + Weather.place.name : "") : ""
+                text: Forecast.now ? Forecast.words(Forecast.now.code) + (Forecast.place && Forecast.place.name ? " · " + Forecast.place.name : "") : ""
                 kind: "tiny"
                 color: tile.ink
                 elide: Text.ElideRight
