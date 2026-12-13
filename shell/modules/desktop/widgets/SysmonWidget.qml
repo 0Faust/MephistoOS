@@ -70,6 +70,8 @@ Item {
     property var _cpuLast: null
     property var _netLast: null
     property string cpuTempPath: ""
+    onCpuTempPathChanged: if (cpuTempPath)
+        temp.reload()
 
     implicitWidth: size === "s" ? sGrid.implicitWidth : Theme.u * (size === "l" ? 150 : 130)
     implicitHeight: size === "s" ? sGrid.implicitHeight : col.implicitHeight
@@ -105,7 +107,7 @@ Item {
             const f = text().split("\n")[0].trim().split(/\s+/).slice(1).map(Number);
             const idle = f[3] + f[4], total = f.reduce((a, b) => a + b, 0);
             if (root._cpuLast && total > root._cpuLast.t)
-                root.cpu = 1 - (idle - root._cpuLast.i) / (total - root._cpuLast.t);
+                root.cpu = Math.max(0, Math.min(1, 1 - (idle - root._cpuLast.i) / (total - root._cpuLast.t)));
             root._cpuLast = {
                 "t": total,
                 "i": idle
@@ -184,10 +186,12 @@ Item {
                     root.gpuCount = msg.v.count || 0;
                     root.intelGpu = msg.v.load >= 0 ? msg.v.load / 100 : -1;
                 } else if (msg.t === "gpu" && Array.isArray(msg.v) && msg.v.length >= 4 && !isNaN(msg.v[0])) {
-                    root.gpu = msg.v[0] / 100;
+                    root.gpu = Math.max(0, Math.min(1, msg.v[0] / 100));
                     root.gpuTemp = msg.v[1];
                     if (msg.v[3] > 0)
                         root.vramText = (msg.v[2] / 1024).toFixed(1) + " / " + (msg.v[3] / 1024).toFixed(0) + " " + I18n.t("ГБ", "GB");
+                    else if (msg.v[1] < 0)
+                        root.vramText = I18n.t("сон", "sleep");
                 }
             }
         }

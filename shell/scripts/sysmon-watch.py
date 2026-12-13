@@ -67,12 +67,7 @@ def read_gpu_once(has_nvsmi: bool, nv_pm: str, state: dict) -> list[float] | Non
             except OSError:
                 st = ""
             if st != "active":
-                state["nv_tick"] = 0
                 return [0.0, -1.0, 0.0, float(state.get("nv_total", 0))]
-            if state.get("nv_tick", 0) != 0:
-                state["nv_tick"] = (state["nv_tick"] + 1) % 2
-                return None
-            state["nv_tick"] = 1
         try:
             r = subprocess.run(
                 ["nvidia-smi", q, "--format=csv,noheader,nounits", "-i", "0"],
@@ -169,20 +164,21 @@ def main(argv: list[str]) -> int:
             dt = max(0.1, cur_t - prev_t)
             # Sum CPU ticks across all processes sharing the same program name
             # (browsers, Electron apps, compilers, games spawn many worker processes).
+            # Only count deltas for PIDs present in the previous snapshot so a renamed
+            # or newly spawned process never reports its lifetime ticks as a spike.
             spent: dict[str, int] = {}
             for pid, (name, ticks) in cur_p.items():
                 before = prev_p.get(pid)
-                if before is not None and before[0] == name:
-                    d = ticks - before[1]
-                else:
-                    d = ticks if ticks > 0 else 0
+                if before is None:
+                    continue
+                d = ticks - before[1]
                 if d > 0:
                     spent[name] = spent.get(name, 0) + d
             ranked = sorted(
-                (( (d / hz) / dt * 100.0 / ncpu, name) for name, d in spent.items()),
+                ((min(100.0, (d / hz) / dt * 100.0 / ncpu), name) for name, d in spent.items()),
                 reverse=True,
             )
-            top = [{"name": n, "cpu": round(p, 1)} for p, n in ranked[:5]]
+            top = [{"name": n, "cpu": round(p, 1)} for p, n in ranked[:5] if p >= 0.1]
             print(json.dumps({"t": "procs", "v": top}), flush=True)
             prev_t, prev_p = cur_t, cur_p
 

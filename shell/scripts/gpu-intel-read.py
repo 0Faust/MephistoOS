@@ -5,13 +5,40 @@ from pathlib import Path
 import time
 
 
+def _read_int(path: Path) -> int | None:
+    try:
+        return int(path.read_text().strip())
+    except (OSError, ValueError):
+        return None
+
+
+def _intel_sysfs_load(card: Path) -> float:
+    """Estimate Intel iGPU utilization from active frequency (no root, never wakes dGPU)."""
+    act = _read_int(card / "gt_act_freq_mhz")
+    if act is None:
+        return -1.0
+    if act <= 0:
+        return 0.0
+    rpn = _read_int(card / "gt_RPn_freq_mhz") or _read_int(card / "gt_min_freq_mhz") or 0
+    rp0 = _read_int(card / "gt_RP0_freq_mhz") or _read_int(card / "gt_max_freq_mhz") or 0
+    if rp0 <= rpn:
+        return 0.0
+    if act <= rpn:
+        return 0.0
+    return round(max(0.0, min(100.0, (act - rpn) / (rp0 - rpn) * 100.0)), 1)
+
+
 def read_sample(drm=Path('/sys/class/drm'), state=Path('/run/angelos-gpu-intel/state'), now=None):
     cards = []
-    for path in drm.glob('card[0-9]*'):
+    intel_card = None
+    for path in sorted(drm.glob('card[0-9]*')):
         if not path.name[4:].isdigit():
             continue
         try:
-            cards.append((path / 'device/vendor').read_text().strip().lower())
+            vendor = (path / 'device/vendor').read_text().strip().lower()
+            cards.append(vendor)
+            if vendor == '0x8086' and intel_card is None:
+                intel_card = path
         except OSError:
             continue
     load = -1.0
@@ -22,6 +49,8 @@ def read_sample(drm=Path('/sys/class/drm'), state=Path('/run/angelos-gpu-intel/s
             load = value
     except (OSError, ValueError):
         pass
+    if load < 0 and intel_card is not None:
+        load = _intel_sysfs_load(intel_card)
     return {'intel': '0x8086' in cards, 'count': len(cards), 'load': load}
 
 
