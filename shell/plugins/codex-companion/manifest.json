@@ -1,0 +1,21 @@
+{
+  "id": "codex-companion",
+  "name": "Codex Companion",
+  "version": "1.0.0",
+  "author": "angelOS",
+  "description": {"ru": "Помощник по лимитам OpenAI Codex: окна 5 ч / неделя и кредиты (когда провайдер их сообщает), токены за сегодня, живые сессии, «codex …» в лаунчере и быстрый вопрос без инструментов.", "en": "OpenAI Codex limits helper: 5-hour / weekly windows and credits (when the provider reports them), today's tokens, live sessions, “codex …” in the launcher and a tool-less quick question."},
+  "icon": "terminal",
+  "enabledByDefault": false,
+  "themes": ["pixel", "mac"],
+  "main": "Main.qml",
+  "barWidget": "BarWidget.qml",
+  "desktopTitle": "codex",
+  "desktopWidget": "Orb.qml",
+  "realms": ["heaven", "hell"],
+  "sidebarWidget": "SidebarBlock.qml",
+  "launcher": "Launcher.qml",
+  "settings": "Settings.qml",
+  "menu": [
+    { "label": "Codex: продолжить сессию", "icon": "terminal", "exec": "qs -c angelos ipc call codex resume" }
+  ]
+}

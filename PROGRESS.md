@@ -27,3 +27,11 @@
 `shell/shell.qml` рисует фон и нижнюю панель Quickshell: бренд, позиции 1–4, заголовок активного окна, часы, переключатель classic/relic и индикатор IPC. Для вложенного выхода `WL-1` в `session/umbriel.toml` задано `min_workspaces = 4`. Шрифт Jacquard 12 Hell и ассет damask перенесены с лицензией OFL 1.1.
 
 `session/run.fish` поднимает отдельную сессию с временными HOME/XDG и D-Bus, чистым Umbriel `ae24886b`, адаптером и оболочкой. Клавиши: `Mod+Return` (Mod = Alt), `Mod+Q`, `Mod+1..4`, `Mod+Shift+1..4`, `Mod+Escape`. В `~/mephisto-session.ezcM8B` отрисованы обе темы и получены снимки; в `~/mephisto-session.eaD06D` окно foot открыто через адаптер, переключение области 3 и обратно, закрытие окна и смена темы подтверждены `state.json` и снимками. Физическое нажатие клавиш, автозапуск и SDDM не проверены. [Подробности и снимки](PARITY.md#этап-1-адаптер-отдельная-сессия-и-панель)
+
+## Этап 1, продолжение: настоящая панель AngelOS на адаптере
+
+Временная `shell/shell.qml` заменена переносом настоящего AngelOS QML: в `shell/` лежат оригинальные `config`, `services`, `modules`, `widgets`, `assets`, `data`, `novel`, `plugins`. Файл `shell/shell.qml` теперь поднимает только `Background` и `Bar` из оригинала, без временной панели.
+
+`services/Niri.qml` переписан как фасад адаптера. Он сохраняет публичный API AngelOS (`workspaces`, `windows`, `focusWindow`, `focusWorkspace`, `moveWindowToWorkspace`, `layoutOf`, `titleOf` и сигналы), читает снимок `state.json` по `MEPHISTO_ADAPTER_SOCKET` и отправляет действия в адаптер. ID окон Umbriel — строки; фасад выдаёт им стабильные числовые псевдонимы и возвращает строку в действиях. Тема адаптера связана с `Config.settingsUi.skin`, поэтому `mephisto-ctl theme relic|classic` переключает настоящую панель.
+
+Проверено на чистой сборке `ae24886b` во вложенной сессии: оболочка загрузилась без ошибок конфигурации, `Background` и настоящая панель `Bar` отрисованы, показаны области 1–4 из снимка адаптера. Сняты `/tmp/mephisto-shots3/classic.png` и `relic.png`; они отличаются, значит смена скина работает. Предупреждения: нет шейдеров `.qsb`, нет `story/`, `scripts/privacy-look.py` и ключей niri — это ещё не перенесённые части. Исключённые темы (macOS/Golden Gate, Serp, Control Center) пока физически лежат в `modules/` для загрузки импортов; их удаление и чистка ссылок — следующий шаг.

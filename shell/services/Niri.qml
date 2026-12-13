@@ -1,0 +1,398 @@
+pragma Singleton
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+// MephistoOS: Niri facade backed by the Umbriel adapter.
+//
+// AngelOS QML speaks to niri through this singleton.  On MephistoOS the only
+// process that touches the compositor IPC is adapter/mephisto_adapter.py, so
+// this file keeps the public AngelOS API but reads the adapter snapshot and
+// sends adapter actions.  Umbriel window ids are strings; AngelOS expects
+// numbers, so each raw id gets a stable numeric alias for the shell.
+Singleton {
+    id: root
+
+    readonly property string socketPath: Quickshell.env("MEPHISTO_ADAPTER_SOCKET")
+        || ((Quickshell.env("XDG_RUNTIME_DIR") || "") + "/mephistoos-adapter/control.sock")
+    readonly property bool available: connected
+
+    property bool connected: false
+    property var state: ({})
+
+    property var windows: []
+    property var taskWindows: []
+    property var workspaces: []
+    property var allWorkspaces: []
+    property var casts: []
+
+    readonly property string hiddenPrefix: "angelos-minimized-"
+    readonly property string castTitle: "angelOS · ангел для OBS"
+    readonly property string plateTitle: "angelOS · Privacy для OBS"
+    property int castWindowId: -1
+    property int castWindowWs: -1
+    property int plateWindowId: -1
+    property int plateWindowWs: -1
+
+    property bool nativeMinimize: true
+    property bool minimizeProbed: true
+    property bool desktop10Supported: false
+    property bool desktop10Probed: true
+    property bool windowOpacity: false
+    property bool moveWithPointer: false
+    property bool deskZero: false
+    property bool pointerKnown: false
+    property bool pointerSeen: false
+    property bool ready: false
+
+    property int focusedWindowId: -1
+    property int focusLostId: -1
+    property real focusLostAt: 0
+    property int titleTick: 0
+    property var _layouts: ({})
+    property int layoutTick: 0
+    property var keyboardLayouts: []
+    property int currentLayout: 0
+    property bool overviewOpen: false
+
+    readonly property string focusedOutput: {
+        const ws = allWorkspaces.find(w => w.is_focused) || workspaces.find(w => w.is_focused);
+        return ws ? ws.output : "";
+    }
+    readonly property var focusedWindow: windows.find(w => w.id === focusedWindowId) || null
+    readonly property string layoutName: keyboardLayouts[currentLayout] || ""
+    readonly property string layoutShort: shortLayout(layoutName)
+
+    signal windowsReset()
+    signal workspaceActivated(var ws, bool focused)
+    signal hiddenActivated(var ws, var from)
+    signal restoreRequested(int id)
+    signal minimizeRequested(int id, string output, var rect, string snapshot)
+    signal windowMenuRequested(int id, string output, var pos, bool green)
+    signal windowSnapped(int id, string output, string zone, var area)
+    signal windowDraggedNearTop(int id, string output, var pos, bool dropped)
+    signal desksThrown(var hits)
+    signal layoutSwitched(string name)
+    signal configLoaded(bool failed)
+    signal windowClosed(int id)
+    signal windowOpened(int id)
+
+    // ------------------------------------------------------- raw id <-> alias
+    property var _idMap: ({})
+    property var _origId: ({})
+    property int _nextId: 0
+
+    function _alias(raw) {
+        const key = String(raw);
+        if (_idMap[key] !== undefined)
+            return _idMap[key];
+        _nextId += 1;
+        _idMap[key] = _nextId;
+        _origId[_nextId] = key;
+        return _nextId;
+    }
+
+    function _raw(id) {
+        return _origId[id] !== undefined ? _origId[id] : String(id);
+    }
+
+    // ----------------------------------------------------------- state ingest
+    function isHidden(ws) {
+        return !!ws && String(ws.name || "").indexOf(hiddenPrefix) === 0;
+    }
+
+    function _mapWorkspace(ws) {
+        return {
+            "id": ws.id,
+            "idx": ws.index,
+            "name": ws.name !== undefined ? String(ws.name) : String(ws.index),
+            "output": ws.output || "",
+            "is_active": !!ws.active,
+            "is_focused": !!ws.focused,
+            "is_urgent": !!ws.urgent,
+            "window_count": ws.window_count || 0
+        };
+    }
+
+    function _mapWindow(w) {
+        const id = _alias(w.id);
+        const column = w.column !== undefined ? w.column : 999;
+        const row = w.row !== undefined ? w.row : 999;
+        return {
+            "id": id,
+            "raw_id": String(w.id),
+            "workspace_id": w.workspace || "",
+            "app_id": w.app_id || "",
+            "title": w.title || "",
+            "is_focused": !!w.active || !!w.focused,
+            "is_floating": !!w.floating,
+            "is_minimized": !!w.minimized,
+            "is_urgent": !!w.urgent,
+            "output": w.output || "",
+            "layout": {
+                "pos_in_scrolling_layout": [column, row],
+                "x": w.x || 0,
+                "y": w.y || 0,
+                "width": w.w || 0,
+                "height": w.h || 0
+            }
+        };
+    }
+
+    function _ingest(line) {
+        let message;
+        try {
+            message = JSON.parse(line);
+        } catch (error) {
+            return;
+        }
+        if (!message || message.type !== "state")
+            return;
+
+        const first = !ready;
+        state = message;
+        connected = message.connected === true;
+
+        const workspaceList = Array.isArray(message.workspaces) ? message.workspaces : [];
+        allWorkspaces = workspaceList.map(_mapWorkspace);
+        workspaces = allWorkspaces.filter(w => !isHidden(w) && w.idx !== 0);
+
+        const windowList = Array.isArray(message.windows) ? message.windows : [];
+        const mapped = windowList.map(_mapWindow);
+        const focused = mapped.find(w => w.is_focused);
+        if (focused)
+            focusedWindowId = focused.id;
+        windows = mapped;
+        taskWindows = mapped;
+
+        ready = true;
+        if (first)
+            windowsReset();
+    }
+
+    // ----------------------------------------------------------- adapters out
+    function _send(message) {
+        if (!socket.connected)
+            return;
+        socket.write(JSON.stringify(message) + "\n");
+        socket.flush();
+    }
+
+    function _action(action, extra) {
+        const message = Object.assign({
+            "type": "action",
+            "action": action
+        }, extra || {});
+        _send(message);
+    }
+
+    Socket {
+        id: socket
+        path: root.socketPath
+        connected: true
+        parser: SplitParser {
+            onRead: (line) => root._ingest(line)
+        }
+        onConnectionStateChanged: {
+            if (connected) {
+                root._send({
+                    "type": "get-state"
+                });
+            } else {
+                root.connected = false;
+                retry.restart();
+            }
+        }
+        onError: (error) => {
+            root.connected = false;
+            retry.restart();
+        }
+    }
+
+    Timer {
+        id: retry
+        interval: 750
+        repeat: true
+        running: false
+        onTriggered: {
+            if (!socket.connected)
+                socket.connected = true;
+        }
+    }
+
+    // ------------------------------------------------------------- public API
+    function shortLayout(name) {
+        if (!name)
+            return "";
+        const map = {
+            "English (US)": "EN", "Russian": "RU", "Ukrainian": "UA",
+            "German": "DE", "French": "FR", "Japanese": "JP",
+            "Belarusian": "BY", "Kazakh": "KZ"
+        };
+        if (map[name])
+            return map[name];
+        const m = name.match(/\(([A-Z]{2})\)/);
+        return m ? m[1] : name.slice(0, 2).toUpperCase();
+    }
+
+    function titleOf(w) {
+        titleTick;
+        return w ? w.title || "" : "";
+    }
+
+    function layoutOf(w) {
+        layoutTick;
+        return w ? _layouts[w.id] || w.layout || null : null;
+    }
+
+    function withLayouts(list) {
+        layoutTick;
+        return list.map(w => {
+            const l = _layouts[w.id];
+            return l && l !== w.layout ? Object.assign({}, w, { "layout": l }) : w;
+        });
+    }
+
+    function workspacesOn(output) {
+        return workspaces.filter(w => w.output === output);
+    }
+
+    function activeWorkspace(output) {
+        return workspaces.find(w => w.output === output && w.is_active) || null;
+    }
+
+    function windowsOn(wsId) {
+        return windows.filter(w => w.workspace_id === wsId);
+    }
+
+    function workspaceById(id) {
+        return workspaces.find(w => w.id === id) || allWorkspaces.find(w => w.id === id) || null;
+    }
+
+    function sortedWindows(list) {
+        return list.slice().sort((a, b) => {
+            const wa = workspaceById(a.workspace_id), wb = workspaceById(b.workspace_id);
+            const oa = wa ? wa.output + ":" + ("00" + wa.idx).slice(-3) : "~";
+            const ob = wb ? wb.output + ":" + ("00" + wb.idx).slice(-3) : "~";
+            if (oa !== ob)
+                return oa < ob ? -1 : 1;
+            const pa = a.layout && a.layout.pos_in_scrolling_layout ? a.layout.pos_in_scrolling_layout : [999, 999];
+            const pb = b.layout && b.layout.pos_in_scrolling_layout ? b.layout.pos_in_scrolling_layout : [999, 999];
+            return pa[0] - pb[0] || pa[1] - pb[1] || a.id - b.id;
+        });
+    }
+
+    function zeroDesk(output) {
+        return allWorkspaces.find(w => w.output === output && w.idx === 0) || null;
+    }
+
+    function shiftDeskKeys(map, output) {
+        const out = {};
+        for (const k in map || {}) {
+            const m = k.match(/^(.*):([0-9]+)$/);
+            out[m && m[1] === output ? output + ":" + (Number(m[2]) + 1) : k] = map[k];
+        }
+        return out;
+    }
+
+    function _workspacePosition(id) {
+        const ws = workspaceById(id);
+        return ws ? ws.idx : Number(id);
+    }
+
+    // ---------------------------------------------------------------- actions
+    function action(name, args) {
+        const a = args || {};
+        if (name === "FocusWorkspace") {
+            const ref = a.reference || {};
+            focusWorkspace(ref.Id !== undefined ? ref.Id : ref.Index);
+        } else if (name === "FocusWindow") {
+            focusWindow(a.id);
+        } else if (name === "CloseWindow") {
+            closeWindow(a.id);
+        } else if (name === "MoveWindowToWorkspace") {
+            const ref = a.reference || {};
+            moveWindowToWorkspace(a.window_id !== undefined ? a.window_id : a.id, ref.Index);
+        } else if (name === "MinimizeWindow") {
+            _action("window-minimize", { "window": _raw(a.id) });
+        } else if (name === "Quit") {
+            _action("session-quit", { "skip_confirmation": true });
+        }
+        // Other niri actions have no Umbriel adapter equivalent yet.
+    }
+
+    function focusWorkspace(id) {
+        _action("workspace-switch", { "workspace": _workspacePosition(id) });
+    }
+
+    function focusWindow(id) {
+        _action("window-focus", { "window": _raw(id) });
+    }
+
+    function closeWindow(id) {
+        _action("window-close", { "window": _raw(id) });
+    }
+
+    function moveWindowToWorkspace(id, wsIdx) {
+        _action("window-move-to-workspace", {
+            "window": _raw(id),
+            "workspace": Number(wsIdx)
+        });
+    }
+
+    function fullscreenWindow(id) {
+    }
+    function maximizeWindow(id) {
+    }
+    function toggleFloating(id) {
+    }
+    function moveWindowToMonitor(id, output) {
+    }
+    function switchLayout(next) {
+    }
+    function openSpareDesk(output, windowId) {
+    }
+    function powerOffMonitors() {
+    }
+    function toggleOverview() {
+    }
+    function quit() {
+        _action("session-quit", { "skip_confirmation": true });
+    }
+
+    function pointer(cb) {
+        if (cb)
+            cb(null);
+    }
+
+    function request(obj, cb, quiet) {
+        if (typeof obj === "string") {
+            // PointerPosition and other angel-niri queries are not available.
+            if (cb)
+                cb(null, null);
+            return;
+        }
+        const act = obj ? obj.Action : null;
+        if (!act) {
+            if (cb)
+                cb({}, null);
+            return;
+        }
+        const name = Object.keys(act)[0];
+        action(name, act[name] || {});
+        if (cb)
+            cb({}, null);
+    }
+
+    // Old IPC helpers kept so callers that reference them do not break.
+    property var _queue: []
+    property var _current: null
+    function _pump() {
+    }
+    function _setWorkspaces(list) {
+        allWorkspaces = list;
+        workspaces = list.filter(w => !isHidden(w) && w.idx !== 0);
+    }
+}

@@ -1,0 +1,241 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import qs.config
+import qs.services
+import qs.widgets
+import qs.modules.bar
+
+// Wi-Fi on the bar (issue #19): signal bars, and a panel to switch Wi-Fi,
+// pick a network (password right there), disconnect. Scans only while open.
+PxButton {
+    id: root
+
+    // screen readers (widgets/A11y.js): what this icon is
+    Accessible.name: "Wi-Fi"
+    Accessible.description: !Wifi.enabled ? I18n.t("выключен", "off") : !Wifi.connected ? I18n.t("не подключён", "not connected") : I18n.t("подключён", "connected")
+
+    property bool above: true
+
+    compact: true
+    flat: true
+    icon: !Wifi.enabled ? "wifiOff" : !Wifi.connected ? "wifiOff" : ["wifi1", "wifi1", "wifi2", "wifi", "wifi"][Wifi.bars(Wifi.strength)]
+    checked: pop.visible
+    onClicked: pop.toggle()
+    onRightClicked: Wifi.setEnabled(!Wifi.enabled)
+
+    // built when the pointer comes to the button, gone a while after it closed (LazyPopup)
+    LazyPopup {
+        id: pop
+        panelId: "wifi"
+        anchorItem: root
+        warm: root.hovered
+        BarPopup {
+            id: panel
+            panelId: "wifi"
+            anchorItem: root
+            above: root.above
+            title: I18n.exe("wi-fi")
+            icon: "wifi"
+            contentWidth: Theme.u * 150
+            contentHeight: Math.min(Theme.u * 190, col.implicitHeight)
+            onVisibleChanged: {
+                if (visible) {
+                    Wifi.scanners++;
+                    settle.stop();
+                    panel.sync();
+                } else {
+                    Wifi.scanners = Math.max(0, Wifi.scanners - 1);
+                }
+            }
+            // The reports come in bursts: a scan drops the access points one by one and adds them
+            // back (19 → 1 → 18 in a few hundred milliseconds). Fed straight to a Repeater that
+            // rebuilt every row on every step — the 100 % stalls and the list blinking. The list
+            // is a ListModel that is synced 400 ms after the last report: rows whose network did
+            // not change stay, a network that appeared or left costs its own row, not twelve.
+            // A level that moved repaints the icon of the row it belongs to (`netMap`).
+            property var netMap: ({})
+            property double goodAt: 0
+            ListModel {
+                id: netList
+            }
+            function sync() {
+                // Wi-Fi off: nothing to keep
+                if (!Wifi.enabled) {
+                    netMap = ({});
+                    netList.clear();
+                    return;
+                }
+                const list = Wifi.networks;
+                // a scan takes the access points away (all but the one in use stay for a moment)
+                // and brings them back: that empty list is a moment of the scan, not the networks
+                // gone — keep the rows we have
+                if (list.length <= 1 && netList.count > 1 && Date.now() - goodAt < 6000) {
+                    settle.restart();
+                    return;
+                }
+                const names = [], map = ({});
+                for (const n of list) {
+                    if (!n || !n.name || map[n.name])
+                        continue;
+                    if (names.length >= 12)
+                        break;
+                    names.push(n.name);
+                    map[n.name] = n;
+                }
+                if (list.length > 1)
+                    goodAt = Date.now();
+                netMap = map;
+                for (let i = netList.count - 1; i >= 0; i--)
+                    if (!names.includes(netList.get(i).ssid))
+                        netList.remove(i);
+                for (let i = 0; i < names.length; i++) {
+                    if (i < netList.count && netList.get(i).ssid === names[i])
+                        continue;
+                    let at = -1;
+                    for (let k = i + 1; k < netList.count; k++)
+                        if (netList.get(k).ssid === names[i]) {
+                            at = k;
+                            break;
+                        }
+                    if (at >= 0)
+                        netList.move(at, i, 1);
+                    else
+                        netList.insert(i, {
+                            "ssid": names[i]
+                        });
+                }
+                while (netList.count > names.length)
+                    netList.remove(netList.count - 1);
+            }
+            Timer {
+                id: settle
+                interval: 400
+                onTriggered: panel.sync()
+            }
+            Connections {
+                target: Wifi
+                enabled: panel.visible
+                function onNetworksChanged() {
+                    settle.restart();
+                }
+            }
+            // the popup is built on hover before the click: it opens with its list, at its height
+            Component.onCompleted: panel.sync()
+
+            Flickable {
+                anchors.fill: parent
+                contentHeight: col.implicitHeight
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                Column {
+                    id: col
+                    width: parent.width
+                    spacing: Theme.u * 3
+
+                    Row {
+                        width: parent.width
+                        spacing: Theme.u * 3
+                        PxToggle {
+                            anchors.verticalCenter: parent.verticalCenter
+                            checked: Wifi.enabled
+                            onToggled: c => Wifi.setEnabled(c)
+                        }
+                        Column {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: parent.width - Theme.u * 40
+                            PxText {
+                                width: parent.width
+                                elide: Text.ElideRight
+                                font.bold: true
+                                text: !Wifi.hardwareEnabled ? I18n.t("выключен кнопкой / в BIOS", "switched off in hardware") : !Wifi.enabled ? I18n.t("Wi-Fi выключен", "Wi-Fi is off") : Wifi.connected ? Wifi.connected.name : I18n.t("не подключено", "not connected")
+                            }
+                            PxText {
+                                visible: Wifi.enabled && !!Wifi.connected
+                                text: Wifi.connectivityText + " · " + Math.round(Wifi.strength * 100) + "%"
+                                kind: "tiny"
+                                dim: true
+                            }
+                        }
+                    }
+                    PxText {
+                        visible: Wifi.lastError !== ""
+                        width: parent.width
+                        wrapMode: Text.Wrap
+                        text: Wifi.lastError
+                        kind: "tiny"
+                        color: Theme.danger
+                    }
+
+                    Repeater {
+                        model: netList
+                        PxButton {
+                            id: net
+                            required property string ssid
+                            readonly property var entry: panel.netMap[net.ssid] || null
+                            width: col.width
+                            flat: true
+                            checked: !!entry && entry.connected
+                            onClicked: {
+                                if (!entry || entry.connected)
+                                    return;
+                                if (Wifi.needsPassword(entry)) {
+                                    panel.visible = false;
+                                    Wifi.askPassword(entry);
+                                } else {
+                                    Wifi.connect(entry);
+                                }
+                            }
+                            Row {
+                                anchors.verticalCenter: parent.verticalCenter
+                                x: Theme.u * 3
+                                spacing: Theme.u * 3
+                                PxIcon {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    name: net.entry ? ["wifi1", "wifi1", "wifi2", "wifi", "wifi"][Wifi.bars(net.entry.signalStrength)] : "wifi1"
+                                }
+                                PxText {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: col.width - Theme.u * 58
+                                    elide: Text.ElideRight
+                                    text: (net.entry ? net.entry.name : net.ssid) + (net.entry && Wifi.pending === net.entry.name ? I18n.t("  · подключаю…", "  · connecting…") : "")
+                                    font.bold: !!net.entry && net.entry.connected
+                                }
+                                PxIcon {
+                                    visible: !!net.entry && Wifi.secured(net.entry)
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    name: "lock"
+                                    pixel: Math.max(1, Theme.u - 1)
+                                }
+                            }
+                            // the connected one: disconnect
+                            PxButton {
+                                visible: !!net.entry && net.entry.connected
+                                anchors.right: parent.right
+                                anchors.rightMargin: Theme.u * 2
+                                anchors.verticalCenter: parent.verticalCenter
+                                compact: true
+                                icon: "close"
+                                onClicked: Wifi.disconnect(net.entry)
+                            }
+                        }
+                    }
+                    PxText {
+                        visible: Wifi.enabled && netList.count === 0
+                        text: I18n.t("ищу сети…", "looking for networks…")
+                        dim: true
+                    }
+                    PxButton {
+                        compact: true
+                        icon: "gear"
+                        text: I18n.t("Настройки сети", "Network settings")
+                        onClicked: {
+                            panel.visible = false;
+                            Shell.openSettings("network");
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
