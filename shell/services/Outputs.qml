@@ -249,7 +249,8 @@ Singleton {
                 "modes": modes,
                 "current_mode": Math.max(0, modes.findIndex(m => m.current)),
                 "logical": { "scale": item.scale || 1, "x": (item.position || {}).x || 0, "y": (item.position || {}).y || 0, "transform": "Normal" },
-                "vrr_enabled": false
+                "vrr_enabled": false,
+                "hdr": !!item.hdr
             };
         }
         // Unrelated adapter updates must preserve pending edits in Settings.
@@ -266,6 +267,7 @@ Singleton {
                 "x": o[name].logical.x,
                 "y": o[name].logical.y,
                 "vrr": false,
+                "hdr": false,
                 "off": false
             };
         }

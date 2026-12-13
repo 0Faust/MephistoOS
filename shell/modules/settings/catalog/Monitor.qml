@@ -263,6 +263,12 @@ CatPage {
             checked: page.d ? page.d.vrr : false
             onToggled: c => Outputs.set(page.selected, "vrr", c)
         }
+        CatToggle {
+            label: "HDR"
+            hint: I18n.t("Включить HDR на этом выходе, если монитор поддерживает.", "Enable HDR on this output if the display supports it.")
+            checked: page.d ? !!page.d.hdr : false
+            onToggled: c => Outputs.set(page.selected, "hdr", c)
+        }
     }
     CatGroup {
         name: "brightness-colour"
