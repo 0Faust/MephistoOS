@@ -1,24 +1,60 @@
 # MephistoOS
 
-Перенос оболочки AngelOS `1528dfb4` на Umbriel `ae24886b`. Утверждены темы classic и relic; Golden Gate и Control Center исключены.
+Оболочка рабочего стола на базе [Umbriel](https://github.com/noctalia-dev/umbriel) (`ae24886b`) и Quickshell, производная от форка [0Faust/AngelOS-Dotfiles](https://github.com/0Faust/AngelOS-Dotfiles) (`1528dfb4`) и upstream [MixaDoDs/AngelOS-Dotfiles](https://github.com/MixaDoDs/AngelOS-Dotfiles).
 
-## Этап 1
+Утверждённые темы — **`classic`** и **`relic`** (1:1). Исключённые темы (`Golden Gate`, `Serp`, `Desktop 10`, `Win10`, `Windose`, `Stream`, `Control Center`) удалены; профиль с удалённым скином автоматически переходит на `classic`.
 
-Запуск отдельной сессии во вложенном окне текущего Wayland-сеанса:
+## Архитектура
 
-```fish
+- **Единый адаптер композитора:** [`adapter/mephisto_adapter.py`](adapter/mephisto_adapter.py) — единственный процесс, говорящий с IPC Umbriel. Оболочка и CLI общаются только через его Unix-сокет (`control.sock`) и `state.json`.
+- **Транзакционное сохранение TOML:** [`adapter/toml_txn.py`](adapter/toml_txn.py) — `flock`, бэкап, проверка `umbriel config validate -c`, атомарная замена и таймер автоотката для мониторов (`--confirm-timeout`).
+- **Изоляция от AngelOS:** настройки MephistoOS хранятся в `~/.config/mephistoos`, логи — в `~/.local/state/mephistoos/`, поэтому рабочий `~/.config/angelos` и `niri` не затрагиваются.
+
+## Установка и запуск
+
+```sh
 cd ~/MephistoOS
-fish session/run.fish
+./install.sh --dry-run
+./install.sh
 ```
 
-Чистый Umbriel ожидается в `~/umbriel-ae24886b/build/umbriel`; другой путь задаётся через `MEPHISTO_UMBRIEL`. Скрипт создаёт временные HOME/XDG и D-Bus, не трогает рабочий AngelOS и niri. Временный каталог `~/mephisto-session.XXXXXX` остаётся для логов.
+Регистрация отдельной Wayland-сессии в SDDM (рядом с `niri.desktop`):
 
-Клавиши: `Mod+Return` (Mod = Alt) — foot, `Mod+Q` — закрыть окно, `Mod+1..4` — рабочая область, `Mod+Shift+1..4` — перенести окно, `Mod+Escape` — подтверждение выхода.
+```sh
+sudo ln -sf ~/MephistoOS/session/mephistoos-session.sh /usr/local/bin/mephistoos-session
+sudo install -m 644 ~/MephistoOS/session/mephistoos.desktop /usr/share/wayland-sessions/mephistoos.desktop
+```
 
-Снимки обеих тем и сравнение с AngelOS:
+Вложенная тестовая сессия (без выхода из текущего сеанса):
 
 ```fish
-fish session/run.fish --screenshot screenshots/stage1
+fish ~/MephistoOS/session/run.fish
 ```
 
-Архитектура и статусы: [PARITY.md](PARITY.md). Ход работ: [PROGRESS.md](PROGRESS.md). Пробы Umbriel: [probes/README.md](probes/README.md).
+## Управление живой сессией (`mephisto`)
+
+- `mephisto restart` — перезапустить только Quickshell (окна и Umbriel сохраняются)
+- `mephisto reload` — провалидировать и перечитать конфиг Umbriel + перезапустить Quickshell
+- `mephisto privacy on|off|toggle|status` — приватность трансляции (`block_capture`)
+- `mephisto log` — живой лог `~/.local/state/mephistoos/shell.log`
+
+## Основные клавиши (сессия Umbriel, `Mod = Super`)
+
+- `Super+Return` (`foot`), `Super+T` (`kitty`), `Super+E` (файлы), `Super+Space` (лаунчер), `Super+S` (настройки)
+- `Alt+Tab` / `Alt+Shift+Tab` (переключатель окон), `Super+Tab` / `F9` (обзор столов)
+- `Print` / `Super+Shift+S` (Circle-скриншот с OCR/выделением/редактором), `Super+Shift+R` (запись области), `Super+V` (буфер обмена)
+- `Super+Ctrl+W` (обои), `Super+Ctrl+T` (смена скина), `Super+/` (шпаргалка клавиш), `Super+Shift+X` (приватность трансляции)
+- `Super+Ctrl+Shift+M` (переключение раскладок Umbriel: `scrolling` / `dwindle` / `master` / `stacking`), `Super+\`` / `Super+Shift+\`` (`scratchpad`)
+- `Super+Ctrl+Shift+R` (перезапуск оболочки), **`Super+Shift+E`** (мгновенный выход в SDDM)
+
+## Замер производительности против AngelOS (`angelos2`)
+
+```sh
+python3 ~/MephistoOS/probes/mephisto_baseline.py --out ~/mephisto-bench --warmup 30 --duration 120
+```
+
+## Документация и лицензии
+
+- Матрица паритета: [PARITY.md](PARITY.md)
+- Журнал этапов: [PROGRESS.md](PROGRESS.md)
+- Лицензия и атрибуции: [LICENSE](LICENSE) · [CREDITS.md](CREDITS.md) · [THIRD-PARTY.md](THIRD-PARTY.md)
