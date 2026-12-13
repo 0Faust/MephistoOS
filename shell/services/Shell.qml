@@ -411,7 +411,7 @@ Singleton {
                 const sz = l ? l.window_size : null;
                 if (!sz || !(sz[0] > 0) || !(sz[1] > 0))
                     continue;
-                if (/^(kitty|foot|alacritty|org\.wezfurlong\.wezterm|com\.mitchellh\.ghostty|konsole|org\.kde\.konsole|quickshell|angelos)/i.test(String(w.app_id || "")))
+                if (/^(quickshell|angelos)/i.test(String(w.app_id || "")))
                     continue;
                 const pos = l.tile_pos_in_workspace_view;
                 const x = pos ? pos[0] : 0, y = pos ? pos[1] : 0;
