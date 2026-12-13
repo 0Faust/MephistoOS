@@ -1,0 +1,14 @@
+1528dfb4cc31edd41f7e8460926c9acdbe4724a2
+config: ok (/home/faust/MephistoOS/probes/config.toml)
+b31e3d2c5b2a005951a4bdea64a68fd254c041ad063e435f406d50735ac83fcb  audit/umbriel-patches/01-zoom-toggle.patch
+5511f025f7007dde87bf142c2268487cf29533d2b02f2a49845dba2d1d5b8b85  audit/umbriel-patches/02-cursor-environment.patch
+Python OK probes/baseline.py
+Python OK probes/gesture.py
+Python OK probes/umbriel.py
+GLSL ES 100 syntax OK (test wrapper)
+Error: error connecting to the niri socket
+
+Caused by:
+    Operation not permitted (os error 1)
+dbus-daemon[16]: Failed to start message bus: Failed to bind socket "/tmp/dbus-NH8xXnF74R": Operation not permitted
+dbus-run-session: EOF reading address from bus daemon

@@ -63,3 +63,7 @@ angel-niri добавляет нативное сворачивание и сн�
 Исходная ведомость перечисляет OFL для Pixeloid, Pixelify Sans, Caveat, Jacquard и Departure Mono, MIT для Cozette, CC BY 4.0 для Pixora, отдельные лицензии наборов пиктограмм и GPLv3 для SDDM pixel-cyberpunk. Для пиксельного арта и фонов сохранить авторские записи. В THIRD-PARTY.md указаны три изображения Wallhaven и четыре звука osu-mini с неизвестным происхождением. В CREDITS.md у pc-kit нет опубликованной лицензии. Перед распространением сверить включённые файлы с notices и разрешениями, в особенности дополнительные ресурсы Relic и внешних плагинов. [Ведомость исходного проекта](https://github.com/0Faust/AngelOS-Dotfiles/blob/62998e1e/THIRD-PARTY.md) · [Заимствования форка](https://github.com/0Faust/AngelOS-Dotfiles/blob/62998e1e/CREDITS.md)
 
 [Плагин батареи](https://github.com/0Faust/battery-meter) · [Смена измерения](https://github.com/0Faust/realm-toggle) · [Каталог](https://github.com/0Faust/angelos-community-registry)
+
+## Решения после аудита
+
+Утверждены classic и relic из 1528dfb4, единый адаптер и встроенная игра AngelOS с ангелом и адом. Golden Gate со всеми его функциями исключён. Control Center удалён намеренно. Для миниатюр, ScreenQuake, drag/throw и приватности подготовлены [предварительные пробы](probes/README.md). TOML принят локальным валидатором. Графические статусы матрицы остаются открытыми.

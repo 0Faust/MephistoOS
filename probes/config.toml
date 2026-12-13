@@ -1,0 +1,15 @@
+[effects]
+in_capture = true
+
+[effects.preset.quake]
+kind = "screen"
+shader = "quake.glsl"
+
+[[window_rule]]
+match.app_id = "^mephisto-probe-"
+default_floating = true
+default_floating_size_px = { width = 320, height = 200 }
+
+[[window_rule]]
+match.app_id = "^mephisto-probe-private$"
+block_capture = true

@@ -1,0 +1,86 @@
+diff --git a/src/input/cursor.cpp b/src/input/cursor.cpp
+index ee2680bbdfd44ad5e7d695a23e509e328e068345..b592e49013511e7f1921233ef2d859085770379d 100644
+--- a/src/input/cursor.cpp
++++ b/src/input/cursor.cpp
+@@ -140,6 +140,22 @@ namespace umbriel {
+     const Config::Input::Cursor& configured = config().input.cursor;
+     m_xcursorTheme = configured.theme;
+     m_xcursorSize = configured.size;
++    if (m_xcursorTheme.empty()) {
++      if (const char* env = std::getenv("XCURSOR_THEME")) {
++        m_xcursorTheme = env;
++      }
++    }
++    if (m_xcursorSize <= 0) {
++      if (const char* env = std::getenv("XCURSOR_SIZE")) {
++        try {
++          m_xcursorSize = std::stoi(env);
++        } catch (...) {
++        }
++      }
++    }
++    if (m_xcursorSize <= 0) {
++      m_xcursorSize = 24;
++    }
+     m_xcursorManager =
+         wlr_xcursor_manager_create(m_xcursorTheme.empty() ? nullptr : m_xcursorTheme.c_str(), m_xcursorSize);
+ 
+@@ -249,20 +265,38 @@ namespace umbriel {
+     updateHideTimer();
+     cancelHotCorner();
+     updateHotCorner();
+-    if (configured.theme == m_xcursorTheme && configured.size == m_xcursorSize) {
++    std::string theme = configured.theme;
++    if (theme.empty()) {
++      if (const char* env = std::getenv("XCURSOR_THEME")) {
++        theme = env;
++      }
++    }
++    int size = configured.size;
++    if (configured.theme.empty()) {
++      if (const char* env = std::getenv("XCURSOR_SIZE")) {
++        try {
++          size = std::stoi(env);
++        } catch (...) {
++        }
++      }
++    }
++    if (size <= 0) {
++      size = 24;
++    }
++    if (theme == m_xcursorTheme && size == m_xcursorSize) {
+       return;
+     }
+ 
+     wlr_xcursor_manager* manager =
+-        wlr_xcursor_manager_create(configured.theme.empty() ? nullptr : configured.theme.c_str(), configured.size);
++        wlr_xcursor_manager_create(theme.empty() ? nullptr : theme.c_str(), size);
+     if (manager == nullptr) {
+       return;
+     }
+ 
+     wlr_xcursor_manager* oldManager = m_xcursorManager;
+     m_xcursorManager = manager;
+-    m_xcursorTheme = configured.theme;
+-    m_xcursorSize = configured.size;
++    m_xcursorTheme = theme;
++    m_xcursorSize = size;
+ 
+     const bool hasXwaylandClientCursor = m_clientCursorFromXwayland && m_clientCursorSurface != nullptr;
+     if (hasXwaylandClientCursor) {
+diff --git a/src/server/server.cpp b/src/server/server.cpp
+index 4b506d0da0c883aa291dfffff65baf917b251770..903ba1ab4753e4a0c9953a2089580f91a3e6b638 100644
+--- a/src/server/server.cpp
++++ b/src/server/server.cpp
+@@ -1127,6 +1127,11 @@ namespace umbriel {
+       }
+     }
+     applyConfiguredEnvironment();
++    // The cursor manager is created before the configured environment is applied, so re-apply now that XCURSOR_THEME
++    // and XCURSOR_SIZE from [environment] are visible.
++    if (m_cursor != nullptr) {
++      m_cursor->applyConfig();
++    }
+ 
+     // Initial libinput switch events are dispatched synchronously inside
+     // wlr_backend_start(). Publish their settled aggregate only after IPC and

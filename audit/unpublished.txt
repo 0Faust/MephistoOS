@@ -1,0 +1,68 @@
+d57c8cbd59077602b5543a7fc6a5445f52b40656 Sync AngelOS upstream through d94da02b and pin angel-niri fec5ec0f
+161feaef1be5318e8c4d5252685d8e19bbeade3c Handle older palettes when rendering Niri and fix fork sync lint
+8d050a7f646d76bfc74732131dd73265b600a9d6 Fix shell checks blocking the AngelOS update validation
+26dc0f3b7ceb1906b0c5c92f42d165067474dde1 Report all failed checks even when UI logs are long
+11c8ca1c6529c906aedbbe26672388898a5ee8e9 Remove Control Center from the desktop, menu bar and shortcuts
+1528dfb4cc31edd41f7e8460926c9acdbe4724a2 Preserve local main commits when reinstalling the fork
+M	.config/alacritty/themes/angelos.toml
+M	.config/fastfetch/config.jsonc
+M	.config/foot/themes/angelos
+M	.config/gtk-3.0/angelos.css
+M	.config/gtk-4.0/angelos.css
+M	.config/kitty/themes/angelos.conf
+M	.config/niri/angelos.kdl
+M	.config/niri/cfg/animation.kdl
+M	.config/niri/cfg/keybinds-common.kdl
+M	.config/quickshell/angelos/README.md
+M	.config/quickshell/angelos/bin/angelos
+M	.config/quickshell/angelos/config/SettingsSchema.qml
+M	.config/quickshell/angelos/config/Theme.qml
+M	.config/quickshell/angelos/data/angel-niri.json
+M	.config/quickshell/angelos/docs/GOLDEN-GATE.md
+M	.config/quickshell/angelos/modules/Ipc.qml
+M	.config/quickshell/angelos/modules/alttab/AltTabWin10.qml
+M	.config/quickshell/angelos/modules/background/Background.qml
+M	.config/quickshell/angelos/modules/bar/BarItem.qml
+M	.config/quickshell/angelos/modules/bar/StartTiles.qml
+D	.config/quickshell/angelos/modules/bar/parts/ControlCenterButton.qml
+M	.config/quickshell/angelos/modules/bar/parts/Tasks.qml
+D	.config/quickshell/angelos/modules/controlcenter/ControlCenterWindow.qml
+D	.config/quickshell/angelos/modules/mac/MacControlCenter.qml
+M	.config/quickshell/angelos/modules/mac/MacDesks.qml
+M	.config/quickshell/angelos/modules/mac/MacDesktop.qml
+M	.config/quickshell/angelos/modules/mac/MacMenuBar.qml
+M	.config/quickshell/angelos/modules/notifications/Desktop10Toast.qml
+M	.config/quickshell/angelos/modules/settings/catalog/Appearance.qml
+M	.config/quickshell/angelos/modules/settings/catalog/Fonts.qml
+M	.config/quickshell/angelos/modules/settings/catalog/Mac.qml
+M	.config/quickshell/angelos/modules/settings/catalog/Sfx.qml
+M	.config/quickshell/angelos/modules/settings/tree.json
+M	.config/quickshell/angelos/modules/settings/views/Desktop10View.qml
+M	.config/quickshell/angelos/scripts/angel-niri-install.sh
+M	.config/quickshell/angelos/scripts/fork-sync-upstream.sh
+M	.config/quickshell/angelos/scripts/game-setup.sh
+M	.config/quickshell/angelos/scripts/render-templates.py
+M	.config/quickshell/angelos/scripts/test-ui.sh
+M	.config/quickshell/angelos/services/Awake.qml
+M	.config/quickshell/angelos/services/BarLayout.qml
+M	.config/quickshell/angelos/services/Capture.qml
+D	.config/quickshell/angelos/services/ControlCenter.qml
+M	.config/quickshell/angelos/services/DeskMenu.qml
+M	.config/quickshell/angelos/services/Gestures.qml
+M	.config/quickshell/angelos/services/GoldenGate.qml
+M	.config/quickshell/angelos/services/SettingsTree.qml
+M	.config/quickshell/angelos/shell.qml
+M	.config/quickshell/angelos/templates/keybinds/keybinds-common.kdl
+M	.config/quickshell/angelos/tests/session/run.sh
+M	.config/quickshell/angelos/tests/settings/test_tree.py
+M	.config/quickshell/angelos/tests/theme/test_switch.py
+M	.config/quickshell/angelos/widgets/MacIcons.js
+M	README.md
+M	README.ru.md
+M	install-fork.sh
+M	installer/steps/10-keyboard.sh
+M	installer/steps/30-packages.sh
+M	installer/steps/60-shell.sh
+M	scripts/check.sh
+M	scripts/demo/SHOTLIST.md
+M	scripts/demo/shots.sh

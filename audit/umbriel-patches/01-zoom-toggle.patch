@@ -1,0 +1,85 @@
+From 8c24f1d7b4c21198b2e65cb37ee89e06d146a399 Mon Sep 17 00:00:00 2001
+From: 0Faust <0faust@users.noreply.github.com>
+Date: Sat, 12 Dec 2026 19:23:15 +0200
+Subject: [PATCH] Add zoom-toggle action for AngelOS camera support
+
+---
+ src/config/keybind_parse.cpp  |  1 +
+ src/config/keybind_parse.h    |  1 +
+ src/scene/cheatsheet_rows.cpp |  1 +
+ src/server/actions.cpp        | 16 ++++++++++++++++
+ 4 files changed, 19 insertions(+)
+
+diff --git a/src/config/keybind_parse.cpp b/src/config/keybind_parse.cpp
+index 7fb96179aa4282fd45e936f9a3146c4146dba235..8cc5ea3f8fc79583b7485afcd27b71c5cbf6f19d 100644
+--- a/src/config/keybind_parse.cpp
++++ b/src/config/keybind_parse.cpp
+@@ -700,6 +700,7 @@ namespace umbriel {
+         {"zoom-in", "", "Magnify the output under the pointer one step", KeybindAction::ZoomIn},
+         {"zoom-out", "", "Zoom the output under the pointer out one step", KeybindAction::ZoomOut},
+         {"zoom-reset", "", "Unzoom the output under the pointer", KeybindAction::ZoomReset},
++        {"zoom-toggle", "", "Toggle magnification of the output under the pointer", KeybindAction::ZoomToggle},
+     };
+ 
+   } // namespace
+diff --git a/src/config/keybind_parse.h b/src/config/keybind_parse.h
+index 307b0d79493a9cfdd19491f1979aa735aae4fdd7..e39bf2daf55aec2cbbeec95ff0c3a9b68eb28a40 100644
+--- a/src/config/keybind_parse.h
++++ b/src/config/keybind_parse.h
+@@ -96,6 +96,7 @@ namespace umbriel {
+     ZoomIn,
+     ZoomOut,
+     ZoomReset,
++    ZoomToggle,
+     ScreenCastClear,
+     ScreenCastSetOutput,
+     ScreenCastSetWindow,
+diff --git a/src/scene/cheatsheet_rows.cpp b/src/scene/cheatsheet_rows.cpp
+index 765e7ee44fa48c11bde99ab7d715ff5ed93d105c..734ca2c59b8f6c261b28794f0e4740733a7f7de5 100644
+--- a/src/scene/cheatsheet_rows.cpp
++++ b/src/scene/cheatsheet_rows.cpp
+@@ -569,6 +569,7 @@ namespace {
+     case A::ZoomIn:
+     case A::ZoomOut:
+     case A::ZoomReset:
++    case A::ZoomToggle:
+     case A::DpmsOff:
+     case A::DpmsOn:
+     case A::OutputDisable:
+diff --git a/src/server/actions.cpp b/src/server/actions.cpp
+index bc9d9ebd95fd3ad18e8c6cb3a2ab6b1ac4f184aa..93ce49a403121326c07f32aa95bcea04c61cffac 100644
+--- a/src/server/actions.cpp
++++ b/src/server/actions.cpp
+@@ -611,6 +611,21 @@ namespace umbriel {
+       return true;
+     }
+ 
++    bool actionZoomToggle(Server& server, const Keybind& /*bind*/, std::string* error) {
++      const wlr_cursor* cursor = server.cursor()->wlr();
++      const wlr_output* under = wlr_output_layout_output_at(server.outputLayout(), cursor->x, cursor->y);
++      if (under == nullptr) {
++        return reject(error, "no output under the pointer");
++      }
++      OutputZoom& zoom = static_cast<Output*>(under->data)->zoom();
++      if (zoom.zoomed()) {
++        zoom.reset();
++      } else {
++        zoom.step(1, cursor->x, cursor->y);
++      }
++      return true;
++    }
++
+     template <bool Powered> bool actionDpms(Server& server, const Keybind& bind, std::string* error) {
+       const auto* arg = payloadIf<OutputArg>(bind);
+       const std::string requested = arg != nullptr ? arg->output : std::string{};
+@@ -2521,6 +2536,7 @@ namespace umbriel {
+         &actionZoom<1>,
+         &actionZoom<-1>,
+         &actionZoom<0>,
++        &actionZoomToggle,
+         &actionScreenCastClear,
+         &actionScreenCastSetOutput,
+         &actionScreenCastSetWindow,
+-- 
+2.56.1
+
