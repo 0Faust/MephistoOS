@@ -18,19 +18,16 @@ import qs.modules.capture
 import qs.modules.chalk
 import qs.modules.clipboard
 import qs.modules.convert
-import qs.modules.idle
 import qs.modules.keycast
 import qs.modules.keysheet
 import qs.modules.launcher
 import qs.modules.lens
 import qs.modules.lenssearch
-import qs.modules.polkit
 import qs.modules.quicklook
 import qs.modules.settings
 import qs.modules.sidebar
 import qs.modules.skinpicker
 import qs.modules.themestudio
-import qs.modules.voxtype
 import qs.modules.wallpicker
 import qs.modules.notifications
 import qs.modules.osd
@@ -84,15 +81,21 @@ ShellRoot {
         active: Shell.clipboardOpen
         sourceComponent: ClipboardPicker {}
     }
-    SidebarHost {}
-    VoxIndicator {}
-    IdleScreen {}
-    KeySheetWindow {}
-    WallPickerWindow {}
-    SkinPickerWindow {}
     Loader {
-        active: Config.ready
-        sourceComponent: PluginHost {}
+        active: Sidebar.open
+        sourceComponent: SidebarHost {}
+    }
+    Loader {
+        active: KeySheet.open
+        sourceComponent: KeySheetWindow {}
+    }
+    Loader {
+        active: WallPicker.open
+        sourceComponent: WallPickerWindow {}
+    }
+    Loader {
+        active: Shell.skinPickerOpen
+        sourceComponent: SkinPickerWindow {}
     }
     Loader {
         active: Lens.open
@@ -121,10 +124,6 @@ ShellRoot {
     Loader {
         active: KeyCast.on
         sourceComponent: KeyCastOverlay {}
-    }
-    Loader {
-        active: !DemoGuard.nested && Config.ready
-        sourceComponent: PolkitDialog {}
     }
 
     // The adapter owns the theme. Keep the AngelOS skin in step with it so a

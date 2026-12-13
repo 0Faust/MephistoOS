@@ -14,16 +14,7 @@ from pathlib import Path
 
 def privacy_enabled(profile: Path) -> bool:
     runtime = Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp")
-    if (runtime / "mephistoos-privacy.on").exists():
-        return True
-    if profile.exists():
-        try:
-            data = json.loads(profile.read_text())
-            if isinstance(data, dict) and data.get("on") is True:
-                return True
-        except (OSError, ValueError):
-            pass
-    return False
+    return (runtime / "mephistoos-privacy.on").exists()
 
 
 def private_apps(profile: Path, include_probe: bool = True) -> list[str]:

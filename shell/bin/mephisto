@@ -39,8 +39,16 @@ reload_umbriel() {
     if umbriel_run config validate -c "$tmp_toml" >/dev/null 2>&1; then
         mv -f "$tmp_toml" "$runtime_toml"
         export MEPHISTO_PRIVATE_APPS="$private_apps"
+        if [[ -z "${UMBRIEL_SOCKET:-}" ]]; then
+            for candidate in "$RUNTIME_DIR"/umbriel-*.sock; do
+                if [[ -S "$candidate" ]]; then
+                    export UMBRIEL_SOCKET="$candidate"
+                    break
+                fi
+            done
+        fi
         if [[ -n "${UMBRIEL_SOCKET:-}" ]]; then
-            umbriel_run msg config-reload >/dev/null 2>&1 || true
+            umbriel_run msg config-reload || true
         fi
     else
         rm -f "$tmp_toml"
