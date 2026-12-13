@@ -67,6 +67,7 @@ Singleton {
 
     signal windowsReset()
     signal workspaceActivated(var ws, bool focused)
+    signal deskZeroTaken()
     signal hiddenActivated(var ws, var from)
     signal restoreRequested(int id)
     signal minimizeRequested(int id, string output, var rect, string snapshot)

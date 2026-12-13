@@ -100,7 +100,7 @@ ShellRoot {
         sourceComponent: SidebarHost {}
     }
     Loader {
-        active: root.overlaysReady && KeySheet.open
+        active: root.overlaysReady && KeySheet.shown
         sourceComponent: KeySheetWindow {}
     }
     Loader {
