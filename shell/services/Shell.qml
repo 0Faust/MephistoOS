@@ -382,7 +382,7 @@ Singleton {
     property bool gaming: false
     onGamingChanged: Motion.gaming = gaming
     FileView {
-        path: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/niri-game-mode/state"
+        path: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/mephistoos-game-mode/state"
         printErrors: false
         watchChanges: true
         onFileChanged: reload()

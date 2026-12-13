@@ -17,10 +17,10 @@ import qs.config
 Singleton {
     id: root
 
-    readonly property string tool: Config.home + "/.local/bin/niri-cast-privacy"
+    readonly property string tool: Quickshell.shellDir + "/scripts/mephisto-privacy.py"
     readonly property string listPath: Config.dir + "/privacy.json"
-    readonly property string rulePath: Config.home + "/.config/niri/cfg/privacy-block.kdl"
-    readonly property string shownPath: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/angelos/privacy-shown.json"
+    readonly property string rulePath: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/mephistoos-privacy.on"
+    readonly property string shownPath: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/mephistoos/privacy-shown.json"
     // the tool's list when it has written none yet (its DEFAULT)
     readonly property var defaults: [
         {"id": "org.telegram.desktop", "name": "Telegram", "on": true},
@@ -73,7 +73,7 @@ Singleton {
     property var _queue: []
     function run(args) {
         if (Shell.dev) {
-            error = I18n.t("В dev-режиме конфиг niri не изменяется", "Dev mode does not modify niri");
+            error = I18n.t("В dev-режиме конфиг Umbriel не изменяется", "Dev mode does not modify Umbriel");
             return;
         }
         _queue = _queue.concat([args]);
@@ -85,7 +85,7 @@ Singleton {
         const args = _queue[0];
         _queue = _queue.slice(1);
         error = "";
-        tool_.command = [root.tool].concat(args);
+        tool_.command = ["python3", root.tool].concat(args);
         tool_.running = true;
     }
     Process {
@@ -93,7 +93,7 @@ Singleton {
         environment: ({"ANGELOS_LANG": I18n.english ? "en" : "ru"})
         stderr: StdioCollector {
             onStreamFinished: if (text.trim())
-                root.error = text.trim().replace(/^niri-cast-privacy: /, "")
+                root.error = text.trim().replace(/^mephisto-privacy: /, "")
         }
         onExited: root._next()
     }
@@ -134,10 +134,7 @@ Singleton {
         printErrors: false
         watchChanges: true
         onFileChanged: reload()
-        onLoaded: {
-            const t = text();
-            root._seen(t.startsWith("// privacy block-out on") || t.includes("block-out-from"));
-        }
+        onLoaded: root._seen(true)
         onLoadFailed: root._seen(false)
     }
     function _seen(now) {
@@ -245,25 +242,10 @@ Singleton {
     }
     Component.onCompleted: if (Niri.minimizeProbed && Niri.nativeMinimize)
         _probeLook()
+    // Umbriel supports block_capture=true natively; custom per-app compositor plates (angel-niri)
+    // are not used here so nativeLook stays false.
     function _probeLook() {
-        // an app nobody has: angel-niri forgets its look, stock niri doesn't know the action
-        Niri.request({
-            "Action": {
-                "SetPrivacyLook": {
-                    "look": "default",
-                    "app_id": "angelos.probe"
-                }
-            }
-        }, (ok, err) => {
-            nativeLook = !err;
-            if (nativeLook)
-                lookLater.restart();
-            // a pause left on by the shell before this one (restarted mid-pause)
-            if (nativeLook)
-                Niri.action("SetCastPause", {
-                    "on": false
-                });
-        }, true);
+        nativeLook = false;
     }
 
     // ---- the pause for viewers (angel-niri's set-cast-pause): every screencast shows a card

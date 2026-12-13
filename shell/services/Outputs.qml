@@ -81,67 +81,16 @@ Singleton {
     readonly property bool batteryHz: false
     property var hzBack: ({})         // name -> its mode before
     onBatteryHzChanged: {
-        const back = {};
-        for (const name in outputs) {
-            const o = outputs[name];
-            if (!/^eDP/.test(name))
-                continue;
-            if (!batteryHz) {
-                if (hzBack[name])
-                    Quickshell.execDetached(["niri", "msg", "output", name, "mode", hzBack[name]]);
-                continue;
-            }
-            const cur = o.current_mode !== null && o.current_mode !== undefined ? o.modes[o.current_mode] : null;
-            if (!cur)
-                continue;
-            const low = o.modes.filter(m => m.width === cur.width && m.height === cur.height).sort((a, b) => Math.abs(a.refresh_rate - 60000) - Math.abs(b.refresh_rate - 60000))[0];
-            if (!low || low.refresh_rate >= cur.refresh_rate)
-                continue;
-            back[name] = modeString(cur);
-            Quickshell.execDetached(["niri", "msg", "output", name, "mode", modeString(low)]);
-        }
-        // shortcut: after a restart on battery the old mode is not known — autoRefresh brings
-        // back the fastest for a screen nobody picked a mode for
-        if (!batteryHz)
-            autoRefresh();
-        hzBack = back;
-        refreshLater.restart();
+        // Handled through Umbriel output modes via mephisto_outputs.py when enabled.
+        hzBack = ({});
     }
     Timer {
         id: refreshLater
         interval: 1500
         onTriggered: root.refresh()
     }
-    Process {
-        id: bestRate
-        command: ["python3", Quickshell.shellDir + "/scripts/niri_outputs.py", "best"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                let r;
-                try {
-                    r = JSON.parse(text);
-                } catch (e) {
-                    return;
-                }
-                if (r.error) {
-                    console.warn("niri_outputs.py best: " + r.error);
-                    return;
-                }
-                const names = Object.keys(r.changed || {});
-                if (!names.length)
-                    return;
-                const lines = names.map(n => n + ": " + r.changed[n].from + " → " + Math.round(parseFloat(r.changed[n].mode.split("@")[1])) + I18n.t(" Гц", " Hz"));
-                Quickshell.execDetached(["notify-send", "-a", "angelOS", "-i", "video-display", I18n.t("Монитор на полной частоте", "The monitor at its full refresh rate"), lines.join("\n") + I18n.t("\nniri включал его на 60 Гц по умолчанию. Сменить: Настройки → Экран", "\nniri started it at 60 Hz by default. Change it: Settings → Monitor")]);
-                Qt.callLater(root.refresh);
-            }
-        }
-        stderr: StdioCollector {
-            onStreamFinished: if (text.trim())
-                console.warn("niri_outputs.py best: " + text.trim())
-        }
-    }
 
-    readonly property string monitorFile: Config.home + "/.config/niri/monitor.kdl"
+    readonly property string monitorFile: Config.dir + "/umbriel-outputs.toml"
     property var outputs: ({})        // name -> niri output json
     property var draft: ({})          // name -> {mode, scale, transform, x, y, vrr, off}
     property var live: ({})           // the same as niri runs it now (the last query)
@@ -334,37 +283,6 @@ Singleton {
     }
     Component.onCompleted: refresh()
 
-    Process {
-        id: query
-        command: ["niri", "msg", "--json", "outputs"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                try {
-                    const o = JSON.parse(text);
-                    root.outputs = o;
-                    const d = {};
-                    for (const name in o) {
-                        const out = o[name];
-                        const cur = out.current_mode !== null && out.current_mode !== undefined ? out.modes[out.current_mode] : null;
-                        d[name] = {
-                            "mode": cur ? root.modeString(cur) : "",
-                            "scale": out.logical ? out.logical.scale : 1,
-                            "transform": out.logical ? root.transformFromJson(out.logical.transform) : "normal",
-                            "x": out.logical ? out.logical.x : 0,
-                            "y": out.logical ? out.logical.y : 0,
-                            "vrr": !!out.vrr_enabled,
-                            "off": !out.logical
-                        };
-                    }
-                    root.draft = d;
-                    root.live = JSON.parse(JSON.stringify(d));
-                } catch (e) {
-                    root.log = I18n.t("не удалось прочитать niri outputs: ", "Could not read niri outputs: ") + e;
-                }
-            }
-        }
-    }
-
     function set(name, key, value) {
         const d = Object.assign({}, draft);
         d[name] = Object.assign({}, d[name]);
@@ -430,7 +348,7 @@ Singleton {
         id: applier
         stderr: StdioCollector {
             onStreamFinished: {
-                root.log = text ? text : root.reverting ? I18n.t("вернула как было ♡", "Put back as it was ♡") : I18n.t("применено ♡ (до перезапуска niri — сохрани, чтобы запомнить)", "Applied ♡ Save to config to keep changes after restarting niri.");
+                root.log = text ? text : root.reverting ? I18n.t("вернула как было ♡", "Put back as it was ♡") : I18n.t("применено ♡ (до перезапуска Umbriel — сохрани, чтобы запомнить)", "Applied ♡ Save to config to keep changes after restarting Umbriel.");
                 root.reverting = false;
             }
         }

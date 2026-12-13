@@ -1,115 +1,74 @@
 #!/usr/bin/env python3
-"""Adjust niri's existing blur block, validating a staged config before writing."""
+"""Read or update Umbriel [appearance.blur] settings in umbriel-desktop.toml transactionally."""
+from __future__ import annotations
+
 import argparse
-import fcntl
 import json
 import math
-import os
+import sys
+import tomllib
 from pathlib import Path
-import re
-import shutil
-import subprocess
-import tempfile
 
+REPO = Path(__file__).resolve().parent.parent.parent
+sys.path.insert(0, str(REPO / "adapter"))
+import toml_txn  # noqa: E402
+
+TARGET = REPO / "session" / "umbriel-desktop.toml"
 DEFAULTS = {"passes": 3, "offset": 3.0, "noise": 0.018, "saturation": 1.0}
-LIMITS = {"passes": (1, 6), "offset": (0.5, 10), "noise": (0, 0.1), "saturation": (0, 2)}
+LIMITS = {"passes": (0, 8), "offset": (0.5, 10.0), "noise": (0.0, 1.0), "saturation": (0.0, 2.0)}
 
 
-def block(text):
-    match = re.search(r"(?m)^\s*blur\s*\{[^{}]*\}", text)
-    if not match:
-        raise ValueError("Blur block not found in cfg/misc.kdl")
-    return match
+def read(path: Path) -> dict:
+    data = tomllib.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    blur = (data.get("appearance") or {}).get("blur") or {}
+    radius = float(blur.get("radius", DEFAULTS["offset"] * 3.0))
+    return {
+        "passes": int(blur.get("passes", DEFAULTS["passes"])),
+        "offset": round(max(0.5, min(10.0, radius / 3.0)), 2),
+        "noise": float(blur.get("noise", DEFAULTS["noise"])),
+        "saturation": float(blur.get("saturation", DEFAULTS["saturation"])),
+    }
 
 
-def read(text):
-    content = block(text).group()
-    result = dict(DEFAULTS)
-    for key in result:
-        match = re.search(r"(?m)^\s*" + key + r"\s+([0-9.]+)", content)
-        if match:
-            result[key] = float(match[1])
-    result["passes"] = int(result["passes"])
-    return result
-
-
-def update(text, changes):
+def save(path: Path, changes: dict) -> str:
     if not changes or set(changes) - DEFAULTS.keys():
         raise ValueError("Unknown or empty blur preference")
-    match = block(text)
-    content = match.group()
+    updates: dict[str, object] = {}
     for key, raw in changes.items():
-        value = float(raw)
+        val = float(raw)
         lo, hi = LIMITS[key]
-        if not math.isfinite(value) or not lo <= value <= hi:
-            raise ValueError("Blur value out of range: " + key)
-        if key == "passes" and value != int(value):
-            raise ValueError("Passes must be an integer")
-        number = str(int(value)) if key == "passes" else str(value)
-        pattern = r"(?m)^([ \t]*" + key + r"\s+)[0-9.]+"
-        content, count = re.subn(pattern, lambda m: m[1] + number, content, count=1)
-        if not count:
-            content = content[:-1] + "    " + key + " " + number + "\n}"
-    return text[:match.start()] + content + text[match.end():]
+        if not math.isfinite(val) or not lo <= val <= hi:
+            raise ValueError(f"Blur value out of range: {key}")
+        if key == "passes":
+            if val != int(val):
+                raise ValueError("Passes must be an integer")
+            updates["passes"] = int(val)
+        elif key == "offset":
+            updates["radius"] = max(0, min(100, int(round(val * 3.0))))
+        else:
+            updates[key] = round(val, 4)
+
+    text = path.read_text(encoding="utf-8") if path.exists() else ""
+    updated = toml_txn.upsert_section_keys(text, "appearance.blur", updates)
+    if updated == text:
+        return "Unchanged"
+    res = toml_txn.apply_config(path, updated)
+    if not res.get("ok"):
+        raise ValueError(res.get("error", "umbriel config validate failed"))
+    return "Saved · " + str(res.get("backup", ""))
 
 
-def atomic_write(path, content):
-    fd, name = tempfile.mkstemp(prefix=".blur-", dir=path.parent)
-    try:
-        with os.fdopen(fd, "w") as stream:
-            stream.write(content)
-        os.chmod(name, path.stat().st_mode & 0o777)
-        os.replace(name, path)
-    finally:
-        if os.path.exists(name):
-            os.unlink(name)
-
-
-def save(config, changes, backup_root):
-    path = config.parent / "cfg/misc.kdl"
-    backup_root.mkdir(parents=True, exist_ok=True)
-    with (backup_root / ".blur.lock").open("w") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
-        text = path.read_text()
-        updated = update(text, changes)
-        if updated == text:
-            return "Unchanged"
-        with tempfile.TemporaryDirectory(prefix="angelos-blur-") as tmp:
-            staged = Path(tmp) / "niri"
-            shutil.copytree(config.parent, staged)
-            (staged / "cfg/misc.kdl").write_text(updated)
-            result = subprocess.run(["niri", "validate", "-c", str(staged / config.name)],
-                                    capture_output=True, text=True)
-            if result.returncode:
-                raise ValueError(result.stderr or result.stdout)
-        backup = Path(tempfile.mkdtemp(prefix="blur-", dir=backup_root))
-        shutil.copy2(path, backup / path.name)
-        (backup / "validate.log").write_text(result.stdout + result.stderr)
-        if path.read_text() != text:
-            raise RuntimeError("Configuration changed during validation; try again")
-        atomic_write(path, updated)
-        try:
-            result = subprocess.run(["niri", "validate", "-c", str(config)],
-                                    capture_output=True, text=True)
-            if result.returncode:
-                raise ValueError(result.stderr or result.stdout)
-        except Exception:
-            if path.read_text() == updated:
-                atomic_write(path, text)
-            raise
-        return "Saved · " + str(backup)
-
-
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("changes", nargs="?")
-    parser.add_argument("--config", type=Path, default=Path.home() / ".config/niri/config.kdl")
-    parser.add_argument("--backup-root", type=Path, default=Path.home() / ".local/state/angelos/backups")
+    parser.add_argument("--config", type=Path, default=TARGET)
+    parser.add_argument("--backup-root", type=Path, default=None)
     args = parser.parse_args()
+    target = args.config if args.config.suffix == ".toml" else TARGET
     if args.changes is None:
-        print(json.dumps(read((args.config.parent / "cfg/misc.kdl").read_text())))
+        print(json.dumps(read(target)))
     else:
-        print(save(args.config, json.loads(args.changes), args.backup_root))
+        print(save(target, json.loads(args.changes)))
 
 
 if __name__ == "__main__":

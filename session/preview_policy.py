@@ -17,6 +17,18 @@ def privacy_enabled(profile: Path) -> bool:
     return (runtime / "mephistoos-privacy.on").exists()
 
 
+def shown_apps() -> set[str]:
+    runtime = Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp")
+    path = runtime / "mephistoos" / "privacy-shown.json"
+    if not path.exists():
+        return set()
+    try:
+        ids = json.loads(path.read_text()).get("shown") or []
+        return {str(x) for x in ids if isinstance(x, str) and x}
+    except (OSError, ValueError):
+        return set()
+
+
 def private_apps(profile: Path, include_probe: bool = True) -> list[str]:
     # Same initial list as AngelOS services/Privacy.qml.
     defaults = ["org.telegram.desktop", "io.github.snowyfluffy.freshgram",
@@ -27,6 +39,8 @@ def private_apps(profile: Path, include_probe: bool = True) -> list[str]:
             defaults = [app["id"] for app in apps if app.get("on", True)]
         except (OSError, ValueError):
             pass
+    shown = shown_apps()
+    defaults = [app for app in defaults if app not in shown]
     if include_probe:
         defaults = defaults + ["mephisto-probe-private"]
     return sorted(set(defaults))

@@ -46,16 +46,108 @@ def validate_toml(umbriel_bin: Path, candidate: Path) -> tuple[bool, str]:
     return res.returncode == 0, output
 
 
-def reload_compositor(umbriel_bin: Path) -> None:
-    if not os.environ.get("UMBRIEL_SOCKET"):
+def discover_umbriel_socket() -> str:
+    if os.environ.get("UMBRIEL_SOCKET"):
+        return os.environ["UMBRIEL_SOCKET"]
+    runtime = Path(os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}")
+    for cand in sorted(runtime.glob("umbriel-*.sock")):
+        if cand.is_socket():
+            return str(cand)
+    return ""
+
+
+def reload_compositor(umbriel_bin: Path, target: Path | None = None) -> None:
+    repo = Path(__file__).resolve().parent.parent
+    mephisto_cli = repo / "shell" / "bin" / "mephisto"
+    if target is not None and target.name == "umbriel-desktop.toml" and mephisto_cli.exists():
+        sp.run(
+            [str(mephisto_cli), "reload-umbriel"],
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
         return
+    sock = discover_umbriel_socket()
+    if not sock:
+        return
+    env = umbriel_env()
+    env["UMBRIEL_SOCKET"] = sock
     sp.run(
         [str(umbriel_bin), "msg", "config-reload"],
-        env=umbriel_env(),
+        env=env,
         capture_output=True,
         text=True,
         timeout=5,
     )
+
+
+def format_toml_value(val: object) -> str:
+    if isinstance(val, bool):
+        return "true" if val else "false"
+    if isinstance(val, int):
+        return str(val)
+    if isinstance(val, float):
+        return f"{val:.4f}".rstrip("0").rstrip(".") if "." in f"{val:.4f}" else str(val)
+    if isinstance(val, str):
+        return json.dumps(val, ensure_ascii=False)
+    if isinstance(val, (list, tuple)):
+        return "[" + ", ".join(format_toml_value(v) for v in val) + "]"
+    return json.dumps(val, ensure_ascii=False)
+
+
+def upsert_section_keys(text: str, section: str, updates: dict[str, object]) -> str:
+    """Update or insert key = value pairs inside [section], preserving comments and formatting.
+
+    Pass value=None to remove a key from the section.
+    """
+    import re
+
+    lines = text.splitlines(keepends=True)
+    header_re = re.compile(r"^\s*\[([^\[\]]+)\]\s*(?:#.*)?$")
+    sec_start = -1
+    sec_end = len(lines)
+
+    for idx, line in enumerate(lines):
+        m = header_re.match(line)
+        if m:
+            name = m.group(1).strip()
+            if sec_start < 0 and name == section:
+                sec_start = idx
+            elif sec_start >= 0:
+                sec_end = idx
+                break
+
+    if sec_start < 0:
+        to_add = [f"{k} = {format_toml_value(v)}\n" for k, v in updates.items() if v is not None]
+        if not to_add:
+            return text
+        prefix = "" if (not text or text.endswith("\n\n")) else ("\n" if text.endswith("\n") else "\n\n")
+        return text + prefix + f"[{section}]\n" + "".join(to_add)
+
+    remaining = dict(updates)
+    new_body: list[str] = []
+    key_re = re.compile(r"^(\s*)([A-Za-z0-9_\"'\-\.]+)(\s*=\s*)(.*)$")
+
+    for line in lines[sec_start + 1 : sec_end]:
+        m = key_re.match(line)
+        if m:
+            raw_key = m.group(2).strip().strip('"').strip("'")
+            if raw_key in remaining:
+                val = remaining.pop(raw_key)
+                if val is None:
+                    continue
+                new_body.append(f"{m.group(1)}{m.group(2)} = {format_toml_value(val)}\n")
+                continue
+        new_body.append(line)
+
+    if remaining:
+        insert_at = len(new_body)
+        while insert_at > 0 and new_body[insert_at - 1].strip() == "":
+            insert_at -= 1
+        extra = [f"{k} = {format_toml_value(v)}\n" for k, v in remaining.items() if v is not None]
+        new_body[insert_at:insert_at] = extra
+
+    return "".join(lines[: sec_start + 1] + new_body + lines[sec_end:])
 
 
 def apply_config(
@@ -95,7 +187,7 @@ def apply_config(
                 shutil.copy2(target, backup_path)
 
             os.replace(tmp_path, target)
-            reload_compositor(umbriel_bin)
+            reload_compositor(umbriel_bin, target)
 
             result = {
                 "ok": True,
@@ -159,7 +251,7 @@ def run_watchdog(target: Path, backup: Path, token_file: Path, token: str, timeo
     # Confirmation never arrived: atomically roll back to backup.
     if backup.exists():
         shutil.copy2(backup, target)
-        reload_compositor(umbriel_bin)
+        reload_compositor(umbriel_bin, target)
     token_file.unlink(missing_ok=True)
     return 0
 

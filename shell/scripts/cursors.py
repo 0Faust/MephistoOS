@@ -750,36 +750,20 @@ def set_ini(path, pairs):
 
 
 def niri_cursor(theme, size):
-    """Rewrite niri's `cursor { }` block (validated, backed up, rolled back on failure)."""
-    files = [p for p in [NIRI / "config.kdl"] + sorted((NIRI / "cfg").glob("*.kdl")) if p.is_file()]
-    block = re.compile(r"(?ms)^([ \t]*)cursor\s*\{(.*?)^\1\}")
-    target = next((p for p in files if block.search(p.read_text())), NIRI / "cfg/misc.kdl")
-    old = target.read_text() if target.exists() else ""
-    m = block.search(old)
-    body = m.group(2) if m else ""
-    indent = m.group(1) if m else "    "
-    body = re.sub(r'(?m)^\s*xcursor-theme\s+"[^"]*"\s*\n?', "", body)
-    body = re.sub(r"(?m)^\s*xcursor-size\s+\d+\s*\n?", "", body)
-    inner = f'{indent}    xcursor-theme "{theme}"\n{indent}    xcursor-size {size}\n' + body.lstrip("\n")
-    new_block = f"{indent}cursor {{\n{inner.rstrip()}\n{indent}}}"
-    new = old[:m.start()] + new_block + old[m.end():] if m else old.rstrip() + f"\n\ncursor {{\n{inner.rstrip()}\n}}\n"
+    """Update Umbriel's [input.cursor] in umbriel-desktop.toml transactionally."""
+    repo = SHELL.parent
+    target = repo / "session" / "umbriel-desktop.toml"
+    if not target.exists():
+        return
+    sys.path.insert(0, str(repo / "adapter"))
+    import toml_txn
+    old = target.read_text(encoding="utf-8")
+    new = toml_txn.upsert_section_keys(old, "input.cursor", {"theme": str(theme), "size": int(size)})
     if new == old:
         return
-    with tempfile.TemporaryDirectory(prefix="angelos-cursor-niri-") as tmp:
-        staged = Path(tmp) / "niri"
-        shutil.copytree(NIRI, staged, symlinks=True)
-        (staged / target.relative_to(NIRI)).write_text(new)
-        r = subprocess.run(["niri", "validate", "-c", str(staged / "config.kdl")], capture_output=True, text=True)
-        if r.returncode:
-            raise Fail("niri validate: " + (r.stderr or r.stdout).strip()[-300:])
-    BACKUPS.mkdir(parents=True, exist_ok=True)
-    backup = Path(tempfile.mkdtemp(prefix="cursor-", dir=BACKUPS))
-    if target.exists():
-        shutil.copy2(target, backup / target.name)
-    fd, name = tempfile.mkstemp(prefix=".cursor-", dir=target.parent)
-    with os.fdopen(fd, "w") as f:
-        f.write(new)
-    os.replace(name, target)
+    res = toml_txn.apply_config(target, new)
+    if not res.get("ok"):
+        raise Fail("umbriel config validate: " + str(res.get("error", ""))[-300:])
 
 
 def run(argv):
@@ -898,11 +882,14 @@ def apply(theme, size, flatpak=True):
 
 def status():
     out = {}
-    for p in [NIRI / "config.kdl"] + sorted((NIRI / "cfg").glob("*.kdl")):
-        m = re.search(r'xcursor-theme\s+"([^"]*)"', p.read_text()) if p.is_file() else None
-        if m:
-            s = re.search(r"xcursor-size\s+(\d+)", p.read_text())
-            out["niri"] = [m.group(1), int(s.group(1)) if s else None]
+    target = SHELL.parent / "session" / "umbriel-desktop.toml"
+    if target.is_file():
+        try:
+            cur = (tomllib.loads(target.read_text(encoding="utf-8")).get("input") or {}).get("cursor") or {}
+            if cur.get("theme"):
+                out["niri"] = [str(cur["theme"]), int(cur["size"]) if cur.get("size") is not None else None]
+        except Exception:
+            pass
     for g in ("gtk-3.0", "gtk-4.0"):
         p = HOME / f".config/{g}/settings.ini"
         if p.exists():

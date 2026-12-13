@@ -6,8 +6,8 @@ import Quickshell
 import Quickshell.Io
 import qs.config
 
-// The eyedropper (Mod+Shift+C, Settings → Appearance): niri's own picker (`niri msg pick-color`,
-// a click anywhere on any screen, Escape cancels) → "#rrggbb" in the clipboard, a notification,
+// The eyedropper (Mod+Shift+C, Settings → Appearance): slurp + grim pixel picker
+// (a click anywhere on any screen, Escape cancels) → "#rrggbb" in the clipboard, a notification,
 // and the colour on top of `recent` (the last 12, kept in stateDir/picked-colors.json).
 Singleton {
     id: root
@@ -30,7 +30,7 @@ Singleton {
         recent = [];
         store.write("[]");
     }
-    readonly property string iconDir: Quickshell.env("XDG_RUNTIME_DIR") + "/angelos-picked-colors"
+    readonly property string iconDir: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/mephistoos-picked-colors"
     // a pixel swatch of `hex` for the notification (12×12, like data/icons): a square with cut
     // corners, an outline that stands out from the colour, a highlight and a shade inside
     function swatch(hex) {
@@ -61,9 +61,7 @@ Singleton {
 
     Process {
         id: picker
-        // Use slurp + grim when available: niri's built-in `pick-color` does a compositor-thread
-        // grab + framebuffer readback that can deadlock/crash hybrid-GPU sessions.
-        command: ["sh", "-c", "if command -v slurp >/dev/null 2>&1 && command -v grim >/dev/null 2>&1; then pos=$(slurp -p -b '#00000000' 2>/dev/null) || exit 0; sleep 0.02; grim -g \"$pos\" -t ppm - | tail -c 3 | od -An -tx1 -v | tr -d ' \\n' | sed 's/^/#/'; else exec niri msg --json pick-color; fi"]
+        command: ["sh", "-c", "command -v slurp >/dev/null 2>&1 && command -v grim >/dev/null 2>&1 || exit 0; pos=$(slurp -p -b '#00000000' 2>/dev/null) || exit 0; sleep 0.02; grim -g \"$pos\" -t ppm - | tail -c 3 | od -An -tx1 -v | tr -d ' \\n' | sed 's/^/#/'"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const hex = root.parse(text);
@@ -76,7 +74,7 @@ Singleton {
                 // the icon is the colour itself (no theme has a "color-select"): a file per colour, so
                 // the popup never shows the last one from a cache; written before the notification goes
                 const icon = root.iconDir + "/" + hex.slice(1) + ".svg";
-                Quickshell.execDetached(["sh", "-c", 'mkdir -p "$1" && printf %s "$2" > "$3"; exec notify-send -a angelOS -i "$3" -h string:x-canonical-private-synchronous:angelos-pick-color "$4" "$5"', "sh", root.iconDir, root.swatch(hex), icon, I18n.t("Пипетка: ", "Eyedropper: ") + hex, I18n.t("скопировано в буфер обмена", "copied to the clipboard")]);
+                Quickshell.execDetached(["sh", "-c", 'mkdir -p "$1" && printf %s "$2" > "$3"; exec notify-send -a MephistoOS -i "$3" -h string:x-canonical-private-synchronous:mephistoos-pick-color "$4" "$5"', "sh", root.iconDir, root.swatch(hex), icon, I18n.t("Пипетка: ", "Eyedropper: ") + hex, I18n.t("скопировано в буфер обмена", "copied to the clipboard")]);
                 root.picked(hex);
             }
         }

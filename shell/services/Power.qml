@@ -234,11 +234,11 @@ Singleton {
         writeFlags();
         syncEcoProfile();
     }
-    // the eco and esports flags for niri-game-mode; a run of it tells the watching one too.
+    // the eco and esports flags for mephisto-game-mode.py.
     // esports stays as it is until the settings are read: a restart must not end the boost
     function writeFlags() {
         flags.running = false;
-        flags.command = ["sh", "-c", 'd="${XDG_RUNTIME_DIR:-/tmp}/angelos"; mkdir -p "$d"; if [ "$1" = 1 ]; then : > "$d/eco"; else rm -f "$d/eco"; fi; if [ "$2" = 1 ]; then : > "$d/esports"; elif [ "$2" = 0 ]; then rm -f "$d/esports"; fi; command -v niri-game-mode >/dev/null && niri-game-mode >/dev/null 2>&1; exit 0', "sh", eco ? "1" : "0", !Config.ready ? "-" : esports ? "1" : "0"];
+        flags.command = ["sh", "-c", 'd="${XDG_RUNTIME_DIR:-/tmp}/mephistoos"; mkdir -p "$d"; if [ "$1" = 1 ]; then : > "$d/eco"; else rm -f "$d/eco"; fi; if [ "$2" = 1 ]; then : > "$d/esports"; elif [ "$2" = 0 ]; then rm -f "$d/esports"; fi; exec python3 "$3" >/dev/null 2>&1', "sh", eco ? "1" : "0", !Config.ready ? "-" : esports ? "1" : "0", Quickshell.shellDir + "/scripts/mephisto-game-mode.py"];
         flags.running = true;
     }
     Connections {

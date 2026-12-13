@@ -30,14 +30,18 @@ MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "Au
              "October", "November", "December"]
 MONTH_DIR = re.compile(r"^(\d{4})-(\d{2})(?: .*)?$")  # this layout's month folders
 OLD_MONTH = re.compile(r"^(\d{2})\.(\d{4})$")          # the per-app layout's MM.YYYY
-STATE = os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"),
-                     "angelos/screenshot-sort-months")
+STATE = os.path.join(
+    os.environ.get("MEPHISTO_STATE_DIR") or os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"), "mephistoos"),
+    "screenshot-sort-months",
+)
 
 
 def settings():
-    base = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
+    cfg_dir = os.environ.get("MEPHISTO_CONFIG_DIR") or os.path.join(
+        os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "mephistoos"
+    )
     try:
-        with open(os.path.join(base, "angelos/settings.json")) as f:
+        with open(os.path.join(cfg_dir, "settings.json")) as f:
             return json.load(f)
     except Exception:
         return {}

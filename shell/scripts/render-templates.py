@@ -37,36 +37,34 @@ import time
 from pathlib import Path
 
 SHELL = Path(__file__).resolve().parent.parent
-USER = Path.home() / ".config/angelos/templates"
+USER = Path(os.environ.get("MEPHISTO_CONFIG_DIR") or (Path.home() / ".config/mephistoos")) / "templates"
 NIRI = Path.home() / ".config/niri"
-BACKUPS = Path.home() / ".local/state/angelos/backups"
+BACKUPS = Path(os.environ.get("MEPHISTO_STATE_DIR") or (Path.home() / ".local/state/mephistoos")) / "backups"
 
 
-def write_niri(dst, out):
-    """Write a niri config file: backup, validate, roll back. False when niri refused it."""
-    BACKUPS.mkdir(parents=True, exist_ok=True)
-    backup = Path(tempfile.mkdtemp(prefix="niri-render-%s-" % time.strftime("%Y%m%d-%H%M%S"), dir=BACKUPS))
-    had = dst.exists()
-    if had:
-        shutil.copy2(dst, backup / dst.name)
-    tmp = dst.with_suffix(dst.suffix + ".angelos-tmp")
-    tmp.write_text(out)
-    tmp.replace(dst)
-    if shutil.which("niri") and (NIRI / "config.kdl").exists():
-        p = subprocess.run(["niri", "validate", "-c", str(NIRI / "config.kdl")], capture_output=True, text=True)
-        (backup / "validate.log").write_text(p.stdout + p.stderr)
-        if p.returncode != 0:
-            if had:
-                shutil.copy2(backup / dst.name, dst)
-            else:
-                dst.unlink()
-            print(f"niri validate failed for {dst}, rolled back (backup {backup}): " + p.stderr.strip()[-300:], file=sys.stderr)
-            return False
-    # only the newest twenty
-    olds = sorted(BACKUPS.glob("niri-render-*"))
-    for d in olds[:-20]:
-        shutil.rmtree(d, ignore_errors=True)
-    return True
+def write_umbriel_colors(pal):
+    """Sync active theme border colors into MephistoOS umbriel-desktop.toml ([colors.border])."""
+    repo = SHELL.parent
+    target = repo / "session" / "umbriel-desktop.toml"
+    if not target.exists():
+        return False
+    focused = pal.get("accent") or ""
+    unfocused = pal.get("edge") or pal.get("border") or pal.get("bg2") or ""
+    updates = {}
+    if isinstance(focused, str) and re.fullmatch(r"#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?", focused):
+        updates["focused"] = focused
+    if isinstance(unfocused, str) and re.fullmatch(r"#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?", unfocused):
+        updates["unfocused"] = unfocused
+    if not updates:
+        return False
+    sys.path.insert(0, str(repo / "adapter"))
+    import toml_txn
+    old = target.read_text(encoding="utf-8")
+    new = toml_txn.upsert_section_keys(old, "colors.border", updates)
+    if new == old:
+        return False
+    res = toml_txn.apply_config(target, new)
+    return bool(res.get("ok"))
 
 
 def load_entries():
@@ -156,10 +154,10 @@ def main():
                 changed = not dst.exists() or dst.read_text() != out
                 if changed:
                     if dst.suffix == ".kdl" and NIRI in dst.resolve().parents:
-                        if write_niri(dst, out):
-                            print(f"wrote {dst}")
-                        else:
-                            changed = False
+                        # Never touch ~/.config/niri from MephistoOS; sync colors to Umbriel instead.
+                        changed = write_umbriel_colors(p)
+                        if changed:
+                            print("updated umbriel-desktop.toml [colors.border]")
                     else:
                         tmp = dst.with_suffix(dst.suffix + ".angelos-tmp")
                         tmp.write_text(out)

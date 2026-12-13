@@ -79,22 +79,20 @@ PanelWindow {
         close();
         if (!others.length)
             return;
-        const cmds = [];
-        const out = (name, on) => cmds.push("niri msg output " + name + (on ? " on" : " off"));
         Quickshell.execDetached(["pkill", "-x", "wl-mirror"]);
         if (id === "inner") {
-            out(inner, true);
-            others.forEach(n => out(n, false));
+            Outputs.set(inner, "off", false);
+            others.forEach(n => Outputs.set(n, "off", true));
         } else if (id === "outer") {
-            others.forEach(n => out(n, true));
-            out(inner, false);
+            others.forEach(n => Outputs.set(n, "off", false));
+            Outputs.set(inner, "off", true);
         } else {
-            out(inner, true);
-            others.forEach(n => out(n, true));
+            Outputs.set(inner, "off", false);
+            others.forEach(n => Outputs.set(n, "off", false));
             if (id === "mirror" && canMirror)
-                cmds.push("sleep 0.5; niri msg action spawn -- wl-mirror --fullscreen-output " + others[0] + " " + inner);
+                Quickshell.execDetached(["sh", "-c", "sleep 0.5; exec wl-mirror --fullscreen-output \"$1\" \"$2\"", "sh", others[0], inner]);
         }
-        Quickshell.execDetached(["sh", "-c", cmds.join("; ")]);
+        Outputs.apply();
         Laptop.flag(choices.find(c => c.id === id).icon, choices.find(c => c.id === id).label);
         Qt.callLater(Outputs.refresh);
     }

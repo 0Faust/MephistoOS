@@ -55,12 +55,11 @@ Singleton {
         Config.game.calm = false;
     }
 
-    // niri's animations: niri-game-mode is the one that writes them (cfg/game-mode.kdl); it
-    // reads this setting, a run now applies it (the watching service keeps it)
+    // Umbriel's animations: mephisto-game-mode.py updates [animation] enabled transactionally.
     onStillChanged: if (Config.ready)
-        niri.running = true
+        umbrielMotion.running = true
     Process {
-        id: niri
-        command: ["sh", "-c", "command -v niri-game-mode >/dev/null && exec niri-game-mode >/dev/null 2>&1; exit 0"]
+        id: umbrielMotion
+        command: ["python3", Quickshell.shellDir + "/scripts/mephisto-game-mode.py"]
     }
 }
