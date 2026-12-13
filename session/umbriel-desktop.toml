@@ -191,5 +191,4 @@ outer = "#1A1720FF"
 in_capture = true
 
 [output.eDP-1]
-min_workspaces = 4
 mode = "1920x1080@144"

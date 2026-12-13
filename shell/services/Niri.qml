@@ -86,6 +86,7 @@ Singleton {
     property var _wsMap: ({})
     property var _wsOrig: ({})
     property int _nextWsId: 0
+    property var _activeWsByOutput: ({})
 
     function _alias(raw) {
         const key = String(raw);
@@ -119,11 +120,12 @@ Singleton {
     }
 
     function _mapWorkspace(ws) {
+        const rawName = ws.name !== undefined && ws.name !== null ? String(ws.name) : "";
         return {
             "id": _wsAlias(ws.id),
             "raw_id": String(ws.id),
             "idx": ws.index,
-            "name": ws.name !== undefined ? String(ws.name) : String(ws.index),
+            "name": rawName !== String(ws.index) ? rawName : "",
             "output": ws.output || "",
             "is_active": !!ws.active,
             "is_focused": !!ws.focused,
@@ -178,6 +180,16 @@ Singleton {
         const workspaceList = Array.isArray(message.workspaces) ? message.workspaces : [];
         allWorkspaces = workspaceList.map(_mapWorkspace);
         workspaces = allWorkspaces.filter(w => !isHidden(w) && w.idx !== 0);
+        const activatedNow = [];
+        const nextActive = {};
+        for (const ws of workspaces) {
+            if (ws.is_active) {
+                nextActive[ws.output] = ws.id;
+                if (!first && _activeWsByOutput[ws.output] !== undefined && _activeWsByOutput[ws.output] !== ws.id)
+                    activatedNow.push(ws);
+            }
+        }
+        _activeWsByOutput = nextActive;
 
         const windowList = Array.isArray(message.windows) ? message.windows : [];
         const mapped = windowList.map(_mapWindow);
@@ -207,6 +219,8 @@ Singleton {
         ready = true;
         if (first)
             windowsReset();
+        for (const ws of activatedNow)
+            workspaceActivated(ws, !!ws.is_focused);
     }
 
     // ----------------------------------------------------------- adapters out

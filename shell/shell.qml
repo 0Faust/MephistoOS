@@ -92,6 +92,10 @@ ShellRoot {
         sourceComponent: ClipboardPicker {}
     }
     Loader {
+        active: root.overlaysReady
+        sourceComponent: WorkspaceFx {}
+    }
+    Loader {
         active: root.overlaysReady && Sidebar.open
         sourceComponent: SidebarHost {}
     }
