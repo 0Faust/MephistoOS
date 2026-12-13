@@ -20,14 +20,6 @@ Singleton {
             return;
         Config.system.primaryScreen = name;
         primaryLog = "";
-        if (!name || Shell.dev)
-            return;
-        primary.command = ["python3", Quickshell.shellDir + "/scripts/primary-output.py", "set", name];
-        primary.running = true;
-        // the login (SDDM) puts its password field and the pointer there too: walls/ of the
-        // installed theme is the user's, no password (a theme not installed says so and is left)
-        loginPrimary.command = ["python3", Quickshell.shellDir + "/scripts/sddm-theme.py", "primary", name];
-        loginPrimary.running = true;
     }
     Process {
         id: loginPrimary
@@ -64,9 +56,7 @@ Singleton {
     // rate at the same size, live and saved (scripts/niri_outputs.py best); a mode the user chose
     // in Settings → Monitor or wrote in monitor.kdl is never touched.
     function autoRefresh() {
-        if (nested || Shell.dev || bestRate.running)
-            return;
-        bestRate.running = true;
+        // Umbriel manages output modes via umbriel-desktop.toml; never invoke niri_outputs.py.
     }
     Timer {
         running: Config.ready && !Shell.dev
@@ -88,7 +78,7 @@ Singleton {
     // Settings → Battery → «60 Hz on battery» (#120): off the charger the laptop's own screen
     // goes to the rate nearest 60 at the same size, live only (monitor.kdl untouched); back on
     // the charger it gets the mode it had, else its fastest again (autoRefresh)
-    readonly property bool batteryHz: !nested && Config.ready && !Shell.dev && Config.laptop.batteryHz && Power.discharging && Object.keys(outputs).length > 0
+    readonly property bool batteryHz: false
     property var hzBack: ({})         // name -> its mode before
     onBatteryHzChanged: {
         const back = {};
@@ -336,17 +326,11 @@ Singleton {
     Connections {
         target: Niri
         function onStateChanged() {
-            if (root.nested)
-                root.syncNested();
+            root.syncNested();
         }
     }
     function refresh() {
-        if (nested) {
-            syncNested();
-            return;
-        }
-        query.running = true;
-        primaryStatus();
+        syncNested();
     }
     Component.onCompleted: refresh()
 
@@ -412,6 +396,8 @@ Singleton {
         undo = null;
         confirmLeft = 0;
         confirmTimer.stop();
+        if (!nested)
+            Quickshell.execDetached(["python3", Quickshell.shellDir + "/../adapter/mephisto_outputs.py", "confirm"]);
     }
     function revert() {
         if (!undo)
@@ -434,23 +420,9 @@ Singleton {
     function _run() {
         if (nested && DemoGuard.block("monitor change"))
             return;
-        const cmds = [];
-        for (const name in draft) {
-            const d = draft[name];
-            const q = s => "'" + String(s).replace(/'/g, "'\\''") + "'";
-            if (d.off) {
-                cmds.push("niri msg output " + q(name) + " off");
-                continue;
-            }
-            cmds.push("niri msg output " + q(name) + " on");
-            if (d.mode)
-                cmds.push("niri msg output " + q(name) + " mode " + q(d.mode));
-            cmds.push("niri msg output " + q(name) + " scale " + q(d.scale));
-            cmds.push("niri msg output " + q(name) + " transform " + q(d.transform));
-            cmds.push("niri msg output " + q(name) + " position set " + Math.round(d.x) + " " + Math.round(d.y));
-            cmds.push("niri msg output " + q(name) + " vrr " + (d.vrr ? "on" : "off"));
-        }
-        applier.command = ["sh", "-c", cmds.join(" && ")];
+        applier.command = ["python3", Quickshell.shellDir + "/../adapter/mephisto_outputs.py", reverting ? "save" : "apply", JSON.stringify({
+                "outputs": draft
+            })];
         applier.running = true;
     }
 
@@ -476,7 +448,7 @@ Singleton {
     function save() {
         if (nested && DemoGuard.block("monitor save"))
             return;
-        saver.command = ["python3", Quickshell.shellDir + "/scripts/niri_outputs.py", "save", JSON.stringify({
+        saver.command = ["python3", Quickshell.shellDir + "/../adapter/mephisto_outputs.py", "save", JSON.stringify({
                 "outputs": draft,
                 "primary": Config.system.primaryScreen || ""
             })];
