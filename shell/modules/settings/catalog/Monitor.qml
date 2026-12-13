@@ -269,6 +269,10 @@ CatPage {
             checked: page.d ? !!page.d.hdr : false
             onToggled: c => Outputs.set(page.selected, "hdr", c)
         }
+        CatNote {
+            text: page.o ? (I18n.t("Прямой вывод (direct scanout): ", "Direct scanout: ") + (((page.o.direct_scanout || {}).active) ? I18n.t("активен", "active") : ((page.o.direct_scanout || {}).reason || I18n.t("нет", "n/a"))) + "  ·  " + I18n.t("адаптивная синхронизация: ", "Adaptive sync: ") + (page.o.adaptive_sync || I18n.t("нет данных", "n/a")) + "  ·  " + I18n.t("HDR активен: ", "HDR active: ") + (page.o.hdr_active ? I18n.t("да", "yes") : I18n.t("нет", "no"))) : ""
+            dim: true
+        }
     }
     CatGroup {
         name: "brightness-colour"

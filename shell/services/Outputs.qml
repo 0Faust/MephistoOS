@@ -250,7 +250,10 @@ Singleton {
                 "current_mode": Math.max(0, modes.findIndex(m => m.current)),
                 "logical": { "scale": item.scale || 1, "x": (item.position || {}).x || 0, "y": (item.position || {}).y || 0, "transform": "Normal" },
                 "vrr_enabled": false,
-                "hdr": !!item.hdr
+                "hdr": !!item.hdr,
+                "adaptive_sync": item.adaptive_sync,
+                "direct_scanout": item.direct_scanout || null,
+                "hdr_active": !!item.hdr_active
             };
         }
         // Unrelated adapter updates must preserve pending edits in Settings.
