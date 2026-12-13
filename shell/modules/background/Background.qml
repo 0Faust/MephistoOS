@@ -68,6 +68,8 @@ Variants {
             exclusionMode: ExclusionMode.Ignore
             WlrLayershell.layer: WlrLayer.Background
             WlrLayershell.namespace: "angelos-wallpaper"
+            // Wallpaper & widget faces never take pointer input; angelos-desktop on Bottom owns all clicks/drags.
+            mask: Region {}
 
             WallpaperView {
                 id: wallpaper
@@ -211,7 +213,7 @@ Variants {
                 right: true
             }
             exclusionMode: ExclusionMode.Ignore
-            WlrLayershell.layer: WlrLayer.Background
+            WlrLayershell.layer: WlrLayer.Bottom
             WlrLayershell.namespace: "angelos-desktop"
             WlrLayershell.keyboardFocus: scope.roomInput ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
@@ -588,6 +590,7 @@ Variants {
                     plane: !info || !front.wall ? Infinity : thing ? thing.z - 0.5 : front.wall.planeFor(info.rect, depth === "deep" ? 0.45 : 0.2)
                 }
             }
+            RightClickGuard {}
         }
     }
 }
