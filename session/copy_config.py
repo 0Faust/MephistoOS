@@ -101,6 +101,9 @@ def main() -> int:
                 data["bar"]["autoHide"] = False
                 if data["bar"].get("startStyle") == "tiles":
                     data["bar"]["startStyle"] = "classic"
+            if isinstance(data.get("bar"), dict):
+                if data["bar"].get("startLabel") in ("angelOS", "AngelOS"):
+                    data["bar"]["startLabel"] = "MephistoOS"
             if isinstance(data.get("alttab"), dict):
                 data["alttab"] = dict(data["alttab"])
                 if data["alttab"].get("style") not in ("angelos", "niri"):
