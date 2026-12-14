@@ -151,7 +151,7 @@ Singleton {
     }
     Process {
         id: hookEnv
-        command: ["sh", "-c", 'lib="$1"; [ -f "$(printf %s "$lib" | sed "s/\\$LIB/lib/")" ] || exit 0; [ -e "$HOME/.config/angelos/minimize-hook.off" ] && exit 0; cur=$(systemctl --user show-environment 2>/dev/null | sed -n "s/^LD_PRELOAD=//p" | sed "s/^\\$\x27\\(.*\\)\x27$/\\1/"); case "$cur" in *libangelos-minimize.so*) exit 0 ;; "") v="$lib" ;; *) v="$cur:$lib" ;; esac; systemctl --user set-environment "LD_PRELOAD=$v"', "sh", root.hookLib]
+        command: ["sh", "-c", 'lib="$1"; [ -f "$(printf %s "$lib" | sed "s/\\$LIB/lib/")" ] || exit 0; [ -e "$HOME/.config/mephistoos/minimize-hook.off" ] && exit 0; cur=$(systemctl --user show-environment 2>/dev/null | sed -n "s/^LD_PRELOAD=//p" | sed "s/^\\$\x27\\(.*\\)\x27$/\\1/"); case "$cur" in *libangelos-minimize.so*) exit 0 ;; "") v="$lib" ;; *) v="$cur:$lib" ;; esac; systemctl --user set-environment "LD_PRELOAD=$v"', "sh", root.hookLib]
     }
     // which window of that process: the one with that title (Nautilus runs all its windows in one
     // process), the focused one, the last focused
@@ -274,7 +274,7 @@ Singleton {
         onExited: code => {
             const q = job;
             if (code !== 0)
-                console.warn("angelOS minimize: no snapshot:", shotErr.text);
+                console.warn("MephistoOS minimize: no snapshot:", shotErr.text);
             if (code === 0 && q) {
                 const s = Object.assign({}, root.shots);
                 s[q.id] = "file://" + path;
@@ -868,7 +868,7 @@ Singleton {
                     root.hidden = Object.assign(pick(st.hidden), root.hidden);
                     root.order = (st.order || []).filter(id => !Niri.ready || alive(id)).concat(root.order.filter(id => (st.order || []).indexOf(id) < 0));
                 } catch (e) {
-                    console.warn("angelOS minimize: state", e);
+                    console.warn("MephistoOS minimize: state", e);
                 }
                 root._loaded = true;
             }

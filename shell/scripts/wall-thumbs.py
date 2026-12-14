@@ -15,7 +15,7 @@ import shutil
 import subprocess
 import sys
 
-OUT = os.path.join(os.path.expanduser("~/.cache/angelos"), "wall-thumbs")
+OUT = os.path.join(os.path.expanduser("~/.cache/mephistoos"), "wall-thumbs")
 W, H = 320, 180
 
 

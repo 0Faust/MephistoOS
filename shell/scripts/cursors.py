@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
-"""Pixel cursor themes for angelOS, and one cursor everywhere.
+"""Pixel cursor themes for MephistoOS, and one cursor everywhere.
 
   cursors.py list                      -> JSON: catalog, installed themes, what is applied where
   cursors.py install <id> [--accent #rrggbb --edge #rrggbb --light #rrggbb]
   cursors.py apply <theme> <size> [--no-flatpak]
-  cursors.py preview <theme>           -> PNG strip in ~/.cache/angelos/cursors/<theme>.png
+  cursors.py preview <theme>           -> PNG strip in ~/.cache/mephistoos/cursors/<theme>.png
   cursors.py x11                       -> X11's default cursor (the root window) to the theme niri wears
 
 Themes are downloaded from pinned archives (SHA-256 checked) or built from the
-pixel-cursors assets (mikaeladev, GPL-3.0) recoloured with the angelOS palette.
+pixel-cursors assets (mikaeladev, GPL-3.0) recoloured with the MephistoOS palette.
 The hell themes ("realm": "hell") are pixel-cursors too: their own palettes, some
 shapes redrawn (a devil's tail, a pitchfork, claws, a skull) and two animated
 (embers rising, lava flowing). Each circle of hell has its own as well, described in
 story/circles.json → "cursor" (palette, shapes, fx: angelOS-Circle-<Circle>), with two
 variations for the mood (Cursors.mood): "Tip" — the tip in the circle's accent — and
 "Alive" — its rare animation, played in the cursor's own frames so it shows over every
-app (an oil drop swelling and falling, a glint, eyes opening…). angelOS puts the circle's
+app (an oil drop swelling and falling, a glint, eyes opening…). MephistoOS puts the circle's
 on while the demon rules, or the one picked (Settings → Cursor → Hell). Every theme is
 built on first use. The pixel-cursors archive is cached.
 `apply` sets the theme for niri (Wayland + XWayland via xwayland-satellite),
@@ -51,11 +51,11 @@ BACKUPS = HOME / ".local/state/angelos/backups"
 PIXEL_SRC = ("https://codeload.github.com/mikaeladev/pixel-cursors/tar.gz/736814216bcd5558ec904287b18deeabd0b91f78",
              "679a2df495b1333208a61f01fff3fe7bfba28fd81a28e61b6508d4a2ac9d5dfb")
 CATALOG = [
-    {"id": "angelos", "theme": "angelOS-Pixel", "name": "angelOS Pixel",
-     "about": "pixel-cursors in the angelOS colours (accent, edge, light)", "license": "GPL-3.0 (mikaeladev/pixel-cursors)",
+    {"id": "angelos", "theme": "angelOS-Pixel", "name": "MephistoOS Pixel",
+     "about": "pixel-cursors in the MephistoOS colours (accent, edge, light)", "license": "GPL-3.0 (mikaeladev/pixel-cursors)",
      "build": "pixel", "palette": None},
-    {"id": "glitter", "theme": "angelOS-Glitter", "name": "angelOS Glitter",
-     "about": "angelOS Pixel with twinkling Y2K sparkles", "license": "GPL-3.0 (mikaeladev/pixel-cursors)",
+    {"id": "glitter", "theme": "angelOS-Glitter", "name": "MephistoOS Glitter",
+     "about": "MephistoOS Pixel with twinkling Y2K sparkles", "license": "GPL-3.0 (mikaeladev/pixel-cursors)",
      "build": "pixel", "palette": None, "glitter": True},
     {"id": "pixel-amethyst", "theme": "Pixel-Amethyst", "name": "Pixel Amethyst",
      "about": "lavender 8-bit set", "license": "GPL-3.0 (mikaeladev/pixel-cursors)",
@@ -89,13 +89,13 @@ CATALOG = [
      "about": "black-and-white pixel set with a skull", "license": "BSD-3-Clause (da0ab/Pixel-Linux-Cursor)",
      "url": "https://codeload.github.com/da0ab/Pixel-Linux-Cursor/tar.gz/fdef33f8c87bff22812048c6060d6f36a12f1aaa",
      "sha256": "6039f887cec4d32de0b5cea9b87a55c009a9e2975fde1e87211ee57b57dbe55a"},
-    # the angel cold towards the player for good (Story.angelStep, Cursors.heavenTheme): angelOS
-    # Pixel in ice, frost along its upper rim — put on instead of angelOS's own, never listed
-    {"id": "frost", "theme": "angelOS-Frost", "name": "angelOS Frost", "about": "angelOS Pixel in ice, frost on the rim",
+    # the angel cold towards the player for good (Story.angelStep, Cursors.heavenTheme): MephistoOS
+    # Pixel in ice, frost along its upper rim — put on instead of MephistoOS's own, never listed
+    {"id": "frost", "theme": "angelOS-Frost", "name": "MephistoOS Frost", "about": "MephistoOS Pixel in ice, frost on the rim",
      "license": "GPL-3.0 (mikaeladev/pixel-cursors)", "build": "pixel", "hidden": True, "frostRim": "#d8ecff",
      "palette": {"primary": "#eef6ff", "secondary": "#a9cbe8", "border": "#2c4560"}},
     # ---- hell: while the demon rules (pixel-cursors, GPL-3.0) ----
-    {"id": "hell", "theme": "angelOS-Hell", "name": "angelOS Hell", "realm": "hell",
+    {"id": "hell", "theme": "angelOS-Hell", "name": "MephistoOS Hell", "realm": "hell",
      "about": "blood and obsidian; the arrow grew a devil's tail", "license": "GPL-3.0 (mikaeladev/pixel-cursors)",
      "build": "pixel", "palette": {"primary": "#ff4a3d", "secondary": "#8e1022", "border": "#14040a"},
      "shapes": {"default": "tail"}},
@@ -215,7 +215,7 @@ class Fail(Exception):
 
 # ---------- downloads ----------
 def fetch(url, sha):
-    req = urllib.request.Request(url, headers={"User-Agent": "angelOS-cursors/1"})
+    req = urllib.request.Request(url, headers={"User-Agent": "MephistoOS-cursors/1"})
     with urllib.request.urlopen(req, timeout=60) as r:
         data = r.read(64 * 1024 * 1024 + 1)
     if len(data) > 64 * 1024 * 1024:
@@ -830,7 +830,7 @@ def apply(theme, size, flatpak=True):
     done.append("niri")
     for d in (LEGACY_ICONS / "default", ICONS / "default"):
         d.mkdir(parents=True, exist_ok=True)
-        (d / "index.theme").write_text(f"[Icon Theme]\nName=Default\nComment=Default cursor (angelOS)\nInherits={theme}\n")
+        (d / "index.theme").write_text(f"[Icon Theme]\nName=Default\nComment=Default cursor (MephistoOS)\nInherits={theme}\n")
     done.append("x11")
     if x11_root(theme, size):
         done.append("x11-root")
@@ -871,7 +871,7 @@ def apply(theme, size, flatpak=True):
         senv.write_text(text)
         done.append("session.env")
     if flatpak and shutil.which("flatpak"):
-        # read-only access to ~/.local/share/icons only (where angelOS puts the themes)
+        # read-only access to ~/.local/share/icons only (where MephistoOS puts the themes)
         ok = run(["flatpak", "override", "--user", "--filesystem=xdg-data/icons:ro", "--nofilesystem=~/.icons",
                   f"--env=XCURSOR_THEME={theme}", f"--env=XCURSOR_SIZE={size}",
                   f"--env=XCURSOR_PATH={ICONS}:/run/host/user-share/icons:/run/host/share/icons:/usr/share/icons"])

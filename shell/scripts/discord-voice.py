@@ -18,8 +18,8 @@ stdin: "auth" — ask Discord for the permission (the widget's button), "forget"
 "quiet <id> 0|1" and "volume <id> <0–200>" — that person for you alone.
 "rpc-only": a client with arRPC (Vesktop, Equibop, Legcord) — Rich Presence only, no calls; the
 optional DevTools bridge (discord-voice-cdp.py, docs/discord-voice.md) reads its call instead.
-The token is kept in ~/.local/state/angelos/discord-rpc.json (0600), the avatars in
-~/.cache/angelos/discord-avatars/.
+The token is kept in ~/.local/state/mephistoos/discord-rpc.json (0600), the avatars in
+~/.cache/mephistoos/discord-avatars/.
 
   discord-voice.py
   discord-voice.py --self-test      the protocol against a stand-in Discord (no network)
@@ -152,7 +152,7 @@ def save_token(token):
 
 def exchange(code):
     req = urllib.request.Request(TOKEN_URL, data=json.dumps({"code": code}).encode(),
-                                 headers={"Content-Type": "application/json", "User-Agent": "angelOS-discord-voice/1"})
+                                 headers={"Content-Type": "application/json", "User-Agent": "MephistoOS-discord-voice/1"})
     with urllib.request.urlopen(req, timeout=20) as r:
         return json.loads(r.read(65536))["access_token"]
 
@@ -210,7 +210,7 @@ class Voice:
 
     def _download(self, user, p):
         try:
-            req = urllib.request.Request(avatar_url(user), headers={"User-Agent": "angelOS-discord-voice/1"})
+            req = urllib.request.Request(avatar_url(user), headers={"User-Agent": "MephistoOS-discord-voice/1"})
             with urllib.request.urlopen(req, timeout=15) as r:
                 data = r.read(2 * 1024 * 1024)
             AVATARS.mkdir(parents=True, exist_ok=True)
@@ -313,7 +313,7 @@ class Session:
         if cmd == "DISPATCH":
             if evt == "READY":
                 if (data.get("user") or {}).get("id") == ARRPC_USER:
-                    raise RichPresenceOnly("This client's arRPC supports Rich Presence only; enable the angelOS voice bridge")
+                    raise RichPresenceOnly("This client's arRPC supports Rich Presence only; enable the MephistoOS voice bridge")
                 token = self.load()
                 if token:
                     self.cmd("AUTHENTICATE", {"access_token": token})

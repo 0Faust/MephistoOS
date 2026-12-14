@@ -10,7 +10,7 @@ import qs.modules.settings.kit
 
 // Device driver (2026-10-12; services/Devices, scripts/devices.py): mice set up from the
 // shell, without the maker's site or a Windows utility. A device is drawn from its
-// description file (data/devices, ~/.config/angelos/devices): what it says it can do is on
+// description file (data/devices, ~/.config/mephistoos/devices): what it says it can do is on
 // the page, the rest is not.
 CatPage {
     id: page
@@ -448,7 +448,7 @@ CatPage {
         }
         CatButton {
             label: I18n.t("Своё устройство", "A device of your own")
-            hint: I18n.t("Файл устройства кладётся в ~/.config/angelos/devices и появляется здесь сам.", "A device file goes into ~/.config/angelos/devices and shows up here by itself.")
+            hint: I18n.t("Файл устройства кладётся в ~/.config/mephistoos/devices и появляется здесь сам.", "A device file goes into ~/.config/mephistoos/devices and shows up here by itself.")
             compact: true
             icon: "folder"
             text: I18n.t("Папка", "The folder")

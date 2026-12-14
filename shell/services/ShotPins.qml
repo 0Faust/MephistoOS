@@ -10,14 +10,14 @@ import qs.config
 // picture that floats on its screen above everything, on every desk, until it is closed — to
 // look at while working. The corner's card and the editor have «Закрепить», `angelos pin <file>`
 // pins any picture. The wheel sizes it, a drag moves it, the right button has its menu.
-// A pin is a copy of the picture in ~/.local/state/angelos/pins (the shot may be edited or
+// A pin is a copy of the picture in ~/.local/state/mephistoos/pins (the shot may be edited or
 // deleted after) and a line of pins.json: {id, file, screen, x, y, w} — x, y on its screen, w its
 // width (0: not placed yet, the window picks a size from the picture). They come back after a
 // restart of the shell, gone only when closed.
 Singleton {
     id: root
 
-    readonly property string dir: Config.home + "/.local/state/angelos/pins"
+    readonly property string dir: Config.home + "/.local/state/mephistoos/pins"
     property var pins: []
     property int made: 0
 

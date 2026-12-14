@@ -10,7 +10,7 @@ a CRT's degauss.
                                  without it) into dir (default: data/sounds/pc2k), prints JSON
 
 The shell ships the result and plays it (services/Sounds, pack "pc2k"); a file of the same name
-in ~/.local/share/angelos/sounds/pc2k wins, and an event the pack has no file for plays the Y2K
+in ~/.local/share/mephistoos/sounds/pc2k wins, and an event the pack has no file for plays the Y2K
 one. Levelled like the other packs: peaks about -6 dBFS, the RMS capped per event.
 Everything is seeded: the same files every time.
 """

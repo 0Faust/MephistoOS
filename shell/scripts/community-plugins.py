@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""angelOS Community Plugins: the one catalog of plugins (Settings → Plugins).
+"""MephistoOS Community Plugins: the one catalog of plugins (Settings → Plugins).
 No third-party Python dependencies.
 
   community-plugins.py list                          -> {"plugins": [approved registry entries]}
@@ -13,14 +13,14 @@ No third-party Python dependencies.
   community-plugins.py sideload-check                -> the sideloaded ones; GitHub's: newer release/commit?
   community-plugins.py sideload-update ID            -> a GitHub one to its latest release/commit
   community-plugins.py retire                        -> the old stand-alone Community Store plugin out
-                                                        of the plugin folder (its job is angelOS's now)
+                                                        of the plugin folder (its job is MephistoOS's now)
 
 The catalog and the installer both read the official registry; a GUI-supplied
 URL can never bypass moderation. Before an update the installed copy is kept as a
-snapshot in ~/.local/state/angelos/plugin-backups/<id>/<stamp>/ (the same place
+snapshot in ~/.local/state/mephistoos/plugin-backups/<id>/<stamp>/ (the same place
 Plugin Studio keeps its versions, so its «roll back» sees them too); `rollback`
 puts it back when the new version does not load. Install and update print the
-fresh load path (~/.cache/angelos/plugin-load/<id>.<n>): QML caches components by
+fresh load path (~/.cache/mephistoos/plugin-load/<id>.<n>): QML caches components by
 URL, the shell loads the new files through it without a restart.
 """
 import hashlib
@@ -47,7 +47,7 @@ PLUGIN_ID = re.compile(r"^[a-z0-9][a-z0-9_-]{1,63}$")
 SHELL = Path(__file__).resolve().parents[1]
 STAMP = re.compile(r"\d{8}-\d{6}(?:-\d+)?")
 SNAPSHOTS_KEEP = 10
-# plugins whose job angelOS does itself now: never installed, never loaded
+# plugins whose job MephistoOS does itself now: never installed, never loaded
 RETIRED = ("community-store",)
 
 
@@ -124,7 +124,7 @@ def load_dir(plugin_id, destination, home=None):
 def _download(url, limit, timeout):
     if urllib.parse.urlsplit(url).scheme != "https":
         raise ValueError("HTTPS is required")
-    request = urllib.request.Request(url, headers={"User-Agent": "AngelOS-community-plugins/1"})
+    request = urllib.request.Request(url, headers={"User-Agent": "MephistoOS-community-plugins/1"})
     with urllib.request.urlopen(request, timeout=timeout) as response:
         if urllib.parse.urlsplit(response.geturl()).scheme != "https":
             raise ValueError("HTTPS is required after redirects")
@@ -277,7 +277,7 @@ def _place(data, plugin_id, version, home=None, existing_version=None):
 
 # ---- outside the registry: a .zip of your own, or a GitHub repository (Settings → Plugins) ----
 # Not reviewed by anyone: the page says so before it installs. Where each one came from is kept in
-# ~/.local/state/angelos/plugin-sources.json, so a GitHub one can be updated: its latest release
+# ~/.local/state/mephistoos/plugin-sources.json, so a GitHub one can be updated: its latest release
 # (a .zip asset, else the release's source), or — a repository without releases — its default
 # branch's newest commit.
 GITHUB = re.compile(r"https://github\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+?)(?:\.git)?"
@@ -339,7 +339,7 @@ def _peek(data):
     if not isinstance(manifest, dict) or not isinstance(manifest.get("id"), str) or not PLUGIN_ID.fullmatch(manifest["id"]):
         raise ValueError("Plugin manifest has no valid id")
     if manifest["id"] in RETIRED:
-        raise ValueError("This plugin is built into angelOS now")
+        raise ValueError("This plugin is built into MephistoOS now")
     return manifest["id"], manifest.get("version")
 
 
@@ -448,7 +448,7 @@ def rollback(plugin_id, home=None):
 
 
 def retire(home=None):
-    """the old stand-alone Community Store plugin: its job is angelOS's own now. Its folder goes
+    """the old stand-alone Community Store plugin: its job is MephistoOS's own now. Its folder goes
     with its snapshots (nothing is deleted), its settings stay in settings.json"""
     out = []
     for plugin_id in RETIRED:
@@ -461,7 +461,7 @@ def retire(home=None):
             except (OSError, ValueError, AttributeError):
                 pass
             (target.parent / (target.name + ".json")).write_text(
-                json.dumps({"reason": "retired: built into angelOS", "version": str(version)}), encoding="utf-8")
+                json.dumps({"reason": "retired: built into MephistoOS", "version": str(version)}), encoding="utf-8")
             os.replace(folder, target)
             out.append({"id": plugin_id, "moved": str(target)})
     return {"retired": out}

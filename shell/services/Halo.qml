@@ -6,7 +6,7 @@ import Quickshell.Io
 import qs.config
 
 // The Halo (Нимб): what the pixel Dynamic Island at the top centre shows (modules/halo), as
-// capsules: our own screen recording and OBS's, every timer, the music, an angelOS update and
+// capsules: our own screen recording and OBS's, every timer, the music, an MephistoOS update and
 // browser downloads in progress, the day's chest; for a moment: a picked colour, the network
 // gone or back, the charger plugged in, a download or an update done, an achievement. A timer's
 // end is `rang` for a few seconds, the only thing shown over a full-screen game. Settings → Halo.
@@ -273,7 +273,7 @@ Singleton {
         flashOff.restart();
         const t = seenSomewhere ? null : toastOf(kind, data || {});
         if (t)
-            Quickshell.execDetached(["notify-send", "-a", "angelOS", "-e", "-i", t[0], "--", t[1], t[2] || ""]);
+            Quickshell.execDetached(["notify-send", "-a", "MephistoOS", "-e", "-i", t[0], "--", t[1], t[2] || ""]);
     }
     // a moment the Halo is out of sight for: [icon, title, text] of its usual notification (a
     // transient one: it was never kept). The volume has its OSD box, a picked colour and a
@@ -287,7 +287,7 @@ Singleton {
         case "dlDone":
             return ["folder-download", I18n.t("Скачано", "Downloaded"), StreamMode.onAir ? "" : d.name];
         case "updated":
-            return d.ok ? ["system-software-update", I18n.t("angelOS обновлена", "angelOS updated"), ""] : ["dialog-warning", I18n.t("Обновление не удалось", "The update failed"), Updates.failure];
+            return d.ok ? ["system-software-update", I18n.t("MephistoOS обновлена", "MephistoOS updated"), ""] : ["dialog-warning", I18n.t("Обновление не удалось", "The update failed"), Updates.failure];
         case "place":
             return ["view-pin", d.app + " → " + I18n.t("стол ", "desk ") + d.desk, ""];
         }
@@ -445,7 +445,7 @@ Singleton {
                 }, 3500);
         }
     }
-    // an angelOS update (Settings → Updates) ran: done or not, a moment; the restart question
+    // an MephistoOS update (Settings → Updates) ran: done or not, a moment; the restart question
     // stays the UpdatePrompt's
     readonly property bool updating: Updates.state === "updating" || Updates.state === "restoring" || Updates.state === "cloning"
     onUpdatingChanged: if (!updating && Updates.state !== "idle")

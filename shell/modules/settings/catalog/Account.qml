@@ -131,7 +131,7 @@ CatPage {
                             wrapMode: Text.Wrap
                             kind: "tiny"
                             dim: true
-                            text: Config.bar.avatar ? I18n.t("копия лежит в ~/.local/share/angelos", "a copy is kept in ~/.local/share/angelos") : StartPrefs.systemAvatar ? I18n.t("сейчас — картинка системы", "now the system's picture") : I18n.t("пока сердечко", "a heart for now")
+                            text: Config.bar.avatar ? I18n.t("копия лежит в ~/.local/share/mephistoos", "a copy is kept in ~/.local/share/mephistoos") : StartPrefs.systemAvatar ? I18n.t("сейчас — картинка системы", "now the system's picture") : I18n.t("пока сердечко", "a heart for now")
                         }
                         PxText {
                             width: page.innerWidth - face.width - Theme.u * 30
@@ -154,7 +154,7 @@ CatPage {
         }
         CatToggle {
             label: I18n.t("Пиксельная аватарка", "Pixel avatar")
-            hint: I18n.t("картинка крупными пикселями, как всё в angelOS", "The picture in big pixels, like the rest of angelOS")
+            hint: I18n.t("картинка крупными пикселями, как всё в MephistoOS", "The picture in big pixels, like the rest of MephistoOS")
             checked: Config.bar.avatarPixel
             onToggled: c => Config.bar.avatarPixel = c
         }
@@ -220,7 +220,7 @@ CatPage {
         CatButton {
             present: Config.game.enabled !== false && !Shell.setupOpen
             label: I18n.t("Вступление", "The intro")
-            hint: I18n.t("ролик angelOS, около пяти минут: звук, тряска, вспышки", "angelOS's opening, about five minutes: sound, shaking, flashes")
+            hint: I18n.t("ролик MephistoOS, около пяти минут: звук, тряска, вспышки", "MephistoOS's opening, about five minutes: sound, shaking, flashes")
             compact: true
             text: I18n.t("Посмотреть", "Watch")
             icon: "play"
@@ -238,14 +238,14 @@ CatPage {
             }
         }
     }
-    // services/AskPass: the keyring's and GPG's password questions in angelOS's own window
+    // services/AskPass: the keyring's and GPG's password questions in MephistoOS's own window
     CatGroup {
         name: "passwords"
         title: I18n.t("Окна паролей", "Password windows")
         icon: "lock"
         CatToggle {
-            label: I18n.t("Свои окна паролей", "angelOS's own password windows")
-            hint: I18n.t("Связка ключей (gnome-keyring) и ключи GPG спрашивают пароль в окне angelOS, как и права администратора. Выключено — их обычные окна", "The keyring (gnome-keyring) and GPG keys ask for a password in angelOS's window, as admin rights do. Off: their usual windows")
+            label: I18n.t("Свои окна паролей", "MephistoOS's own password windows")
+            hint: I18n.t("Связка ключей (gnome-keyring) и ключи GPG спрашивают пароль в окне MephistoOS, как и права администратора. Выключено — их обычные окна", "The keyring (gnome-keyring) and GPG keys ask for a password in MephistoOS's window, as admin rights do. Off: their usual windows")
             checked: Config.system.askpass !== false
             onToggled: v => Config.system.askpass = v
         }

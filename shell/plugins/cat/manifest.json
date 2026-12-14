@@ -2,7 +2,7 @@
   "id": "cat",
   "name": "Котик",
   "version": "1.0.0",
-  "author": "angelOS (идея: DotNetRob/cat, MIT)",
+  "author": "MephistoOS (идея: DotNetRob/cat, MIT)",
   "description": "Пиксельный котик на панели: спит, гуляет или бежит — в зависимости от загрузки процессора. В аду — щенок-цербер. Клик — котик покрупнее.",
   "icon": "heart",
   "enabledByDefault": true,

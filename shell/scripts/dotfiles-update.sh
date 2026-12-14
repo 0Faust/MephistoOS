@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# angelOS: update the dotfiles this system was installed from (Settings → Updates).
+# MephistoOS: update the dotfiles this system was installed from (Settings → Updates).
 #
 #   dotfiles-update.sh --find                 print the repository path, if any
 #   dotfiles-update.sh --check REPO           fetch; print BRANCH/UPSTREAM/BEHIND/AHEAD/DIRTY/REMOTE and IN <commit> lines
@@ -26,13 +26,13 @@
 # "SYSTEM <packages> <qt 0|1>": the system update went through, <packages> upgraded,
 # qt 1 = Quickshell or Qt among them (the running shell is the old one: restart it).
 #
-# The system goes first, before anything of angelOS changes: a new shell on an old
+# The system goes first, before anything of MephistoOS changes: a new shell on an old
 # Quickshell/Qt, or a Qt that moved without its rebuilt Quickshell (#50, #51), would
 # leave the user without a desktop. It asks for the admin password (pkexec: the
 # shell's own polkit dialog; sudo in a terminal). SYSTEM_UPGRADE=0 skips it.
 #
 # Nothing is updated without a click. Before the installer runs, every file it
-# may write is copied into ~/.local/state/angelos/backups/<stamp>-update and
+# may write is copied into ~/.local/state/mephistoos/backups/<stamp>-update and
 # read back; without that copy nothing changes. A failed update can be undone
 # from there (--restore): only what this update changed goes back, and files
 # changed again since then stay as they are (reported as conflicts). The
@@ -44,7 +44,7 @@ say() { printf '» %s\n' "$*"; }
 case "${ANGELOS_LANG:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}" in ru*) UI=ru ;; *) UI=en ;; esac
 _() { if [[ "$UI" == ru ]]; then printf '%s' "$2"; else printf '%s' "$1"; fi; }
 OFFICIAL="https://github.com/MixaDoDs/AngelOS-Dotfiles"
-FORK="https://github.com/0Faust/AngelOS-Dotfiles"
+FORK="https://github.com/0Faust/MephistoOS"
 FORK_MODE=0
 CLONE_FORK=0
 # the name before 2026-09-30: installs cloned from it keep it as their origin (GitHub redirects)
@@ -121,8 +121,8 @@ find_repo() {
     r="$(sed -n 's/^repo=//p' "$marker" | head -1)"
     is_repo "$r" && { printf '%s\n' "$r"; return 0; }
   fi
-  for r in "$HOME/AngelOS-Dotfiles" "$HOME/PixelStreetArt_Dotfiles_Niri" "${XDG_DATA_HOME:-$HOME/.local/share}/angelos/dotfiles" \
-           "$HOME/Projects/AngelOS-Dotfiles" "$HOME/Projects/PixelStreetArt_Dotfiles_Niri" "$HOME/.dotfiles/PixelStreetArt_Dotfiles_Niri"; do
+  for r in "$HOME/MephistoOS-Dotfiles" "$HOME/PixelStreetArt_Dotfiles_Niri" "${XDG_DATA_HOME:-$HOME/.local/share}/angelos/dotfiles" \
+           "$HOME/Projects/MephistoOS-Dotfiles" "$HOME/Projects/PixelStreetArt_Dotfiles_Niri" "$HOME/.dotfiles/PixelStreetArt_Dotfiles_Niri"; do
     is_repo "$r" && { printf '%s\n' "$r"; return 0; }
   done
   return 1
@@ -132,10 +132,10 @@ find_repo() {
 qt_packages() { pacman -Q quickshell quickshell-git qt6-base qt6-declarative qt6-wayland 2>/dev/null || true; }
 
 # pacman -Syu as root, before the snapshot: packages can't be put back by --restore,
-# so a failure here stops the update with angelOS untouched
+# so a failure here stops the update with MephistoOS untouched
 system_upgrade() {
   [[ "$SYSTEM_UPGRADE" == 1 ]] || { say "$(_ "SYSTEM_UPGRADE=0: the system is not updated" "SYSTEM_UPGRADE=0: система не обновляется")"; return 0; }
-  command -v pacman >/dev/null || { say "$(_ "pacman not found: only angelOS is updated" "pacman не найден: обновляется только angelOS")"; return 0; }
+  command -v pacman >/dev/null || { say "$(_ "pacman not found: only MephistoOS is updated" "pacman не найден: обновляется только MephistoOS")"; return 0; }
   local root=() log code why n before after qt=0 stale_lock=0
   if [[ -e "$PACMAN_DB/db.lck" ]]; then
     if pgrep -x 'pacman|paru|yay|pamac|pacman-conf' >/dev/null 2>&1; then
@@ -152,8 +152,8 @@ system_upgrade() {
   elif [[ -t 0 ]] && command -v sudo >/dev/null; then
     root=(sudo)
   else
-    fail_early system "$(_ "neither pkexec (polkit) nor sudo in a terminal: the system can't be updated, so angelOS was not either. Run sudo pacman -Syu, then update again" \
-                           "нет ни pkexec (polkit), ни sudo в терминале: систему не обновить, поэтому и angelOS не обновлялся. Выполни sudo pacman -Syu и обнови снова")" 8
+    fail_early system "$(_ "neither pkexec (polkit) nor sudo in a terminal: the system can't be updated, so MephistoOS was not either. Run sudo pacman -Syu, then update again" \
+                           "нет ни pkexec (polkit), ни sudo в терминале: систему не обновить, поэтому и MephistoOS не обновлялся. Выполни sudo pacman -Syu и обнови снова")" 8
   fi
   if ((stale_lock)); then
     say "$(_ "stale pacman lock ($PACMAN_DB/db.lck) found with no package manager running — removing it and updating the system" "найден зависший lock-файл ($PACMAN_DB/db.lck), но менеджер пакетов не запущен — удаляю его и обновляю систему")"
@@ -174,11 +174,11 @@ system_upgrade() {
     rm -f "$log"
     # pkexec: 126 = the password dialog was closed, 127 = not authorized / no polkit agent
     if [[ "${root[*]}" == *pkexec* ]] && ((code == 126 || code == 127)); then
-      fail_early system "$(_ "the admin password was not given, so the system and angelOS stay as they are. Press Update again and enter the password" \
-                             "пароль администратора не введён — система и angelOS остались как были. Нажми «Обновить» ещё раз и введи пароль")" 8
+      fail_early system "$(_ "the admin password was not given, so the system and MephistoOS stay as they are. Press Update again and enter the password" \
+                             "пароль администратора не введён — система и MephistoOS остались как были. Нажми «Обновить» ещё раз и введи пароль")" 8
     fi
-    fail_early system "$(_ "the system update (pacman -Syu) stopped${why:+: $why}. angelOS was not updated: its new version may need the new packages. Update the system in a terminal (sudo pacman -Syu), then press Update again" \
-                           "обновление системы (pacman -Syu) остановилось${why:+: $why}. angelOS не обновлялся: новой версии могут быть нужны новые пакеты. Обнови систему в терминале (sudo pacman -Syu) и нажми «Обновить» ещё раз")" 8
+    fail_early system "$(_ "the system update (pacman -Syu) stopped${why:+: $why}. MephistoOS was not updated: its new version may need the new packages. Update the system in a terminal (sudo pacman -Syu), then press Update again" \
+                           "обновление системы (pacman -Syu) остановилось${why:+: $why}. MephistoOS не обновлялся: новой версии могут быть нужны новые пакеты. Обнови систему в терминале (sudo pacman -Syu) и нажми «Обновить» ещё раз")" 8
   fi
   n="$(sed -n 's/^Packages (\([0-9]*\)).*/\1/p' "$log" | tail -n 1)"
   rm -f "$log"
@@ -196,9 +196,9 @@ quickshell_fits() {
   read -r state found want < <(printf '%s\n' "$script" | sh -s 2>/dev/null || true) || true
   case "$state" in
     too-old)
-      fail_early quickshell "$(_ "the new angelOS needs Quickshell $want, the system has $found even after its update — angelOS was not updated, so the desktop keeps working. Update the quickshell package when the repositories have it, then update again" \
-                                 "новому angelOS нужен Quickshell $want, а в системе даже после обновления $found — angelOS не обновлялся, рабочий стол продолжает работать. Обнови пакет quickshell, когда он появится в репозиториях, и обнови снова")" 9 ;;
-    old) say "$(_ "Quickshell $found is older than $want: angelOS runs, without its crash fixes" "Quickshell $found старее $want: angelOS работает, но без исправлений падений")" ;;
+      fail_early quickshell "$(_ "the new MephistoOS needs Quickshell $want, the system has $found even after its update — MephistoOS was not updated, so the desktop keeps working. Update the quickshell package when the repositories have it, then update again" \
+                                 "новому MephistoOS нужен Quickshell $want, а в системе даже после обновления $found — MephistoOS не обновлялся, рабочий стол продолжает работать. Обнови пакет quickshell, когда он появится в репозиториях, и обнови снова")" 9 ;;
+    old) say "$(_ "Quickshell $found is older than $want: MephistoOS runs, without its crash fixes" "Quickshell $found старее $want: MephistoOS работает, но без исправлений падений")" ;;
     missing) say "$(_ "the quickshell package was not found on PATH: its version is not checked" "пакет quickshell не найден в PATH: его версия не проверяется")" ;;
   esac
   return 0
@@ -212,7 +212,7 @@ if [[ "${1:-}" == --fork-check || "${1:-}" == --fork-update ]]; then
   url="$(git -C "$target" remote get-url origin 2>/dev/null || true)"
   upstream="$(git -C "$target" rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null || true)"
   if [[ "$(norm_url "$url")" != "$(norm_url "$FORK")" || "$upstream" != origin/main ]]; then
-    echo "ERR untrusted fork remote or branch (expected 0Faust/AngelOS-Dotfiles origin/main)"; exit 4
+    echo "ERR untrusted fork remote or branch (expected 0Faust/MephistoOS origin/main)"; exit 4
   fi
   if [[ "$mode" == --fork-check ]]; then set -- --check "$target"; else FORK_MODE=1; set -- "$target"; fi
 elif [[ "${1:-}" == --clone-fork ]]; then
@@ -335,7 +335,7 @@ elif ((ahead > 0)); then
                                 "ветка разошлась с $up: $ahead своих коммит(а/ов) и $behind новых — перемотать нельзя. Ничего не менялось. Перенеси свои коммиты поверх новых (git -C \"$REPO\" pull --rebase), потом обнови снова")" 7
 fi
 
-# the system before angelOS (see the top): nothing of angelOS has changed yet
+# the system before MephistoOS (see the top): nothing of MephistoOS has changed yet
 system_upgrade
 quickshell_fits "$new"
 
@@ -346,8 +346,8 @@ B="$STATE/backups/$STAMP-update"
 n=1
 while [[ -e "$B" ]]; do n=$((n + 1)); STAMP="$(date +%Y%m%d-%H%M%S)-$n"; B="$STATE/backups/$STAMP-update"; done
 python3 "$TXN" snapshot "$B" --home "$HOME" --state "$STATE" --repo "$PWD" --rev "$old" --rev "$new" --stamp "$STAMP" 2>&1 ||
-  fail_early snapshot "$(_ "the snapshot was not taken ($B, see the line above) — AngelOS files were left unchanged; system packages may already have updated. Check free space and that ${STATE/#$HOME/\~} is writable" \
-                           "резервная копия не создана ($B, причина строкой выше) — файлы AngelOS не менялись, системные пакеты могли уже обновиться. Проверь свободное место и права на ${STATE/#$HOME/\~}")" 5
+  fail_early snapshot "$(_ "the snapshot was not taken ($B, see the line above) — MephistoOS files were left unchanged; system packages may already have updated. Check free space and that ${STATE/#$HOME/\~} is writable" \
+                           "резервная копия не создана ($B, причина строкой выше) — файлы MephistoOS не менялись, системные пакеты могли уже обновиться. Проверь свободное место и права на ${STATE/#$HOME/\~}")" 5
 TXN="$B/update-txn.py"                # the same helper finishes and restores this attempt
 echo "BACKUP $B"
 exec 9>"$B/.lock"
@@ -454,10 +454,10 @@ fi
 
 STAGE=niri-integration
 if [[ -f "$CONF/angelos/active" ]]; then
-  say "$(_ "angelOS is active — wiring it into niri again" "angelOS активен — перепроверяю интеграцию с niri")"
+  say "$(_ "MephistoOS is active — wiring it into niri again" "MephistoOS активен — перепроверяю интеграцию с niri")"
   # --no-validate: validated below; a failure is undone with the snapshot
   python3 "$CONF/quickshell/angelos/scripts/switch.py" angelos --no-restart --no-validate 2>&1 ||
-    fail niri-integration "$(_ "switch.py could not wire angelOS into niri (see the log above)" "switch.py не смог подключить angelOS к niri (подробности в журнале выше)")" 11
+    fail niri-integration "$(_ "switch.py could not wire MephistoOS into niri (see the log above)" "switch.py не смог подключить MephistoOS к niri (подробности в журнале выше)")" 11
 fi
 
 STAGE=niri-validate
@@ -474,13 +474,13 @@ if [[ -f "$CONF/quickshell/angelos/scripts/qml-check.sh" && -S "${XDG_RUNTIME_DI
   if ! qout="$(bash "$CONF/quickshell/angelos/scripts/qml-check.sh" "$CONF/quickshell/angelos" 2>&1)"; then
     printf '%s\n' "$qout" | tail -n 20 | sed 's/^/  /'
     why="$(printf '%s\n' "$qout" | grep -v '^[[:space:]]*$' | tail -n 1)"
-    fail qml-check "$(_ "angelOS QML check failed: $why" "проверка QML не прошла: $why")" 13
+    fail qml-check "$(_ "MephistoOS QML check failed: $why" "проверка QML не прошла: $why")" 13
   fi
-  say "$(_ "angelOS: QML check passed" "angelOS: проверка QML пройдена")"
+  say "$(_ "MephistoOS: QML check passed" "MephistoOS: проверка QML пройдена")"
 fi
 
 trap - ERR
-# Keep at most the 2 newest *.bak.<stamp> backup sets in ~/.config/quickshell/angelos
+# Keep at most the 2 newest *.bak.<stamp> backup sets in ~/.config/quickshell/mephistoos
 mapfile -t _bak_stamps < <(find "$CONF/quickshell/angelos" -type f -name '*.bak.[0-9]*' 2>/dev/null | sed -n 's/.*\.bak\.\([0-9][0-9]*-[0-9][0-9]*\).*/\1/p' | sort -u -r)
 if ((${#_bak_stamps[@]} > 2)); then
   for _old_stamp in "${_bak_stamps[@]:2}"; do

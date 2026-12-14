@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unified lightweight background watcher daemon for AngelOS.
+"""Unified lightweight background watcher daemon for MephistoOS.
 
 Runs multiple tiny stdlib-only watchers (cam-watch, caps-watch, usb-watch,
 waiting, screenshot-sort) as daemon threads inside a single Python interpreter

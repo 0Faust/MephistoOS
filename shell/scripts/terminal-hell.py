@@ -6,17 +6,17 @@ usage: terminal-hell.py PALETTE.json
 The terminals' colours come from their templates (kitty.conf, foot.ini, alacritty.toml
 with "terminal": true — the palette's "term" overrides them with hell's while the demon
 rules). This writes what the templates can't:
-  ~/.local/share/angelos/terminal/realm          heaven | hell
-  ~/.local/share/angelos/terminal/hell-lines.txt  her lines for a new terminal, one a line
-  ~/.local/share/angelos/terminal/hell.png        kitty's scorched background (painted once)
-  ~/.local/share/angelos/terminal/fastfetch.jsonc in hell: fastfetch in the circle. With one
-                                                  of angelOS's styles (scripts/fastfetch_style.py)
+  ~/.local/share/mephistoos/terminal/realm          heaven | hell
+  ~/.local/share/mephistoos/terminal/hell-lines.txt  her lines for a new terminal, one a line
+  ~/.local/share/mephistoos/terminal/hell.png        kitty's scorched background (painted once)
+  ~/.local/share/mephistoos/terminal/fastfetch.jsonc in hell: fastfetch in the circle. With one
+                                                  of MephistoOS's styles (scripts/fastfetch_style.py)
                                                   that style in the circle: the circle's own sigil
                                                   (each of the nine has one), its number, name and
                                                   line, its words for the readings ("cpu · жар"),
                                                   its colours. With a config of the user's own:
                                                   that config in the circle, the same way
-  ~/.local/share/angelos/terminal/fastfetch-logo.txt  its picture
+  ~/.local/share/mephistoos/terminal/fastfetch-logo.txt  its picture
   ~/.config/fish/conf.d/angelos-realm.fish        in hell: command colours from the circle's
                                                   palette for the session, fastfetch with the
                                                   circle's config, and one of her lines before
@@ -35,8 +35,8 @@ FASTFETCH = HOME / ".config/fastfetch/config.jsonc"
 FISH = HOME / ".config/fish/conf.d/angelos-realm.fish"
 PAINT_VERSION = "2"
 
-FISH_SNIPPET = r"""# angelOS: the terminal in hell (Settings → Y2K → Terminal in hell).
-# Written by angelOS (scripts/terminal-hell.py) — edits here are overwritten.
+FISH_SNIPPET = r"""# MephistoOS: the terminal in hell (Settings → Y2K → Terminal in hell).
+# Written by MephistoOS (scripts/terminal-hell.py) — edits here are overwritten.
 status is-interactive; or return
 set -l __angelos_dir (set -q XDG_DATA_HOME; and echo $XDG_DATA_HOME; or echo $HOME/.local/share)/angelos/terminal
 test -f $__angelos_dir/realm; or return
@@ -206,11 +206,11 @@ def fastfetch_config(ff, user, logo_path):
         if isinstance(m, dict):
             m.pop("angelosCircle", None)
     cfg["modules"] = mods
-    return "// angelOS: fastfetch in the circle — written from ~/.config/fastfetch/config.jsonc by\n// scripts/terminal-hell.py; edits here are overwritten (edit your own config instead)\n" + json.dumps(cfg, ensure_ascii=False, indent=2) + "\n"
+    return "// MephistoOS: fastfetch in the circle — written from ~/.config/fastfetch/config.jsonc by\n// scripts/terminal-hell.py; edits here are overwritten (edit your own config instead)\n" + json.dumps(cfg, ensure_ascii=False, indent=2) + "\n"
 
 
 def styled_fastfetch(ff, logo_path):
-    """(config text, logo text, what moves) of angelOS's fastfetch style in the circle, or None
+    """(config text, logo text, what moves) of MephistoOS's fastfetch style in the circle, or None
     when the user's config isn't one of the styles"""
     style = ff.get("style")
     try:

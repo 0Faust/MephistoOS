@@ -88,7 +88,7 @@ Singleton {
     }
     // some settings belong to the wallpaper, not to the shell (Settings → Wallpaper, while it is shown):
     // its live effects and its scene's text — water that suits one picture may not suit another.
-    // A release's wallpapers (Pictures/AngelOS/NN-name/) share theirs, any other picture keeps its
+    // A release's wallpapers (Pictures/MephistoOS/NN-name/) share theirs, any other picture keeps its
     // own; what a wallpaper has not set is the common Config.wallpaper value
     readonly property var ownKeys: ["liveStrength", "liveStars", "liveMeteors", "liveWater", "liveLights", "liveEvents", "sceneDepth", "sceneDepthStyle", "sceneDepthTexture", "sceneTime", "sceneSounds", "sceneSoundAir", "sceneSoundEvent", "sceneBass", "sceneSnare", "sceneHats", "sceneEdges", "sceneBreath", "sceneMods", "sceneModsGain"]
     function wallKey(path) {
@@ -171,8 +171,8 @@ Singleton {
     }
     readonly property var list: hellOn ? hellImages : images
     readonly property string hellPack: Config.home + "/Pictures/Hell"
-    readonly property string hellCache: Config.home + "/.local/share/angelos/hell-pack"
-    readonly property string hellDrawn: Config.home + "/.local/share/angelos/hell"
+    readonly property string hellCache: Config.home + "/.local/share/mephistoos/hell-pack"
+    readonly property string hellDrawn: Config.home + "/.local/share/mephistoos/hell"
     // the paintings are there (installed or fetched once), or only the drawn hells
     readonly property bool hellPackHere: hellImages.some(p => !p.startsWith(hellDrawn + "/"))
     // pixel transitions of shaders/pixel_transition.frag, in shader order
@@ -577,11 +577,11 @@ Singleton {
     onHellImagesChanged: metaTimer.restart()
     onReleasesChanged: metaTimer.restart()
 
-    // ---- the wallpapers of angelOS's big releases ----
-    // every big release brings its own (drawn by the author): Pictures/AngelOS/NN-name/ with a
+    // ---- the wallpapers of MephistoOS's big releases ----
+    // every big release brings its own (drawn by the author): Pictures/MephistoOS/NN-name/ with a
     // release.json {number, codename, date, files}, put into ~/Pictures by the installer. A fresh
     // system shows the newest; a system with a picture of its own is asked once per release.
-    readonly property string releasesDir: Config.home + "/Pictures/AngelOS"
+    readonly property string releasesDir: Config.home + "/Pictures/MephistoOS"
     property var releases: []          // newest first: {number, codename, date, dir, walls: [{name, day, night}], main}
     readonly property var latestRelease: releases.length ? releases[0] : null
     // for the lists: a wallpaper shipped again with a later release is shown with that one only
@@ -592,7 +592,7 @@ Singleton {
         return latestRelease ? latestRelease.main : "";
     }
     function releaseLabel(r) {
-        return r ? "angelOS " + r.number + (r.codename ? " «" + r.codename + "»" : "") : "";
+        return r ? "MephistoOS " + r.number + (r.codename ? " «" + r.codename + "»" : "") : "";
     }
     function _offerRelease() {
         const r = latestRelease;
@@ -603,7 +603,7 @@ Singleton {
         const own = Config.wallpaper.fallback || Object.keys(Config.wallpaper.outputs || {}).length || Object.keys(Config.wallpaper.workspaces || {}).length;
         if (!own || !r.main)
             return;
-        releaseNotify.command = ["notify-send", "-a", "angelOS", "-i", "preferences-desktop-wallpaper", "--wait", "-A", "set=" + I18n.t("Поставить", "Set it"), "-A", "open=" + I18n.t("Посмотреть", "Show"), I18n.t("Новые обои: ", "New wallpapers: ") + releaseLabel(r), I18n.t("С этим релизом пришли его обои, сделанные для angelOS (" + r.walls.length + "). Твои обои останутся, пока не поставишь новые.", "This release brought its own wallpapers, made for angelOS (" + r.walls.length + "). Yours stay until you set the new ones.")];
+        releaseNotify.command = ["notify-send", "-a", "MephistoOS", "-i", "preferences-desktop-wallpaper", "--wait", "-A", "set=" + I18n.t("Поставить", "Set it"), "-A", "open=" + I18n.t("Посмотреть", "Show"), I18n.t("Новые обои: ", "New wallpapers: ") + releaseLabel(r), I18n.t("С этим релизом пришли его обои, сделанные для MephistoOS (" + r.walls.length + "). Твои обои останутся, пока не поставишь новые.", "This release brought its own wallpapers, made for MephistoOS (" + r.walls.length + "). Yours stay until you set the new ones.")];
         releaseNotify.running = true;
     }
     Process {
@@ -1050,14 +1050,14 @@ Singleton {
     }
     Process {
         id: addPicker
-        command: ["python3", Quickshell.shellDir + "/scripts/pick-file.py", "--multi", "--remember", "wallpaper-add", I18n.t("angelOS — добавить обои", "angelOS — add wallpapers"), I18n.t("Картинки", "Pictures"), "*.png", "*.jpg", "*.jpeg", "*.webp", "*.gif", "*.bmp"]
+        command: ["python3", Quickshell.shellDir + "/scripts/pick-file.py", "--multi", "--remember", "wallpaper-add", I18n.t("MephistoOS — добавить обои", "MephistoOS — add wallpapers"), I18n.t("Картинки", "Pictures"), "*.png", "*.jpg", "*.jpeg", "*.webp", "*.gif", "*.bmp"]
         stdout: StdioCollector {
             onStreamFinished: root.importFiles(text.split("\n").filter(l => l !== ""))
         }
     }
     Process {
         id: dirPicker
-        command: ["python3", Quickshell.shellDir + "/scripts/pick-file.py", "--dir", "--start", root.heavenDir, I18n.t("angelOS — папка с обоями", "angelOS — the wallpaper folder")]
+        command: ["python3", Quickshell.shellDir + "/scripts/pick-file.py", "--dir", "--start", root.heavenDir, I18n.t("MephistoOS — папка с обоями", "MephistoOS — the wallpaper folder")]
         stdout: StdioCollector {
             onStreamFinished: {
                 const d = text.trim();

@@ -13,7 +13,7 @@ import "../novel/NovelCore.js" as Core
 //   the list    story/achievements.json (the author edits it: Settings → the owner's
 //               "Achievements" page, or by hand; «Publish» ships it) + the plugins' own
 //               (manifest.json → "achievements", docs/PLUGINS.md)
-//   the save    ~/.config/angelos/save.json → achievements (services/SaveSchema): what was
+//   the save    ~/.config/mephistoos/save.json → achievements (services/SaveSchema): what was
 //               earned, which things it opened, the counters; `angelos game reset` clears it
 //   counting    note(event, key): the shell's places call it (events below); an achievement
 //               is earned when its counter reaches `count` (or `kinds` different keys) and its
@@ -325,8 +325,8 @@ Singleton {
         },
         {
             "id": "explore",
-            "ru": "Попробовать штуку angelOS (Mission Control, полка Нимба, кольцо, повтор…)",
-            "en": "Try an angelOS thing (Mission Control, the Halo's shelf, the ring, replay…)",
+            "ru": "Попробовать штуку MephistoOS (Mission Control, полка Нимба, кольцо, повтор…)",
+            "en": "Try an MephistoOS thing (Mission Control, the Halo's shelf, the ring, replay…)",
             "key": "mission | note | shelf | tour | chest | quicklook | lens | convert | discord | grab | share | eyedropper | timer | shotedit | replay | chalk | keycast | care | gametune | reaper | meteor"
         },
         {

@@ -1,7 +1,7 @@
-"""angelOS for Nautilus: «Открыть в терминале» with the terminal chosen in angelOS.
+"""MephistoOS for Nautilus: «Открыть в терминале» with the terminal chosen in MephistoOS.
 
-Installed by angelOS (Settings → Default apps → Files · Nautilus). The terminal
-comes from ~/.config/angelos/settings.json (system.terminal) at click time.
+Installed by MephistoOS (Settings → Default apps → Files · Nautilus). The terminal
+comes from ~/.config/mephistoos/settings.json (system.terminal) at click time.
 """
 import json
 import os

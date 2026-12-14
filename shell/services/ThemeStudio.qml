@@ -7,14 +7,14 @@ import Quickshell.Io
 import qs.config
 
 // Theme & Rice Studio (Mod+Ctrl+R, `angelos themestudio`): live appearance tuner
-// and 1-click JSON rice preset saver/loader in ~/.config/angelos/themes/.
+// and 1-click JSON rice preset saver/loader in ~/.config/mephistoos/themes/.
 Singleton {
     id: root
 
     property bool open: false
     property var presets: []
     property string statusMsg: ""
-    readonly property string themesDir: Config.home + "/.config/angelos/themes"
+    readonly property string themesDir: Config.home + "/.config/mephistoos/themes"
 
     function toggle() {
         if (open)

@@ -55,7 +55,7 @@ Singleton {
     // ---- what the sheet lists: the sections and their rows, numbered keys folded into one ----
     // a row: {keys: "Win + 1…9", label, icon}
     function cleanSection(s) {
-        return String(s || "").replace(/\s*\(.*\)\s*$/, "").replace(/^angelOS:\s*/, "angelOS · ");
+        return String(s || "").replace(/\s*\(.*\)\s*$/, "").replace(/^MephistoOS:\s*/, "MephistoOS · ");
     }
     readonly property var groups: {
         const out = [], bySec = {};

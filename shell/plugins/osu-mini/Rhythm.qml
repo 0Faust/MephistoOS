@@ -15,7 +15,7 @@ import "../../modules/halo/HaloCat.js" as Kitty
 // lyrics have their times — K (right) on the beat scripts/osu-beats.py hears (RhythmCore holds
 // it on one grid); a track without lyrics plays on the beat alone, D and K in turn; one with
 // neither is turned down. The Halo's RunCat cat drums along, a paw a hit. The best of each
-// track: ~/.local/state/angelos/rhythm.json — your library is the list of levels.
+// track: ~/.local/state/mephistoos/rhythm.json — your library is the list of levels.
 Item {
     id: game
 

@@ -14,7 +14,7 @@ import "AngelLines.js" as Lines
 //   counting   while you're there: some input in the last 2 minutes (a playing video keeps it,
 //              like the screensaver), not locked, no screensaver. A tick every 15 s; a gap
 //              (sleep) never counts. Per day: the total, per hour, per app (the focused window)
-//   the file   ~/.local/state/angelos/screen-time.json: {"days": {"2026-10-08": {"s", "h": [24],
+//   the file   ~/.local/state/mephistoos/screen-time.json: {"days": {"2026-10-08": {"s", "h": [24],
 //              "apps": {app_id: s}, "water"}}, "run": the break counters across a shell restart}
 //   breaks     every kind counts minutes of use since its last break; you away for 20 s rests
 //              the eyes, for `moveLength` minutes everything but the water (that one is a glass).
@@ -94,7 +94,7 @@ Singleton {
     }
     function appName(id) {
         if (id === "quickshell" || id === "org.quickshell")
-            return "angelOS";
+            return "MephistoOS";
         const e = DesktopEntries.heuristicLookup(id);
         return e && e.name ? e.name : String(id).replace(/^.*\./, "");
     }
@@ -333,7 +333,7 @@ Singleton {
             return;
         }
         notify.kind = kind;
-        notify.command = ["notify-send", "-a", "angelOS", "--wait", "-t", "60000", "-h", "string:x-angelos-sound:notify", "-i", Quickshell.shellDir + "/data/icons/" + (kind === "water" ? "water.svg" : "wellbeing.svg")].concat(...bs.map(b => ["-A", b.id + "=" + b.label])).concat([title(kind), msg]);
+        notify.command = ["notify-send", "-a", "MephistoOS", "--wait", "-t", "60000", "-h", "string:x-angelos-sound:notify", "-i", Quickshell.shellDir + "/data/icons/" + (kind === "water" ? "water.svg" : "wellbeing.svg")].concat(...bs.map(b => ["-A", b.id + "=" + b.label])).concat([title(kind), msg]);
         notify.running = false;
         notify.running = true;
     }

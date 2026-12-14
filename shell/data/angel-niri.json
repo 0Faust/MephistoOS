@@ -1,5 +1,5 @@
 {
-  "_comment": "angel-niri, angelOS's fork of niri (scripts/angel-niri-install.sh): the build users get. A new one: ~/Work/AngelOS/tools/angel-niri-release on the author's machine rewrites this file",
+  "_comment": "angel-niri, MephistoOS's fork of niri (scripts/angel-niri-install.sh): the build users get. A new one: ~/Work/MephistoOS/tools/angel-niri-release on the author's machine rewrites this file",
   "commit": "fec5ec0fe2bd2c6b03c62cc770aeaa17d8dc1ef1",
   "smithay": "7beb05cfe011ec465c5435141efac128224915ed",
   "tag": "angelos-fec5ec0f",

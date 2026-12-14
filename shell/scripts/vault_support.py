@@ -15,7 +15,7 @@ RU = os.environ.get("ANGELOS_LANG", "ru") != "en"
 FIELDS = ("password", "username", "totp")
 SERVICE = "angelos-vault"
 PIN_TRIES = 5
-MARKS = os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"), "angelos", "vault-saved.json")
+MARKS = os.path.join(os.environ.get("MEPHISTO_STATE_DIR") or os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"), "mephistoos"), "vault-saved.json")
 
 
 def t(ru, en):
@@ -72,7 +72,7 @@ def saved_mode(plugin_id):
 def keyring(what, plugin_id, label, value=None):
     argv = ["secret-tool", what]
     if what == "store":
-        argv += ["--label", "angelOS: " + label]
+        argv += ["--label", "MephistoOS: " + label]
     argv += ["service", SERVICE, "backend", plugin_id]
     code, text, err = run(argv, stdin=value.encode() if value is not None else None, timeout=30)
     return code == 0, text if code == 0 else err

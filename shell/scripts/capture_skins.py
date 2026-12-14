@@ -1,7 +1,7 @@
 """NEEDY GIRL OVERDOSE skins for the region screenshot / recording tools.
 
 Used by ~/.local/bin/niri-screenshot-region (selection) and niri-record-overlay
-(frame shown while recording). The skin comes from ~/.config/angelos/settings.json
+(frame shown while recording). The skin comes from ~/.config/mephistoos/settings.json
 (capture.skin): "ropes" is the tools' own look, handled there; this module adds
 
   window  — the selection is a "screenshot.exe" window: bevelled frame, pink title
@@ -10,7 +10,7 @@ Used by ~/.local/bin/niri-screenshot-region (selection) and niri-record-overlay
   stream  — Ame-chan's stream: a chain of marching pixel hearts, LIVE badge, a
             "kawaii" size bubble, scanlines; while recording: LIVE + viewers + timer.
 
-Colours are the NGO palette, or the current angelOS theme when capture.themeColors
+Colours are the NGO palette, or the current MephistoOS theme when capture.themeColors
 is on. Pure cairo; everything snaps to a 3 px art pixel.
 """
 import json

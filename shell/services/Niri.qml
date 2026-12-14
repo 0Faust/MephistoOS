@@ -7,10 +7,10 @@ import Quickshell.Io
 
 // MephistoOS: Niri facade backed by the Umbriel adapter.
 //
-// AngelOS QML speaks to niri through this singleton.  On MephistoOS the only
+// MephistoOS QML speaks to niri through this singleton.  On MephistoOS the only
 // process that touches the compositor IPC is adapter/mephisto_adapter.py, so
-// this file keeps the public AngelOS API but reads the adapter snapshot and
-// sends adapter actions.  Umbriel window ids are strings; AngelOS expects
+// this file keeps the public MephistoOS API but reads the adapter snapshot and
+// sends adapter actions.  Umbriel window ids are strings; MephistoOS expects
 // numbers, so each raw id gets a stable numeric alias for the shell.
 Singleton {
     id: root
@@ -29,8 +29,8 @@ Singleton {
     property var casts: []
 
     readonly property string hiddenPrefix: "angelos-minimized-"
-    readonly property string castTitle: "angelOS · ангел для OBS"
-    readonly property string plateTitle: "angelOS · Privacy для OBS"
+    readonly property string castTitle: "MephistoOS · ангел для OBS"
+    readonly property string plateTitle: "MephistoOS · Privacy для OBS"
     property int castWindowId: -1
     property int castWindowWs: -1
     property int plateWindowId: -1

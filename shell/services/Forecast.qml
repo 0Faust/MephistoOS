@@ -7,7 +7,7 @@ import qs.config
 // The weather in the corner of the desktop clock. Open-Meteo (no key): the place is where the IP
 // says (ip-api.com) or the city typed in Settings → Widgets (Open-Meteo's geocoding). Asked only
 // while a clock shows it (`wanted`), every 30 minutes; the last answer is kept in
-// ~/.cache/angelos/weather.json, so a restart shows it at once and offline keeps the last one.
+// ~/.cache/mephistoos/weather.json, so a restart shows it at once and offline keeps the last one.
 Singleton {
     id: root
 

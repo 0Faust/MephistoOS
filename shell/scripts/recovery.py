@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""angelOS Recovery: the game's progress and every setting, kept on the user's own GitHub (a
+"""MephistoOS Recovery: the game's progress and every setting, kept on the user's own GitHub (a
 private repository, angelos-save) or in a file, and brought back on another computer or after a
-reinstall. gh holds the login; angelOS keeps no token.
+reinstall. gh holds the login; MephistoOS keeps no token.
 
   recovery.py status                 JSON {gh, login, repo, exists, last, files}
   recovery.py push                   save to GitHub (creates the private repo the first time)
@@ -10,11 +10,11 @@ reinstall. gh holds the login; angelOS keeps no token.
   recovery.py import FILE [--restart]
   recovery.py files                  what is kept, one path per line
 
-What is kept (paths under $HOME): the settings (~/.config/angelos/settings.json), the game's save
+What is kept (paths under $HOME): the settings (~/.config/mephistoos/settings.json), the game's save
 (save.json: the story, the achievements), heaven's stars, the login rewards, the novel's place,
-the plugins you installed (~/.config/angelos/plugins) and your keyboard shortcuts (niri's key
+the plugins you installed (~/.config/mephistoos/plugins) and your keyboard shortcuts (niri's key
 profiles). Not kept: the clipboard, notifications, the owner's marker, anything machine-only.
-A restore first copies what is there now into ~/.local/state/angelos/backups/recovery-<time>/,
+A restore first copies what is there now into ~/.local/state/mephistoos/backups/recovery-<time>/,
 then (--restart) restarts the shell so it reads the restored files.
 """
 import io
@@ -110,7 +110,7 @@ def unpack(path_or_obj):
             tarfile.open(fileobj=path_or_obj, mode="r:gz") as tar:
         names = tar.getnames()
         if "angelos-recovery.json" not in names:
-            raise SystemExit("✕ это не сохранение angelOS")
+            raise SystemExit("✕ это не сохранение MephistoOS")
         meta = json.loads(tar.extractfile("angelos-recovery.json").read())
         before = snapshot()
         say(f"» то, что было, отложено в {before}")
@@ -184,12 +184,12 @@ def push():
         raise SystemExit("✕ нет входа в GitHub (gh auth login)")
     if not repo_info(login):
         r = run(["gh", "repo", "create", f"{login}/{REPO}", "--private",
-                 "--description", "angelOS Recovery: my progress and settings (private)"])
+                 "--description", "MephistoOS Recovery: my progress and settings (private)"])
         if r.returncode != 0:
             raise SystemExit("✕ не удалось создать приватный репозиторий: " + r.stderr.strip())
         say(f"» создан приватный репозиторий {login}/{REPO}")
     elif not repo_info(login)["private"]:
-        raise SystemExit(f"✕ {login}/{REPO} публичный — angelOS сохраняет только в приватный")
+        raise SystemExit(f"✕ {login}/{REPO} публичный — MephistoOS сохраняет только в приватный")
     d = clone(login)
     now = digest()
     if (d / "content.sha256").exists() and (d / "content.sha256").read_text().strip() == now:
@@ -201,7 +201,7 @@ def push():
     with open(d / "angelos-recovery.tar.gz", "wb") as f:
         meta = pack(f)
     (d / "content.sha256").write_text(now + "\n")
-    (d / "README.md").write_text("# angelOS Recovery\n\nYour angelOS progress and settings. Keep this repository "
+    (d / "README.md").write_text("# MephistoOS Recovery\n\nYour MephistoOS progress and settings. Keep this repository "
                                  "private. Restore: Settings → Account → Recovery, or the setup wizard's GitHub step.\n")
     git(d, "checkout", "--quiet", "-B", "main")
     git(d, "add", "-A")

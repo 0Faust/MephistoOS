@@ -27,7 +27,7 @@ Singleton {
     // which island is up: "own", "helium" (while its window is awaited too) or ""
     readonly property string kind: heliumWin || heliumWaiting ? "helium" : proc.running ? "own" : ""
     readonly property bool running: kind !== ""
-    readonly property string ownTitle: Shell.dev ? "angelOS · Остров [dev]" : "angelOS · Остров"
+    readonly property string ownTitle: Shell.dev ? "MephistoOS · Остров [dev]" : "MephistoOS · Остров"
     readonly property var ownWin: proc.running ? Niri.windows.find(w => w.title === ownTitle) || null : null
     property int heliumId: -1
     readonly property var heliumWin: heliumId >= 0 ? Niri.windows.find(w => w.id === heliumId) || null : null
@@ -368,7 +368,7 @@ Singleton {
             lensFailed();
             return;
         }
-        // the results in angelOS's own window (services/LensSearch); off: Google's page here
+        // the results in MephistoOS's own window (services/LensSearch); off: Google's page here
         if (Config.circle.lensWindow) {
             LensSearch.search(png);
             return;
@@ -382,7 +382,7 @@ Singleton {
         lensReader.running = true;
     }
     function lensFailed() {
-        Quickshell.execDetached(["notify-send", "-a", "angelOS", "-i", "dialog-warning", "-t", "5000", I18n.t("Поиск по картинке не открылся", "Search by picture didn't open"), I18n.t("Снимок не сохранился — попробуйте ещё раз", "The shot wasn't saved — try again")]);
+        Quickshell.execDetached(["notify-send", "-a", "MephistoOS", "-i", "dialog-warning", "-t", "5000", I18n.t("Поиск по картинке не открылся", "Search by picture didn't open"), I18n.t("Снимок не сохранился — попробуйте ещё раз", "The shot wasn't saved — try again")]);
     }
     Process {
         id: lensReader

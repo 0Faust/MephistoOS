@@ -579,7 +579,7 @@ CatPage {
                             SettingRow {
                                 visible: !!card.w && card.w.type === "note"
                                 label: I18n.t("Текст", "Text")
-                                hint: "~/.config/angelos/notes/" + card.modelData.replace(/[^\w-]/g, "_") + ".md"
+                                hint: "~/.config/mephistoos/notes/" + card.modelData.replace(/[^\w-]/g, "_") + ".md"
                                 Flow {
                                     width: parent.width
                                     spacing: Theme.u * 2

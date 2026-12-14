@@ -93,7 +93,7 @@ Column {
         PxText {
             width: parent.width
             wrapMode: Text.Wrap
-            text: I18n.t("Сессии и так подхватываются сами — по транскриптам в ~/.claude/projects. Хуки дают точнее и мгновенно (в т.ч. «ждёт тебя» на запросе разрешения): кнопка добавит их в ~/.claude/settings.json (сначала бэкап в ~/.local/state/angelos/backups/). Своё там не трогается.", "Sessions are detected from ~/.claude/projects transcripts. Hooks provide immediate updates, including permission prompts. Installing hooks backs up settings.json first and preserves existing settings.")
+            text: I18n.t("Сессии и так подхватываются сами — по транскриптам в ~/.claude/projects. Хуки дают точнее и мгновенно (в т.ч. «ждёт тебя» на запросе разрешения): кнопка добавит их в ~/.claude/settings.json (сначала бэкап в ~/.local/state/mephistoos/backups/). Своё там не трогается.", "Sessions are detected from ~/.claude/projects transcripts. Hooks provide immediate updates, including permission prompts. Installing hooks backs up settings.json first and preserves existing settings.")
             dim: true
         }
         Row {
@@ -184,7 +184,7 @@ Column {
             }
         }
         SettingRow {
-            label: I18n.t("Подключать MCP «angelos»", "Connect angelOS MCP")
+            label: I18n.t("Подключать MCP «angelos»", "Connect MephistoOS MCP")
             hint: I18n.t("сессии из лаунчера видят окна, музыку, могут менять тему/обои", "Launcher sessions can see windows and music, and change the theme or wallpaper")
             PxToggle {
                 checked: root.plugin ? root.plugin.get("mcp", true) : true

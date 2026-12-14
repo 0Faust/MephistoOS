@@ -15,7 +15,7 @@ Singleton {
     property real gearThreshold: 100
     // what can be picked for an interface's inputs / headphone jacks and the rest of the desk
     property var gearCatalog: []
-    // the user's own additions (kept by gear.py in ~/.config/angelos/gear.json, never published)
+    // the user's own additions (kept by gear.py in ~/.config/mephistoos/gear.json, never published)
     readonly property var gearMine: gear.filter(d => d.mine)
 
     // rows: [{kind, name, usd, on?, port?}] — the whole list, as Settings → System edits it

@@ -17,7 +17,7 @@ that cost more than the threshold ($100 by default), from data/premium-gear.json
 
 The prices are the point (people giggle at them): every way of printing shows them.
 
-Templates (angelOS's fastfetch styles, scripts/fastfetch_style.py): {name} {price} ("$499")
+Templates (MephistoOS's fastfetch styles, scripts/fastfetch_style.py): {name} {price} ("$499")
 {usd} {kind} {word} (клава / мышь / мик, --lang), {total} {count}, {tier} (a superchat
 chip's colours by the price), {say} (a word from the angel on the price, --voice angel|demon),
 {field:N} pads it to N columns, {#SGR} a colour like fastfetch's own ({#} resets) and {fill}
@@ -30,7 +30,7 @@ too) and sound card names from /proc/asound/cards.
 
 What can't be detected (an XLR mic in the interface, the headphones in its jack, anything else on
 the desk) each user adds in Settings → System: [{kind, name, usd, on?, port?}] in their own
-~/.config/angelos/gear.json ("on" = the interface, "port" = in1, phones2…). It is personal: never
+~/.config/mephistoos/gear.json ("on" = the interface, "port" = in1, phones2…). It is personal: never
 in data/ and never published — the owner's gear must not end up on other people's machines.
 Those always show, whatever the threshold (the user said so), after the detected ones.
 """

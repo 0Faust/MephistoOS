@@ -102,7 +102,7 @@ Variants {
                     ? Math.min(1, 0.76 + 0.45 * Happiness.swipeX / width) : 0)
             }
 
-            // The reference's winged AngelOS wordmark is a real pixel widget
+            // The reference's winged MephistoOS wordmark is a real pixel widget
             // over the wallpaper. No letters are embedded in the cathedral PNG.
             AngelLogo {
                 visible: Theme.relic && !Theme.hell
@@ -183,7 +183,7 @@ Variants {
                 }
             }
 
-            // «angelOS 3 · Principality», small, in a corner no widget covers
+            // «MephistoOS 3 · Principality», small, in a corner no widget covers
             ReleaseMark {
                 anchors.fill: parent
                 obstacles: faceArea
@@ -239,7 +239,7 @@ Variants {
                 anchors.fill: parent
                 hoverEnabled: win.sparkles
                 selectionEnabled: !Niri.overviewOpen
-                // any of angelOS's popups (the clock's calendar, a flyout, a menu) holds the pointer grab too
+                // any of MephistoOS's popups (the clock's calendar, a flyout, a menu) holds the pointer grab too
                 menuOpen: menu.visible || menu.reopening || !!PopupManager.active
                 accent: Theme.hell ? Theme.hellAccent : Theme.relic ? Theme.relicGold : Theme.accent
                 fillColor: Theme.relic && !Theme.hell ? Qt.alpha(Theme.relicCrimson, 0.16) : Qt.alpha(accent, 0.13)

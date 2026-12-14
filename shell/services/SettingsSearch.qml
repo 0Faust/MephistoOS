@@ -8,7 +8,7 @@ import qs.config
 // Settings search: pages, groups and single settings, found by name or by a
 // rough description ("прозрачность панели", "display", "ифк" typed in the wrong
 // layout). The index comes from the pages' own QML (scripts/settings-index.py);
-// the synonyms below connect everyday words to the angelOS names.
+// the synonyms below connect everyday words to the MephistoOS names.
 Singleton {
     id: root
 
@@ -29,7 +29,7 @@ Singleton {
         if (!indexer.running)
             indexer.running = true;
     }
-    // what people looked for and didn't find (~/.local/state/angelos/settings-search-misses.log,
+    // what people looked for and didn't find (~/.local/state/mephistoos/settings-search-misses.log,
     // one "date<TAB>query" a line): the words to teach the search next
     function logMiss(q) {
         const t = String(q || "").trim();

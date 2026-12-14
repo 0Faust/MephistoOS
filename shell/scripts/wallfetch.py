@@ -24,7 +24,7 @@ import time
 import urllib.parse
 import urllib.request
 
-UA = "angelOS-wallpapers/1"
+UA = "MephistoOS-wallpapers/1"
 IMG = re.compile(r"\.(png|jpe?g|webp|gif|bmp)$", re.I)
 
 
@@ -123,7 +123,7 @@ def get(url, folder, name=None):
 
 
 def main(argv):
-    cache = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"), "angelos", "wallfetch")
+    cache = os.path.join(os.environ.get("MEPHISTO_CACHE_DIR") or os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"), "mephistoos"), "wallfetch")
     try:
         if argv[:1] == ["wallhaven"] and len(argv) >= 2:
             out = wallhaven(argv[1], argv[2] if len(argv) > 2 else 1, argv[3] if len(argv) > 3 else "")

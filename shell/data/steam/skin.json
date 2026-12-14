@@ -1,10 +1,10 @@
 {
-  "name": "angelOS",
-  "description": "Steam in angelOS's colours: heaven, hell and every circle, every palette — it follows the desktop on the fly. Written by angelOS (scripts/steam-theme.py); edits here are overwritten.",
-  "author": "angelOS",
+  "name": "MephistoOS",
+  "description": "Steam in MephistoOS's colours: heaven, hell and every circle, every palette — it follows the desktop on the fly. Written by MephistoOS (scripts/steam-theme.py); edits here are overwritten.",
+  "author": "MephistoOS",
   "version": "1.0.0",
   "tags": [
-    "angelOS",
+    "MephistoOS",
     "pixel",
     "dark",
     "light"

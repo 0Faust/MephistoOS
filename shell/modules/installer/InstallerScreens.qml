@@ -74,7 +74,7 @@ Scope {
                     anchors.fill: parent
                     readonly property bool on: cover.hosting && flow.cur.id === "progress"
                     visible: on && scene.scene !== null
-                    dir: on ? Quickshell.env("HOME") + "/Pictures/AngelOS/06-2004" : ""
+                    dir: on ? Quickshell.env("HOME") + "/Pictures/MephistoOS/06-2004" : ""
                     still: Motion.still
                     readonly property real p: flow.progress
                     nightMix: 1 - Math.max(0, Math.min(1, (p - 0.45) / 0.3))

@@ -10,7 +10,7 @@ import qs.config
 // Settings → Devices → Spelling, `angelos spell`. scripts/spell.py does the work with
 // libhunspell: this keeps one of it running while somebody types (it lets go of the
 // dictionaries two minutes after the last question), and downloads or deletes the
-// dictionaries, one per language, into ~/.local/share/angelos/spell.
+// dictionaries, one per language, into ~/.local/share/mephistoos/spell.
 Singleton {
     id: root
 
@@ -82,7 +82,7 @@ Singleton {
             "off": off
         }, a => cb(a.suggest || []));
     }
-    // the user's own words (~/.config/angelos/spell-words.txt)
+    // the user's own words (~/.config/mephistoos/spell-words.txt)
     function learn(word) {
         _ask({
             "op": "add",

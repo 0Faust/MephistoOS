@@ -57,12 +57,12 @@ const tips = [
     ["Mod+Alt+= — лупа у курсора, Mod+Alt+- отдаляет, Mod+Alt+0 убирает. Для мелкого шрифта самое то.", "Mod+Alt+= brings a lens to the pointer, Mod+Alt+- zooms out, Mod+Alt+0 puts it away. Perfect for tiny text.", "keyboard"],
     ["NumLock может включаться сам при входе — «Клавиатура и мышь».", "NumLock can switch itself on at login — Keyboard and mouse.", "keyboard"],
     ["У каждого звука своя громкость: клики, клавиши, окна, столы, блокировка. Страница «Системные звуки».", "Every sound has its own volume: clicks, keys, windows, desks, the lock. See the System sounds page.", "sfx"],
-    ["Есть «тихие часы» и тишина в играх — звуки angelOS сами замолкают, когда надо.", "There are quiet hours and silence in games: angelOS sounds hush by themselves when they should.", "sfx"],
+    ["Есть «тихие часы» и тишина в играх — звуки MephistoOS сами замолкают, когда надо.", "There are quiet hours and silence in games: MephistoOS sounds hush by themselves when they should.", "sfx"],
     ["Мой голос — пиксельные пипы, как в Undertale. Его можно выключить в «Звуках системы»… но мне будет грустно.", "My voice is pixel beeps, like in Undertale. You can mute it in System sounds… but I'd be sad.", "sfx"],
     ["Значок стола на панели бывает сердечком, звездой или CD-диском ♡", "The desk sprite on the bar can be a heart, a star or a CD ♡", "workspaces"],
     ["ПКМ по обоям бывает списком, кольцом вокруг курсора, Y2K-глянцем или плитками.", "The wallpaper's right-click menu can be a list, a ring around the pointer, Y2K gloss or tiles.", "deskmenu"],
     ["В меню рабочего стола можно добавить свои пункты: программу, команду, папку или ссылку.", "You can add your own entries to the desktop menu: an app, a command, a folder or a link.", "deskmenu"],
-    ["Надпись angelOS на панели бывает разной: классика, ангельская, Windose, хромированный Y2K… и одна готическая. Не моя.", "The angelOS wordmark on the bar comes in several looks: classic, angelic, Windose, Y2K chrome… and a gothic one. Not mine.", "start"],
+    ["Надпись MephistoOS на панели бывает разной: классика, ангельская, Windose, хромированный Y2K… и одна готическая. Не моя.", "The MephistoOS wordmark on the bar comes in several looks: classic, angelic, Windose, Y2K chrome… and a gothic one. Not mine.", "start"],
     ["У меня есть облики: глитч, чиби, пиксельная 30×40 и совсем малышка. Выбери на странице «Помощница»!", "I come in looks: glitch, chibi, 30×40 pixel and a tiny one. Pick on the Helper page!", "helper"],
     ["В «О системе» есть «Твой сетап ✧» — fastfetch похвастается твоей техникой, дорогую подсветит.", "About has “Your setup ✧”: fastfetch shows off your gear and makes the pricey bits sparkle.", "about"],
     ["Удалённый плагин лежит в корзине: «Вернуть» поставит его обратно вместе с настройками.", "A removed plugin waits in the trash: Restore brings it back with its settings.", "plugins"],
@@ -100,7 +100,7 @@ const tips = [
     ["Кнопка «Смерть» на Нимбе — это игра. Честное слово. «Смерть на смене».", "The “Death” button on the Halo is a game. Honestly. “Death on shift”.", "halo"],
     ["Поставь игру в Steam — я положу бумажку: какой Proton ей лучше и с какими опциями.", "Install a game on Steam and I'll leave a note: which Proton suits it and with which options.", ""],
     ["Потерялся? ПКМ по Нимбу → «Тур», или напиши «тур» в поиске. Я проведу по всему.", "Lost? Right-click the Halo → Tour, or type “tour” in search. I'll show you around.", ""],
-    ["В «Достижениях» видно, что в angelOS ещё не опробовано. Там не только про меня.", "Achievements show what in angelOS is still untried. It's not all about me.", "rewards"],
+    ["В «Достижениях» видно, что в MephistoOS ещё не опробовано. Там не только про меня.", "Achievements show what in MephistoOS is still untried. It's not all about me.", "rewards"],
     ["Настройки бывают разного вида. Есть даже как в Persona 5 — загляни на главную настроек.", "Settings come in different looks. There's even a Persona 5 one: have a look at the settings home.", "main"],
 ];
 
@@ -117,7 +117,7 @@ const pageTips = {
     "cursor": ["Курсор «Glitter» блестит! Это я его заколдовала.", "The “Glitter” cursor sparkles! I enchanted it."],
     "capture": ["Скины меняют рамку выделения — посмотри «стрим», он как в NGO.", "Skins change the selection frame. The “stream” one is straight out of NGO."],
     "shortcuts": ["Нажми на сочетание — и просто нажми новое. Я проверю, чтобы не было конфликтов.", "Click a shortcut and press a new one. I'll check it doesn't clash."],
-    "plugins": ["Плагины живут в ~/.config/angelos/plugins — можно написать свой.", "Plugins live in ~/.config/angelos/plugins. You can write your own."],
+    "plugins": ["Плагины живут в ~/.config/mephistoos/plugins — можно написать свой.", "Plugins live in ~/.config/mephistoos/plugins. You can write your own."],
     "helper": ["Это моя страница! Тут всё про меня… и про неё. Давай без неё, ладно?", "This is my page! It's all about me… and her. Let's keep her out of it, okay?"],
     "sound": ["Тут только то, что ты трогаешь сам — маршрутизацию пульта я не трогаю.", "Only what you touch changes here; your audio routing is left alone."],
     "display": ["«Применить» — попробовать, «Сохранить» — насовсем.", "“Apply” to try it, “Save” to keep it."],
@@ -223,7 +223,7 @@ const jokesEn = [
 // the demon's jokes (rewritten 2026-10-01 night): sharp, observant, a little dark, about
 // tech and the user's habits — the old ones leaned on cheap innuendo. Her voice: a bored
 // 666-year-old neon demoness, theatrical, vain, mocking the angel, secretly fond of you.
-// The style can be steered from ~/AngelOS-demon-style.txt (the next rewrite reads it).
+// The style can be steered from ~/MephistoOS-demon-style.txt (the next rewrite reads it).
 const demonJokesRu = [
     "В аду тоже есть техподдержка. Звонишь — и музыка ожидания играет вечно. Это и есть наказание. Всё наказание.",
     "Я 666 лет искушаю людей. А ты сам себя искушаешь «ещё одним видео». Меня выдавливают с рынка.",
@@ -527,7 +527,7 @@ const angel = {
     // called from the settings
     "summoned": [["Звал? Я тут! ♡", "You called? I'm here! ♡"], ["Прилетела! Нимб на месте, крылья тоже ♡", "Flew right over! Halo on, wings too ♡"],
                  ["Я здесь, я рядом ♡ Чем помочь?", "Right here ♡ What can I do?"]],
-    "who": ["Я Ангелочек, живу в углу экрана и помогаю тебе с angelOS. Иногда шучу. Иногда удачно.", "I'm Angel. I live in the corner of your screen and help with angelOS. Sometimes I joke. Sometimes well."],
+    "who": ["Я Ангелочек, живу в углу экрана и помогаю тебе с MephistoOS. Иногда шучу. Иногда удачно.", "I'm Angel. I live in the corner of your screen and help with MephistoOS. Sometimes I joke. Sometimes well."],
     "love": ["И я тебя! Только не говори демонице.", "Love you too! Just don't tell the demon."],
     "thanks": ["Всегда пожалуйста ♡", "Any time ♡"],
     "how": ["Хорошо! Облака мягкие, нимб заряжен. А у тебя?", "Good! The clouds are soft, the halo's charged. You?"],
@@ -663,7 +663,7 @@ const angelChatter = [
     ["Я иногда заглядываю в Нимб наверху. Там твоя музыка и твои таймеры. Как окно в соседнюю комнату.", "Sometimes I peek into the Halo up top. Your music's there, your timers. Like a window into the next room."],
     ["Обои у тебя красивые. Я бы там жила. Хотя я и так тут живу — в углу, с видом на них.", "Your wallpaper's lovely. I'd live there. Well, I do live here, in the corner, with a view of it."],
     ["Если я долго молчу — это не обида. Я просто смотрю, как ты работаешь. Мне нравится.", "If I'm quiet for a long time, I'm not sulking. I'm just watching you work. I like it."],
-    ["В angelOS полно уголков, куда ты ещё не заглядывал{g:|а|(а)}. Я знаю, я тут всё обошла. Пешком.", "angelOS is full of corners you haven't looked into yet. I know, I've walked all of it. On foot."],
+    ["В MephistoOS полно уголков, куда ты ещё не заглядывал{g:|а|(а)}. Я знаю, я тут всё обошла. Пешком.", "MephistoOS is full of corners you haven't looked into yet. I know, I've walked all of it. On foot."],
     ["Мне снилось, что я виджет. Меня можно было увеличить колёсиком. Проснулась — а меня и правда можно.", "I dreamt I was a widget and you could make me bigger with the wheel. Woke up, and you really can."],
     ["Ты давно не менял{g:|а|(а)} обои. Я не намекаю. Я просто очень громко молчу.", "You haven't changed the wallpaper in a while. I'm not hinting. I'm just being very loudly quiet."],
     ["Я положила бы тебе на стол печенье, но у меня лапки. То есть крылья. Неудобно.", "I'd put a cookie on your desk, but I've got paws. I mean wings. Awkward."],
@@ -681,11 +681,11 @@ const angelChatter = [
     ["Утро — моё любимое время. Всё ещё впереди, и ни одного уведомления.", "Morning's my favourite time. Everything's ahead and not a single notification."],
     ["Вечером экран светит теплее. Или это я так смотрю.", "In the evening the screen glows warmer. Or maybe that's just how I look at it."],
     ["Я записала в дневник, как ты сегодня ругался на компьютер. Шучу. Я пишу только хорошее. В основном.", "I wrote in my diary how you swore at the computer today. Kidding. I only write the nice things. Mostly."],
-    ["Не все кнопки в angelOS очевидные. Некоторые я сама нашла случайно, когда споткнулась о панель.", "Not every button in angelOS is obvious. I found some by accident, tripping over the bar."],
+    ["Не все кнопки в MephistoOS очевидные. Некоторые я сама нашла случайно, когда споткнулась о панель.", "Not every button in MephistoOS is obvious. I found some by accident, tripping over the bar."],
     ["Ты знаешь, что в Нимбе можно оставить записку? Я однажды написала там «привет». Потом стёрла. Стесняюсь.", "Did you know you can leave a note in the Halo? I once wrote “hi” there. Then deleted it. Shy."],
     ["Сегодня я репетировала шутку. Получилось так себе. Расскажу завтра, когда отрепетирую ещё.", "I rehearsed a joke today. It came out so-so. I'll tell it tomorrow, after more rehearsal."],
     ["Мне кажется, у курсора есть характер. Твой — суетливый, но добрый.", "I think pointers have characters. Yours is fussy, but kind."],
-    ["Все спрашивают «как дела?». А ты спроси меня «что нового в angelOS?». Я столько всего покажу.", "Everyone asks “how are you?”. Ask me “what's new in angelOS?” instead. I'll show you so much."],
+    ["Все спрашивают «как дела?». А ты спроси меня «что нового в MephistoOS?». Я столько всего покажу.", "Everyone asks “how are you?”. Ask me “what's new in MephistoOS?” instead. I'll show you so much."],
     ["Дождь за окном или нет — не знаю, у меня окно только одно, и в нём ты.", "Whether it's raining outside, I don't know: I've only got one window, and you're in it."],
     ["Я сделала зарядку: помахала крыльями десять раз. Теперь твоя очередь. Хотя бы плечами.", "I did my exercises: ten flaps of the wings. Your turn. Shoulders at least."],
     ["Если ты что-то потерял{g:|а|(а)} — файл, окно, курсор, — скажи мне. Я хорошо ищу. Особенно курсоры: потряси мышкой.", "If you've lost something — a file, a window, the pointer — tell me. I'm good at finding. Pointers especially: shake the mouse."],
@@ -726,7 +726,7 @@ const angelTalk = [
      "a": [["Знаю", "I do", "Тогда нарисуй мне что-нибудь! Mod+Alt и левая кнопка. Я посмотрю, пока не растает.", "Then draw me something! Mod+Alt and the left button. I'll look before it melts."],
            ["Нет! Как?", "No! How?", "Зажми Mod+Alt и веди мышкой с зажатой левой кнопкой. Отпустишь — растает. Красиво же?", "Hold Mod+Alt and move the mouse with the left button down. Let go and it melts. Pretty, right?"],
            ["Зачем?", "Why?", "Показать кому-то на стриме, обвести ошибку… или просто нарисовать котика. Котик — уважительная причина.", "To show something on stream, circle a bug… or just draw a cat. A cat's a good reason."]]},
-    {"q": ["Если бы ты мог{g:|ла|(ла)} поменять в angelOS одну вещь — что бы это было?", "If you could change one thing in angelOS, what would it be?"],
+    {"q": ["Если бы ты мог{g:|ла|(ла)} поменять в MephistoOS одну вещь — что бы это было?", "If you could change one thing in MephistoOS, what would it be?"],
      "a": [["Цвета", "The colours", "Это легко! Выбери «цвета из обоев» — тема сама подстроится под картинку.", "Easy! Pick “colours from the wallpaper” and the theme follows the picture."],
            ["Панель", "The bar", "Панель можно переставить: снизу, сверху, островом. И элементы на ней тоже двигаются.", "The bar moves: bottom, top, an island. The things on it move too."],
            ["Тебя", "You", "…Меня? Ну, у меня есть облики. Но саму меня не меняй, ладно? Я старалась.", "…Me? Well, I have looks. But don't change me myself, okay? I tried hard."]]},
@@ -742,7 +742,7 @@ const angelTalk = [
      "a": [["Громкую", "Loud", "Чувствую, у меня нимб вибрирует. Это комплимент.", "I can feel my halo vibrating. That's a compliment."],
            ["Тихую", "Quiet", "Мне нравится. Можно включить текст песни на панели — Mod+Alt+Y. Будем подпевать шёпотом.", "I like that. You can show the lyrics in the bar: Mod+Alt+Y. We'll sing along in a whisper."],
            ["Тишину", "Silence", "Тишина — тоже музыка. Я буду стараться не шуршать крыльями.", "Silence is music too. I'll try not to rustle my wings."]]},
-    {"q": ["Можно я буду иногда подсказывать, что ещё есть в angelOS?", "May I sometimes tell you what else there is in angelOS?"],
+    {"q": ["Можно я буду иногда подсказывать, что ещё есть в MephistoOS?", "May I sometimes tell you what else there is in MephistoOS?"],
      "a": [["Конечно", "Of course", "Ура! Тогда вот первое: в «Достижениях» видно, что ты ещё не пробовал{g:|а|(а)}. Загляни.", "Hooray! Then here's the first: Achievements show what you haven't tried yet. Have a look."],
            ["Только редко", "Only rarely", "Договорились. Как часто мне говорить — можно выбрать на странице «Помощница».", "Deal. How often I talk is up to you, on the Helper page."],
            ["Я всё знаю", "I know it all", "Да? А кнопку «Смерть» на Нимбе нажимал{g:|а|(а)}? То-то же.", "Oh? Have you pressed the “Death” button on the Halo? Thought so."]]},

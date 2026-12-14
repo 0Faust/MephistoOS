@@ -2,7 +2,7 @@ import QtQuick
 import qs.config
 import qs.services
 
-// A group of settings. In Settings (the angelOS look, `fluent`): a raised pixel card with its
+// A group of settings. In Settings (the MephistoOS look, `fluent`): a raised pixel card with its
 // caption inside, the rows under it with hairlines between them (SettingRow); the page lays
 // the cards out in columns (PxPage, PxCards) — `wide` keeps one across the whole page. Classic:
 // a caption above a raised pixel card.
@@ -23,7 +23,7 @@ Item {
     readonly property string settingsSkin: Theme.settingsSkinFor(root.parent)
     // Settings (SettingsView.fluent): a card of rows (SettingRow)
     readonly property bool fluent: Theme.fluentFor(root.parent)
-    // the angelOS look: the caption inside the card
+    // the MephistoOS look: the caption inside the card
     readonly property bool angel: fluent
     property int spacing: Theme.u * 5
     property bool advanced: false
@@ -77,7 +77,7 @@ Item {
     implicitWidth: col.implicitWidth + Theme.pad * 2
     implicitHeight: bare ? col.implicitHeight : fluent ? col.y + col.implicitHeight + Theme.u * (pixelLayout ? 5 : 4) : card.y + col.implicitHeight + Theme.pad * 2
 
-    // ---- the angelOS look: one raised card, the caption inside ----
+    // ---- the MephistoOS look: one raised card, the caption inside ----
     PxBox {
         visible: root.angel && !root.bare && root.outlined
         width: root.width

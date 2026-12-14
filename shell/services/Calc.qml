@@ -9,7 +9,7 @@ import "CalcCore.js" as Core
 // The calculator in Start's search and the launcher (Win+Space): maths, units and
 // currencies (services/CalcCore.js). Currency rates per 1 USD come from open.er-api.com
 // (no key, updated daily), fetched only when a currency is asked for and kept for 12 hours
-// in ~/.cache/angelos/rates.json, so it works offline with the last known rate.
+// in ~/.cache/mephistoos/rates.json, so it works offline with the last known rate.
 Singleton {
     id: root
 

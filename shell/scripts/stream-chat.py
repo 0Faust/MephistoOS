@@ -24,7 +24,7 @@ cats blown up on the screen lose part of their count: the shell writes what each
 session to STATE/chat-race-hits.json, {"session": …, "minus": {"@nick": 28}}, and the counts here
 are less by that from then on.
 
-  stream-chat.py DIR [STATE]        STATE: the shell's state folder (default ~/.local/state/angelos)
+  stream-chat.py DIR [STATE]        STATE: the shell's state folder (default ~/.local/state/mephistoos)
 
 DonationAlerts: its donations never reach the YouTube chat. When OBS has DonationAlerts' alert
 box among its sources, its own widget token (read from OBS's scene files here and kept nowhere
@@ -93,7 +93,7 @@ def color_command(text):
     return NAMES.get(w)
 
 
-STATE = [os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"), "angelos")]
+STATE = [os.environ.get("MEPHISTO_STATE_DIR") or os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"), "mephistoos")]
 
 
 def colors_file():

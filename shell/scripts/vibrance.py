@@ -8,7 +8,7 @@ usage: vibrance.py status              JSON: {"nvidia", "driver", "ready", "erro
                                        NAME a niri output (DP-1, HDMI-A-1)
 
 nvibrant ships one binary per driver version, so the first `set` fetches the release
-wheel (pinned, SHA-256 checked) into ~/.local/share/angelos/nvibrant and keeps the
+wheel (pinned, SHA-256 checked) into ~/.local/share/mephistoos/nvibrant and keeps the
 binary for this driver; a driver newer than the pin falls back to the latest release,
 and one no release knows yet gets it built here (git + g++, the driver's own headers).
 nvibrant numbers the GPU's physical ports (HDMI, DP, DP, HDMI…) and takes one value
@@ -49,7 +49,7 @@ def binary_path(ver):
 
 
 def fetch(url, sha=None):
-    req = urllib.request.Request(url, headers={"User-Agent": "angelOS"})
+    req = urllib.request.Request(url, headers={"User-Agent": "MephistoOS"})
     with urllib.request.urlopen(req, timeout=60) as r:
         data = r.read()
     if sha and hashlib.sha256(data).hexdigest() != sha:

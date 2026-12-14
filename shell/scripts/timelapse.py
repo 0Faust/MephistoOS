@@ -331,7 +331,7 @@ class Voice:
 
 def listen(source=""):
     cmd = ["pw-record", "--raw", "--channels", "1", "--format", "s16", "--rate", "16000", "--latency", "100ms",
-           "-P", "{ node.name = angelos-moments node.description = \"angelOS moments\" node.passive = true }"]
+           "-P", "{ node.name = angelos-moments node.description = \"MephistoOS moments\" node.passive = true }"]
     p = subprocess.Popen(cmd + (["--target", source] if source else []) + ["-"], stdout=subprocess.PIPE)
     v = Voice()
     while True:

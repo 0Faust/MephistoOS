@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# angelOS: подтянуть правки MixaDoDs (upstream) в форк — одной командой.
+# MephistoOS: подтянуть правки MixaDoDs (upstream) в форк — одной командой.
 #
 #   fork-sync-upstream.sh                 подтянуть и запушить в форк
 #   fork-sync-upstream.sh --dry-run       только показать, что нового (ничего не меняется)
@@ -10,7 +10,7 @@
 # The "upstream" remote in the fork is a record only: its fetch refspec names a branch that does
 # not exist, so a stray "git fetch upstream" stops at once instead of pulling upstream's ~1 GB of
 # history. Fetching is this script's job, and it never touches the fork's own repository: upstream
-# lives in a separate blobless copy (~/.local/share/angelos/upstream-dotfiles), where its commits
+# lives in a separate blobless copy (~/.local/share/mephistoos/upstream-dotfiles), where its commits
 # are turned into patches — only the files those commits touch are downloaded.
 #
 # Why not "git merge upstream/main": after the history cleanup the fork and upstream share no
@@ -26,7 +26,7 @@ export GIT_TERMINAL_PROMPT=0        # never wait for a login prompt in a shell-d
 
 UPSTREAM_NAME="${ANGELOS_UPSTREAM_REMOTE:-upstream}"
 UPSTREAM_URL="${ANGELOS_UPSTREAM_URL:-https://github.com/MixaDoDs/AngelOS-Dotfiles.git}"
-FORK_URL="${ANGELOS_FORK_URL:-https://github.com/0Faust/AngelOS-Dotfiles.git}"
+FORK_URL="${ANGELOS_FORK_URL:-https://github.com/0Faust/MephistoOS.git}"
 HELPER="${ANGELOS_UPSTREAM_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/angelos/upstream-dotfiles}"
 MARKER_NAME="angelos-upstream-synced"
 # the paths the fork's history no longer has (the cleanup): a commit of upstream that touches only
@@ -47,7 +47,7 @@ norm() {
   printf '%s' "$u"
 }
 
-REPO="$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel 2>/dev/null || echo "${ANGELOS_REPO:-$HOME/AngelOS-Dotfiles}")"
+REPO="$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel 2>/dev/null || echo "${ANGELOS_REPO:-$HOME/MephistoOS-Dotfiles}")"
 [[ -d "$REPO/.git" ]] || die "$REPO — не репозиторий dotfiles" 2
 MARKER="$(git -C "$REPO" rev-parse --git-path "$MARKER_NAME")"
 [[ "$MARKER" == /* ]] || MARKER="$REPO/$MARKER"
@@ -243,7 +243,7 @@ if ((applied == 0)); then
 fi
 
 # the repo's own checks: a fork that installs itself must still parse
-CHECK="$REPO/.config/quickshell/angelos/scripts/qml-check.sh"
+CHECK="$REPO/.config/quickshell/mephistoos/scripts/qml-check.sh"
 if [[ -f "$CHECK" ]]; then
   if bash "$CHECK" >"$TMP/check.log" 2>&1; then
     QRES="$(tail -n 1 "$TMP/check.log" | sed 's/^qml-check: //' || true)"
@@ -255,7 +255,7 @@ if [[ -f "$CHECK" ]]; then
 fi
 
 if command -v python3 >/dev/null 2>&1; then
-  mapfile -t PY_FILES < <(find "$REPO/.config/quickshell/angelos/scripts" -maxdepth 1 -type f -name '*.py' 2>/dev/null)
+  mapfile -t PY_FILES < <(find "$REPO/.config/quickshell/mephistoos/scripts" -maxdepth 1 -type f -name '*.py' 2>/dev/null)
   if ((${#PY_FILES[@]})); then
     if python3 -m py_compile "${PY_FILES[@]}" >"$TMP/py.log" 2>&1; then
       say "py_compile: ok (${#PY_FILES[@]} scripts)"

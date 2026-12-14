@@ -10,13 +10,13 @@ dictionaries themselves — downloaded per language into the user's own folder, 
   spell.py check [--off A,B]     the text on stdin → JSON {"errors": [{s, l, w}]}: start and
                                  length in UTF-16 units (QML's string indices), the word
   spell.py suggest WORD          JSON {"suggest": [word…]}
-  spell.py add WORD | forget WORD   the user's own words (~/.config/angelos/spell-words.txt)
+  spell.py add WORD | forget WORD   the user's own words (~/.config/mephistoos/spell-words.txt)
   spell.py serve                 the same over stdin/stdout, one JSON object a line, dictionaries
                                  kept loaded: {"id", "op": "check", "text", "off": [code…]} →
                                  {"id", "errors"}; "suggest"/"add"/"forget" with "word"; "reload"
 
 The engine is libhunspell (the hunspell package), loaded with ctypes. Dictionaries: the user's
-(~/.local/share/angelos/spell/CODE.aff + .dic) and the system's (/usr/share/hunspell,
+(~/.local/share/mephistoos/spell/CODE.aff + .dic) and the system's (/usr/share/hunspell,
 /usr/share/myspell/dicts). A word is checked only against dictionaries of its own script:
 with only a Russian dictionary installed, English words are left alone, not underlined.
 """
@@ -36,7 +36,7 @@ RU = os.environ.get("ANGELOS_LANG", "ru") != "en"
 HERE = Path(__file__).resolve().parent
 CATALOG = HERE.parent / "data" / "spell-langs.json"
 USER_DIR = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "angelos" / "spell"
-WORDS = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "angelos" / "spell-words.txt"
+WORDS = Path(os.environ.get("MEPHISTO_CONFIG_DIR") or (Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "mephistoos")) / "spell-words.txt"
 SYSTEM_DIRS = [Path(p) for p in os.environ.get("ANGELOS_SPELL_SYSTEM", "/usr/share/hunspell:/usr/share/myspell/dicts").split(":") if p]
 CODE_RE = re.compile(r"[A-Za-z]{2,3}(?:[-_][A-Za-z0-9]{2,8})*\Z")
 MAX_TEXT = 20000
@@ -304,7 +304,7 @@ def langs():
 
 
 def fetch(url, dest):
-    req = urllib.request.Request(url, headers={"User-Agent": "angelOS-spell"})
+    req = urllib.request.Request(url, headers={"User-Agent": "MephistoOS-spell"})
     with urllib.request.urlopen(req, timeout=40) as r, open(dest, "wb") as f:
         size = 0
         while True:

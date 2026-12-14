@@ -1023,7 +1023,7 @@ def analyze(path, debug=None, hints=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("picture")
-    ap.add_argument("--cache", default=os.path.expanduser("~/.cache/angelos/live-wall"))
+    ap.add_argument("--cache", default=os.path.expanduser("~/.cache/mephistoos/live-wall"))
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--debug")
     args = ap.parse_args()

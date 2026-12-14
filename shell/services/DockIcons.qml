@@ -11,7 +11,7 @@ import qs.config
 // pinned release, downloaded once while the skin is on; or a MacTahoe installed already). Only
 // the Dock reads it: GTK and the rest keep their icon theme. Without it (not downloaded yet, no
 // network, turned off in Settings) the Dock shows the theme's icons as before.
-// Your own icons come before both: ~/.local/share/angelos/icons/dock/<name>.svg or .png, under
+// Your own icons come before both: ~/.local/share/mephistoos/icons/dock/<name>.svg or .png, under
 // any name the Dock looks for (the .desktop's icon, the app's id, the last part of a reverse-DNS
 // id). For an app MacTahoe draws badly (Steam's is cut at the tile's edge), or one it lacks.
 // Read live: an icon put there shows at once. With MacTahoe off they still do.
@@ -30,7 +30,7 @@ Singleton {
         return name && have[kind + "/" + name] ? "file://" + dir + "/" + kind + "/scalable/" + name + ".svg" : "";
     }
     // ---- your own icons (see above) ----
-    readonly property string ownDir: Config.home + "/.local/share/angelos/icons/dock"
+    readonly property string ownDir: Config.home + "/.local/share/mephistoos/icons/dock"
     // name (without .svg / .png) -> file url; an .svg wins over a .png of the same name
     readonly property var own: {
         const out = {};

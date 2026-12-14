@@ -19,7 +19,7 @@ import qs.services
 // The minute's sound is mixed by scripts/intro-sounds.py out of data/sounds/intro (CC0
 // recordings, SOURCES.md: screams, fire, risers, booms, the plink, the tune) and a little
 // synthesis — once, ~16 s, while the installer already shows as it is; yours in
-// ~/.local/share/angelos/sounds/intro-own/ play instead. The pictures follow its timeline.json;
+// ~/.local/share/mephistoos/sounds/intro-own/ play instead. The pictures follow its timeline.json;
 // the ophanim is behind the installer all along, lit at its moment (SetupOphanim). Before the
 // minute, another: the night of 31.12.2002 (phase "pre", SetupPrequel), no way out of it for its
 // first half; space five times there goes on to the minute. Music already playing (MPRIS)
@@ -85,7 +85,7 @@ Scope {
 
     signal shook(real strength)
 
-    readonly property string dir: Config.home + "/.local/share/angelos/sounds/intro"
+    readonly property string dir: Config.home + "/.local/share/mephistoos/sounds/intro"
     // ANGELOS_SETUP_INTRO_MUTE=1: silent, and the music playing is left alone (trying it next to
     // a live session)
     readonly property bool muted: Quickshell.env("ANGELOS_SETUP_INTRO_MUTE") === "1"

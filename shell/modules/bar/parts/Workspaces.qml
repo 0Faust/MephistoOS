@@ -179,7 +179,7 @@ Item {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    // on the focused screen through angelOS (animated transitions)
+                    // on the focused screen through MephistoOS (animated transitions)
                     onClicked: WorkspaceAnim.goDesk(cell.modelData)
                 }
             }

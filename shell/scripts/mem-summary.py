@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""What angelOS holds in memory now (Settings → About → Memory): the shell itself and its helper
+"""What MephistoOS holds in memory now (Settings → About → Memory): the shell itself and its helper
 processes — everything in the shell's cgroup (angelos.service), counted by PSS (shared pages split
 between the processes that share them, so the numbers add up). Started by the shell: the parent
 is the shell.

@@ -11,7 +11,7 @@ import qs.config
 //   Мои    the wallpapers of the folder: a pointer on one shows it on the screens it would go
 //          to (Wallpapers.setPreview: drawn only, the palette and the settings untouched),
 //          a click puts it up, leaving puts back what was there
-//   Найти  Wallhaven's safe search, angelOS's packs (MixaDoDs/PixelStreetArt_Wallpapers) or any
+//   Найти  Wallhaven's safe search, MephistoOS's packs (MixaDoDs/PixelStreetArt_Wallpapers) or any
 //          GitHub repository of pictures (scripts/wallfetch.py): «Поставить» downloads into
 //          the folder's «Скачанные» and puts it up, «Сохранить» only downloads
 // Settings → Wallpaper keeps the rest (the folder, transitions, time of day, scenes).
@@ -30,7 +30,7 @@ Singleton {
     property var wallAccents: ({})
     signal wallAccentCleared(string path)
     property bool _prefsLoaded: false
-    readonly property string _prefsPath: Config.home + "/.local/state/angelos/wallpicker-prefs.json"
+    readonly property string _prefsPath: Config.home + "/.local/state/mephistoos/wallpicker-prefs.json"
     FileView {
         id: prefsFile
         path: root._prefsPath

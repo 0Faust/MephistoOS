@@ -187,7 +187,7 @@ CatPage {
                             wrapMode: Text.Wrap
                             kind: "tiny"
                             dim: true
-                            text: I18n.t("Свои обои, обои релизов, Wallhaven и паки angelOS — в выборщике: наведи — посмотреть на экране, клик — поставить. ПКМ по картинке — сцена из неё нейросетью (глубина, слои, объём) и «под музыку».", "Your wallpapers, the releases', Wallhaven and angelOS packs are in the picker: point to see one on the screen, click to put it up. Right-click a picture: a scene from it by neural networks (depth, layers, volume) and «with the music».")
+                            text: I18n.t("Свои обои, обои релизов, Wallhaven и паки MephistoOS — в выборщике: наведи — посмотреть на экране, клик — поставить. ПКМ по картинке — сцена из неё нейросетью (глубина, слои, объём) и «под музыку».", "Your wallpapers, the releases', Wallhaven and MephistoOS packs are in the picker: point to see one on the screen, click to put it up. Right-click a picture: a scene from it by neural networks (depth, layers, volume) and «with the music».")
                         }
                         PxButton {
                             accent: true
@@ -545,7 +545,7 @@ CatPage {
         }
         CatNote {
             dim: true
-            text: I18n.t("Любая картинка перерисовывается крупными пикселями, как всё в angelOS. Сам файл не меняется.", "Any picture is redrawn in big pixels, like the rest of angelOS. The file itself stays as it is.")
+            text: I18n.t("Любая картинка перерисовывается крупными пикселями, как всё в MephistoOS. Сам файл не меняется.", "Any picture is redrawn in big pixels, like the rest of MephistoOS. The file itself stays as it is.")
         }
         CatToggle {
             label: I18n.t("Пиксельные обои", "Pixel wallpaper")
@@ -747,7 +747,7 @@ CatPage {
         present: !!Updates.release
         CatToggle {
             label: I18n.t("Показывать на рабочем столе", "Show on the desktop")
-            hint: Updates.release ? "angelOS " + Updates.release.number + (Updates.release.codename ? " · " + Updates.release.codename : "") + I18n.t(" — мелко и прозрачно, в свободном углу", ": small and see-through, in a free corner") : ""
+            hint: Updates.release ? "MephistoOS " + Updates.release.number + (Updates.release.codename ? " · " + Updates.release.codename : "") + I18n.t(" — мелко и прозрачно, в свободном углу", ": small and see-through, in a free corner") : ""
             checked: Config.wallpaper.releaseMark
             onToggled: c => Config.wallpaper.releaseMark = c
         }

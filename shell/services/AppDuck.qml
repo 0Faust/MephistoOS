@@ -6,12 +6,12 @@ import Quickshell.Io
 import qs.config
 
 // Programs go quiet while hell's circles change (services/CircleFx): every stream the mixer
-// lists (Audio.appStreams — not angelOS's own sounds) slides to 0 as the dark comes down, and
+// lists (Audio.appStreams — not MephistoOS's own sounds) slides to 0 as the dark comes down, and
 // once the dark has lifted climbs slowly back to where its fader was, on a power curve (quiet
 // for a while, then the swell). Y2K → System sounds → "Programs quiet between circles".
 //
 // Never left at 0 (the fallbacks):
-//  - their volumes go to ~/.local/state/angelos/duck.json BEFORE anything is turned down, and the
+//  - their volumes go to ~/.local/state/mephistoos/duck.json BEFORE anything is turned down, and the
 //    file is emptied once all are back. The shell dying, stopped or restarted meanwhile:
 //    `angelos reap` (systemd's ExecStopPost) and the next start run scripts/duck-restore.py,
 //    which gives them back through pactl;

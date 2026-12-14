@@ -5,7 +5,7 @@
   angelos updates check               fetch and say what's new
   angelos updates update              update, the log as it goes, then the outcome (exit 1 on a failure)
 
-With angelOS running, the shell does the work (as its Updates page does, so the page, the
+With MephistoOS running, the shell does the work (as its Updates page does, so the page, the
 restart question and the record agree) and this follows it over IPC until the run ends.
 Without it — or a shell too old to answer — scripts/dotfiles-update.sh runs right here.
 """
@@ -135,8 +135,8 @@ def direct(args):
     """no shell to ask: the script itself, here"""
     found = subprocess.run(["bash", SCRIPT, "--find"], capture_output=True, text=True).stdout.strip()
     if not found:
-        print(t("Репозиторий dotfiles не найден (его ищут в ~/.config/angelos/dotfiles-source и обычных местах).",
-                "No dotfiles repository found (looked up in ~/.config/angelos/dotfiles-source and the usual places)."), file=sys.stderr)
+        print(t("Репозиторий dotfiles не найден (его ищут в ~/.config/mephistoos/dotfiles-source и обычных местах).",
+                "No dotfiles repository found (looked up in ~/.config/mephistoos/dotfiles-source and the usual places)."), file=sys.stderr)
         return 2
     if args[0] == "check":
         r = subprocess.run(["bash", SCRIPT, "--check", found], capture_output=True, text=True)
@@ -175,8 +175,8 @@ def main(argv):
     if cmd == "status":
         s = status()
         if s is None:
-            print(t("angelOS не отвечает — `angelos updates check` проверит и без него.",
-                    "angelOS doesn't answer — `angelos updates check` works without it."), file=sys.stderr)
+            print(t("MephistoOS не отвечает — `angelos updates check` проверит и без него.",
+                    "MephistoOS doesn't answer — `angelos updates check` works without it."), file=sys.stderr)
             return 1
         print(json.dumps(s, ensure_ascii=False, indent=1) if as_json else summary(s))
         return 0
@@ -201,7 +201,7 @@ def main(argv):
         return 1 if s.get("error") else 0
     if cmd in ("prompt", "later", "restart"):
         out = ipc(cmd)
-        print(out or t("angelOS не отвечает", "angelOS doesn't answer"))
+        print(out or t("MephistoOS не отвечает", "MephistoOS doesn't answer"))
         return 0 if out else 1
     print(__doc__.strip().split("\n\n")[0])
     return 2

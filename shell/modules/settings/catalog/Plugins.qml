@@ -9,7 +9,7 @@ import qs.services
 import qs.widgets
 import qs.modules.settings.kit
 
-// Community Plugins — angelOS's one place for plugins (services/CommunityPlugins): everything
+// Community Plugins — MephistoOS's one place for plugins (services/CommunityPlugins): everything
 // installed (bundled, from the community catalog, your own) next to the approved entries of
 // the registry. Install, switch on and off, update, remove; the removed ones and a new plugin
 // below. The launcher's "plugins …" does the same (plugins/community, a core plugin).
@@ -38,7 +38,7 @@ CatPage {
     }
     function originText(p) {
         if (Plugins.isCore(p))
-            return I18n.t("часть angelOS", "part of angelOS");
+            return I18n.t("часть MephistoOS", "part of MephistoOS");
         const o = CommunityPlugins.origin(p);
         return o === "bundled" ? I18n.t("встроенный", "bundled") : o === "community" ? I18n.t("из каталога", "from the catalog") : o === "github" ? "GitHub" : o === "zip" || o === "url" ? I18n.t("из zip", "from a zip") : I18n.t("свой", "your own");
     }
@@ -101,7 +101,7 @@ CatPage {
             page.removeLog = why;
         }
         function onCreated(id, ok) {
-            page.createLog = ok ? I18n.t("создан ~/.config/angelos/plugins/", "Created ~/.config/angelos/plugins/") + id + " ♡" : I18n.t("не получилось (такая папка уже есть?)", "Could not create plugin. Does the folder already exist?");
+            page.createLog = ok ? I18n.t("создан ~/.config/mephistoos/plugins/", "Created ~/.config/mephistoos/plugins/") + id + " ♡" : I18n.t("не получилось (такая папка уже есть?)", "Could not create plugin. Does the folder already exist?");
         }
     }
     CatGroup {
@@ -394,7 +394,7 @@ CatPage {
                                         onClicked: Quickshell.execDetached(["xdg-open", card.entry.repository])
                                     }
                                     // remove (a second click confirms): yours go to the trash, bundled ones hide;
-                                    // angelOS's own part (core) stays
+                                    // MephistoOS's own part (core) stays
                                     PxButton {
                                         readonly property bool asking: page.confirmId === card.modelData.id
                                         visible: !card.core

@@ -12,7 +12,7 @@ import qs.config
 // depth (the subject cut out), parallax (subject and filled-in background), spatial (six slices
 // by the depth map). The pack goes into the folder's «Сцены» and takes the picture's place
 // wherever it was put up; «Вернуть картинку» puts the picture back. The networks are set up on
-// the first use (~/.local/share/angelos/scene-ml; CUDA on NVIDIA, else the CPU).
+// the first use (~/.local/share/mephistoos/scene-ml; CUDA on NVIDIA, else the CPU).
 Singleton {
     id: root
 

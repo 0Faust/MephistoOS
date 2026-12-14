@@ -7,7 +7,7 @@ import qs.config
 
 // Owner-only features (dotfiles pull/publish) exist only when ALL of this holds:
 //   <shell>/owner/                  — never published (see owner/checks.sh)
-//   ~/.config/angelos/owner         — marker with `remote=<public dotfiles repo url>` (and
+//   ~/.config/mephistoos/owner         — marker with `remote=<public dotfiles repo url>` (and
 //                                     optionally `admin=<private admin repo url>`), never published
 //   the user check                  — the GitHub account logged in here (gh) administers
 //                                     the dotfiles repo (scripts/owner-check.sh; GitHub's

@@ -2,7 +2,7 @@
 """Programs' volumes back as they were, if the shell went away while hell's circles had them
 turned down (services/AppDuck).
 
-  duck-restore.py [STATE]     STATE: ~/.local/state/angelos/duck.json
+  duck-restore.py [STATE]     STATE: ~/.local/state/mephistoos/duck.json
 
 AppDuck writes STATE before it turns anything down and empties it once every program is back.
 A STATE with streams in it therefore means the shell died, was stopped or restarted in the
@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 state = Path(sys.argv[1] if len(sys.argv) > 1 else
-             os.path.expanduser("~/.local/state/angelos/duck.json"))
+             os.path.expanduser("~/.local/state/mephistoos/duck.json"))
 
 
 def main():

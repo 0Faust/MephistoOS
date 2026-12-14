@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The devices' driver of angelOS: mice set up from the shell (services/Devices;
+"""The devices' driver of MephistoOS: mice set up from the shell (services/Devices;
 Settings → Devices → Device driver; docs/devices.md).
 
   devices.py list [--json]            the devices connected that a description knows, and the

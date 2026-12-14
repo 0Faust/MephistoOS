@@ -202,7 +202,7 @@ ShellRoot {
         HoverHandler {
             cursorShape: drag.active ? Qt.ClosedHandCursor : Qt.OpenHandCursor
         }
-        // the shell's RightClickGuard (no angelOS modules in this process): Qt 6.11
+        // the shell's RightClickGuard (no MephistoOS modules in this process): Qt 6.11
         // segfaults on a right press on a window's very first pixel with nothing focused
         MouseArea {
             z: -1

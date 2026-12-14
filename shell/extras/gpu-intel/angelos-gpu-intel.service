@@ -1,5 +1,5 @@
 [Unit]
-Description=angelOS Intel GPU usage monitor
+Description=MephistoOS Intel GPU usage monitor
 After=systemd-udev-settle.service
 
 [Service]

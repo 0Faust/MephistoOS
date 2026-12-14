@@ -9,7 +9,7 @@ import qs.widgets
 
 // Theme & Rice Studio overlay (Mod+Ctrl+R, `angelos themestudio`):
 // live theme tuner (skin, flavor, accent, opacity, blur, shadows, pixel/font scale)
-// + 1-click JSON rice preset manager (~/.config/angelos/themes/).
+// + 1-click JSON rice preset manager (~/.config/mephistoos/themes/).
 Scope {
     LazyLoader {
         active: ThemeStudio.open

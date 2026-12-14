@@ -7,7 +7,7 @@ import qs.config
 
 // Privacy on stream: while the mode is on, the apps of a list are black in screencasts and
 // live on the screens (niri's block-out-from "screencast"). The dotfiles' tool
-// ~/.local/bin/niri-cast-privacy owns both files — the list (~/.config/angelos/privacy.json)
+// ~/.local/bin/niri-cast-privacy owns both files — the list (~/.config/mephistoos/privacy.json)
 // and niri's rule (cfg/privacy-block.kdl) — and works without the shell: Mod+Shift+X switches
 // the mode, Mod+Ctrl+Shift+X takes the focused window's app into the list or out of it,
 // Mod+Ctrl+X shows the focused app on stream for as long as the owner wants (`show`, not saved).
@@ -216,7 +216,7 @@ Singleton {
     }
     Process {
         id: picker
-        command: ["python3", Quickshell.shellDir + "/scripts/pick-file.py", I18n.t("angelOS — заглушка для эфира", "angelOS — what the stream shows"), I18n.t("Картинки", "Pictures"), "*.png", "*.jpg", "*.jpeg", "*.webp", "*.gif", "*.bmp"]
+        command: ["python3", Quickshell.shellDir + "/scripts/pick-file.py", I18n.t("MephistoOS — заглушка для эфира", "MephistoOS — what the stream shows"), I18n.t("Картинки", "Pictures"), "*.png", "*.jpg", "*.jpeg", "*.webp", "*.gif", "*.bmp"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const f = text.trim();

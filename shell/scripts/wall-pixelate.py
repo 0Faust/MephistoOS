@@ -281,7 +281,7 @@ def main():
     ap.add_argument("--size", type=int, default=4)
     ap.add_argument("--colors", type=int, default=32)
     ap.add_argument("--dither", type=int, default=60)
-    ap.add_argument("--cache", default=os.path.expanduser("~/.cache/angelos/wall-pixel"))
+    ap.add_argument("--cache", default=os.path.expanduser("~/.cache/mephistoos/wall-pixel"))
     ap.add_argument("--out", help="write the copy here (no cache)")
     ap.add_argument("--force", action="store_true")
     a = ap.parse_args()

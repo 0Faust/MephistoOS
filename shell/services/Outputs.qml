@@ -7,7 +7,7 @@ import Quickshell.Io
 import qs.config
 
 // Monitor configuration through niri: live apply via `niri msg output`, persist to monitor.kdl.
-// The main screen: angelOS's own (Config.system.primaryScreen → Shell.primaryScreen), and
+// The main screen: MephistoOS's own (Config.system.primaryScreen → Shell.primaryScreen), and
 // niri focuses it at login (`focus-at-startup`, scripts/primary-output.py).
 Singleton {
     id: root

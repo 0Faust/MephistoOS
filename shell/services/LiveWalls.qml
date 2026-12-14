@@ -8,7 +8,7 @@ import qs.config
 
 // Half-alive wallpapers (Settings → Wallpaper → Alive): what in a picture may move a little,
 // found once per picture by scripts/live-wall.py (a mask + a few facts, cached in
-// ~/.cache/angelos/live-wall) and drawn by widgets/LiveWall. A night sky gets
+// ~/.cache/mephistoos/live-wall) and drawn by widgets/LiveWall. A night sky gets
 // twinkling and falling stars, water ripples and shimmers (and mirrors the sky's stars when
 // it shows the scene upside down), a waterfall streams down, the picture's own lights twinkle.
 // Per picture the finding can be corrected: Config.wallpaper.liveOverrides[path] =

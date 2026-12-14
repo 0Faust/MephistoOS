@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# angelOS: smooth animations on the NVIDIA proprietary driver.
+# MephistoOS: smooth animations on the NVIDIA proprietary driver.
 #
 # Qt ≤ 6.11 turns the threaded render loop off on NVIDIA (QTBUG-95817) and Qt
 # Quick falls back to the "basic" loop: a 16 ms timer, no vsync, and every
 # window of the shell renders on the GUI thread one after another. Upstream
 # fixed the real bug in qtbase change 723039 (Qt 6.12). This script rebuilds
 # only Qt's wayland-egl client plugin for the installed Qt version with that
-# change applied, into ~/.local/share/angelos/qt/<version>/plugins. bin/angelos
+# change applied, into ~/.local/share/mephistoos/qt/<version>/plugins. bin/angelos
 # puts it on QT_PLUGIN_PATH for the shell alone; system Qt is not touched.
 #
 #   qt-egl-fix.sh status   → one JSON line

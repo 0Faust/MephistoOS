@@ -22,7 +22,7 @@ Item {
     Keys.onEnterPressed: picked()
 
     readonly property var names: ({
-            "classic": [I18n.t("Классика angelOS", "angelOS classic"), I18n.t("пиксельные окна Win98", "Win98 pixel windows")],
+            "classic": [I18n.t("Классика MephistoOS", "MephistoOS classic"), I18n.t("пиксельные окна Win98", "Win98 pixel windows")],
             "relic": [I18n.t("Реликвия", "Relic / Sanctum"), I18n.t("кармин, золото и старый пергамент", "crimson, gilding and parchment")]
         })
     implicitWidth: Theme.u * 92

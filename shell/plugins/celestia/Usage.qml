@@ -23,7 +23,7 @@ Singleton {
     property real notBefore: 0      // backoff after 429 (ms since epoch)
     // stale data stays visible while Anthropic rate-limits us
     readonly property bool ok: (status === "ok" || status === "limited" || status === "loading" || status === "offline") && !!five
-    readonly property string cacheFile: Quickshell.env("HOME") + "/.cache/angelos/claude-usage.json"
+    readonly property string cacheFile: Quickshell.env("HOME") + "/.cache/mephistoos/claude-usage.json"
     readonly property real fiveLeft: five ? five.left : -1
     readonly property real weekLeft: week ? week.left : -1
 
@@ -109,7 +109,7 @@ Singleton {
         xhr.open("GET", "https://api.anthropic.com/api/oauth/usage");
         xhr.setRequestHeader("Authorization", "Bearer " + _token);
         xhr.setRequestHeader("anthropic-beta", "oauth-2025-04-20");
-        xhr.setRequestHeader("User-Agent", "angelOS-claude-companion");
+        xhr.setRequestHeader("User-Agent", "MephistoOS-claude-companion");
         xhr.send();
     }
 

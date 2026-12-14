@@ -17,7 +17,7 @@ Singleton {
     id: root
 
     readonly property string script: Quickshell.shellDir + "/scripts/vault.py"
-    // The vault UI and protocol are core AngelOS. Each bundled plugin contributes one
+    // The vault UI and protocol are core MephistoOS. Each bundled plugin contributes one
     // manifest-declared manager and can be toggled independently.
     readonly property var managerPlugins: Plugins.plugins.filter(p => p.vault && p.vault.entry && p.vault.id && Plugins.isEnabled(p))
     readonly property var managerBackends: managerPlugins.map(p => p.vault.id)
@@ -424,7 +424,7 @@ Singleton {
     }
     function say(title, body) {
         if (!Shell.dev)
-            Quickshell.execDetached(["notify-send", "-a", "angelOS", "-i", "dialog-password", "-t", "4000", title, body || ""]);
+            Quickshell.execDetached(["notify-send", "-a", "MephistoOS", "-i", "dialog-password", "-t", "4000", title, body || ""]);
     }
     // the first sign-in and the CLI's install are a terminal's business
     function setup(id, what) {

@@ -73,7 +73,7 @@ Singleton {
 
     // drops any twin, then (with a device) loads a new one over it
     function run(device) {
-        job.command = ["sh", "-c", 'pactl list short modules | awk -v n="sink_name=$1" \'$2 == "module-remap-sink" && index($0, n " ") {print $1}\' | xargs -r -n1 pactl unload-module; [ -z "$2" ] || exec pactl load-module module-remap-sink sink_name="$1" master="$2" channels=1 channel_map=mono "sink_properties=device.description=\\"Mono (angelOS)\\""', "sh", twinName, device];
+        job.command = ["sh", "-c", 'pactl list short modules | awk -v n="sink_name=$1" \'$2 == "module-remap-sink" && index($0, n " ") {print $1}\' | xargs -r -n1 pactl unload-module; [ -z "$2" ] || exec pactl load-module module-remap-sink sink_name="$1" master="$2" channels=1 channel_map=mono "sink_properties=device.description=\\"Mono (MephistoOS)\\""', "sh", twinName, device];
         job.running = true;
     }
 

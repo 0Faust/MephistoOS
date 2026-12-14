@@ -36,7 +36,7 @@ import qs.modules.lock
 import qs.modules.session
 import qs.widgets
 
-// MephistoOS — real AngelOS shell, adapted to Umbriel via the adapter.
+// MephistoOS — real MephistoOS shell, adapted to Umbriel via the adapter.
 ShellRoot {
     id: root
     settings.watchFiles: Quickshell.env("ANGELOS_DEV") === "1"
@@ -79,7 +79,7 @@ ShellRoot {
         DesktopFeatures {}
     }
 
-    // The adapter owns the theme. Keep the AngelOS skin in step with it so a
+    // The adapter owns the theme. Keep the MephistoOS skin in step with it so a
     // `mephisto-ctl theme relic|classic` switches the real panel.
     Connections {
         target: Niri

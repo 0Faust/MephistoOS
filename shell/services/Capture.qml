@@ -153,7 +153,7 @@ Singleton {
                     } catch (e) {
                         // no answer at all (python died): said once here — quiet callers (Lens,
                         // share) said nothing; its own errors come with its own notification
-                        Quickshell.execDetached(["notify-send", "-a", "angelOS", "-i", "dialog-error", "--", I18n.t("Скриншот не сохранился", "Screenshot not saved"), I18n.t("Не получилось сохранить снимок", "Could not keep the picture")]);
+                        Quickshell.execDetached(["notify-send", "-a", "MephistoOS", "-i", "dialog-error", "--", I18n.t("Скриншот не сохранился", "Screenshot not saved"), I18n.t("Не получилось сохранить снимок", "Could not keep the picture")]);
                     }
                     if (sr.done)
                         sr.done(r);
@@ -256,7 +256,7 @@ Singleton {
         command: ["sh", "-c", 'mkdir -p "${1%/*}" && exec "$(command -v qs || echo "$HOME/.local/bin/qs")" -p "$2"', "sh", root.camCtl, Quickshell.shellDir + "/extras/cam-bubble"]
         environment: ({
                 "ANGELOS_CAM_CTL": root.camCtl,
-                "ANGELOS_CAM_STATE": Config.home + "/.local/state/angelos/cam-bubble.json"
+                "ANGELOS_CAM_STATE": Config.home + "/.local/state/mephistoos/cam-bubble.json"
             })
     }
     Timer {
@@ -296,7 +296,7 @@ Singleton {
                     return;
                 root.saved(line);
                 if (!Config.halo.enabled)
-                    Quickshell.execDetached(["notify-send", "-a", "angelOS", I18n.t("Клип сохранён", "Clip saved"), line]);
+                    Quickshell.execDetached(["notify-send", "-a", "MephistoOS", I18n.t("Клип сохранён", "Clip saved"), line]);
             }
         }
         onExited: if (root.replayOn)
@@ -312,10 +312,10 @@ Singleton {
             replay.signal(10);
             Achievements.note("explore", "replay");
         } else
-            Quickshell.execDetached(["notify-send", "-a", "angelOS", I18n.t("Мгновенный повтор выключен", "Instant replay is off"), canReplay ? I18n.t("Настройки → Скриншоты и запись → «Мгновенный повтор»", "Settings → Screenshots and recording → “Instant replay”") : I18n.t("Нужен gpu-screen-recorder", "It needs gpu-screen-recorder")]);
+            Quickshell.execDetached(["notify-send", "-a", "MephistoOS", I18n.t("Мгновенный повтор выключен", "Instant replay is off"), canReplay ? I18n.t("Настройки → Скриншоты и запись → «Мгновенный повтор»", "Settings → Screenshots and recording → “Instant replay”") : I18n.t("Нужен gpu-screen-recorder", "It needs gpu-screen-recorder")]);
     }
     function record() {
-        launch(recordTool, 'notify-send -a angelOS "' + I18n.t("Запись экрана не установлена: нет niri-record-region", "Screen recording isn't installed: niri-record-region is missing") + '"');
+        launch(recordTool, 'notify-send -a MephistoOS "' + I18n.t("Запись экрана не установлена: нет niri-record-region", "Screen recording isn't installed: niri-record-region is missing") + '"');
     }
     // each call its own timer: one shared, a second call within 220 ms dropped the first
     function launch(tool, fallback, args) {

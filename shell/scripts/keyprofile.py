@@ -9,10 +9,10 @@
   keyprofile.py merge BASE OURS NEW -> an update's profile: the repository's changes (BASE → NEW)
                                      brought into the user's file OURS, printed (install.sh)
 
-~/.config/niri/cfg/keybinds.kdl is a selector angelOS writes — two includes:
+~/.config/niri/cfg/keybinds.kdl is a selector MephistoOS writes — two includes:
 
   keybinds-common.kdl   both themes: media keys, emergency keys, screenshots, panels
-  keybinds-pixel.kdl    the pixel theme: angelOS's own keys (the repository's)
+  keybinds-pixel.kdl    the pixel theme: MephistoOS's own keys (the repository's)
   keybinds-macos.kdl    Golden Gate: tiling on Super+Alt, the Mac keys (⌘Q ⌘H ⌘M ⌘Tab …)
 
 The profile is read after the common file, so a key there replaces the common one for
@@ -20,7 +20,7 @@ that theme only. A switch writes only the selector: a copy of the niri config wi
 the new selector must pass `niri validate` first, then one rename puts it in place
 (niri reloads once and never sees half of one profile and half of the other), the
 real config is validated again and the old selector comes back if it fails. Backups:
-~/.local/state/angelos/backups/keyprofile-*. Only the profile's include line changes:
+~/.local/state/mephistoos/backups/keyprofile-*. Only the profile's include line changes:
 whatever else someone wrote into keybinds.kdl (a binds block of their own) stays, for
 both themes, and is read after the profile.
 
@@ -33,7 +33,7 @@ other is backed up); the Golden Gate profile comes from the template.
 `merge`: an update's three-way merge, key by key — a bind the user left as it came follows
 the repository (changed, moved, removed), a key the repository adds comes in unless the
 user's file binds it or the user removed it, every change of the user's stays. Workspace keys
-routed through angelOS or not (workspace-anim.py) count the same and keep the user's way.
+routed through MephistoOS or not (workspace-anim.py) count the same and keep the user's way.
 """
 from contextlib import ExitStack
 import fcntl
@@ -61,7 +61,7 @@ PROFILES = ("pixel", "macos", "desktop10")
 FILES = {name: f"keybinds-{name}.kdl" for name in ("common", *PROFILES)}
 BINDS = re.compile(r'(?m)^\s*binds\s*\{')
 INCLUDE = re.compile(r'(?m)^\s*include\s+"(?:\./)?keybinds-(pixel|macos|desktop10)\.kdl"')
-HEADER = """// angelOS: the key profile of the theme in front — written by angelOS (scripts/keyprofile.py),
+HEADER = """// MephistoOS: the key profile of the theme in front — written by MephistoOS (scripts/keyprofile.py),
 // switched with the theme. Edit the profiles, not this file (Settings → Keyboard does):
 //   keybinds-common.kdl — both themes, keybinds-pixel.kdl — the pixel theme,
 //   keybinds-macos.kdl — Golden Gate (macOS). The profile is read last: its key wins.

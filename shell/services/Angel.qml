@@ -1045,7 +1045,7 @@ Singleton {
             "workspaces": st.workspaces || ({})
         };
     }
-    // an older angelOS put hell into Config.wallpaper and kept heaven's in angelSaved: give
+    // an older MephistoOS put hell into Config.wallpaper and kept heaven's in angelSaved: give
     // heaven its wallpaper back, and what was up becomes hell's
     function untangleWall() {
         const s = Story.player.angelSaved;
@@ -1110,7 +1110,7 @@ Singleton {
         _hellPending = true;
         // the circle's own paintings first (story/circles.json → backdrop.pictures)
         const own = (HellLook.backdrop && HellLook.backdrop.pictures || []).reduce((a, n) => a.concat(["--prefer", n]), []);
-        hellGen.command = ["python3", Quickshell.shellDir + "/scripts/hell-wallpaper.py", Config.home + "/.local/share/angelos/hell", "--pack", Config.home + "/Pictures/Hell", "--cache", Config.home + "/.local/share/angelos/hell-pack"].concat(Config.y2k.hellStyle === "drawn" ? ["--drawn"] : []).concat(own).concat(sizes);
+        hellGen.command = ["python3", Quickshell.shellDir + "/scripts/hell-wallpaper.py", Config.home + "/.local/share/mephistoos/hell", "--pack", Config.home + "/Pictures/Hell", "--cache", Config.home + "/.local/share/mephistoos/hell-pack"].concat(Config.y2k.hellStyle === "drawn" ? ["--drawn"] : []).concat(own).concat(sizes);
         hellGen.running = true;
     }
     Process {
@@ -1331,7 +1331,7 @@ Singleton {
     }
 
     // ---- pranks: a real setting flips, the bubble says what it is ----
-    // Only angelOS's own settings, each with its undo (and all undone when she leaves);
+    // Only MephistoOS's own settings, each with its undo (and all undone when she leaves);
     // nothing that writes another program's config (niri's animations used to be one).
     function getPath(path) {
         const [a, b] = path.split(".");

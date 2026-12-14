@@ -7,7 +7,7 @@ import qs.config
 
 // The day's timelapse (Settings → Screenshots and recording, `angelos timelapse on|off|build`):
 // gpu-screen-recorder writes the main screen all day at a frame a second, small, into
-// ~/.local/state/angelos/timelapse/<date>/<time>.mkv (only you can read it); at midnight, or at
+// ~/.local/state/mephistoos/timelapse/<date>/<time>.mkv (only you can read it); at midnight, or at
 // the shell's next start, scripts/timelapse.py glues each finished day into
 // «Таймлапс <date>.mp4» in the recordings folder — a frame every timelapseStep seconds, the time
 // of day in a corner — and the day's recordings go. Nothing is left out: what to show is yours.
@@ -19,7 +19,7 @@ import qs.config
 Singleton {
     id: root
 
-    readonly property string frames: Config.home + "/.local/state/angelos/timelapse"
+    readonly property string frames: Config.home + "/.local/state/mephistoos/timelapse"
     readonly property string outDir: (Config.capture.recordDir || "~/Videos").replace(/^~(?=\/|$)/, Config.home)
     readonly property bool on: Config.ready && !!Config.capture.timelapse && Capture.canReplay && Shell.primaryName !== "" && Quickshell.env("ANGELOS_TEST") !== "1"
     // not while a game runs: grabbing its screen once a second cost the 1 % lows (owner's choice
@@ -195,7 +195,7 @@ Singleton {
                 if (r && r.path) {
                     root.last = r.path;
                     Capture.saved(r.path);
-                    Quickshell.execDetached(["notify-send", "-a", "angelOS", I18n.t("Таймлапс готов", "Timelapse ready"), r.path]);
+                    Quickshell.execDetached(["notify-send", "-a", "MephistoOS", I18n.t("Таймлапс готов", "Timelapse ready"), r.path]);
                 } else if (r && r.error && r.error !== "none")
                     console.warn("Timelapse:", r.error);
             }

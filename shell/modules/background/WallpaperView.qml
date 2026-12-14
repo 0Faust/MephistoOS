@@ -36,10 +36,10 @@ Item {
         const m = Wallpapers.sceneOf(p) ? Wallpapers.meta[p] : null;
         return crop && m && m.w ? Qt.rect(sceneWall.margin, sceneWall.margin, m.w - 2 * sceneWall.margin, m.h - 2 * sceneWall.margin) : null;
     }
-    // the codename of the release a scene came with (Pictures/AngelOS/NN-name/), else this one's
+    // the codename of the release a scene came with (Pictures/MephistoOS/NN-name/), else this one's
     function releaseName(folder) {
         const r = Wallpapers.releases.find(r => folder === r.dir || folder.startsWith(r.dir + "/")) || Updates.release;
-        return r ? r.codename || "angelOS " + r.number : "";
+        return r ? r.codename || "MephistoOS " + r.number : "";
     }
     function url(p) {
         // a scene with a night of its own, at night: the night's still, so the scene takes over

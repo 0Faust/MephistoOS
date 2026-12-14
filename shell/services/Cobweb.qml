@@ -13,7 +13,7 @@ import "CobwebLayout.js" as Lay
 // cocoon: silk mesh or the classic dotted grid (cocoon style setting,
 // services/CobwebWeb.js) — first threads after 30
 // minutes, the whole window after 4 hours (Config.windows.cobwebSpeed). The clock is the real one, kept in
-// ~/.local/state/angelos/cobweb.json, so a night asleep counts: in the morning the browser can
+// ~/.local/state/mephistoos/cobweb.json, so a night asleep counts: in the morning the browser can
 // be under it all. Using a window doesn't stop the spider; moving it does: a drag shakes the
 // newest threads off. The rest come off:
 //   - by touching a thread with the pointer: 35 % it breaks, otherwise the spider runs off
@@ -166,7 +166,7 @@ Singleton {
     property var _colsBefore: ({})                  // ws id -> tiled columns
     property var _lastShake: ({})
     property var _movedAt: ({})                     // id -> when niri last showed it in a new place
-    // angelOS's own windows (Settings, the novel…) are the shell: no spider there
+    // MephistoOS's own windows (Settings, the novel…) are the shell: no spider there
     function _apps() {
         return Niri.withLayouts(Niri.windows.filter(w => w.app_id !== "org.quickshell"));
     }

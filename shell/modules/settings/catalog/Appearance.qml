@@ -9,7 +9,7 @@ import qs.modules.settings.kit
 
 CatPage {
     heading: I18n.t("Внешний вид", "Appearance")
-    subtitle: I18n.t("Основная тема angelOS и дополнительные светлые и тёмные палитры.", "The original angelOS theme and additional light and dark palettes.")
+    subtitle: I18n.t("Основная тема MephistoOS и дополнительные светлые и тёмные палитры.", "The original MephistoOS theme and additional light and dark palettes.")
     Component.onCompleted: BlurConfig.refresh()
     // The visual reference is the Relic skin's first page. This is a live
     // interface: its tiles and theme buttons modify the normal Config values.
@@ -518,7 +518,7 @@ CatPage {
         CatChoice {
             label: I18n.t("Окончание в названиях", "Name ending")
             // suffix-ok: the three endings themselves
-            hint: I18n.t("calendar.exe, .sh или .bin — для красоты, в подписях окошек angelOS", "calendar.exe, .sh or .bin — just for looks, in angelOS's window titles")
+            hint: I18n.t("calendar.exe, .sh или .bin — для красоты, в подписях окошек MephistoOS", "calendar.exe, .sh or .bin — just for looks, in MephistoOS's window titles")
             model: I18n.suffixes.map(s => ({
                         "label": "." + s,
                         "value": s
@@ -638,7 +638,7 @@ CatPage {
         }
         CatToggle {
             present: Config.appearance.themeApps
-            label: I18n.t("Qt-приложения в стиле angelOS", "Qt apps in the angelOS look")
+            label: I18n.t("Qt-приложения в стиле MephistoOS", "Qt apps in the MephistoOS look")
             hint: I18n.t("Программы на Qt (qBittorrent, kdenlive…) в цветах темы. Открытые меняются сразу, остальные — при запуске.", "Qt apps (qBittorrent, kdenlive…) in the theme's colours. Open ones change at once, others on start.")
             checked: Config.appearance.qtStyle
             onToggled: c => Config.appearance.qtStyle = c

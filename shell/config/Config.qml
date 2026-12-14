@@ -5,17 +5,17 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// User settings, persisted to ~/.config/angelos/settings.json.
+// User settings, persisted to ~/.config/mephistoos/settings.json.
 // Every property change is written back after a short debounce.
 Singleton {
     id: root
 
     readonly property string home: Quickshell.env("HOME")
-    readonly property string dir: Quickshell.env("MEPHISTO_CONFIG_DIR") || (home + "/.config/angelos")
+    readonly property string dir: Quickshell.env("MEPHISTO_CONFIG_DIR") || (home + "/.config/mephistoos")
     readonly property string pluginsDir: dir + "/plugins"
     readonly property string templatesDir: dir + "/templates"
-    readonly property string stateDir: Quickshell.env("MEPHISTO_STATE_DIR") || (home + "/.local/state/angelos")
-    readonly property string cacheDir: Quickshell.env("MEPHISTO_CACHE_DIR") || (home + "/.cache/angelos")
+    readonly property string stateDir: Quickshell.env("MEPHISTO_STATE_DIR") || (home + "/.local/state/mephistoos")
+    readonly property string cacheDir: Quickshell.env("MEPHISTO_CACHE_DIR") || (home + "/.cache/mephistoos")
 
     property bool newConfig: false
     // a second process that only reads the settings (the screenshot overlay's, services/CircleHost):
@@ -284,11 +284,11 @@ Singleton {
         id: tellRepaired
         interval: 5000
         onTriggered: {
-            const kept = "~/.config/angelos/settings.json.broken-…";
+            const kept = "~/.config/mephistoos/settings.json.broken-…";
             if (root.repaired === "restored")
-                Quickshell.execDetached(["notify-send", "-a", "angelOS", "-i", "dialog-warning", "-t", "20000", I18n.t("Настройки восстановлены", "Settings restored"), I18n.t("Файл настроек оказался повреждён (запись оборвалась). Вернулась последняя целая копия; повреждённый лежит рядом: ", "The settings file was damaged (a write was cut short). The last good copy is back; the damaged file is kept next to it: ") + kept]);
+                Quickshell.execDetached(["notify-send", "-a", "MephistoOS", "-i", "dialog-warning", "-t", "20000", I18n.t("Настройки восстановлены", "Settings restored"), I18n.t("Файл настроек оказался повреждён (запись оборвалась). Вернулась последняя целая копия; повреждённый лежит рядом: ", "The settings file was damaged (a write was cut short). The last good copy is back; the damaged file is kept next to it: ") + kept]);
             else
-                Quickshell.execDetached(["notify-send", "-a", "angelOS", "-u", "critical", "-i", "dialog-warning", I18n.t("Настройки начаты заново", "Settings started over"), I18n.t("Файл настроек оказался повреждён, а целой копии не нашлось. Повреждённый лежит рядом: ", "The settings file was damaged and there was no good copy. The damaged file is kept next to it: ") + kept]);
+                Quickshell.execDetached(["notify-send", "-a", "MephistoOS", "-u", "critical", "-i", "dialog-warning", I18n.t("Настройки начаты заново", "Settings started over"), I18n.t("Файл настроек оказался повреждён, а целой копии не нашлось. Повреждённый лежит рядом: ", "The settings file was damaged and there was no good copy. The damaged file is kept next to it: ") + kept]);
         }
     }
 

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Classic sounds any event may play (Settings → System sounds → the sound list: "ICQ «о-оу»").
-Synthesised here, nothing recorded or copied: original works of angelOS, CC0 1.0.
+Synthesised here, nothing recorded or copied: original works of MephistoOS, CC0 1.0.
 
   icq   a two-note "uh-oh" of the 2000s messenger: a short high "у", a breath, a lower "оу"
         that bends up and settles. A voice-like harmonic tone (the second harmonic carries it,
         the third fades as the vowel closes), not the real recording: a file of the same name
-        (icq.ogg / .mp3 / .wav …) in ~/.local/share/angelos/sounds/classic plays first.
+        (icq.ogg / .mp3 / .wav …) in ~/.local/share/mephistoos/sounds/classic plays first.
 
   classic-sounds.py [dir] [name…]   writes them as .ogg (Vorbis through ffmpeg; .wav without it)
                                     into dir (default: data/sounds/classic), prints JSON

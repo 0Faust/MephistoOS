@@ -5,7 +5,7 @@
                                                scene.json → "night" → "debris"
 
 SPRITES: the shards drawn as pixel art, one PNG per shape in its cooling state (dark rock, warm
-cracks: ~/Work/AngelOS/assets/meteor-debris, cut from an image model's sheet by its slice.py).
+cracks: ~/Work/MephistoOS/assets/meteor-debris, cut from an image model's sheet by its slice.py).
 Each shard placed is written as a map, not a picture — the colours come at run time from the
 night's fire and the scene's palette (widgets/SceneAftermath, shaders/scene_shard.frag):
 

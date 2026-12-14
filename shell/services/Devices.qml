@@ -14,7 +14,7 @@ import qs.config
 // it back with release(). With nobody holding it there is no process, no open device and no
 // timer here.
 //
-// A device is drawn from its description (data/devices/…/*.json, ~/.config/angelos/devices):
+// A device is drawn from its description (data/devices/…/*.json, ~/.config/mephistoos/devices):
 // what it can do, its limits. A write goes through the helper, which backs the device up
 // before its first write and reads every write back.
 Singleton {

@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell.Io
 
-// The player's save: ~/.config/angelos/save.json, next to settings.json and apart from it
+// The player's save: ~/.config/mephistoos/save.json, next to settings.json and apart from it
 // (services/Story loads it). Settings are how the desktop is set up; the save is what the
 // player did and where the story is. It survives shell restarts and project updates —
 // the installer and updates never touch it; `angelos game reset` (or Settings → System,
@@ -125,6 +125,6 @@ JsonAdapter {
 
     // every choice the player made: [{scene, node, choice, tone, at}] (the last 400)
     property var choices: []
-    // the novel's progress (was ~/.local/state/angelos/novel.json) and the running scene
+    // the novel's progress (was ~/.local/state/mephistoos/novel.json) and the running scene
     property var novel: null
 }

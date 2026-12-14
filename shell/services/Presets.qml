@@ -11,7 +11,7 @@ import qs.config
 //    key any of them names; a preset puts each key of the list to its own value, the rest of the
 //    list to its default. So they replace each other cleanly, "which one is on" is a plain
 //    comparison, and nothing outside the list is ever touched.
-//  - the user's own (~/.config/angelos/presets.json): everything as it is right now, under a
+//  - the user's own (~/.config/mephistoos/presets.json): everything as it is right now, under a
 //    name, to come back to. Without the shell's bookkeeping (Config.notUndoable) and what belongs
 //    to the install rather than to a taste (the wizard's answers, updates, the developer's keys).
 // Applying is one step for Settings' Undo; «Вернуть как было» here undoes the last one applied.

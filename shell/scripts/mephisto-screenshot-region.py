@@ -77,7 +77,7 @@ MIN_SIZE = 4
 
 
 def load_skin():
-    """angelOS skin (Settings → Screenshots): None keeps the ropes."""
+    """MephistoOS skin (Settings → Screenshots): None keeps the ropes."""
     try:
         here = os.path.dirname(os.path.abspath(__file__))
         sys.path.insert(0, here)
@@ -166,7 +166,7 @@ def ts_key(ts):
 
 
 def shot_dir(sel, rects):
-    """<shots>/<2026-10 Октябрь> by angelOS's screenshot-sort.py (by month), else <shots>."""
+    """<shots>/<2026-10 Октябрь> by MephistoOS's screenshot-sort.py (by month), else <shots>."""
     sorter = os.path.join(os.path.dirname(os.path.abspath(__file__)), "screenshot-sort.py")
     try:
         out = subprocess.run(["python3", sorter, "dir"],
@@ -729,7 +729,7 @@ class ScreenshotApp:
             while Gtk.events_pending():
                 Gtk.main_iteration_do(False)
             pling = os.path.expanduser("~/.local/share/sounds/screenshot-pling.ogg")
-            # angelOS's Golden Gate plays its shutter from the notification (services/Sounds)
+            # MephistoOS's Golden Gate plays its shutter from the notification (services/Sounds)
             shutter = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "angelos", "shutter")
             if os.path.isfile(pling) and not os.path.exists(shutter):
                 subprocess.Popen(

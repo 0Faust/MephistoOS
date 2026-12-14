@@ -6,7 +6,7 @@ import Quickshell
 import Quickshell.Io
 import qs.config
 
-// The keyring's and GPG's password questions in angelOS's own window
+// The keyring's and GPG's password questions in MephistoOS's own window
 // (modules/polkit/AskPassDialog, beside the polkit one), not gcr-prompter's or pinentry's:
 // scripts/askpass.py owns org.gnome.keyring.SystemPrompter while the shell runs and listens on
 // $XDG_RUNTIME_DIR/angelos/askpass.sock for bin/angelos-pinentry. Without the shell (or with

@@ -250,7 +250,7 @@ class Recovery:
             previous = read(self.runtime / "cover-message.json").get("label")
             labels = [line[lang] for line in lines if line[lang] != previous]
             payload = {
-                "label": secrets.choice(labels) if labels else ("angelOS запускается…", "angelOS is starting…")[lang],
+                "label": secrets.choice(labels) if labels else ("MephistoOS запускается…", "MephistoOS is starting…")[lang],
                 "recovery": False,
             }
         write(self.runtime / "cover-message.json", payload)
@@ -346,5 +346,5 @@ if __name__ == "__main__":
     try:
         main()
     except (OSError, ValueError, subprocess.SubprocessError) as error:
-        print(f"angelOS Recovery: {error}", file=sys.stderr)
+        print(f"MephistoOS Recovery: {error}", file=sys.stderr)
         sys.exit(1)

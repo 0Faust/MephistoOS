@@ -52,8 +52,8 @@ Singleton {
         },
         {
             "id": "cursor.glitter",
-            "ru": "Курсор angelOS Glitter",
-            "en": "The angelOS Glitter cursor",
+            "ru": "Курсор MephistoOS Glitter",
+            "en": "The MephistoOS Glitter cursor",
             "icon": "cursor",
             "page": "cursor"
         },

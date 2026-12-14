@@ -8,7 +8,7 @@ import qs.config
 // The Halo's shelf (Нимб → «Полка»): files, folders, pictures, links and bits of text dropped on
 // the Halo wait there to be dragged out somewhere else (Yoink on a Mac). Files are kept as
 // links to where they lie (a moved or deleted one shows as missing); a picture dragged from the
-// browser is downloaded into ~/.local/state/angelos/shelf/. Starred ones (fav) stay after being
+// browser is downloaded into ~/.local/state/mephistoos/shelf/. Starred ones (fav) stay after being
 // dragged out; a starred folder takes files dropped on it (a copy). Kept in shelf.json.
 Singleton {
     id: root
@@ -277,7 +277,7 @@ Singleton {
         const paths = (urls || []).filter(u => /^file:/i.test(String(u))).map(pathOf);
         if (!f || f.kind !== "folder" || !paths.length)
             return;
-        run(["sh", "-c", 'd="$1"; shift; for s; do b=$(basename "$s"); case "$b" in ?*.*) n="${b%.*}"; e=".${b##*.}";; *) n="$b"; e="";; esac; t="$d/$b"; i=2; while [ -e "$t" ]; do t="$d/$n ($i)$e"; i=$((i+1)); done; cp -rn -- "$s" "$t"; done', "sh", f.path].concat(paths), () => Quickshell.execDetached(["notify-send", "-a", "angelOS", I18n.t("Скопировано в ", "Copied to ") + f.name, paths.map(base).join(", ")]));
+        run(["sh", "-c", 'd="$1"; shift; for s; do b=$(basename "$s"); case "$b" in ?*.*) n="${b%.*}"; e=".${b##*.}";; *) n="$b"; e="";; esac; t="$d/$b"; i=2; while [ -e "$t" ]; do t="$d/$n ($i)$e"; i=$((i+1)); done; cp -rn -- "$s" "$t"; done', "sh", f.path].concat(paths), () => Quickshell.execDetached(["notify-send", "-a", "MephistoOS", I18n.t("Скопировано в ", "Copied to ") + f.name, paths.map(base).join(", ")]));
     }
 
     // a picture from the browser: on the shelf at once (a spinner while it comes), then the

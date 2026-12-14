@@ -2,7 +2,7 @@
   "id": "claude-companion",
   "name": "Claude Companion",
   "version": "1.0.0",
-  "author": "angelOS (порт lowcache/claude-companion, MIT)",
+  "author": "MephistoOS (порт lowcache/claude-companion, MIT)",
   "description": "Спутник Claude Code: «пульс» состояния сессий на панели, дышащая сфера на столе, «claude …» в лаунчере (запуск в терминале, «? вопрос» — быстрый ответ), MCP-мост к рабочему столу.",
   "icon": "bot",
   "enabledByDefault": false,

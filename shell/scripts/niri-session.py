@@ -18,7 +18,7 @@ import sys
 import time
 from pathlib import Path
 
-STATE_DIR = Path.home() / ".local" / "state" / "angelos" / "niri-sessions"
+STATE_DIR = Path.home() / ".local" / "state" / "mephistoos" / "niri-sessions"
 DESKTOP_DIRS = [
     Path.home() / ".local" / "share" / "applications",
     Path("/usr/local/share/applications"),
@@ -102,7 +102,7 @@ def parse_exec(desktop_file: Path) -> list[str]:
 def notify(title: str, body: str) -> None:
     try:
         subprocess.Popen(
-            ["notify-send", "-a", "angelOS", title, body],
+            ["notify-send", "-a", "MephistoOS", title, body],
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         )
@@ -143,7 +143,7 @@ def cmd_save(name: str) -> int:
     target.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     msg = f"Saved {len(entries)} window(s) to '{name}'"
     print(msg)
-    notify("angelOS · Niri Session", msg)
+    notify("MephistoOS · Niri Session", msg)
     return 0
 
 
@@ -248,7 +248,7 @@ def cmd_restore(name: str) -> int:
 
     msg = f"Restored '{name}': launched {launched} app(s)"
     print(msg)
-    notify("angelOS · Niri Session", msg)
+    notify("MephistoOS · Niri Session", msg)
     return 0
 
 

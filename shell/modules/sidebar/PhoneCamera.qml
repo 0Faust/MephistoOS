@@ -12,8 +12,8 @@ import qs.modules.y2k
 // shoot: a flash, the shutter, a pose of her own each time (a wink, a smile, wings up, a
 // tilt), the date in yellow in the corner as the 2002 cameras stamped it; now and then the
 // other one photobombs. The photo goes to the album (PhoneLine.keepPhoto, files in
-// ~/.local/share/angelos/phone/album) and she says something about it. * opens the album:
-// ◀ ▶ through it, the green key copies the photo to ~/Pictures/angelOS, # throws it away.
+// ~/.local/share/mephistoos/phone/album) and she says something about it. * opens the album:
+// ◀ ▶ through it, the green key copies the photo to ~/Pictures/MephistoOS, # throws it away.
 Item {
     id: root
 
@@ -57,7 +57,7 @@ Item {
             }
             const a = album[pic];
             if (k === "call" && a) {
-                Quickshell.execDetached(["sh", "-c", 'mkdir -p "$1" && cp -n "$2" "$1/"', "sh", Config.home + "/Pictures/angelOS", a.path]);
+                Quickshell.execDetached(["sh", "-c", 'mkdir -p "$1" && cp -n "$2" "$1/"', "sh", Config.home + "/Pictures/MephistoOS", a.path]);
                 PhoneLine.play("sms", 0.5);
                 return true;
             }

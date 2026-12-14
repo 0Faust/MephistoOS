@@ -193,7 +193,7 @@ Singleton {
             "toggle-column-tabbed-display": I18n.t("Колонка вкладками", "Tabbed column"),
             "switch-layout": I18n.t("Раскладка клавиатуры", "Keyboard layout")
         })
-    // angelOS actions that can be put on a key (label, ipc call, icon)
+    // MephistoOS actions that can be put on a key (label, ipc call, icon)
     readonly property var angelosActions: [
         {
             "id": "launcher",
@@ -209,7 +209,7 @@ Singleton {
         },
         {
             "id": "settings",
-            "label": I18n.t("Настройки angelOS", "angelOS settings"),
+            "label": I18n.t("Настройки MephistoOS", "MephistoOS settings"),
             "call": "settings appearance",
             "icon": "gear"
         },
@@ -355,7 +355,7 @@ Singleton {
                 const call = (m[1] + m[2]).trim();
                 const known = angelosActions.find(x => x.call === call || x.call.split(" ")[0] === m[1] && !x.call.includes(" "));
                 return {
-                    "label": known ? known.label : (b.title || call).replace(/^(?:angelOS|MephistoOS):\s*/, ""),
+                    "label": known ? known.label : (b.title || call).replace(/^(?:MephistoOS|MephistoOS):\s*/, ""),
                     "detail": "MephistoOS · " + call,
                     "icon": known ? known.icon : "heart",
                     "appId": ""

@@ -9,7 +9,7 @@ wallpapers that come without a hand-made pack:
             that is nearer, the nearer the more it drifts: a 3D look that never tears a hole
 
 The networks run once per picture, on the GPU when there is CUDA (NVIDIA), else on the CPU.
-They live apart from the system: ~/.local/share/angelos/scene-ml (a venv made with uv or venv,
+They live apart from the system: ~/.local/share/mephistoos/scene-ml (a venv made with uv or venv,
 the models), set up by `setup` on the first use.
 
   scene-from-photo.py status                          {"installed", "device"}
@@ -25,7 +25,7 @@ import subprocess
 import sys
 import urllib.request
 
-HOME = os.path.join(os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share"), "angelos", "scene-ml")
+HOME = os.path.join(os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share"), "mephistoos", "scene-ml")
 VENV = os.path.join(HOME, "venv")
 PY = os.path.join(VENV, "bin", "python")
 MODELS = os.path.join(HOME, "models")
@@ -55,7 +55,7 @@ def status():
 
 def download(url, dest, part_from, part_to):
     tmp = dest + ".part"
-    req = urllib.request.Request(url, headers={"User-Agent": "angelOS-scene-maker/1"})
+    req = urllib.request.Request(url, headers={"User-Agent": "MephistoOS-scene-maker/1"})
     with urllib.request.urlopen(req, timeout=60) as r, open(tmp, "wb") as f:
         total = int(r.headers.get("Content-Length") or 0)
         done = 0

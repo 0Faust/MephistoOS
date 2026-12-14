@@ -449,8 +449,8 @@
         "en": "A week together"
       },
       "desc": {
-        "ru": "Семь дней с angelOS",
-        "en": "Seven days with angelOS"
+        "ru": "Семь дней с MephistoOS",
+        "en": "Seven days with MephistoOS"
       },
       "cond": "days >= 7",
       "reward": "cursor.glitter"
@@ -640,8 +640,8 @@
         "en": "A month together"
       },
       "desc": {
-        "ru": "Тридцать дней с angelOS",
-        "en": "Thirty days with angelOS"
+        "ru": "Тридцать дней с MephistoOS",
+        "en": "Thirty days with MephistoOS"
       },
       "cond": "days >= 30"
     },
@@ -699,8 +699,8 @@
         "en": "A hundred days"
       },
       "desc": {
-        "ru": "Сто дней с angelOS",
-        "en": "A hundred days with angelOS"
+        "ru": "Сто дней с MephistoOS",
+        "en": "A hundred days with MephistoOS"
       },
       "cond": "days >= 100"
     },
@@ -1411,8 +1411,8 @@
         "en": "The grand tour"
       },
       "desc": {
-        "ru": "Пройти тур по angelOS: ПКМ по Нимбу или «тур» в поиске",
-        "en": "Take the angelOS tour: right-click the Halo or type “tour” in search"
+        "ru": "Пройти тур по MephistoOS: ПКМ по Нимбу или «тур» в поиске",
+        "en": "Take the MephistoOS tour: right-click the Halo or type “tour” in search"
       },
       "on": "explore:tour"
     },
@@ -1664,8 +1664,8 @@
         "en": "The tourist"
       },
       "desc": {
-        "ru": "Попробовать восемь разных штук angelOS из списка выше",
-        "en": "Try eight different angelOS things from this list"
+        "ru": "Попробовать восемь разных штук MephistoOS из списка выше",
+        "en": "Try eight different MephistoOS things from this list"
       },
       "on": "explore",
       "kinds": 8
@@ -1679,8 +1679,8 @@
         "en": "An old-timer"
       },
       "desc": {
-        "ru": "Попробовать шестнадцать разных штук angelOS",
-        "en": "Try sixteen different angelOS things"
+        "ru": "Попробовать шестнадцать разных штук MephistoOS",
+        "en": "Try sixteen different MephistoOS things"
       },
       "on": "explore",
       "kinds": 16

@@ -133,7 +133,7 @@ Column {
                 text: StartPrefs.pickError
             }
             PxToggle {
-                text: I18n.t("Пиксельная — крупными пикселями, как всё в angelOS", "Pixelated, in big pixels like the rest of angelOS")
+                text: I18n.t("Пиксельная — крупными пикселями, как всё в MephistoOS", "Pixelated, in big pixels like the rest of MephistoOS")
                 checked: Config.bar.avatarPixel
                 onToggled: c => Config.bar.avatarPixel = c
             }
@@ -149,7 +149,7 @@ Column {
                 wrapMode: Text.Wrap
                 kind: "tiny"
                 dim: true
-                text: Config.bar.avatar ? I18n.t("копия лежит в ~/.local/share/angelos", "a copy is kept in ~/.local/share/angelos") : StartPrefs.systemAvatar ? I18n.t("сейчас — картинка системы: ", "now the system's picture: ") + StartPrefs.systemAvatar : I18n.t("пока сердечко; видна во всех стилях «Пуска»", "a heart for now; shown in every Start look")
+                text: Config.bar.avatar ? I18n.t("копия лежит в ~/.local/share/mephistoos", "a copy is kept in ~/.local/share/mephistoos") : StartPrefs.systemAvatar ? I18n.t("сейчас — картинка системы: ", "now the system's picture: ") + StartPrefs.systemAvatar : I18n.t("пока сердечко; видна во всех стилях «Пуска»", "a heart for now; shown in every Start look")
             }
         }
     }

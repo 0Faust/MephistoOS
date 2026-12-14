@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Wire niri and the apps' themes for angelOS.
+"""Wire niri and the apps' themes for MephistoOS.
 
   switch.py angelos [--no-restart] [--no-validate]
-                                     patch niri + app themes for angelOS, start it (a config
+                                     patch niri + app themes for MephistoOS, start it (a config
                                      wired for another shell — CachyOS's with Noctalia's keys —
                                      is rewired; a Noctalia that runs is stopped). A config niri
                                      refuses afterwards is put back from this run's backup;
@@ -11,7 +11,7 @@
   switch.py status
 
 Every run that touches files first copies them into a *new* folder
-~/.local/state/angelos/backups/<stamp>-switch/ (never overwrites old backups).
+~/.local/state/mephistoos/backups/<stamp>-switch/ (never overwrites old backups).
 Patching is idempotent, so it can be re-run after a dotfiles install.
 """
 import json
@@ -42,13 +42,13 @@ FILES = [
 
 CLI = "qs -c angelos ipc call angelos"
 KEYS = [  # noctalia msg ... -> angelos function
-    (r"panel-toggle wallpaper", "settings wallpaper", "angelOS: обои"),
-    (r"panel-toggle control-center", "settings appearance", "angelOS: настройки"),
-    (r"settings-toggle", "settings appearance", "angelOS: настройки"),
-    (r"panel-toggle launcher", "launcher", "angelOS: программы"),
-    (r"session lock", "lock", "angelOS: блокировка"),
-    (r"panel-toggle session", "session", "angelOS: выключение"),
-    (r"panel-toggle clipboard", "clipboard", "angelOS: буфер обмена"),
+    (r"panel-toggle wallpaper", "settings wallpaper", "MephistoOS: обои"),
+    (r"panel-toggle control-center", "settings appearance", "MephistoOS: настройки"),
+    (r"settings-toggle", "settings appearance", "MephistoOS: настройки"),
+    (r"panel-toggle launcher", "launcher", "MephistoOS: программы"),
+    (r"session lock", "lock", "MephistoOS: блокировка"),
+    (r"panel-toggle session", "session", "MephistoOS: выключение"),
+    (r"panel-toggle clipboard", "clipboard", "MephistoOS: буфер обмена"),
     (r"volume-up", "volumeUp", None),
     (r"volume-down", "volumeDown", None),
     (r"volume-mute", "mute", None),
@@ -74,7 +74,7 @@ ISLAND_HELIUM_RULE = '''
 '''
 
 RULES = '''
-    // ─── angelOS (managed by angelos switch.py) ───
+    // ─── MephistoOS (managed by angelos switch.py) ───
     layer-rule {
         match namespace="^angelos-wallpaper$"
         place-within-backdrop true
@@ -86,7 +86,7 @@ RULES = '''
         }
     }
     window-rule {
-        match app-id="^org.quickshell$" title="^angelOS"
+        match app-id="^org.quickshell$" title="^MephistoOS"
         open-floating true
         geometry-corner-radius 0
         clip-to-geometry false
@@ -98,7 +98,7 @@ RULES = '''
     }
     // the mini island (scripts/island): a small browser in a corner
     window-rule {
-        match title="^angelOS · Остров"
+        match title="^MephistoOS · Остров"
         open-floating true
         default-floating-position x=24 y=24 relative-to="bottom-right"
         geometry-corner-radius 16
@@ -117,13 +117,13 @@ RULES = '''
         border { off; }
         focus-ring { off; }
     }
-    // ─── /angelOS ───
+    // ─── /MephistoOS ───
 '''
 
 EXTRA_BINDS = '''
-    // ─── angelOS extras ───
-    Mod+Alt+Y                           hotkey-overlay-title="angelOS: лирика вкл/выкл" { spawn-sh "qs -c angelos ipc call angelos lyrics"; }
-    Mod+Alt+T                           hotkey-overlay-title="angelOS: светлая/тёмная" { spawn-sh "qs -c angelos ipc call angelos theme toggle"; }
+    // ─── MephistoOS extras ───
+    Mod+Alt+Y                           hotkey-overlay-title="MephistoOS: лирика вкл/выкл" { spawn-sh "qs -c angelos ipc call angelos lyrics"; }
+    Mod+Alt+T                           hotkey-overlay-title="MephistoOS: светлая/тёмная" { spawn-sh "qs -c angelos ipc call angelos theme toggle"; }
 '''
 
 
@@ -168,10 +168,10 @@ def patch_keys(t, extras=True):
         t = rx.sub(lambda m: repl, t)
     # brightness keys have no target on desktop monitors: comment them out
     t = re.sub(r'^(\s*)(XF86MonBrightness\w+[^\n]*noctalia msg[^\n]*)$', r'\1// \2', t, flags=re.M)
-    t = t.replace("// ─── noctalia-shell keybinds ───", "// ─── angelOS keybinds (were noctalia) ───")
+    t = t.replace("// ─── noctalia-shell keybinds ───", "// ─── MephistoOS keybinds (were noctalia) ───")
     # the extras go into a keybinds.kdl from before the key profiles only: the profiles
     # (templates/keybinds) have these keys already, and the selector holds no binds block
-    if extras and "angelOS extras" not in t and re.search(r"^\s*binds\s*\{", t, re.M):
+    if extras and "MephistoOS extras" not in t and re.search(r"^\s*binds\s*\{", t, re.M):
         t = t.rstrip()
         assert t.endswith("}")
         t = t[:-1].rstrip() + "\n" + EXTRA_BINDS + "}\n"
@@ -179,20 +179,20 @@ def patch_keys(t, extras=True):
 
 
 def patch_rules(t):
-    if 'exclude app-id="^org.quickshell$" title="^angelOS"' not in t:
-        t = t.replace('exclude app-id="^liquid-glass-test$"', 'exclude app-id="^liquid-glass-test$"\n    exclude app-id="^org.quickshell$" title="^angelOS"')
-    t = t.replace('match title="^angelOS · "', 'match app-id="^org.quickshell$" title="^angelOS"')
+    if 'exclude app-id="^org.quickshell$" title="^MephistoOS"' not in t:
+        t = t.replace('exclude app-id="^liquid-glass-test$"', 'exclude app-id="^liquid-glass-test$"\n    exclude app-id="^org.quickshell$" title="^MephistoOS"')
+    t = t.replace('match title="^MephistoOS · "', 'match app-id="^org.quickshell$" title="^MephistoOS"')
     # the island sizes itself now (landscape, the user's size kept: services/Island)
-    t = t.replace('''        match title="^angelOS · Остров"
+    t = t.replace('''        match title="^MephistoOS · Остров"
         open-floating true
         default-column-width { fixed 460; }
         default-window-height { fixed 720; }
-''', '''        match title="^angelOS · Остров"
+''', '''        match title="^MephistoOS · Остров"
         open-floating true
 ''')
     # the mini island in Helium (24.11): its rule next to the island's, in rules from before
-    if 'match title="^angelOS · Остров"' in t and "chrome-.+__" not in t and "    // ─── /angelOS ───" in t:
-        t = t.replace("    // ─── /angelOS ───", ISLAND_HELIUM_RULE + "    // ─── /angelOS ───", 1)
+    if 'match title="^MephistoOS · Остров"' in t and "chrome-.+__" not in t and "    // ─── /MephistoOS ───" in t:
+        t = t.replace("    // ─── /MephistoOS ───", ISLAND_HELIUM_RULE + "    // ─── /MephistoOS ───", 1)
     if "managed by angelos switch.py" in t:
         return t
     return t.rstrip() + "\n" + RULES
@@ -265,7 +265,7 @@ def to_angelos(restart=True, validate=True):
         subprocess.run(["pkill", "-x", "noctalia"])
         time.sleep(0.8)
         subprocess.Popen([str(SHELL / "bin/angelos"), "start"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        log("angelOS запущен ♡")
+        log("MephistoOS запущен ♡")
 
 
 def restore(src):

@@ -137,7 +137,7 @@ PxScroll {
 
     contentHeight: embedded ? col.implicitHeight : col.implicitHeight + (footer.visible ? footer.height + Theme.u * 8 : 0) + Theme.u * 10
 
-    // the groups as cards, two columns once the page is wide enough (the angelOS look)
+    // the groups as cards, two columns once the page is wide enough (the MephistoOS look)
     readonly property bool pixelCards: fluent && settingsSkin !== "goldengate"
     readonly property int cardColumns: !desktop10Settings && pixelCards && col.width >= (p5 ? Theme.u * 300 : Theme.fit(300)) ? 2 : 1
     PxCards {

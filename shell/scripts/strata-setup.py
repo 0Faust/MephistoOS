@@ -1,31 +1,31 @@
 #!/usr/bin/env python3
-"""angelOS for Strata, the file manager angelOS installs (data/apps-catalog.json: «strata»).
+"""MephistoOS for Strata, the file manager MephistoOS installs (data/apps-catalog.json: «strata»).
 
   strata-setup.py status            -> JSON: what is installed and applied
-  strata-setup.py apply             -> angelOS's items in Strata's menu (Open in terminal, mediafix,
+  strata-setup.py apply             -> MephistoOS's items in Strata's menu (Open in terminal, mediafix,
                                        Send nearby: ~/.config/strata/actions/angelos-*), the
-                                       angelOS theme (scripts/strata-theme.py) as the one it uses
+                                       MephistoOS theme (scripts/strata-theme.py) as the one it uses
                                        and Pixora's icons (see below)
-  strata-setup.py theme             -> only make «angelOS» the theme (apply does it too)
+  strata-setup.py theme             -> only make «MephistoOS» the theme (apply does it too)
   strata-setup.py remove            -> take the items out (into a backup) and give the theme back
   strata-setup.py portal on|off     -> Strata's own Open/Save dialogs for every app (the file chooser
                                        portal: `strata --install-portal`), or back to the old ones
-  strata-setup.py terminal PATH     -> the angelOS terminal in PATH's folder (the menu item)
+  strata-setup.py terminal PATH     -> the MephistoOS terminal in PATH's folder (the menu item)
 
 The items are Strata's custom actions: one folder each with an action.toml (strict: unknown keys
-are refused), commands run without a shell, the paths as separate arguments. Labels in the angelOS
-language. A changed item moves the old copy into ~/.local/state/angelos/backups/<stamp>-strata.
+are refused), commands run without a shell, the paths as separate arguments. Labels in the MephistoOS
+language. A changed item moves the old copy into ~/.local/state/mephistoos/backups/<stamp>-strata.
 
 The theme: Strata reads settings.toml once, at start, and writes it back from memory when its
 settings change — a running Strata would put its old theme back over ours. So the theme is set
 only while no Strata runs; otherwise apply says {"themePending": true} and the shell runs `theme`
-once Strata is gone (services/StrataSetup). Its colours follow angelOS on the fly afterwards
+once Strata is gone (services/StrataSetup). Its colours follow MephistoOS on the fly afterwards
 (Strata watches ~/.config/strata/themes). The theme Strata had before is kept in
-~/.local/state/angelos/strata-before.json for `remove`.
+~/.local/state/mephistoos/strata-before.json for `remove`.
 
 The icons: Strata reads them from inside its binary (GResource), so no icon theme reaches them.
 GLib's G_RESOURCE_OVERLAYS, set for the session (environment.d, and systemd's user manager at
-once), points their folders at ~/.local/share/angelos/strata-icons, which scripts/folder-tint.py
+once), points their folders at ~/.local/share/mephistoos/strata-icons, which scripts/folder-tint.py
 fills with Pixora's: a Strata started after that draws those. Only Strata's own path is
 overlaid; a name missing there (or the whole folder, under another icon theme) is Strata's own.
 """
@@ -73,7 +73,7 @@ def actions():
     return {
         "angelos-terminal": {
             "name": "Открыть в терминале" if r else "Open in terminal",
-            "description": "Терминал из настроек angelOS в этой папке" if r else "The angelOS terminal in this folder",
+            "description": "Терминал из настроек MephistoOS в этой папке" if r else "The MephistoOS terminal in this folder",
             "icon": "terminal", "menu": "top",
             "when": {"max_items": 1},
             "run": {"program": "python3", "args": [script, "terminal", "{path}"], "mode": "per-item"},
@@ -88,7 +88,7 @@ def actions():
         },
         # services/VideoGrab: Strata has no Space for Quick Look (Nautilus's previewer), so the menu
         "angelos-quicklook": {
-            "name": "Просмотр angelOS: обрезка, Discord, монтаж" if r else "angelOS Quick Look: cut, Discord, editing",
+            "name": "Просмотр MephistoOS: обрезка, Discord, монтаж" if r else "MephistoOS Quick Look: cut, Discord, editing",
             "description": "Quick Look с метками обрезки и кнопками «≤20 МБ», «Для монтажа», «Звук WAV»" if r else "Quick Look with cut marks and «≤20 MB», «For editing», «Sound WAV»",
             "icon": "video", "menu": "top",
             "when": {"kinds": ["file"], "extensions": VIDEO, "max_items": 1},
@@ -96,14 +96,14 @@ def actions():
         },
         "angelos-discord": {
             "name": "Сжать для Discord" if r else "Squeeze for Discord",
-            "description": "Под лимит из настроек angelOS, на Полку и в буфер" if r else "Under the limit from angelOS's settings, onto the shelf and into the clipboard",
+            "description": "Под лимит из настроек MephistoOS, на Полку и в буфер" if r else "Under the limit from MephistoOS's settings, onto the shelf and into the clipboard",
             "icon": "video", "menu": "submenu",
             "when": {"kinds": ["file"], "extensions": VIDEO},
             "run": {"program": angelos, "args": ["discord", "{paths}"], "mode": "whole-selection"},
         },
         "angelos-share": {
             "name": "Отправить рядом (LocalSend)" if r else "Send nearby (LocalSend)",
-            "description": "Окно angelOS «Отправить рядом» с этими файлами" if r else "angelOS's Send nearby window with these files",
+            "description": "Окно MephistoOS «Отправить рядом» с этими файлами" if r else "MephistoOS's Send nearby window with these files",
             "icon": "send", "menu": "top",
             "when": {},
             "run": {"program": angelos, "args": ["share", "{paths}"], "mode": "whole-selection"},
@@ -112,7 +112,7 @@ def actions():
 
 
 def manifest(aid, a):
-    lines = ["# written by angelOS (scripts/strata-setup.py); Settings → Default apps → Files · Strata",
+    lines = ["# written by MephistoOS (scripts/strata-setup.py); Settings → Default apps → Files · Strata",
              "schema_version = 1", f"id = {q(aid)}", f"name = {q(a['name'])}",
              f"description = {q(a['description'])}", f"icon = {q(a['icon'])}", "enabled = true",
              f"menu = {q(a['menu'])}", "", "[when]"]
@@ -232,14 +232,14 @@ def build_theme(errors):
     if (STRATA / "themes/angelos.toml").is_file():
         return
     if not palette.is_file():
-        errors.append("no palette yet (~/.cache/angelos/palette.json)")
+        errors.append("no palette yet (~/.cache/mephistoos/palette.json)")
         return
     subprocess.run([sys.executable, str(SHELL / "scripts/strata-theme.py"), "build", str(palette)],
                    stdout=subprocess.DEVNULL)
 
 
 def select_theme(done):
-    """«angelOS» as Strata's theme — only while no Strata runs (see the docstring)"""
+    """«MephistoOS» as Strata's theme — only while no Strata runs (see the docstring)"""
     if strata_pids():
         return False
     text = read_settings()

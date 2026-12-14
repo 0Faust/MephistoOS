@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""angelOS's own password questions (services/AskPass, modules/polkit/AskPassDialog) instead of
+"""MephistoOS's own password questions (services/AskPass, modules/polkit/AskPassDialog) instead of
 other programs' dialogs:
 
   the keyring  gnome-keyring asks through org.gnome.keyring.SystemPrompter (gcr-prompter's
@@ -225,9 +225,9 @@ def gpg_conf(on):
         if picked:
             return
         os.makedirs(home, mode=0o700, exist_ok=True)
-        lines += ["# angelOS: its own password window (Settings → Account → Password windows; services/AskPass)", "pinentry-program " + ours]
+        lines += ["# MephistoOS: its own password window (Settings → Account → Password windows; services/AskPass)", "pinentry-program " + ours]
     else:
-        keep = [l for l in lines if not (re.match(r"\s*pinentry-program\s", l) and l.strip().endswith("angelos-pinentry")) and "angelOS: its own password window" not in l]
+        keep = [l for l in lines if not (re.match(r"\s*pinentry-program\s", l) and l.strip().endswith("angelos-pinentry")) and "MephistoOS: its own password window" not in l]
         if keep == lines:
             return
         lines = keep

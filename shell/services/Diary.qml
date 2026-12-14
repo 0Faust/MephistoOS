@@ -14,7 +14,7 @@ import "../novel/NovelCore.js" as Core
 //
 //   adding story  the owner's page «Дневник: редактор» (owner/DiaryAdmin), or the file by
 //                 hand: the shell reloads it at once; «Опубликовать» ships it
-//   the save      ~/.config/angelos/save.json → achievements.diary {read: {page: ms},
+//   the save      ~/.config/mephistoos/save.json → achievements.diary {read: {page: ms},
 //                 seen: {page: ms}} — what was read, which new pages were announced
 //   the game off  every page is open (all of heaven is), nothing is noted
 //   watch         it is HER diary: read it while she is away (Angel.away — she leaves the screen

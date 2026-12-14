@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""The angelOS palette for KDE's apps (EasyEffects): the render hook "kde-colors" (templates.json).
+"""The MephistoOS palette for KDE's apps (EasyEffects): the render hook "kde-colors" (templates.json).
 
 Kirigami apps take their colours from a KDE colour scheme, not from qt6ct; with none they are
 light Breeze whatever the theme. This turns qt6ct's colours (colors/angelos.conf, written by
-qt-theme.py just before, when Qt apps are themed) into ~/.local/share/color-schemes/angelOS.colors
+qt-theme.py just before, when Qt apps are themed) into ~/.local/share/color-schemes/MephistoOS.colors
 and points EasyEffects (~/.config/easyeffectsrc) at it. Nothing to do without EasyEffects or
 without qt6ct's colours. After frostpix's pc-kit.
 
@@ -16,7 +16,7 @@ from pathlib import Path
 
 HOME = Path.home()
 SRC = HOME / ".config/qt6ct/colors/angelos.conf"
-DST = HOME / ".local/share/color-schemes/angelOS.colors"
+DST = HOME / ".local/share/color-schemes/MephistoOS.colors"
 # QPalette roles in qt6ct's order
 ROLES = ["WindowText", "Button", "Light", "Midlight", "Dark", "Mid", "Text", "BrightText",
          "ButtonText", "Base", "Window", "Shadow", "Highlight", "HighlightedText", "Link",
@@ -60,7 +60,7 @@ def main():
 
     out = configparser.ConfigParser(interpolation=None)
     out.optionxform = str
-    out["General"] = {"ColorScheme": "angelOS", "Name": "angelOS"}
+    out["General"] = {"ColorScheme": "MephistoOS", "Name": "MephistoOS"}
     out["KDE"] = {"contrast": "4"}
     out["Colors:Window"] = group(act["Window"], act["AlternateBase"], act["WindowText"])
     out["Colors:View"] = group(act["Base"], act["AlternateBase"], act["Text"])
@@ -85,11 +85,11 @@ def main():
     app = configparser.ConfigParser(interpolation=None, strict=False)
     app.optionxform = str
     app.read(rc)
-    if app.get("UiSettings", "ColorScheme", fallback="") == "angelOS":
+    if app.get("UiSettings", "ColorScheme", fallback="") == "MephistoOS":
         return
     if not app.has_section("UiSettings"):
         app.add_section("UiSettings")
-    app["UiSettings"]["ColorScheme"] = "angelOS"
+    app["UiSettings"]["ColorScheme"] = "MephistoOS"
     with open(rc, "w") as f:
         app.write(f, space_around_delimiters=False)
 

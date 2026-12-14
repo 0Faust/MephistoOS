@@ -372,6 +372,6 @@ Singleton {
         }
     }
     function say(t) {
-        Quickshell.execDetached(["notify-send", "-a", "angelOS", "-i", "image-x-generic", "-h", "string:x-canonical-private-synchronous:angelos-shot-edit", "--", t, path.split("/").pop()]);
+        Quickshell.execDetached(["notify-send", "-a", "MephistoOS", "-i", "image-x-generic", "-h", "string:x-canonical-private-synchronous:angelos-shot-edit", "--", t, path.split("/").pop()]);
     }
 }

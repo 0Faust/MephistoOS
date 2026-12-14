@@ -10,7 +10,7 @@ QtObject {
     function query(text, prefixed) {
         if (!prefixed) return [];
         return [
-            { id: "open", title: "Открыть AngelOS Typer", subtitle: "Тексты и Markdown", icon: "note", score: 100 },
+            { id: "open", title: "Открыть MephistoOS Typer", subtitle: "Тексты и Markdown", icon: "note", score: 100 },
             { id: "note", title: "Быстрая заметка", subtitle: "Записать мысль и сохранить позже", icon: "note", score: 90 }
         ];
     }

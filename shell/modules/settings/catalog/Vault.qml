@@ -7,7 +7,7 @@ import qs.services
 import qs.widgets
 import qs.modules.settings.kit
 
-// Passwords (services/Vault, scripts/vault.py): external password managers in AngelOS.
+// Passwords (services/Vault, scripts/vault.py): external password managers in MephistoOS.
 // Here: which manager is connected and whether it is open, the
 // first sign-in (a terminal's business), and how careful the shell is with what it copies.
 CatPage {

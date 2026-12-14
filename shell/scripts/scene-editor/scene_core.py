@@ -69,7 +69,7 @@ USER_SCENES = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/shar
 
 
 def user_scene_file(pic):
-    """The user's own scene of a picture they can't (or shouldn't) write next to: the ones angelOS
+    """The user's own scene of a picture they can't (or shouldn't) write next to: the ones MephistoOS
     ships inside the shell (an update would take the file away), a folder that isn't theirs."""
     pic = Path(pic)
     tag = hashlib.sha1(str(pic.resolve()).encode()).hexdigest()[:10]
@@ -150,7 +150,7 @@ def candidates(limit=400):
             for f in [wall.get("day"), wall.get("night")] + [v.get("file") for v in wall.get("variants", [])]:
                 if f:
                     add(f, f"релиз {h.get('number')} «{h.get('codename', '')}»")
-    for d in [os.path.expanduser(w.get("dir") or "~/Pictures"), str(Path.home() / "Pictures/AngelOS")]:
+    for d in [os.path.expanduser(w.get("dir") or "~/Pictures"), str(Path.home() / "Pictures/MephistoOS")]:
         for root, dirs, files in os.walk(d):
             dirs[:] = [x for x in dirs if not x.startswith(".") and x != "Screenshots"]
             if root.count(os.sep) - d.count(os.sep) > 3:

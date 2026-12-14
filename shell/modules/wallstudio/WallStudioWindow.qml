@@ -104,7 +104,7 @@ FloatingWindow {
         anchors.bottomMargin: Theme.u * 2
         skin: ""
         translucent: false
-        title: "angelOS · " + I18n.t("Редактор обоев", "Wallpaper editor")
+        title: "MephistoOS · " + I18n.t("Редактор обоев", "Wallpaper editor")
         icon: "image"
         onCloseClicked: root.leave()
         onTitlePressed: root.startSystemMove()

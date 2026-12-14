@@ -18,7 +18,7 @@ SELECTOR="${SCRIPT_DIR}/mephisto-screenshot-region.py"
 # --pause: pause a running one, or go on with a paused one (the Halo)
 STOP_ONLY=0; [[ "${1:-}" == --stop ]] && STOP_ONLY=1
 PAUSE=0; [[ "${1:-}" == --pause ]] && PAUSE=1
-# angelOS Settings → System → Screenshots and recording (settings.json "capture"):
+# MephistoOS Settings → System → Screenshots and recording (settings.json "capture"):
 # folder, frame rate, sound, codec — one line each
 mapfile -t CAP < <(python3 - <<'PY' 2>/dev/null
 import json, os
@@ -104,7 +104,7 @@ stop_overlay() {
   pkill -f '/mephisto-record-overlay.py ' 2>/dev/null || true
 }
 
-# angelOS re-reads the pid file (services/Capture: the Halo's record capsule); recSaved puts the
+# MephistoOS re-reads the pid file (services/Capture: the Halo's record capsule); recSaved puts the
 # finished file on the Halo's shelf
 tell_shell() {
   (qs -p "${MEPHISTO_SHELL:-$SCRIPT_DIR/..}" ipc call angelos recChanged >/dev/null 2>&1 &) || true

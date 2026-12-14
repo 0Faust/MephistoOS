@@ -5,7 +5,7 @@ import Quickshell
 import Quickshell.Io
 import qs.config
 
-// Is the Quickshell under angelOS new enough (scripts/qs-version.sh, the installer asks the
+// Is the Quickshell under MephistoOS new enough (scripts/qs-version.sh, the installer asks the
 // same)? Older than 0.3.2 runs, but without its crash fixes: one notification per version
 // found, and Settings → System → This computer says it next to the version.
 Singleton {
@@ -61,13 +61,13 @@ Singleton {
             return;
         if (qtMismatch && !_qtNotified) {
             _qtNotified = true;
-            Quickshell.execDetached(["notify-send", "-a", "angelOS", "-i", "dialog-warning", I18n.t("Требуется пересборка Quickshell", "Quickshell rebuild needed"), advice]);
+            Quickshell.execDetached(["notify-send", "-a", "MephistoOS", "-i", "dialog-warning", I18n.t("Требуется пересборка Quickshell", "Quickshell rebuild needed"), advice]);
             return;
         }
         if (!outdated || Config.system.qsWarned === found)
             return;
         Config.system.qsWarned = found;
-        Quickshell.execDetached(["notify-send", "-a", "angelOS", "-i", "dialog-warning", I18n.t("Устаревший Quickshell", "Quickshell is outdated"), advice]);
+        Quickshell.execDetached(["notify-send", "-a", "MephistoOS", "-i", "dialog-warning", I18n.t("Устаревший Quickshell", "Quickshell is outdated"), advice]);
     }
     // settings.json may come after the answer
     Connections {

@@ -14,7 +14,7 @@ Singleton {
     property bool open: false
     property string activeId: "work"
     property var customModes: []
-    readonly property string _statePath: Config.home + "/.local/state/angelos/modes.json"
+    readonly property string _statePath: Config.home + "/.local/state/mephistoos/modes.json"
 
     readonly property var builtins: [
         {

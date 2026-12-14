@@ -36,11 +36,11 @@ Singleton {
     readonly property int pid: window && window.pid ? window.pid : 0
     readonly property string appId: window ? String(window.app_id || "") : ""
     readonly property var entry: appId ? (DesktopEntries.byId(appId) || DesktopEntries.heuristicLookup(appId)) : null
-    // angelOS's own Settings window: macOS's System Settings here, with menus of its own. Its app id
+    // MephistoOS's own Settings window: macOS's System Settings here, with menus of its own. Its app id
     // is Quickshell's, so its .desktop entry is Quickshell's too (its name, its green gear with a Q):
     // the Dock and Alt+Tab ask this to show it as System Settings
     function isShellSettings(w) {
-        return !!w && String(w.app_id || "") === "org.quickshell" && String(w.title || "").indexOf("angelOS") === 0;
+        return !!w && String(w.app_id || "") === "org.quickshell" && String(w.title || "").indexOf("MephistoOS") === 0;
     }
     // how that window shows as an app (the menu bar, the Dock, Alt+Tab)
     readonly property string shellSettingsName: I18n.t("Системные настройки", "System Settings")
@@ -500,7 +500,7 @@ Singleton {
         ].filter(m => m.items.length > 0);
     }
 
-    // angelOS's Settings as System Settings: View lists the panes like macOS's does. There can be
+    // MephistoOS's Settings as System Settings: View lists the panes like macOS's does. There can be
     // several Settings windows: the menus act on the one in front (SettingsView.windowActive)
     readonly property var settingsFront: Shell.settingsActive || Shell.settingsView || ({
             "settingsNav": Shell,

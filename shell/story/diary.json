@@ -527,8 +527,8 @@
         "en": "The traveller"
       },
       "text": {
-        "ru": "Ты обош{g:ёл|ла|(ла)} столько уголков angelOS, что я перестала успевать за тобой. Полка, мел, кольцо, Нимб… Я рисовала карту — она уже не помещается на страницу.\n\nЗнаешь, когда меня сюда поселили, я думала, тут один угол. Мой. А тут целый город. Спасибо, что показал{g:|а|(а)}.",
-        "en": "You've walked so many corners of angelOS that I can't keep up. The shelf, the chalk, the ring, the Halo… I've been drawing a map, and it no longer fits on a page.\n\nYou know, when they moved me in, I thought there was one corner here. Mine. Turns out it's a whole town. Thank you for showing me."
+        "ru": "Ты обош{g:ёл|ла|(ла)} столько уголков MephistoOS, что я перестала успевать за тобой. Полка, мел, кольцо, Нимб… Я рисовала карту — она уже не помещается на страницу.\n\nЗнаешь, когда меня сюда поселили, я думала, тут один угол. Мой. А тут целый город. Спасибо, что показал{g:|а|(а)}.",
+        "en": "You've walked so many corners of MephistoOS that I can't keep up. The shelf, the chalk, the ring, the Halo… I've been drawing a map, and it no longer fits on a page.\n\nYou know, when they moved me in, I thought there was one corner here. Mine. Turns out it's a whole town. Thank you for showing me."
       },
       "after": "x-tourist",
       "sketch": "sparkleStar",

@@ -727,7 +727,7 @@ Singleton {
     readonly property color hellSprite: HellLook.barRole.sprite
     readonly property color hellSpriteHi: HellLook.barRole.spriteHi
     // Jacquard 12 Hell (OFL, data/fonts): Jacquard 12, a pixel blackletter, with the Cyrillic
-    // drawn for angelOS on its own grid (sources and the build: data/fonts/src/jacquard12-hell).
+    // drawn for MephistoOS on its own grid (sources and the build: data/fonts/src/jacquard12-hell).
     // Hell's headings, crisp at 21 px and its multiples (Theme.hellPx).
     readonly property string fontHell: hellFont.status === FontLoader.Ready ? hellFont.name : fontTitle
     function hellPx(n) {
@@ -786,7 +786,7 @@ Singleton {
         source: Qt.resolvedUrl("../data/fonts/DotGothic16-Regular.ttf")
     }
     // the cut-out letters of its headings: a font per letter, each with Cyrillic (the last
-    // four come with angelOS's fonts, ~/.local/share/fonts/angelos)
+    // four come with MephistoOS's fonts, ~/.local/share/fonts/angelos)
     readonly property var p5Ransom: [fontTitle, fontHell, fontP5Body, fontMono, dotGothicFont.status === FontLoader.Ready ? dotGothicFont.name : fontBody, fontHellText, "Press Start 2P", "Monocraft", "Tiny5", fontBody]
     // (hell's lyrics used to have a font of their own; now the headings' — kept for plugins)
     readonly property string fontLyricsHell: fontHell

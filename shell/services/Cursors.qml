@@ -27,7 +27,7 @@ Singleton {
     readonly property int demonStep: Story.ready && Story.inHell ? Story.demonStep : 0
     readonly property string mood: demonStep >= 3 ? "alive" : demonStep >= 2 ? "tip" : ""
     readonly property bool byCircle: Config.cursor.hell === "circle"
-    // the circle's own theme now (hell before any circle: angelOS Hell)
+    // the circle's own theme now (hell before any circle: MephistoOS Hell)
     readonly property string circleTheme: {
         const c = HellLook.circle;
         if (!c || c === "base" || !catalog.some(e => e.circle === c))
@@ -36,12 +36,12 @@ Singleton {
         return base + (mood === "tip" ? "-Tip" : mood === "alive" ? "-Alive" : "");
     }
     readonly property string hellTheme: byCircle ? circleTheme : Config.cursor.hell
-    // heaven's in the angel's mood (Story.angelStep): cooling, angelOS Glitter loses its
-    // sparkle (angelOS Pixel); cold for good, angelOS's own arrow frosts over (angelOS Frost).
+    // heaven's in the angel's mood (Story.angelStep): cooling, MephistoOS Glitter loses its
+    // sparkle (MephistoOS Pixel); cold for good, MephistoOS's own arrow frosts over (MephistoOS Frost).
     // Someone else's theme stays as it is.
     readonly property int angelStep: Story.ready ? Story.angelStep : 0
-    // angelOS Glitter is one of heaven's things (services/Heaven): until it is earned the
-    // pick stays, angelOS Pixel is worn instead
+    // MephistoOS Glitter is one of heaven's things (services/Heaven): until it is earned the
+    // pick stays, MephistoOS Pixel is worn instead
     readonly property bool glitterOk: Heaven.has("cursor.glitter")
     function allowed(t) {
         return t === "angelOS-Glitter" && !glitterOk ? "angelOS-Pixel" : t;
@@ -134,7 +134,7 @@ Singleton {
         worker.command = ["python3", script, "apply", themeName, String(sz)].concat(Config.cursor.flatpak ? [] : ["--no-flatpak"]);
         worker.running = true;
     }
-    // angelOS Pixel follows the accent: rebuild, then make niri reload the files
+    // MephistoOS Pixel follows the accent: rebuild, then make niri reload the files
     function recolor() {
         install("angelos", true);
     }

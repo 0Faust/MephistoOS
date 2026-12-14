@@ -1201,8 +1201,8 @@
           "ru": "Обновления",
           "en": "Updates",
           "icon": "download",
-          "hintRu": "обновить angelOS, вернуть прежнюю версию",
-          "hintEn": "update angelOS, go back to the previous version",
+          "hintRu": "обновить MephistoOS, вернуть прежнюю версию",
+          "hintEn": "update MephistoOS, go back to the previous version",
           "blocks": [
             "updates/status",
             "updates/my-fork",
@@ -1218,8 +1218,8 @@
           "ru": "О системе",
           "en": "About",
           "icon": "info",
-          "hintRu": "этот компьютер, версия angelOS, сообщить о проблеме",
-          "hintEn": "this computer, the angelOS version, report a problem",
+          "hintRu": "этот компьютер, версия MephistoOS, сообщить о проблеме",
+          "hintEn": "this computer, the MephistoOS version, report a problem",
           "blocks": [
             "system/this-computer",
             "system/angelos",

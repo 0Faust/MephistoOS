@@ -8,7 +8,7 @@ import "TimerCore.js" as Core
 
 // Timers, stopwatches and pomodoros, several at once, started from the launcher ("5m чай",
 // "секундомер", "помодоро 50/10"; services/TimerCore.js reads the phrase). Everything is wall
-// clock time (ends and starts in epoch ms), kept in ~/.local/state/angelos/timers.json: a timer
+// clock time (ends and starts in epoch ms), kept in ~/.local/state/mephistoos/timers.json: a timer
 // survives sleep and a restart of the shell, and one that ended meanwhile still rings. No
 // ticking: one Timer waits for the nearest end (at most 15 s, a sleep stops its clock).
 // The end: a notification with the harp; under Do not disturb the harp plays anyway.
@@ -187,7 +187,7 @@ Singleton {
         // Do not disturb (a stream turns it on) hides the card: the harp still rings, as asked
         if (Config.notifications.dnd)
             Sounds.play("harp");
-        Quickshell.execDetached(["notify-send", "-a", "angelOS", "-h", "string:x-angelos-sound:harp", "-i", "alarm-symbolic", head, body]);
+        Quickshell.execDetached(["notify-send", "-a", "MephistoOS", "-h", "string:x-angelos-sound:harp", "-i", "alarm-symbolic", head, body]);
         rang(head, body);
     }
 

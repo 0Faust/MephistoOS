@@ -111,7 +111,7 @@ Singleton {
     property var presence: null     // {message, state, at} written by the MCP shim
     property var answer: null       // {q, text, at, error}
     property bool asking: false
-    readonly property string runtimeDir: (Quickshell.env("XDG_RUNTIME_DIR") || Quickshell.env("HOME") + "/.cache/angelos") + "/claude-companion"
+    readonly property string runtimeDir: (Quickshell.env("XDG_RUNTIME_DIR") || Quickshell.env("HOME") + "/.cache/mephistoos") + "/claude-companion"
 
     function wordFor(hell) {
         return (hell ? hellWords[state] : words[state]) || state;
@@ -258,7 +258,7 @@ Singleton {
 
     // ---- terminal launches ----
     readonly property string shim: Quickshell.shellDir + "/plugins/claude-companion/shim/angelos-mcp.py"
-    readonly property string systemNote: "You are running inside the angelOS desktop shell (Quickshell on niri), launched from its Claude Companion plugin. An MCP server named 'angelos' gives you live desktop senses and hands: PERCEIVE — get_window, get_workspace, get_media, get_shell_state, get_power, get_network, get_processes. ACT — notify, set_theme_mode (dark/light/auto), set_color_scheme (overdose/bubblegum/cyberangel/wallpaper/gruvbox/rosepine/catppuccin/nord/dracula/tokyonight/solarized/everforest), focus_window, switch_workspace, move_to_workspace, set_wallpaper, set_presence/clear_presence. MEMORY — remember. Call the perceive tools when current desktop context matters instead of assuming it."
+    readonly property string systemNote: "You are running inside the MephistoOS desktop shell (Quickshell on niri), launched from its Claude Companion plugin. An MCP server named 'angelos' gives you live desktop senses and hands: PERCEIVE — get_window, get_workspace, get_media, get_shell_state, get_power, get_network, get_processes. ACT — notify, set_theme_mode (dark/light/auto), set_color_scheme (overdose/bubblegum/cyberangel/wallpaper/gruvbox/rosepine/catppuccin/nord/dracula/tokyonight/solarized/everforest), focus_window, switch_workspace, move_to_workspace, set_wallpaper, set_presence/clear_presence. MEMORY — remember. Call the perceive tools when current desktop context matters instead of assuming it."
     function launch(args, mcp) {
         const mcpJson = JSON.stringify({
             "mcpServers": {

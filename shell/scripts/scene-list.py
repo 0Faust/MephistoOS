@@ -5,7 +5,7 @@ reference picture>\t<its night's neutral picture, or nothing>". The picture stan
 still is shown (thumbnails, the lock and login screens); the desktop draws the scene itself, and at
 night (scripts/scene-night.py) its night's still before the scene takes over.
 
-    scene-list.py <dir>...      (the wallpaper folder, the releases' Pictures/AngelOS)
+    scene-list.py <dir>...      (the wallpaper folder, the releases' Pictures/MephistoOS)
 """
 import json
 import sys

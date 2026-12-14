@@ -1,8 +1,8 @@
 import QtQuick
 import Quickshell.Io
 
-// Every angelOS setting with its default value. Config.qml loads the user's
-// ~/.config/angelos/settings.json into one copy and keeps a second, untouched
+// Every MephistoOS setting with its default value. Config.qml loads the user's
+// ~/.config/mephistoos/settings.json into one copy and keeps a second, untouched
 // copy as `Config.defaults` ("Reset this page", undo labels).
 JsonAdapter {
     property JsonObject appearance: JsonObject {
@@ -25,7 +25,7 @@ JsonAdapter {
         property bool shadows: true         // hard pixel drop shadows
         property bool themeApps: true       // render templates for kitty/foot/gtk/niri
         property var disabledTemplates: []
-        property bool qtStyle: false        // Qt apps in angelOS colours and a pixel style through qt6ct (scripts/qt-theme.py switches QT_QPA_PLATFORMTHEME for apps)
+        property bool qtStyle: false        // Qt apps in MephistoOS colours and a pixel style through qt6ct (scripts/qt-theme.py switches QT_QPA_PLATFORMTHEME for apps)
         property string fontTitle: ""       // "" = Pixeloid Sans
         property string fontBody: ""        // "" = CozetteVector
         property string fontMono: ""        // "" = Pixeloid Mono
@@ -52,7 +52,7 @@ JsonAdapter {
         property bool showMedia: true
         property bool showSeconds: false
         property string clockFormat: "auto" // auto (12 h in English, 24 h in Russian) | 24 | 12
-        property string startLabel: "angelOS"
+        property string startLabel: "MephistoOS"
         property string startButtonStyle: "classic" // the bar's Start button: classic (bevelled, the logo) | capsule (an XP-like "start" pill in the accent)
         property string startStyle: "classic" // classic (Win98 list) | win11 (centred, pinned grid) | tiles (Windows 10: all apps + live tiles) | fullscreen (iPhone-like app grid) | xmb (PSP) | spotlight (a search pill)
         property var startPinned: []        // desktop entry ids pinned in Start
@@ -66,8 +66,8 @@ JsonAdapter {
         property int startWidth: 100        // Start menu width, % of the default
         property int startRows: 3           // win11: rows of pinned apps
         property var startPrefs: ({})       // deep settings per Start look: {"win11": {"columns": 8, …}} (services/StartPrefs)
-        property string avatar: ""          // the user's picture in Start (a copy in ~/.local/share/angelos); "" = the system's (AccountsService, ~/.face)
-        property bool avatarPixel: false    // the avatar drawn in big pixels, like the rest of angelOS
+        property string avatar: ""          // the user's picture in Start (a copy in ~/.local/share/mephistoos); "" = the system's (AccountsService, ~/.face)
+        property bool avatarPixel: false    // the avatar drawn in big pixels, like the rest of MephistoOS
         property string userName: ""        // the name under / next to it; "" = the login name
         property string logoStyle: "classic" // wordmark: classic | angel | windose (NGO, pill O) | hell (gothic, drips) | chrome (Y2K)
         property string logoEmblem: "heart" // emblem: heart (winged, halo) | pill | star | cd | kitty
@@ -180,15 +180,15 @@ JsonAdapter {
         property string heartAnim: "smart"  // hearts/icons indicator: smart | collide | ender | hop | worm | pixel | beat | sparkle | drop | glitch | slide | off
         property string sprite: "heart"     // the desk sprite on the bar/strip/popup: heart | star | cd
         property real heartSpeed: 1.0       // × speed of the indicator animation (2 = twice as fast)
-        property real switchSpeed: 1.0      // × speed of the switch animation: niri's slide (cfg/animation.kdl) and angelOS's captured ones
+        property real switchSpeed: 1.0      // × speed of the switch animation: niri's slide (cfg/animation.kdl) and MephistoOS's captured ones
         property var names: ({})            // "DP-1:1" -> "работа"
     }
 
     // the apps' own window buttons (their client-side decorations; Settings → Windows → Decorations,
-    // the pixel skins only — Golden Gate always has the traffic lights): angelOS draws no title
+    // the pixel skins only — Golden Gate always has the traffic lights): MephistoOS draws no title
     // bars over windows
     property JsonObject decor: JsonObject {
-        property bool gtkButtons: true      // GTK 3/4 window buttons drawn like angelOS's (templates gtk3/gtk4)
+        property bool gtkButtons: true      // GTK 3/4 window buttons drawn like MephistoOS's (templates gtk3/gtk4)
         property string gtkLayout: "maximize,close" // GTK title bar buttons, in order (gsettings button-layout, right side)
         // the bar of Helium and Chromium on their "GTK" theme — the tab strip, the open tab and
         // the toolbar are one colour there (templates/gtk3.css): "" = the title bars', or #rrggbb
@@ -242,7 +242,7 @@ JsonAdapter {
     }
 
     property JsonObject alttab: JsonObject {
-        property string style: "angelos"    // angelos | ngo | y2k — angelOS's own switcher; niri = niri's with live previews
+        property string style: "angelos"    // angelos | ngo | y2k — MephistoOS's own switcher; niri = niri's with live previews
         property string scope: "all"        // all | output (this monitor) | workspace (this desk)
         property int delayMs: 150           // a quick Alt+Tab tap switches without showing anything
         property bool titles: true          // window titles under the icons
@@ -313,8 +313,8 @@ JsonAdapter {
         property string weatherCity: ""     // the clock's weather: "" = where the IP says (ip-api.com), else a city name (Open-Meteo's geocoding)
         property string widgetSet: ""       // the wizard's widget set: empty | minimum | center ("" = never asked)
         property bool snap: true
-        property int gridStep: 8            // the widgets' grid cell, in angelOS pixels: 4 | 8 | 16 | 32 (used while `snap` is on)
-        property string titleSuffix: "exe"  // every angelOS window, widget and caption ends in .exe | .sh | .bin (I18n.exe)
+        property int gridStep: 8            // the widgets' grid cell, in MephistoOS pixels: 4 | 8 | 16 | 32 (used while `snap` is on)
+        property string titleSuffix: "exe"  // every MephistoOS window, widget and caption ends in .exe | .sh | .bin (I18n.exe)
         property string sysmonGpus: "auto" // auto: show the second GPU when detected | on | off
         property string widgetStyle: "auto" // desktop widgets: auto (macOS cards with the Golden Gate skin, pixel windows otherwise) | pixel | mac (DesktopWidgets.macStyle)
         // the right-click menu on the wallpaper (services/DeskMenu, Settings → Right-click menu)
@@ -390,7 +390,7 @@ JsonAdapter {
         property bool indicators: true      // Caps Lock, layout, battery, time locked, missed notifications
         property bool notifs: true          // the notifications that came while locked, a stack under the indicators (modules/lock/LockNotifs)
         property bool notifsText: false     // …with their text (else the app and who only; never on air)
-        property bool logo: true            // the angelOS logo above the clock
+        property bool logo: true            // the MephistoOS logo above the clock
         property bool stream: false         // NGO stream overlay: LIVE badge, viewers, cute chat
         property string streamTitle: ""      // "" = "angel is on a break" 
         property string style: "ngo"        // ngo (the NGO stream) | heaven (a game's login screen at heaven's gate)
@@ -416,7 +416,7 @@ JsonAdapter {
 
     property JsonObject idle: JsonObject {
         property int minutes: 0             // start the idle screen after N idle minutes; 0 = by hand only
-        property string text: ""            // "" = angelOS ASCII art
+        property string text: ""            // "" = MephistoOS ASCII art
         property string effect: "random"    // random | decrypt | rain | beams | wave | typewriter | hearts | glitch
         property string colors: "accent"    // accent | mono | rainbow
         property bool clock: true
@@ -453,7 +453,7 @@ JsonAdapter {
 
     property JsonObject capture: JsonObject {
         property string skin: "ropes"       // ropes | window | stream — region selector and recording overlay
-        property bool themeColors: false    // NGO skins in the angelOS theme instead of the NGO palette
+        property bool themeColors: false    // NGO skins in the MephistoOS theme instead of the NGO palette
         // Settings → System → Screenshots and recording (read by ~/.local/bin/niri-screenshot-region
         // and niri-record-region straight from settings.json)
         property string shotDir: ""         // "" = ~/Pictures/Screenshots
@@ -499,7 +499,7 @@ JsonAdapter {
     }
 
     property JsonObject dotfiles: JsonObject {
-        property string repo: "~/AngelOS-Dotfiles"
+        property string repo: "~/MephistoOS"
         property string command: "./install.sh"
         property string env: "DOTFILES_MODE=full SKIP_PACKAGES=1 INSTALL_VOXTYPE=0 DOWNLOAD_VOXTYPE_MODEL=0 ENABLE_SERVICES=0"
         property bool reloadNiri: true
@@ -510,7 +510,7 @@ JsonAdapter {
         property bool angelEar: true        // services/Bass hears through angel-ear; without the program, cava (Settings → Music and rhythm)
         property string terminal: "kitty"
         property bool convertRing: true     // Shift + right click on files in Strata: the conversion ring (services/Convert)
-        property bool askpass: true         // the keyring's and GPG's password questions in angelOS's own window (services/AskPass)
+        property bool askpass: true         // the keyring's and GPG's password questions in MephistoOS's own window (services/AskPass)
         property bool phoneLink: true       // the real phone through KDE Connect + adb/scrcpy: the «Телефон» window (services/PhoneLink)
         property string fileManager: ""     // the Start menu's «Files»; "" = the default one (xdg-open: Strata)
         property string monitor: "auto"
@@ -521,8 +521,8 @@ JsonAdapter {
         property int monitorWidth: 1200     // custom size, logical px
         property int monitorHeight: 760
         property string monitorPlace: "center" // center | corner (bottom-right, next to the tray)
-        property bool nautilusDefaults: false // angelOS Nautilus extensions + prefs applied once
-        property bool strataDefaults: false // angelOS items in Strata's menu + its theme applied once (services/StrataSetup)
+        property bool nautilusDefaults: false // MephistoOS Nautilus extensions + prefs applied once
+        property bool strataDefaults: false // MephistoOS items in Strata's menu + its theme applied once (services/StrataSetup)
         property string qsWarned: ""        // the outdated Quickshell version already warned about (services/QsVersion)
         property bool rebarWarned: false    // Resizable BAR off, already told; back to false once it is on (services/Care)
         property string primaryScreen: ""   // the main screen (widgets, the angel, the lock…); "" = the widest
@@ -563,7 +563,7 @@ JsonAdapter {
     }
 
     property JsonObject updates: JsonObject {
-        property string repo: ""            // "" = found automatically (installer marker, ~/AngelOS-Dotfiles)
+        property string repo: ""            // "" = found automatically (installer marker, ~/MephistoOS)
         property bool autoCheck: true       // look for updates once a day, never installs by itself
         property string lastCheck: ""
         property int available: 0
@@ -652,7 +652,7 @@ JsonAdapter {
         property bool batteryHz: false      // the laptop's screen (eDP) at about 60 Hz off the charger (services/Outputs, #120)
     }
 
-    // touchpad gestures of angelOS's own (scripts/gesture-watch.py; niri keeps its 3-finger
+    // touchpad gestures of MephistoOS's own (scripts/gesture-watch.py; niri keeps its 3-finger
     // swipes and the 4-finger one up/down); gesture -> action id (services/Gestures.actions)
     property JsonObject gestures: JsonObject {
         property bool enabled: true
@@ -733,7 +733,7 @@ JsonAdapter {
     }
 
     // Wellbeing (services/Wellbeing; Settings → Wellbeing), like GNOME's: how long you sit at the
-    // computer (~/.local/state/angelos/screen-time.json), a daily limit, and breaks the angel
+    // computer (~/.local/state/mephistoos/screen-time.json), a daily limit, and breaks the angel
     // (the demon) reminds you of — the eyes, a stretch, water
     property JsonObject wellbeing: JsonObject {
         property bool track: true           // count the screen time (input within the last 2 minutes, unlocked)
@@ -756,8 +756,8 @@ JsonAdapter {
         property int keepDays: 60           // history kept
     }
 
-    // the game: angelOS is a story played over the real desktop (services/Story, story/).
-    // The player's save is its own file (~/.config/angelos/save.json), not here.
+    // the game: MephistoOS is a story played over the real desktop (services/Story, story/).
+    // The player's save is its own file (~/.config/mephistoos/save.json), not here.
     property JsonObject game: JsonObject {
         property bool enabled: false        // false: plain dotfiles — no angel, demon, novel or hell (installer ANGELOS_GAME=0, the setup wizard, `angelos game off`)
         property bool diaryTab: true        // the diary's bookmark on a screen edge (modules/diary/DiaryTab), once its key is had
@@ -789,7 +789,7 @@ JsonAdapter {
     // Quick Share: LocalSend's protocol without the app (services/QuickShare, scripts/quickshare.py)
     property JsonObject quickshare: JsonObject {
         property bool enabled: true         // be seen by and find LocalSend devices on this network
-        property string alias: ""           // how others see this computer; "" = "angelOS <hostname>"
+        property string alias: ""           // how others see this computer; "" = "MephistoOS <hostname>"
         property string receive: "ask"      // ask (everyone, with a question) | trusted (only trusted, no question) | off
         property string dir: ""             // "" = ~/Downloads/LocalSend
         property var trusted: []            // [{fp, alias}] — their files come without a question
@@ -866,7 +866,7 @@ JsonAdapter {
         property string translateTo: "auto" // auto (Cyrillic → en, else → ru) | ru | en | uk | de | ja | …
         property bool liveText: true        // read the whole screen at once and outline the words
         property bool lens: true            // the "search the picture" button (Google Lens)
-        property bool lensWindow: true      // Lens's results in angelOS's own window (services/LensSearch), else Google's page in the island
+        property bool lensWindow: true      // Lens's results in MephistoOS's own window (services/LensSearch), else Google's page in the island
     }
 
     // the lens at the pointer (services/Lens, Settings → Keyboard and mouse → Lens)
@@ -886,7 +886,7 @@ JsonAdapter {
         property int port: 4455             // obs-websocket port (OBS → Tools → WebSocket Server Settings)
         property var screens: []            // the streamed screens; empty = every screen
         property bool hideAngel: true       // the angel leaves the streamed screens (or hides)
-        property bool mute: true            // angelOS sounds stay quiet
+        property bool mute: true            // MephistoOS sounds stay quiet
         property bool dnd: true             // Do not disturb while live
         property bool effects: true         // no sparkles, loading screen or angel/demon effects on the streamed screens
         property bool dndSet: false         // stream mode switched DND on (switched off again when the stream ends)
@@ -919,7 +919,7 @@ JsonAdapter {
         property string streamerScreen: ""  // "" = the first streamed screen (else the main one)
         // where you see her (Mod+Alt+A switches): screen — on your screen too | obs — only in
         // her own window for OBS (modules/y2k/StreamerCast: "Window capture (PipeWire)" →
-        // "angelOS · ангел для OBS"), which draws her all the time OBS runs either way
+        // "MephistoOS · ангел для OBS"), which draws her all the time OBS runs either way
         property string streamerView: "screen"
         property bool streamerKeys: true    // the niri key Mod+Alt+A (cfg/angelos-windows.kdl)
     }
@@ -1000,11 +1000,11 @@ JsonAdapter {
     property JsonObject mac: JsonObject {
         property real glass: 0.35           // Liquid Glass: 0 clear … 1 tinted (like Appearance → Liquid Glass)
         property bool reduceTransparency: false // solid glass: no blur, no rim shader (Accessibility → Display, like macOS)
-        property bool sounds: true          // Golden Gate's system sounds (data/sounds/macos, yours in ~/.local/share/angelos/sounds/macos)
+        property bool sounds: true          // Golden Gate's system sounds (data/sounds/macos, yours in ~/.local/share/mephistoos/sounds/macos)
         property real soundVolume: 0.5      // their volume, 0 … 1 (on top of the system's)
         property bool volumeSound: true     // the "pop" when the volume changes
         property string accent: "blue"      // blue | purple | pink | red | orange | yellow | green | graphite
-        property bool pixelCursor: false    // the skin's arrow as pixel art: angelOS Mac Pixel (services/Cursors)
+        property bool pixelCursor: false    // the skin's arrow as pixel art: MephistoOS Mac Pixel (services/Cursors)
         property bool wallpaperTint: false  // the accent and a tint of everything from the wallpaper (PaletteGenerator)
         property string wallpaperAccent: "" // the wallpaper's colour for Golden Gate, kept apart from appearance.customAccent
         property bool barBackground: false  // the menu bar on a band of its own ("Show menu bar background")
@@ -1019,7 +1019,7 @@ JsonAdapter {
         property string barDesks: "off"
         property string barDesksAt: "icons"     // where: left (before the emblem) | icons (left of the status icons) | clock (by the clock)
         property string barDesksLit: "all"      // all (the one in front filled, the empty ones paler, one asking for you red) | current | none
-        // a button for the overview in the menu bar: off | niri (niri's overview) | mission (angelOS's Mission Control); where, as barDesksAt
+        // a button for the overview in the menu bar: off | niri (niri's overview) | mission (MephistoOS's Mission Control); where, as barDesksAt
         property string barOverview: "off"
         property string barOverviewAt: "icons"
         property bool appMenus: true        // the focused app's own menus in the menu bar (scripts/appmenu.py)

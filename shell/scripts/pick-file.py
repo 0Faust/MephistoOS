@@ -11,7 +11,7 @@ usage: pick-file.py [OPTIONS] TITLE [FILTER_NAME PATTERN...]
                    not in ~ every time (the release wallpapers' six files from one folder)
 
 Prints the chosen file's path. Exit 1: cancelled. Exit 2: no file chooser at all (why on stderr).
-The avatar picker used zenity alone, which angelOS never installs: without it the button did
+The avatar picker used zenity alone, which MephistoOS never installs: without it the button did
 nothing at all.
 """
 import json
@@ -25,7 +25,7 @@ CANCELLED, NONE = 1, 2
 DIRECTORY = False      # --dir: pick a folder
 MULTI = False          # --multi: several files
 START = ""             # the folder the chooser opens in
-STATE = os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"), "angelos", "pick-dirs.json")
+STATE = os.path.join(os.environ.get("MEPHISTO_STATE_DIR") or os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"), "mephistoos"), "pick-dirs.json")
 
 
 def remembered(key):

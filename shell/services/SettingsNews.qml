@@ -9,7 +9,7 @@ import qs.config
 // wasn't there the last time you looked — an update added it, or renamed it — and the ones the
 // release says changed (data/settings-news.json) wear a little star: on its row, its group, its
 // page's tile, its section in the sidebar and on «Ещё…» while it waits in there. Leaving the page
-// counts as seen (~/.local/state/angelos/settings-seen.json: id -> the day you saw it).
+// counts as seen (~/.local/state/mephistoos/settings-seen.json: id -> the day you saw it).
 // Ids, from the search index (scripts/settings-index.py): "file/group" for a group,
 // "file/group/Russian label" for a row.
 Singleton {

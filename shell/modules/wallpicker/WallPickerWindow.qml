@@ -754,7 +754,7 @@ Scope {
                         id: findBar
                         spacing: win.u * 2
                         Repeater {
-                            model: [["wallhaven", "Wallhaven"], ["packs", I18n.t("Паки angelOS", "angelOS packs")], ["github", "GitHub"]]
+                            model: [["wallhaven", "Wallhaven"], ["packs", I18n.t("Паки MephistoOS", "MephistoOS packs")], ["github", "GitHub"]]
                             PxButton {
                                 required property var modelData
                                 compact: true

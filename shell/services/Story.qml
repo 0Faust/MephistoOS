@@ -7,13 +7,13 @@ import Quickshell.Io
 import qs.config
 import "../novel/NovelCore.js" as Core
 
-// The game (Story). angelOS is a story played over the real desktop: the angel in the
+// The game (Story). MephistoOS is a story played over the real desktop: the angel in the
 // corner, the demon who takes over when the player throws the angel down, hell's nine
 // circles. What the player sees depends on what they chose — not on a counter.
 //
-//   the save    ~/.config/angelos/save.json (services/SaveSchema): who rules, the sins,
+//   the save    ~/.config/mephistoos/save.json (services/SaveSchema): who rules, the sins,
 //               where in hell, every choice. Moved here once from settings.json (y2k.*) and
-//               ~/.local/state/angelos/novel.json; never touched by the installer or updates.
+//               ~/.local/state/mephistoos/novel.json; never touched by the installer or updates.
 //   sins        one story variable per circle (vars.limbo … vars.treachery). The scenes'
 //               answers `set` them, and so do things done outside the scenes
 //               (story/game.json → actions: flinging the angel, spinning the wheel…: act()).
@@ -709,7 +709,7 @@ Singleton {
             return "out";
         if (hell.limbo) {
             // nobody in the corner to say it: a notification (a draft line)
-            Quickshell.execDetached(["notify-send", "-a", "angelOS", I18n.t("Лимб", "Limbo"), I18n.t("Здесь никого нет. Отойди от компьютера — заблокируй экран минут на " + limboReturnMinutes + ", и ангел тебя найдёт.", "Nobody is here. Step away from the computer — lock the screen for " + limboReturnMinutes + " minutes, and the angel will find you.")]);
+            Quickshell.execDetached(["notify-send", "-a", "MephistoOS", I18n.t("Лимб", "Limbo"), I18n.t("Здесь никого нет. Отойди от компьютера — заблокируй экран минут на " + limboReturnMinutes + ", и ангел тебя найдёт.", "Nobody is here. Step away from the computer — lock the screen for " + limboReturnMinutes + " minutes, and the angel will find you.")]);
             return "limbo";
         }
         if (Novel.sceneBusy) {

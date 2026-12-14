@@ -12,7 +12,7 @@ import qs.widgets
 // keyboard from the app. Keys: Tab / arrows move, Enter or letting Alt go
 // picks, Esc cancels, Delete closes the highlighted window; the mouse picks too, and a
 // click beside the switcher (on any screen) cancels it.
-// The nested session uses the AngelOS pixel switcher for both approved skins.
+// The nested session uses the MephistoOS pixel switcher for both approved skins.
 Scope {
     LazyLoader {
         active: AltTab.shown

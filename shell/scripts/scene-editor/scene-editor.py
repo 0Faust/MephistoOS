@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""angelOS scene editor: which parts of a wallpaper come alive (`angelos scene edit [picture]`).
+"""MephistoOS scene editor: which parts of a wallpaper come alive (`angelos scene edit [picture]`).
 
   scene-editor.py [PICTURE] [--port 0] [--no-open] [--stay]
 
@@ -111,7 +111,7 @@ def show_screens():
     except (OSError, ValueError, subprocess.TimeoutExpired):
         pass
     try:
-        conf = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "angelos" / "settings.json"
+        conf = Path(os.environ.get("MEPHISTO_CONFIG_DIR") or (Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "mephistoos")) / "settings.json"
         streamed = [str(n) for n in (json.loads(conf.read_text()).get("stream") or {}).get("screens") or []]
     except (OSError, ValueError, AttributeError):
         pass

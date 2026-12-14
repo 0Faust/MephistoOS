@@ -238,7 +238,7 @@ Singleton {
     Component.onCompleted: if (wanted)
         wantedGate.restart()
 
-    readonly property string conf: Quickshell.env("HOME") + "/.cache/angelos/cava-halo-bass.conf"
+    readonly property string conf: Quickshell.env("HOME") + "/.cache/mephistoos/cava-halo-bass.conf"
     readonly property string fifo: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/angelos-cava-halo-bass.fifo"
     // nine bands at the same edges as the eight of before (40…6000 Hz, the kick's tuned on them) and
     // one more to 11 kHz for the hats: 44.1 kHz, 22 kHz stops at 11

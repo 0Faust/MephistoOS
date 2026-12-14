@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""angelOS clipboard history helper (text and images).
+"""MephistoOS clipboard history helper (text and images).
 
   clipboard.py capture          run by `wl-paste --watch`: prints one JSON entry
                                 for the new clipboard content (or nothing). The
@@ -172,7 +172,7 @@ def capture():
 
 
 def stored_path(entry):
-    """Old MephistoOS image entries may still point at the shared AngelOS directory."""
+    """Old MephistoOS image entries may still point at the shared MephistoOS directory."""
     path = Path(str(entry.get("path", "")))
     allowed = {STORE.resolve()}
     if not os.environ.get("ANGELOS_CLIPBOARD_DIR"):

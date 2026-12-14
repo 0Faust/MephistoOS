@@ -188,7 +188,7 @@ ShellRoot {
                         color: root.ink
                         font.family: root.look.font || "monospace"
                         font.pixelSize: Math.max(13, cat.px * 4)
-                        text: root.message.label || root.look.label || "angelOS…"
+                        text: root.message.label || root.look.label || "MephistoOS…"
                     }
                     Text {
                         width: parent.width
@@ -208,7 +208,7 @@ ShellRoot {
                     onClicked: root.leave()
                 }
             }
-            // the shell's RightClickGuard (no angelOS modules in this process): Qt 6.11
+            // the shell's RightClickGuard (no MephistoOS modules in this process): Qt 6.11
             // segfaults on a right press on a window's very first pixel with nothing focused
             MouseArea {
                 z: -1

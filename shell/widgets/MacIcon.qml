@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 
-// Compatibility shim for AngelOS plugins that reference MacIcon.
+// Compatibility shim for MephistoOS plugins that reference MacIcon.
 // MephistoOS does not ship the Golden Gate Mac look, so this renders nothing.
 Item {
     property string name: ""

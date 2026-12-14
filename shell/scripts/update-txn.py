@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""angelOS: the snapshot an update starts from, and the way back (scripts/dotfiles-update.sh).
+"""MephistoOS: the snapshot an update starts from, and the way back (scripts/dotfiles-update.sh).
 
   update-txn.py snapshot DIR --home H --state S --repo R --rev OLD --rev NEW --stamp STAMP
       record every file the installer may write (the repository's files in both
@@ -10,7 +10,7 @@
       record what the update left behind (DIR/after.json): the changes it made
   update-txn.py restore DIR [--dry-run]
       put back what this update changed, file by file. A file changed again since
-      (by hand, by angelOS's settings) stays as it is and is reported as a
+      (by hand, by MephistoOS's settings) stays as it is and is reported as a
       conflict; files the update created are removed; the installer's manifest
       (installed-files.sha256) is patched to match; then `niri validate` and,
       when it still points at the update, the repository goes back to the old
@@ -261,7 +261,7 @@ def cmd_finish(a):
     say(f"обновление изменило файлов: {len(changed)}")
     # the shell's own files changed (a run over the same commit after a failed one too):
     # the running shell keeps the old code until it restarts
-    out("CHANGED", len(changed), int(any("/.config/quickshell/angelos/" in p for p in changed)))
+    out("CHANGED", len(changed), int(any("/.config/quickshell/mephistoos/" in p for p in changed)))
 
 
 # ---- restore ----
@@ -466,7 +466,7 @@ def cmd_restore(a):
 
     meta.update(status="restored", message="", restored=time.strftime("%Y-%m-%dT%H:%M:%S"))
     write_json(d / "meta.json", meta)
-    shell = int(any("/.config/quickshell/angelos/" in p for p in actions))
+    shell = int(any("/.config/quickshell/mephistoos/" in p for p in actions))
     say(f"восстановлено файлов: {len(actions)}, без изменений: {len(same)}, конфликтов: {len(conflicts)}")
     out("RESTORED", len(actions), len(conflicts), shell)
     return 0

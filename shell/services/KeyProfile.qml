@@ -6,7 +6,7 @@ import Quickshell
 import Quickshell.Io
 import qs.config
 
-// Every theme has its own niri keys (scripts/keyprofile.py): the pixel theme angelOS's own,
+// Every theme has its own niri keys (scripts/keyprofile.py): the pixel theme MephistoOS's own,
 // Golden Gate the Mac ones (⌘Q ⌘H ⌘M ⌘Tab …, tiling on Super+Alt), both the common file.
 // The profile follows the theme — Settings, the setup wizard, `angelos skin`, the debug
 // panel all just set Config.settingsUi.skin — in one step: the selector cfg/keybinds.kdl is
@@ -31,8 +31,8 @@ Singleton {
 
     function refuse(reason) {
         error = reason;
-        console.warn("angelOS keys:", reason);
-        Quickshell.execDetached(["notify-send", "-a", "angelOS", "-i", "dialog-warning",
+        console.warn("MephistoOS keys:", reason);
+        Quickshell.execDetached(["notify-send", "-a", "MephistoOS", "-i", "dialog-warning",
             I18n.t("Профиль горячих клавиш не переключился", "The shortcut profile did not switch"), reason.slice(-300)]);
     }
 

@@ -35,7 +35,7 @@ CatPage {
                     PxText {
                         width: parent.width
                         wrapMode: Text.Wrap
-                        text: I18n.t("Репозиторий dotfiles не найден. Скачать официальный в ~/.local/share/angelos/dotfiles, чтобы получать обновления?", "No dotfiles repository found. Download the official one to ~/.local/share/angelos/dotfiles to receive updates?")
+                        text: I18n.t("Репозиторий dotfiles не найден. Скачать официальный в ~/.local/share/mephistoos/dotfiles, чтобы получать обновления?", "No dotfiles repository found. Download the official one to ~/.local/share/mephistoos/dotfiles to receive updates?")
                     }
                     PxButton {
                         icon: "download"
@@ -154,7 +154,7 @@ CatPage {
         }
         CatNote {
             present: !!Updates.repo && !Updates.blocked && !Updates.needsRestart
-            text: Updates.systemPackages >= 0 && !Updates.busy ? I18n.t("Система обновлена вместе с angelOS (пакетов: ", "The system was updated along with angelOS (packages: ") + Updates.systemPackages + ")." : I18n.t("«Обновить» сначала обновляет систему (pacman -Syu, спросит пароль администратора), потом angelOS — чтобы новой оболочке хватило свежих Quickshell и Qt.", "Update upgrades the system first (pacman -Syu, asks for the admin password), then angelOS — so the new shell gets a fresh enough Quickshell and Qt.")
+            text: Updates.systemPackages >= 0 && !Updates.busy ? I18n.t("Система обновлена вместе с MephistoOS (пакетов: ", "The system was updated along with MephistoOS (packages: ") + Updates.systemPackages + ")." : I18n.t("«Обновить» сначала обновляет систему (pacman -Syu, спросит пароль администратора), потом MephistoOS — чтобы новой оболочке хватило свежих Quickshell и Qt.", "Update upgrades the system first (pacman -Syu, asks for the admin password), then MephistoOS — so the new shell gets a fresh enough Quickshell and Qt.")
         }
         CatNote {
             present: Updates.needsRestart
@@ -181,7 +181,7 @@ CatPage {
         title: I18n.t("Обновления моего форка", "My fork updates")
         icon: "download"
         CatNote {
-            text: I18n.t("0Faust/AngelOS-Dotfiles. Отдельная копия для обновлений; исходный репозиторий не меняется. Установка создаёт резервную копию и сначала обновляет систему.", "0Faust/AngelOS-Dotfiles. Uses a separate checkout and keeps the original repository. Installation creates a backup and updates system packages first.")
+            text: I18n.t("0Faust/MephistoOS. Отдельная копия для обновлений; исходный репозиторий не меняется. Установка создаёт резервную копию и сначала обновляет систему.", "0Faust/MephistoOS. Uses a separate checkout and keeps the original repository. Installation creates a backup and updates system packages first.")
         }
         CatCustom {
             wide: true
@@ -193,7 +193,7 @@ CatPage {
                         width: parent.width
                         wrapMode: Text.Wrap
                         color: Updates.forkError ? Theme.danger : Updates.forkCanInstall ? Theme.accent : Theme.toneFor("textDim", parent)
-                        text: Updates.forkChecking ? I18n.t("Проверяю форк…", "Checking the fork…") : Updates.forkCloning ? I18n.t("Скачиваю форк…", "Downloading the fork…") : Updates.forkError ? "✕ " + Updates.forkError : Updates.forkMissing ? (Updates.primaryIsFork ? I18n.t("Основной репозиторий уже указывает на 0Faust/AngelOS-Dotfiles — обновления выше идут из форка.", "The primary repository already points to 0Faust/AngelOS-Dotfiles — updates above come from the fork.") : I18n.t("Скачайте отдельную копию, чтобы получать обновления форка.", "Download a separate copy to receive fork updates.")) : Updates.forkDirty > 0 || Updates.forkAhead > 0 ? I18n.t("В копии форка есть локальные изменения или коммиты: обновление отключено.", "The fork checkout has local changes or commits: updating is disabled.") : Updates.forkBehind > 0 ? I18n.t("Доступно изменений: ", "Changes available: ") + Updates.forkBehind : Updates.forkFreshClone ? I18n.t("Форк скачан и готов к установке.", "Fork downloaded and ready to install.") : I18n.t("Новых коммитов в копии форка нет.", "There are no new commits in the fork checkout.")
+                        text: Updates.forkChecking ? I18n.t("Проверяю форк…", "Checking the fork…") : Updates.forkCloning ? I18n.t("Скачиваю форк…", "Downloading the fork…") : Updates.forkError ? "✕ " + Updates.forkError : Updates.forkMissing ? (Updates.primaryIsFork ? I18n.t("Основной репозиторий уже указывает на 0Faust/MephistoOS — обновления выше идут из форка.", "The primary repository already points to 0Faust/MephistoOS — updates above come from the fork.") : I18n.t("Скачайте отдельную копию, чтобы получать обновления форка.", "Download a separate copy to receive fork updates.")) : Updates.forkDirty > 0 || Updates.forkAhead > 0 ? I18n.t("В копии форка есть локальные изменения или коммиты: обновление отключено.", "The fork checkout has local changes or commits: updating is disabled.") : Updates.forkBehind > 0 ? I18n.t("Доступно изменений: ", "Changes available: ") + Updates.forkBehind : Updates.forkFreshClone ? I18n.t("Форк скачан и готов к установке.", "Fork downloaded and ready to install.") : I18n.t("Новых коммитов в копии форка нет.", "There are no new commits in the fork checkout.")
                     }
                     Flow {
                         width: parent.width

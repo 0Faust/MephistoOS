@@ -3,7 +3,7 @@
 
 The wizard holds the desktop until it is done (modules/settings/SetupWizard). If it breaks,
 a new user must not stay locked in: from a terminal or a text console (Ctrl+Alt+F3)
-`angelos setup skip` leaves ~/.config/angelos/setup-skipped first — a shell started after
+`angelos setup skip` leaves ~/.config/mephistoos/setup-skipped first — a shell started after
 that never holds the desktop — and then asks the running shell to let go at once.
 """
 import os
@@ -23,7 +23,7 @@ def main(args):
         print(t("Как: angelos setup [skip]", "Usage: angelos setup [skip]"), file=sys.stderr)
         return 2
 
-    # the same folder as Config.dir (~/.config/angelos, XDG_CONFIG_HOME is not followed there)
+    # the same folder as Config.dir (~/.config/mephistoos, XDG_CONFIG_HOME is not followed there)
     marker = Path.home() / ".config/angelos/setup-skipped"
     try:
         marker.parent.mkdir(parents=True, exist_ok=True)

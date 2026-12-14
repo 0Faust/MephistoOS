@@ -8,7 +8,7 @@ import qs.services
 import qs.widgets
 
 // A sticker on the desktop: text and a checklist. Kept as plain text in
-// ~/.config/angelos/notes/<uid>.md (any editor may change it: the widget follows the file).
+// ~/.config/mephistoos/notes/<uid>.md (any editor may change it: the widget follows the file).
 // A line "[ ] …" (or "- [ ] …") is a box to tick with a click, "[x] …" a ticked one, "# …" a
 // heading. Written in a little editor over the sticker: a click on its text (or right-click → Edit).
 // The editor is a window of its own over everything (layer Top, the keyboard its own while it is

@@ -65,7 +65,7 @@ Singleton {
     // where it shows: the screens picked (all when none), streamed ones skipped while stream mode is on
     readonly property var bootScreens: screens.filter(s => (!(Config.y2k.bootScreens || []).length || Config.y2k.bootScreens.includes(s.name)) && StreamMode.effectsOn(s.name))
     // the shell's own pid: its windows (settings, osu!mini…) share it, so
-    // "End task" on them would kill angelOS itself
+    // "End task" on them would kill MephistoOS itself
     property int pid: 0
     property Process pidProbe: Process {
         running: true
@@ -93,8 +93,8 @@ Singleton {
     readonly property bool dev: Quickshell.env("ANGELOS_DEV") === "1"
     // the live ISO: the shell is only the installer (modules/installer; iso/ sets it through environment.d)
     readonly property bool installer: Quickshell.env("ANGELOS_INSTALLER") === "1"
-    // niri sends "angelOS [dev]" windows to the non-stream monitor (cfg/rules.kdl)
-    readonly property string appTitle: dev ? "angelOS [dev]" : "angelOS"
+    // niri sends "MephistoOS [dev]" windows to the non-stream monitor (cfg/rules.kdl)
+    readonly property string appTitle: dev ? "MephistoOS [dev]" : "MephistoOS"
     // demo/recording mode: popups open from IPC without an input grab
     readonly property bool demo: Quickshell.env("ANGELOS_DEMO") === "1"
     property var desktopMenus: ({})   // screen name -> DesktopMenu
@@ -566,7 +566,7 @@ Singleton {
         else
             openSettings(page);
     }
-    // Apps started from angelOS get the environment the shell itself started with:
+    // Apps started from MephistoOS get the environment the shell itself started with:
     // the renderer variables bin/angelos set for the shell are put back, and the
     // cursor follows Settings → Cursor even before the next login.
     function _pre(name) {
@@ -586,7 +586,7 @@ Singleton {
             e.MALLOC_CONF = _pre("MALLOC_CONF");
         e.ANGELOS_PRE_MALLOC_CONF = null;
         e.ANGELOS_SETTINGS_WARM = null;
-        // Qt apps in angelOS's look (Settings → Appearance → Qt apps): qt6ct from now on,
+        // Qt apps in MephistoOS's look (Settings → Appearance → Qt apps): qt6ct from now on,
         // not only after the next login (bin/angelos keeps the shell itself on gtk3)
         // off: what the session had — but never a GTK platform theme (GTK menus and dialogs in Qt
         // apps); the shell's own gtk3 (bin/angelos) never reaches an app

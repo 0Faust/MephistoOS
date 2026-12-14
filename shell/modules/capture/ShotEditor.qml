@@ -946,7 +946,7 @@ Item {
                         ed.restyle();
                     }
                 }
-                // stickers: angelOS's pixel icons
+                // stickers: MephistoOS's pixel icons
                 Grid {
                     visible: ed.tool === "sticker"
                     columns: 4

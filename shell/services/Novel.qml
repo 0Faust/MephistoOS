@@ -25,8 +25,8 @@ import "../novel/NovelCore.js" as Core
 // "pact", "limbo"… — the first scene whose event's `cond` holds), see the game's variables
 // (the sins, the circle, the tries) instead of the chapter's, and have three nodes more —
 // circle, exit, scene (novel/NovelCore.js).
-// Progress lives in the player's save (~/.config/angelos/save.json → novel, services/Story;
-// it was ~/.local/state/angelos/novel.json); `angelos novel reset` starts over.
+// Progress lives in the player's save (~/.config/mephistoos/save.json → novel, services/Story;
+// it was ~/.local/state/mephistoos/novel.json); `angelos novel reset` starts over.
 Singleton {
     id: root
 
@@ -635,7 +635,7 @@ Singleton {
         if (enabled && !state.main.node)
             maybeStart("start");
     }
-    // the progress lives in the player's save (Story: ~/.config/angelos/save.json → novel)
+    // the progress lives in the player's save (Story: ~/.config/mephistoos/save.json → novel)
     function loadState() {
         if (stateLoaded || !Story.ready)
             return;

@@ -6,8 +6,8 @@ import Quickshell.Io
 import Quickshell.Services.UPower
 import qs.config
 
-// angelOS sounds, Settings → Y2K → Sounds. Three packs:
-//   y2k       synthesised by scripts/y2k-sounds.py into ~/.local/share/angelos/sounds/y2k
+// MephistoOS sounds, Settings → Y2K → Sounds. Three packs:
+//   y2k       synthesised by scripts/y2k-sounds.py into ~/.local/share/mephistoos/sounds/y2k
 //   overdose  NEEDY GIRL OVERDOSE (Windose) sounds, fetched on first use by
 //             scripts/sound-pack.py into …/sounds/overdose
 //   pc2k      «Нулевые», a home PC of 2002: shipped in data/sounds/pc2k (scripts/pc2k-sounds.py,
@@ -33,12 +33,12 @@ import qs.config
 // it is part of the show on stream (owner's call 27.10).
 // The Golden Gate skin has a pack of its own (macEvents, below): original Mac-like sounds in
 // data/sounds/macos (scripts/mac-sounds.py), yours of the same name in
-// ~/.local/share/angelos/sounds/macos first; its own switch, volume and volume "pop" switch
+// ~/.local/share/mephistoos/sounds/macos first; its own switch, volume and volume "pop" switch
 // (Config.mac.sounds / soundVolume / volumeSound, Settings → Sound in Golden Gate).
 // Settings → System sounds (SfxPage) tunes each one (Config.y2k.soundTweaks,
 // {event: {on, vol, sound, vary}}): on/off, its own volume, another event's sound
 // ("notify"), a classic one ("classic:icq", data/sounds/classic by scripts/classic-sounds.py, yours
-// of the same name in ~/.local/share/angelos/sounds/classic first) or a file ("file:/path", e.g.
+// of the same name in ~/.local/share/mephistoos/sounds/classic first) or a file ("file:/path", e.g.
 // from sounds/custom), and for the input
 // sounds which buttons click, a release tick and typing with three variants. The
 // newer events (opt-in) stay quiet until switched on there.
@@ -153,7 +153,7 @@ Singleton {
     }
     Process {
         id: picker
-        command: ["zenity", "--file-selection", "--title=angelOS", "--file-filter=Sounds | *.ogg *.oga *.wav *.mp3 *.flac *.opus"]
+        command: ["zenity", "--file-selection", "--title=MephistoOS", "--file-filter=Sounds | *.ogg *.oga *.wav *.mp3 *.flac *.opus"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const f = text.trim();
@@ -164,7 +164,7 @@ Singleton {
     }
     // scripts/y2k-sounds.py PACK_VERSION: an older pack is synthesised again
     readonly property string packVersion: "18"
-    readonly property string base: Config.home + "/.local/share/angelos/sounds"
+    readonly property string base: Config.home + "/.local/share/mephistoos/sounds"
     readonly property string dir: base + "/y2k"
     readonly property string pack: ["overdose", "pc2k"].includes(Config.y2k.soundPack) ? Config.y2k.soundPack : "y2k"
     readonly property var pc2kDirs: [base + "/pc2k", Quickshell.shellDir + "/data/sounds/pc2k"]

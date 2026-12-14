@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render angelOS theme templates.
+"""Render MephistoOS theme templates.
 
 usage: render-templates.py PALETTE.json [DISABLED_IDS_COMMA_SEPARATED] [--palette JSON]
 
@@ -7,7 +7,7 @@ With --palette (services/ThemeExport) the palette is written to PALETTE.json fir
 (atomically), then rendered: the hooks that read the file see this render's palette.
 
 Templates are listed in <shell>/templates/templates.json and in
-~/.config/angelos/templates/*.json (user entries override by id).
+~/.config/mephistoos/templates/*.json (user entries override by id).
 Placeholders: {{key}} -> "#rrggbb", {{key.strip}} -> "rrggbb", plus
 {{mode}} (light|dark), {{flavor}}, {{gtkSuffix}} ("-dark" or ""), {{shellDir}},
 {{paletteFile}}, and the window-decoration keys ThemeExport adds ({{realm}},
@@ -22,7 +22,7 @@ or restores them (scripts/update-txn.py).
 renders the Golden Gate skin's version into the same target (services/ThemeExport.macPalette).
 A target in niri's config (~/.config/niri/*.kdl: angelos.kdl — the borders, the Golden Gate
 skin's window rules and Mac keys) is written as Settings → Windows writes niri's files
-(window-config.py): the old one backed up to ~/.local/state/angelos/backups/niri-render-*,
+(window-config.py): the old one backed up to ~/.local/state/mephistoos/backups/niri-render-*,
 `niri validate`, and put back if niri says no.
 """
 import json
@@ -127,7 +127,7 @@ def main():
     sys.argv[1:] = args
     pal = json.loads(path.read_text())
     pal["gtkSuffix"] = "-dark" if pal.get("mode") == "dark" else ""
-    # for the entries that run angelOS's own scripts on the same palette
+    # for the entries that run MephistoOS's own scripts on the same palette
     pal["shellDir"] = str(SHELL)
     pal["paletteFile"] = str(Path(sys.argv[1]).resolve())
     # a palette written before the browsers' bar had a colour of its own (Settings → Windows)

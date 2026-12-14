@@ -20,7 +20,7 @@ import qs.config
 //            every level — stars, two frames for the login plate, the season's halo card
 //   skins    the angel's recolours (shaders/angel_skin): Config.y2k.angelSkin, the helper on
 //            the desktop and the lock wear it
-// ~/.local/state/angelos/heaven-stars.json. Nothing here leaves the computer.
+// ~/.local/state/mephistoos/heaven-stars.json. Nothing here leaves the computer.
 Singleton {
     id: root
 
@@ -458,7 +458,7 @@ Singleton {
         if (why && !quiet && !Shell.locked && !Shell.lockPreview)
             // our own picture, not the theme's "starred": icon themes without a "status"
             // context (pixora on Windose…) have none, and the card showed a broken image (#47)
-            notify.exec(["notify-send", "-a", "angelOS", "-h", "string:x-angelos-sound:stars", "-i", Quickshell.shellDir + "/data/icons/heaven-star.svg", I18n.t("Небеса", "Heaven"), text]);
+            notify.exec(["notify-send", "-a", "MephistoOS", "-h", "string:x-angelos-sound:stars", "-i", Quickshell.shellDir + "/data/icons/heaven-star.svg", I18n.t("Небеса", "Heaven"), text]);
     }
     Process {
         id: notify

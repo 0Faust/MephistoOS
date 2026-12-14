@@ -57,7 +57,7 @@ IpcHandler {
         Shell.setupStepRequested(step);
     }
     // the way out of the first-run wizard, also when its window is broken: `angelos setup
-    // skip` (scripts/setup-cli.py) leaves ~/.config/angelos/setup-skipped first, then asks here
+    // skip` (scripts/setup-cli.py) leaves ~/.config/mephistoos/setup-skipped first, then asks here
     function setupSkip(): void {
         Shell.setupSkipRequested();
     }
@@ -98,7 +98,7 @@ IpcHandler {
         Shell.startPrefill = text;
         Shell.openStart("");
     }
-    // switch workspaces through angelOS: a number, up, down or prev
+    // switch workspaces through MephistoOS: a number, up, down or prev
     function ws(target: string): void {
         WorkspaceAnim.go(target);
     }
@@ -698,7 +698,7 @@ IpcHandler {
             return;
         VideoGrab.shrink(path, 0, 0);
     }
-    // a picture to Google Lens, the results in angelOS's window (services/LensSearch)
+    // a picture to Google Lens, the results in MephistoOS's window (services/LensSearch)
     function lensSearch(path: string): void {
         if (Shell.setupLocked)
             return;
@@ -1383,7 +1383,7 @@ IpcHandler {
             "incoming": Updates.incoming.length
         });
     }
-    // used by ~/.local/bin/polkit-agent-guard to hand the session slot back to angelOS
+    // used by ~/.local/bin/polkit-agent-guard to hand the session slot back to MephistoOS
     function polkitRegister(): void {
         if (Shell.polkitReregister)
             Shell.polkitReregister();
@@ -1436,13 +1436,13 @@ IpcHandler {
     }
     function testNotify(): void {
         if (!Shell.dev) {
-            Quickshell.execDetached(["notify-send", "-a", "angelOS", I18n.t("Привет ♡", "Hello ♡"), I18n.t("тестовое уведомление", "test notification")]);
+            Quickshell.execDetached(["notify-send", "-a", "MephistoOS", I18n.t("Привет ♡", "Hello ♡"), I18n.t("тестовое уведомление", "test notification")]);
             return;
         }
         Notifs.popups = Notifs.popups.concat([
             {
                 "id": 900000 + Math.floor(Math.random() * 99999),
-                "appName": "angelOS",
+                "appName": "MephistoOS",
                 "summary": I18n.t("Привет, это тест ♡", "Hello, this is a test ♡"),
                 "body": I18n.t("Уведомление в стиле <b>NGO</b>: пиксели, розовый и сердечки. <i>Клик</i> — закрыть.", "An <b>NGO</b> notification: pixels, pink and hearts. <i>Click</i> to dismiss."),
                 "actions": [

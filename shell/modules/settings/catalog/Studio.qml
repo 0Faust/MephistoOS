@@ -55,9 +55,9 @@ CatPage {
         if (m.role === "user")
             return {role: I18n.t("Ты", "You"), text: m.content};
         try {
-            return {role: "angelOS", text: JSON.parse(m.content).summary};
+            return {role: "MephistoOS", text: JSON.parse(m.content).summary};
         } catch (e) {
-            return {role: "angelOS", text: ""};
+            return {role: "MephistoOS", text: ""};
         }
     })
     function submit() {
@@ -204,7 +204,7 @@ CatPage {
         present: (any) && (any)
         CatNote {
             dim: true
-            text: I18n.t("Твои плагины из ~/.config/angelos/plugins. Встроенные не меняются — их можно скопировать как свои через «Новый плагин».", "Your plugins from ~/.config/angelos/plugins. Bundled ones stay as they are.")
+            text: I18n.t("Твои плагины из ~/.config/mephistoos/plugins. Встроенные не меняются — их можно скопировать как свои через «Новый плагин».", "Your plugins from ~/.config/mephistoos/plugins. Bundled ones stay as they are.")
         }
         CatCustom {
             wide: true
@@ -466,7 +466,7 @@ CatPage {
                         PxText {
                             width: parent.width
                             wrapMode: Text.Wrap
-                            text: I18n.t("Нужен ключ API с отдельным балансом; запросы платные. Без ключа выбери «вход через браузер» — тогда хватит подписки Claude или ChatGPT. Ключ хранится локально в закрытом файле, отдельно от плагинов. Провайдер получает диалог и документацию angelOS.", "An API key uses separate, paid API billing. Without one, pick a browser sign-in provider — a Claude or ChatGPT subscription is enough. The key stays in a private local file, separate from plugins. The provider receives the conversation and angelOS documentation.")
+                            text: I18n.t("Нужен ключ API с отдельным балансом; запросы платные. Без ключа выбери «вход через браузер» — тогда хватит подписки Claude или ChatGPT. Ключ хранится локально в закрытом файле, отдельно от плагинов. Провайдер получает диалог и документацию MephistoOS.", "An API key uses separate, paid API billing. Without one, pick a browser sign-in provider — a Claude or ChatGPT subscription is enough. The key stays in a private local file, separate from plugins. The provider receives the conversation and MephistoOS documentation.")
                             dim: true
                         }
                     }
@@ -925,7 +925,7 @@ CatPage {
         }
         CatNote {
             present: !page.installed
-            text: page.editing ? I18n.t("Перед обновлением прошлая версия сохраняется в ~/.local/state/angelos/plugin-backups (последние 10), её можно вернуть одной кнопкой. Новый код работает с правами твоего пользователя; до обновления он только загружается для проверки в песочнице.", "Before updating, the previous version is saved to ~/.local/state/angelos/plugin-backups (last 10) and can be restored with one click. New code runs with your user permissions; before the update it is only loaded for checks in a sandbox.") : I18n.t("После установки код работает с правами твоего пользователя. До нажатия «Установить» он только один раз загружается для проверки в песочнице — без сети, домашней папки и сокетов.", "Installed code runs with your user permissions. Before you click Install it is only loaded once for checks, in a sandbox without network, home folder or sockets.")
+            text: page.editing ? I18n.t("Перед обновлением прошлая версия сохраняется в ~/.local/state/mephistoos/plugin-backups (последние 10), её можно вернуть одной кнопкой. Новый код работает с правами твоего пользователя; до обновления он только загружается для проверки в песочнице.", "Before updating, the previous version is saved to ~/.local/state/mephistoos/plugin-backups (last 10) and can be restored with one click. New code runs with your user permissions; before the update it is only loaded for checks in a sandbox.") : I18n.t("После установки код работает с правами твоего пользователя. До нажатия «Установить» он только один раз загружается для проверки в песочнице — без сети, домашней папки и сокетов.", "Installed code runs with your user permissions. Before you click Install it is only loaded once for checks, in a sandbox without network, home folder or sockets.")
             dim: true
         }
         CatCustom {

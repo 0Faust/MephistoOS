@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""angelos doctor — fast health & performance diagnostics for the AngelOS fork.
+"""angelos doctor — fast health & performance diagnostics for the MephistoOS fork.
 
 usage:
   angelos doctor           concise colored health report
@@ -17,7 +17,7 @@ from pathlib import Path
 
 HOME = Path.home()
 LIVE_DIR = HOME / ".config/quickshell/angelos"
-REPO_ROOT = HOME / "AngelOS-Dotfiles"
+REPO_ROOT = HOME / "MephistoOS-Dotfiles"
 SETTINGS = HOME / ".config/angelos/settings.json"
 
 
@@ -147,7 +147,7 @@ def check_journal() -> dict:
 
 def check_repo() -> dict:
     if not (REPO_ROOT / ".git").exists():
-        return {"ok": True, "level": "ok", "detail": "no local dotfiles repo at ~/AngelOS-Dotfiles"}
+        return {"ok": True, "level": "ok", "detail": "no local dotfiles repo at ~/MephistoOS"}
     rc, branch = run(["git", "-C", str(REPO_ROOT), "rev-parse", "--abbrev-ref", "HEAD"])
     _, dirty = run(["git", "-C", str(REPO_ROOT), "status", "--porcelain"])
     n_dirty = len([l for l in dirty.splitlines() if l.strip()])

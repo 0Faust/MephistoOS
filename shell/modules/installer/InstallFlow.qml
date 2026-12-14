@@ -6,7 +6,7 @@ import Quickshell.Io
 import qs.config
 import qs.services
 
-// The live ISO's course (Installer.qml covers the screens, SetupAssistant draws each step): angelOS onto a whole
+// The live ISO's course (Installer.qml covers the screens, SetupAssistant draws each step): MephistoOS onto a whole
 // disk through /usr/local/bin/angelos-install-disk (iso/profile). New game → the language and the time zone →
 // the network, when there is none → the hero's name and password → the disk → what gets erased (#163: what is on
 // it) → the progress → restart. The rest (apps, wallpapers, games, voice) is asked by the installed system's first
@@ -69,8 +69,8 @@ Scope {
         {
             "id": "newgame",
             "icon": "heart",
-            "title": "angelOS",
-            "text": I18n.t("angelOS встанет на этот компьютер. Нужны язык, диск, имя и пароль — остальное спросит сама система при первом входе.", "angelOS goes onto this computer. A language, a disk, a name and a password; the system asks the rest at its first start."),
+            "title": "MephistoOS",
+            "text": I18n.t("MephistoOS встанет на этот компьютер. Нужны язык, диск, имя и пароль — остальное спросит сама система при первом входе.", "MephistoOS goes onto this computer. A language, a disk, a name and a password; the system asks the rest at its first start."),
             "nextText": I18n.t("Новая игра", "New game"),
             "attention": "next"
         },
@@ -85,7 +85,7 @@ Scope {
             "id": "net",
             "icon": Wifi.online ? "wifi" : "wifiOff",
             "title": I18n.t("Подключись к сети", "Connect to the network"),
-            "text": Wifi.online ? I18n.t("Сеть есть ♡", "Online ♡") : I18n.t("angelOS скачивается во время установки. Выбери Wi‑Fi или вставь кабель.", "angelOS is downloaded while it installs. Pick a Wi‑Fi network or plug in a cable."),
+            "text": Wifi.online ? I18n.t("Сеть есть ♡", "Online ♡") : I18n.t("MephistoOS скачивается во время установки. Выбери Wi‑Fi или вставь кабель.", "MephistoOS is downloaded while it installs. Pick a Wi‑Fi network or plug in a cable."),
             "blocks": ["network/status", "network/wifi"],
             "rest": false,
             "attention": Wifi.online ? "next" : "none",
@@ -102,7 +102,7 @@ Scope {
             "id": "disk",
             "icon": "hdd",
             "title": I18n.t("Куда ставить?", "Where should it go?"),
-            "text": I18n.t("angelOS занимает весь диск. Рядом с Windows пока не встаёт.", "angelOS takes the whole disk. It can't sit next to Windows yet.")
+            "text": I18n.t("MephistoOS занимает весь диск. Рядом с Windows пока не встаёт.", "MephistoOS takes the whole disk. It can't sit next to Windows yet.")
         },
         {
             "id": "confirm",
@@ -114,8 +114,8 @@ Scope {
         {
             "id": "progress",
             "icon": root.done ? "check" : root.error ? "warn" : "package",
-            "title": root.done ? I18n.t("08:00, день первый ♡", "08:00, day one ♡") : root.error ? I18n.t("Не получилось", "It didn't work") : I18n.t("Ставлю angelOS…", "Installing angelOS…"),
-            "text": root.done ? I18n.t("angelOS установлена. Вынь флешку и перезагрузись — дальше первый запуск.", "angelOS is installed. Take the stick out and restart; then the first start.") : root.error ? I18n.t("Можно повторить или вернуться и выбрать другой диск.", "Try again, or go back and pick another disk.") : I18n.t("Минут 5–15: всё скачивается по сети. Компьютер не выключай.", "5–15 minutes: everything comes over the network. Don't switch the computer off."),
+            "title": root.done ? I18n.t("08:00, день первый ♡", "08:00, day one ♡") : root.error ? I18n.t("Не получилось", "It didn't work") : I18n.t("Ставлю MephistoOS…", "Installing MephistoOS…"),
+            "text": root.done ? I18n.t("MephistoOS установлена. Вынь флешку и перезагрузись — дальше первый запуск.", "MephistoOS is installed. Take the stick out and restart; then the first start.") : root.error ? I18n.t("Можно повторить или вернуться и выбрать другой диск.", "Try again, or go back and pick another disk.") : I18n.t("Минут 5–15: всё скачивается по сети. Компьютер не выключай.", "5–15 minutes: everything comes over the network. Don't switch the computer off."),
             "back": !!root.error,
             "attention": root.done || root.error ? "next" : "none",
             "nextText": root.done ? I18n.t("Перезагрузить", "Restart") : root.error ? I18n.t("Повторить", "Try again") : I18n.t("Ставлю…", "Installing…")
@@ -244,7 +244,7 @@ Scope {
             "base": I18n.t("ставлю основу системы", "installing the base system"),
             "system": I18n.t("язык, время, имя компьютера", "language, time, the computer's name"),
             "user": I18n.t("создаю героя", "creating the hero"),
-            "angelos": I18n.t("ставлю angelOS и программы", "installing angelOS and its programs"),
+            "angelos": I18n.t("ставлю MephistoOS и программы", "installing MephistoOS and its programs"),
             "gpu": I18n.t("драйвер видеокарты", "the graphics driver"),
             "boot": I18n.t("загрузчик", "the boot loader"),
             "done": I18n.t("готово", "done")

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Does any program really make a sound now? Prints 1 or 0 on stdout when that changes.
 
-Listens to each program's own stream, so the scene's air (angelOS's own sounds) can't hear
+Listens to each program's own stream, so the scene's air (MephistoOS's own sounds) can't hear
 itself and an open but silent Discord doesn't count. Read-only: it only records.
   sound-watch.py             run
   sound-watch.py --selftest  the checks

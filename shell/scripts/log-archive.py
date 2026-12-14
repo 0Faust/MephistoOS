@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""angelOS's own log history: the journal keeps ~50 MB here (a day or so), so "the logs of all
+"""MephistoOS's own log history: the journal keeps ~50 MB here (a day or so), so "the logs of all
 time" were gone when they were asked for (2026-10-15). Each finished day of the shell and
 niri is kept as one compressed file:
 
-  ~/.local/state/angelos/logs/YYYY-MM-DD.log.zst   (.log.gz without zstd)
+  ~/.local/state/mephistoos/logs/YYYY-MM-DD.log.zst   (.log.gz without zstd)
 
   log-archive.py [--days-back 3]     the finished days not kept yet (as far back as the journal
                                      still has them); quiet, idempotent, run by the shell daily

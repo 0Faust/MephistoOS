@@ -22,7 +22,7 @@ import "PhoneLore.js" as L
 //   messages  she texts now and then (one a day at most); yours get her answer in a few seconds
 //   numbers   777 the angel, 666 the demon (the other one answers while she rules), the codes
 //             and the contacts of PhoneScripts.js; anything else is a wrong number
-//   sounds    scripts/phone-sounds.py into ~/.local/share/angelos/sounds/phone (made once):
+//   sounds    scripts/phone-sounds.py into ~/.local/share/mephistoos/sounds/phone (made once):
 //             the keys' DTMF, the lid, the motor, the beeper's notes, tunes rendered per spec
 //   saved     save.json → phone (Story.phone): messages, the call log, Snake, the call quotas
 //   fun       prank calls (someone else on the line, in jest), chain letters, the tunes she sends
@@ -1115,7 +1115,7 @@ Singleton {
         return tr(pick(S.selfie[w], "selfie" + w));
     }
     readonly property string photobomb: tr(S.photobomb)
-    readonly property string albumDir: Config.home + "/.local/share/angelos/phone/album"
+    readonly property string albumDir: Config.home + "/.local/share/mephistoos/phone/album"
     function keepPhoto(path, w) {
         if (!save)
             return;

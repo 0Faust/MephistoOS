@@ -5,7 +5,7 @@ Reads Codex's own session logs ($CODEX_HOME/sessions/**/rollout-*.jsonl) and
 keeps only three kinds of records: session_meta (cwd, provider), turn_context
 (model) and event_msg/token_count (token totals + the rate limits the provider
 reported with its last answer). Conversation contents are never parsed. Files
-are read incrementally (byte offsets cached in ~/.cache/angelos), so a minute
+are read incrementally (byte offsets cached in ~/.cache/mephistoos), so a minute
 tick costs next to nothing. No network access.
 
 Prints one JSON object.
