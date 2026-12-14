@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""The MephistoOS login screen for SDDM (extras/sddm/angelos), dressed like the desktop.
+"""The MephistoOS login screen for SDDM (extras/sddm/mephistoos), dressed like the desktop.
 
   sddm-theme.py build [--wallpaper FILE] [--tall FILE] [--palette ngo|system] [--look LOOK] [--out DIR]
-      puts the theme together in ~/.cache/mephistoos/sddm/angelos (or DIR): its QML, the
+      puts the theme together in ~/.cache/mephistoos/sddm/mephistoos (or DIR): its QML, the
       pixel fonts, the wallpaper shader, the sleeping angel (modules/y2k/sprites/angel),
       the wallpapers (walls/wide.jpg for landscape screens, walls/tall.jpg for portrait
       ones; --tall defaults to --wallpaper) and a theme.conf with MephistoOS's NGO pink (the
       default) or the desktop's own colours (~/.cache/mephistoos/palette.json), the look
-      (stream, heaven, retro, hell, quiet — see extras/sddm/angelos/Main.qml) and the
+      (stream, heaven, retro, hell, quiet — see extras/sddm/mephistoos/Main.qml) and the
       shell's language
   sddm-theme.py install [same options]
       builds it, then asks for the admin password (pkexec) to copy it to

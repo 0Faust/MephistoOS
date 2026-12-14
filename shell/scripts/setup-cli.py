@@ -36,7 +36,7 @@ def main(args):
 
     print(t("Мастер пропущен: при следующем запуске он рабочий стол не закроет.",
             "Setup skipped: the next start won't hold the desktop."), flush=True)
-    angelos = Path(__file__).resolve().parents[1] / "bin/angelos"
+    angelos = Path(__file__).resolve().parents[1] / "bin/mephisto"
     try:
         # a text console has no WAYLAND_DISPLAY: the shell is found on any display
         result = subprocess.run(

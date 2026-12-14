@@ -4,7 +4,7 @@ set -euo pipefail
 dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 pacman -S --needed --noconfirm intel-gpu-tools
 install -D -m 0755 "$dir/gpu-intel-helper.py" /usr/local/lib/angelos/gpu-intel-helper.py
-install -D -m 0644 "$dir/angelos-gpu-intel.service" /etc/systemd/system/angelos-gpu-intel.service
+install -D -m 0644 "$dir/mephistoos-gpu-intel.service" /etc/systemd/system/mephistoos-gpu-intel.service
 systemctl daemon-reload
-systemctl enable angelos-gpu-intel.service
-systemctl restart angelos-gpu-intel.service
+systemctl enable mephistoos-gpu-intel.service
+systemctl restart mephistoos-gpu-intel.service

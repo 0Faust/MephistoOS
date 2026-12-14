@@ -232,7 +232,7 @@ Scope {
     PamContext {
         id: pam
         configDirectory: Quickshell.shellDir + "/pam"
-        config: "angelos-lock"
+        config: "mephistoos-lock"
         onResponseRequiredChanged: {
             if (responseRequired) {
                 respond(root.buffer);
@@ -266,7 +266,7 @@ Scope {
     PamContext {
         id: finger
         configDirectory: Quickshell.shellDir + "/pam"
-        config: "angelos-fprint"
+        config: "mephistoos-fprint"
         onMessageChanged: if (message)
             root.fingerStatus = message
         onCompleted: result => {

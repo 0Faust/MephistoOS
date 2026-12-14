@@ -9,5 +9,5 @@ Target = opt/discord-canary/resources/app.asar
 [Action]
 Description = MephistoOS: Discord's original app.asar removed with it...
 When = PreTransaction
-Exec = /usr/local/libexec/angelos-vencord forget
+Exec = /usr/local/libexec/mephistoos-vencord forget
 NeedsTargets

@@ -17,7 +17,7 @@ stamp is written there (.angelos-stamp) and running Qt apps take the new look on
 leaves them to it (its theme follows MephistoOS too, scripts/telegram-theme.py).
 Apps only use qt6ct with QT_QPA_PLATFORMTHEME=qt6ct: this sets it in niri's environment
 block (cfg/misc.kdl, the old value kept in a comment), in systemd's user manager and
-D-Bus activation; the shell itself stays on its own (bin/angelos), apps started from
+D-Bus activation; the shell itself stays on its own (bin/mephisto), apps started from
 MephistoOS get qt6ct right away (Shell.childEnv). Off: everything back as it was.
 The first change of qt6ct.conf keeps a copy in ~/.local/state/mephistoos/backups/.
 The Golden Gate skin (palette key skin "goldengate") turns it on as well, with macOS's look

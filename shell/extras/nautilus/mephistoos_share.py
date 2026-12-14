@@ -11,7 +11,7 @@ from urllib.parse import unquote
 from gi.repository import GObject, Nautilus
 
 SHELL_DIR = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "quickshell/angelos")
-ANGELOS = os.path.join(SHELL_DIR, "bin/angelos")
+ANGELOS = os.path.join(SHELL_DIR, "bin/mephisto")
 
 
 class AngelosShare(GObject.GObject, Nautilus.MenuProvider):

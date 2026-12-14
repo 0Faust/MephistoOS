@@ -9,7 +9,7 @@ import qs.config
 // The keyring's and GPG's password questions in MephistoOS's own window
 // (modules/polkit/AskPassDialog, beside the polkit one), not gcr-prompter's or pinentry's:
 // scripts/askpass.py owns org.gnome.keyring.SystemPrompter while the shell runs and listens on
-// $XDG_RUNTIME_DIR/mephistoos/askpass.sock for bin/angelos-pinentry. Without the shell (or with
+// $XDG_RUNTIME_DIR/mephistoos/askpass.sock for bin/mephistoos-pinentry. Without the shell (or with
 // this off) the system's own dialogs ask, as before. Settings → Security.
 Singleton {
     id: root

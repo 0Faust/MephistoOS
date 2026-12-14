@@ -149,7 +149,7 @@ Scope {
     // hovered state lives in their own windows. Not during the boot screen, the first-run
     // wizard or a stream; not in the eco mode either (services/Power): it goes when eco
     // comes, and opens as any other window does. Only with 16 GB of memory or more:
-    // bin/angelos starts the shell with MEPHISTO_SETTINGS_WARM=1 there and =0 below.
+    // bin/mephisto starts the shell with MEPHISTO_SETTINGS_WARM=1 there and =0 below.
     readonly property bool settingsLikely: Shell.startScreen !== "" || Sidebar.open || Object.keys(Shell.desktopMenus).some(k => {
         const m = Shell.desktopMenus[k];
         return !!m && (m.visible && !m.own || !!m.radial && m.radial.visible);

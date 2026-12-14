@@ -1,5 +1,5 @@
 {
-  "id": "angelos-typer",
+  "id": "mephistoos-typer",
   "name": "MephistoOS Typer",
   "version": "0.4.3",
   "author": "MephistoOS Typer contributors",
@@ -24,7 +24,7 @@
     {
       "label": "Открыть Typer",
       "icon": "note",
-      "exec": "angelos-typer"
+      "exec": "mephistoos-typer"
     },
     {
       "label": "Быстрая заметка",

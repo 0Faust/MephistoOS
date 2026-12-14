@@ -93,7 +93,7 @@ Item {
                 onPinned: popup.close()
                 onOpenEditor: {
                     popup.close();
-                    Qt.callLater(() => Quickshell.execDetached(["angelos-typer"]));
+                    Qt.callLater(() => Quickshell.execDetached(["mephistoos-typer"]));
                 }
             }
         }

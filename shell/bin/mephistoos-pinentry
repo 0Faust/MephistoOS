@@ -4,7 +4,7 @@ the Assuan protocol on stdin/stdout, each GETPIN / CONFIRM / MESSAGE asked over
 $XDG_RUNTIME_DIR/mephistoos/askpass.sock. No shell to ask (a TTY, the shell down): the system's
 pinentry takes over at once, with the same arguments.
 
-  ~/.gnupg/gpg-agent.conf:  pinentry-program ~/.config/quickshell/angelos/bin/angelos-pinentry
+  ~/.gnupg/gpg-agent.conf:  pinentry-program ~/.config/quickshell/angelos/bin/mephistoos-pinentry
   (services/AskPass writes that line itself, and takes it away when switched off)
 """
 import json

@@ -32,7 +32,7 @@ theme file changes. That port lets any local program — any Flatpak with networ
 never with --remote-allow-origins, so no web page can reach it. A Discord with Vencord and
 the theme active is started as it is, no port.
 
-The look (data/discord/angelos.css on the --ao-* variables written here): corners a little
+The look (data/discord/mephistoos.css on the --ao-* variables written here): corners a little
 round everywhere (--ao-r), squared-off avatars and server icons, Win98 bevels, hard pixel shadows, the window's top
 strip like an MephistoOS title bar, pixel fonts, faint pixel hearts behind the chat (embers and
 a pentagram in hell).
@@ -54,7 +54,7 @@ from pathlib import Path
 
 HOME = Path.home()
 SHELL = Path(__file__).resolve().parent.parent
-SRC = SHELL / "data/discord/angelos.css"
+SRC = SHELL / "data/discord/mephistoos.css"
 HELL_FONT = SHELL / "data/fonts/Jacquard12Hell-Regular.ttf"
 BASE = HOME / ".local/share/angelos/discord"
 NAME = "MephistoOS.theme.css"

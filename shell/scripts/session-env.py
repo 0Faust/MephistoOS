@@ -3,7 +3,7 @@
 
   session-env.py self|<pid> <file>
 
-The shell runs as a systemd user service (bin/angelos start), and systemd only
+The shell runs as a systemd user service (bin/mephisto start), and systemd only
 hands it the manager's environment. niri's `environment {}` block (GDK_BACKEND,
 NVIDIA variables, Electron hints…) reaches processes niri spawns, so
 `angelos start` — spawned by niri at login — writes its own environment here
@@ -11,7 +11,7 @@ and the unit reads it back (EnvironmentFile=). `<pid>` takes the environment of
 a running shell instead (moving an older instance under the service).
 
 Only what an app started from the shell should inherit is kept: the variables
-bin/angelos and the local quickshell wrapper add for the shell itself are put
+bin/mephisto and the local quickshell wrapper add for the shell itself are put
 back, systemd's per-service variables, terminal ones and coding agents' markers
 are dropped.
 
@@ -53,7 +53,7 @@ def read(src):
 
 
 def clean(env):
-    # bin/angelos remembers the originals of what it changes for the shell
+    # bin/mephisto remembers the originals of what it changes for the shell
     for key in ("QT_PLUGIN_PATH", "QSG_RHI_BACKEND", "QT_QPA_PLATFORMTHEME", "QT_WAYLAND_DISABLE_WINDOWDECORATION",
                 "MALLOC_CONF"):
         pre = "MEPHISTO_PRE_" + key

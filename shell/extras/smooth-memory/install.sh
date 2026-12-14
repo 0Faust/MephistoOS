@@ -8,10 +8,10 @@
 set -eu
 here="$(cd "$(dirname "$0")" && pwd)"
 root="${MEPHISTO_SYSROOT:-}"
-conf="$root/etc/sysctl.d/99-angelos-smooth-memory.conf"
+conf="$root/etc/sysctl.d/99-mephistoos-smooth-memory.conf"
 if [ "${1:-}" = --status ]; then
     [ -f "$conf" ] || { echo missing; exit 0; }
-    cmp -s "$here/99-angelos-smooth-memory.conf" "$conf" || { echo old; exit 0; }
+    cmp -s "$here/99-mephistoos-smooth-memory.conf" "$conf" || { echo old; exit 0; }
     echo ok
     exit 0
 fi
@@ -24,6 +24,6 @@ fi
 own=""
 [ -n "$root" ] || own="-o root -g root"
 # shellcheck disable=SC2086
-install -D $own -m 0644 "$here/99-angelos-smooth-memory.conf" "$conf"
+install -D $own -m 0644 "$here/99-mephistoos-smooth-memory.conf" "$conf"
 [ -n "$root" ] || sysctl -q -p "$conf" || true
 echo "installed: $conf"

@@ -69,7 +69,7 @@ def q(text):
 
 def actions():
     r = ru()
-    script, angelos = str(SHELL / "scripts/strata-setup.py"), str(SHELL / "bin/angelos")
+    script, angelos = str(SHELL / "scripts/strata-setup.py"), str(SHELL / "bin/mephisto")
     return {
         "angelos-terminal": {
             "name": "Открыть в терминале" if r else "Open in terminal",

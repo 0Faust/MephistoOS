@@ -22,8 +22,8 @@
 ## Хранение
 
 Используются штатные API плагинов и DesktopWidgets, без изменений ядра angelOS.
-Бумажки — элементы `desktop.widgets` типа `plugin:angelos-typer` с текстом
-в `settings.text`. Черновик и архив — namespace плагина в `plugins.data.angelos-typer`.
+Бумажки — элементы `desktop.widgets` типа `plugin:mephistoos-typer` с текстом
+в `settings.text`. Черновик и архив — namespace плагина в `plugins.data.mephistoos-typer`.
 Всё находится в `~/.config/angelos/settings.json`, который сохраняет сама оболочка.
 Отключение плагина скрывает бумажки, не стирая данные. Для одной бумажки — до 8000
 символов. Не очищать настройки плагина при обновлении.

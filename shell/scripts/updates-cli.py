@@ -31,7 +31,7 @@ SILENT_LIMIT = 45
 def ipc(arg, timeout=5):
     """the shell's answer to `updates <arg>`, or None when no shell answers it"""
     try:
-        r = subprocess.run([os.path.join(SHELL_DIR, "bin/angelos"), "ipc", "call", "mephistoos", "updates", arg],
+        r = subprocess.run([os.path.join(SHELL_DIR, "bin/mephisto"), "ipc", "call", "mephistoos", "updates", arg],
                            capture_output=True, text=True, timeout=timeout)
     except (OSError, subprocess.TimeoutExpired):
         return None

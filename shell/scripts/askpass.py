@@ -7,7 +7,7 @@ other programs' dialogs:
                replacement, and takes over again when this is gone) and speaks its D-Bus protocol,
                org.gnome.keyring.internal.Prompter; the secret goes back through Gcr's secret
                exchange (encrypted to the caller), never in plain text over the bus
-  GPG / SSH    bin/angelos-pinentry and bin/mephistoos-askpass ask over a socket,
+  GPG / SSH    bin/mephistoos-pinentry and bin/mephistoos-askpass ask over a socket,
                $XDG_RUNTIME_DIR/mephistoos/askpass.sock (0600)
 
 With the shell: a line of JSON out for each question
@@ -163,7 +163,7 @@ class Socket:
             q = json.loads(data.decode()) if data.strip() else None
         except (OSError, ValueError):
             q = None
-        if not isinstance(q, dict):   # a look whether we are here (angelos-pinentry), or junk
+        if not isinstance(q, dict):   # a look whether we are here (mephistoos-pinentry), or junk
             client.close()
             return True
         question = {k: q.get(k, "") for k in ("kind", "source", "title", "message", "description", "warning", "ok", "cancel")}
@@ -215,7 +215,7 @@ def gpg_conf(on):
     import subprocess
     home = os.environ.get("GNUPGHOME") or os.path.expanduser("~/.gnupg")
     conf = os.path.join(home, "gpg-agent.conf")
-    ours = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "bin", "angelos-pinentry")
+    ours = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "bin", "mephistoos-pinentry")
     try:
         lines = open(conf).read().splitlines()
     except FileNotFoundError:
@@ -227,7 +227,7 @@ def gpg_conf(on):
         os.makedirs(home, mode=0o700, exist_ok=True)
         lines += ["# MephistoOS: its own password window (Settings → Account → Password windows; services/AskPass)", "pinentry-program " + ours]
     else:
-        keep = [l for l in lines if not (re.match(r"\s*pinentry-program\s", l) and l.strip().endswith("angelos-pinentry")) and "MephistoOS: its own password window" not in l]
+        keep = [l for l in lines if not (re.match(r"\s*pinentry-program\s", l) and l.strip().endswith("mephistoos-pinentry")) and "MephistoOS: its own password window" not in l]
         if keep == lines:
             return
         lines = keep

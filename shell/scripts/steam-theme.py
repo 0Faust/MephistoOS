@@ -15,7 +15,7 @@ skin.json (its src/system/filesystem.cc: get_millennium_path() = the Steam folde
 copied there — into each Steam found (the native one, the Flatpak one). A folder "MephistoOS"
 there that MephistoOS did not write (no .angelos mark) is left alone.
 
-How it follows: data/steam/angelos.js (Millennium loads it into every Steam window)
+How it follows: data/steam/mephistoos.js (Millennium loads it into every Steam window)
 recolours Steam's own stylesheets by what each colour is — greys onto MephistoOS's surfaces and
 text by brightness, blues onto the accent, greens onto "ok", reds onto "danger" — as
 --ao-* variables, and fetches colors.json, the variables' values, every few seconds. So a new

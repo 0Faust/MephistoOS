@@ -12,4 +12,4 @@
 # The number must stay below 73: 73-seat-late.rules is what turns the tag into the ACL.
 
 # LAMZU (the Aurora feature report)
-ACTION!="remove", SUBSYSTEM=="hidraw", KERNEL=="hidraw*", ATTRS{idVendor}=="373e", PROGRAM=="/usr/local/libexec/angelos-hid-feature-only %S%p", TAG+="uaccess"
+ACTION!="remove", SUBSYSTEM=="hidraw", KERNEL=="hidraw*", ATTRS{idVendor}=="373e", PROGRAM=="/usr/local/libexec/mephistoos-hid-feature-only %S%p", TAG+="uaccess"

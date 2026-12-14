@@ -2,7 +2,7 @@
 # MephistoOS: let the user at the seat read the charge of wireless mice from their dongles
 # (root: install.sh of the dotfiles through sudo, or pkexec from Settings → Devices → Device
 # charge). A udev rule and the helper it asks; what the rule opens and to whom is written in
-# the rule itself (70-angelos-peripherals.rules). Copies, never links: both must stay root's.
+# the rule itself (70-mephistoos-peripherals.rules). Copies, never links: both must stay root's.
 #   install.sh            install / update, and apply to the devices plugged in now
 #   install.sh --remove   take it away again
 #   install.sh --status   "ok" when what is installed is this version, else "missing" / "old"
@@ -10,11 +10,11 @@
 set -eu
 here="$(cd "$(dirname "$0")" && pwd)"
 root="${MEPHISTO_SYSROOT:-}"
-bin="$root/usr/local/libexec/angelos-hid-feature-only"
-rule="$root/etc/udev/rules.d/70-angelos-peripherals.rules"
+bin="$root/usr/local/libexec/mephistoos-hid-feature-only"
+rule="$root/etc/udev/rules.d/70-mephistoos-peripherals.rules"
 if [ "${1:-}" = --status ]; then
     [ -f "$bin" ] && [ -f "$rule" ] || { echo missing; exit 0; }
-    cmp -s "$here/angelos-hid-feature-only" "$bin" && cmp -s "$here/70-angelos-peripherals.rules" "$rule" && [ -x "$bin" ] || { echo old; exit 0; }
+    cmp -s "$here/mephistoos-hid-feature-only" "$bin" && cmp -s "$here/70-mephistoos-peripherals.rules" "$rule" && [ -x "$bin" ] || { echo old; exit 0; }
     echo ok
     exit 0
 fi
@@ -35,8 +35,8 @@ own=""
 [ -n "$root" ] || own="-o root -g root"
 # the helper first: a rule must never name a program that is not there yet
 # shellcheck disable=SC2086
-install -D $own -m 0755 "$here/angelos-hid-feature-only" "$bin"
+install -D $own -m 0755 "$here/mephistoos-hid-feature-only" "$bin"
 # shellcheck disable=SC2086
-install -D $own -m 0644 "$here/70-angelos-peripherals.rules" "$rule"
+install -D $own -m 0644 "$here/70-mephistoos-peripherals.rules" "$rule"
 reload
 echo "installed: $rule"

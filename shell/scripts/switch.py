@@ -240,7 +240,7 @@ def to_angelos(restart=True, validate=True):
     if not (NIRI / "angelos.kdl").exists():
         sys.exit("angelos.kdl не создан — отмена")
     # `angelos start` runs the shell as a systemd user service (restarted when it dies);
-    # `angelos run` inside it sets the renderer environment (bin/angelos) before qs
+    # `angelos run` inside it sets the renderer environment (bin/mephisto) before qs
     edit(NIRI / "cfg/autostart.kdl", lambda t: one_voxtype(re.sub(r'spawn-at-startup\s+(?:"noctalia"|"qs"\s+"-c"\s+"angelos"\s+"-n"|"angelos"\s+"run")', 'spawn-at-startup "angelos" "start"', t)))
     edit(NIRI / "config.kdl", lambda t: t.replace('include "noctalia.kdl"', 'include "angelos.kdl"'))
     for keys in ("keybinds.kdl", "keybinds-common.kdl", "keybinds-pixel.kdl", "keybinds-macos.kdl", "keybinds-desktop10.kdl"):
@@ -264,7 +264,7 @@ def to_angelos(restart=True, validate=True):
     if restart:
         subprocess.run(["pkill", "-x", "noctalia"])
         time.sleep(0.8)
-        subprocess.Popen([str(SHELL / "bin/angelos"), "start"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.Popen([str(SHELL / "bin/mephisto"), "start"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         log("MephistoOS запущен ♡")
 
 

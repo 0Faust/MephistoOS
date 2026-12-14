@@ -15,6 +15,6 @@ QtObject {
         ];
     }
     function activate(id) {
-        Quickshell.execDetached(id === "note" ? ["qs", "-c", "angelos", "ipc", "call", "typer-notes", "compose"] : ["angelos-typer"]);
+        Quickshell.execDetached(id === "note" ? ["qs", "-c", "angelos", "ipc", "call", "typer-notes", "compose"] : ["mephistoos-typer"]);
     }
 }

@@ -6,7 +6,7 @@ import Quickshell
 import Quickshell.Io
 import qs.config
 
-// Unified background watcher daemon (scripts/angelos-daemon.py):
+// Unified background watcher daemon (scripts/mephistoos-daemon.py):
 // multiplexes cam-watch, caps-watch, usb-watch, waiting, and screenshot-sort
 // into a single Python process to save RAM and startup overhead.
 Singleton {
@@ -25,7 +25,7 @@ Singleton {
     Process {
         id: proc
         running: root.wanted
-        command: ["python3", "-u", Quickshell.shellDir + "/scripts/angelos-daemon.py", "cam", "caps", "usb", "waiting", "shots"]
+        command: ["python3", "-u", Quickshell.shellDir + "/scripts/mephistoos-daemon.py", "cam", "caps", "usb", "waiting", "shots"]
         stdout: SplitParser {
             onRead: raw => {
                 let msg;

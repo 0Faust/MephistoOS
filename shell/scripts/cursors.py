@@ -860,7 +860,7 @@ def apply(theme, size, flatpak=True):
         subprocess.run(["dbus-update-activation-environment", "XCURSOR_THEME", "XCURSOR_SIZE"], env=env,
                        capture_output=True, timeout=20)
         done.append("dbus")
-    # the shell's own service reads the login's environment back from session.env (bin/angelos,
+    # the shell's own service reads the login's environment back from session.env (bin/mephisto,
     # scripts/session-env.py): without this a restart would bring the old cursor back to Qt
     senv = Path(os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}") / "angelos/session.env"
     if senv.is_file():

@@ -6,7 +6,7 @@ import qs.services
 QtObject {
     id: root
     property var context: null
-    readonly property string type: "plugin:angelos-typer"
+    readonly property string type: "plugin:mephistoos-typer"
     readonly property var papers: DesktopWidgets.widgets.filter(w => w.type === root.type && w.settings && w.settings.text)
     readonly property string draft: context ? String(context.get("draft", "")) : ""
     readonly property var archive: context ? context.get("paperArchive", []) : []

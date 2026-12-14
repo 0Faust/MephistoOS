@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # MephistoOS rescue: the shell could not start (a broken update, Quickshell built against another
 # Qt, a file cut short). systemd tries five times in a minute and gives up — the desk stays
-# bare, and nothing on it says why. `bin/angelos reap` opens this in a terminal after the last
+# bare, and nothing on it says why. `bin/mephisto reap` opens this in a terminal after the last
 # try (`angelos rescue` by hand): the reason from the log, another try, the way back to before
 # the last update (the snapshot Settings → Updates takes), the log, a report.
 #   rescue.sh [--why]        --why: only print the reason and leave
@@ -12,7 +12,7 @@ SHELL_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 CONF_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/angelos"
 RUN_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/angelos"
 UNIT="${MEPHISTO_UNIT:-angelos.service}"
-ANGELOS="$SHELL_DIR/bin/angelos"
+ANGELOS="$SHELL_DIR/bin/mephisto"
 
 # the language of the shell (settings.json), of the system when it was never picked
 lang="${MEPHISTO_LANG:-}"
@@ -61,7 +61,7 @@ hint() {
 
 if [[ "${1:-}" == --why ]]; then why; exit 0; fi
 
-# one rescue at a time (bin/angelos reap asks before it opens another)
+# one rescue at a time (bin/mephisto reap asks before it opens another)
 mkdir -p "$RUN_DIR" 2>/dev/null && echo $$ >"$RUN_DIR/rescue.pid"
 trap 'rm -f "$RUN_DIR/rescue.pid"' EXIT
 

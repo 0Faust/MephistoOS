@@ -567,7 +567,7 @@ Singleton {
             openSettings(page);
     }
     // Apps started from MephistoOS get the environment the shell itself started with:
-    // the renderer variables bin/angelos set for the shell are put back, and the
+    // the renderer variables bin/mephisto set for the shell are put back, and the
     // cursor follows Settings → Cursor even before the next login.
     function _pre(name) {
         const v = Quickshell.env("MEPHISTO_PRE_" + name);
@@ -581,15 +581,15 @@ Singleton {
             e.QSG_RHI_BACKEND = _pre("QSG_RHI_BACKEND");
         e.MEPHISTO_PRE_QT_PLUGIN_PATH = null;
         e.MEPHISTO_PRE_QSG_RHI_BACKEND = null;
-        // the shell's jemalloc settings (bin/angelos) are for its own shape, not an app's
+        // the shell's jemalloc settings (bin/mephisto) are for its own shape, not an app's
         if (Quickshell.env("MEPHISTO_PRE_MALLOC_CONF") != null)
             e.MALLOC_CONF = _pre("MALLOC_CONF");
         e.MEPHISTO_PRE_MALLOC_CONF = null;
         e.MEPHISTO_SETTINGS_WARM = null;
         // Qt apps in MephistoOS's look (Settings → Appearance → Qt apps): qt6ct from now on,
-        // not only after the next login (bin/angelos keeps the shell itself on gtk3)
+        // not only after the next login (bin/mephisto keeps the shell itself on gtk3)
         // off: what the session had — but never a GTK platform theme (GTK menus and dialogs in Qt
-        // apps); the shell's own gtk3 (bin/angelos) never reaches an app
+        // apps); the shell's own gtk3 (bin/mephisto) never reaches an app
         if (Config.appearance.qtStyle) {
             e.QT_QPA_PLATFORMTHEME = "qt6ct";
         } else {
@@ -612,7 +612,7 @@ Singleton {
         }
         return e;
     }
-    // Running as the systemd user service (bin/angelos start): every app goes into
+    // Running as the systemd user service (bin/mephisto start): every app goes into
     // its own scope, so a shell restart (KillMode=process) or systemd-oomd acting on
     // the shell never takes the user's programs along.
     readonly property bool service: Quickshell.env("MEPHISTO_SERVICE") === "1"

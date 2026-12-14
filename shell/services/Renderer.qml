@@ -5,7 +5,7 @@ import Quickshell
 import Quickshell.Io
 import qs.config
 
-// How the shell renders (Settings → System → Rendering). bin/angelos reads
+// How the shell renders (Settings → System → Rendering). bin/mephisto reads
 // ~/.config/mephistoos/renderer when it starts the shell:
 //   auto   — OpenGL; on NVIDIA with Qt < 6.12 the patched wayland-egl plugin from
 //            scripts/qt-egl-fix.sh brings back the threaded, vsync-driven loop

@@ -10,4 +10,4 @@ Target = opt/discord-canary/resources/app.asar
 [Action]
 Description = MephistoOS: Vencord into Discord...
 When = PostTransaction
-Exec = /usr/local/libexec/angelos-vencord patch
+Exec = /usr/local/libexec/mephistoos-vencord patch

@@ -27,7 +27,7 @@ import sys
 
 SYS = os.environ.get("MEPHISTO_SYSFS", "/sys").rstrip("/") or "/"
 PROC = os.environ.get("MEPHISTO_PROC", "/proc").rstrip("/") or "/"
-HELPER = os.environ.get("MEPHISTO_CHARGE_HELPER", "/usr/local/libexec/angelos-charge-limit")
+HELPER = os.environ.get("MEPHISTO_CHARGE_HELPER", "/usr/local/libexec/mephistoos-charge-limit")
 
 # SMBIOS chassis types that are carried around (7.4.1 of the spec)
 PORTABLE = {"8": "portable", "9": "laptop", "10": "notebook", "11": "handheld", "14": "subnotebook",

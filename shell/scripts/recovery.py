@@ -126,7 +126,7 @@ def unpack(path_or_obj):
 
 
 def restart():
-    exe = SHELL / "bin/angelos"
+    exe = SHELL / "bin/mephisto"
     subprocess.Popen(["setsid", "sh", "-c", f'sleep 1; "{exe}" restart'], stdout=subprocess.DEVNULL,
                      stderr=subprocess.DEVNULL, start_new_session=True)
 

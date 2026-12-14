@@ -6,7 +6,7 @@
 # window of the shell renders on the GUI thread one after another. Upstream
 # fixed the real bug in qtbase change 723039 (Qt 6.12). This script rebuilds
 # only Qt's wayland-egl client plugin for the installed Qt version with that
-# change applied, into ~/.local/share/mephistoos/qt/<version>/plugins. bin/angelos
+# change applied, into ~/.local/share/mephistoos/qt/<version>/plugins. bin/mephisto
 # puts it on QT_PLUGIN_PATH for the shell alone; system Qt is not touched.
 #
 #   qt-egl-fix.sh status   → one JSON line

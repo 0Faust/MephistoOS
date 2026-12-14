@@ -1,0 +1,7 @@
+[Unit]
+Description=MephistoOS: Vencord back into the system's Discord after its update
+ConditionPathExists=/usr/local/libexec/mephistoos-vencord
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/libexec/mephistoos-vencord patch

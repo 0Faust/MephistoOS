@@ -5,7 +5,7 @@
      without a password; the helper takes nothing but a number 50…100. -->
 <policyconfig>
   <vendor>MephistoOS</vendor>
-  <action id="org.angelos.charge-limit">
+  <action id="org.mephistoos.charge-limit">
     <description>Set the battery charge limit</description>
     <description xml:lang="ru">Установить лимит заряда батареи</description>
     <message>MephistoOS wants to set the battery charge limit</message>
@@ -15,6 +15,6 @@
       <allow_inactive>auth_admin</allow_inactive>
       <allow_active>yes</allow_active>
     </defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">/usr/local/libexec/angelos-charge-limit</annotate>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/local/libexec/mephistoos-charge-limit</annotate>
   </action>
 </policyconfig>

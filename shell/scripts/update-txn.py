@@ -41,7 +41,7 @@ MANIFEST = "installed-files.sha256"
 REPO_ROOTS = (".config/", ".local/bin/", ".local/share/", "Pictures/")
 # written by install_shell, switch.py and render-templates.py besides the repository's files
 EXTRAS = [
-    ".local/bin/angelos", ".config/angelos/active", ".config/angelos/dotfiles-source",
+    ".local/bin/mephisto", ".config/angelos/active", ".config/angelos/dotfiles-source",
     ".config/niri/config.kdl", ".config/niri/cfg/autostart.kdl", ".config/niri/cfg/keybinds.kdl",
     ".config/niri/cfg/keybinds-common.kdl", ".config/niri/cfg/keybinds-pixel.kdl", ".config/niri/cfg/keybinds-macos.kdl",
     ".config/niri/cfg/keybinds-desktop10.kdl",

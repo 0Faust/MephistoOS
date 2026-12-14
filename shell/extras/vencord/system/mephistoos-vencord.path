@@ -4,7 +4,7 @@ Description=MephistoOS: watch the Flatpak Discord for its updates
 
 [Path]
 PathChanged=/var/lib/flatpak/app/com.discordapp.Discord/x86_64/stable
-Unit=angelos-vencord.service
+Unit=mephistoos-vencord.service
 
 [Install]
 WantedBy=multi-user.target

@@ -195,7 +195,7 @@ def main():
     ver, remote = versions()
     files = {
         "versions.txt": scrub(ver),
-        "service.txt": scrub(run([str(SHELL_DIR / "bin/angelos"), "status"]) + "\n\n" +
+        "service.txt": scrub(run([str(SHELL_DIR / "bin/mephisto"), "status"]) + "\n\n" +
                              run(["systemctl", "--user", "status", "angelos.service", "--no-pager", "-n", "0"]) + "\n\n" +
                              run(["journalctl", "--user", "-u", "angelos.service", "-n", "300", "--no-pager", "-o", "short-iso"])),
         "shell-log.txt": scrub(run([shutil.which("qs") or "qs", "log", "-c", "angelos", "--no-color", "-t", "4000"], timeout=20)),

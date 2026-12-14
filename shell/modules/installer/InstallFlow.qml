@@ -7,7 +7,7 @@ import qs.config
 import qs.services
 
 // The live ISO's course (Installer.qml covers the screens, SetupAssistant draws each step): MephistoOS onto a whole
-// disk through /usr/local/bin/angelos-install-disk (iso/profile). New game → the language and the time zone →
+// disk through /usr/local/bin/mephisto-install-disk (iso/profile). New game → the language and the time zone →
 // the network, when there is none → the hero's name and password → the disk → what gets erased (#163: what is on
 // it) → the progress → restart. The rest (apps, wallpapers, games, voice) is asked by the installed system's first
 // run, not here. The same interface as SetupFlow: step, steps, cur, next(), back(), installState.
@@ -209,7 +209,7 @@ Scope {
         progress = 0;
         phase = "check";
         errLines = [];
-        run.command = ["sudo", "-n", "env", "INSTALL_DISK=" + disk, "INSTALL_CONFIRM=" + disk, "INSTALL_USER=" + login, "INSTALL_TZ=" + zoneOrDefault, "INSTALL_LOCALE=" + (I18n.english ? "en_US.UTF-8" : "ru_RU.UTF-8"), "INSTALL_KB=" + (I18n.english ? "us" : "us,ru"), "/usr/local/bin/angelos-install-disk"];
+        run.command = ["sudo", "-n", "env", "INSTALL_DISK=" + disk, "INSTALL_CONFIRM=" + disk, "INSTALL_USER=" + login, "INSTALL_TZ=" + zoneOrDefault, "INSTALL_LOCALE=" + (I18n.english ? "en_US.UTF-8" : "ru_RU.UTF-8"), "INSTALL_KB=" + (I18n.english ? "us" : "us,ru"), "/usr/local/bin/mephisto-install-disk"];
         run.running = true;
     }
     Process {
@@ -252,7 +252,7 @@ Scope {
 
     Process {
         id: diskList
-        command: ["/usr/local/bin/angelos-install-disk", "list"]
+        command: ["/usr/local/bin/mephisto-install-disk", "list"]
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
