@@ -79,16 +79,24 @@ ShellRoot {
         DesktopFeatures {}
     }
 
-    // The adapter owns the theme. Keep the MephistoOS skin in step with it so a
-    // `mephisto-ctl theme relic|classic` switches the real panel.
+    // Sync skin from adapter only when `mephisto-ctl theme ...` actually changes
+    // Niri.state.theme — never clobber the user's skin choice from SkinPicker / Settings.
+    property string _lastAdapterTheme: ""
     Connections {
         target: Niri
         function onStateChanged() {
             const theme = Niri.state ? Niri.state.theme : "";
             if (theme !== "classic" && theme !== "relic" && theme !== "mephisto")
                 return;
-            if (Config.settingsUi.skin !== theme)
-                Config.settingsUi.skin = theme;
+            if (root._lastAdapterTheme === "") {
+                root._lastAdapterTheme = theme;
+                return;
+            }
+            if (theme !== root._lastAdapterTheme) {
+                root._lastAdapterTheme = theme;
+                if (Config.settingsUi.skin !== theme)
+                    Config.settingsUi.skin = theme;
+            }
         }
     }
 }
