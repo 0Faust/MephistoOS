@@ -240,7 +240,7 @@ def safe_members(tar):
 
 def install_archive(entry):
     data = fetch(entry["url"], entry["sha256"])
-    with tempfile.TemporaryDirectory(prefix="angelos-cursor-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="mephistoos-cursor-") as tmp:
         with tarfile.open(fileobj=io.BytesIO(data)) as tar:
             tar.extractall(tmp, members=list(safe_members(tar)), filter="data")
         # the theme root is the directory holding cursors/

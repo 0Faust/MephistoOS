@@ -64,7 +64,7 @@ MARK = "written by MephistoOS"
 STATE = Path(os.environ.get("XDG_RUNTIME_DIR") or BASE) / "angelos-discord.json"
 APPS = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share") / "applications"
 # the page Discord's app is (the tests point it at a page of their own)
-URL_MATCH = os.environ.get("ANGELOS_DISCORD_URL_MATCH", "discord.com")
+URL_MATCH = os.environ.get("MEPHISTO_DISCORD_URL_MATCH", "discord.com")
 FLATPAK = "com.discordapp.Discord"
 VAR = HOME / ".var/app"
 CFG = HOME / ".config"
@@ -469,7 +469,7 @@ def asar_vencord(path):
 
 def discord():
     """How Discord is started here, and whether Vencord sits in it: {"cmd": […], "kind", "vencord"}"""
-    cmd = os.environ.get("ANGELOS_DISCORD_CMD")
+    cmd = os.environ.get("MEPHISTO_DISCORD_CMD")
     if cmd:
         return {"cmd": cmd.split(), "kind": "test", "vencord": False, "clients": []}
     for b in DISCORD_BINS:
@@ -503,7 +503,7 @@ def free_port():
 
 
 def notify(text):
-    if shutil.which("notify-send") and not os.environ.get("ANGELOS_TEST"):
+    if shutil.which("notify-send") and not os.environ.get("MEPHISTO_TEST"):
         subprocess.run(["notify-send", "-a", "MephistoOS", "Discord", text], capture_output=True)
     print(text, file=sys.stderr)
 
@@ -762,7 +762,7 @@ def launcher(on):
         if line.strip() == "[Desktop Entry]":
             out.append("X-MephistoOS=discord")
     write(dest, "\n".join(out) + "\n")
-    if shutil.which("update-desktop-database") and not os.environ.get("ANGELOS_TEST"):
+    if shutil.which("update-desktop-database") and not os.environ.get("MEPHISTO_TEST"):
         subprocess.run(["update-desktop-database", str(APPS)], capture_output=True)
     return {"ok": True, "launcher": True, "file": str(dest)}
 

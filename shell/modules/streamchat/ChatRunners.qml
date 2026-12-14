@@ -31,7 +31,7 @@ PanelWindow {
     implicitHeight: Theme.u * 96 + Theme.sizeTiny * 2
     color: "transparent"
     mask: Region {}
-    WlrLayershell.namespace: "angelos-chat-runners"
+    WlrLayershell.namespace: "mephistoos-chat-runners"
     WlrLayershell.layer: WlrLayer.Overlay
     RightClickGuard {}
 
@@ -41,7 +41,7 @@ PanelWindow {
     function applyViewersOnly() {
         if (Niri.nativeMinimize)
             Niri.action("SetCastOnlyLayer", {
-                "namespace": "angelos-chat-runners",
+                "namespace": "mephistoos-chat-runners",
                 "on": viewersOnly
             });
     }

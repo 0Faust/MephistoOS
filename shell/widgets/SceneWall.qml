@@ -386,7 +386,7 @@ Item {
     property var near: null
     Process {
         running: root.scene !== null && root.dir !== "" && root.nearPath === ""
-        command: ["python3", Quickshell.shellDir + "/scripts/scene-depth.py", root.dir, (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/angelos/scene-depth"]
+        command: ["python3", Quickshell.shellDir + "/scripts/scene-depth.py", root.dir, (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/mephistoos/scene-depth"]
         stdout: StdioCollector {
             onStreamFinished: root.nearPath = text.trim() || "none"
         }
@@ -465,7 +465,7 @@ Item {
     }
     Process {
         running: root.scene !== null && root.dir !== "" && root.flexPath === ""
-        command: ["python3", Quickshell.shellDir + "/scripts/scene-hold.py", root.dir, (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/angelos/scene-hold"]
+        command: ["python3", Quickshell.shellDir + "/scripts/scene-hold.py", root.dir, (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/mephistoos/scene-hold"]
         stdout: StdioCollector {
             onStreamFinished: root.flexPath = text.trim() || "none"
         }

@@ -37,7 +37,7 @@ USER_DIR = CONFIG / "autostart"
 SYSTEM_DIRS = [Path(d) / "autostart" for d in (os.environ.get("XDG_CONFIG_DIRS") or "/etc/xdg").split(":") if d]
 DATA_DIRS = [Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share")] + \
             [Path(d) for d in (os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share").split(":") if d]
-LANG = (os.environ.get("ANGELOS_LANG") or os.environ.get("LANG") or "en")[:2].lower()
+LANG = (os.environ.get("MEPHISTO_LANG") or os.environ.get("LANG") or "en")[:2].lower()
 MARK = "X-MephistoOS-Autostart"
 
 

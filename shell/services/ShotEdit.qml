@@ -34,9 +34,9 @@ Singleton {
     property var scanner: null
     readonly property bool copyingMasked: maskedCopy.running
     readonly property bool wanted: Config.capture.shotPreview !== false
-    readonly property string shotsDir: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/angelos/shots"
+    readonly property string shotsDir: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/mephistoos/shots"
     readonly property bool draft: temp && path.startsWith(shotsDir + "/shot-draft-")
-    readonly property string dir: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/angelos/shot-edit"
+    readonly property string dir: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/mephistoos/shot-edit"
     readonly property string script: Quickshell.shellPath("scripts/shot_edit.py")
     readonly property string privacyScript: Quickshell.shellPath("scripts/shot_privacy.py")
     readonly property string folder: (Config.capture.shotDir || "~/Pictures/Screenshots").replace(/^~/, Quickshell.env("HOME"))

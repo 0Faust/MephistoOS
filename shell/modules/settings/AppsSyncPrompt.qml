@@ -24,7 +24,7 @@ PanelWindow {
     implicitHeight: dialog.height + rim * 2
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
-    WlrLayershell.namespace: "angelos-apps"
+    WlrLayershell.namespace: "mephistoos-apps"
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.keyboardFocus: visible ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 

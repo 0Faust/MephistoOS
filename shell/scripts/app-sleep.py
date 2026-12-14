@@ -14,7 +14,7 @@ Never: the --never list (Spotify, terminals with agents in them, Steam and its g
 OBS…), X11 programs (niri knows only xwayland-satellite's pid for them), the shell, niri.
 
 Everything is woken when this script ends — SIGTERM, the shell gone (PR_SET_PDEATHSIG) —
-and on start, whatever a killed copy left asleep ($XDG_RUNTIME_DIR/angelos/app-sleep.json).
+and on start, whatever a killed copy left asleep ($XDG_RUNTIME_DIR/mephistoos/app-sleep.json).
 
   app-sleep.py [--after MIN] [--nap a,b] [--never a,b]
   stdin:  "wake" — everything up now (the tray, a notification…)
@@ -31,7 +31,7 @@ import threading
 import time
 
 APP_SLICE = "/sys/fs/cgroup/user.slice/user-%d.slice/user@%d.service/app.slice" % (os.getuid(), os.getuid())
-STATE = os.environ.get("APP_SLEEP_STATE") or os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "angelos", "app-sleep.json")
+STATE = os.environ.get("APP_SLEEP_STATE") or os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "mephistoos", "app-sleep.json")
 NAP = {"discord", "vesktop", "telegram", "freshgram", "ayugram", "64gram", "materialgram"}
 NEVER = {"spotify", "kitty", "foot", "alacritty", "wezterm", "konsole", "ghostty", "gnome-terminal", "claude",
          "steam", "steamwebhelper", "gamescope", "wine", "wineserver", "proton", "obs", "resolve", "qemu",

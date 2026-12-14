@@ -30,7 +30,7 @@ Scope {
                 left: true
                 right: true
             }
-            WlrLayershell.namespace: "angelos-mission"
+            WlrLayershell.namespace: "mephistoos-mission"
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 

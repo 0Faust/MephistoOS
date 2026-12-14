@@ -26,7 +26,7 @@ Scope {
             }
             exclusionMode: ExclusionMode.Ignore
             color: "transparent"
-            WlrLayershell.namespace: "angelos-aihub"
+            WlrLayershell.namespace: "mephistoos-aihub"
             WlrLayershell.layer: WlrLayer.Overlay
             // takes input: modal overlay, Esc or click outside closes it
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive

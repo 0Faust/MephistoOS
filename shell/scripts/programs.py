@@ -46,7 +46,7 @@ HERE = Path(__file__).resolve().parent
 HOME = Path.home()
 DATA_HOME = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share")
 DATA_DIRS = [DATA_HOME] + [Path(d) for d in (os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share").split(":") if d]
-LANG = (os.environ.get("ANGELOS_LANG") or os.environ.get("LANG") or "en")[:2].lower()
+LANG = (os.environ.get("MEPHISTO_LANG") or os.environ.get("LANG") or "en")[:2].lower()
 RU = LANG == "ru"
 CACHE = Path("/var/cache/pacman/pkg")
 STATE_DIR = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state") / "angelos"
@@ -475,7 +475,7 @@ def remember_removed(pkgs, catalog_ids=()):
 
 
 # what an author's app does for MephistoOS itself: said next to it among the extras
-ANGELOS_USES = {
+MEPHISTO_USES = {
     "com.github.wwmm.easyeffects": ("на ней держится эквалайзер на панели", "the bar's equaliser runs on it"),
     "easyeffects": ("на ней держится эквалайзер на панели", "the bar's equaliser runs on it"),
     "com.obsproject.Studio": ("режим стрима MephistoOS следит за ней", "MephistoOS's stream mode follows it"),
@@ -528,7 +528,7 @@ def bloat_status():
                     locked = use[r["pkg"]]
                 if not locked and others:
                     locked = t("нужна для: ", "needed by: ") + ", ".join(others[:3])
-                uses = ANGELOS_USES.get(r["pkg"])
+                uses = MEPHISTO_USES.get(r["pkg"])
                 items.append({"item": r["item"], "pkg": r["pkg"], "name": r["names"][0],
                               "note": t(*uses) if uses else ", ".join(r["names"][1:3]),
                               "size": r["size"], "locked": locked, "catalog": r["catalog"]})

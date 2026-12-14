@@ -39,7 +39,7 @@ Singleton {
     FileView {
         path: Quickshell.shellDir + "/data/settings-news.json"
         printErrors: false
-        watchChanges: Quickshell.env("ANGELOS_DEV") === "1"
+        watchChanges: Quickshell.env("MEPHISTO_DEV") === "1"
         onFileChanged: reload()
         onLoaded: {
             try {

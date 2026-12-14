@@ -198,7 +198,7 @@ Singleton {
         id: lister
         command: ["python3", root.script, "list", "--repo", Updates.repo || ""]
         environment: ({
-                "ANGELOS_LANG": I18n.english ? "en" : "ru"
+                "MEPHISTO_LANG": I18n.english ? "en" : "ru"
             })
         stdout: StdioCollector {
             onStreamFinished: {
@@ -225,7 +225,7 @@ Singleton {
         id: bloater
         command: ["python3", root.script, "bloat-status"]
         environment: ({
-                "ANGELOS_LANG": I18n.english ? "en" : "ru"
+                "MEPHISTO_LANG": I18n.english ? "en" : "ru"
             })
         stdout: StdioCollector {
             onStreamFinished: {
@@ -248,7 +248,7 @@ Singleton {
     Process {
         id: planner
         environment: ({
-                "ANGELOS_LANG": I18n.english ? "en" : "ru"
+                "MEPHISTO_LANG": I18n.english ? "en" : "ru"
             })
         stdout: StdioCollector {
             onStreamFinished: {
@@ -268,7 +268,7 @@ Singleton {
     Process {
         id: runner
         environment: ({
-                "ANGELOS_LANG": I18n.english ? "en" : "ru"
+                "MEPHISTO_LANG": I18n.english ? "en" : "ru"
             })
         stdout: SplitParser {
             onRead: line => {

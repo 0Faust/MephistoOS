@@ -20,7 +20,7 @@ Singleton {
     property var log: []
     readonly property bool building: builder.running
     // what this running shell actually uses
-    readonly property string active: Quickshell.env("QSG_RHI_BACKEND") === "vulkan" ? "vulkan" : (Quickshell.env("QT_PLUGIN_PATH") || "").includes("/angelos/qt/") ? "patched" : "stock"
+    readonly property string active: Quickshell.env("QSG_RHI_BACKEND") === "vulkan" ? "vulkan" : (Quickshell.env("QT_PLUGIN_PATH") || "").includes("/mephistoos/qt/") ? "patched" : "stock"
 
     function setMode(m) {
         if (!["auto", "vulkan", "opengl"].includes(m))

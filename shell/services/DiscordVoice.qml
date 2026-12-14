@@ -13,7 +13,7 @@ import qs.config
 Singleton {
     id: root
 
-    readonly property bool wanted: Config.ready && (Config.discord.crew || DesktopWidgets.widgets.some(w => w.type === "discord")) && Quickshell.env("ANGELOS_TEST") !== "1"
+    readonly property bool wanted: Config.ready && (Config.discord.crew || DesktopWidgets.widgets.some(w => w.type === "discord")) && Quickshell.env("MEPHISTO_TEST") !== "1"
     // The crash watcher (below) is worth its 14 MB only where Discord is around: it reads
     // coredumps, and there is no crash to read when Discord has not run today. Half an
     // hour of keep per sighting — a crash is the moment the window goes away, and the
@@ -77,7 +77,7 @@ Singleton {
     // with sound it dies when an app's audio stream goes away (2026-10-21), and an update of
     // Discord or another app can bring that back
     Process {
-        running: (Config.ready && Quickshell.env("ANGELOS_TEST") !== "1" && !Shell.dev) && (root.wanted || root.discordHere || discordKeep.running)
+        running: (Config.ready && Quickshell.env("MEPHISTO_TEST") !== "1" && !Shell.dev) && (root.wanted || root.discordHere || discordKeep.running)
         command: ["python3", Quickshell.shellDir + "/scripts/discord-crash-watch.py"]
         stdout: SplitParser {
             onRead: line => {

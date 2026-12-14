@@ -56,7 +56,7 @@ PanelWindow {
         id: hintRegion
         item: box
     }
-    WlrLayershell.namespace: "angelos-osd"
+    WlrLayershell.namespace: "mephistoos-osd"
     WlrLayershell.layer: WlrLayer.Overlay
 
     BackgroundEffect.blurRegion: Config.appearance.blur ? blurRegion : null

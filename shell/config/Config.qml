@@ -20,7 +20,7 @@ Singleton {
     property bool newConfig: false
     // a second process that only reads the settings (the screenshot overlay's, services/CircleHost):
     // it never writes settings.json, nor repairs or backs it up — the shell does
-    readonly property bool readOnly: Quickshell.env("ANGELOS_CONFIG_READONLY") === "1"
+    readonly property bool readOnly: Quickshell.env("MEPHISTO_CONFIG_READONLY") === "1"
     // settings.json is read and it parsed. One that doesn't parse (cut short by a crash or a
     // power cut: it is written in place) is put right first, see JsonRescue — read as it was
     // it meant "every default", and that was written back a moment later
@@ -193,7 +193,7 @@ Singleton {
     function _firstLanguage(saved) {
         if (saved && ((saved.appearance && typeof saved.appearance.language === "string") || (saved.setup && saved.setup.complete)))
             return;
-        const locale = String(Quickshell.env("ANGELOS_LANG") || Quickshell.env("LC_ALL") || Quickshell.env("LC_MESSAGES") || Quickshell.env("LANG") || Qt.locale().name || "");
+        const locale = String(Quickshell.env("MEPHISTO_LANG") || Quickshell.env("LC_ALL") || Quickshell.env("LC_MESSAGES") || Quickshell.env("LANG") || Qt.locale().name || "");
         const lang = /^ru/i.test(locale) ? "ru" : "en";
         if (adapter.appearance.language !== lang)
             adapter.appearance.language = lang;
@@ -269,7 +269,7 @@ Singleton {
         path: root.dir + "/settings.json"
         onRescued: restored => {
             file.reload();
-            if (Quickshell.env("ANGELOS_TEST") !== "1")
+            if (Quickshell.env("MEPHISTO_TEST") !== "1")
                 tellRepaired.start();
         }
     }

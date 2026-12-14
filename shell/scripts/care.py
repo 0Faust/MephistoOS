@@ -31,7 +31,7 @@ CACHE = Path(os.environ.get("XDG_CACHE_HOME") or HOME / ".cache")
 DATA = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share")
 DAY = 86400
 OLD = 30 * DAY
-LANG = (os.environ.get("ANGELOS_LANG") or os.environ.get("LANG") or "en")[:2].lower()
+LANG = (os.environ.get("MEPHISTO_LANG") or os.environ.get("LANG") or "en")[:2].lower()
 JOURNAL_KEEP = 500 * 1024 * 1024
 
 # caches that fill themselves again — their files older than OLD go (content-addressed: a missing

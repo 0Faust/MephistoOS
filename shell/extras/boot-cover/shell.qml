@@ -9,8 +9,8 @@ import "HaloCat.js" as Cat
 // in — is never seen, on the stream either. A quickshell of its own, small and quick to start;
 // `angelos cover` runs it from a copy in the runtime dir with the Halo's RunCat cat
 // (modules/halo/HaloCat.js) beside it. It goes when the new shell is ready (it touches
-// $ANGELOS_COVER_READY), on a click, or after 45 s whatever happens. The look (colours, font,
-// the words) is the last shell's, from $ANGELOS_COVER_LOOK; the login's Y2K show
+// $MEPHISTO_COVER_READY), on a click, or after 45 s whatever happens. The look (colours, font,
+// the words) is the last shell's, from $MEPHISTO_COVER_LOOK; the login's Y2K show
 // (modules/y2k/BootScreen) comes up over it.
 ShellRoot {
     id: root
@@ -24,7 +24,7 @@ ShellRoot {
     readonly property color accent: look.accent || "#ff6ec7"
 
     FileView {
-        path: Quickshell.env("ANGELOS_COVER_LOOK") || ""
+        path: Quickshell.env("MEPHISTO_COVER_LOOK") || ""
         blockLoading: true
         printErrors: false
         onLoaded: {
@@ -34,7 +34,7 @@ ShellRoot {
         }
     }
     FileView {
-        path: Quickshell.env("ANGELOS_COVER_MESSAGE") || ""
+        path: Quickshell.env("MEPHISTO_COVER_MESSAGE") || ""
         blockLoading: true
         watchChanges: true
         printErrors: false
@@ -51,7 +51,7 @@ ShellRoot {
         }
     }
     FileView {
-        path: Quickshell.env("ANGELOS_COVER_READY") || ""
+        path: Quickshell.env("MEPHISTO_COVER_READY") || ""
         watchChanges: true
         printErrors: false
         onFileChanged: {
@@ -91,7 +91,7 @@ ShellRoot {
 
     Variants {
         model: {
-            const names = (Quickshell.env("ANGELOS_SCREENS") || "").split(",").filter(Boolean);
+            const names = (Quickshell.env("MEPHISTO_SCREENS") || "").split(",").filter(Boolean);
             return names.length ? Quickshell.screens.filter(screen => names.includes(screen.name)) : Quickshell.screens;
         }
         PanelWindow {
@@ -106,7 +106,7 @@ ShellRoot {
             }
             exclusionMode: ExclusionMode.Ignore
             // takes input: a cover — a click on it sends it away (no clicks into a half-built desktop)
-            WlrLayershell.namespace: "angelos-boot-cover"
+            WlrLayershell.namespace: "mephistoos-boot-cover"
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
             color: "transparent"

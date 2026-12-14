@@ -5,17 +5,17 @@
 # try (`angelos rescue` by hand): the reason from the log, another try, the way back to before
 # the last update (the snapshot Settings → Updates takes), the log, a report.
 #   rescue.sh [--why]        --why: only print the reason and leave
-# Environment (tests): ANGELOS_UNIT, ANGELOS_RESCUE_LOG (a file read instead of the journal),
-# ANGELOS_LANG (ru | en).
+# Environment (tests): MEPHISTO_UNIT, MEPHISTO_RESCUE_LOG (a file read instead of the journal),
+# MEPHISTO_LANG (ru | en).
 set -uo pipefail
 SHELL_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 CONF_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/angelos"
 RUN_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/angelos"
-UNIT="${ANGELOS_UNIT:-angelos.service}"
+UNIT="${MEPHISTO_UNIT:-angelos.service}"
 ANGELOS="$SHELL_DIR/bin/angelos"
 
 # the language of the shell (settings.json), of the system when it was never picked
-lang="${ANGELOS_LANG:-}"
+lang="${MEPHISTO_LANG:-}"
 [[ -n "$lang" ]] || lang="$(sed -n 's/.*"language": *"\([a-z]*\)".*/\1/p' "$CONF_DIR/settings.json" 2>/dev/null | head -n 1)"
 if [[ "$lang" != ru && "$lang" != en ]]; then
   case "${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}" in ru*) lang=ru ;; *) lang=en ;; esac
@@ -24,8 +24,8 @@ _() { if [[ "$lang" == ru ]]; then printf '%s' "$1"; else printf '%s' "$2"; fi; 
 say() { printf '  %s\n' "$(_ "$1" "$2")"; }
 
 log_tail() {
-  if [[ -n "${ANGELOS_RESCUE_LOG:-}" ]]; then
-    tail -n 400 -- "$ANGELOS_RESCUE_LOG" 2>/dev/null
+  if [[ -n "${MEPHISTO_RESCUE_LOG:-}" ]]; then
+    tail -n 400 -- "$MEPHISTO_RESCUE_LOG" 2>/dev/null
   else
     journalctl --user -u "$UNIT" -n 400 -o cat --no-pager 2>/dev/null
   fi | sed 's/\x1b\[[0-9;]*m//g'

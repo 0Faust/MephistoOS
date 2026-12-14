@@ -67,7 +67,7 @@ Scope {
             }
             exclusionMode: ExclusionMode.Ignore
             color: Theme.desk
-            WlrLayershell.namespace: "angelos-setup"
+            WlrLayershell.namespace: "mephistoos-setup"
             WlrLayershell.layer: root.foreignAuth ? WlrLayer.Bottom : WlrLayer.Overlay
             // takes input: the wizard holds the desktop until it is done (or closed, opened again);
             // the keys go to the questions (dev runs sit next to a live session: on demand) —

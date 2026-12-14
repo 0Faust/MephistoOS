@@ -24,10 +24,10 @@
 set -Eeuo pipefail
 export GIT_TERMINAL_PROMPT=0        # never wait for a login prompt in a shell-driven run
 
-UPSTREAM_NAME="${ANGELOS_UPSTREAM_REMOTE:-upstream}"
-UPSTREAM_URL="${ANGELOS_UPSTREAM_URL:-https://github.com/MixaDoDs/AngelOS-Dotfiles.git}"
-FORK_URL="${ANGELOS_FORK_URL:-https://github.com/0Faust/MephistoOS.git}"
-HELPER="${ANGELOS_UPSTREAM_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/angelos/upstream-dotfiles}"
+UPSTREAM_NAME="${MEPHISTO_UPSTREAM_REMOTE:-upstream}"
+UPSTREAM_URL="${MEPHISTO_UPSTREAM_URL:-https://github.com/MixaDoDs/AngelOS-Dotfiles.git}"
+FORK_URL="${MEPHISTO_FORK_URL:-https://github.com/0Faust/MephistoOS.git}"
+HELPER="${MEPHISTO_UPSTREAM_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/angelos/upstream-dotfiles}"
 MARKER_NAME="angelos-upstream-synced"
 # the paths the fork's history no longer has (the cleanup): a commit of upstream that touches only
 # these has nothing for us and is skipped instead of stopping the sync
@@ -47,7 +47,7 @@ norm() {
   printf '%s' "$u"
 }
 
-REPO="$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel 2>/dev/null || echo "${ANGELOS_REPO:-$HOME/MephistoOS-Dotfiles}")"
+REPO="$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel 2>/dev/null || echo "${MEPHISTO_REPO:-$HOME/MephistoOS-Dotfiles}")"
 [[ -d "$REPO/.git" ]] || die "$REPO — не репозиторий dotfiles" 2
 MARKER="$(git -C "$REPO" rev-parse --git-path "$MARKER_NAME")"
 [[ "$MARKER" == /* ]] || MARKER="$REPO/$MARKER"
@@ -167,7 +167,7 @@ done
 say "новых правок: ${#PICKS[@]}"
 
 if ((DRY)); then
-  TMP="$(mktemp -d /tmp/angelos-sync-dry.XXXXXX)"
+  TMP="$(mktemp -d /tmp/mephistoos-sync-dry.XXXXXX)"
   trap 'rm -rf "$TMP"' EXIT
   dry_ok=0
   dry_conflict=0
@@ -207,7 +207,7 @@ DIRTY="$(git -C "$REPO" status --porcelain || true)"
 [[ -z "$DIRTY" ]] \
   || die "в рабочей папке есть незакоммиченные изменения: сначала закоммитьте или уберите их" 3
 
-TMP="$(mktemp -d /tmp/angelos-sync.XXXXXX)"
+TMP="$(mktemp -d /tmp/mephistoos-sync.XXXXXX)"
 trap 'rm -rf "$TMP"' EXIT
 
 BEFORE="$(git -C "$REPO" rev-parse HEAD)"

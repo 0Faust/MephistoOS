@@ -95,7 +95,7 @@ Singleton {
     // through a restart of the shell (it came back at once after each, 16.10), not a reboot
     FileView {
         id: hiddenKept
-        path: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/angelos/halo-hidden"
+        path: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/mephistoos/halo-hidden"
         blockLoading: true
         printErrors: false
     }
@@ -330,7 +330,7 @@ Singleton {
         }
         // two names in turn: the next cover is a new source for the quantizer
         coverTurn = 1 - coverTurn;
-        const path = (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/angelos/halo-cover-" + coverTurn;
+        const path = (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/mephistoos/halo-cover-" + coverTurn;
         coverGet.want = u;
         coverGet.path = path;
         coverGet.running = false;

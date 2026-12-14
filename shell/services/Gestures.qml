@@ -112,7 +112,7 @@ Singleton {
         Config.setIn(Config.gestures, "map", g, a === defaults[g] ? undefined : a);
     }
 
-    readonly property bool wanted: Config.ready && Config.gestures.enabled && (Laptop.hasTouchpad || Quickshell.env("ANGELOS_LAPTOP_STAND") === "1") && (!Shell.dev || Quickshell.env("ANGELOS_LAPTOP_STAND") === "1")
+    readonly property bool wanted: Config.ready && Config.gestures.enabled && (Laptop.hasTouchpad || Quickshell.env("MEPHISTO_LAPTOP_STAND") === "1") && (!Shell.dev || Quickshell.env("MEPHISTO_LAPTOP_STAND") === "1")
 
     function run(g) {
         last = g;

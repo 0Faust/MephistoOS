@@ -40,8 +40,8 @@
 # current keyboard layouts are passed through so they survive.
 set -Eeuo pipefail
 say() { printf '» %s\n' "$*"; }
-# the messages in the shell's language (ANGELOS_LANG, Settings → Account), else the session's
-case "${ANGELOS_LANG:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}" in ru*) UI=ru ;; *) UI=en ;; esac
+# the messages in the shell's language (MEPHISTO_LANG, Settings → Account), else the session's
+case "${MEPHISTO_LANG:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}" in ru*) UI=ru ;; *) UI=en ;; esac
 _() { if [[ "$UI" == ru ]]; then printf '%s' "$2"; else printf '%s' "$1"; fi; }
 OFFICIAL="https://github.com/MixaDoDs/AngelOS-Dotfiles"
 FORK="https://github.com/0Faust/MephistoOS"
@@ -403,7 +403,7 @@ if [[ -e "$CONF/systemd/user/kit-update.path" || -L "$HOME/.local/bin/kit" || -d
   rm -f "$HOME/.local/bin/niri-game-mode.angelos-orig" "$HOME"/.local/bin/niri-game-mode.bak.*
 fi
 
-# Older fork revisions may not understand ANGELOS_KEEP_DOTFILES_SOURCE. Preserve
+# Older fork revisions may not understand MEPHISTO_KEEP_DOTFILES_SOURCE. Preserve
 # the original channel marker even if their installer changes it or fails.
 if ((FORK_MODE)); then
   fork_marker="$CONF/angelos/dotfiles-source"
@@ -424,12 +424,12 @@ if ((FORK_MODE)); then
 fi
 STAGE=install
 say "$(_ "running the installer (no packages, SDDM or services)" "запускаю установщик (без пакетов, SDDM и служб)")"
-# ANGELOS_RESTART=shell: the running shell asks about the restart itself (UpdatePrompt);
+# MEPHISTO_RESTART=shell: the running shell asks about the restart itself (UpdatePrompt);
 # DOTFILES_STAMP: its *.bak.<stamp> backups belong to this attempt; VALIDATE_NIRI=0:
 # niri is validated once, below, after the wiring
 # its output goes to the log as it comes, and into the snapshot for later (install.log)
 ilog="$B/install.log"
-if ! { env ANGELOS_KEEP_DOTFILES_SOURCE="$FORK_MODE" ANGELOS_RESTART=shell DOTFILES_MODE=full DESKTOP_SHELL=angelos SKIP_PACKAGES=1 INSTALL_SDDM=0 INSTALL_VOXTYPE=0 \
+if ! { env MEPHISTO_KEEP_DOTFILES_SOURCE="$FORK_MODE" MEPHISTO_RESTART=shell DOTFILES_MODE=full DESKTOP_SHELL=angelos SKIP_PACKAGES=1 INSTALL_SDDM=0 INSTALL_VOXTYPE=0 \
          DOWNLOAD_VOXTYPE_MODEL=0 INSTALL_WALLPAPERS=0 INSTALL_FLATPAK=0 ENABLE_SERVICES=0 DOTFILES_STAMP="$STAMP" VALIDATE_NIRI=0 \
          "${kb_env[@]}" bash ./install.sh </dev/null 2>&1; } | tee "$ilog"; then
   code="${PIPESTATUS[0]}"

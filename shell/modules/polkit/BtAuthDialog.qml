@@ -28,7 +28,7 @@ Scope {
             }
             exclusionMode: ExclusionMode.Ignore
             color: "transparent"
-            WlrLayershell.namespace: "angelos-bt-auth"
+            WlrLayershell.namespace: "mephistoos-bt-auth"
             WlrLayershell.layer: WlrLayer.Overlay
             // takes input: modal Bluetooth pairing confirmation / PIN prompt
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive

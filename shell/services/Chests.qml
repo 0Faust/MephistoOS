@@ -108,7 +108,7 @@ Singleton {
     Timer {
         interval: 3 * 60 * 1000
         repeat: true
-        running: Config.ready && Story.enabled && !Shell.dev && Quickshell.env("ANGELOS_TEST") !== "1"
+        running: Config.ready && Story.enabled && !Shell.dev && Quickshell.env("MEPHISTO_TEST") !== "1"
         onTriggered: {
             const day = new Date().toDateString();
             if (!root.freeReady || Shell.locked || Shell.setupLocked || root.open || Config.lock.chestNotified === day || StreamMode.active)

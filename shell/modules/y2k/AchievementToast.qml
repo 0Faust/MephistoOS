@@ -132,7 +132,7 @@ Scope {
             exclusiveZone: 0
             color: "transparent"
             WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.namespace: "angelos-achievement"
+            WlrLayershell.namespace: "mephistoos-achievement"
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
             // the card: hover holds it, a click opens the page (or the diary)

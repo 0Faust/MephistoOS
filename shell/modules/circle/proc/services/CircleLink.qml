@@ -7,7 +7,7 @@ import qs.config
 import qs.services
 
 // The overlay process's line to the shell (services/CircleHost, the other end): JSON lines over
-// $XDG_RUNTIME_DIR/angelos/circle.sock. The shell says when to open (with what niri shows on that
+// $XDG_RUNTIME_DIR/mephistoos/circle.sock. The shell says when to open (with what niri shows on that
 // screen, where a saved shot's picture will be, the bar's edge) and how things are (stream, calm
 // motion, privacy); the overlay hands back what only the shell does: saving, the island, Quick
 // Share, Settings. The shell gone, this process goes too (the shell starts it again).
@@ -112,7 +112,7 @@ Singleton {
     Socket {
         id: sock
         // CircleHost gives it (the dev stand's shell has a socket of its own)
-        path: Quickshell.env("ANGELOS_CIRCLE_SOCK") || (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/angelos/circle.sock"
+        path: Quickshell.env("MEPHISTO_CIRCLE_SOCK") || (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/mephistoos/circle.sock"
         onConnectedChanged: {
             if (connected) {
                 root._was = true;

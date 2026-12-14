@@ -31,7 +31,7 @@ Scope {
             color: "transparent"
             WlrLayershell.layer: WlrLayer.Overlay
             // takes input: the snapshot lens: a click puts it away
-            WlrLayershell.namespace: "angelos-lens"
+            WlrLayershell.namespace: "mephistoos-lens"
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 
             // where the pointer is: the last spot MephistoOS knows until it moves here

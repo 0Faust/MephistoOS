@@ -29,9 +29,9 @@ Singleton {
         holders = Math.max(0, holders - 1);
     }
     // the UI self-tests ask no real device; a stand's and a test's devices are emulators
-    // (ANGELOS_DEVICES_FAKE = idle | asleep)
-    readonly property bool testing: Quickshell.env("ANGELOS_TEST") === "1"
-    readonly property string fake: Quickshell.env("ANGELOS_DEVICES_FAKE") || ""
+    // (MEPHISTO_DEVICES_FAKE = idle | asleep)
+    readonly property bool testing: Quickshell.env("MEPHISTO_TEST") === "1"
+    readonly property string fake: Quickshell.env("MEPHISTO_DEVICES_FAKE") || ""
     readonly property bool wanted: holders > 0 && (!testing || fake !== "")
 
     // ---- what the helper told ----

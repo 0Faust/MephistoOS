@@ -18,7 +18,7 @@ import qs.config
 Singleton {
     id: root
 
-    readonly property bool live: Config.ready && !Config.readOnly && !Shell.dev && Quickshell.env("ANGELOS_TEST") !== "1"
+    readonly property bool live: Config.ready && !Config.readOnly && !Shell.dev && Quickshell.env("MEPHISTO_TEST") !== "1"
     readonly property string want: profileFor(Config.settingsUi.skin)
     property string profile: ""             // the one in front (keyprofile.py status)
     property string error: ""

@@ -226,7 +226,7 @@ Scope {
             color: "transparent"
             mask: Region {}
             WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.namespace: "angelos-gate"
+            WlrLayershell.namespace: "mephistoos-gate"
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
             readonly property bool playing: root.phase === "play"

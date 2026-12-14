@@ -12,7 +12,7 @@
 # the stand-ins of modules/circle/proc/services and config (saving, the island, Quick Share,
 # Settings go back to the shell over modules/circle/proc/services/CircleLink). Built anew each
 # start, so files an update adds or drops are seen. Settings are read, never written
-# (ANGELOS_CONFIG_READONLY: config/Config.qml).
+# (MEPHISTO_CONFIG_READONLY: config/Config.qml).
 set -eu
 DIR="${1:?shell dir}"
 ROOT="${2:?root dir}"
@@ -40,5 +40,5 @@ ln -s "$STUBS/Root.qml" "$ROOT/shell.qml"
 QS="$(readlink "/proc/$PPID/exe" 2>/dev/null || true)"
 case "${QS##*/}" in quickshell*) ;; *) QS=qs ;; esac
 
-export ANGELOS_CONFIG_READONLY=1
+export MEPHISTO_CONFIG_READONLY=1
 exec "$QS" -p "$ROOT" -n

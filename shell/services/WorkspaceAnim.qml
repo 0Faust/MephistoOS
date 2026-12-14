@@ -343,7 +343,7 @@ Singleton {
     }
 
     // `angelos ws …` (and `angelos alttab …`) from the niri keybinds land here (a few ms instead of `qs ipc`)
-    readonly property string runtimeDir: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/angelos"
+    readonly property string runtimeDir: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/mephistoos"
     readonly property string socketPath: runtimeDir + (Shell.dev ? "/ctl-dev.sock" : "/ctl.sock")
     property bool socketReady: false
     Process {

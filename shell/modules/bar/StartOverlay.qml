@@ -47,7 +47,7 @@ Variants {
         }
         exclusionMode: ExclusionMode.Ignore
         color: "transparent"
-        WlrLayershell.namespace: "angelos-start"
+        WlrLayershell.namespace: "mephistoos-start"
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.keyboardFocus: open ? (Shell.dev ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.Exclusive) : WlrKeyboardFocus.None
 

@@ -40,7 +40,7 @@ Scope {
                 exclusionMode: ExclusionMode.Normal
                 exclusiveZone: 0
                 color: "transparent"
-                WlrLayershell.namespace: "angelos-sidebar-tab"
+                WlrLayershell.namespace: "mephistoos-sidebar-tab"
                 WlrLayershell.layer: WlrLayer.Top
 
                 // where the tab sits on the screen (for turning drag positions into screen points)
@@ -127,7 +127,7 @@ Scope {
                 exclusiveZone: 0
                 color: "transparent"
                 mask: Region {}
-                WlrLayershell.namespace: "angelos-sidebar-ghost"
+                WlrLayershell.namespace: "mephistoos-sidebar-ghost"
                 WlrLayershell.layer: WlrLayer.Overlay
 
                 readonly property bool gv: Sidebar.ghostEdge === "left" || Sidebar.ghostEdge === "right"
@@ -201,7 +201,7 @@ Scope {
                 exclusionMode: ExclusionMode.Normal
                 exclusiveZone: 0
                 color: "transparent"
-                WlrLayershell.namespace: "angelos-sidebar"
+                WlrLayershell.namespace: "mephistoos-sidebar"
                 WlrLayershell.layer: WlrLayer.Top
                 WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
                 // open: a click anywhere beside it shuts it (the phone: its lid); the phone shut

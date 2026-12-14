@@ -367,7 +367,7 @@ CatPage {
         property string pick: "stream"           // the look shown in the preview
         property string screenKind: "wide"
         property string log: ""
-        readonly property string previewDir: (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/angelos/sddm/preview"
+        readonly property string previewDir: (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/mephistoos/sddm/preview"
         readonly property var looks: [
             {
                 "id": "stream",

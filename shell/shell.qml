@@ -39,7 +39,7 @@ import qs.widgets
 // MephistoOS — real MephistoOS shell, adapted to Umbriel via the adapter.
 ShellRoot {
     id: root
-    settings.watchFiles: Quickshell.env("ANGELOS_DEV") === "1"
+    settings.watchFiles: Quickshell.env("MEPHISTO_DEV") === "1"
     // Defer secondary overlay loaders until after Theme/Config/Bar finish startup
     // so no secondary singleton can trigger recursive Theme creation.
     property bool overlaysReady: false

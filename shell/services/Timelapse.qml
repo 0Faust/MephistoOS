@@ -21,7 +21,7 @@ Singleton {
 
     readonly property string frames: Config.home + "/.local/state/mephistoos/timelapse"
     readonly property string outDir: (Config.capture.recordDir || "~/Videos").replace(/^~(?=\/|$)/, Config.home)
-    readonly property bool on: Config.ready && !!Config.capture.timelapse && Capture.canReplay && Shell.primaryName !== "" && Quickshell.env("ANGELOS_TEST") !== "1"
+    readonly property bool on: Config.ready && !!Config.capture.timelapse && Capture.canReplay && Shell.primaryName !== "" && Quickshell.env("MEPHISTO_TEST") !== "1"
     // not while a game runs: grabbing its screen once a second cost the 1 % lows (owner's choice
     // 03.11: a gap in the day's film over games); the day still turns over meanwhile
     readonly property bool recording: on && !Shell.gaming
@@ -181,8 +181,8 @@ Singleton {
     Process {
         id: job
         environment: ({
-                "ANGELOS_MOMENTS_EAR": Config.capture.momentsEar || "",
-                "ANGELOS_MOMENTS_WHISPER": Config.capture.momentsWhisper || ""
+                "MEPHISTO_MOMENTS_EAR": Config.capture.momentsEar || "",
+                "MEPHISTO_MOMENTS_WHISPER": Config.capture.momentsWhisper || ""
             })
         stdout: SplitParser {
             onRead: line => {

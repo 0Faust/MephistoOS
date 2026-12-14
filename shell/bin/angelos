@@ -68,7 +68,7 @@
 SHELL_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/angelos"
 CONF_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/angelos"
 RUN_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/angelos"
-UNIT="${ANGELOS_UNIT:-angelos.service}"   # another name only for tests
+UNIT="${MEPHISTO_UNIT:-angelos.service}"   # another name only for tests
 UNIT_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/$UNIT"
 RECOVERY_STATE="${XDG_STATE_HOME:-$HOME/.local/state}/angelos/qs-recovery"
 
@@ -80,14 +80,14 @@ RECOVERY_STATE="${XDG_STATE_HOME:-$HOME/.local/state}/angelos/qs-recovery"
 # The variables are remembered so apps started from angelOS get the originals back.
 shell_env() {
   mode="$(cat "$CONF_DIR/renderer" 2>/dev/null | tr -cd 'a-z')"
-  export ANGELOS_PRE_QT_PLUGIN_PATH="${QT_PLUGIN_PATH:-}" ANGELOS_PRE_QSG_RHI_BACKEND="${QSG_RHI_BACKEND:-}"
+  export MEPHISTO_PRE_QT_PLUGIN_PATH="${QT_PLUGIN_PATH:-}" MEPHISTO_PRE_QSG_RHI_BACKEND="${QSG_RHI_BACKEND:-}"
   # the shell's own windows (Settings…) draw their own title bars: never Qt's frame around them,
   # also where the apps draw theirs (Golden Gate turns niri's prefer-no-csd off)
-  export ANGELOS_PRE_QT_WAYLAND_DISABLE_WINDOWDECORATION="${QT_WAYLAND_DISABLE_WINDOWDECORATION:-}" QT_WAYLAND_DISABLE_WINDOWDECORATION=1
+  export MEPHISTO_PRE_QT_WAYLAND_DISABLE_WINDOWDECORATION="${QT_WAYLAND_DISABLE_WINDOWDECORATION:-}" QT_WAYLAND_DISABLE_WINDOWDECORATION=1
   # Qt apps may use qt6ct (Settings → Appearance → Qt apps, scripts/qt-theme.py); the
   # shell keeps the GTK platform theme it was made with, apps get theirs back (Shell.childEnv)
   if [ "${QT_QPA_PLATFORMTHEME:-}" = qt6ct ]; then
-    export ANGELOS_PRE_QT_QPA_PLATFORMTHEME=qt6ct QT_QPA_PLATFORMTHEME=gtk3
+    export MEPHISTO_PRE_QT_QPA_PLATFORMTHEME=qt6ct QT_QPA_PLATFORMTHEME=gtk3
   elif [ -z "${QT_QPA_PLATFORMTHEME:-}" ]; then
     # Qt apps off dropped the line from niri's environment (qt-theme.py): no theme means hicolor
     # and no icons of ours (#137)
@@ -97,20 +97,20 @@ shell_env() {
   # (64 on a 16-core machine for the ~35 threads the shell has) and keeps freed pages for 10 s:
   # two arenas, pages back after a second (-140 MB measured, 2026-10-12). glibc's knobs
   # (MALLOC_ARENA_MAX…) do nothing here. Apps get what the session had (Shell.childEnv).
-  export ANGELOS_PRE_MALLOC_CONF="${MALLOC_CONF:-}"
+  export MEPHISTO_PRE_MALLOC_CONF="${MALLOC_CONF:-}"
   export MALLOC_CONF="${MALLOC_CONF:-narenas:2,dirty_decay_ms:1000,background_thread:true}"
   # The Settings window is built ahead and kept hidden (modules/LazyWindows) only with 16 GB of
   # memory or more (~136 MB, opens at once); with less it is built when first opened, and the
-  # eco mode drops it anyway. ANGELOS_SETTINGS_WARM=1 / =0 in the environment decides instead.
-  if [ -z "${ANGELOS_SETTINGS_WARM:-}" ]; then
+  # eco mode drops it anyway. MEPHISTO_SETTINGS_WARM=1 / =0 in the environment decides instead.
+  if [ -z "${MEPHISTO_SETTINGS_WARM:-}" ]; then
     # MemTotal of a 16 GB machine is a little under 16 GiB: 15 GiB and up counts
     if [ "$(awk '/^MemTotal:/ { print $2; exit }' /proc/meminfo 2>/dev/null || echo 0)" -ge 15728640 ] 2>/dev/null; then
-      ANGELOS_SETTINGS_WARM=1
+      MEPHISTO_SETTINGS_WARM=1
     else
-      ANGELOS_SETTINGS_WARM=0
+      MEPHISTO_SETTINGS_WARM=0
     fi
   fi
-  export ANGELOS_SETTINGS_WARM
+  export MEPHISTO_SETTINGS_WARM
   # (QSG_RENDER_LOOP=basic would save another ~40 MB — one render thread — and draw every
   # window at ~60 frames a second whatever the monitor: measured 138 → 63 on 144 Hz. Not set.)
   case "$mode" in
@@ -243,14 +243,14 @@ case "$1" in
     recovery message
     mkdir -p "$d" && cp -f "$SHELL_DIR/extras/boot-cover/shell.qml" "$SHELL_DIR/modules/halo/HaloCat.js" "$d/" || exit 0
     rm -f "$RUN_DIR/cover-ready"
-    ANGELOS_COVER_READY="$RUN_DIR/cover-ready" ANGELOS_COVER_LOOK="$HOME/.cache/angelos/cover-look.json" \
-      ANGELOS_COVER_MESSAGE="$RUN_DIR/qs-recovery/cover-message.json" \
+    MEPHISTO_COVER_READY="$RUN_DIR/cover-ready" MEPHISTO_COVER_LOOK="$HOME/.cache/angelos/cover-look.json" \
+      MEPHISTO_COVER_MESSAGE="$RUN_DIR/qs-recovery/cover-message.json" \
       setsid "$(command -v qs || echo "$HOME/.local/bin/qs")" -p "$d" -n </dev/null >/dev/null 2>&1 &
     echo $! >"$RUN_DIR/cover.pid"
     exit 0 ;;
   run)
     selected="$SHELL_DIR"
-    if [ "${ANGELOS_SERVICE:-}" = 1 ]; then
+    if [ "${MEPHISTO_SERVICE:-}" = 1 ]; then
       prepared=$(recovery begin) && [ -n "$prepared" ] && selected="$prepared"
       rm -f "$RUN_DIR/cover-ready" "$RUN_DIR/qs-recovery/active-copy"
       # systemd kills processes spawned by ExecStartPre before it runs ExecStart.
@@ -261,7 +261,7 @@ case "$1" in
     fi
     shell_env
     # under the service, a watchdog for a shell that stops answering (see guard below)
-    if [ "${ANGELOS_SERVICE:-}" = 1 ] && [ "$(cat "$CONF_DIR/guard" 2>/dev/null | tr -cd 'a-z')" != off ]; then
+    if [ "${MEPHISTO_SERVICE:-}" = 1 ] && [ "$(cat "$CONF_DIR/guard" 2>/dev/null | tr -cd 'a-z')" != off ]; then
       "$0" guard "$$" </dev/null &
     fi
     if [ "$selected" != "$SHELL_DIR" ]; then
@@ -280,7 +280,7 @@ case "$1" in
   # A probe starts a whole quickshell (~40 ms of CPU, and it wakes the shell), so it is
   # asked only when the main thread looks wrong — busy all the tick (spinning, as that
   # hang) or not woken once in it (stuck) — after a miss, and once a minute anyway
-  # (ANGELOS_GUARD_EVERY). The look is two reads of /proc by the shell's builtins: a tick
+  # (MEPHISTO_GUARD_EVERY). The look is two reads of /proc by the shell's builtins: a tick
   # starts nothing but its `sleep`.
   # after a crash Quickshell starts again inside the same process (exec, no new pid): the helpers of
   # the shell that crashed stay its children, their pipes read by nobody, and the new shell starts
@@ -297,9 +297,9 @@ case "$1" in
       kill "$p" 2>/dev/null
     done ;;
   guard)
-    pid="${2:?pid}" misses=0 first="${ANGELOS_GUARD_FIRST:-25}" tick="${ANGELOS_GUARD_TICK:-3}" probe_timeout="${ANGELOS_GUARD_TIMEOUT:-2}"
-    every="${ANGELOS_GUARD_EVERY:-60}" hz="$(getconf CLK_TCK 2>/dev/null || echo 100)" last_cpu="" last_sw="" since=0
-    psi="${ANGELOS_GUARD_PSI:-/proc/pressure}"
+    pid="${2:?pid}" misses=0 first="${MEPHISTO_GUARD_FIRST:-25}" tick="${MEPHISTO_GUARD_TICK:-3}" probe_timeout="${MEPHISTO_GUARD_TIMEOUT:-2}"
+    every="${MEPHISTO_GUARD_EVERY:-60}" hz="$(getconf CLK_TCK 2>/dev/null || echo 100)" last_cpu="" last_sw="" since=0
+    psi="${MEPHISTO_GUARD_PSI:-/proc/pressure}"
     # the main thread now: $state (R, S, T…), $cpu (ticks) and $sw (times it slept), or false
     # when unreadable
     main_thread() {
@@ -410,7 +410,7 @@ case "$1" in
         # the Settings' «Restart the shell» runs this detached: nobody reads stderr there, so the
         # click did nothing at all (#112) — say it on screen, the errors kept in a file
         mkdir -p "$RUN_DIR" && printf '%s\n' "$out" >"$RUN_DIR/restart-errors.txt"
-        case "${ANGELOS_LANG:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}" in
+        case "${MEPHISTO_LANG:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}" in
           ru*) t="Оболочка не перезапущена" b="Она бы не загрузилась: ошибки в QML. Подробности: $RUN_DIR/restart-errors.txt (или angelos restart --force)" ;;
           *) t="The shell was not restarted" b="It would not load: QML errors. Details: $RUN_DIR/restart-errors.txt (or angelos restart --force)" ;;
         esac
@@ -495,7 +495,7 @@ case "$1" in
   dotfiles)
     s="$SHELL_DIR/owner/admin-sync.sh"
     [ -f "$s" ] || { echo "owner tools are not here"; exit 1; }
-    repo="${ANGELOS_DOTFILES_REPO:-$HOME/AngelOS-Dotfiles}"
+    repo="${MEPHISTO_DOTFILES_REPO:-$HOME/AngelOS-Dotfiles}"
     case "${2:-status}" in
       status) exec bash "$s" status "$repo" ;;
       admin) exec bash "$s" sync "$repo" ;;
@@ -513,11 +513,11 @@ case "$1" in
   sprites) shift; [ $# -gt 0 ] || set -- skins; exec python3 "$SHELL_DIR/scripts/sprite-rig.py" "$@" ;;
   switch)  shift; exec python3 "$SHELL_DIR/scripts/switch.py" "$@" ;;
   sddm)    shift; [ $# -gt 0 ] || set -- status; exec python3 "$SHELL_DIR/scripts/sddm-theme.py" "$@" ;;
-  settings) qs_shell ipc call angelos settings "${2:-}" ;;
+  settings) qs_shell ipc call mephistoos settings "${2:-}" ;;
   browser) exec python3 "$SHELL_DIR/scripts/default-apps.py" open-browser ;;
   files)   shift; exec python3 "$SHELL_DIR/scripts/default-apps.py" open-files "$@" ;;
   setup)
-    [ $# -eq 1 ] && qs_shell ipc call angelos setup
+    [ $# -eq 1 ] && qs_shell ipc call mephistoos setup
     shift
     exec python3 "$SHELL_DIR/scripts/setup-cli.py" "$@" ;;
   voice)
@@ -569,9 +569,9 @@ case "$1" in
     # Mission Control (Mod+W) without the shell: niri's own overview
     [ "$what" = mission ] && exec niri msg action toggle-overview
     # Desktop 10's search and action center through qs ipc while the socket is down
-    if [ "$what" = search ]; then qs_shell ipc call angelos startText ""; exit; fi
-    if [ "$what" = actions ]; then qs_shell ipc call angelos panel desktop10-actions ""; exit; fi
-    qs_shell ipc call angelos "$what" ;;
+    if [ "$what" = search ]; then qs_shell ipc call mephistoos startText ""; exit; fi
+    if [ "$what" = actions ]; then qs_shell ipc call mephistoos panel desktop10-actions ""; exit; fi
+    qs_shell ipc call mephistoos "$what" ;;
   alttab)
     # Alt+Tab through the shell's switcher (niri's binds from Settings → Windows), ⌘Tab (apps)
     # and ⌘` (appwin) of the Golden Gate skin's Mac keys; niri's "previous window" as a
@@ -590,7 +590,7 @@ case "$1" in
     # the wallpaper editor, a window of the shell (services/WallStudio)
     pic="${3:-}"
     [ -n "$pic" ] && pic="$(realpath -- "$pic" 2>/dev/null || printf '%s' "$pic")"
-    qs_shell ipc call angelos studio "${2:-edit}${pic:+ $pic}" ;;
+    qs_shell ipc call mephistoos studio "${2:-edit}${pic:+ $pic}" ;;
   scene)
     # which parts of a wallpaper come alive: the scene editor (`angelos scene edit [picture]`, a window of the shell,
     # scripts/scene-editor) and its MCP server for Claude (`angelos scene mcp`: the author's, owner/scene-editor)
@@ -600,7 +600,7 @@ case "$1" in
         # the editor is a window of the shell (services/SceneEditor)
         pic="${3:-}"
         [ -n "$pic" ] && pic="$(realpath -- "$pic" 2>/dev/null || printf '%s' "$pic")"
-        qs_shell ipc call angelos scene "${2:-edit}${pic:+ $pic}" ;;
+        qs_shell ipc call mephistoos scene "${2:-edit}${pic:+ $pic}" ;;
       web)  shift; shift; exec python3 "$ed/scene-editor.py" "$@" ;;   # the same as a page in a browser window
       mcp)  [ -f "$SHELL_DIR/owner/scene-editor/scene-mcp.py" ] || { echo "the scene's MCP server is the author's tool (angelos author)" >&2; exit 1; }
             exec python3 "$SHELL_DIR/owner/scene-editor/scene-mcp.py" ;;
@@ -615,32 +615,32 @@ case "$1" in
       exit 1
     fi
     shift
-    qs_shell ipc call angelos novel "$*" ;;
-  motion) qs_shell ipc call angelos motion "${2:-status}" ;;
-  laptop)  shift; qs_shell ipc call angelos laptop "$*" ;;
-  cobweb)  shift; qs_shell ipc call angelos cobweb "$*" ;;
-  peripherals) shift; qs_shell ipc call angelos peripherals "${*:-list}" ;;
+    qs_shell ipc call mephistoos novel "$*" ;;
+  motion) qs_shell ipc call mephistoos motion "${2:-status}" ;;
+  laptop)  shift; qs_shell ipc call mephistoos laptop "$*" ;;
+  cobweb)  shift; qs_shell ipc call mephistoos cobweb "$*" ;;
+  peripherals) shift; qs_shell ipc call mephistoos peripherals "${*:-list}" ;;
   devices)
     # the devices' driver: the shell's side (status) through IPC, the rest is the helper itself
     shift
     case "${1:-list}" in
-      status|restore|failed|mouse|state|open) qs_shell ipc call angelos devices "$*" ;;
+      status|restore|failed|mouse|state|open) qs_shell ipc call mephistoos devices "$*" ;;
       *) exec python3 "$SHELL_DIR/scripts/devices.py" "$@" ;;
     esac ;;
-  apps)    shift; qs_shell ipc call angelos apps "$*" ;;
-  preset|presets) shift; qs_shell ipc call angelos preset "$*" ;;
+  apps)    shift; qs_shell ipc call mephistoos apps "$*" ;;
+  preset|presets) shift; qs_shell ipc call mephistoos preset "$*" ;;
   vault|passwords)
     # the first sign-in and the CLI's install are a terminal's business (scripts/vault.py)
     case "${2:-}" in
       install|login) shift; exec python3 "$SHELL_DIR/scripts/vault.py" "$@" ;;
     esac
-    shift; qs_shell ipc call angelos vault "$*" ;;
+    shift; qs_shell ipc call mephistoos vault "$*" ;;
   spell|spelling)
     # `angelos spell check < text` works without the shell
     case "${2:-}" in
       check|langs) shift; exec python3 "$SHELL_DIR/scripts/spell.py" "$@" ;;
     esac
-    shift; qs_shell ipc call angelos spell "$*" ;;
+    shift; qs_shell ipc call mephistoos spell "$*" ;;
   autostart) shift; exec python3 "$SHELL_DIR/scripts/autostart.py" "$@" ;;
   programs) shift; exec python3 "$SHELL_DIR/scripts/programs.py" "$@" ;;
   updates) shift; exec python3 "$SHELL_DIR/scripts/updates-cli.py" "$@" ;;
@@ -658,21 +658,21 @@ case "$1" in
   game)
     # the game: off | on | calm on|off | status | reset (+ dev: circle, scene, sin, outcome, try)
     shift
-    qs_shell ipc call angelos game "$*" ;;
+    qs_shell ipc call mephistoos game "$*" ;;
   ach|achievements)
     # the achievements: status | list | events | check | validate | streak (+ owner/dev: grant,
     # revoke, toast <id> [hell|heaven], note <event> [key] [n], reset [counts])
     shift
-    qs_shell ipc call angelos ach "$*" ;;
+    qs_shell ipc call mephistoos ach "$*" ;;
   wellbeing|screentime)
     # screen time and breaks: status | water | unwater | test eyes|move|water|limit | clear
     shift
-    qs_shell ipc call angelos wellbeing "$*" ;;
+    qs_shell ipc call mephistoos wellbeing "$*" ;;
   diary)
     # the Angel's diary: open [page] | close | list | validate | status | watch
     # (+ owner/dev: read-reset, preview on|off, away [min], back, trust [reset])
     shift
-    qs_shell ipc call angelos diary "$*" ;;
+    qs_shell ipc call mephistoos diary "$*" ;;
   debug)
     # the game's debug panel, the author's only (owner/debug, after `angelos author login`):
     # open | close | toggle | snapshot | restore | restart | tab <id> | status;
@@ -682,7 +682,7 @@ case "$1" in
       [ -f "$SHELL_DIR/owner/debug/theme-cycles.py" ] || { echo "owner only" >&2; exit 1; }
       shift; exec python3 "$SHELL_DIR/owner/debug/theme-cycles.py" "$@"
     fi
-    qs_shell ipc call angelos debug "$*" ;;
+    qs_shell ipc call mephistoos debug "$*" ;;
   chalk)
     # the chalk (niri's Mod+Alt+left button: on when pressed, off when let go): the shell's socket, else qs ipc
     what="$(printf '%s' "${2:-off}" | tr -cd 'a-z')"
@@ -690,7 +690,7 @@ case "$1" in
     if [ -S "$sock" ] && command -v socat >/dev/null 2>&1 && printf 'chalk %s\n' "$what" | socat -t1 - "UNIX-CONNECT:$sock" 2>/dev/null | grep -q '^ok'; then
       exit 0
     fi
-    qs_shell ipc call angelos chalk "$what" ;;
+    qs_shell ipc call mephistoos chalk "$what" ;;
   lens)
     # the lens at the pointer (niri keys Mod+Alt+= / - / 0): the shell's socket, else qs ipc
     what="$(printf '%s' "${2:-toggle}" | tr -cd 'a-z')"
@@ -698,35 +698,35 @@ case "$1" in
     if [ -S "$sock" ] && command -v socat >/dev/null 2>&1 && printf 'lens %s\n' "$what" | socat -t1 - "UNIX-CONNECT:$sock" 2>/dev/null | grep -q '^ok'; then
       exit 0
     fi
-    qs_shell ipc call angelos lens "$what" ;;
+    qs_shell ipc call mephistoos lens "$what" ;;
   share)
     # Quick Share: `angelos share <files…>` / `angelos share --text "…"` — the sheet with LocalSend devices nearby
     shift
-    if [ "${1:-}" = "--text" ]; then shift; qs_shell ipc call angelos shareText "$*"; fi
+    if [ "${1:-}" = "--text" ]; then shift; qs_shell ipc call mephistoos shareText "$*"; fi
     list=""
     for f in "$@"; do p="$(realpath -- "$f" 2>/dev/null)" && list="$list$p
 "; done
-    qs_shell ipc call angelos share "$list" ;;
+    qs_shell ipc call mephistoos share "$list" ;;
   shots)
     # the screenshot editor: `angelos shots [picture]` (none: the newest shot)
-    qs_shell ipc call angelos shotEdit "$([ -n "${2:-}" ] && realpath -- "$2")" ;;
+    qs_shell ipc call mephistoos shotEdit "$([ -n "${2:-}" ] && realpath -- "$2")" ;;
   phonelink)
     # the real phone's window (services/PhoneLink): KDE Connect + adb/scrcpy
-    qs_shell ipc call angelos phonelink ;;
+    qs_shell ipc call mephistoos phonelink ;;
   wallpicker)
     # the wallpaper picker (services/WallPicker), as Mod+Ctrl+W opens it
-    qs_shell ipc call angelos wallpicker ;;
+    qs_shell ipc call mephistoos wallpicker ;;
   skinpicker)
     # quick skin switcher overlay, as Mod+Ctrl+T opens it
-    qs_shell ipc call angelos skinpicker ;;
+    qs_shell ipc call mephistoos skinpicker ;;
   modes)
-    qs_shell ipc call angelos modes ;;
+    qs_shell ipc call mephistoos modes ;;
   aihub)
-    qs_shell ipc call angelos aihub ;;
+    qs_shell ipc call mephistoos aihub ;;
   projects)
-    qs_shell ipc call angelos projects ;;
+    qs_shell ipc call mephistoos projects ;;
   themestudio)
-    qs_shell ipc call angelos themestudio ;;
+    qs_shell ipc call mephistoos themestudio ;;
   doctor)
     # fork health diagnostics: shell process, RSS, children, niri, PipeWire, power profile, logs
     shift
@@ -737,28 +737,28 @@ case "$1" in
     exec python3 "$SHELL_DIR/scripts/niri-session.py" "$@" ;;
   keysheet)
     # the shortcut sheet (services/KeySheet), as Mod+/ opens it
-    qs_shell ipc call angelos keysheet ;;
+    qs_shell ipc call mephistoos keysheet ;;
   pin)
     # a picture pinned over the windows (services/ShotPins): `angelos pin <picture>`
     [ -n "${2:-}" ] || { echo "angelos pin <picture>" >&2; exit 2; }
-    qs_shell ipc call angelos shotPin "$(realpath -- "$2")" ;;
+    qs_shell ipc call mephistoos shotPin "$(realpath -- "$2")" ;;
   quicklook)
     # Quick Look: `angelos quicklook <file>`
-    qs_shell ipc call angelos quicklook "$(realpath -- "${2:-.}")" ;;
+    qs_shell ipc call mephistoos quicklook "$(realpath -- "${2:-.}")" ;;
   convert)
     # the conversion ring over files: `angelos convert <files…>` (also Shift + right click in Strata)
     shift
     list=""
     for f in "$@"; do p="$(realpath -- "$f" 2>/dev/null)" && list="$list$p
 "; done
-    qs_shell ipc call angelos convert "$list" ;;
+    qs_shell ipc call mephistoos convert "$list" ;;
   discord)
     # videos squeezed under Discord's limit, onto the shelf: `angelos discord <files…>`
     shift
-    for f in "$@"; do (qs_shell ipc call angelos discord "$(realpath -- "$f")"); done ;;
+    for f in "$@"; do (qs_shell ipc call mephistoos discord "$(realpath -- "$f")"); done ;;
   circle)
     # the old name of `capture` (the screenshot overlay); a shell started before it existed: the old OCR
-    out="$(qs_shell ipc call angelos circle 2>&1)"
+    out="$(qs_shell ipc call mephistoos circle 2>&1)"
     case "$out" in
       *"not found"*|*"No running"*|*"no running"*) exec "$HOME/.local/bin/niri-ocr" ;;
     esac
@@ -778,5 +778,5 @@ case "$1" in
     # the dotfiles' tool: it works without the shell too
     shift; exec "$HOME/.local/bin/niri-cast-privacy" "$@" ;;
   eventsNow) qs_shell ipc call events now ;;
-  *)       qs_shell ipc call angelos "$@" ;;
+  *)       qs_shell ipc call mephistoos "$@" ;;
 esac

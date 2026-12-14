@@ -17,7 +17,7 @@ Singleton {
     property bool manual: false
     FileView {
         id: kept
-        path: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/angelos/awake"
+        path: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/mephistoos/awake"
         blockLoading: true
         printErrors: false
     }

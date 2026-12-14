@@ -29,7 +29,7 @@ Scope {
             }
             implicitHeight: box.y + box.height + Theme.u * 4
             mask: Region {}
-            WlrLayershell.namespace: "angelos-snap-bar"
+            WlrLayershell.namespace: "mephistoos-snap-bar"
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 

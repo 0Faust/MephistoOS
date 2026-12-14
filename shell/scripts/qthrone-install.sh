@@ -16,7 +16,7 @@ DIR="$HOME/.local/opt/qThrone"
 BIN="$HOME/.local/bin/qthrone"
 APPS="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 tmp=""   # the download, gone at the exit
-case "${2:-${ANGELOS_LANG:-${LANG:-}}}" in ru*) UI=ru ;; *) UI=en ;; esac
+case "${2:-${MEPHISTO_LANG:-${LANG:-}}}" in ru*) UI=ru ;; *) UI=en ;; esac
 _() { if [[ "$UI" == ru ]]; then printf '%s' "$2"; else printf '%s' "$1"; fi; }
 step() { echo "STEP $*"; }
 fail() { echo "FAIL $*"; exit 1; }

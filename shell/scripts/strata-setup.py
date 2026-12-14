@@ -87,7 +87,7 @@ def actions():
                     "mode": "whole-selection"},
         },
         # services/VideoGrab: Strata has no Space for Quick Look (Nautilus's previewer), so the menu
-        "angelos-quicklook": {
+        "mephistoos-quicklook": {
             "name": "Просмотр MephistoOS: обрезка, Discord, монтаж" if r else "MephistoOS Quick Look: cut, Discord, editing",
             "description": "Quick Look с метками обрезки и кнопками «≤20 МБ», «Для монтажа», «Звук WAV»" if r else "Quick Look with cut marks and «≤20 MB», «For editing», «Sound WAV»",
             "icon": "video", "menu": "top",
@@ -264,7 +264,7 @@ def icons(on, done):
     else:
         ENVD.unlink()
     # the tests run in a home of their own, and systemctl would reach the real session
-    if shutil.which("systemctl") and os.environ.get("ANGELOS_TEST") != "1":
+    if shutil.which("systemctl") and os.environ.get("MEPHISTO_TEST") != "1":
         subprocess.run(["systemctl", "--user", "set-environment" if on else "unset-environment",
                         f"G_RESOURCE_OVERLAYS={OVERLAY}" if on else "G_RESOURCE_OVERLAYS"],
                        stderr=subprocess.DEVNULL, check=False)

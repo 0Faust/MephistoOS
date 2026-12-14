@@ -122,10 +122,10 @@ Singleton {
     }
 
     // ---- scripts/peripherals.py: asked every few minutes, and at once on "poll" ----
-    // the UI self-tests ask no real device (ANGELOS_TEST); a stand's and a test's devices are a
-    // JSON file (ANGELOS_PERIPHERALS_FAKE)
-    readonly property bool testing: Quickshell.env("ANGELOS_TEST") === "1"
-    readonly property string fake: Quickshell.env("ANGELOS_PERIPHERALS_FAKE") || ""
+    // the UI self-tests ask no real device (MEPHISTO_TEST); a stand's and a test's devices are a
+    // JSON file (MEPHISTO_PERIPHERALS_FAKE)
+    readonly property bool testing: Quickshell.env("MEPHISTO_TEST") === "1"
+    readonly property string fake: Quickshell.env("MEPHISTO_PERIPHERALS_FAKE") || ""
     readonly property bool asking: Config.ready && (fake !== "" || (!testing && (Config.peripherals.vendor || Config.peripherals.headset) && (Config.peripherals.show || Config.peripherals.alerts)))
     readonly property var askCommand: ["python3", "-u", Quickshell.shellDir + "/scripts/peripherals.py", "--watch", String(Math.max(1, Config.peripherals.pollMinutes) * 60)].concat(Config.peripherals.vendor ? [] : ["--no-vendor"], Config.peripherals.headset ? [] : ["--no-headset"])
     property var probed: []

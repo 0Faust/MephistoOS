@@ -23,7 +23,7 @@ Scope {
             exclusiveZone: 0
             color: "transparent"
             mask: Region {}
-            WlrLayershell.namespace: "angelos-island-probe"
+            WlrLayershell.namespace: "mephistoos-island-probe"
             WlrLayershell.layer: WlrLayer.Background
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
             onWidthChanged: Island.free = Qt.size(width, height)

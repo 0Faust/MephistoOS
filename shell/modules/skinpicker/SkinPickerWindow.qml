@@ -50,7 +50,7 @@ Scope {
             }
             exclusionMode: ExclusionMode.Ignore
             color: "transparent"
-            WlrLayershell.namespace: "angelos-skinpicker"
+            WlrLayershell.namespace: "mephistoos-skinpicker"
             WlrLayershell.layer: WlrLayer.Overlay
             // takes input: the skin switcher — arrows and Enter pick a skin, Esc or a click outside closes it
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive

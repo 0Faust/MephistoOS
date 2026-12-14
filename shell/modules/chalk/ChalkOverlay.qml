@@ -27,7 +27,7 @@ Scope {
             exclusionMode: ExclusionMode.Ignore
             color: "transparent"
             WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.namespace: "angelos-chalk"
+            WlrLayershell.namespace: "mephistoos-chalk"
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
             mask: Region {
                 item: Chalk.held ? area : null

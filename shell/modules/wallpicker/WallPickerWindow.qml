@@ -44,7 +44,7 @@ Scope {
             }
             exclusionMode: ExclusionMode.Ignore
             color: "transparent"
-            WlrLayershell.namespace: "angelos-wallpicker"
+            WlrLayershell.namespace: "mephistoos-wallpicker"
             WlrLayershell.layer: WlrLayer.Overlay
             // takes input: the picker — its search fields want the keyboard, a click above it closes it
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive

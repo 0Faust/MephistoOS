@@ -20,7 +20,7 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
     mask: Region {}
-    WlrLayershell.namespace: "angelos-window-flash"
+    WlrLayershell.namespace: "mephistoos-window-flash"
     RightClickGuard {}
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None

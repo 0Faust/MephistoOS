@@ -21,7 +21,7 @@ import qs.config
 Singleton {
     id: root
 
-    readonly property bool live: Quickshell.env("ANGELOS_TEST") !== "1" && !Shell.dev
+    readonly property bool live: Quickshell.env("MEPHISTO_TEST") !== "1" && !Shell.dev
 
     // the scene to be heard: the focused screen's, else the first screen showing one
     function sceneOn(name) {

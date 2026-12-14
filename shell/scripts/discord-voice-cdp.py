@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Optional call reader for Electron Discord clients launched with a loopback DevTools port.
-Set ANGELOS_DISCORD_CDP_PORT or put {"port": N} in $XDG_RUNTIME_DIR/angelos-discord-voice.json.
+Set MEPHISTO_DISCORD_CDP_PORT or put {"port": N} in $XDG_RUNTIME_DIR/mephistoos-discord-voice.json.
 Uses the existing theme DevTools transport. No Discord account token is needed.
 """
 import importlib.util
@@ -19,7 +19,7 @@ SNAPSHOT = (HERE / 'discord-voice-snapshot.js').read_text()
 
 
 def port():
-    value = os.environ.get('ANGELOS_DISCORD_CDP_PORT')
+    value = os.environ.get('MEPHISTO_DISCORD_CDP_PORT')
     if not value:
         paths = [Path(os.environ.get('XDG_CONFIG_HOME', Path.home() / '.config')) / 'angelos/discord-voice.json']
         if os.environ.get('XDG_RUNTIME_DIR'):

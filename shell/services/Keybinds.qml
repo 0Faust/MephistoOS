@@ -20,7 +20,7 @@ Singleton {
     property string log: ""
     property bool failed: false
     readonly property bool busy: writer.running
-    readonly property string ipc: 'qs -p "$MEPHISTO_SHELL" ipc call angelos '
+    readonly property string ipc: 'qs -p "$MEPHISTO_SHELL" ipc call mephistoos '
 
     function refresh() {
         if (!reader.running)

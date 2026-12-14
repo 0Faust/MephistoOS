@@ -80,7 +80,7 @@ PanelWindow {
     }
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
-    WlrLayershell.namespace: "angelos-settings"
+    WlrLayershell.namespace: "mephistoos-settings"
     WlrLayershell.layer: WlrLayer.Overlay
     // the polkit dialog (newer overlay) gets the keys while it asks — #122/#123
     WlrLayershell.keyboardFocus: visible && !Shell.polkitAsking ? (Shell.dev ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.Exclusive) : WlrKeyboardFocus.None

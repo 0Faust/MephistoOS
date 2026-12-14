@@ -12,7 +12,7 @@ import Quickshell.Wayland
 // monitors; in 0.3.2 a view made again after one went) — one view per process lifetime,
 // and if it falls only the lens goes, the shell stays. No MephistoOS modules here (they
 // would read and write settings.json from a second process): all it needs comes in
-// ANGELOS_LENS, JSON — screen, x, y, zoom, size, shape, crisp, colours, control, shot.
+// MEPHISTO_LENS, JSON — screen, x, y, zoom, size, shape, crisp, colours, control, shot.
 // Inside: the wheel zooms, Shift+wheel resizes, Esc / Q / a right click closes. The
 // shell's keys (Mod+Alt+= / - / 0) reach it through the `control` file.
 // shot: a test — no input, a picture of the overlay to that path after a moment, exit.
@@ -21,7 +21,7 @@ ShellRoot {
 
     readonly property var cfg: {
         try {
-            return JSON.parse(Quickshell.env("ANGELOS_LENS") || "{}");
+            return JSON.parse(Quickshell.env("MEPHISTO_LENS") || "{}");
         } catch (e) {
             return {};
         }
@@ -91,7 +91,7 @@ ShellRoot {
             id: empty
         }
         WlrLayershell.layer: WlrLayer.Overlay
-        WlrLayershell.namespace: "angelos-lens"
+        WlrLayershell.namespace: "mephistoos-lens"
         WlrLayershell.keyboardFocus: root.test ? WlrKeyboardFocus.None : WlrKeyboardFocus.Exclusive
 
         // the pointer: where the shell last saw it until it moves here

@@ -11,15 +11,15 @@ import Quickshell.Wayland
 // of its own: the camera (QtMultimedia, FFmpeg) never lives in the shell — a driver that hangs
 // or crashes takes only this down. It sits on the overlay layer inside the recorded region, so
 // the recorder sees it; it never takes the keyboard.
-//   the shell → $ANGELOS_CAM_CTL (JSON, watched): {screen, x, y, w, h: the region on that
+//   the shell → $MEPHISTO_CAM_CTL (JSON, watched): {screen, x, y, w, h: the region on that
 //               screen, shape: circle | square | wide, mirror, device: an id or ""}
-//   this     → $ANGELOS_CAM_STATE (JSON): {fx, fy: where in the region, 0..1, size: px}
+//   this     → $MEPHISTO_CAM_STATE (JSON): {fx, fy: where in the region, 0..1, size: px}
 // A drag moves it (it stays inside the region), the wheel sizes it.
 ShellRoot {
     id: root
 
-    readonly property string ctlPath: Quickshell.env("ANGELOS_CAM_CTL") || ""
-    readonly property string statePath: Quickshell.env("ANGELOS_CAM_STATE") || ""
+    readonly property string ctlPath: Quickshell.env("MEPHISTO_CAM_CTL") || ""
+    readonly property string statePath: Quickshell.env("MEPHISTO_CAM_STATE") || ""
     property var ctl: null
     property real fx: 1
     property real fy: 1
@@ -123,7 +123,7 @@ ShellRoot {
         }
         exclusionMode: ExclusionMode.Ignore
         color: "transparent"
-        WlrLayershell.namespace: "angelos-cam-bubble"
+        WlrLayershell.namespace: "mephistoos-cam-bubble"
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
         implicitWidth: Math.max(1, Math.round(bw))

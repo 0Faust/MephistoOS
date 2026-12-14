@@ -31,7 +31,7 @@ Scope {
             }
             exclusionMode: ExclusionMode.Ignore
             color: "transparent"
-            WlrLayershell.namespace: "angelos-wifi-auth"
+            WlrLayershell.namespace: "mephistoos-wifi-auth"
             WlrLayershell.layer: WlrLayer.Overlay
             // takes input: modal Wi-Fi password prompt
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive

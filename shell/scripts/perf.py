@@ -8,7 +8,7 @@
   angelos perf --stand [seconds]     the same of a fresh copy of the shell, started for it (own
                                      HOME seeded from your settings, on one screen: --screen,
                                      default a screen stream mode does not stream), left to settle
-                                     for --settle seconds (45) first; ANGELOS_PERF_ENV="A=1 B=2"
+                                     for --settle seconds (45) first; MEPHISTO_PERF_ENV="A=1 B=2"
                                      passes variables to it (to compare)
   angelos perf --profile [seconds]   a stand with the QML profiler: the signal handlers, bindings
                                      and functions that take the time, with file:line
@@ -241,7 +241,7 @@ class Stand:
             "PIPEWIRE_RUNTIME_DIR": os.environ.get("XDG_RUNTIME_DIR", ""),
             "PULSE_RUNTIME_PATH": os.path.join(os.environ.get("XDG_RUNTIME_DIR", ""), "pulse"),
             "QT_QPA_PLATFORM": "wayland", "QT_QPA_PLATFORMTHEME": "gtk3", "QT_WAYLAND_DISABLE_WINDOWDECORATION": "1",
-            "ANGELOS_DEV": "1", "ANGELOS_SCREENS": self.screen, "QS_NO_RELOAD_POPUP": "1", "ANGELOS_PERF_STAND": "1",
+            "MEPHISTO_DEV": "1", "MEPHISTO_SCREENS": self.screen, "QS_NO_RELOAD_POPUP": "1", "MEPHISTO_PERF_STAND": "1",
         }
         wd = os.environ.get("WAYLAND_DISPLAY", "wayland-1")
         e["WAYLAND_DISPLAY"] = wd if wd.startswith("/") else os.path.join(os.environ.get("XDG_RUNTIME_DIR", ""), wd)
@@ -470,7 +470,7 @@ def main(argv):
             except (OSError, ValueError):
                 settings = {}
             stand = Stand(stand_screen(settings, screen), port=37000 + os.getpid() % 2000 if want_profile else 0,
-                          extra_env=os.environ.get("ANGELOS_PERF_ENV", ""))
+                          extra_env=os.environ.get("MEPHISTO_PERF_ENV", ""))
             pid = stand.start()
             env = dict(os.environ, XDG_RUNTIME_DIR=os.path.join(stand.dir, "rt"))
             if not as_json:

@@ -65,14 +65,14 @@ HELL = {
 
 
 def test_profile(name):
-    """ANGELOS_BROWSER_<NAME>: a test profile instead of the real one (tests/browsers); empty =
+    """MEPHISTO_BROWSER_<NAME>: a test profile instead of the real one (tests/browsers); empty =
     look it up as usual (Firefox's profiles.ini) but list the browser even if not installed."""
-    v = os.environ.get("ANGELOS_BROWSER_" + name.upper())
+    v = os.environ.get("MEPHISTO_BROWSER_" + name.upper())
     return None if v is None else (Path(v) if v else None)
 
 
 def testing(bid):
-    return ("ANGELOS_BROWSER_" + bid.upper()) in os.environ
+    return ("MEPHISTO_BROWSER_" + bid.upper()) in os.environ
 
 
 def config_home(env):
@@ -351,7 +351,7 @@ def reopen(b, argv):
             # otherwise hand the tabs to whatever browser runs there
             argv.append("--user-data-dir=" + str(b["profile"]))
     argv = argv + (["--restore-last-session"] if b["kind"] == "chromium" else [])
-    if os.environ.get("ANGELOS_BROWSER_NO_REOPEN"):
+    if os.environ.get("MEPHISTO_BROWSER_NO_REOPEN"):
         return True
     subprocess.Popen(argv, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     return True

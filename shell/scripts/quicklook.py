@@ -25,7 +25,7 @@ import threading
 import time
 import urllib.parse
 
-RUNTIME = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or "/tmp", "angelos", "quicklook")
+RUNTIME = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or "/tmp", "mephistoos", "quicklook")
 TEXT_MAX = 120_000
 LIST_MAX = 400
 

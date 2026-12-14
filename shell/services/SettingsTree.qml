@@ -21,7 +21,7 @@ Singleton {
         id: file
         path: Quickshell.shellDir + "/modules/settings/tree.json"
         blockLoading: true
-        watchChanges: Quickshell.env("ANGELOS_DEV") === "1"
+        watchChanges: Quickshell.env("MEPHISTO_DEV") === "1"
         onFileChanged: reload()
         onLoaded: root.parse()
     }

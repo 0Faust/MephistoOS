@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """gpg-agent's pinentry in angelOS's own password window (scripts/askpass.py, services/AskPass):
 the Assuan protocol on stdin/stdout, each GETPIN / CONFIRM / MESSAGE asked over
-$XDG_RUNTIME_DIR/angelos/askpass.sock. No shell to ask (a TTY, the shell down): the system's
+$XDG_RUNTIME_DIR/mephistoos/askpass.sock. No shell to ask (a TTY, the shell down): the system's
 pinentry takes over at once, with the same arguments.
 
   ~/.gnupg/gpg-agent.conf:  pinentry-program ~/.config/quickshell/angelos/bin/angelos-pinentry
@@ -13,7 +13,7 @@ import socket
 import sys
 import urllib.parse
 
-SOCK = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "angelos", "askpass.sock")
+SOCK = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "mephistoos", "askpass.sock")
 FALLBACKS = ["/usr/bin/pinentry-qt", "/usr/bin/pinentry-gtk", "/usr/bin/pinentry-gnome3", "/usr/bin/pinentry-curses", "/usr/bin/pinentry-tty"]
 CANCELED = "ERR 83886179 Operation cancelled <Pinentry>"
 NOT_CONFIRMED = "ERR 83886194 Not confirmed <Pinentry>"

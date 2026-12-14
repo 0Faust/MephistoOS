@@ -115,7 +115,7 @@ Scope {
             color: "transparent"
             mask: Region {}
             WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.namespace: "angelos-quake"
+            WlrLayershell.namespace: "mephistoos-quake"
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
             readonly property bool shaking: root.phase === "shake"

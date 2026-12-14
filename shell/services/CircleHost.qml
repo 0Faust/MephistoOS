@@ -12,7 +12,7 @@ import qs.config
 // the process kept running (started again when it goes), opened through here (the screenshot
 // key, `angelos capture`, Settings), told how things are (stream, motion, hell, privacy) and
 // handed back what only the shell does — saving (Capture), the island, Quick Share, Settings.
-// JSON lines over $XDG_RUNTIME_DIR/angelos/circle.sock (the other end:
+// JSON lines over $XDG_RUNTIME_DIR/mephistoos/circle.sock (the other end:
 // modules/circle/proc/services/CircleLink). The process not there within 3 s of a screenshot:
 // the classic selector, so the shot isn't lost.
 Singleton {
@@ -28,8 +28,8 @@ Singleton {
     property int fails: 0
     property real helloAt: 0                 // when the running process said hello (ms, 0: not yet)
 
-    readonly property bool test: Quickshell.env("ANGELOS_TEST") === "1"
-    readonly property string runtimeDir: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/angelos"
+    readonly property bool test: Quickshell.env("MEPHISTO_TEST") === "1"
+    readonly property string runtimeDir: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/mephistoos"
     // the dev stand's shell has its own (as WorkspaceAnim's ctl-dev.sock)
     readonly property string socketPath: runtimeDir + (Shell.dev ? "/circle-dev.sock" : "/circle.sock")
     readonly property string rootDir: runtimeDir + (Shell.dev ? "/circle-root-dev" : "/circle-root")
@@ -196,7 +196,7 @@ Singleton {
         id: proc
         command: ["sh", Quickshell.shellDir + "/scripts/circle-proc.sh", Quickshell.shellDir, root.rootDir]
         environment: ({
-                "ANGELOS_CIRCLE_SOCK": root.socketPath
+                "MEPHISTO_CIRCLE_SOCK": root.socketPath
             })
         stdout: SplitParser {
             onRead: line => {
@@ -234,8 +234,8 @@ Singleton {
         onTriggered: proc.running = true
     }
     // On-demand by default (starts on first screenshot, stops after 10 quiet minutes) to avoid
-    // holding a ~200 MB second Quickshell process all day; set ANGELOS_CIRCLE_WARM=1 to pre-warm.
-    readonly property bool keepWarm: Quickshell.env("ANGELOS_CIRCLE_WARM") === "1"
+    // holding a ~200 MB second Quickshell process all day; set MEPHISTO_CIRCLE_WARM=1 to pre-warm.
+    readonly property bool keepWarm: Quickshell.env("MEPHISTO_CIRCLE_WARM") === "1"
     Timer {
         interval: 3500
         running: root.keepWarm && root.socketReady && !proc.running && !root.test

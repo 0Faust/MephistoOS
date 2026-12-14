@@ -146,7 +146,7 @@ case "$cmd" in
         restart_shell
         ;;
     ipc)
-        exec qs -p "$SHELL_DIR" ipc call angelos "$@"
+        exec qs -p "$SHELL_DIR" ipc call mephistoos "$@"
         ;;
     log)
         exec tail -n 60 -f "$LOG_DIR/shell.log"

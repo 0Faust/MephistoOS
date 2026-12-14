@@ -48,7 +48,7 @@ Scope {
                 exclusionMode: ExclusionMode.Normal
                 exclusiveZone: 0
                 color: "transparent"
-                WlrLayershell.namespace: "angelos-diary-tab"
+                WlrLayershell.namespace: "mephistoos-diary-tab"
                 WlrLayershell.layer: WlrLayer.Top
 
                 readonly property point origin: Qt.point(scope.edge === "right" ? scope.modelData.width - width : scope.vertical ? 0 : margins.left, scope.edge === "bottom" ? scope.modelData.height - height : scope.vertical ? margins.top : 0)
@@ -159,7 +159,7 @@ Scope {
                 exclusiveZone: 0
                 color: "transparent"
                 mask: Region {}
-                WlrLayershell.namespace: "angelos-diary-tab-ghost"
+                WlrLayershell.namespace: "mephistoos-diary-tab-ghost"
                 WlrLayershell.layer: WlrLayer.Overlay
 
                 readonly property bool gv: root.ghostEdge === "left" || root.ghostEdge === "right"

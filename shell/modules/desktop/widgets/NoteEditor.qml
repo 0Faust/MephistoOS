@@ -27,7 +27,7 @@ PanelWindow {
     }
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Top
-    WlrLayershell.namespace: "angelos-ew.note-editor"
+    WlrLayershell.namespace: "mephistoos-ew.note-editor"
     // takes input: the editor is modal, a click outside closes it
     WlrLayershell.keyboardFocus: Shell.dev ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.Exclusive
 

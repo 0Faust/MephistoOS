@@ -37,7 +37,7 @@ import urllib.parse
 import zlib
 
 HOME = os.path.expanduser("~")
-RUNTIME = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or "/tmp", "angelos")
+RUNTIME = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or "/tmp", "mephistoos")
 
 
 def out(obj):
@@ -651,7 +651,7 @@ def layout(ink, gray=None, page=None):
 
 def tess_env():
     env = dict(os.environ)
-    local = os.environ.get("ANGELOS_TESSDATA") or os.path.join(HOME, ".local/share/tessdata")
+    local = os.environ.get("MEPHISTO_TESSDATA") or os.path.join(HOME, ".local/share/tessdata")
     if os.path.isdir(local) and any(n.endswith(".traineddata") for n in os.listdir(local)):
         env["TESSDATA_PREFIX"] = local
     return env
@@ -671,9 +671,9 @@ def languages(env):
 
 # the letters' height (px) tesseract reads them at: a piece the user drew round is read a bit
 # bigger (better), the whole screen a bit smaller (faster; just as good on screen text)
-TARGET = float(os.environ.get("ANGELOS_OCR_TARGET") or 38)
-TARGET_WHOLE = float(os.environ.get("ANGELOS_OCR_TARGET_WHOLE") or 36)
-RESAMPLE = os.environ.get("ANGELOS_OCR_RESAMPLE") or "LANCZOS"
+TARGET = float(os.environ.get("MEPHISTO_OCR_TARGET") or 38)
+TARGET_WHOLE = float(os.environ.get("MEPHISTO_OCR_TARGET_WHOLE") or 36)
+RESAMPLE = os.environ.get("MEPHISTO_OCR_RESAMPLE") or "LANCZOS"
 
 
 def read_segments(page, segs, langs, env, zoom=0, tmp=None, target=TARGET):
@@ -719,7 +719,7 @@ def read_segments(page, segs, langs, env, zoom=0, tmp=None, target=TARGET):
     cpus = len(os.sched_getaffinity(0)) or 2
     area = sum(p.width * p.height for p, *_ in jobs)
     k = max(1, min(cpus if BACKGROUND else max(1, cpus // 2), 8, int(area // 150_000) + 1, len(jobs)))
-    if os.environ.get("ANGELOS_OCR_DEBUG"):
+    if os.environ.get("MEPHISTO_OCR_DEBUG"):
         sys.stderr.write("area %d k %d\n" % (area, k))
     # about the same amount of picture in each (the biggest pieces first, each to the
     # lightest page)
@@ -984,7 +984,7 @@ def tidy_tmp():
     import time
     root = tempfile.gettempdir()
     try:
-        names = [n for n in os.listdir(root) if n.startswith("angelos-circle-")]
+        names = [n for n in os.listdir(root) if n.startswith("mephistoos-circle-")]
     except OSError:
         return
     for n in names:
@@ -1044,7 +1044,7 @@ def ocr(args):
     gray = (np.frombuffer(px, np.uint8).reshape(h, w, 3) @ np.array([77, 150, 29], np.uint16) >> 8).astype(np.int16)
     blocks = layout(page < 128, gray, page)
     segs = [s for b in blocks for l in b.lines for s in l.segs]
-    with tempfile.TemporaryDirectory(prefix="angelos-circle-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="mephistoos-circle-") as tmp:
         try:
             read_segments(page, segs, langs, env, zoom, tmp, TARGET if piece else TARGET_WHOLE)
             floor = 35 if piece else 50
@@ -1155,7 +1155,7 @@ def ocr_plain(w, h, px, ox, oy, piece, zoom, poly, langs, env):
         zoom = 3 if h < 80 else 2 if w * h < 900_000 else 1
     w2, h2, px2 = upscale(w, h, px, zoom)
     g2 = gray_for_ocr(w2, h2, px2)
-    with tempfile.TemporaryDirectory(prefix="angelos-circle-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="mephistoos-circle-") as tmp:
         src = os.path.join(tmp, "in.pgm")
         write_pgm(src, w2, h2, g2)
         try:

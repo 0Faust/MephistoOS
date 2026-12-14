@@ -38,7 +38,7 @@ Scope {
                     color: "transparent"
                     mask: Region {}
                     WlrLayershell.layer: WlrLayer.Top
-                    WlrLayershell.namespace: "angelos-circle"
+                    WlrLayershell.namespace: "mephistoos-circle"
                     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
                     readonly property var look: HellLook.looks[CircleFx.target] || ({})

@@ -13,7 +13,7 @@ import qs.config
 //    (wget, curl, Telegram…): what came and how fast;
 //  · the percent where the browser tells it: its extension (scripts/browser-downloads.py puts it
 //    into the browsers found) writes {file, received, total} into
-//    $XDG_RUNTIME_DIR/angelos-browser-downloads.json; a file on disk alone never knows its size;
+//    $XDG_RUNTIME_DIR/mephistoos-browser-downloads.json; a file on disk alone never knows its size;
 //  · done = the half-file became its whole file, or a new whole file stopped growing: onto the
 //    Halo's shelf if enabled, and `finished` for a moment. A cancelled one (the half-file gone alone) says
 //    nothing, nor do the files there before.
@@ -290,7 +290,7 @@ Singleton {
         }
     }
     function rewire() {
-        if (watching && Quickshell.env("ANGELOS_TEST") !== "1")
+        if (watching && Quickshell.env("MEPHISTO_TEST") !== "1")
             wire.running = true;
     }
     Component.onCompleted: rewire()

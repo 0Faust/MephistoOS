@@ -440,7 +440,7 @@ Singleton {
     // ---- data ----
     FileView {
         path: Quickshell.shellDir + "/story/game.json"
-        watchChanges: Quickshell.env("ANGELOS_DEV") === "1"
+        watchChanges: Quickshell.env("MEPHISTO_DEV") === "1"
         blockLoading: true
         onFileChanged: reload()
         onLoaded: {
@@ -453,7 +453,7 @@ Singleton {
     }
     FileView {
         path: Quickshell.shellDir + "/story/voices.json"
-        watchChanges: Quickshell.env("ANGELOS_DEV") === "1"
+        watchChanges: Quickshell.env("MEPHISTO_DEV") === "1"
         onFileChanged: reload()
         onLoaded: {
             try {
@@ -465,7 +465,7 @@ Singleton {
     }
     FileView {
         path: Quickshell.shellDir + "/story/angel.json"
-        watchChanges: Quickshell.env("ANGELOS_DEV") === "1"
+        watchChanges: Quickshell.env("MEPHISTO_DEV") === "1"
         onFileChanged: reload()
         onLoaded: {
             try {
@@ -477,7 +477,7 @@ Singleton {
     }
     FileView {
         path: Quickshell.shellDir + "/story/contract.json"
-        watchChanges: Quickshell.env("ANGELOS_DEV") === "1"
+        watchChanges: Quickshell.env("MEPHISTO_DEV") === "1"
         onFileChanged: reload()
         onLoaded: {
             try {

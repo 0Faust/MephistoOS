@@ -4,10 +4,10 @@
 #   install.sh            install / update, and apply now
 #   install.sh --remove   take it away (the kernel's values come back at the next boot)
 #   install.sh --status   "ok" when what is installed is this version, else "missing" / "old"
-# ANGELOS_SYSROOT=dir: under dir instead of /, nothing applied (tests).
+# MEPHISTO_SYSROOT=dir: under dir instead of /, nothing applied (tests).
 set -eu
 here="$(cd "$(dirname "$0")" && pwd)"
-root="${ANGELOS_SYSROOT:-}"
+root="${MEPHISTO_SYSROOT:-}"
 conf="$root/etc/sysctl.d/99-angelos-smooth-memory.conf"
 if [ "${1:-}" = --status ]; then
     [ -f "$conf" ] || { echo missing; exit 0; }

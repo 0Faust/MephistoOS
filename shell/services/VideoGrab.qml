@@ -182,7 +182,7 @@ Singleton {
     Process {
         id: runner
         environment: ({
-                "ANGELOS_LANG": I18n.english ? "en" : "ru",
+                "MEPHISTO_LANG": I18n.english ? "en" : "ru",
                 "VIDEOGRAB_MB": String(root.limitMb)
             })
         stdout: SplitParser {

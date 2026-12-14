@@ -28,7 +28,7 @@ PanelWindow {
     exclusionMode: ExclusionMode.Normal
     exclusiveZone: 0
     color: "transparent"
-    WlrLayershell.namespace: "angelos-gamenote"
+    WlrLayershell.namespace: "mephistoos-gamenote"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
 

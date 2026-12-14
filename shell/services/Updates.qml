@@ -59,7 +59,7 @@ Singleton {
     FileView {
         path: Quickshell.shellDir + "/data/release.json"
         printErrors: false
-        watchChanges: Quickshell.env("ANGELOS_DEV") === "1"
+        watchChanges: Quickshell.env("MEPHISTO_DEV") === "1"
         onFileChanged: reload()
         onLoaded: {
             try {
@@ -76,7 +76,7 @@ Singleton {
     property bool paperForced: false              // IPC `angelos paper`: hang it again
     property bool _paperSettled: false
     readonly property var paperNotes: release && release.paper && Array.isArray(release.notes) ? release.notes : []
-    readonly property bool paperShown: paperNotes.length > 0 && !Shell.setupLocked && (paperForced || _paperSettled && release.number > Config.updates.paperSeen && Quickshell.env("ANGELOS_TEST") !== "1")
+    readonly property bool paperShown: paperNotes.length > 0 && !Shell.setupLocked && (paperForced || _paperSettled && release.number > Config.updates.paperSeen && Quickshell.env("MEPHISTO_TEST") !== "1")
     function putPaperAway() {
         paperForced = false;
         if (release)
@@ -379,7 +379,7 @@ Singleton {
     }
     // the script and the installer answer in the shell's language, not the session's
     readonly property var scriptEnv: ({
-            "ANGELOS_LANG": I18n.english ? "en" : "ru"
+            "MEPHISTO_LANG": I18n.english ? "en" : "ru"
         })
     Process {
         id: checker
@@ -655,7 +655,7 @@ Singleton {
         interval: 3 * 3600 * 1000
         repeat: true
         triggeredOnStart: true
-        running: !Shell.dev && !Quickshell.env("ANGELOS_TEST")
+        running: !Shell.dev && !Quickshell.env("MEPHISTO_TEST")
         onTriggered: logKeep.running = true
     }
     Process {

@@ -33,7 +33,7 @@ Singleton {
     // one "date<TAB>query" a line): the words to teach the search next
     function logMiss(q) {
         const t = String(q || "").trim();
-        if (t.length < 3 || Shell.dev || Quickshell.env("ANGELOS_TEST") === "1")
+        if (t.length < 3 || Shell.dev || Quickshell.env("MEPHISTO_TEST") === "1")
             return;
         Quickshell.execDetached(["sh", "-c", 'mkdir -p "$1" && printf "%s\t%s\n" "$(date -Iseconds)" "$2" >> "$1/settings-search-misses.log"', "sh", Config.stateDir, t]);
     }
@@ -41,7 +41,7 @@ Singleton {
     property var keywords: ({})
     FileView {
         path: Quickshell.shellDir + "/data/settings-keywords.json"
-        watchChanges: Quickshell.env("ANGELOS_DEV") === "1"
+        watchChanges: Quickshell.env("MEPHISTO_DEV") === "1"
         onFileChanged: reload()
         onLoaded: {
             try {
@@ -56,7 +56,7 @@ Singleton {
     property var conceptData: ({})
     FileView {
         path: Quickshell.shellDir + "/data/settings-concepts.json"
-        watchChanges: Quickshell.env("ANGELOS_DEV") === "1"
+        watchChanges: Quickshell.env("MEPHISTO_DEV") === "1"
         onFileChanged: reload()
         onLoaded: {
             try {

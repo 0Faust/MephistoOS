@@ -30,9 +30,9 @@ Scope {
             color: "transparent"
             WlrLayershell.layer: WlrLayer.Overlay
             // its own name (not the y2k circle's): niri-cast-privacy blacks it out on stream
-            WlrLayershell.namespace: "angelos-circle-search"
+            WlrLayershell.namespace: "mephistoos-circle-search"
             // takes input until Esc; the dev stand on the test screen leaves the keyboard alone
-            WlrLayershell.keyboardFocus: !CircleSearch.open || Quickshell.env("ANGELOS_STAND_NOKEYS") === "1" ? WlrKeyboardFocus.None : WlrKeyboardFocus.Exclusive
+            WlrLayershell.keyboardFocus: !CircleSearch.open || Quickshell.env("MEPHISTO_STAND_NOKEYS") === "1" ? WlrKeyboardFocus.None : WlrKeyboardFocus.Exclusive
             // fading away: the clicks already go through
             mask: Region {
                 item: CircleSearch.open ? face : null

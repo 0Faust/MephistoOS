@@ -8,10 +8,10 @@ import qs.services
 import qs.widgets
 
 // One desktop widget in its frame. Every widget lives twice (Background):
-//   face   in the backdrop (angelos-wallpaper): what you see. niri never slides
+//   face   in the backdrop (mephistoos-wallpaper): what you see. niri never slides
 //          the backdrop, so the widget stays put while workspaces switch —
 //          however the switch starts — and shows in the overview. No input there.
-//   input  on angelos-desktop, which niri draws inside every workspace: the
+//   input  on mephistoos-desktop, which niri draws inside every workspace: the
 //          same widget at opacity 0 that takes the pointer (Qt delivers input to
 //          invisible items). It shows itself only where it has something the
 //          face can't: hover and presses on buttons (NowPlaying) — while hovered,

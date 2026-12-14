@@ -43,7 +43,7 @@ Scope {
                 right: true
             }
             mask: Region {}
-            WlrLayershell.namespace: "angelos-snap-bar"
+            WlrLayershell.namespace: "mephistoos-snap-bar"
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
             BackgroundEffect.blurRegion: null

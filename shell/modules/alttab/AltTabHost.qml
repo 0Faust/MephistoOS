@@ -35,7 +35,7 @@ Scope {
                 id: stageOnly
                 item: stage
             }
-            WlrLayershell.namespace: "angelos-alttab"
+            WlrLayershell.namespace: "mephistoos-alttab"
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: AltTab.demo ? WlrKeyboardFocus.None : WlrKeyboardFocus.Exclusive
 
@@ -153,7 +153,7 @@ Scope {
             color: "transparent"
             exclusionMode: ExclusionMode.Ignore
             // takes input: a click anywhere here cancels the switcher
-            WlrLayershell.namespace: "angelos-alttab-outside"
+            WlrLayershell.namespace: "mephistoos-alttab-outside"
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
             MouseArea {

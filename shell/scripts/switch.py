@@ -76,7 +76,7 @@ ISLAND_HELIUM_RULE = '''
 RULES = '''
     // ─── MephistoOS (managed by angelos switch.py) ───
     layer-rule {
-        match namespace="^angelos-wallpaper$"
+        match namespace="^mephistoos-wallpaper$"
         place-within-backdrop true
     }
     layer-rule {
@@ -122,8 +122,8 @@ RULES = '''
 
 EXTRA_BINDS = '''
     // ─── MephistoOS extras ───
-    Mod+Alt+Y                           hotkey-overlay-title="MephistoOS: лирика вкл/выкл" { spawn-sh "qs -c angelos ipc call angelos lyrics"; }
-    Mod+Alt+T                           hotkey-overlay-title="MephistoOS: светлая/тёмная" { spawn-sh "qs -c angelos ipc call angelos theme toggle"; }
+    Mod+Alt+Y                           hotkey-overlay-title="MephistoOS: лирика вкл/выкл" { spawn-sh "qs -c angelos ipc call mephistoos lyrics"; }
+    Mod+Alt+T                           hotkey-overlay-title="MephistoOS: светлая/тёмная" { spawn-sh "qs -c angelos ipc call mephistoos theme toggle"; }
 '''
 
 

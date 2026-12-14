@@ -242,7 +242,7 @@ def make_handler(first):
                     # one of the rare events now, on every screen whose scene has it
                     kind = (q.get("kind") or [""])[0]
                     if kind in POKES:
-                        subprocess.Popen(["qs", "-c", "angelos", "ipc", "call", "angelos", "liveWall", kind],
+                        subprocess.Popen(["qs", "-c", "angelos", "ipc", "call", "mephistoos", "liveWall", kind],
                                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
                     return self.json({"ok": kind in POKES})
                 if u.path == "/api/show":
@@ -255,7 +255,7 @@ def make_handler(first):
                         return self.json({"error": "нет экрана, который не идёт в эфир / no screen that is off the stream"}, 400)
                     if out in streamed and len(names) > 1:
                         return self.json({"error": out + " — стримовый экран / a streamed screen"}, 400)
-                    r = subprocess.run(["qs", "-c", "angelos", "ipc", "call", "angelos", "wallpaperOn", out, str(pic)],
+                    r = subprocess.run(["qs", "-c", "angelos", "ipc", "call", "mephistoos", "wallpaperOn", out, str(pic)],
                                        capture_output=True, text=True, timeout=10)
                     said = (r.stdout + r.stderr).strip()
                     return self.json({"ok": r.returncode == 0 and said == "ok", "screen": out, "out": said})

@@ -581,7 +581,7 @@ Singleton {
     }
     Process {
         id: loginMark
-        command: ["sh", "-c", 'm="${XDG_RUNTIME_DIR:-/tmp}/angelos-login-sound"; [ -e "$m" ] && exit 1; : > "$m"']
+        command: ["sh", "-c", 'm="${XDG_RUNTIME_DIR:-/tmp}/mephistoos-login-sound"; [ -e "$m" ] && exit 1; : > "$m"']
         onExited: code => {
             if (code === 0)
                 loginDelay.start();
@@ -605,7 +605,7 @@ Singleton {
         }
     }
     // screenshot tools (mac-screenshot.sh, niri-screenshot-region) skip their own "pling" while
-    // the shutter plays here (its notification brings it): a marker in $XDG_RUNTIME_DIR/angelos
+    // the shutter plays here (its notification brings it): a marker in $XDG_RUNTIME_DIR/mephistoos
     readonly property bool shutterHere: Config.ready && !Shell.dev && mac && macEnabled("screenshot")
     onShutterHereChanged: markShutter()
     Component.onCompleted: {
@@ -623,7 +623,7 @@ Singleton {
     }
     function markShutter() {
         shutterMark.running = false;
-        shutterMark.command = ["sh", "-c", 'd="${XDG_RUNTIME_DIR:-/tmp}/angelos"; mkdir -p "$d"; if [ "$1" = 1 ]; then : > "$d/shutter"; else rm -f "$d/shutter"; fi', "sh", shutterHere ? "1" : "0"];
+        shutterMark.command = ["sh", "-c", 'd="${XDG_RUNTIME_DIR:-/tmp}/mephistoos"; mkdir -p "$d"; if [ "$1" = 1 ]; then : > "$d/shutter"; else rm -f "$d/shutter"; fi', "sh", shutterHere ? "1" : "0"];
         shutterMark.running = true;
     }
     Process {

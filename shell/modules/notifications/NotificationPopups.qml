@@ -30,7 +30,7 @@ PanelWindow {
     exclusionMode: ExclusionMode.Normal
     exclusiveZone: 0
     color: "transparent"
-    WlrLayershell.namespace: "angelos-notifications"
+    WlrLayershell.namespace: "mephistoos-notifications"
     WlrLayershell.layer: WlrLayer.Overlay
     // the keyboard only while a reply is being typed in a card (Enter sends it, Esc gives it back)
     WlrLayershell.keyboardFocus: Notifs.replyTo ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None

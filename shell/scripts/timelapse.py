@@ -10,9 +10,9 @@ FRAMES/<date>/moments/<HHMMSS>-<score>.mp4 (HHMMSS: when saved = the clip's end)
 then the timelapse squeezed to an intro of INTRO s and the day's best TOP moments after it, in
 the day's order, with their sound and time. A clip's first sound track goes into the video, the
 second (the mic alone) is what the night's ears hear, when there are any (environment):
-  ANGELOS_MOMENTS_EAR="<python> <worker> <model dir>"  an AudioSet tagger speaking JSONL
+  MEPHISTO_MOMENTS_EAR="<python> <worker> <model dir>"  an AudioSet tagger speaking JSONL
                          ({"wav", "windows"} → {"probs"}): laughter and shouting count
-  ANGELOS_MOMENTS_WHISPER="<whisper-cli> <model>"      the words: reactions («ахаха», «ору», «вау»…) count
+  MEPHISTO_MOMENTS_WHISPER="<whisper-cli> <model>"      the words: reactions («ахаха», «ору», «вау»…) count
 Both on the CPU, niced: at midnight a game or the stream may hold the card.
 
   timelapse.py build FRAMES DATE OUTDIR [--keep] [--step S]   OUTDIR/Таймлапс DATE.mp4; the day's
@@ -98,8 +98,8 @@ class Ears:
     """the night's ears on a clip's mic track: {file: (bonus, why)}; none set up — nothing"""
 
     def __init__(self, env=os.environ):
-        self.ear = (env.get("ANGELOS_MOMENTS_EAR") or "").split()
-        self.whisper = (env.get("ANGELOS_MOMENTS_WHISPER") or "").split()
+        self.ear = (env.get("MEPHISTO_MOMENTS_EAR") or "").split()
+        self.whisper = (env.get("MEPHISTO_MOMENTS_WHISPER") or "").split()
         self.proc = None
         self.labels = {}
 

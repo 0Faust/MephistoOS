@@ -37,11 +37,11 @@ def shell_dir():
 
 
 def builtin_dir():
-    return Path(os.environ.get("ANGELOS_DEVICES_BUILTIN") or shell_dir() / "data/devices")
+    return Path(os.environ.get("MEPHISTO_DEVICES_BUILTIN") or shell_dir() / "data/devices")
 
 
 def user_dir():
-    custom = os.environ.get("ANGELOS_DEVICES_DIR")
+    custom = os.environ.get("MEPHISTO_DEVICES_DIR")
     if custom:
         return Path(custom)
     return Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "angelos/devices"

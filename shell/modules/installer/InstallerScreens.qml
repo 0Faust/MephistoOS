@@ -37,7 +37,7 @@ Scope {
             }
             exclusionMode: ExclusionMode.Ignore
             color: Theme.desk
-            WlrLayershell.namespace: "angelos-installer"
+            WlrLayershell.namespace: "mephistoos-installer"
             WlrLayershell.layer: WlrLayer.Overlay
             // takes input: the live is only the installer, nothing under it is to be used
             WlrLayershell.keyboardFocus: hosting ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None

@@ -27,7 +27,7 @@ Scope {
             }
             exclusionMode: ExclusionMode.Ignore
             color: Qt.alpha(Theme.shadow, 0.35)
-            WlrLayershell.namespace: "angelos-quicklook"
+            WlrLayershell.namespace: "mephistoos-quicklook"
             WlrLayershell.layer: WlrLayer.Overlay
             // takes input: the preview: a click beside it closes it, Space too
             WlrLayershell.keyboardFocus: Shell.dev ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.Exclusive

@@ -21,7 +21,7 @@ Singleton {
     property bool fromNautilus: false
     property bool nameOurs: false           // Nautilus's previewer name is ours (else sushi's)
 
-    readonly property bool wanted: Config.quicklook.enabled && Quickshell.env("ANGELOS_TEST") !== "1" && (!Shell.dev || Quickshell.env("ANGELOS_QUICKLOOK") === "1")
+    readonly property bool wanted: Config.quicklook.enabled && Quickshell.env("MEPHISTO_TEST") !== "1" && (!Shell.dev || Quickshell.env("MEPHISTO_QUICKLOOK") === "1")
     readonly property string script: Quickshell.shellPath("scripts/quicklook.py")
     // The daemon only holds Nautilus's previewer name (org.gnome.NautilusPreviewer):
     // with no Nautilus window nobody can ask it for a preview, so it is not started

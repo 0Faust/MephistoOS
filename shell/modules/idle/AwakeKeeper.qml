@@ -21,7 +21,7 @@ LazyLoader {
         exclusionMode: ExclusionMode.Ignore
         color: "transparent"
         mask: Region {}
-        WlrLayershell.namespace: "angelos-awake"
+        WlrLayershell.namespace: "mephistoos-awake"
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 

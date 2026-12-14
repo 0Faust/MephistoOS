@@ -43,13 +43,13 @@ PanelWindow {
     }
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
-    WlrLayershell.namespace: "angelos-tour"
+    WlrLayershell.namespace: "mephistoos-tour"
     WlrLayershell.layer: WlrLayer.Overlay
     // takes input: interface tips: a click goes on
     WlrLayershell.keyboardFocus: visible ? (Shell.dev ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.Exclusive) : WlrKeyboardFocus.None
 
     // ---- the picture of the screen, taken before the overlay shows ----
-    readonly property string shotPath: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/angelos/tour-" + Tour.screen + ".png"
+    readonly property string shotPath: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/mephistoos/tour-" + Tour.screen + ".png"
     property bool shotSettled: false
     property bool shotOk: false
     readonly property bool zooming: shotOk && !Motion.still

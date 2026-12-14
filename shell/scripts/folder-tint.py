@@ -103,7 +103,7 @@ def set_theme(name):
         if new != text:
             ini.write_text(new)
     # the tests run in a home of their own, and gsettings would reach the real session
-    if shutil.which("gsettings") and os.environ.get("ANGELOS_TEST") != "1":
+    if shutil.which("gsettings") and os.environ.get("MEPHISTO_TEST") != "1":
         subprocess.run(["gsettings", "set", "org.gnome.desktop.interface", "icon-theme", name],
                        stderr=subprocess.DEVNULL, check=False)
 

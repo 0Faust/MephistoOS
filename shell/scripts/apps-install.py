@@ -91,7 +91,7 @@ APPS_SUDO = Path(__file__).resolve().parent / "apps-sudo"
 STATE = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "angelos/apps.json"
 # the base package lists of the dotfiles repository an update brings in (install.sh's full profile)
 BASE_LISTS = ("pacman.txt", "angelos.txt", "tools.txt", "fish.txt")
-RU = (os.environ.get("ANGELOS_LANG") or os.environ.get("LANG", "ru")).startswith("ru")
+RU = (os.environ.get("MEPHISTO_LANG") or os.environ.get("LANG", "ru")).startswith("ru")
 
 
 def t(ru, en):
@@ -317,7 +317,7 @@ def make_fish_login(repo):
     in the shell's window the admin helper does both, scripts/apps-root.py)"""
     want = fish_packages(repo)
     missing = [p for p in (run(["pacman", "-T", *want]).stdout.split() if shutil.which("pacman") else []) if pacman_has(p)]
-    helper = bool(os.environ.get("ANGELOS_ROOT_SOCK"))
+    helper = bool(os.environ.get("MEPHISTO_ROOT_SOCK"))
     if missing:
         say("fish: " + " ".join(missing))
         if subprocess.run(root("pacman", "-Syu", "--needed", *(["--noconfirm"] if EVENTS else []), *missing)).returncode:
@@ -720,7 +720,7 @@ def set_browser(bid):
 def root(*cmd):
     """a command as root: through the wizard's admin helper when it runs (one password for the
     whole install, scripts/apps-root.py), else sudo in the terminal"""
-    return [str(APPS_SUDO) if os.environ.get("ANGELOS_ROOT_SOCK") else "sudo", *cmd]
+    return [str(APPS_SUDO) if os.environ.get("MEPHISTO_ROOT_SOCK") else "sudo", *cmd]
 
 
 EVENTS = False
@@ -749,12 +749,12 @@ def start_root():
         rc = p.wait()
         # 126 = the dialog was closed, 127 = not authorized / no polkit agent
         return None, t("пароль не введён", "the password was not given") if rc in (126, 127) else f"pkexec {rc}"
-    os.environ["ANGELOS_ROOT_SOCK"] = sock
+    os.environ["MEPHISTO_ROOT_SOCK"] = sock
     return p, None
 
 
 def stop_root(helper):
-    os.environ.pop("ANGELOS_ROOT_SOCK", None)
+    os.environ.pop("MEPHISTO_ROOT_SOCK", None)
     if helper:
         try:
             helper.stdin.close()
@@ -779,7 +779,7 @@ def install_one(a, via, aur_gone):
         cmd = [helper, "-S", "--needed", "--noconfirm"]
         if helper == "paru":
             cmd += ["--skipreview"]
-        if os.environ.get("ANGELOS_ROOT_SOCK"):
+        if os.environ.get("MEPHISTO_ROOT_SOCK"):
             cmd += ["--sudo", str(APPS_SUDO)]
         subprocess.run(cmd + names)
     elif via == "flatpak":
@@ -797,7 +797,7 @@ def install_one(a, via, aur_gone):
     more = [p for p in pkgs(a, "extra") if not pacman_installed([p]) and not pacman_has(p)]
     if more and ensure_paru():
         cmd = [aur_helper(), "-S", "--needed", "--noconfirm"]
-        if os.environ.get("ANGELOS_ROOT_SOCK"):
+        if os.environ.get("MEPHISTO_ROOT_SOCK"):
             cmd += ["--sudo", str(APPS_SUDO)]
         subprocess.run(cmd + more)
 
@@ -915,7 +915,7 @@ def repo_arg(args):
         i = args.index("--repo")
         if i + 1 < len(args):
             return args[i + 1]
-    return os.environ.get("ANGELOS_DOTFILES", "")
+    return os.environ.get("MEPHISTO_DOTFILES", "")
 
 
 if __name__ == "__main__":

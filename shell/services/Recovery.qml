@@ -112,7 +112,7 @@ Singleton {
     // once a day by itself, with gh logged in (never in a test or a dev run)
     Timer {
         interval: 10 * 60 * 1000
-        running: Config.ready && Config.recovery.auto && !Shell.dev && Quickshell.env("ANGELOS_TEST") !== "1"
+        running: Config.ready && Config.recovery.auto && !Shell.dev && Quickshell.env("MEPHISTO_TEST") !== "1"
         repeat: true
         triggeredOnStart: false
         onTriggered: {
@@ -125,6 +125,6 @@ Singleton {
             }
         }
     }
-    Component.onCompleted: if (!Shell.dev && Quickshell.env("ANGELOS_TEST") !== "1")
+    Component.onCompleted: if (!Shell.dev && Quickshell.env("MEPHISTO_TEST") !== "1")
         refresh()
 }

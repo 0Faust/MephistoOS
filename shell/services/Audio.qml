@@ -37,7 +37,7 @@ Singleton {
         const app = String(p["application.name"] || p["node.name"] || n.name || "");
         if (app === "quickshell" || app === "pw-play" || app === "pw-cat" || app === "angelos-sfx")
             return false;
-        return String(p["media.name"] || "").indexOf("/angelos/sounds/") < 0;
+        return String(p["media.name"] || "").indexOf("/mephistoos/sounds/") < 0;
     }
     function streamName(n) {
         const p = n.properties || {};

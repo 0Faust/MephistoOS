@@ -43,7 +43,7 @@ PanelWindow {
     exclusiveZone: 0
     color: "transparent"
     mask: Region {}
-    WlrLayershell.namespace: "angelos-workspace"
+    WlrLayershell.namespace: "mephistoos-workspace"
     WlrLayershell.layer: WlrLayer.Overlay
 
     BackgroundEffect.blurRegion: Config.appearance.blur ? blurRegion : null

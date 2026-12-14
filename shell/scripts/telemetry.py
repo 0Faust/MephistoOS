@@ -13,7 +13,7 @@ the reports in his private repo; empty = nothing goes anywhere. What goes: a ran
 the first "yes" (not the machine id), versions (MephistoOS, Quickshell, Qt, niri, kernel, distro),
 the hardware (CPU, threads, RAM, GPUs, screens' modes, laptop or not) and a few choices (language,
 look, game on/off). Never: the user or host name, paths, files, IP (the relay doesn't keep it).
-No "yes" — nothing is collected or sent. ANGELOS_TEST set — never sent.
+No "yes" — nothing is collected or sent. MEPHISTO_TEST set — never sent.
 """
 import json
 import os
@@ -73,7 +73,7 @@ def consent():
 
 
 def endpoint():
-    url = os.environ.get("ANGELOS_TELEMETRY_URL") or read_json(SHELL_DIR / "data/sponsor.json", {}).get("endpoint", "")
+    url = os.environ.get("MEPHISTO_TELEMETRY_URL") or read_json(SHELL_DIR / "data/sponsor.json", {}).get("endpoint", "")
     return url.rstrip("/")
 
 
@@ -219,7 +219,7 @@ def post(path, obj):
 
 
 def cmd_send(force):
-    if os.environ.get("ANGELOS_TEST"):
+    if os.environ.get("MEPHISTO_TEST"):
         return out({"sent": False, "why": "test"})
     if consent() != "yes":
         return out({"sent": False, "why": "no-consent"})
@@ -244,7 +244,7 @@ def cmd_send(force):
 def cmd_forget():
     rid = machine_id(False)
     ok = True
-    if rid and endpoint() and not os.environ.get("ANGELOS_TEST"):
+    if rid and endpoint() and not os.environ.get("MEPHISTO_TEST"):
         try:
             post("/v1/forget", {"id": rid})
         except (urllib.error.URLError, OSError, ValueError):
@@ -259,7 +259,7 @@ def cmd_forget():
 
 def cmd_sponsors():
     cached = read_json(WALL_CACHE, None)
-    if endpoint() and not os.environ.get("ANGELOS_TEST"):
+    if endpoint() and not os.environ.get("MEPHISTO_TEST"):
         try:
             req = urllib.request.Request(endpoint() + "/v1/sponsors", headers={"User-Agent": UA})
             with urllib.request.urlopen(req, timeout=15) as r:

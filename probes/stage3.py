@@ -124,7 +124,7 @@ def main():
                    for row in json.loads(run(binary, "layers", "--json")))
 
     def shell_call(*args):
-        return run("qs", "-p", os.environ["MEPHISTO_SHELL"], "ipc", "call", "angelos", *args)
+        return run("qs", "-p", os.environ["MEPHISTO_SHELL"], "ipc", "call", "mephistoos", *args)
 
     def status():
         return json.loads(shell_call("switchWindowStatus"))
@@ -135,7 +135,7 @@ def main():
     def opened():
         def focused():
             layers = json.loads(run(binary, "layers", "--json"))
-            return any(row["namespace"] == "angelos-alttab" and row["mapped"] and row["focused"]
+            return any(row["namespace"] == "mephistoos-alttab" and row["mapped"] and row["focused"]
                        for row in layers)
         wait_for("Alt+Tab: слой показан и получил фокус клавиатуры", focused)
         return status()["serial"]
@@ -143,7 +143,7 @@ def main():
     def closed(serial, event):
         wait_for(f"Alt+Tab #{serial}: оболочка получила {event}",
                  lambda: status()["receipt"] == f"{serial}:{event}")
-        wait_for(f"Alt+Tab #{serial}: слой закрылся после {event}", lambda: not layer("angelos-alttab"))
+        wait_for(f"Alt+Tab #{serial}: слой закрылся после {event}", lambda: not layer("mephistoos-alttab"))
 
 
     def shot(name):
@@ -251,7 +251,7 @@ def main():
             if proc.poll() is not None:
                 raise RuntimeError("recorder exited before opening overview")
             key("F9")
-            wait_for("F9: открылся обзор столов", lambda: layer("angelos-mission"))
+            wait_for("F9: открылся обзор столов", lambda: layer("mephistoos-mission"))
             time.sleep(3)
             shot("overview-" + theme)
         finally:
@@ -261,9 +261,9 @@ def main():
                     proc.wait(5)
                 finally:
                     stop(proc)
-            if layer("angelos-mission"):
+            if layer("mephistoos-mission"):
                 key("Escape")
-                wait_for("Esc: закрылся обзор столов", lambda: not layer("angelos-mission"))
+                wait_for("Esc: закрылся обзор столов", lambda: not layer("mephistoos-mission"))
         if proc.returncode:
             raise RuntimeError("recorder failed")
         # Classify EVERY decoded frame, including the transition. Downscale
@@ -298,7 +298,7 @@ def main():
                 "active_windows": [w["id"] for w in windows() if w.get("active")],
                 "input_layers": [
                     row for row in json.loads(run(binary, "layers", "--json"))
-                    if row["focused"] or row["namespace"] == "angelos-alttab"
+                    if row["focused"] or row["namespace"] == "mephistoos-alttab"
                 ],
             }
         except Exception as error:
@@ -310,14 +310,14 @@ def main():
         evidence = {}
         try:
             with ExitStack() as stack:
-                if layer("angelos-alttab"):
+                if layer("mephistoos-alttab"):
                     shell_call("switchWindow", "cancel")
                     wait_for("восстановление после предыдущей проверки: закрытие Alt+Tab",
-                             lambda: not layer("angelos-alttab"))
-                if layer("angelos-mission"):
+                             lambda: not layer("mephistoos-alttab"))
+                if layer("mephistoos-mission"):
                     shell_call("mission")
                     wait_for("восстановление после предыдущей проверки: закрытие обзора",
-                             lambda: not layer("angelos-mission"))
+                             lambda: not layer("mephistoos-mission"))
                 action("workspace-switch", "--index", "1")
                 if needs_keyboard:
                     step = "подключение постоянной тестовой клавиатуры"

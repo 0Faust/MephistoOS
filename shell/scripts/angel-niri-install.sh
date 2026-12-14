@@ -27,7 +27,7 @@ SAT_LIB="$HOME/.local/lib/angel-satellite"
 SAT_LINK="$HOME/.local/bin/xwayland-satellite"
 EAR_LIB="$HOME/.local/lib/angel-ear"
 EAR_LINK="$HOME/.local/bin/angel-ear"
-case "${ANGELOS_LANG:-${LANG:-}}" in ru*) UI=ru ;; *) UI=en ;; esac
+case "${MEPHISTO_LANG:-${LANG:-}}" in ru*) UI=ru ;; *) UI=en ;; esac
 _() { if [[ "$UI" == ru ]]; then printf '%s' "$2"; else printf '%s' "$1"; fi; }
 step() { echo "STEP $*"; }
 fail() { echo "FAIL $*"; exit 1; }

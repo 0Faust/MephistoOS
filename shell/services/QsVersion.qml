@@ -21,7 +21,7 @@ Singleton {
 
     function check() {
         probe.running = true;
-        if (Quickshell.env("ANGELOS_TEST") !== "1")
+        if (Quickshell.env("MEPHISTO_TEST") !== "1")
             compatProbe.running = true;
     }
 
@@ -57,7 +57,7 @@ Singleton {
     }
 
     function warnOnce() {
-        if (!Config.ready || Quickshell.env("ANGELOS_TEST") === "1")
+        if (!Config.ready || Quickshell.env("MEPHISTO_TEST") === "1")
             return;
         if (qtMismatch && !_qtNotified) {
             _qtNotified = true;

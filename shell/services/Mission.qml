@@ -18,7 +18,7 @@ Singleton {
             Niri.request({
                 "Action": {
                     "SetHideWindowsLayer": {
-                        "namespace": "angelos-mission",
+                        "namespace": "mephistoos-mission",
                         "on": true
                     }
                 }

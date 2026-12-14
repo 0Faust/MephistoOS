@@ -274,7 +274,7 @@ JsonAdapter {
 
     property JsonObject setup: JsonObject {
         property bool complete: false       // the first-run wizard done or set up later (it holds the desktop until then)
-        property bool gameAsked: false      // the installer already asked "with the game?" (ANGELOS_GAME): the wizard shows that answer
+        property bool gameAsked: false      // the installer already asked "with the game?" (MEPHISTO_GAME): the wizard shows that answer
         property bool keyboardAsked: false  // …and the keyboard layouts (KB_LAYOUTS)
         property string from: ""            // the wizard's "where do you come from": windows | mac | linux | new | ""
         property string persona: ""         // the wizard's "who are you": streamer | worker | regular | creative | ""
@@ -759,7 +759,7 @@ JsonAdapter {
     // the game: MephistoOS is a story played over the real desktop (services/Story, story/).
     // The player's save is its own file (~/.config/mephistoos/save.json), not here.
     property JsonObject game: JsonObject {
-        property bool enabled: false        // false: plain dotfiles — no angel, demon, novel or hell (installer ANGELOS_GAME=0, the setup wizard, `angelos game off`)
+        property bool enabled: false        // false: plain dotfiles — no angel, demon, novel or hell (installer MEPHISTO_GAME=0, the setup wizard, `angelos game off`)
         property bool diaryTab: true        // the diary's bookmark on a screen edge (modules/diary/DiaryTab), once its key is had
         property string diaryEdge: "left"   // left | right | top | bottom — where the bookmark sits (dragged there)
         property real diaryOffset: 0.35     // its place along that edge, 0..1

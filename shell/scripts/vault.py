@@ -10,7 +10,7 @@ from pathlib import Path
 
 def plugins():
     try:
-        value = json.loads(os.environ.get("ANGELOS_VAULT_PLUGINS", "[]"))
+        value = json.loads(os.environ.get("MEPHISTO_VAULT_PLUGINS", "[]"))
     except (TypeError, ValueError):
         return []
     return [p for p in value if p.get("id") and p.get("dir") and p.get("entry")]
@@ -22,17 +22,17 @@ def by_id():
 
 def command(plugin, args):
     env = os.environ.copy()
-    env["ANGELOS_VAULT_CORE"] = str(Path(__file__).resolve().parent)
-    env["ANGELOS_VAULT_BACKEND_ID"] = plugin["id"]
+    env["MEPHISTO_VAULT_CORE"] = str(Path(__file__).resolve().parent)
+    env["MEPHISTO_VAULT_BACKEND_ID"] = plugin["id"]
     vault = plugin.get("vault") or {}
-    env["ANGELOS_VAULT_PACKAGE_MANAGER"] = vault.get("packageManager", "")
-    env["ANGELOS_VAULT_PACKAGE"] = vault.get("package", "")
-    env["ANGELOS_VAULT_DOCS"] = vault.get("docs", "")
+    env["MEPHISTO_VAULT_PACKAGE_MANAGER"] = vault.get("packageManager", "")
+    env["MEPHISTO_VAULT_PACKAGE"] = vault.get("package", "")
+    env["MEPHISTO_VAULT_DOCS"] = vault.get("docs", "")
     try:
-        sessions = json.loads(env.get("ANGELOS_VAULT_SESSIONS", "{}"))
+        sessions = json.loads(env.get("MEPHISTO_VAULT_SESSIONS", "{}"))
     except (TypeError, ValueError):
         sessions = {}
-    env["ANGELOS_VAULT_SESSION"] = sessions.get(plugin["id"], "")
+    env["MEPHISTO_VAULT_SESSION"] = sessions.get(plugin["id"], "")
     return [sys.executable, str(Path(plugin["dir"]) / plugin["entry"]), *args], env
 
 

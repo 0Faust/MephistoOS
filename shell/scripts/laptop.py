@@ -15,7 +15,7 @@
                                      radios (the user is in the rfkill group / uaccess)
   laptop.py fprint                -> JSON {reader, enrolled}: fprintd's view (may take a second)
 
-ANGELOS_SYSFS / ANGELOS_PROC point at a fake /sys and /proc (tests, the laptop stand).
+MEPHISTO_SYSFS / MEPHISTO_PROC point at a fake /sys and /proc (tests, the laptop stand).
 Nothing here needs root; nothing is printed about the machine but the keys above.
 """
 import glob
@@ -25,9 +25,9 @@ import shutil
 import subprocess
 import sys
 
-SYS = os.environ.get("ANGELOS_SYSFS", "/sys").rstrip("/") or "/"
-PROC = os.environ.get("ANGELOS_PROC", "/proc").rstrip("/") or "/"
-HELPER = os.environ.get("ANGELOS_CHARGE_HELPER", "/usr/local/libexec/angelos-charge-limit")
+SYS = os.environ.get("MEPHISTO_SYSFS", "/sys").rstrip("/") or "/"
+PROC = os.environ.get("MEPHISTO_PROC", "/proc").rstrip("/") or "/"
+HELPER = os.environ.get("MEPHISTO_CHARGE_HELPER", "/usr/local/libexec/angelos-charge-limit")
 
 # SMBIOS chassis types that are carried around (7.4.1 of the spec)
 PORTABLE = {"8": "portable", "9": "laptop", "10": "notebook", "11": "handheld", "14": "subnotebook",

@@ -7,8 +7,8 @@ other programs' dialogs:
                replacement, and takes over again when this is gone) and speaks its D-Bus protocol,
                org.gnome.keyring.internal.Prompter; the secret goes back through Gcr's secret
                exchange (encrypted to the caller), never in plain text over the bus
-  GPG / SSH    bin/angelos-pinentry and bin/angelos-askpass ask over a socket,
-               $XDG_RUNTIME_DIR/angelos/askpass.sock (0600)
+  GPG / SSH    bin/angelos-pinentry and bin/mephistoos-askpass ask over a socket,
+               $XDG_RUNTIME_DIR/mephistoos/askpass.sock (0600)
 
 With the shell: a line of JSON out for each question
     {"id", "kind": "password" | "confirm" | "message", "source": "keyring" | "gpg" | "ssh",
@@ -247,7 +247,7 @@ def main():
         ctypes.CDLL(None).prctl(1, signal.SIGTERM)
     except (OSError, AttributeError):
         pass
-    run = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "angelos")
+    run = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "mephistoos")
     Socket(os.path.join(run, "askpass.sock"))
     if "--no-keyring" not in sys.argv:
         Keyring().own()

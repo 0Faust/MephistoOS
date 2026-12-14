@@ -30,7 +30,7 @@ Scope {
             exclusionMode: ExclusionMode.Ignore
             color: "transparent"
             WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.namespace: "angelos-sleep"
+            WlrLayershell.namespace: "mephistoos-sleep"
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
             readonly property int px: Math.max(2, Theme.u)

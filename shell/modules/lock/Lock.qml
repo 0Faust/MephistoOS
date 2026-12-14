@@ -445,7 +445,7 @@ Scope {
             }
             exclusionMode: ExclusionMode.Ignore
             color: Theme.desk
-            WlrLayershell.namespace: "angelos-lock-preview"
+            WlrLayershell.namespace: "mephistoos-lock-preview"
             WlrLayershell.layer: WlrLayer.Overlay
             // takes input: the lock screen
             WlrLayershell.keyboardFocus: Shell.dev ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.Exclusive
@@ -478,7 +478,7 @@ Scope {
             exclusionMode: ExclusionMode.Ignore
             color: "transparent"
             mask: Region {}
-            WlrLayershell.namespace: "angelos-unlock"
+            WlrLayershell.namespace: "mephistoos-unlock"
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 

@@ -64,8 +64,8 @@ HELLO = 15.0
 HERE = 25.0
 FIRE = 18.0
 OPHANIM = 40.0
-# whose name the ophanim reads (ANGELOS_INTRO_NAME: another, trying it)
-LOGIN = os.environ.get("ANGELOS_INTRO_NAME") or getpass.getuser()
+# whose name the ophanim reads (MEPHISTO_INTRO_NAME: another, trying it)
+LOGIN = os.environ.get("MEPHISTO_INTRO_NAME") or getpass.getuser()
 # the ophanim flashing in for a frame (SetupIntroScreen), half out of sight at an edge:
 # (time, x, y) — x, y 0…1 across the screen, one of them 0 or 1 (that edge)
 GLIMPSES = [(22.0, 0.0, 0.3), (28.0, 1.0, 0.75), (33.0, 0.35, 0.0), (37.0, 1.0, 0.2)]

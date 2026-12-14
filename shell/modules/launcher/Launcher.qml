@@ -25,7 +25,7 @@ PanelWindow {
     }
     exclusionMode: ExclusionMode.Ignore
     color: Qt.alpha(Theme.shadow, 0.25)
-    WlrLayershell.namespace: "angelos-launcher"
+    WlrLayershell.namespace: "mephistoos-launcher"
     WlrLayershell.layer: WlrLayer.Overlay
     // takes input: the launcher: a click beside it closes it
     WlrLayershell.keyboardFocus: visible && !focusKick ? (Shell.dev ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.Exclusive) : WlrKeyboardFocus.None

@@ -9,8 +9,8 @@ import os
 import re
 from pathlib import Path
 
-SYSFS = Path(os.environ.get("ANGELOS_SYSFS", "/sys"))
-DEVFS = Path(os.environ.get("ANGELOS_DEVFS", "/dev"))
+SYSFS = Path(os.environ.get("MEPHISTO_SYSFS", "/sys"))
+DEVFS = Path(os.environ.get("MEPHISTO_DEVFS", "/dev"))
 
 
 class UsbError(OSError):

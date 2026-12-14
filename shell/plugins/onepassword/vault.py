@@ -3,7 +3,7 @@ import os
 import sys
 from pathlib import Path
 
-CORE = Path(os.environ.get("ANGELOS_VAULT_CORE", str(Path(__file__).resolve().parents[2] / "scripts")))
+CORE = Path(os.environ.get("MEPHISTO_VAULT_CORE", str(Path(__file__).resolve().parents[2] / "scripts")))
 sys.path.insert(0, str(CORE))
 from vault_support import *  # noqa: E402,F401,F403
 
@@ -12,7 +12,7 @@ class Op:
     ask = "own"
 
     def args(self):
-        s = os.environ.get("ANGELOS_VAULT_SESSION", "")
+        s = os.environ.get("MEPHISTO_VAULT_SESSION", "")
         return ["--session", s] if s else []
 
     def status(self):
@@ -75,7 +75,7 @@ class Op:
 
 
 BACKEND = Op()
-BACKEND.plugin_id = os.environ.get("ANGELOS_VAULT_BACKEND_ID", "op")
+BACKEND.plugin_id = os.environ.get("MEPHISTO_VAULT_BACKEND_ID", "op")
 BACKEND.name = "1Password"
 BACKEND.cli = "op"
 BACKEND.remembers = False
@@ -93,7 +93,7 @@ def interactive(what):
     if what == "login" and code == 0 and shutil.which(BACKEND.cli) and BACKEND.status()[0] == "setup":
         code = 1
     print("\n" + (t("Готово ♡", "Done ♡") if code == 0 else t("Не получилось (код %d).", "That didn't work (code %d).") % code))
-    if sys.stdin.isatty() and os.environ.get("ANGELOS_VAULT_NOWAIT") != "1":
+    if sys.stdin.isatty() and os.environ.get("MEPHISTO_VAULT_NOWAIT") != "1":
         try:
             input(t("Enter — закрыть", "Enter closes this"))
         except (EOFError, KeyboardInterrupt):
@@ -102,9 +102,9 @@ def interactive(what):
 
 
 def install():
-    kind = os.environ.get("ANGELOS_VAULT_PACKAGE_MANAGER", "")
-    package = os.environ.get("ANGELOS_VAULT_PACKAGE", "")
-    doc = os.environ.get("ANGELOS_VAULT_DOCS", "")
+    kind = os.environ.get("MEPHISTO_VAULT_PACKAGE_MANAGER", "")
+    package = os.environ.get("MEPHISTO_VAULT_PACKAGE", "")
+    doc = os.environ.get("MEPHISTO_VAULT_DOCS", "")
     if not kind or not package:
         print(t("В manifest не описана установка этого менеджера.",
                 "This manager has no installation metadata in its manifest."))

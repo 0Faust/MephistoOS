@@ -3,7 +3,7 @@
 
 Chromium starts it when the extension connects and talks over stdin (4-byte length + JSON).
 Each message — {at, list: [{id, file, received, total, paused}]} — goes as it is into
-$XDG_RUNTIME_DIR/angelos-browser-downloads.json, which services/Downloads watches for the Halo's
+$XDG_RUNTIME_DIR/mephistoos-browser-downloads.json, which services/Downloads watches for the Halo's
 progress. When the browser lets go (nothing downloads, or it quits) the list is written empty.
 """
 import json

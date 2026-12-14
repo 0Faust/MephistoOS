@@ -12,13 +12,13 @@
 #                             --force: a copy of the old folder first, then all of it)
 #   author-tools.sh login     gh auth login (in this terminal), then fetch
 #
-# Tests: ANGELOS_AUTHOR_REPO / ANGELOS_AUTHOR_BRANCH / ANGELOS_SHELL_DIR / a fake gh in PATH.
+# Tests: MEPHISTO_AUTHOR_REPO / MEPHISTO_AUTHOR_BRANCH / MEPHISTO_SHELL_DIR / a fake gh in PATH.
 set -u
-REPO="${ANGELOS_AUTHOR_REPO:-MixaDoDs/AngelOS-Dotfiles-Admin}"
-BRANCH="${ANGELOS_AUTHOR_BRANCH:-admin}"
+REPO="${MEPHISTO_AUTHOR_REPO:-MixaDoDs/AngelOS-Dotfiles-Admin}"
+BRANCH="${MEPHISTO_AUTHOR_BRANCH:-admin}"
 PUBLIC="https://github.com/MixaDoDs/AngelOS-Dotfiles"
 PREFIX=".config/quickshell/angelos/owner/"
-SHELL_DIR="${ANGELOS_SHELL_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/angelos}"
+SHELL_DIR="${MEPHISTO_SHELL_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/angelos}"
 OWNER="$SHELL_DIR/owner"
 MARKER="${XDG_CONFIG_HOME:-$HOME/.config}/angelos/owner"
 

@@ -82,7 +82,7 @@ Singleton {
     // Every widget lives twice (DesktopWidgetHost): its face in the backdrop,
     // which niri never slides — so it stays put however a workspace switch
     // starts, and shows in the overview — and an input copy at opacity 0 on
-    // angelos-desktop, which slides with the workspaces. The input copy only
+    // mephistoos-desktop, which slides with the workspaces. The input copy only
     // shows over the face while a button in it is hovered or pressed, or in a
     // drag / edit mode; then it steps aside for a switch:
     //   a switch the shell starts (workspace keys via `angelos ws`, the bar):

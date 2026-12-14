@@ -41,7 +41,7 @@ PanelWindow {
         regions: Config.discord.crewDrag ? stage.hits : []
     }
     WlrLayershell.layer: WlrLayer.Top
-    WlrLayershell.namespace: "angelos-discord-crew"
+    WlrLayershell.namespace: "mephistoos-discord-crew"
 
     DiscordCrewStage {
         id: stage
@@ -100,7 +100,7 @@ PanelWindow {
             color: "transparent"
             mask: Region {}
             WlrLayershell.layer: WlrLayer.Top
-            WlrLayershell.namespace: "angelos-discord-crew-air"
+            WlrLayershell.namespace: "mephistoos-discord-crew-air"
             onHeightChanged: if (height > 0)
                 stage.room = height
 

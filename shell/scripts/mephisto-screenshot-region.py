@@ -730,7 +730,7 @@ class ScreenshotApp:
                 Gtk.main_iteration_do(False)
             pling = os.path.expanduser("~/.local/share/sounds/screenshot-pling.ogg")
             # MephistoOS's Golden Gate plays its shutter from the notification (services/Sounds)
-            shutter = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "angelos", "shutter")
+            shutter = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "mephistoos", "shutter")
             if os.path.isfile(pling) and not os.path.exists(shutter):
                 subprocess.Popen(
                     ["pw-play", "--volume", "0.75", pling],

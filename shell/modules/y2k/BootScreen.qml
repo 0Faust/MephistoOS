@@ -21,8 +21,8 @@ Scope {
 
     property real p: 0                       // 0..1 through the show
     readonly property int step: Math.floor(p * 36)   // stepped, like the old installers
-    // ANGELOS_DEV_BOOT=1: a dev instance does it too
-    readonly property bool allowed: !Shell.dev || Quickshell.env("ANGELOS_DEV_BOOT") === "1"
+    // MEPHISTO_DEV_BOOT=1: a dev instance does it too
+    readonly property bool allowed: !Shell.dev || Quickshell.env("MEPHISTO_DEV_BOOT") === "1"
 
     function maybeStart() {
         if (!Shell.bootCover || cover.running || !Config.ready)
@@ -125,7 +125,7 @@ Scope {
             }
             WlrLayershell.layer: WlrLayer.Overlay
             // takes input: the boot screen: a click skips it
-            WlrLayershell.namespace: "angelos-boot"
+            WlrLayershell.namespace: "mephistoos-boot"
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
             // the first frame out: the desktop may come up under it
             Connections {

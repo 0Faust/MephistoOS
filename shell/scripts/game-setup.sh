@@ -20,7 +20,7 @@ LIST="$HERE/../data/gaming-packages.txt"
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/angelos"
 MARK="$STATE_DIR/gaming"
 ENV_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/environment.d/90-angelos-games.conf"
-case "${ANGELOS_LANG:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}" in ru*) RU=1 ;; *) RU=0 ;; esac
+case "${MEPHISTO_LANG:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}" in ru*) RU=1 ;; *) RU=0 ;; esac
 _() { if ((RU)); then printf '%s' "$2"; else printf '%s' "$1"; fi; }
 say() { printf '\033[1;35m»\033[0m %s\n' "$(_ "$1" "$2")"; }
 warn() { printf '\033[1;33m!\033[0m %s\n' "$(_ "$1" "$2")" >&2; }

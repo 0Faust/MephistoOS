@@ -94,7 +94,7 @@ Scope {
         exclusiveZone: 0
         color: "transparent"
         mask: Region {}
-        WlrLayershell.namespace: "angelos-voxtype"
+        WlrLayershell.namespace: "mephistoos-voxtype"
         WlrLayershell.layer: WlrLayer.Overlay
 
         BackgroundEffect.blurRegion: Config.appearance.blur ? blurRegion : null

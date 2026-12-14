@@ -21,7 +21,7 @@ SERVER='https://mirror.cachyos.org/repo/$arch/$repo'
 
 has_cachyos() { grep -Eq '^\[cachyos(-[a-z0-9-]+)?\][[:space:]]*$' "$CONF"; }
 has_multilib() { grep -Eq '^\[multilib\][[:space:]]*$' "$CONF"; }
-case "${ANGELOS_LANG:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}" in ru*) RU=1 ;; *) RU=0 ;; esac
+case "${MEPHISTO_LANG:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}" in ru*) RU=1 ;; *) RU=0 ;; esac
 say() { if ((RU)); then printf '\033[1;35m»\033[0m %s\n' "$2"; else printf '\033[1;35m»\033[0m %s\n' "$1"; fi; }
 
 if [[ "${1:-}" == --check ]]; then
@@ -33,7 +33,7 @@ if has_cachyos && has_multilib; then
   say "the CachyOS and multilib repositories are there already" "репозитории CachyOS и multilib уже подключены"
   exit 0
 fi
-((EUID == 0)) || exec sudo --preserve-env=ANGELOS_LANG -- bash "$0" "$@"
+((EUID == 0)) || exec sudo --preserve-env=MEPHISTO_LANG -- bash "$0" "$@"
 
 cp -- "$CONF" "$CONF.angelos-$(date +%Y%m%d-%H%M%S).bak"
 

@@ -25,9 +25,9 @@ Sources:
 
 Bluetooth devices, Logitech's HID++ and gamepads come from UPower (the shell reads it itself).
 
-ANGELOS_PERIPHERALS_FAKE=file: the devices are that JSON file's ({"devices": […]} or the list
+MEPHISTO_PERIPHERALS_FAKE=file: the devices are that JSON file's ({"devices": […]} or the list
 itself), read again at every poll, and no device is asked: the stands and the tests.
-ANGELOS_SYSFS / ANGELOS_DEVFS move /sys and /dev (tests/peripherals).
+MEPHISTO_SYSFS / MEPHISTO_DEVFS move /sys and /dev (tests/peripherals).
 """
 import fcntl
 import json
@@ -40,9 +40,9 @@ import sys
 import time
 from pathlib import Path
 
-SYSFS = Path(os.environ.get("ANGELOS_SYSFS", "/sys"))
-DEVFS = Path(os.environ.get("ANGELOS_DEVFS", "/dev"))
-FAKE = os.environ.get("ANGELOS_PERIPHERALS_FAKE", "")
+SYSFS = Path(os.environ.get("MEPHISTO_SYSFS", "/sys"))
+DEVFS = Path(os.environ.get("MEPHISTO_DEVFS", "/dev"))
+FAKE = os.environ.get("MEPHISTO_PERIPHERALS_FAKE", "")
 
 # HIDIOCSFEATURE(65) / HIDIOCGFEATURE(65): report id 0 + 64 bytes
 HIDIOCSFEATURE_65 = 0xC0414806

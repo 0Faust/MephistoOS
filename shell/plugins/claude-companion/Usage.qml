@@ -65,7 +65,7 @@ Singleton {
     }
     // force: user asked (button / popup) — still honours the 429 backoff and a 60 s floor
     function refresh(force) {
-        if (Quickshell.env("ANGELOS_DEV") === "1" && five)
+        if (Quickshell.env("MEPHISTO_DEV") === "1" && five)
             return;   // dev instances share the account's rate limit; don't burn it
         const now = Date.now();
         if (now < notBefore)

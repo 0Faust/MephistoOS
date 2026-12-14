@@ -13,7 +13,7 @@ VOXTYPE_VERSION="${VOXTYPE_VERSION:-1.1.0}"
 VOXTYPE_FORCE="${VOXTYPE_FORCE:-0}"
 BIN="$HOME/.local/bin/voxtype"
 CONF="${XDG_CONFIG_HOME:-$HOME/.config}/voxtype/config.toml"
-case "${ANGELOS_LANG:-${LANG:-}}" in ru*) UI=ru ;; *) UI=en ;; esac
+case "${MEPHISTO_LANG:-${LANG:-}}" in ru*) UI=ru ;; *) UI=en ;; esac
 _() { if [[ "$UI" == ru ]]; then printf '%s' "$2"; else printf '%s' "$1"; fi; }
 step() { echo "STEP $*"; }
 fail() { echo "FAIL $*"; exit 1; }

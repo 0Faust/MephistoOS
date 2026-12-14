@@ -49,7 +49,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 YTDLP = os.environ.get("VIDEOGRAB_YTDLP", "yt-dlp")
-RU = (os.environ.get("ANGELOS_LANG") or os.environ.get("LANG") or "en").startswith("ru")
+RU = (os.environ.get("MEPHISTO_LANG") or os.environ.get("LANG") or "en").startswith("ru")
 
 
 def t(ru, en):

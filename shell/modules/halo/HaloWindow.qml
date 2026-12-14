@@ -595,7 +595,7 @@ PanelWindow {
         Tour.unregister("halo", hit);
     }
     color: "transparent"
-    WlrLayershell.namespace: "angelos-halo"
+    WlrLayershell.namespace: "mephistoos-halo"
     // over a full-screen game or film with nothing to show, no window at all (it redrew every
     // frame for nobody, an overlay niri mixed into each game frame); a timer's end brings it back
     visible: !(full && !shown)

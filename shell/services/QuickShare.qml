@@ -19,8 +19,8 @@ Singleton {
     id: root
 
     // the daemon: not in tests and not in a dev copy (one port per computer), unless told
-    readonly property string port: Quickshell.env("ANGELOS_QUICKSHARE_PORT") || ""
-    readonly property bool wanted: Config.quickshare.enabled && Quickshell.env("ANGELOS_TEST") !== "1" && (!Shell.dev || port !== "")
+    readonly property string port: Quickshell.env("MEPHISTO_QUICKSHARE_PORT") || ""
+    readonly property bool wanted: Config.quickshare.enabled && Quickshell.env("MEPHISTO_TEST") !== "1" && (!Shell.dev || port !== "")
     property bool ready: false
     property bool receiving: false          // the port is ours (else LocalSend's own app has it)
     property string busy: ""

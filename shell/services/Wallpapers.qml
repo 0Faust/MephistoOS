@@ -596,7 +596,7 @@ Singleton {
     }
     function _offerRelease() {
         const r = latestRelease;
-        if (!r || r.number <= Config.wallpaper.releaseSeen || hellOn || Shell.setupLocked || Shell.dev || Quickshell.env("ANGELOS_TEST") === "1")
+        if (!r || r.number <= Config.wallpaper.releaseSeen || hellOn || Shell.setupLocked || Shell.dev || Quickshell.env("MEPHISTO_TEST") === "1")
             return;
         Config.wallpaper.releaseSeen = r.number;
         // nothing picked yet: the newest release's picture is already on the screens
@@ -871,7 +871,7 @@ Singleton {
         id: loginSync
         interval: 5000
         onTriggered: {
-            if (!Config.ready || !Config.lock.sddmWalls || Shell.dev || Quickshell.env("ANGELOS_TEST") === "1")
+            if (!Config.ready || !Config.lock.sddmWalls || Shell.dev || Quickshell.env("MEPHISTO_TEST") === "1")
                 return;
             if (loginWallsRun.running) {
                 restart();

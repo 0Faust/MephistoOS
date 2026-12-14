@@ -90,7 +90,7 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
     mask: Region {}
-    WlrLayershell.namespace: "angelos-switch-fx"
+    WlrLayershell.namespace: "mephistoos-switch-fx"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 

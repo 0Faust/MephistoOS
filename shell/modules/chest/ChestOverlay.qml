@@ -26,7 +26,7 @@ PanelWindow {
     }
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
-    WlrLayershell.namespace: "angelos-chest"
+    WlrLayershell.namespace: "mephistoos-chest"
     WlrLayershell.layer: WlrLayer.Overlay
     // takes input: the chest is opened with a click or a key, the whole screen is its button
     WlrLayershell.keyboardFocus: visible ? (Shell.dev ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.Exclusive) : WlrKeyboardFocus.None

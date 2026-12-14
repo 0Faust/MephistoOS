@@ -21,9 +21,9 @@ serve — a line in, lines out:
 Every write is read back and compared; a backup of every setting is taken before the first
 one (docs/devices.md, "Запись"). No firmware command exists in this code.
 
-ANGELOS_DEVICES_FAKE=idle | asleep   every shipped mouse is "connected" as an emulator
+MEPHISTO_DEVICES_FAKE=idle | asleep   every shipped mouse is "connected" as an emulator
   (devlib/emulator.py): the stands, the tests, work without hardware.
-ANGELOS_DEVICES_DIR / ANGELOS_DEVICES_BUILTIN move the two description folders.
+MEPHISTO_DEVICES_DIR / MEPHISTO_DEVICES_BUILTIN move the two description folders.
 """
 import argparse
 import json
@@ -39,7 +39,7 @@ from devlib import emulator, hidraw, registry           # noqa: E402
 from devlib.mouse import AuroraSession                 # noqa: E402
 from devlib.session import DeviceError                 # noqa: E402
 
-FAKE = os.environ.get("ANGELOS_DEVICES_FAKE", "")
+FAKE = os.environ.get("MEPHISTO_DEVICES_FAKE", "")
 SESSIONS = {"lamzu-aurora": AuroraSession}
 RESCAN = 2.0            # how often the USB list and the description folders are looked at
 

@@ -24,7 +24,7 @@ Singleton {
     property string lastLog: ""
     property var entries: []
     // tests (test-ui) put a stand-in renderer here: the real one reloads kitty and gsettings
-    readonly property string stub: Quickshell.env("ANGELOS_TEST") === "1" ? (Quickshell.env("ANGELOS_RENDER_STUB") || "") : ""
+    readonly property string stub: Quickshell.env("MEPHISTO_TEST") === "1" ? (Quickshell.env("MEPHISTO_RENDER_STUB") || "") : ""
     readonly property bool live: !Shell.dev || stub !== ""
     property string rendered: ""                  // the signature the last finished render had
     property string _running: ""                  // the one of the render going on

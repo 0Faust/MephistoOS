@@ -28,7 +28,7 @@ Singleton {
     property var queue: []                 // entries still to update ("update all")
     property var failed: []                // ids whose last update was rolled back
     readonly property bool busy: fetcher.running || installer.running || reverter.running || queue.length > 0
-    readonly property bool live: Config.ready && !Shell.dev && Quickshell.env("ANGELOS_TEST") !== "1"
+    readonly property bool live: Config.ready && !Shell.dev && Quickshell.env("MEPHISTO_TEST") !== "1"
     readonly property string script: Quickshell.shellDir + "/scripts/community-plugins.py"
     signal finished(string id, bool ok)
 

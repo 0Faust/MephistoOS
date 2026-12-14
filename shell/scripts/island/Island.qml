@@ -1,7 +1,7 @@
 // The mini island (services/Island): a small browser of its own, a profile of its own
 // (logins stay), no address bar. Its own process (qml6 + QtWebEngine): the shell can't host
 // Chromium, and a page that falls over takes only this window with it.
-// The shell talks by a little command file (ANGELOS_ISLAND_CMD, read here), the island
+// The shell talks by a little command file (MEPHISTO_ISLAND_CMD, read here), the island
 // answers with "ISLAND {json}" lines on stderr: fullscreen, browser {url} (↗: the shell opens
 // it), helium {url} (the page into the user's Helium, the site remembered), closed.
 // Commands: open {url}, browser (= ↗), quit. The window's own buttons (pin, see-through, full

@@ -21,7 +21,7 @@ PanelWindow {
     }
     exclusionMode: ExclusionMode.Ignore
     color: Qt.alpha(Theme.shadow, 0.35)
-    WlrLayershell.namespace: "angelos-session"
+    WlrLayershell.namespace: "mephistoos-session"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: visible ? (Shell.dev ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.Exclusive) : WlrKeyboardFocus.None
 

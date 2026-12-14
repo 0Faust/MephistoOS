@@ -28,7 +28,7 @@ Scope {
             // takes input: a modal ring, a click outside it closes it
             exclusionMode: ExclusionMode.Ignore
             color: "transparent"
-            WlrLayershell.namespace: "angelos-convert"
+            WlrLayershell.namespace: "mephistoos-convert"
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 

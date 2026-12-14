@@ -6,7 +6,7 @@ usage: perf-trace.py TRACE.qtd [--top N] [--json]
 Prints, for the recorded span: frames rendered a second (all windows together), and the
 signal handlers, bindings and JavaScript functions that took the most time, each with its
 file:line and how often it ran a second. `angelos perf --profile` records the trace
-(scripts/perf.py) from a shell started with a QML debug port (ANGELOS_QML_DEBUG=port).
+(scripts/perf.py) from a shell started with a QML debug port (MEPHISTO_QML_DEBUG=port).
 """
 import json
 import sys
@@ -22,8 +22,8 @@ TIMED = ("HandlingSignal", "Binding", "Javascript", "Creating", "Compiling")
 
 def where(ev):
     f = ev.get("filename", "")
-    if "/angelos/" in f:
-        f = f.split("/angelos/", 1)[1]
+    if "/mephistoos/" in f:
+        f = f.split("/mephistoos/", 1)[1]
     elif f.startswith("file://"):
         f = f.rsplit("/", 1)[-1]
     elif f.startswith("qrc:") or not f:

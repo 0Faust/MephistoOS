@@ -22,7 +22,7 @@ PanelWindow {
     implicitHeight: row.height + Theme.u * 4
     color: "transparent"
     mask: Region {}
-    WlrLayershell.namespace: "angelos-keycast"
+    WlrLayershell.namespace: "mephistoos-keycast"
     WlrLayershell.layer: WlrLayer.Overlay
 
     Row {

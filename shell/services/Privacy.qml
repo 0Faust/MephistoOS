@@ -90,7 +90,7 @@ Singleton {
     }
     Process {
         id: tool_
-        environment: ({"ANGELOS_LANG": I18n.english ? "en" : "ru"})
+        environment: ({"MEPHISTO_LANG": I18n.english ? "en" : "ru"})
         stderr: StdioCollector {
             onStreamFinished: if (text.trim())
                 root.error = text.trim().replace(/^mephisto-privacy: /, "")
@@ -182,7 +182,7 @@ Singleton {
         }[look] || look;
     }
     property bool nativeLook: false          // the running niri knows set-privacy-look
-    readonly property string lookDir: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/angelos/privacy-look"
+    readonly property string lookDir: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/mephistoos/privacy-look"
     readonly property var appLooks: {
         const a = Config.stream.privacyApps;
         return a && typeof a === "object" ? a : {};

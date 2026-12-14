@@ -23,7 +23,7 @@ import subprocess
 import sys
 
 STATE = Path(os.environ.get("MEPHISTO_STATE_DIR") or Path.home() / ".local/state/mephistoos")
-STORE = Path(os.environ.get("ANGELOS_CLIPBOARD_DIR") or STATE / "clipboard")
+STORE = Path(os.environ.get("MEPHISTO_CLIPBOARD_DIR") or STATE / "clipboard")
 IMAGE_TYPES = ("image/png", "image/jpeg", "image/webp", "image/gif", "image/bmp")
 EXT = {"image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif", "image/bmp": "bmp"}
 MAX_IMAGE = 32 * 1024 * 1024
@@ -175,7 +175,7 @@ def stored_path(entry):
     """Old MephistoOS image entries may still point at the shared MephistoOS directory."""
     path = Path(str(entry.get("path", "")))
     allowed = {STORE.resolve()}
-    if not os.environ.get("ANGELOS_CLIPBOARD_DIR"):
+    if not os.environ.get("MEPHISTO_CLIPBOARD_DIR"):
         allowed.add((Path.home() / ".local/state/angelos/clipboard").resolve())
     if not NAME_RE.fullmatch(path.name) or path.parent.resolve() not in allowed or path.is_symlink():
         return None

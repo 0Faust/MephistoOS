@@ -14,7 +14,7 @@ PanelWindow {
     id: win
 
     // nowhere to send it yet (data/sponsor.json has no endpoint): not asked
-    readonly property bool wanted: Config.ready && Config.setup.complete && Telemetry.consent === "" && Telemetry.hasEndpoint && !Shell.dev && !Quickshell.env("ANGELOS_TEST")
+    readonly property bool wanted: Config.ready && Config.setup.complete && Telemetry.consent === "" && Telemetry.hasEndpoint && !Shell.dev && !Quickshell.env("MEPHISTO_TEST")
     property bool due: false
     screen: Shell.mainScreenFor("") || Shell.focusedScreen
     visible: due && wanted && !Shell.setupLocked && !Shell.locked && !Updates.askRestart
@@ -27,7 +27,7 @@ PanelWindow {
     // takes input: a question over the screen, a click beside the card is «later»
     exclusionMode: ExclusionMode.Ignore
     color: Qt.alpha(Theme.shadow, 0.35)
-    WlrLayershell.namespace: "angelos-telemetry"
+    WlrLayershell.namespace: "mephistoos-telemetry"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: visible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 

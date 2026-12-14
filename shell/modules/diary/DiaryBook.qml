@@ -27,7 +27,7 @@ PanelWindow {
     }
     exclusionMode: ExclusionMode.Ignore
     color: Qt.alpha("#0b0306", 0.55 * shade)
-    WlrLayershell.namespace: "angelos-diary"
+    WlrLayershell.namespace: "mephistoos-diary"
     WlrLayershell.layer: WlrLayer.Overlay
     // takes input: a book over the desktop: a click beside it closes it, the keys turn its pages
     WlrLayershell.keyboardFocus: Shell.diaryOpen ? (Shell.dev ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.Exclusive) : WlrKeyboardFocus.None

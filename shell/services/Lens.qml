@@ -25,7 +25,7 @@ Singleton {
     property string snapUrl: ""
     property int shot: 0
     readonly property var steps: [1.5, 2, 3, 4, 6, 8, 12]
-    readonly property string runtimeDir: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/angelos"
+    readonly property string runtimeDir: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/mephistoos"
 
     function cmd(c, screen) {
         if (liveMode || live)
@@ -84,7 +84,7 @@ Singleton {
         const here = Pointer.screen === name;
         tell("open");                       // the serial it starts from
         liveProc.environment = {
-            "ANGELOS_LENS": JSON.stringify({
+            "MEPHISTO_LENS": JSON.stringify({
                 "screen": name,
                 "x": here ? Pointer.x : -1,
                 "y": here ? Pointer.y : -1,

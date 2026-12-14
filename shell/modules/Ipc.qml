@@ -4,9 +4,9 @@ import Quickshell.Io
 import qs.config
 import qs.services
 
-// `qs -c angelos ipc call angelos <fn> [args]` — the `angelos` CLI wraps this.
+// `qs -c angelos ipc call mephistoos <fn> [args]` — the `angelos` CLI wraps this.
 IpcHandler {
-    target: "angelos"
+    target: "mephistoos"
 
     // While the first-run wizard holds the desktop (Shell.setupLocked) the shell's hotkeys —
     // niri's binds call these — and the other ways in wait until it is done or skipped.
@@ -968,7 +968,7 @@ IpcHandler {
         DeskMenu.showDesktop(Niri.focusedOutput);
         return "ok";
     }
-    // a key on the open Settings window, for tests and scripts (ANGELOS_DEV only):
+    // a key on the open Settings window, for tests and scripts (MEPHISTO_DEV only):
     // `angelos settingsKey down` — what the view's navigation does with it
     function settingsKey(key: string): string {
         if (!Shell.dev)
@@ -1414,7 +1414,7 @@ IpcHandler {
         if (ws)
             Niri.workspaceActivated(ws, false);
     }
-    // the newest card's reply, for tests (ANGELOS_DEV only): `angelos notifReply open` puts its
+    // the newest card's reply, for tests (MEPHISTO_DEV only): `angelos notifReply open` puts its
     // field up, `angelos notifReply close` takes it down, anything else is sent as typed there
     function notifReply(text: string): string {
         if (!Shell.dev)

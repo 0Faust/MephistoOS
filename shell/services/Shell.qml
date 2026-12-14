@@ -90,13 +90,13 @@ Singleton {
     // the oldest such layer, so the dialog on top would show but never get the keys (#62)
     property bool polkitAsking: false
     property var setupHost: null              // the screen the setup wizard asks on (SetupWizard)
-    readonly property bool dev: Quickshell.env("ANGELOS_DEV") === "1"
+    readonly property bool dev: Quickshell.env("MEPHISTO_DEV") === "1"
     // the live ISO: the shell is only the installer (modules/installer; iso/ sets it through environment.d)
-    readonly property bool installer: Quickshell.env("ANGELOS_INSTALLER") === "1"
+    readonly property bool installer: Quickshell.env("MEPHISTO_INSTALLER") === "1"
     // niri sends "MephistoOS [dev]" windows to the non-stream monitor (cfg/rules.kdl)
     readonly property string appTitle: dev ? "MephistoOS [dev]" : "MephistoOS"
     // demo/recording mode: popups open from IPC without an input grab
-    readonly property bool demo: Quickshell.env("ANGELOS_DEMO") === "1"
+    readonly property bool demo: Quickshell.env("MEPHISTO_DEMO") === "1"
     property var desktopMenus: ({})   // screen name -> DesktopMenu
     property string launcherText: ""
     // plays the workspace heart animation on the bars without switching (settings preview, `angelos heartDemo`)
@@ -313,8 +313,8 @@ Singleton {
             openStart(screen);
     }
 
-    // ANGELOS_SCREENS=HDMI-A-1,... limits the shell to some outputs (dev runs, streaming setups)
-    readonly property var onlyScreens: (Quickshell.env("ANGELOS_SCREENS") || "").split(",").filter(s => s !== "")
+    // MEPHISTO_SCREENS=HDMI-A-1,... limits the shell to some outputs (dev runs, streaming setups)
+    readonly property var onlyScreens: (Quickshell.env("MEPHISTO_SCREENS") || "").split(",").filter(s => s !== "")
     readonly property var screens: dev && onlyScreens.length ? Quickshell.screens.filter(s => onlyScreens.includes(s.name)) : Quickshell.screens
     readonly property var focusedScreen: screens.find(s => s.name === Niri.focusedOutput) || screens[0]
     // The main screen (Settings → Monitor → Main screen): the desktop widgets, the angel
@@ -570,22 +570,22 @@ Singleton {
     // the renderer variables bin/angelos set for the shell are put back, and the
     // cursor follows Settings → Cursor even before the next login.
     function _pre(name) {
-        const v = Quickshell.env("ANGELOS_PRE_" + name);
+        const v = Quickshell.env("MEPHISTO_PRE_" + name);
         return v === null || v === undefined || v === "" ? null : v;
     }
     readonly property var childEnv: {
         const e = {};
-        if (Quickshell.env("ANGELOS_PRE_QT_PLUGIN_PATH") != null)
+        if (Quickshell.env("MEPHISTO_PRE_QT_PLUGIN_PATH") != null)
             e.QT_PLUGIN_PATH = _pre("QT_PLUGIN_PATH");
-        if (Quickshell.env("ANGELOS_PRE_QSG_RHI_BACKEND") != null)
+        if (Quickshell.env("MEPHISTO_PRE_QSG_RHI_BACKEND") != null)
             e.QSG_RHI_BACKEND = _pre("QSG_RHI_BACKEND");
-        e.ANGELOS_PRE_QT_PLUGIN_PATH = null;
-        e.ANGELOS_PRE_QSG_RHI_BACKEND = null;
+        e.MEPHISTO_PRE_QT_PLUGIN_PATH = null;
+        e.MEPHISTO_PRE_QSG_RHI_BACKEND = null;
         // the shell's jemalloc settings (bin/angelos) are for its own shape, not an app's
-        if (Quickshell.env("ANGELOS_PRE_MALLOC_CONF") != null)
+        if (Quickshell.env("MEPHISTO_PRE_MALLOC_CONF") != null)
             e.MALLOC_CONF = _pre("MALLOC_CONF");
-        e.ANGELOS_PRE_MALLOC_CONF = null;
-        e.ANGELOS_SETTINGS_WARM = null;
+        e.MEPHISTO_PRE_MALLOC_CONF = null;
+        e.MEPHISTO_SETTINGS_WARM = null;
         // Qt apps in MephistoOS's look (Settings → Appearance → Qt apps): qt6ct from now on,
         // not only after the next login (bin/angelos keeps the shell itself on gtk3)
         // off: what the session had — but never a GTK platform theme (GTK menus and dialogs in Qt
@@ -596,14 +596,14 @@ Singleton {
             const was = _pre("QT_QPA_PLATFORMTHEME") || Quickshell.env("QT_QPA_PLATFORMTHEME") || "";
             e.QT_QPA_PLATFORMTHEME = was && !/^gtk/.test(was) ? was : null;
         }
-        e.ANGELOS_PRE_QT_QPA_PLATFORMTHEME = null;
-        if (Quickshell.env("ANGELOS_PRE_QT_WAYLAND_DISABLE_WINDOWDECORATION") != null) {
+        e.MEPHISTO_PRE_QT_QPA_PLATFORMTHEME = null;
+        if (Quickshell.env("MEPHISTO_PRE_QT_WAYLAND_DISABLE_WINDOWDECORATION") != null) {
             e.QT_WAYLAND_DISABLE_WINDOWDECORATION = _pre("QT_WAYLAND_DISABLE_WINDOWDECORATION");
         }
-        e.ANGELOS_PRE_QT_WAYLAND_DISABLE_WINDOWDECORATION = null;
+        e.MEPHISTO_PRE_QT_WAYLAND_DISABLE_WINDOWDECORATION = null;
         // the systemd service's own variables are not the apps' business
         if (service) {
-            for (const k of ["ANGELOS_SERVICE", "INVOCATION_ID", "JOURNAL_STREAM", "SYSTEMD_EXEC_PID", "MANAGERPID", "MANAGERPIDFDID", "MEMORY_PRESSURE_WATCH", "MEMORY_PRESSURE_WRITE"])
+            for (const k of ["MEPHISTO_SERVICE", "INVOCATION_ID", "JOURNAL_STREAM", "SYSTEMD_EXEC_PID", "MANAGERPID", "MANAGERPIDFDID", "MEMORY_PRESSURE_WATCH", "MEMORY_PRESSURE_WRITE"])
                 e[k] = null;
         }
         if (Cursors.active) {
@@ -615,7 +615,7 @@ Singleton {
     // Running as the systemd user service (bin/angelos start): every app goes into
     // its own scope, so a shell restart (KillMode=process) or systemd-oomd acting on
     // the shell never takes the user's programs along.
-    readonly property bool service: Quickshell.env("ANGELOS_SERVICE") === "1"
+    readonly property bool service: Quickshell.env("MEPHISTO_SERVICE") === "1"
     property bool scopes: false
     property Process scopeProbe: Process {
         running: root.service
@@ -760,9 +760,9 @@ Singleton {
         interval: 1300
         onTriggered: root.sessionNow(action)
     }
-    // the UI tests (ANGELOS_TEST) and the dev stand (ANGELOS_DEV, like suspend) never end the
+    // the UI tests (MEPHISTO_TEST) and the dev stand (MEPHISTO_DEV, like suspend) never end the
     // session: the action is only written down
-    readonly property bool sessionFake: Quickshell.env("ANGELOS_TEST") === "1" || dev
+    readonly property bool sessionFake: Quickshell.env("MEPHISTO_TEST") === "1" || dev
     property var sessionRan: []
     function sessionNow(id) {
         if (DemoGuard.nested) {

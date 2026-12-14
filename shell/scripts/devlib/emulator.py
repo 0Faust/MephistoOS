@@ -1,5 +1,5 @@
 """A made-up device that answers like the real one: for the tests, the UI stand and for working
-on a page without the hardware (ANGELOS_DEVICES_FAKE). An emulator is a channel, like
+on a page without the hardware (MEPHISTO_DEVICES_FAKE). An emulator is a channel, like
 hidraw.FeatureChannel: set() a feature report, get() what comes back.
 """
 

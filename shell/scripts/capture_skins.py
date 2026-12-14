@@ -56,7 +56,7 @@ def exe(name):
 def load(name=None):
     """The skin to use, or None for the built-in ropes."""
     conf = settings()
-    name = name or os.environ.get("ANGELOS_CAPTURE_SKIN") or conf.get("skin") or "ropes"
+    name = name or os.environ.get("MEPHISTO_CAPTURE_SKIN") or conf.get("skin") or "ropes"
     if name not in SKINS:
         return None
     colors = dict(NGO)

@@ -32,13 +32,13 @@ Singleton {
     readonly property bool enabled: Config.ready && Config.windows.cobweb && Niri.available
     readonly property bool inside: enabled && Config.windows.cobwebInside
     readonly property bool onBar: enabled && Config.windows.cobwebBar
-    // first threads → the whole window, ms; ANGELOS_COBWEB_SPEED speeds it up (the stand's tests)
+    // first threads → the whole window, ms; MEPHISTO_COBWEB_SPEED speeds it up (the stand's tests)
     readonly property var speeds: ({
             "fast": [10, 60],
             "normal": [30, 240],
             "slow": [120, 1440]
         })
-    readonly property real _boost: Math.max(1, Number(Quickshell.env("ANGELOS_COBWEB_SPEED") || 1))
+    readonly property real _boost: Math.max(1, Number(Quickshell.env("MEPHISTO_COBWEB_SPEED") || 1))
     readonly property var _sp: speeds[Config.windows.cobwebSpeed] || speeds.normal
     readonly property real t0: _sp[0] * 60000 / _boost
     readonly property real t1: _sp[1] * 60000 / _boost
@@ -852,7 +852,7 @@ Singleton {
         onTriggered: root.save()
     }
     function save() {
-        if (!_loaded || Shell.dev && Quickshell.env("ANGELOS_DEV_COBWEB") !== "1")
+        if (!_loaded || Shell.dev && Quickshell.env("MEPHISTO_DEV_COBWEB") !== "1")
             return;
         store.write(JSON.stringify({
             "version": 1,

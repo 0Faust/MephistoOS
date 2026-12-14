@@ -282,8 +282,8 @@ def main():
     args = sys.argv[1:]
     cache_file = Path(args[args.index("--cache") + 1]) if "--cache" in args else None
     prefer = os.path.join(args[args.index("--prefer") + 1], "") if "--prefer" in args else ""
-    budget = float(os.environ.get("ANGELOS_WALL_PIXEL_SECONDS", "2"))
-    color_budget = float(os.environ.get("ANGELOS_WALL_COLOR_SECONDS", "3"))
+    budget = float(os.environ.get("MEPHISTO_WALL_PIXEL_SECONDS", "2"))
+    color_budget = float(os.environ.get("MEPHISTO_WALL_COLOR_SECONDS", "3"))
     cache = {}
     if cache_file:
         try:

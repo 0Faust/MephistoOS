@@ -25,7 +25,7 @@ PanelWindow {
     }
     exclusionMode: ExclusionMode.Ignore
     color: Qt.alpha(Theme.shadow, 0.35)
-    WlrLayershell.namespace: "angelos-project"
+    WlrLayershell.namespace: "mephistoos-project"
     WlrLayershell.layer: WlrLayer.Overlay
     // takes input: a menu of four choices; a click beside it closes it
     WlrLayershell.keyboardFocus: visible ? (Shell.dev ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.Exclusive) : WlrKeyboardFocus.None

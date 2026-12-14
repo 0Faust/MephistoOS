@@ -15,7 +15,7 @@ Singleton {
 
     readonly property string consent: Config.setup.telemetry || ""
     readonly property bool on: consent === "yes"
-    readonly property bool testing: !!Quickshell.env("ANGELOS_TEST")
+    readonly property bool testing: !!Quickshell.env("MEPHISTO_TEST")
     property var info: ({})                 // data/sponsor.json: {donate, endpoint}
     readonly property string donateUrl: info.donate || "https://www.donationalerts.com/r/mixaded"
     readonly property bool hasEndpoint: !!info.endpoint
@@ -81,7 +81,7 @@ Singleton {
 
     FileView {
         path: Quickshell.shellPath("data/sponsor.json")
-        watchChanges: Quickshell.env("ANGELOS_DEV") === "1"
+        watchChanges: Quickshell.env("MEPHISTO_DEV") === "1"
         onFileChanged: reload()
         onLoaded: {
             try {

@@ -3,7 +3,7 @@ import os
 import sys
 from pathlib import Path
 
-CORE = Path(os.environ.get("ANGELOS_VAULT_CORE", str(Path(__file__).resolve().parents[2] / "scripts")))
+CORE = Path(os.environ.get("MEPHISTO_VAULT_CORE", str(Path(__file__).resolve().parents[2] / "scripts")))
 sys.path.insert(0, str(CORE))
 from vault_support import *  # noqa: E402,F401,F403
 
@@ -56,7 +56,7 @@ class Bw:
     ask = "password"
 
     def env(self):
-        s = os.environ.get("ANGELOS_VAULT_SESSION", "")
+        s = os.environ.get("MEPHISTO_VAULT_SESSION", "")
         return {"BW_SESSION": s, "BW_NOINTERACTION": "true"} if s else {"BW_NOINTERACTION": "true"}
 
     def status(self):
@@ -85,8 +85,8 @@ class Bw:
     def unlock(self, password):
         if not password:
             return {"ok": False, "ask": "password", "error": ""}
-        code, text, err = run(["bw", "unlock", "--passwordenv", "ANGELOS_VAULT_PW", "--raw"],
-                              {"ANGELOS_VAULT_PW": password, "BW_NOINTERACTION": "true"})
+        code, text, err = run(["bw", "unlock", "--passwordenv", "MEPHISTO_VAULT_PW", "--raw"],
+                              {"MEPHISTO_VAULT_PW": password, "BW_NOINTERACTION": "true"})
         key = text.strip().splitlines()[-1].strip() if text.strip() else ""
         if code != 0 or not key:
             return {"ok": False, "ask": "password", "error": err or t("не подошёл", "that didn't work")}
@@ -119,7 +119,7 @@ class Bw:
 
 
 BACKEND = Bw()
-BACKEND.plugin_id = os.environ.get("ANGELOS_VAULT_BACKEND_ID", "bw")
+BACKEND.plugin_id = os.environ.get("MEPHISTO_VAULT_BACKEND_ID", "bw")
 BACKEND.name = "Bitwarden"
 BACKEND.cli = "bw"
 BACKEND.remembers = True
@@ -137,7 +137,7 @@ def interactive(what):
     if what == "login" and code == 0 and shutil.which(BACKEND.cli) and BACKEND.status()[0] == "setup":
         code = 1
     print("\n" + (t("Готово ♡", "Done ♡") if code == 0 else t("Не получилось (код %d).", "That didn't work (code %d).") % code))
-    if sys.stdin.isatty() and os.environ.get("ANGELOS_VAULT_NOWAIT") != "1":
+    if sys.stdin.isatty() and os.environ.get("MEPHISTO_VAULT_NOWAIT") != "1":
         try:
             input(t("Enter — закрыть", "Enter closes this"))
         except (EOFError, KeyboardInterrupt):
@@ -146,9 +146,9 @@ def interactive(what):
 
 
 def install():
-    kind = os.environ.get("ANGELOS_VAULT_PACKAGE_MANAGER", "")
-    package = os.environ.get("ANGELOS_VAULT_PACKAGE", "")
-    doc = os.environ.get("ANGELOS_VAULT_DOCS", "")
+    kind = os.environ.get("MEPHISTO_VAULT_PACKAGE_MANAGER", "")
+    package = os.environ.get("MEPHISTO_VAULT_PACKAGE", "")
+    doc = os.environ.get("MEPHISTO_VAULT_DOCS", "")
     if not kind or not package:
         print(t("В manifest не описана установка этого менеджера.",
                 "This manager has no installation metadata in its manifest."))

@@ -43,7 +43,7 @@ WHICH=0
 CONTEXT=""
 if [[ "${1:-}" == --context ]]; then CONTEXT="${2:-}"; shift 2 || shift; fi
 TASK="$*"
-LANG_UI="${ANGELOS_LANG:-$(setting appearance language)}"
+LANG_UI="${MEPHISTO_LANG:-$(setting appearance language)}"
 case "${LANG_UI:-${LANG:-}}" in en*) RU=0 ;; *) RU=1 ;; esac
 _() { if ((RU)); then printf '%s' "$2"; else printf '%s' "$1"; fi; }
 say() { printf '\033[1;35m»\033[0m %s\n' "$(_ "$1" "$2")"; }
@@ -52,7 +52,7 @@ pause() { read -r -p "$(_ 'Enter — close' 'Enter — закрыть') " _ || t
 # id → the command and its package (all three are in CachyOS's repositories)
 declare -A BIN=([claude]=claude [codex]=codex [opencode]=opencode)
 declare -A PKG=([claude]=claude-code [codex]=openai-codex [opencode]=opencode)
-FIRST="${ANGELOS_HELP_AGENT:-$(setting system helpAgent)}"
+FIRST="${MEPHISTO_HELP_AGENT:-$(setting system helpAgent)}"
 [[ -n "$FIRST" && -n "${BIN[$FIRST]+x}" ]] || FIRST=claude
 
 # The chain: every logged-in account of every agent, the chosen agent first — Claude's

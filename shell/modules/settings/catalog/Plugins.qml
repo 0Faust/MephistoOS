@@ -42,7 +42,7 @@ CatPage {
         const o = CommunityPlugins.origin(p);
         return o === "bundled" ? I18n.t("встроенный", "bundled") : o === "community" ? I18n.t("из каталога", "from the catalog") : o === "github" ? "GitHub" : o === "zip" || o === "url" ? I18n.t("из zip", "from a zip") : I18n.t("свой", "your own");
     }
-    Component.onCompleted: if (Quickshell.env("ANGELOS_TEST") !== "1" && !CommunityPlugins.entries.length) CommunityPlugins.refresh()
+    Component.onCompleted: if (Quickshell.env("MEPHISTO_TEST") !== "1" && !CommunityPlugins.entries.length) CommunityPlugins.refresh()
     // not reviewed: the first press only asks (the warning turns red), the second installs
     property string confirmSide: ""
     function sideload(source) {

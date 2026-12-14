@@ -38,7 +38,7 @@ Scope {
             }
             exclusionMode: ExclusionMode.Ignore
             color: "transparent"
-            WlrLayershell.namespace: "angelos-keysheet"
+            WlrLayershell.namespace: "mephistoos-keysheet"
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
             // a held look never takes the pointer either: the windows under it stay as they are

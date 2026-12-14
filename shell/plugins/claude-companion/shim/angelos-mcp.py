@@ -364,8 +364,8 @@ def _set_wallpaper(a):
     if conn and not re.fullmatch(r"[A-Za-z0-9._-]{1,32}", conn):
         return "error: invalid connector name"
     if conn:
-        return sh(["qs", "-c", "angelos", "ipc", "call", "angelos", "wallpaperOn", conn, path or "random"])
-    return sh(["qs", "-c", "angelos", "ipc", "call", "angelos", "wallpaper", path or "random"])
+        return sh(["qs", "-c", "angelos", "ipc", "call", "mephistoos", "wallpaperOn", conn, path or "random"])
+    return sh(["qs", "-c", "angelos", "ipc", "call", "mephistoos", "wallpaper", path or "random"])
 
 
 # ── presence (the agent's own voice) ──────────────────────────────────────────
@@ -460,7 +460,7 @@ TOOLS = {
     "get_shell_state": (
         "MephistoOS shell state (theme, bar edge, lyrics, plugins, screens) as JSON.",
         {},
-        lambda a: sh(["qs", "-c", "angelos", "ipc", "call", "angelos", "status"]),
+        lambda a: sh(["qs", "-c", "angelos", "ipc", "call", "mephistoos", "status"]),
     ),
     "get_power": (
         "Battery level/status and AC state as JSON (battery=null on desktops).",
@@ -524,7 +524,7 @@ TOOLS = {
     "set_theme_mode": (
         "Set the shell light/dark mode.",
         {"mode": {"type": "string", "enum": ["dark", "light", "auto"]}},
-        lambda a: sh(["qs", "-c", "angelos", "ipc", "call", "angelos", "theme", a.get("mode", "auto")]),
+        lambda a: sh(["qs", "-c", "angelos", "ipc", "call", "mephistoos", "theme", a.get("mode", "auto")]),
     ),
     "set_color_scheme": (
         "Set the MephistoOS palette flavor.",
@@ -534,7 +534,7 @@ TOOLS = {
                               "catppuccin", "nord", "dracula", "tokyonight", "solarized", "everforest"],
                      "description": "Palette flavor ('wallpaper' derives it from the wallpaper)"},
         },
-        lambda a: sh(["qs", "-c", "angelos", "ipc", "call", "angelos", "flavor", a.get("name", "bubblegum")]),
+        lambda a: sh(["qs", "-c", "angelos", "ipc", "call", "mephistoos", "flavor", a.get("name", "bubblegum")]),
     ),
     "focus_window": (
         "Focus a window by its id (the id/address returned by get_window).",

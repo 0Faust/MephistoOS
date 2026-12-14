@@ -89,7 +89,7 @@ PanelWindow {
         height: win.edge === "top" ? (shown ? win.thick : win.peek) : win.height - y
     }
     color: "transparent"
-    WlrLayershell.namespace: "angelos-bar"
+    WlrLayershell.namespace: "mephistoos-bar"
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     // the edge it keeps from windows, for the screenshot selector (services/Zones)

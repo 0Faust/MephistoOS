@@ -36,7 +36,7 @@ Scope {
             }
             exclusionMode: ExclusionMode.Ignore
             color: "transparent"
-            WlrLayershell.namespace: "angelos-projects"
+            WlrLayershell.namespace: "mephistoos-projects"
             WlrLayershell.layer: WlrLayer.Overlay
             // takes input: modal overlay, Esc or click outside closes it
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive

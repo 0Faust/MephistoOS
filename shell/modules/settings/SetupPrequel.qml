@@ -62,8 +62,8 @@ Item {
         return Math.max(0, Math.min(1, (t - shots[a][0]) / Math.max(0.1, end - shots[a][0])));
     }
     readonly property var place: Rooms.rooms[shot[1]] || Rooms.rooms.rear
-    // ANGELOS_SETUP_INTRO_SIDE=2|3: this screen as one of her other monitors (trying it on one screen)
-    readonly property int forced: Number(Quickshell.env("ANGELOS_SETUP_INTRO_SIDE") || 0)
+    // MEPHISTO_SETUP_INTRO_SIDE=2|3: this screen as one of her other monitors (trying it on one screen)
+    readonly property int forced: Number(Quickshell.env("MEPHISTO_SETUP_INTRO_SIDE") || 0)
     readonly property int view: forced ? forced : !hosting ? (here && host && here.x > host.x ? 3 : 2) : shot[1] === "screen" ? 1 : 0
     // in the goggles: which of the cuts (−1: not)
     readonly property var cuts: b.inserts || []

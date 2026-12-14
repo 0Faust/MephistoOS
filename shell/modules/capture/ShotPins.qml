@@ -42,7 +42,7 @@ Scope {
             }
             exclusionMode: ExclusionMode.Ignore
             color: "transparent"
-            WlrLayershell.namespace: "angelos-shot-pin"
+            WlrLayershell.namespace: "mephistoos-shot-pin"
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
             implicitWidth: Math.round(pw) + m * 2

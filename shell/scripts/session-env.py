@@ -30,11 +30,11 @@ DROP = {
     "MEMORY_PRESSURE_WATCH", "MEMORY_PRESSURE_WRITE", "NOTIFY_SOCKET", "WATCHDOG_PID",
     "WATCHDOG_USEC", "LISTEN_PID", "LISTEN_FDS", "LISTEN_FDNAMES", "DESKTOP_STARTUP_ID",
     "XDG_ACTIVATION_TOKEN", "SHLVL", "PWD", "OLDPWD", "_", "TERM", "COLORTERM",
-    "WINDOWID", "VTE_VERSION", "CLAUDECODE", "ANGELOS_SERVICE", "ANGELOS_DEV",
-    "ANGELOS_SCREENS", "ANGELOS_DEMO", "QS_CONFIG_NAME", "QS_CONFIG_PATH",
+    "WINDOWID", "VTE_VERSION", "CLAUDECODE", "MEPHISTO_SERVICE", "MEPHISTO_DEV",
+    "MEPHISTO_SCREENS", "MEPHISTO_DEMO", "QS_CONFIG_NAME", "QS_CONFIG_PATH",
 }
 DROP_PREFIX = ("CLAUDE_", "CODEX_", "KITTY_", "WEZTERM_", "ALACRITTY_", "TERM_PROGRAM",
-               "__QUICKSHELL_", "ANGELOS_PRE_", "BASH_FUNC_")
+               "__QUICKSHELL_", "MEPHISTO_PRE_", "BASH_FUNC_")
 NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 ACTIVATION = ("GSK_RENDERER", "GDK_BACKEND", "QT_QPA_PLATFORM", "QT_QPA_PLATFORMTHEME",
               "ELECTRON_OZONE_PLATFORM_HINT", "MOZ_ENABLE_WAYLAND", "XCURSOR_THEME", "XCURSOR_SIZE")
@@ -56,7 +56,7 @@ def clean(env):
     # bin/angelos remembers the originals of what it changes for the shell
     for key in ("QT_PLUGIN_PATH", "QSG_RHI_BACKEND", "QT_QPA_PLATFORMTHEME", "QT_WAYLAND_DISABLE_WINDOWDECORATION",
                 "MALLOC_CONF"):
-        pre = "ANGELOS_PRE_" + key
+        pre = "MEPHISTO_PRE_" + key
         if pre in env:
             if env[pre]:
                 env[key] = env[pre]

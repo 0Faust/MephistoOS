@@ -30,7 +30,7 @@ Scope {
             exclusionMode: ExclusionMode.Normal
             exclusiveZone: 0
             color: "transparent"
-            WlrLayershell.namespace: "angelos-shot-preview"
+            WlrLayershell.namespace: "mephistoos-shot-preview"
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
             readonly property int m: Theme.u * 10

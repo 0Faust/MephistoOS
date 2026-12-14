@@ -21,7 +21,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CONF = os.path.join(HERE, "walls", "theme.conf.user")
-XRANDR = os.environ.get("ANGELOS_XRANDR", "xrandr")       # the tests put a stand-in here
+XRANDR = os.environ.get("MEPHISTO_XRANDR", "xrandr")       # the tests put a stand-in here
 
 
 def read_conf(path=CONF):
@@ -100,7 +100,7 @@ def pick(outs, conf):
 
 def warp(x, y):
     """The pointer to (x, y) of the root window: libX11 itself, no xdotool needed."""
-    if os.environ.get("ANGELOS_XSETUP_TEST"):
+    if os.environ.get("MEPHISTO_XSETUP_TEST"):
         print("warp %d %d" % (x, y))
         return True
     lib = ctypes.util.find_library("X11")

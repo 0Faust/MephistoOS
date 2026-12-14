@@ -53,7 +53,7 @@ Scope {
             implicitWidth: room + buttons.implicitWidth + Theme.u * 5
             implicitHeight: plate.height
             color: "transparent"
-            WlrLayershell.namespace: "angelos-island-ear"
+            WlrLayershell.namespace: "mephistoos-island-ear"
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 

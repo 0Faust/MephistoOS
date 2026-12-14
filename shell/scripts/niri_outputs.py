@@ -22,7 +22,7 @@ of config.kdl when its blocks would not win, checks a staged copy with
 `niri validate` and with niri's own matching, and backs the old files up into
 ~/.local/state/mephistoos/backups/<stamp>-monitor first.
 
-ANGELOS_NIRI_DIR and ANGELOS_NIRI_OUTPUTS (a JSON file in the format of
+MEPHISTO_NIRI_DIR and MEPHISTO_NIRI_OUTPUTS (a JSON file in the format of
 `niri msg --json outputs`) stand in for ~/.config/niri and niri (tests).
 """
 import json
@@ -35,7 +35,7 @@ import tempfile
 import time
 
 HOME = Path.home()
-NIRI = Path(os.environ.get("ANGELOS_NIRI_DIR") or HOME / ".config/niri")
+NIRI = Path(os.environ.get("MEPHISTO_NIRI_DIR") or HOME / ".config/niri")
 BACKUPS = HOME / ".local/state/angelos/backups"
 MANAGED = {"mode", "scale", "transform", "position", "variable-refresh-rate", "off", "focus-at-startup"}
 
@@ -177,8 +177,8 @@ def parse(text):
 # ── niri's view ──
 
 def outputs():
-    """{connector: output} from niri (or ANGELOS_NIRI_OUTPUTS); {} when niri is not there."""
-    fake = os.environ.get("ANGELOS_NIRI_OUTPUTS")
+    """{connector: output} from niri (or MEPHISTO_NIRI_OUTPUTS); {} when niri is not there."""
+    fake = os.environ.get("MEPHISTO_NIRI_OUTPUTS")
     try:
         if fake:
             return json.loads(Path(fake).read_text())
@@ -218,7 +218,7 @@ def ident(conn, outs):
 
 
 def config_path():
-    env = None if os.environ.get("ANGELOS_NIRI_DIR") else os.environ.get("NIRI_CONFIG")
+    env = None if os.environ.get("MEPHISTO_NIRI_DIR") else os.environ.get("NIRI_CONFIG")
     return Path(env) if env else NIRI / "config.kdl"
 
 
@@ -573,7 +573,7 @@ def best(dry=False):
     if not draft or dry:
         return {"ok": True, "changed": draft}
     for conn, d in draft.items():
-        if not os.environ.get("ANGELOS_NIRI_OUTPUTS"):     # tests: a fake niri, never the real screens
+        if not os.environ.get("MEPHISTO_NIRI_OUTPUTS"):     # tests: a fake niri, never the real screens
             subprocess.run(["niri", "msg", "output", conn, "mode", d["mode"]], capture_output=True, timeout=10)
     res = save(json.dumps({"outputs": {c: {k: v for k, v in d.items() if k != "from"} for c, d in draft.items()},
                            "primary": ""}))

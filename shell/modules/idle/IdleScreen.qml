@@ -31,7 +31,7 @@ Variants {
         }
         exclusionMode: ExclusionMode.Ignore
         color: bg
-        WlrLayershell.namespace: "angelos-idle"
+        WlrLayershell.namespace: "mephistoos-idle"
         WlrLayershell.layer: WlrLayer.Overlay
         // takes input: the screensaver: any key or click ends it
         WlrLayershell.keyboardFocus: primary ? (Shell.dev ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.Exclusive) : WlrKeyboardFocus.None

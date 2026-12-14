@@ -219,7 +219,7 @@ class Recovery:
 
     def language(self):
         config = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
-        language = os.environ.get("ANGELOS_LANG") or read(config / "angelos/settings.json").get(
+        language = os.environ.get("MEPHISTO_LANG") or read(config / "angelos/settings.json").get(
             "appearance", {}
         ).get("language")
         if language in {"ru", "en"}:
@@ -308,7 +308,7 @@ def main():
     state = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local/state")) / "angelos/qs-recovery"
     rec = Recovery(source, runtime / "qs-recovery", state)
     invocation = os.environ.get("INVOCATION_ID", "")
-    unit = os.environ.get("ANGELOS_UNIT", "angelos.service")
+    unit = os.environ.get("MEPHISTO_UNIT", "angelos.service")
     command, *args = sys.argv[1:]
     if command == "begin":
         selected = rec.begin(invocation)

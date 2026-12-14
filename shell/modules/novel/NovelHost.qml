@@ -39,7 +39,7 @@ Scope {
             implicitWidth: Theme.u * 250
             implicitHeight: frame.height + Theme.u * 2
             WlrLayershell.layer: WlrLayer.Top
-            WlrLayershell.namespace: "angelos-novel"
+            WlrLayershell.namespace: "mephistoos-novel"
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
 
             readonly property var l: Novel.line || ({
@@ -195,7 +195,7 @@ Scope {
             implicitWidth: Theme.u * 30
             implicitHeight: Theme.u * 90
             WlrLayershell.layer: fromHer ? WlrLayer.Top : WlrLayer.Bottom
-            WlrLayershell.namespace: "angelos-novel-paper"
+            WlrLayershell.namespace: "mephistoos-novel-paper"
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
             mask: Region {
                 item: ball
@@ -272,7 +272,7 @@ Scope {
             exclusionMode: ExclusionMode.Ignore
             color: "transparent"
             WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.namespace: "angelos-novel-note"
+            WlrLayershell.namespace: "mephistoos-novel-note"
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 
             readonly property var p: Novel.paper || ({

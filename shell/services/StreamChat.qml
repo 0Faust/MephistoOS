@@ -13,8 +13,8 @@ import qs.config
 Singleton {
     id: root
 
-    // tests point it at a folder of their own (ANGELOS_TEST keeps everything else off)
-    readonly property string dir: Quickshell.env("ANGELOS_TEST") === "1" ? Quickshell.env("ANGELOS_CHAT_DIR") || "" : String(Config.stream.chatLog || "").replace(/^~(?=\/|$)/, Config.home)
+    // tests point it at a folder of their own (MEPHISTO_TEST keeps everything else off)
+    readonly property string dir: Quickshell.env("MEPHISTO_TEST") === "1" ? Quickshell.env("MEPHISTO_CHAT_DIR") || "" : String(Config.stream.chatLog || "").replace(/^~(?=\/|$)/, Config.home)
     readonly property bool on: Config.ready && dir !== ""
     signal message(var m)                   // {author, text, amount, regular, count, place, newbie, color?}
     property var recent: []                 // the last ones, newest last

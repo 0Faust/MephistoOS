@@ -13,18 +13,18 @@ import qs.widgets
 import "../../services/DesktopPlacement.js" as Placement
 
 // Two background-layer surfaces per screen:
-//   angelos-wallpaper — the picture, the desktop widgets' faces, the release's name
+//   mephistoos-wallpaper — the picture, the desktop widgets' faces, the release's name
 //                       (ReleaseMark) and the demon's broken glass (ScreenCracks); niri keeps it
 //                       in the backdrop (layer-rule place-within-backdrop): it
 //                       does not slide with workspaces and shows once in the
 //                       overview, but gets no input
-//   angelos-desktop   — transparent, drawn inside every workspace: the widgets'
+//   mephistoos-desktop   — transparent, drawn inside every workspace: the widgets'
 //                       input copies (invisible unless a button in them is used,
 //                       see DesktopWidgetHost), the right-click menu and the
 //                       sparkle trail
 // and, under angel-niri while windows stand behind a layered wallpaper (services/SceneBehind),
 // a bottom-layer one:
-//   angelos-scene-behind — the scene's nearer layers once more over each such window (niri draws
+//   mephistoos-scene-behind — the scene's nearer layers once more over each such window (niri draws
 //                       it under this layer), click-through
 Variants {
     model: Shell.desktopHeld ? [] : Shell.screens
@@ -67,8 +67,8 @@ Variants {
             }
             exclusionMode: ExclusionMode.Ignore
             WlrLayershell.layer: WlrLayer.Background
-            WlrLayershell.namespace: "angelos-wallpaper"
-            // Wallpaper & widget faces never take pointer input; angelos-desktop on Bottom owns all clicks/drags.
+            WlrLayershell.namespace: "mephistoos-wallpaper"
+            // Wallpaper & widget faces never take pointer input; mephistoos-desktop on Bottom owns all clicks/drags.
             mask: Region {}
 
             WallpaperView {
@@ -214,7 +214,7 @@ Variants {
             }
             exclusionMode: ExclusionMode.Ignore
             WlrLayershell.layer: WlrLayer.Bottom
-            WlrLayershell.namespace: "angelos-desktop"
+            WlrLayershell.namespace: "mephistoos-desktop"
             WlrLayershell.keyboardFocus: scope.roomInput ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
             readonly property bool sparkles: Config.y2k.sparkles && Heaven.has("fx.sparkles") && (!(Config.y2k.sparkleScreens || []).length || Config.y2k.sparkleScreens.includes(modelData.name)) && StreamMode.effectsOn(modelData.name)
@@ -513,7 +513,7 @@ Variants {
             margins.top: Theme.u * 40
             exclusionMode: ExclusionMode.Ignore
             WlrLayershell.layer: WlrLayer.Top
-            WlrLayershell.namespace: "angelos-editbar"
+            WlrLayershell.namespace: "mephistoos-editbar"
             color: "transparent"
             implicitWidth: editBar.width + Theme.u * 3
             implicitHeight: editBar.height + Theme.u * 3
@@ -574,7 +574,7 @@ Variants {
             }
             exclusionMode: ExclusionMode.Ignore
             WlrLayershell.layer: WlrLayer.Bottom
-            WlrLayershell.namespace: "angelos-scene-behind"
+            WlrLayershell.namespace: "mephistoos-scene-behind"
             mask: Region {}
 
             Repeater {

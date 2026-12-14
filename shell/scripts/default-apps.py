@@ -40,7 +40,7 @@ CATEGORIES = {
     "archive": {"mimes": ["application/zip", "application/x-7z-compressed", "application/x-tar", "application/vnd.rar", "application/x-compressed-tar"], "cat": "Archiving"},
 }
 HOME = Path.home()
-RU = (os.environ.get("ANGELOS_LANG") or os.environ.get("LANG", "ru")).startswith("ru")
+RU = (os.environ.get("MEPHISTO_LANG") or os.environ.get("LANG", "ru")).startswith("ru")
 # who takes over when the default browser isn't installed: the catalog's browsers first
 # file managers whose «show in folder» MephistoOS sets up per user: desktop id -> its service's argument
 FILE_MANAGER1 = {"io.github.lgse.Strata.desktop": "--gapplication-service"}

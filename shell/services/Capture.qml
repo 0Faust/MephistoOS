@@ -235,7 +235,7 @@ Singleton {
     }
     // not on a screen OBS is showing while it is on air: the stream has its own camera
     readonly property bool camWanted: Config.capture.recordCam && recording && !recPaused && !!recRegion && !(StreamMode.onAir && (StreamMode.screens.length === 0 || StreamMode.screens.includes(recRegion.screen)))
-    readonly property string camCtl: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/angelos/cam-bubble.json"
+    readonly property string camCtl: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/mephistoos/cam-bubble.json"
     readonly property string camCtlText: camWanted ? JSON.stringify(Object.assign({}, recRegion, {
             "shape": Config.capture.camShape,
             "mirror": Config.capture.camMirror,
@@ -255,8 +255,8 @@ Singleton {
         running: root.camWanted && camCtlFile.path !== ""
         command: ["sh", "-c", 'mkdir -p "${1%/*}" && exec "$(command -v qs || echo "$HOME/.local/bin/qs")" -p "$2"', "sh", root.camCtl, Quickshell.shellDir + "/extras/cam-bubble"]
         environment: ({
-                "ANGELOS_CAM_CTL": root.camCtl,
-                "ANGELOS_CAM_STATE": Config.home + "/.local/state/mephistoos/cam-bubble.json"
+                "MEPHISTO_CAM_CTL": root.camCtl,
+                "MEPHISTO_CAM_STATE": Config.home + "/.local/state/mephistoos/cam-bubble.json"
             })
     }
     Timer {

@@ -30,7 +30,7 @@ def is_app_stream(s):
         return False
     if p.get("application.name", p.get("node.name", "")) in OWN:
         return False
-    return "/angelos/sounds/" not in p.get("media.name", "")
+    return "/mephistoos/sounds/" not in p.get("media.name", "")
 
 
 def peak(data):

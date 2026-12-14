@@ -73,7 +73,7 @@ Singleton {
 
     // a shot being taken (grim) or shown: a second key press leaves it alone
     readonly property bool busy: open || grab.running
-    readonly property string runtimeDir: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/angelos"
+    readonly property string runtimeDir: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/mephistoos"
     readonly property string script: Quickshell.shellPath("scripts/circle.py")
     function pickLiveCrop() {
         const id = Capture.liveCropWindow;
@@ -899,7 +899,7 @@ Singleton {
         close();
     }
     function say(title, body) {
-        Quickshell.execDetached(["notify-send", "-a", "MephistoOS", "-i", "edit-copy", "-h", "string:x-canonical-private-synchronous:angelos-circle", "--", title, body]);
+        Quickshell.execDetached(["notify-send", "-a", "MephistoOS", "-i", "edit-copy", "-h", "string:x-canonical-private-synchronous:mephistoos-circle", "--", title, body]);
     }
 
     Process {

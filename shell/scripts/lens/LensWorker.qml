@@ -456,7 +456,7 @@ Window {
         }
     }
 
-    // ---- dev: a canned answer (ANGELOS_LENS_FAKE → fake=FILE): no Google, no network
+    // ---- dev: a canned answer (MEPHISTO_LENS_FAKE → fake=FILE): no Google, no network
     property var canned: null
     function fakeCommand(c) {
         const k = canned || {};

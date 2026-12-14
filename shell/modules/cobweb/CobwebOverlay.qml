@@ -37,7 +37,7 @@ Variants {
         }
         exclusionMode: ExclusionMode.Ignore
         color: "transparent"
-        WlrLayershell.namespace: "angelos-cobweb"
+        WlrLayershell.namespace: "mephistoos-cobweb"
         WlrLayershell.layer: WlrLayer.Top
         WlrLayershell.keyboardFocus: qrect ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 

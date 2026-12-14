@@ -248,7 +248,7 @@ Scope {
     // what the installer's menu picked (scripts/apps-install.py remembers it)
     property var installerPick: null
     FileView {
-        path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/angelos/apps.json"
+        path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/mephistoos/apps.json"
         printErrors: false
         onLoaded: {
             try {
@@ -452,7 +452,7 @@ Scope {
         featureProbe.running = true;
     }
     function setFeature(what, on) {
-        if (Shell.dev || Quickshell.env("ANGELOS_TEST") === "1")
+        if (Shell.dev || Quickshell.env("MEPHISTO_TEST") === "1")
             return;
         Quickshell.execDetached(["sh", "-c", 'python3 "$1" set "$2" "$3" >/dev/null; exit 0', "sh", Quickshell.shellDir + "/scripts/features.py", what, on ? "on" : "off"]);
         featureTimer.restart();
@@ -482,7 +482,7 @@ Scope {
     readonly property var appsToInstall: (Config.setup.apps || []).filter(a => !(appStatus[a] || {}).installed && (!appsChecked || (appStatus[a] || {}).via))
     function installApps() {
         const ids = appsToInstall;
-        if (Shell.dev || Quickshell.env("ANGELOS_TEST") === "1")
+        if (Shell.dev || Quickshell.env("MEPHISTO_TEST") === "1")
             return;
         // the pick is remembered either way (install remembers all it is given, skips what is
         // there): updates bring what the author adds to its groups

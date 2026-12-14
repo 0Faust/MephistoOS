@@ -14,7 +14,7 @@ Singleton {
 
     property string status: "off"      // off | starting | ready | noperm | noevdev | error
     // a dev instance next to the live one would open a second menu on every tap
-    readonly property bool wanted: Config.ready && (Config.bar.metaTap || Config.bar.keySheetHold) && (!Shell.dev || Quickshell.env("ANGELOS_DEV_TAP") === "1")
+    readonly property bool wanted: Config.ready && (Config.bar.metaTap || Config.bar.keySheetHold) && (!Shell.dev || Quickshell.env("MEPHISTO_DEV_TAP") === "1")
 
     function coversOutput(w) {
         const s = Shell.screenByName(Niri.focusedOutput);

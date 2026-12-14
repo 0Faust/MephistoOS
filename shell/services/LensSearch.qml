@@ -38,9 +38,9 @@ Singleton {
         return captchaAt > 0 && Date.now() - captchaAt < 30 * 60000;
     }
 
-    readonly property bool test: Quickshell.env("ANGELOS_TEST") === "1"
+    readonly property bool test: Quickshell.env("MEPHISTO_TEST") === "1"
     property var lastCommand: []
-    readonly property string cmdFile: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/angelos-lens.json"
+    readonly property string cmdFile: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/mephistoos-lens.json"
     property int seq: 0
     property string next: ""                // a picture waiting for the last worker to go
 
@@ -90,7 +90,7 @@ Singleton {
         send({
             "cmd": "start"
         });
-        const fake = Shell.dev ? Quickshell.env("ANGELOS_LENS_FAKE") || "" : "";
+        const fake = Shell.dev ? Quickshell.env("MEPHISTO_LENS_FAKE") || "" : "";
         proc.command = ["qml6", Quickshell.shellPath("scripts/lens/LensWorker.qml"), "--", png, cmdFile, "hl=" + (I18n.english ? "en" : "ru")].concat(fake ? ["fake=" + fake] : [], Shell.dev ? ["dev"] : []);
         // a test never asks Google: it sees what would have run (tests/lens drives the states)
         if (test) {

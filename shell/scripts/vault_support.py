@@ -11,7 +11,7 @@ import subprocess
 import sys
 import time
 
-RU = os.environ.get("ANGELOS_LANG", "ru") != "en"
+RU = os.environ.get("MEPHISTO_LANG", "ru") != "en"
 FIELDS = ("password", "username", "totp")
 SERVICE = "angelos-vault"
 PIN_TRIES = 5
@@ -29,7 +29,7 @@ def out(obj):
 
 def run(argv, env=None, stdin=None, timeout=40):
     e = dict(os.environ)
-    for key in ("ANGELOS_VAULT_PW", "ANGELOS_VAULT_SESSION"):
+    for key in ("MEPHISTO_VAULT_PW", "MEPHISTO_VAULT_SESSION"):
         e.pop(key, None)
     e.update(env or {})
     try:

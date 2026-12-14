@@ -234,9 +234,9 @@ Singleton {
         lister.running = true;
     }
     readonly property var env: ({
-            "ANGELOS_LANG": I18n.english ? "en" : "ru",
-            "ANGELOS_VAULT_SESSIONS": JSON.stringify(sessions),
-            "ANGELOS_VAULT_PLUGINS": JSON.stringify(managerPluginDirs)
+            "MEPHISTO_LANG": I18n.english ? "en" : "ru",
+            "MEPHISTO_VAULT_SESSIONS": JSON.stringify(sessions),
+            "MEPHISTO_VAULT_PLUGINS": JSON.stringify(managerPluginDirs)
         })
 
     // ---- actions: one at a time (scripts/vault.py), each answers with one JSON line ----
@@ -428,7 +428,7 @@ Singleton {
     }
     // the first sign-in and the CLI's install are a terminal's business
     function setup(id, what) {
-        Shell.terminal("ANGELOS_LANG=" + (I18n.english ? "en" : "ru") + " python3 '" + script + "' " + (what === "install" ? "install" : "login") + " " + id);
+        Shell.terminal("MEPHISTO_LANG=" + (I18n.english ? "en" : "ru") + " python3 '" + script + "' " + (what === "install" ? "install" : "login") + " " + id);
     }
     function openSettings() {
         Shell.openSettings("vault");

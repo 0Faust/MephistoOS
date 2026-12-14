@@ -29,7 +29,7 @@ import qs.services
 // On the first run, right after the install (taken off 16.10 by an audit, back 17.10 — the
 // owner's call); Settings → Account «Watch the intro» plays it alone any time. (Opened from
 // Settings → Account «with the intro» in debug mode:
-// Shell.setupIntroOnce; or ANGELOS_SETUP_INTRO=1; =0 never); not while motion is off.
+// Shell.setupIntroOnce; or MEPHISTO_SETUP_INTRO=1; =0 never); not while motion is off.
 // And once for everyone already set up when an update brings a newer one (`version` above
 // Config.setup.introSeen), after the shell starts again: alone (Shell.introOpen), over a still of
 // their own desktop (grim, before the covers come) — at the cut the waking up fades off it, no
@@ -43,7 +43,7 @@ Scope {
 
     // the intro's own version: raise it when it changes enough to show everyone again
     readonly property int version: 2
-    readonly property string env: Quickshell.env("ANGELOS_SETUP_INTRO") || ""
+    readonly property string env: Quickshell.env("MEPHISTO_SETUP_INTRO") || ""
     readonly property bool wanted: env !== "0" && !Motion.still && (Shell.setupFirstRun || Shell.setupIntroOnce || Shell.introOpen || env === "1")
     readonly property bool alone: Shell.introOpen && !Shell.setupOpen
     // "" → (alone: ask, the question) → bake (the sounds being made) → pre (the minute before:
@@ -64,8 +64,8 @@ Scope {
             "length": 0,
             "hint": 0
         })
-    // ANGELOS_SETUP_INTRO_FROM=40: those minutes from their 40th second (looking at a part of it)
-    readonly property real preFrom: Math.max(0, Math.min(preBeats.length, Number(Quickshell.env("ANGELOS_SETUP_INTRO_FROM") || 0)))
+    // MEPHISTO_SETUP_INTRO_FROM=40: those minutes from their 40th second (looking at a part of it)
+    readonly property real preFrom: Math.max(0, Math.min(preBeats.length, Number(Quickshell.env("MEPHISTO_SETUP_INTRO_FROM") || 0)))
     property real reveal: 0                  // 0 → 1 after the cut
     property var timeline: ({})
     readonly property real length: timeline.length || 60
@@ -86,9 +86,9 @@ Scope {
     signal shook(real strength)
 
     readonly property string dir: Config.home + "/.local/share/mephistoos/sounds/intro"
-    // ANGELOS_SETUP_INTRO_MUTE=1: silent, and the music playing is left alone (trying it next to
+    // MEPHISTO_SETUP_INTRO_MUTE=1: silent, and the music playing is left alone (trying it next to
     // a live session)
-    readonly property bool muted: Quickshell.env("ANGELOS_SETUP_INTRO_MUTE") === "1"
+    readonly property bool muted: Quickshell.env("MEPHISTO_SETUP_INTRO_MUTE") === "1"
     readonly property real volume: StreamMode.quiet || muted ? 0 : (Motion.calm ? 0.36 : 0.55)
 
     // ---- start and stop with the wizard ----
@@ -208,7 +208,7 @@ Scope {
 
     // ---- once after an update, or `angelos intro`: a still of each screen, then the minute ----
     property bool wasAlone: false
-    readonly property string shotDir: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/angelos"
+    readonly property string shotDir: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/mephistoos"
     function shotUrl(name) {
         return "file://" + shotDir + "/intro-" + name.replace(/[^A-Za-z0-9_-]/g, "_") + ".ppm";
     }
@@ -217,7 +217,7 @@ Scope {
     // the intro as a still), when nothing is in the way
     Timer {
         interval: 10000
-        running: root.calmDesk && Config.setup.complete && (Config.setup.introSeen || 0) < root.version && root.env !== "0" && !Motion.still && !Shell.dev && Quickshell.env("ANGELOS_TEST") !== "1"
+        running: root.calmDesk && Config.setup.complete && (Config.setup.introSeen || 0) < root.version && root.env !== "0" && !Motion.still && !Shell.dev && Quickshell.env("MEPHISTO_TEST") !== "1"
         onTriggered: {
             Config.setup.introSeen = root.version;
             root.play();
@@ -380,8 +380,8 @@ Scope {
     // shut his message or read it, send the line or rub it out, press the link. The picture and
     // its sound stand still meanwhile. The end is one whatever you do. Nobody there (no input
     // for 45 s: it also plays by itself once after an update) — she does it as she always did;
-    // the link waits 10 s, then her hand goes to it by itself. ANGELOS_SETUP_INTRO_AUTO=1: no gates
-    readonly property bool asks: Quickshell.env("ANGELOS_SETUP_INTRO_AUTO") !== "1" && Quickshell.env("ANGELOS_TEST") !== "1"
+    // the link waits 10 s, then her hand goes to it by itself. MEPHISTO_SETUP_INTRO_AUTO=1: no gates
+    readonly property bool asks: Quickshell.env("MEPHISTO_SETUP_INTRO_AUTO") !== "1" && Quickshell.env("MEPHISTO_TEST") !== "1"
     readonly property var gates: {
         const b = preBeats, m = b.messages || [], g = [];
         if (m.length)

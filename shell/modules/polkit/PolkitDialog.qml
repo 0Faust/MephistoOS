@@ -49,7 +49,7 @@ Scope {
         }
         exclusionMode: ExclusionMode.Ignore
         color: Qt.alpha(Theme.shadow, 0.35)
-        WlrLayershell.namespace: "angelos-polkit"
+        WlrLayershell.namespace: "mephistoos-polkit"
         WlrLayershell.layer: WlrLayer.Overlay
         // takes input: the password dialog
         WlrLayershell.keyboardFocus: visible ? (Shell.dev ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.Exclusive) : WlrKeyboardFocus.None

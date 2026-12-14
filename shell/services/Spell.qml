@@ -132,7 +132,7 @@ Singleton {
         id: lister
         command: ["python3", root.script, "langs"]
         environment: ({
-                "ANGELOS_LANG": I18n.english ? "en" : "ru"
+                "MEPHISTO_LANG": I18n.english ? "en" : "ru"
             })
         stdout: StdioCollector {
             onStreamFinished: {
@@ -151,7 +151,7 @@ Singleton {
         id: runner
         property var job: null
         environment: ({
-                "ANGELOS_LANG": I18n.english ? "en" : "ru"
+                "MEPHISTO_LANG": I18n.english ? "en" : "ru"
             })
         stdout: StdioCollector {
             onStreamFinished: {

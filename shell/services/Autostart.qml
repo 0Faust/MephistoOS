@@ -64,7 +64,7 @@ Singleton {
         id: lister
         command: ["python3", root.script, "list"]
         environment: ({
-                "ANGELOS_LANG": I18n.english ? "en" : "ru"
+                "MEPHISTO_LANG": I18n.english ? "en" : "ru"
             })
         stdout: StdioCollector {
             onStreamFinished: {

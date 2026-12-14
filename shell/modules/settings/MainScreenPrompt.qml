@@ -15,7 +15,7 @@ import qs.widgets
 PanelWindow {
     id: win
 
-    readonly property bool wanted: Config.setup.complete && !Config.system.primaryAsked && !Shell.dev && !Quickshell.env("ANGELOS_TEST")
+    readonly property bool wanted: Config.setup.complete && !Config.system.primaryAsked && !Shell.dev && !Quickshell.env("MEPHISTO_TEST")
     property bool due: false
     // never on a streamed screen
     screen: Shell.mainScreenFor("") || Shell.focusedScreen
@@ -28,7 +28,7 @@ PanelWindow {
     }
     exclusionMode: ExclusionMode.Ignore
     color: Qt.alpha(Theme.shadow, 0.35)
-    WlrLayershell.namespace: "angelos-main-screen"
+    WlrLayershell.namespace: "mephistoos-main-screen"
     WlrLayershell.layer: WlrLayer.Overlay
     // takes input: one question, Esc or a click beside it = later (it asks again next time)
     WlrLayershell.keyboardFocus: visible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None

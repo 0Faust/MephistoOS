@@ -283,7 +283,7 @@ Singleton {
     // where it was kept before (a shell updated mid-eco, the same boot): read once, then gone
     FileView {
         id: ecoProfileOld
-        path: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/angelos/eco-profile"
+        path: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/mephistoos/eco-profile"
         printErrors: false
         onLoaded: {
             const p = text().trim();
@@ -305,7 +305,7 @@ Singleton {
     readonly property int sleepMinutes: discharging ? Config.power.batterySleepMinutes : Config.power.sleepMinutes
     // the first of the three: the backlight dims 30 s before it (services/Backlight)
     readonly property int firstIdleMinutes: Math.min(...[lockMinutes, screenOffMinutes, sleepMinutes].filter(m => m > 0).concat([0x7fffffff]))
-    readonly property bool idleWatch: Config.ready && !Shell.dev || Quickshell.env("ANGELOS_LAPTOP_STAND") === "1"
+    readonly property bool idleWatch: Config.ready && !Shell.dev || Quickshell.env("MEPHISTO_LAPTOP_STAND") === "1"
 
     // the screens are off (idle): a wallpaper's sounds stop then, even the night's event
     readonly property bool screensOff: screenOff.isIdle

@@ -91,18 +91,18 @@ Singleton {
     }
     // the gaming edition (scripts/game-setup.sh, the installer's too): pacman and sudo in a terminal
     function gameSetup() {
-        Shell.terminal("ANGELOS_LANG=" + lang + " bash '" + Quickshell.shellPath("scripts/game-setup.sh") + "'; printf '\\n%s ' '" + I18n.t("Enter — закрыть", "Enter — close") + "'; read _");
+        Shell.terminal("MEPHISTO_LANG=" + lang + " bash '" + Quickshell.shellPath("scripts/game-setup.sh") + "'; printf '\\n%s ' '" + I18n.t("Enter — закрыть", "Enter — close") + "'; read _");
     }
     // «Позвать помощника» (scripts/help-agent.sh): the agent of Config.system.helpAgent in a terminal it opens
     function callHelper(text) {
-        Quickshell.execDetached(["env", "ANGELOS_LANG=" + lang, "bash", Quickshell.shellPath("scripts/help-agent.sh")].concat(text ? [text] : []));
+        Quickshell.execDetached(["env", "MEPHISTO_LANG=" + lang, "bash", Quickshell.shellPath("scripts/help-agent.sh")].concat(text ? [text] : []));
     }
     readonly property string lang: Config.appearance.language === "en" ? "en" : "ru"
     // Resizable BAR (game-doctor.py rebar), asked once at the start: a notification each time it
     // goes off — a BIOS reset drops it silently; the games doctor shows it always
     property var rebar: null                // {id, level, ru, en} | {} (no card to check)
     function rebarWarn() {
-        if (!rebar || !rebar.level || !Config.ready || Quickshell.env("ANGELOS_TEST") === "1")
+        if (!rebar || !rebar.level || !Config.ready || Quickshell.env("MEPHISTO_TEST") === "1")
             return;
         const off = rebar.level === "warn";
         if (off && !Config.system.rebarWarned)
@@ -136,7 +136,7 @@ Singleton {
         id: scanner
         command: ["python3", Quickshell.shellPath("scripts/care.py"), "scan"]
         environment: ({
-                "ANGELOS_LANG": Config.appearance.language === "en" ? "en" : "ru"
+                "MEPHISTO_LANG": Config.appearance.language === "en" ? "en" : "ru"
             })
         stdout: StdioCollector {
             onStreamFinished: {
@@ -150,7 +150,7 @@ Singleton {
     Process {
         id: cleaner
         environment: ({
-                "ANGELOS_LANG": Config.appearance.language === "en" ? "en" : "ru"
+                "MEPHISTO_LANG": Config.appearance.language === "en" ? "en" : "ru"
             })
         stdout: SplitParser {
             onRead: line => {

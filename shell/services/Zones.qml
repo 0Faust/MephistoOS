@@ -5,7 +5,7 @@ import Quickshell
 import Quickshell.Io
 
 // What the bars keep from windows on each screen, by edge (their exclusive zones), in
-// $XDG_RUNTIME_DIR/angelos/zones.json: {"DP-1": {"top": 0, "bottom": 40, "left": 0, "right": 0}}.
+// $XDG_RUNTIME_DIR/mephistoos/zones.json: {"DP-1": {"top": 0, "bottom": 40, "left": 0, "right": 0}}.
 // The region screenshot tool (niri-screenshot-region: hover a window, click it) lays tiled
 // windows out itself — niri tells where floating windows are, not tiled ones — and for that
 // it needs niri's working area: it measures its size, Wayland won't say where it is; this says
@@ -14,7 +14,7 @@ Singleton {
     id: root
 
     property var parts: ({})                // "screen|key" -> {screen, edge, px}
-    readonly property string path: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/angelos/zones.json"
+    readonly property string path: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/mephistoos/zones.json"
 
     function report(screen, key, edge, px) {
         if (!screen || !key)

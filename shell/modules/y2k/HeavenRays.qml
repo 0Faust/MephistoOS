@@ -54,7 +54,7 @@ Scope {
             color: "transparent"
             mask: Region {}
             WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.namespace: "angelos-rays"
+            WlrLayershell.namespace: "mephistoos-rays"
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
             readonly property int px: Math.max(2, Theme.u * 2)

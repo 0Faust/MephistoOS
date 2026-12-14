@@ -6,10 +6,10 @@
 #   install.sh            install / update, and apply to the devices plugged in now
 #   install.sh --remove   take it away again
 #   install.sh --status   "ok" when what is installed is this version, else "missing" / "old"
-# ANGELOS_SYSROOT=dir: under dir instead of /, udev left alone (tests).
+# MEPHISTO_SYSROOT=dir: under dir instead of /, udev left alone (tests).
 set -eu
 here="$(cd "$(dirname "$0")" && pwd)"
-root="${ANGELOS_SYSROOT:-}"
+root="${MEPHISTO_SYSROOT:-}"
 bin="$root/usr/local/libexec/angelos-hid-feature-only"
 rule="$root/etc/udev/rules.d/70-angelos-peripherals.rules"
 if [ "${1:-}" = --status ]; then

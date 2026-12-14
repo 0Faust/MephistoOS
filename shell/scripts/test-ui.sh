@@ -7,7 +7,7 @@
 #   errors or missing images in the log.
 #
 #   scripts/test-ui.sh [MephistoOS dir]      exit 0 = all good
-#   ANGELOS_TEST_LOG=file keeps the full log, ANGELOS_TEST_SHOTS=dir saves pictures (Alt+Tab styles)
+#   MEPHISTO_TEST_LOG=file keeps the full log, MEPHISTO_TEST_SHOTS=dir saves pictures (Alt+Tab styles)
 set -uo pipefail
 DIR="$(cd "${1:-"$(dirname "$0")/.."}" && pwd)"
 [[ -f "$DIR/shell.qml" && -f "$DIR/tests/ui/Driver.qml" ]] || { echo "no MephistoOS in $DIR"; exit 2; }
@@ -94,19 +94,19 @@ driver() { # NAME FROM UNTIL
     XDG_CONFIG_HOME="$h/home/.config" XDG_STATE_HOME="$h/home/.local/state" \
     XDG_CACHE_HOME="$h/home/.cache" XDG_DATA_HOME="$h/home/.local/share" XDG_RUNTIME_DIR="$h/rt" \
     QT_QPA_PLATFORM=offscreen QT_QPA_PLATFORMTHEME= LD_LIBRARY_PATH="$LIB" QML_IMPORT_PATH="$QML" \
-    ANGELOS_DEV=1 ANGELOS_SCREENS=__none__ ANGELOS_TEST=1 ANGELOS_TEST_SHOTS="${ANGELOS_TEST_SHOTS:-}" QS_NO_RELOAD_POPUP=1 QS_DISABLE_CRASH_HANDLER=1 \
-    ANGELOS_TEST_FROM="$2" ANGELOS_TEST_UNTIL="$3" \
+    MEPHISTO_DEV=1 MEPHISTO_SCREENS=__none__ MEPHISTO_TEST=1 MEPHISTO_TEST_SHOTS="${MEPHISTO_TEST_SHOTS:-}" QS_NO_RELOAD_POPUP=1 QS_DISABLE_CRASH_HANDLER=1 \
+    MEPHISTO_TEST_FROM="$2" MEPHISTO_TEST_UNTIL="$3" \
     "${runner[@]}" timeout 480 "$QS" -p "$T/root" >"$T/$1.log" 2>&1
   echo $? >"$T/$1.code"
 }
 # the other offscreen suites (tests/<name>/run.sh), alongside
 suite() { # NAME [VAR=value…]
   local name="$1" rc=0; shift
-  env ANGELOS_TEST_LOG= "$@" bash "$DIR/tests/$name/run.sh" "$DIR" >"$T/suite-$name.out" 2>&1 || rc=$?
+  env MEPHISTO_TEST_LOG= "$@" bash "$DIR/tests/$name/run.sh" "$DIR" >"$T/suite-$name.out" 2>&1 || rc=$?
   echo "$rc" >"$T/suite-$name.code"
 }
-# at most ANGELOS_TEST_JOBS at once (default: the CPUs), the longest first
-JOBS="${ANGELOS_TEST_JOBS:-$(nproc 2>/dev/null || echo 4)}"
+# at most MEPHISTO_TEST_JOBS at once (default: the CPUs), the longest first
+JOBS="${MEPHISTO_TEST_JOBS:-$(nproc 2>/dev/null || echo 4)}"
 start() { while (( $(jobs -rp | wc -l) >= JOBS )); do wait -n 2>/dev/null || true; done; "$@" & }
 # (measured 20.10, all at once: leak 141 s, shards a b ~60, circle 57, perf 52, sddm 50, scale 44)
 start suite leak
@@ -115,7 +115,7 @@ for s in a b d c; do
 done
 start suite circle
 start suite perf
-start suite sddm ANGELOS_SDDM_TEST_OFFSCREEN=1
+start suite sddm MEPHISTO_SDDM_TEST_OFFSCREEN=1
 start suite scale
 start suite lock
 start suite halo
@@ -161,7 +161,7 @@ for s in scale lock theme search tour sddm perf leak guard eq desk rescue quicks
   [[ "$(cat "$T/suite-$s.code" 2>/dev/null)" =~ ^(0|77)$ ]] && continue
   retried+=("$s")
   firsts+=("$s: $(grep -E '✕' "$T/suite-$s.out" | head -3 | sed 's/^ *//' | cut -c1-160 | tr '\n' ';')")
-  if [[ "$s" == sddm ]]; then start suite sddm ANGELOS_SDDM_TEST_OFFSCREEN=1; else start suite "$s"; fi
+  if [[ "$s" == sddm ]]; then start suite sddm MEPHISTO_SDDM_TEST_OFFSCREEN=1; else start suite "$s"; fi
 done
 wait
 ((${#retried[@]} == 0)) || { printf '  ⚠ failed beside the others, run once more alone: %s\n' "${retried[*]}"; printf '      the first time — %s\n' "${firsts[@]}"; }
@@ -175,7 +175,7 @@ for sh in "${SHARDS[@]}"; do
   grep -qE 'TEST [^ ]+ FAIL' "$log" && fail=1
   grep -q 'TEST DONE' "$log" || bad "the self-test (shard $n: ${sh#*|}) did not finish (crash or hang, exit $(cat "$T/$n.code" 2>/dev/null)): $(tail -3 "$log" | tr '\n' ' ' | cut -c1-300)"
 done
-[[ -z "${ANGELOS_TEST_LOG:-}" ]] || for sh in "${SHARDS[@]}"; do cat "$T/${sh%%|*}.log"; done >"$ANGELOS_TEST_LOG"
+[[ -z "${MEPHISTO_TEST_LOG:-}" ]] || for sh in "${SHARDS[@]}"; do cat "$T/${sh%%|*}.log"; done >"$MEPHISTO_TEST_LOG"
 
 # errors in the log, with the page that was loading
 errs=$(for sh in "${SHARDS[@]}"; do cat "$T/${sh%%|*}.log"; done | awk '/TEST-PAGE /{sub(/.*TEST-PAGE /,""); page=$0; next}

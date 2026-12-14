@@ -56,7 +56,7 @@ Variants {
         }
         exclusionMode: ExclusionMode.Ignore
         color: "transparent"
-        WlrLayershell.namespace: "angelos-cursor"
+        WlrLayershell.namespace: "mephistoos-cursor"
         WlrLayershell.layer: WlrLayer.Overlay
         // takes input: only while the big arrow is up — the real arrow hides under a blank
         // cursor and every motion gives the exact spot; clicks and wheel steps are handed on

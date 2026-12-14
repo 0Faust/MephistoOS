@@ -28,7 +28,7 @@ Scope {
                 left: true
                 right: true
             }
-            WlrLayershell.namespace: "angelos-snap-assist"
+            WlrLayershell.namespace: "mephistoos-snap-assist"
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 

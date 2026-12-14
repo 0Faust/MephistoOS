@@ -14,7 +14,7 @@ import qs.widgets
 PanelWindow {
     id: win
 
-    readonly property bool wanted: Config.ready && Config.setup.complete && !Config.settingsUi.lookAsked && !Quickshell.env("ANGELOS_TEST") && Quickshell.env("ANGELOS_SETTINGS_OLD") !== "1" && !(Angel.demon && HellLook.settingsPick !== "")
+    readonly property bool wanted: Config.ready && Config.setup.complete && !Config.settingsUi.lookAsked && !Quickshell.env("MEPHISTO_TEST") && Quickshell.env("MEPHISTO_SETTINGS_OLD") !== "1" && !(Angel.demon && HellLook.settingsPick !== "")
     property bool later: false
     screen: Shell.focusedScreen
     visible: wanted && Shell.settingsOpen && !later && !StreamMode.active && !Shell.setupLocked && !Shell.locked
@@ -27,7 +27,7 @@ PanelWindow {
     // takes input: a question over Settings, a click beside the card is «later»
     exclusionMode: ExclusionMode.Ignore
     color: Qt.alpha(Theme.shadow, 0.35)
-    WlrLayershell.namespace: "angelos-settings-look"
+    WlrLayershell.namespace: "mephistoos-settings-look"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: visible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 

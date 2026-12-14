@@ -136,7 +136,7 @@ def main():
         data = {}
     payload = _payload(data, event)
     argv = ["qs", "-c", "angelos", "ipc", "call", "claude", "event", event, payload or ""]
-    if os.environ.get("ANGELOS_PULSE_DRYRUN"):
+    if os.environ.get("MEPHISTO_PULSE_DRYRUN"):
         print(" ".join(argv))
     else:
         try:

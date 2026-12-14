@@ -4,7 +4,7 @@
 A file being downloaded doesn't know its full size; only the browser does. So a small extension
 (data/browser-downloads: the WebExtension `downloads` API, the same in Chromium and Firefox)
 tells it, through the native host scripts/browser-downloads-host.py, into
-$XDG_RUNTIME_DIR/angelos-browser-downloads.json. Without it the Halo still sees every download in
+$XDG_RUNTIME_DIR/mephistoos-browser-downloads.json. Without it the Halo still sees every download in
 ~/Downloads (any browser or program), only without the percent.
 
   browser-downloads.py ensure   put it into every browser found (idempotent, quiet)

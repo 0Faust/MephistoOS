@@ -107,10 +107,10 @@ stop_overlay() {
 # MephistoOS re-reads the pid file (services/Capture: the Halo's record capsule); recSaved puts the
 # finished file on the Halo's shelf
 tell_shell() {
-  (qs -p "${MEPHISTO_SHELL:-$SCRIPT_DIR/..}" ipc call angelos recChanged >/dev/null 2>&1 &) || true
+  (qs -p "${MEPHISTO_SHELL:-$SCRIPT_DIR/..}" ipc call mephistoos recChanged >/dev/null 2>&1 &) || true
 }
 tell_saved() {
-  (qs -p "${MEPHISTO_SHELL:-$SCRIPT_DIR/..}" ipc call angelos recSaved "$1" >/dev/null 2>&1 &) || true
+  (qs -p "${MEPHISTO_SHELL:-$SCRIPT_DIR/..}" ipc call mephistoos recSaved "$1" >/dev/null 2>&1 &) || true
 }
 
 running() { [[ -f "$PIDFILE" ]] && kill -0 "$(<"$PIDFILE")" 2>/dev/null; }

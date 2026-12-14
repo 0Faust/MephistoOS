@@ -14,10 +14,10 @@ natural_scroll = true
 
 [keybinds]
 # ─── Alt+Tab & Overview ───
-"Alt+Tab" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos switchWindow next', repeat = false }
-"Alt+Shift+Tab" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos switchWindow prev', repeat = false }
-"Mod+Tab" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos mission', repeat = false }
-"F9" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos mission', repeat = false }
+"Alt+Tab" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos switchWindow next', repeat = false }
+"Alt+Shift+Tab" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos switchWindow prev', repeat = false }
+"Mod+Tab" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos mission', repeat = false }
+"F9" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos mission', repeat = false }
 
 # ─── Applications (AngelOS pixel profile + user binds) ───
 "Mod+Return" = { action = "spawn foot", repeat = false }
@@ -28,36 +28,36 @@ natural_scroll = true
 "Mod+A" = { action = "spawn gtk-launch steam", repeat = false }
 
 # ─── MephistoOS / AngelOS Shell Overlays ───
-"Mod+Space" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos launcher', repeat = false }
-"Mod+S" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos settings appearance', repeat = false }
-"Mod+Shift+Return" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos settings wallpaper', repeat = false }
-"Mod+Slash" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos keysheet', repeat = false }
-"Mod+Ctrl+W" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos wallpicker', repeat = false }
-"Mod+Ctrl+T" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos skinpicker', repeat = false }
-"Mod+V" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos clipboard', repeat = false }
-"Mod+Shift+C" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos pickColor', repeat = false }
-"Mod+Alt+G" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos clip', repeat = false }
-"Mod+Alt+L" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos lock', repeat = false }
-"Mod+Alt+T" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos theme toggle', repeat = false }
-"Mod+Alt+Y" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos showLyrics', repeat = false }
-"Mod+Alt+I" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos islandToggle', repeat = false }
-"Mod+D" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos showDesktop', repeat = false }
-"Mod+Shift+Q" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos session', repeat = false }
-"Ctrl+Alt+Delete" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos session', repeat = false }
-"Ctrl+Shift+Escape" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos taskManager', repeat = false }
+"Mod+Space" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos launcher', repeat = false }
+"Mod+S" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos settings appearance', repeat = false }
+"Mod+Shift+Return" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos settings wallpaper', repeat = false }
+"Mod+Slash" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos keysheet', repeat = false }
+"Mod+Ctrl+W" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos wallpicker', repeat = false }
+"Mod+Ctrl+T" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos skinpicker', repeat = false }
+"Mod+V" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos clipboard', repeat = false }
+"Mod+Shift+C" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos pickColor', repeat = false }
+"Mod+Alt+G" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos clip', repeat = false }
+"Mod+Alt+L" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos lock', repeat = false }
+"Mod+Alt+T" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos theme toggle', repeat = false }
+"Mod+Alt+Y" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos showLyrics', repeat = false }
+"Mod+Alt+I" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos islandToggle', repeat = false }
+"Mod+D" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos showDesktop', repeat = false }
+"Mod+Shift+Q" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos session', repeat = false }
+"Ctrl+Alt+Delete" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos session', repeat = false }
+"Ctrl+Shift+Escape" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos taskManager', repeat = false }
 "Mod+Shift+V" = { action = "spawn voxtype record toggle", repeat = false }
 "Mod+Shift+X" = { action = 'spawn "$MEPHISTO_SHELL/bin/mephisto" privacy toggle', repeat = false }
-"Mod+Shift+K" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos keycast', repeat = false }
-"Mod+Alt+Equal" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos lens in', repeat = false }
-"Mod+Alt+Minus" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos lens out', repeat = false }
-"Mod+Alt+0" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos lens close', repeat = false }
+"Mod+Shift+K" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos keycast', repeat = false }
+"Mod+Alt+Equal" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos lens in', repeat = false }
+"Mod+Alt+Minus" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos lens out', repeat = false }
+"Mod+Alt+0" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos lens close', repeat = false }
 
 # ─── Screenshots (AngelOS Circle overlay / region / screen / window) ───
-"Print" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos capture', repeat = false }
-"Mod+Shift+S" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos capture', repeat = false }
+"Print" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos capture', repeat = false }
+"Mod+Shift+S" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos capture', repeat = false }
 "Mod+Shift+R" = { action = 'spawn "$MEPHISTO_SHELL/scripts/mephisto-record-region.sh"', repeat = false }
-"Ctrl+Shift+2" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos shotScreen', repeat = false }
-"Ctrl+Shift+3" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos shotWindow', repeat = false }
+"Ctrl+Shift+2" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos shotScreen', repeat = false }
+"Ctrl+Shift+3" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos shotWindow', repeat = false }
 
 # ─── Session & Shell Control ───
 "Mod+Escape" = { action = "shortcuts-inhibit-toggle", repeat = false }
@@ -155,21 +155,21 @@ natural_scroll = true
 "Mod+Ctrl+9" = "column-move-to-workspace --index 9"
 
 # ─── Media, Volume (via AngelOS OSD) & Brightness ───
-"XF86AudioRaiseVolume" = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos volumeUp'
-"XF86AudioLowerVolume" = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos volumeDown'
-"XF86AudioMute" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos mute', repeat = false }
-"XF86AudioMicMute" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos micMute', repeat = false }
-"XF86AudioNext" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos media next', repeat = false }
-"XF86AudioPrev" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos media previous', repeat = false }
-"XF86AudioPlay" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos media toggle', repeat = false }
-"XF86AudioPause" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos media pause', repeat = false }
-"XF86AudioStop" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call angelos media pause', repeat = false }
+"XF86AudioRaiseVolume" = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos volumeUp'
+"XF86AudioLowerVolume" = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos volumeDown'
+"XF86AudioMute" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos mute', repeat = false }
+"XF86AudioMicMute" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos micMute', repeat = false }
+"XF86AudioNext" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos media next', repeat = false }
+"XF86AudioPrev" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos media previous', repeat = false }
+"XF86AudioPlay" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos media toggle', repeat = false }
+"XF86AudioPause" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos media pause', repeat = false }
+"XF86AudioStop" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos media pause', repeat = false }
 "XF86MonBrightnessUp" = "spawn brightnessctl set 5%+"
 "XF86MonBrightnessDown" = "spawn brightnessctl set 5%-"
 
 # ─── MephistoOS: мои хоткеи (Настройки → Горячие клавиши) ───
 "Mod+X" = { action = "spawn gtk-launch helium", repeat = false }
-"Mod+Alt+A" = { action = "spawn qs -p \"$MEPHISTO_SHELL\" ipc call angelos streamer view", repeat = false }
+"Mod+Alt+A" = { action = "spawn qs -p \"$MEPHISTO_SHELL\" ipc call mephistoos streamer view", repeat = false }
 
 [colors]
 background = "#e6dabf"

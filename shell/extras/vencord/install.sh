@@ -10,10 +10,10 @@
 #   install.sh --remove   take it away again (the Discords stay as they are)
 #   install.sh --status   "ok" when what is installed is this version, else "missing" / "old";
 #                         "ok" on another system than CachyOS (nothing is wanted there)
-# ANGELOS_SYSROOT=dir: under dir instead of /, systemd left alone (tests).
+# MEPHISTO_SYSROOT=dir: under dir instead of /, systemd left alone (tests).
 set -eu
 here="$(cd "$(dirname "$0")" && pwd)"
-root="${ANGELOS_SYSROOT:-}"
+root="${MEPHISTO_SYSROOT:-}"
 bin="$root/usr/local/libexec/angelos-vencord"
 units="$root/etc/systemd/system"
 hooks="$root/etc/pacman.d/hooks"
@@ -59,5 +59,5 @@ if systemd; then
     systemctl daemon-reload || true
     systemctl enable --now angelos-vencord.path angelos-vencord.timer || true
 fi
-ANGELOS_SYSROOT="$root" "$bin" patch || true
+MEPHISTO_SYSROOT="$root" "$bin" patch || true
 echo "installed: $bin"

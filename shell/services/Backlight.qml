@@ -20,7 +20,7 @@ Singleton {
     readonly property bool available: !!dev
     readonly property var kbdDev: (Laptop.info.kbd || [])[0] || null
     readonly property bool kbdAvailable: !!kbdDev
-    readonly property string sys: Quickshell.env("ANGELOS_SYSFS") || "/sys"
+    readonly property string sys: Quickshell.env("MEPHISTO_SYSFS") || "/sys"
 
     property int raw: dev ? dev.value : 0
     readonly property int max: dev ? dev.max : 1

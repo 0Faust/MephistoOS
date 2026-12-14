@@ -9,7 +9,7 @@ import qs.config
 // What laptop hardware there is (scripts/laptop.py probe): the battery's sysfs extras UPower
 // doesn't carry (cycles, the charge limit), the backlights, the touchpad, the lid, a
 // convertible's switch and accelerometer. Everything laptop-ish hides where it finds nothing:
-// a desktop shows none of it. ANGELOS_SYSFS / ANGELOS_PROC (the laptop stand) fake the machine.
+// a desktop shows none of it. MEPHISTO_SYSFS / MEPHISTO_PROC (the laptop stand) fake the machine.
 Singleton {
     id: root
 
@@ -65,7 +65,7 @@ Singleton {
 
     readonly property var env: {
         const e = {};
-        for (const k of ["ANGELOS_SYSFS", "ANGELOS_PROC", "ANGELOS_CHARGE_HELPER"])
+        for (const k of ["MEPHISTO_SYSFS", "MEPHISTO_PROC", "MEPHISTO_CHARGE_HELPER"])
             if (Quickshell.env(k))
                 e[k] = Quickshell.env(k);
         return e;
@@ -144,7 +144,7 @@ Singleton {
     // ---- the charge limit (Settings → Battery): set at every login, the firmware forgets it ----
     readonly property int limitWanted: Math.max(50, Math.min(100, Config.power.chargeLimit || 100))
     function applyLimit() {
-        if (!Config.ready || !limitSupported || Shell.dev && !Quickshell.env("ANGELOS_SYSFS"))
+        if (!Config.ready || !limitSupported || Shell.dev && !Quickshell.env("MEPHISTO_SYSFS"))
             return;
         if (limitNow === limitWanted)
             return;
@@ -175,7 +175,7 @@ Singleton {
         "switches": isLaptop
     })
     function writeKeys() {
-        if (!Config.ready || !probed || Shell.dev && Quickshell.env("ANGELOS_LAPTOP_STAND") !== "1")
+        if (!Config.ready || !probed || Shell.dev && Quickshell.env("MEPHISTO_LAPTOP_STAND") !== "1")
             return;
         keysWriter.command = ["python3", Quickshell.shellDir + "/scripts/laptop-config.py", keysWanted];
         keysWriter.running = true;
@@ -239,7 +239,7 @@ Singleton {
     }
     Process {
         id: lidHold
-        running: root.lidOurs && (!Shell.dev || Quickshell.env("ANGELOS_LAPTOP_STAND") === "1")
+        running: root.lidOurs && (!Shell.dev || Quickshell.env("MEPHISTO_LAPTOP_STAND") === "1")
         stdinEnabled: true           // `cat` exits with the pipe: a shell gone leaves no inhibitor behind
         command: ["systemd-inhibit", "--what=handle-lid-switch", "--who=MephistoOS", "--why=" + I18n.t("крышку обрабатывает MephistoOS (Настройки → Питание)", "MephistoOS handles the lid (Settings → Power)"), "--mode=block", "cat"]
     }

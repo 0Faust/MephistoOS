@@ -24,7 +24,7 @@ Singleton {
 
     // the real session only: a test or dev instance shares the user's PipeWire and would turn
     // their music down
-    readonly property bool live: Quickshell.env("ANGELOS_TEST") !== "1" && !Shell.dev
+    readonly property bool live: Quickshell.env("MEPHISTO_TEST") !== "1" && !Shell.dev
     readonly property bool enabled: live && Config.ready && Config.y2k.circleDuck
     readonly property int downMs: 450
     readonly property int upMs: 3500

@@ -32,12 +32,12 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-RU = os.environ.get("ANGELOS_LANG", "ru") != "en"
+RU = os.environ.get("MEPHISTO_LANG", "ru") != "en"
 HERE = Path(__file__).resolve().parent
 CATALOG = HERE.parent / "data" / "spell-langs.json"
 USER_DIR = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "angelos" / "spell"
 WORDS = Path(os.environ.get("MEPHISTO_CONFIG_DIR") or (Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "mephistoos")) / "spell-words.txt"
-SYSTEM_DIRS = [Path(p) for p in os.environ.get("ANGELOS_SPELL_SYSTEM", "/usr/share/hunspell:/usr/share/myspell/dicts").split(":") if p]
+SYSTEM_DIRS = [Path(p) for p in os.environ.get("MEPHISTO_SPELL_SYSTEM", "/usr/share/hunspell:/usr/share/myspell/dicts").split(":") if p]
 CODE_RE = re.compile(r"[A-Za-z]{2,3}(?:[-_][A-Za-z0-9]{2,8})*\Z")
 MAX_TEXT = 20000
 MAX_ERRORS = 200
@@ -323,7 +323,7 @@ def install(code):
     if not CODE_RE.match(code) or code not in {l["code"] for l in cat.get("langs", [])}:
         out({"ok": False, "error": t("нет такого словаря: ", "no such dictionary: ") + code})
         return 2
-    base = "%s/%s/dictionaries/%s/" % (os.environ.get("ANGELOS_SPELL_SOURCE") or cat["source"], cat["ref"], code)
+    base = "%s/%s/dictionaries/%s/" % (os.environ.get("MEPHISTO_SPELL_SOURCE") or cat["source"], cat["ref"], code)
     USER_DIR.mkdir(parents=True, exist_ok=True)
     parts = {ext: USER_DIR / (".%s.%s.part" % (code, ext)) for ext in ("aff", "dic", "license")}
     try:

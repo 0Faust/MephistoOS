@@ -30,10 +30,10 @@ Scope {
         id: launcherKeep
         when: Shell.launcherOpen
     }
-    // …except where Settings is kept warm (16 GB or more: ANGELOS_SETTINGS_WARM): there the
+    // …except where Settings is kept warm (16 GB or more: MEPHISTO_SETTINGS_WARM): there the
     // launcher (~28 MB) is built in the background once the boot screen is gone and stays, so
     // Mod+Space shows it at once instead of building it first (~75 ms)
-    readonly property bool launcherWarm: Quickshell.env("ANGELOS_SETTINGS_WARM") !== "0" && !Shell.bootOpen && !Shell.bootCover
+    readonly property bool launcherWarm: Quickshell.env("MEPHISTO_SETTINGS_WARM") !== "0" && !Shell.bootOpen && !Shell.bootCover
     Connections {
         target: Shell
         function onLauncherOpenChanged() {
@@ -149,7 +149,7 @@ Scope {
     // hovered state lives in their own windows. Not during the boot screen, the first-run
     // wizard or a stream; not in the eco mode either (services/Power): it goes when eco
     // comes, and opens as any other window does. Only with 16 GB of memory or more:
-    // bin/angelos starts the shell with ANGELOS_SETTINGS_WARM=1 there and =0 below.
+    // bin/angelos starts the shell with MEPHISTO_SETTINGS_WARM=1 there and =0 below.
     readonly property bool settingsLikely: Shell.startScreen !== "" || Sidebar.open || Object.keys(Shell.desktopMenus).some(k => {
         const m = Shell.desktopMenus[k];
         return !!m && (m.visible && !m.own || !!m.radial && m.radial.visible);
@@ -171,7 +171,7 @@ Scope {
     Timer {
         // a moment: a menu flicked open and shut builds nothing, and its own opening goes first
         interval: 400
-        running: root.settingsLikely && !Shell.settingsWarm && !Power.eco && Quickshell.env("ANGELOS_SETTINGS_WARM") !== "0" && !Shell.bootOpen && !Shell.bootCover && !Shell.setupOpen && !StreamMode.active
+        running: root.settingsLikely && !Shell.settingsWarm && !Power.eco && Quickshell.env("MEPHISTO_SETTINGS_WARM") !== "0" && !Shell.bootOpen && !Shell.bootCover && !Shell.setupOpen && !StreamMode.active
         onTriggered: {
             if (!Shell.settingsOpen) {
                 Shell.settingsPage = "main";     // what opening without a page shows
