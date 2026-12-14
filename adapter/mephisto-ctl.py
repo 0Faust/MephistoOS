@@ -63,7 +63,7 @@ def main() -> int:
     sub.add_parser("state", help="print the current adapter snapshot")
     ping = sub.add_parser("ping", help="check that the adapter is alive")
     theme = sub.add_parser("theme", help="set the shell theme")
-    theme.add_argument("name", choices=("classic", "relic"))
+    theme.add_argument("name", choices=("classic", "relic", "mephisto"))
     sub.add_parser("theme-toggle", help="switch between classic and relic")
     action = sub.add_parser("action", help="forward an allowed compositor action")
     action.add_argument("name")

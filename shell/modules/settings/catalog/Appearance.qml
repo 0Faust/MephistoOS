@@ -72,6 +72,13 @@ CatPage {
                 SettingsSkinPicker {}
             }
         }
+        CatToggle {
+            present: Theme.mephisto
+            label: I18n.t("Анимация пламени и трещин лавы", "Lava crack & ember animation")
+            hint: I18n.t("Покадровое мерцание трещины лавы на панели (отключается также в спокойном режиме).", "Subtle frame-by-frame lava crack pulse on the taskbar (also pauses in calm mode).")
+            checked: Config.appearance.mephistoAnim
+            onToggled: v => Config.appearance.mephistoAnim = v
+        }
     }
     CatGroup {
         name: "theme"

@@ -71,9 +71,22 @@ Item {
     width: Math.max(track.width, Math.min(implicitWidth, room))
     opacity: enabled ? 1 : 0.45
 
+    Image {
+        id: mephistoToggleImg
+        visible: Theme.mephisto && !root.flatChrome && !root.p5
+        anchors.verticalCenter: parent.verticalCenter
+        readonly property real ps: Theme.artScale(Screen.devicePixelRatio)
+        width: Theme.snapPx(24 * ps, Screen.devicePixelRatio)
+        height: Theme.snapPx(12 * ps, Screen.devicePixelRatio)
+        source: visible ? Qt.resolvedUrl(root.shown ? "../assets/mephisto/toggle_on.png" : "../assets/mephisto/toggle_off.png") : ""
+        smooth: false
+        mipmap: false
+        fillMode: Image.PreserveAspectFit
+    }
+
     PxBox {
         id: track
-        visible: !root.flatChrome && !root.p5
+        visible: !Theme.mephisto && !root.flatChrome && !root.p5
         width: root.flatChrome ? Theme.fit(22) : root.p5 ? p5Row.implicitWidth : Theme.u * 26
         height: root.flatChrome ? Theme.fit(11) : root.p5 ? p5Row.implicitHeight : Theme.u * 13
         anchors.verticalCenter: parent.verticalCenter

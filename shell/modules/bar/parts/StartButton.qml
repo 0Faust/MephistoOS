@@ -25,6 +25,7 @@ Item {
     readonly property bool capsule: Config.bar.startButtonStyle === "capsule"
     readonly property bool open: Shell.startScreen !== "" && Shell.startScreen === screenName
     readonly property bool relicLook: Theme.relic && !hellish && !barInk
+    readonly property bool mephistoLook: Theme.mephisto && !hellish && !barInk
 
     implicitWidth: capsule ? cap.implicitWidth : btn.implicitWidth
     implicitHeight: btn.implicitHeight
@@ -43,10 +44,11 @@ Item {
         // pushed in (or Start open): a darker face, not the accent tint the logo's own colours vanish into
         downColor: root.relicLook ? Theme.mix(Theme.face, Theme.relicCrimson, 0.55) : Theme.mix(Theme.face, Theme.lo, Theme.dark ? 0.6 : 0.45)
         accent: root.relicLook && root.open
-        implicitWidth: logo.implicitWidth + Theme.u * 8
+        implicitWidth: (root.mephistoLook ? (root.small ? Theme.u * 14 : Theme.u * 36) : logo.implicitWidth) + Theme.u * 8
         implicitHeight: Math.max(Theme.u * 15, logo.implicitHeight + Theme.u * 3)
         AngelLogo {
             id: logo
+            visible: !root.mephistoLook
             anchors.centerIn: parent
             anchors.horizontalCenterOffset: btn.down ? Theme.u : 0
             anchors.verticalCenterOffset: btn.down ? Theme.u : 0
@@ -55,6 +57,30 @@ Item {
             emblemName: emblemNames.includes(Config.bar.logoEmblem) ? Config.bar.logoEmblem : "heart"
             horns: Angel.demon || Story.marked
             hell: root.hellish || root.barInk
+        }
+        Row {
+            visible: root.mephistoLook
+            anchors.centerIn: parent
+            anchors.horizontalCenterOffset: btn.down ? Theme.u : 0
+            anchors.verticalCenterOffset: btn.down ? Theme.u : 0
+            spacing: Theme.u * 2
+            Image {
+                anchors.verticalCenter: parent.verticalCenter
+                readonly property real ps: Theme.artScale(Screen.devicePixelRatio)
+                width: Theme.snapPx(16 * ps, Screen.devicePixelRatio)
+                height: Theme.snapPx(16 * ps, Screen.devicePixelRatio)
+                source: visible ? Qt.resolvedUrl("../../../assets/mephisto/start_mask.png") : ""
+                smooth: false
+                mipmap: false
+                fillMode: Image.PreserveAspectFit
+            }
+            PxText {
+                visible: !root.small && Config.bar.logoText !== false
+                anchors.verticalCenter: parent.verticalCenter
+                kind: "title"
+                color: Theme.text
+                text: I18n.t("пуск", "start")
+            }
         }
         kind: root.small ? "body" : "title"
         checked: root.open
@@ -79,10 +105,11 @@ Item {
         readonly property bool down: mouse.pressed || root.open
         readonly property bool hell: root.hellish || root.barInk
         readonly property bool relic: root.relicLook
+        readonly property bool mephisto: root.mephistoLook
         // a label of the user's own (bar.startLabel, e.g. hell's "hellOS") replaces "start"
         readonly property string label: Config.bar.startLabel && Config.bar.startLabel !== "MephistoOS" && Config.bar.startLabel !== "angelOS" ? Config.bar.startLabel : I18n.t("пуск", "start")
-        readonly property color base: hell ? (down ? Theme.mix(Theme.hellFace, Theme.hellBlood, 0.45) : mouse.containsMouse ? Theme.mix(Theme.hellBlood, Theme.hellEmber, 0.2) : Theme.hellBlood) : relic ? (down ? "#6b101d" : mouse.containsMouse ? "#bd2435" : Theme.relicCrimson) : down ? Theme.mix(Theme.accent, "#000000", 0.22) : mouse.containsMouse ? Theme.mix(Theme.accent, "#ffffff", 0.12) : Theme.accent
-        readonly property color edge: hell ? Theme.hellEdge : relic ? "#090406" : Theme.edge
+        readonly property color base: hell ? (down ? Theme.mix(Theme.hellFace, Theme.hellBlood, 0.45) : mouse.containsMouse ? Theme.mix(Theme.hellBlood, Theme.hellEmber, 0.2) : Theme.hellBlood) : mephisto ? (down ? Theme.sunken : mouse.containsMouse ? Theme.hi : Theme.faceAlt) : relic ? (down ? "#6b101d" : mouse.containsMouse ? "#bd2435" : Theme.relicCrimson) : down ? Theme.mix(Theme.accent, "#000000", 0.22) : mouse.containsMouse ? Theme.mix(Theme.accent, "#ffffff", 0.12) : Theme.accent
+        readonly property color edge: hell ? Theme.hellEdge : mephisto ? (down || mouse.containsMouse ? Theme.accent : Theme.edge) : relic ? "#090406" : Theme.edge
         readonly property color hi: relic ? (mouse.containsMouse || down ? "#ffe39e" : Theme.relicGold) : Theme.mix(base, "#ffffff", 0.5)
         readonly property color lo: relic ? "#2b060d" : Theme.mix(base, "#000000", 0.45)
         readonly property int cols: Math.floor(width / u)
@@ -158,10 +185,21 @@ Item {
             y: Math.floor((cap.height - height) / 2 / cap.u) * cap.u + (cap.down ? cap.u : 0)
             spacing: cap.u * 2
             AngelLogo {
-                visible: !cap.relic
+                visible: !cap.relic && !cap.mephisto
                 anchors.verticalCenter: parent.verticalCenter
                 emblemOnly: true
                 hell: cap.hell
+            }
+            Image {
+                visible: cap.mephisto
+                anchors.verticalCenter: parent.verticalCenter
+                readonly property real ps: Theme.artScale(Screen.devicePixelRatio)
+                width: Theme.snapPx(16 * ps, Screen.devicePixelRatio)
+                height: Theme.snapPx(16 * ps, Screen.devicePixelRatio)
+                source: visible ? Qt.resolvedUrl("../../../assets/mephisto/start_mask.png") : ""
+                smooth: false
+                mipmap: false
+                fillMode: Image.PreserveAspectFit
             }
             RelicCross {
                 visible: cap.relic
@@ -188,7 +226,7 @@ Item {
                     id: word
                     text: cap.label
                     kind: "title"
-                    color: cap.hell ? Theme.hellText : cap.relic ? (mouse.containsMouse || cap.down ? "#ffe39e" : "#faecc8") : Theme.selectText
+                    color: cap.hell ? Theme.hellText : cap.mephisto ? Theme.text : cap.relic ? (mouse.containsMouse || cap.down ? "#ffe39e" : "#faecc8") : Theme.selectText
                 }
             }
         }

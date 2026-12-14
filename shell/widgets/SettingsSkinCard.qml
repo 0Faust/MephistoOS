@@ -23,7 +23,8 @@ Item {
 
     readonly property var names: ({
             "classic": [I18n.t("Классика MephistoOS", "MephistoOS classic"), I18n.t("пиксельные окна Win98", "Win98 pixel windows")],
-            "relic": [I18n.t("Реликвия", "Relic / Sanctum"), I18n.t("кармин, золото и старый пергамент", "crimson, gilding and parchment")]
+            "relic": [I18n.t("Реликвия", "Relic / Sanctum"), I18n.t("кармин, золото и старый пергамент", "crimson, gilding and parchment")],
+            "mephisto": [I18n.t("Мефисто", "Mephisto"), I18n.t("обсидиан, ковка, пергамент и пламя", "obsidian, forged iron, parchment & flame")]
         })
     implicitWidth: Theme.u * 92
     implicitHeight: pic.height + caption.implicitHeight + hint.implicitHeight + Theme.u * 12
@@ -53,6 +54,26 @@ Item {
         width: parent.width - Theme.u * 8
         height: Math.round(width * 0.62)
         clip: true
+        // mephisto: forged iron frame + horned Mephistopheles mask
+        Item {
+            visible: root.skin === "mephisto"
+            anchors.fill: parent
+            BorderImage {
+                anchors.fill: parent
+                source: visible ? Qt.resolvedUrl("../assets/mephisto/window_frame_active.png") : ""
+                border { left: 16; top: 16; right: 16; bottom: 16 }
+                smooth: false
+            }
+            Image {
+                anchors.centerIn: parent
+                width: 32
+                height: 32
+                source: visible ? Qt.resolvedUrl("../assets/mephisto/start_mask.png") : ""
+                smooth: false
+                mipmap: false
+                fillMode: Image.PreserveAspectFit
+            }
+        }
         // relic: gilded frame and crimson seal
         Rectangle {
             visible: root.skin === "relic"

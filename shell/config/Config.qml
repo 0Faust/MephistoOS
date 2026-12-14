@@ -56,6 +56,7 @@ Singleton {
     property alias desktop10Wall: adapter.desktop10Wall
     // The sacred/infernal pixel skin is opt-in; switching back never edits appearance.iconStyle.
     readonly property bool relicSkin: ready && settingsUi.skin === "relic"
+    readonly property bool mephistoSkin: ready && settingsUi.skin === "mephisto"
     property alias y2k: adapter.y2k
     property alias cursor: adapter.cursor
     property alias updates: adapter.updates
@@ -202,7 +203,7 @@ Singleton {
     // the change is saved like any other).
     function _migrate() {
         const ui = adapter.settingsUi;
-        if (ui && ui.skin !== "classic" && ui.skin !== "relic")
+        if (ui && ui.skin !== "classic" && ui.skin !== "relic" && ui.skin !== "mephisto")
             ui.skin = "classic";
         // 21.10: one shape for the right-click menus — the desktop's ring, gloss and tiles looks
         // went, and so did its flyouts (Вид, Создать, Обои, Открыть, Ещё): a layout that had them

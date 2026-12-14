@@ -85,7 +85,7 @@ ShellRoot {
         target: Niri
         function onStateChanged() {
             const theme = Niri.state ? Niri.state.theme : "";
-            if (theme !== "classic" && theme !== "relic")
+            if (theme !== "classic" && theme !== "relic" && theme !== "mephisto")
                 return;
             if (Config.settingsUi.skin !== theme)
                 Config.settingsUi.skin = theme;

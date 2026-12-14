@@ -37,7 +37,7 @@ from pathlib import Path
 from typing import Any
 
 EVENTS = ["windows", "workspaces", "outputs", "theme", "keyboard_layout"]
-THEMES = ("classic", "relic")
+THEMES = ("classic", "relic", "mephisto")
 DEFAULT_THEME = "classic"
 STATE_VERSION = 1
 BROADCAST_DELAY = 0.01
@@ -160,6 +160,7 @@ class Adapter:
             # angelos.kdl: focus-ring #b3779f, inactive #1a1720; relic takes the gold.
             "classic": ("#B3779FFF", "#1A1720FF", "#1A1720FF"),
             "relic": ("#E5B34BFF", "#2B060DFF", "#2B060DFF"),
+            "mephisto": ("#F4742AFF", "#2D2A34FF", "#151319FF"),
         }
         focused, unfocused, outer = colors.get(self.theme, colors["classic"])
         for key, value in (

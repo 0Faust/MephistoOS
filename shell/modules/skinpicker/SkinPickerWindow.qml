@@ -16,7 +16,7 @@ Scope {
         PanelWindow {
             id: win
             readonly property int u: Theme.u
-            readonly property var skins: ["relic", "classic"]
+            readonly property var skins: ["relic", "classic", "mephisto"]
             readonly property int cols: Math.max(2, Math.min(4, Math.floor((width - u * 28) / (u * 96))))
             property int cursor: Math.max(0, skins.indexOf(Config.settingsUi.skin || "classic"))
 
@@ -116,6 +116,7 @@ Scope {
             }
             Shortcut { sequence: "1"; onActivated: win.pick(win.skins[0]) }
             Shortcut { sequence: "2"; onActivated: win.pick(win.skins[1]) }
+            Shortcut { sequence: "3"; onActivated: win.pick(win.skins[2]) }
 
             PxBox {
                 id: sheet
@@ -172,7 +173,7 @@ Scope {
                             kind: "tiny"
                             dim: true
                             elide: Text.ElideRight
-                            text: I18n.t("←→, 1–2 и Enter · Esc — закрыть", "←→, 1–2 & Enter · Esc closes")
+                            text: I18n.t("←→, 1–3 и Enter · Esc — закрыть", "←→, 1–3 & Enter · Esc closes")
                         }
                     }
                     PxButton {

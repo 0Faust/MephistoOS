@@ -123,5 +123,33 @@ Singleton {
             "tileEdge": Theme.edge,
             "tileBevel": true
         })
-    readonly property var classic: hell ? classicHell : plain
+    readonly property var mephistoScroll: ({
+            "name": "mephisto",
+            "face": "transparent",
+            "edge": Theme.mephistoParchmentEdge,
+            "hi": Theme.mephistoParchmentHi,
+            "lo": Theme.mephistoParchmentLo,
+            "flat": true,
+            "outline": false,
+            "hellBox": false,
+            "shadow": true,
+            "shadowColor": Theme.popShadow,
+            "shadowU": 2,
+            "headText": Theme.mephistoParchmentDim,
+            "pad": 6,
+            "text": Theme.mephistoParchmentInk,
+            "dim": Theme.mephistoParchmentDim,
+            "ink": Theme.mephistoParchmentInk,
+            "outlineText": "transparent",
+            "lit": Theme.select,
+            "litText": Theme.selectText,
+            "litInk": Theme.selectText,
+            "markerColor": Theme.select,
+            "sepLo": Theme.mephistoParchmentEdge,
+            "sepHi": Theme.mephistoParchmentHi,
+            "tileBg": Theme.mix(Theme.mephistoParchment, Theme.accent, 0.20),
+            "tileEdge": Theme.mephistoParchmentEdge,
+            "tileBevel": false
+        })
+    readonly property var classic: hell ? classicHell : Theme.mephisto ? mephistoScroll : plain
 }

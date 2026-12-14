@@ -7,6 +7,7 @@ import Quickshell.Io
 JsonAdapter {
     property JsonObject appearance: JsonObject {
         property bool highContrast: false   // Accessibility → Contrast: stronger text and edges (config/Theme.qml)
+        property bool mephistoAnim: true    // Mephisto skin: subtle frame-by-frame lava crack & ember cycles
         property string customAccent: "#c77dff"
         property string motion: "full"      // how much moves: full | calm (no flashes, shaking, sudden loud sounds) | off (no animations: the shell, niri, hell) — config/Motion
         property string iconStyle: "angelos" // the shell's icons: angelos (our own) | pixelarticons | hackernoon — widgets/IconSets.js (D3)

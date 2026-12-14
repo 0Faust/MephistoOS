@@ -240,8 +240,11 @@ if set -q _flag_screenshot
         python3 $repo/adapter/mephisto-ctl.py theme relic >/dev/null
         sleep 1
         grim $shots/relic.png
+        python3 $repo/adapter/mephisto-ctl.py theme mephisto >/dev/null
+        sleep 1
+        grim $shots/mephisto.png
         python3 $repo/adapter/mephisto-ctl.py theme classic >/dev/null
-        echo "  Снято: classic.png, relic.png"
+        echo "  Снято: classic.png, relic.png, mephisto.png"
     else
         echo "  grim не найден; скриншоты не сняты." >&2
     end

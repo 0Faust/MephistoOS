@@ -92,7 +92,21 @@ Item {
             y: 0
             height: parent.height - track.inset * 2
             width: Math.max(0, thumb.x + thumb.width / 2 - track.inset)
-            color: Theme.relic ? Theme.relicCrimson : root.fill
+            color: Theme.mephisto ? Theme.mephistoFlame[1] : Theme.relic ? Theme.relicCrimson : root.fill
+            Rectangle {
+                visible: Theme.mephisto && parent.width > 0
+                anchors.verticalCenter: parent.verticalCenter
+                width: parent.width
+                height: Math.max(2, Math.round(parent.height * 0.55))
+                color: Theme.mephistoFlame[2]
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Math.max(0, parent.width - Theme.u * 2)
+                    x: Theme.u
+                    height: Math.max(1, Theme.u)
+                    color: Theme.mephistoFlame[3]
+                }
+            }
             Rectangle {
                 visible: Theme.relic && parent.width > 0
                 width: parent.width
@@ -104,6 +118,7 @@ Item {
 
     PxBox {
         id: thumb
+        visible: !Theme.mephisto
         width: root.flatChrome ? Theme.fit(5) : Theme.u * 9
         height: root.flatChrome ? Theme.fit(10) : Theme.u * 12
         flat: root.flatChrome || root.p5 || Theme.zine
@@ -119,6 +134,19 @@ Item {
             pixel: Math.max(1, Theme.u - 1)
             ink: Theme.relic ? Theme.relicGold : Theme.edge
         }
+    }
+    Image {
+        id: mephistoThumbImg
+        visible: Theme.mephisto
+        readonly property real ps: Theme.artScale(Screen.devicePixelRatio)
+        width: Theme.snapPx(10 * ps, Screen.devicePixelRatio)
+        height: Theme.snapPx(14 * ps, Screen.devicePixelRatio)
+        anchors.verticalCenter: track.verticalCenter
+        x: Theme.snapPx(track.x + root.frac * (track.width - width), Screen.devicePixelRatio)
+        source: visible ? Qt.resolvedUrl("../assets/mephisto/slider_thumb.png") : ""
+        smooth: false
+        mipmap: false
+        fillMode: Image.PreserveAspectFit
     }
     PxText {
         id: valueLabel

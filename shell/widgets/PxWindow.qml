@@ -13,6 +13,7 @@ Item {
     property bool hell: false
     property string skin: ""
     readonly property bool relic: Theme.relic && !hell
+    readonly property bool mephisto: Theme.mephisto && !hell
     readonly property string settingsSkin: "classic"
     // the window by day: the title a solid plate, a rule of the outline's colour under it
     readonly property bool zine: Theme.zine && !hell
@@ -52,7 +53,7 @@ Item {
 
     PxBox {
         id: frame
-        visible: !widgetFrame9Slice.visible
+        visible: !widgetFrame9Slice.visible && !root.mephisto
         anchors.fill: parent
         cornerStep: root.cornerStep
         prominent: root.active && (!root.compact || root.relic)
@@ -64,6 +65,12 @@ Item {
         loColor: root.hell ? Theme.hellLo : Theme.lo
         shadow: root.shadow
         shadowColor: root.hell ? Qt.alpha(Theme.shadow, Theme.shadowAlpha) : Theme.popShadow
+    }
+    MephistoFrame {
+        id: mephistoFrame
+        visible: root.mephisto
+        anchors.fill: parent
+        active: root.active
     }
     // Relic / Sanctum 2.0: optional custom 9-slice frame when explicitly provided
     BorderImage {
@@ -80,11 +87,11 @@ Item {
 
     Rectangle {
         id: bar
-        x: frame.inset + Theme.u * (root.gilded ? 4 : 1) + (widgetFrame9Slice.visible ? Theme.u * (root.gilded ? 4 : 3) : 0)
-        y: frame.inset + Theme.u * (root.gilded ? 4 : 1) + (widgetFrame9Slice.visible ? Theme.u * (root.gilded ? 3 : 2) : 0)
+        x: root.mephisto ? Theme.u * 4 : frame.inset + Theme.u * (root.gilded ? 4 : 1) + (widgetFrame9Slice.visible ? Theme.u * (root.gilded ? 4 : 3) : 0)
+        y: root.mephisto ? Theme.u * 4 : frame.inset + Theme.u * (root.gilded ? 4 : 1) + (widgetFrame9Slice.visible ? Theme.u * (root.gilded ? 3 : 2) : 0)
         width: root.width - 2 * x
         height: root.titleHeight
-        color: widgetFrame9Slice.visible ? "transparent" : root.hell ? (root.active ? Theme.mix(Theme.hellFaceAlt, Theme.hellRim, 0.25) : Theme.hellFace) : root.relic ? (root.active ? (Theme.relicDark ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.22) : Theme.title1) : Theme.face) : root.active ? (root.zine ? Theme.title1 : Theme.menuHeader) : Theme.faceAlt
+        color: widgetFrame9Slice.visible ? "transparent" : root.hell ? (root.active ? Theme.mix(Theme.hellFaceAlt, Theme.hellRim, 0.25) : Theme.hellFace) : root.mephisto ? (root.active ? Theme.faceAlt : Theme.face) : root.relic ? (root.active ? (Theme.relicDark ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.22) : Theme.title1) : Theme.face) : root.active ? (root.zine ? Theme.title1 : Theme.menuHeader) : Theme.faceAlt
         // Relic: crimson-to-obsidian (dark) or calm vellum-stone (light)
         gradient: (root.relic && root.active && !widgetFrame9Slice.visible) ? (Theme.relicDark ? relicGrad : relicLightGrad) : null
         Gradient {
@@ -195,6 +202,7 @@ Item {
                     anchors.verticalCenter: parent ? parent.verticalCenter : undefined
 
                     PxBox {
+                        visible: !root.mephisto
                         anchors.fill: parent
                         sunken: tbMouse.pressed
                         hell: root.hell
@@ -202,11 +210,25 @@ Item {
                         color: root.relic && tb.modelData.id === "close" ? (tbMouse.containsMouse ? Qt.lighter(Theme.relicCrimson, 1.15) : Theme.relicCrimson) : tbMouse.containsMouse && tb.modelData.id === "close" ? (root.hell ? Theme.hellBlood : Theme.danger) : root.hell ? Theme.hellFace : Theme.face
                     }
                     PxIcon {
+                        visible: !root.mephisto
                         anchors.centerIn: parent
                         anchors.horizontalCenterOffset: tbMouse.pressed ? Theme.u : 0
                         name: tb.modelData.icon
                         pixel: Math.max(1, Math.floor(Theme.u * (root.compact ? 0.5 : 1)))
                         ink: (root.relic && tb.modelData.id === "close") || (tbMouse.containsMouse && tb.modelData.id === "close") ? "#ffffff" : root.hell ? Theme.hellText : (Theme.dark ? Theme.text : Theme.edge)
+                    }
+                    Image {
+                        visible: root.mephisto
+                        anchors.centerIn: parent
+                        anchors.horizontalCenterOffset: tbMouse.pressed ? Theme.u : 0
+                        anchors.verticalCenterOffset: tbMouse.pressed ? Theme.u : 0
+                        readonly property real ps: Theme.artScale(Screen.devicePixelRatio)
+                        width: Theme.snapPx(12 * ps, Screen.devicePixelRatio)
+                        height: Theme.snapPx(12 * ps, Screen.devicePixelRatio)
+                        source: visible ? Qt.resolvedUrl("../assets/mephisto/" + (tb.modelData.id === "close" ? "btn_close_skull.png" : tb.modelData.id === "max" ? "btn_max_horns.png" : "btn_min_ember.png")) : ""
+                        smooth: false
+                        mipmap: false
+                        fillMode: Image.PreserveAspectFit
                     }
                     MouseArea {
                         id: tbMouse

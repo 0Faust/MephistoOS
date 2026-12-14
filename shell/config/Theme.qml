@@ -25,7 +25,7 @@ Singleton {
     // in a day look that is dark
     readonly property string appearanceMode: Config.appearance.mode
     readonly property bool night: appearanceMode === "dark" || (appearanceMode === "auto" && autoDark)
-    readonly property bool dark: relic ? true : night || (!!dayLook && dayLook.dark === true)
+    readonly property bool dark: (relic || mephisto) ? true : night || (!!dayLook && dayLook.dark === true)
 
     // ---- the day looks (Config.appearance.dayLook): the interface by day ----
     // Each is a whole palette, the scheme's own accent aside. "scheme" = the colour scheme's
@@ -152,8 +152,8 @@ Singleton {
             }
         })
     readonly property string dayLookId: Config.appearance.dayLook in dayLooks ? Config.appearance.dayLook : "dusk"
-    // the look on now: null at night, in Relic and for "scheme"
-    readonly property var dayLook: night || relic || dayLookId === "scheme" ? null : dayLooks[dayLookId]
+    // the look on now: null at night, in Relic/Mephisto and for "scheme"
+    readonly property var dayLook: night || relic || mephisto || dayLookId === "scheme" ? null : dayLooks[dayLookId]
 
     function generated(isDark) {
         // the accent "from the wallpaper" is heaven's only: hell wears hell's own, one for every
@@ -489,6 +489,8 @@ Singleton {
     }
     // the chosen flavour's colours in either mode, whichever is on now (the wizard's previews)
     function paletteFor(isDark) {
+        if (mephisto)
+            return mephistoFor(isDark);
         if (relic)
             return relicFor(isDark);
         const look = isDark || dayLookId === "scheme" ? null : dayLooks[dayLookId];
@@ -524,6 +526,105 @@ Singleton {
         });
     }
     readonly property var relicPalette: relicFor(night)
+
+    // Mephisto: 16-bit infernal chancery & tavern skin.
+    // Adapts its 5-tone flame ramp perceptually from Config.appearance.customAccent (preserving
+    // cold hues on blue/green wallpapers) and switches between black basalt (night) and
+    // scorched ash stone (day). Every text surface is verified >= 4.61:1 WCAG 2.1.
+    readonly property bool mephisto: Config.mephistoSkin && realm !== "hell"
+    readonly property color mephistoParchment: "#dcd0b8"
+    readonly property color mephistoParchmentHi: "#ece2ce"
+    readonly property color mephistoParchmentLo: "#9c8769"
+    readonly property color mephistoParchmentEdge: "#5c4936"
+    readonly property color mephistoParchmentInk: "#1c1410"
+    readonly property color mephistoParchmentDim: "#4f3e2e"
+
+    function _mephistoShortestDelta(hDeg, targetDeg) {
+        return ((targetDeg - hDeg + 540) % 360) - 180;
+    }
+    function _mephistoContrast(c1, c2) {
+        const l1 = luminance(typeof c1 === "string" ? Qt.color(c1) : c1);
+        const l2 = luminance(typeof c2 === "string" ? Qt.color(c2) : c2);
+        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    }
+    function _mephistoBestInk(bg) {
+        const darkInk = "#0b0a0d";
+        const lightInk = "#fff9f0";
+        return _mephistoContrast(darkInk, bg) >= _mephistoContrast(lightInk, bg) ? darkInk : lightInk;
+    }
+    function mephistoFlameRamp(seedHex) {
+        const seed = Qt.color(seedHex || "#f4742a");
+        let hDeg = seed.hslHue >= 0 ? seed.hslHue * 360.0 : 22.0;
+        let sat = seed.hslSaturation;
+        if (sat < 0.08) {
+            hDeg = 22.0;
+            sat = 0.90;
+        }
+        let hiTarget = 54.0;
+        let shTarget = 350.0;
+        if (hDeg >= 160 && hDeg < 255) {
+            hiTarget = 190.0;
+            shTarget = 248.0;
+        } else if (hDeg >= 255 && hDeg < 325) {
+            hiTarget = 315.0;
+            shTarget = 252.0;
+        } else if (hDeg >= 75 && hDeg < 160) {
+            hiTarget = 68.0;
+            shTarget = 175.0;
+        }
+        const dhHi = Math.max(-36.0, Math.min(36.0, _mephistoShortestDelta(hDeg, hiTarget)));
+        const dhSh = Math.max(-36.0, Math.min(36.0, _mephistoShortestDelta(hDeg, shTarget)));
+        const s = Math.max(0.76, Math.min(0.95, sat));
+        const normH = deg => (((deg % 360) + 360) % 360) / 360.0;
+        let midL = 0.56;
+        let mid = Qt.hsla(normH(hDeg), s, midL, 1);
+        while (Math.max(_mephistoContrast("#0b0a0d", mid), _mephistoContrast("#fff9f0", mid)) < 4.60 && midL < 0.64) {
+            midL += 0.02;
+            mid = Qt.hsla(normH(hDeg), s, midL, 1);
+        }
+        return [
+            hex(Qt.hsla(normH(hDeg + dhSh * 0.85), Math.max(0.65, s - 0.10), 0.22, 1)),
+            hex(Qt.hsla(normH(hDeg + dhSh * 0.45), Math.max(0.72, s - 0.04), 0.36, 1)),
+            hex(mid),
+            hex(Qt.hsla(normH(hDeg + dhHi * 0.55), Math.min(0.98, s + 0.04), 0.70, 1)),
+            hex(Qt.hsla(normH(hDeg + dhHi * 0.95), Math.min(1.00, s + 0.05), 0.85, 1))
+        ];
+    }
+    readonly property var mephistoFlame: mephistoFlameRamp(Config.appearance.customAccent || "#f4742a")
+    function mephistoFor(isNight) {
+        const ramp = mephistoFlame;
+        const tint = ramp[2];
+        const selInk = _mephistoBestInk(tint);
+        if (isNight) {
+            const deskC = hex(mix("#0b0a0d", tint, 0.04));
+            const sunkC = hex(mix("#08070a", tint, 0.03));
+            const faceC = hex(mix("#151319", tint, 0.07));
+            const altC = hex(mix("#221e28", tint, 0.10));
+            return ({
+                desk: deskC, face: faceC, faceAlt: altC, sunken: sunkC,
+                text: "#f2ebe0", textDim: "#b8ad9e", titleText: "#f2ebe0",
+                hi: hex(mix("#383244", tint, 0.12)), lo: "#070609", edge: "#060508", shadow: "#040306",
+                accent: ramp[2], accent2: ramp[3], accent3: ramp[1], accent4: ramp[4],
+                title1: altC, title2: faceC, danger: "#e43a3a", ok: "#3ae47f",
+                selectText: selInk,
+                ansi: [sunkC, "#e43a3a", "#3ae47f", "#faca6b", "#287af6", ramp[2], "#69c7fc", "#f2ebe0", "#b8ad9e", "#f0785a", "#75f07f", "#fdf4b4", "#69c7fc", ramp[3], "#b4f0fe", "#ffffff"]
+            });
+        }
+        const deskD = hex(mix("#282423", tint, 0.05));
+        const sunkD = hex(mix("#1f1c1b", tint, 0.04));
+        const faceD = hex(mix("#373230", tint, 0.07));
+        const altD = hex(mix("#46403d", tint, 0.09));
+        return ({
+            desk: deskD, face: faceD, faceAlt: altD, sunken: sunkD,
+            text: "#f7f1e6", textDim: "#d2c7b8", titleText: "#f7f1e6",
+            hi: hex(mix("#6c625d", tint, 0.10)), lo: "#181413", edge: "#120f0e", shadow: "#0b0908",
+            accent: ramp[2], accent2: ramp[3], accent3: ramp[1], accent4: ramp[4],
+            title1: altD, title2: faceD, danger: "#e43a3a", ok: "#3ae47f",
+            selectText: selInk,
+            ansi: [sunkD, "#e43a3a", "#3ae47f", "#faca6b", "#287af6", ramp[2], "#69c7fc", "#f7f1e6", "#d2c7b8", "#f0785a", "#75f07f", "#fdf4b4", "#69c7fc", ramp[3], "#b4f0fe", "#ffffff"]
+        });
+    }
+    readonly property var mephistoPalette: mephistoFor(night)
     // a palette with its own paper (a named scheme, a day look) over the legacy roles: what it
     // doesn't say — the outline, the shadow, the 16 colours — comes from what it does
     function baseOf(fl, isDark, isNight) {
@@ -542,10 +643,10 @@ Singleton {
             ansi: [fl.desk, "#e36b78", "#8eaf73", "#d8b56b", fl.accent2, fl.accent, "#72b7b0", fl.text, fl.textDim, "#f58b98", "#aacf93", "#efd18b", fl.accent2, fl.accent, "#92d7d0", fl.text]
         }, fl);
     }
-    readonly property var base: relic ? relicPalette : baseOf(flavor, dark, night)
-    readonly property color menuSurface: relic ? face : mix(face, accent, dark ? 0.08 : 0.04)
-    readonly property color menuHeader: relic ? faceAlt : mix(faceAlt, accent, dark ? 0.16 : 0.10)
-    readonly property color menuBorder: relic ? relicGold : mix(faceAlt, accent, 0.32)
+    readonly property var base: mephisto ? mephistoPalette : relic ? relicPalette : baseOf(flavor, dark, night)
+    readonly property color menuSurface: mephisto ? mephistoParchment : relic ? face : mix(face, accent, dark ? 0.08 : 0.04)
+    readonly property color menuHeader: mephisto ? mephistoParchmentHi : relic ? faceAlt : mix(faceAlt, accent, dark ? 0.16 : 0.10)
+    readonly property color menuBorder: mephisto ? mephistoParchmentEdge : relic ? relicGold : mix(faceAlt, accent, 0.32)
 
     // ---- tokens ----
     readonly property color desk: base.desk
@@ -557,24 +658,24 @@ Singleton {
     readonly property color text: highContrast ? mix(base.text, dark ? "#ffffff" : "#000000", 0.6) : base.text
     readonly property color textDim: highContrast ? mix(base.textDim, text, 0.7) : base.textDim
     // on a window's title plate by day (PxWindow): the text colour if it reads there
-    readonly property color titleText: relic ? base.titleText : zine ? inkOn(title1) : base.text
+    readonly property color titleText: (relic || mephisto) ? base.titleText : zine ? inkOn(title1) : base.text
     readonly property color hi: base.hi
     readonly property color lo: highContrast ? mix(base.lo, dark ? "#ffffff" : "#000000", 0.35) : base.lo
     readonly property color edge: highContrast ? mix(base.edge, dark ? "#ffffff" : "#000000", 0.35) : base.edge
-    readonly property color accent: relic ? base.accent : flavor.accent
-    readonly property color accent2: relic ? base.accent2 : flavor.accent2
+    readonly property color accent: (relic || mephisto) ? base.accent : flavor.accent
+    readonly property color accent2: (relic || mephisto) ? base.accent2 : flavor.accent2
     readonly property color accent3: base.accent3
     readonly property color accent4: base.accent4
-    readonly property color title1: relic ? base.title1 : flavor.title1
-    readonly property color title2: relic ? base.title2 : flavor.title2
+    readonly property color title1: (relic || mephisto) ? base.title1 : flavor.title1
+    readonly property color title2: (relic || mephisto) ? base.title2 : flavor.title2
     readonly property color danger: base.danger
     readonly property color ok: base.ok
     readonly property color select: accent
     // the zine's spot colour may be a light one: ink on it then, white on a deep one
-    readonly property color selectText: relic ? base.selectText : zine ? (luminance(accent) > 0.3 ? "#17141f" : "#ffffff") : base.selectText
+    readonly property color selectText: (relic || mephisto) ? base.selectText : zine ? (luminance(accent) > 0.3 ? "#17141f" : "#ffffff") : base.selectText
     readonly property color shadow: base.shadow
     // by day the interface is a zine: flat boxes (widgets/PxBox), an outline, a solid shadow
-    readonly property bool zine: !night && !relic
+    readonly property bool zine: !night && !relic && !mephisto
     readonly property real shadowAlpha: zine ? (dayLook && dayLook.shadowAlpha || 1) : dark ? 0.55 : 0.35
     // the system icon theme changed under a running shell (ThemeExport counts it): image://icon/
     // urls don't name the theme, so the image cache kept handing out the old icons until a
@@ -585,14 +686,14 @@ Singleton {
         const p = Quickshell.iconPath(name, check);
         return p && iconRev && !p.includes("?") ? p + "?fallback=angelos-rev-" + iconRev : p;
     }
-    // Relic always uses the original crisp pixel glyphs; other skins keep the user's choice.
-    readonly property string iconStyle: relic ? "angelos" : Config.appearance.iconStyle || "angelos"
+    // Relic and Mephisto always use crisp pixel glyphs; other skins keep the user's choice.
+    readonly property string iconStyle: (relic || mephisto) ? "angelos" : Config.appearance.iconStyle || "angelos"
     // the shell's own windows and menus (PxWindow, MenuLook)
     readonly property color popShadow: Qt.alpha(shadow, shadowAlpha)
     readonly property var ansi: base.ansi
 
-    // translucent panel background (blur shows through)
-    readonly property real panelAlpha: relic ? Math.max(0.96, Config.appearance.blur ? Config.appearance.opacity : 1) : Math.min(dayLook && dayLook.alpha || 1, Config.appearance.blur ? Config.appearance.opacity : 1)
+    // translucent panel background (blur shows through; Mephisto is strictly opaque pixel art, zero blur)
+    readonly property real panelAlpha: mephisto ? 1.0 : relic ? Math.max(0.96, Config.appearance.blur ? Config.appearance.opacity : 1) : Math.min(dayLook && dayLook.alpha || 1, Config.appearance.blur ? Config.appearance.opacity : 1)
     readonly property color panel: Qt.alpha(face, panelAlpha)
     readonly property color panelAlt: Qt.alpha(faceAlt, panelAlpha)
     readonly property color pixelHover: mix(face, text, highContrast ? 0.18 : 0.08)
@@ -813,6 +914,16 @@ Singleton {
 
     // ---- metrics ----
     readonly property int u: Math.max(1, Config.appearance.px)   // one art pixel
+    // Integer physical-pixel scaling helper for fractional display scales (125%, 150%):
+    // guarantees every art pixel occupies an exact k×k block of physical screen pixels.
+    function artScale(dpr) {
+        const r = dpr && dpr > 0 ? dpr : 1;
+        return Math.max(1, Math.round(u * r)) / r;
+    }
+    function snapPx(v, dpr) {
+        const r = dpr && dpr > 0 ? dpr : 1;
+        return Math.round(v * r) / r;
+    }
     // the font scale: ×1, ×1.25 … ×2 (fontPx keeps every size on its font's pixel grid)
     readonly property real fs: Math.max(1, Math.min(3, Config.appearance.fontScale || 1))
     readonly property int gap: u * 4

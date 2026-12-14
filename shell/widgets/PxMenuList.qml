@@ -203,6 +203,15 @@ Item {
         shadowColor: list.t.shadowColor
         shadowSize: Theme.u * list.t.shadowU
 
+        MephistoScrollMenu {
+            visible: Theme.mephisto && !list.t.hellBox
+            x: -frame.inset
+            y: -frame.inset
+            width: frame.width
+            height: frame.height
+            z: -1
+        }
+
         Column {
             id: col
             width: parent.width

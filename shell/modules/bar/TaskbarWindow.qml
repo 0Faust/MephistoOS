@@ -98,7 +98,7 @@ PanelWindow {
         key: "taskbar"
     }
 
-    BackgroundEffect.blurRegion: Config.appearance.blur && (!win.autoHide || win.up) ? blurRegion : null
+    BackgroundEffect.blurRegion: Config.appearance.blur && !Theme.mephisto && (!win.autoHide || win.up) ? blurRegion : null
     Region {
         id: blurRegion
         item: box
@@ -137,11 +137,19 @@ PanelWindow {
             smooth: false
             asynchronous: true
         }
+        // Mephisto obsidian masonry taskbar + pulsing lava crack along top edge
+        MephistoBarBg {
+            visible: Theme.mephisto && !win.hell
+            x: -box.inset
+            y: -box.inset
+            width: box.width
+            height: box.height
+        }
 
         Rectangle {
             // a thin see-through line on the side facing the desktop, like Windows 11's: it
             // parts the wallpaper from the bar without standing out (the text colour, faint)
-            visible: !win.hell
+            visible: !win.hell && !Theme.mephisto
             width: win.vertical ? Theme.u : box.width
             height: win.vertical ? box.height : Theme.u
             x: win.edge === "left" ? box.width - box.inset - Theme.u : -box.inset
