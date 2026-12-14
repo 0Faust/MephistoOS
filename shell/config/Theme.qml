@@ -644,9 +644,9 @@ Singleton {
         }, fl);
     }
     readonly property var base: mephisto ? mephistoPalette : relic ? relicPalette : baseOf(flavor, dark, night)
-    readonly property color menuSurface: mephisto ? mephistoParchment : relic ? face : mix(face, accent, dark ? 0.08 : 0.04)
-    readonly property color menuHeader: mephisto ? mephistoParchmentHi : relic ? faceAlt : mix(faceAlt, accent, dark ? 0.16 : 0.10)
-    readonly property color menuBorder: mephisto ? mephistoParchmentEdge : relic ? relicGold : mix(faceAlt, accent, 0.32)
+    readonly property color menuSurface: (relic || mephisto) ? face : mix(face, accent, dark ? 0.08 : 0.04)
+    readonly property color menuHeader: (relic || mephisto) ? faceAlt : mix(faceAlt, accent, dark ? 0.16 : 0.10)
+    readonly property color menuBorder: mephisto ? accent : relic ? relicGold : mix(faceAlt, accent, 0.32)
 
     // ---- tokens ----
     readonly property color desk: base.desk

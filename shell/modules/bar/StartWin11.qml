@@ -68,6 +68,16 @@ PxBox {
     // switching views never makes the menu jump, a long list scrolls inside
     readonly property int bodyH: rows * cellH + recPart
     readonly property color accentColor: prefs.accentColor
+
+    MephistoFrame {
+        visible: Theme.mephisto
+        x: -root.inset
+        y: -root.inset
+        width: root.width
+        height: root.height
+        active: true
+        z: -1
+    }
     readonly property var appList: StartPrefs.sorted("win11", StartApps.apps)
     // typing turns the grid into a Windows 11-like list: the calculator, apps and settings by relevance
     readonly property bool searching: query.trim() !== ""

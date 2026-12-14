@@ -194,8 +194,8 @@ Item {
                 visible: cap.mephisto
                 anchors.verticalCenter: parent.verticalCenter
                 readonly property real ps: Theme.artScale(Screen.devicePixelRatio)
-                width: Theme.snapPx(16 * ps, Screen.devicePixelRatio)
-                height: Theme.snapPx(16 * ps, Screen.devicePixelRatio)
+                width: Theme.snapPx(13 * ps, Screen.devicePixelRatio)
+                height: Theme.snapPx(13 * ps, Screen.devicePixelRatio)
                 source: visible ? Qt.resolvedUrl("../../../assets/mephisto/start_mask.png") : ""
                 smooth: false
                 mipmap: false
