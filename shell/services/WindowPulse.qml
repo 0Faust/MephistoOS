@@ -11,30 +11,7 @@ import qs.config
 Singleton {
     id: root
 
+    // Umbriel has no live window-scale pulse effect yet.
     property bool supported: false
-    readonly property bool on: supported && Config.ready && Config.windows.kickPulse === true
-    onOnChanged: Bass.windowsListen = on
-    Component.onCompleted: {
-        if (!Niri.available)
-            return;
-        Niri.request({
-            "Action": {
-                "WindowPulse": {
-                    "px": 0,
-                    "ms": 0
-                }
-            }
-        }, (ok, err) => supported = !err, true);
-    }
-    Connections {
-        target: Bass
-        enabled: root.on && Lyrics.isSong
-        function onKicked() {
-            // a light kick a pixel, a hard one two; the song's first kicks a step more
-            Niri.action("WindowPulse", {
-                "px": Math.round(1 + Bass.punch) + (Bass.hype > 0.5 ? 1 : 0),
-                "ms": 180
-            });
-        }
-    }
+    readonly property bool on: false
 }

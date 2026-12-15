@@ -119,17 +119,15 @@ Singleton {
         Config.windows.floatAll = on;
         modeFlipped(on, false);
         Sounds.play(on ? "desktopOn" : "desktopOff");
-        if (Niri.nativeMinimize)
-            return;
         if (on) {
             const ids = Niri.windows.filter(w => !w.is_floating).map(w => w.id);
             _floatedByUs = ids;
             for (const id of ids)
-                Quickshell.execDetached(["niri", "msg", "action", "move-window-to-floating", "--id", String(id)]);
+                Niri.toggleFloating(id);
         } else {
             const open = Niri.windows.map(w => w.id);
             for (const id of _floatedByUs.filter(i => open.includes(i)))
-                Quickshell.execDetached(["niri", "msg", "action", "move-window-to-tiling", "--id", String(id)]);
+                Niri.toggleFloating(id);
             _floatedByUs = [];
         }
     }
@@ -154,13 +152,45 @@ Singleton {
     // angel-niri (our fork, Niri.nativeMinimize): square windows get pixel staircase corners —
     // two steps of one 2 px art pixel, the corner the GTK and Qt themes draw (templates/niri.kdl).
     // Not in Golden Gate, whose windows round like a Mac's
+    // Umbriel window look settings are written to session/umbriel-desktop.toml (window-config.py).
+    property bool _lookPending: false
+    Timer {
+        id: lookTimer
+        interval: 120
+        repeat: false
+        onTriggered: root.applyLook()
+    }
+    function scheduleLook() {
+        if (!Config.ready || !Niri.available)
+            return;
+        lookTimer.restart();
+    }
+    function applyLook() {
+        if (!Config.ready || !Niri.available)
+            return;
+        if (lookWriter.running) {
+            _lookPending = true;
+            return;
+        }
+        const payload = {
+            "pixelCorners": pixelCorners,
+            "pixelShadow": pixelShadow,
+            "pixelOverview": pixelOverview,
+            "inactiveDim": inactiveDim,
+            "floatAll": floatAll
+        };
+        lookWriter.command = ["python3", Quickshell.shellDir + "/scripts/window-config.py", JSON.stringify(payload)];
+        lookWriter.running = true;
+    }
+    Component.onCompleted: {
+        if (Config.ready) {
+            applyBackgroundApps();
+            scheduleLook();
+        }
+    }
     readonly property bool pixelCorners: Niri.nativeMinimize && Config.windows.pixelCorners
     function applyCorners() {
-        if (Niri.nativeMinimize)
-            Niri.action("SetPixelCorners", {
-                "pixel": pixelCorners ? 2 : 0,
-                "steps": 2
-            });
+        scheduleLook();
     }
     onPixelCornersChanged: applyCorners()
     // angel-niri: window shadows as dithered 2 px dots, the focused one in the accent (its glow);
@@ -168,10 +198,7 @@ Singleton {
     // None in Desktop (Golden Gate included): the owner wants its windows flat
     readonly property bool pixelShadow: Niri.nativeMinimize && Config.windows.pixelShadow && !floatAll
     function applyShadow() {
-        if (Niri.nativeMinimize)
-            Niri.action("SetPixelShadow", {
-                "pixel": pixelShadow ? 2 : 0
-            });
+        scheduleLook();
     }
     onPixelShadowChanged: applyShadow()
     // angel-niri: the overview in pixels — sharp thumbnails, a pixel frame and
@@ -179,23 +206,14 @@ Singleton {
     readonly property bool pixelOverview: Niri.nativeMinimize && Config.windows.pixelOverview
     readonly property string overviewFont: Theme.fontTitle + " " + (Theme.fontNative[Theme.fontTitle] || 9) * Theme.u
     function applyOverview() {
-        if (Niri.nativeMinimize)
-            Niri.action("SetPixelOverview", {
-                "pixel": pixelOverview ? 2 : 0,
-                "font": overviewFont
-            });
+        scheduleLook();
     }
     onPixelOverviewChanged: applyOverview()
     // angel-niri: a sparse grid of dark dots over every window but the focused one;
     // none in Desktop (Golden Gate included), like the shadows: its windows stay flat
     readonly property bool inactiveDim: Niri.nativeMinimize && Config.windows.inactiveDim && !floatAll
     function applyDim() {
-        if (Niri.nativeMinimize)
-            Niri.action("SetInactiveDim", {
-                "pixel": inactiveDim ? 2 : 0,
-                "alpha": 0.5,
-                "outputs": dimOutputs
-            });
+        scheduleLook();
     }
     onInactiveDimChanged: applyDim()
     // only on these monitors (the others are for work); empty: every one
@@ -206,10 +224,6 @@ Singleton {
     // keeps the pins itself; off, they are kept but not used
     readonly property bool remember: Niri.nativeMinimize && Config.windows.remember
     function applyRemember() {
-        if (Niri.nativeMinimize)
-            Niri.action("SetRememberWindows", {
-                "on": remember
-            });
     }
     onRememberChanged: applyRemember()
     property var places: ({})            // app-id -> {output, workspace (a name or null), workspace_idx (from 0), floating}
@@ -258,9 +272,12 @@ Singleton {
             };
         } else {
             delete all[appId];
+            args.clear = true;
         }
-        Niri.action("SetAppPlace", args);
         places = all;
+        save({
+            "place": args
+        });
     }
     // a pin as placeOf gives it
     function placeFor(appId) {
@@ -272,55 +289,27 @@ Singleton {
             "floating": !!s.floating
         } : null;
     }
-    FileView {
-        path: Config.home + "/.local/state/angel-niri/windows.json"
-        printErrors: false
-        onLoaded: {
-            try {
-                root.places = JSON.parse(text()).pins || {};
-            } catch (e) {
-                root.places = {};
-            }
-        }
-    }
     // angel-niri: a minimized window goes with the close animation (Golden Gate flies it into
     // the Dock instead)
     readonly property bool minimizeFade: Niri.nativeMinimize && Minimize.flightMs === 0
     function applyMinimizeFade() {
-        if (Niri.nativeMinimize)
-            Niri.action("SetMinimizeFade", {
-                "on": minimizeFade
-            });
     }
     onMinimizeFadeChanged: applyMinimizeFade()
     // angel-niri: the clipboard outlives the program it was copied from (niri keeps a copy in memory)
     readonly property bool clipboardKeep: Niri.nativeMinimize && Config.windows.clipboardKeep
     function applyClipboardKeep() {
-        if (Niri.nativeMinimize)
-            Niri.action("SetClipboardKeep", {
-                "on": clipboardKeep
-            });
     }
     onClipboardKeepChanged: applyClipboardKeep()
     // angel-niri: a program doesn't minimize itself right after it copies (Bitwarden's
     // «Minimize on copy»); its own minimize button still works
     readonly property bool keepOnCopy: Niri.nativeMinimize && Config.windows.keepOnCopy
     function applyKeepOnCopy() {
-        if (Niri.nativeMinimize)
-            Niri.action("SetMinimizeOnCopy", {
-                "on": !keepOnCopy
-            });
     }
     onKeepOnCopyChanged: applyKeepOnCopy()
     // angel-niri: entering Desktop the other desks' windows are thrown in, leaving thrown back;
     // where a far one hits, angel-niri breaks the picture itself for a few seconds
     readonly property bool deskThrow: Niri.nativeMinimize && Config.windows.deskThrow
     function applyDeskThrow() {
-        if (Niri.nativeMinimize)
-            Niri.action("SetDeskThrow", {
-                "on": deskThrow,
-                "strength": ["calm", "normal", "wild"].indexOf(Config.windows.deskThrowFeel) < 0 ? 1 : ["calm", "normal", "wild"].indexOf(Config.windows.deskThrowFeel)
-            });
     }
     onDeskThrowChanged: applyDeskThrow()
     readonly property string deskThrowFeel: Config.windows.deskThrowFeel
@@ -337,39 +326,15 @@ Singleton {
         };
     }
     function applyThrow() {
-        if (Niri.nativeMinimize)
-            Niri.action("SetWindowThrow", windowThrow);
     }
     onWindowThrowChanged: applyThrow()
     onOverviewFontChanged: {
-        applyOverview();
-        applyStacking();
     }
     function applyStacking() {
-        if (Config.ready && Niri.nativeMinimize)
-            Niri.action("SetStackingMode", {
-                "on": floatAll,
-                "gather": true,
-                "title_font": overviewFont,
-                // the pixel bars: "light" in a light heaven, the inactive ones pale instead of dark
-                "title_style": !Theme.dark && !Angel.demon ? "light" : "win98",
-                "title_buttons": "right",
-                "green": "maximize",
-                // Settings → Halo → «Windows and the Halo» → around it (it reserves nothing itself
-                // then): windows with niri's title bar go up to the top, the bar split around the
-                // Halo; the others, and snapped ones whose buttons would be under it, keep clear
-                // of it — on its screens only
-                "top_inset": aroundHalo ? Halo.strip : 0,
-                "notch": aroundHalo ? Halo.notch : 0,
-                "notch_outputs": (Config.halo.screens || []).join(","),
-                // Settings → Windows → «Window buttons» (GTK's follow, gtk-live.py)
-                "button_look": Config.windows.buttonLook === "keys" ? "keys" : "glyphs",
-                "title_accent": false
-            });
     }
     readonly property bool aroundHalo: Config.halo.enabled && Config.halo.windows === "maximized"
     onFloatAllChanged: {
-        applyStacking();
+        scheduleLook();
         memoryDaemon.tell();
     }
     readonly property var _stackingLook: [Config.ready, Config.settingsUi.skin, Config.halo.windows, Config.halo.enabled, Halo.strip, Halo.notch, String(Config.halo.screens), Config.windows.buttonLook]
@@ -394,6 +359,9 @@ Singleton {
     }
     Connections {
         target: Niri
+        function onConnectedChanged() {
+            root.scheduleLook();
+        }
         function onWindowOpened(id) {
             const output = StartApps.monitorForWindow(Niri.windows.find(window => window.id === id));
             if (output)
@@ -426,15 +394,16 @@ Singleton {
     function applyBackgroundApps() {
         if (!Config.ready || !Niri.minimizeProbed)
             return;
-        Niri.request({"Action": {"SetBackgroundApps": {"apps": backgroundApps}}}, (ok, err) => {
-            backgroundAppsSupported = !err;
-            backgroundAppsProbed = true;
-        }, true);
+        backgroundAppsSupported = false;
+        backgroundAppsProbed = true;
     }
     onBackgroundAppsChanged: applyBackgroundApps()
     Connections {
         target: Config
-        function onReadyChanged() { root.applyBackgroundApps(); }
+        function onReadyChanged() {
+            root.applyBackgroundApps();
+            root.scheduleLook();
+        }
     }
 
     readonly property bool busy: writer.running
@@ -459,6 +428,7 @@ Singleton {
                     root.frame = v.frame || "focus";
                     root.apps = v.apps || {};
                     root.taskmgr = v.taskmgr || null;
+                    root.places = v.places || {};
                     root.loaded = true;
                     if (root._pendingTaskmgr !== undefined)
                         root.setTaskManager(root._pendingTaskmgr);
@@ -478,5 +448,21 @@ Singleton {
                 root.log = text.trim()
         }
         onExited: reader.running = true
+    }
+    Process {
+        id: lookWriter
+        stdout: StdioCollector {
+            onStreamFinished: root.log = text.trim()
+        }
+        stderr: StdioCollector {
+            onStreamFinished: if (text.trim())
+                root.log = text.trim()
+        }
+        onExited: {
+            if (root._lookPending) {
+                root._lookPending = false;
+                lookTimer.restart();
+            }
+        }
     }
 }

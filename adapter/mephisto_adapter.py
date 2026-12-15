@@ -59,8 +59,11 @@ ALLOWED_ACTIONS = {
     "window-toggle-maximize-to-edges",
     "window-toggle-windowed-fullscreen",
     "window-toggle-pinned",
+    "window-set-pinned",
     "window-toggle-floating",
     "window-move-to",
+    "window-modify-width-right",
+    "window-modify-height-down",
     "window-center",
     "window-clear-region",
     "window-move-to-output-next",
@@ -505,10 +508,66 @@ class Adapter:
             window_id = str(message.get("window") or "")
             if window_id and not self._known_window(window_id):
                 raise ValueError(f"unknown window: {window_id}")
-            anchor = str(message.get("anchor") or "top_left")
-            x = int(message.get("x", 0))
-            y = int(message.get("y", 0))
-            request["args"] = [anchor, str(x), str(y)] + (["--window", window_id] if window_id else [])
+            try:
+                x = int(message.get("x", 0))
+                y = int(message.get("y", 0))
+            except (TypeError, ValueError):
+                raise ValueError("window-move-to needs integer x and y")
+            request["anchor"] = str(message.get("anchor") or "top_left")
+            request["x"] = x
+            request["y"] = y
+            if window_id:
+                request["window"] = window_id
+        elif action == "window-set-pinned":
+            window_id = str(message.get("window") or "")
+            if not window_id or not self._known_window(window_id):
+                raise ValueError(f"unknown window: {window_id}")
+            desired = bool(message.get("pinned"))
+            current = next(
+                (bool(w.get("pinned")) for w in self.windows if isinstance(w, dict) and str(w.get("id")) == window_id),
+                False,
+            )
+            if current == desired:
+                return True
+            await self._request({"cmd": "action", "action": "window-focus", "window": window_id})
+            reply = await self._request({"cmd": "action", "action": "window-toggle-pinned"})
+            log(f"action window-set-pinned window={window_id} pinned={desired}: ok")
+            return reply
+        elif action in ("window-modify-width-right", "window-modify-height-down"):
+            window_id = str(message.get("window") or "")
+            if window_id and not self._known_window(window_id):
+                raise ValueError(f"unknown window: {window_id}")
+            if window_id:
+                await self._request({"cmd": "action", "action": "window-focus", "window": window_id})
+            raw_delta = message.get("delta")
+            try:
+                pixel_delta = float(raw_delta)
+            except (TypeError, ValueError):
+                raise ValueError(f"{action} needs delta")
+            if not pixel_delta:
+                return True
+            # Umbriel's modify actions resize by a fraction of the output area.
+            target = next(
+                (w for w in self.windows if isinstance(w, dict) and str(w.get("id")) == window_id),
+                None,
+            )
+            output_name = str(target.get("output") or "") if target else ""
+            output = next(
+                (o for o in self.outputs if isinstance(o, dict) and str(o.get("name")) == output_name),
+                None,
+            ) or next((o for o in self.outputs if isinstance(o, dict) and o.get("focused")), None)
+            size = 1920.0 if action == "window-modify-width-right" else 1080.0
+            if isinstance(output, dict):
+                usable = output.get("usable_area") if isinstance(output.get("usable_area"), dict) else {}
+                logical = output.get("logical_size") if isinstance(output.get("logical_size"), dict) else {}
+                key = "width" if action == "window-modify-width-right" else "height"
+                dim = usable.get(key) or logical.get(key)
+                if isinstance(dim, (int, float)) and dim > 0:
+                    size = float(dim)
+            delta = max(-0.9, min(0.9, pixel_delta / size))
+            if abs(delta) < 0.0001:
+                return True
+            request["delta"] = round(delta, 6)
         elif action in FOCUSED_WINDOW_ACTIONS:
             if message.get("window") is not None:
                 target = str(message["window"])

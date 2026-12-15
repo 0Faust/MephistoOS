@@ -181,10 +181,10 @@ accent_secondary = "#7b4fc9"
 [appearance]
 border_width = 2
 outer_border_width = 0
-corner_radius = 4
+corner_radius = 0
 
 [appearance.shadow]
-enabled = false
+enabled = true
 
 [colors.border]
 focused = "#d45c2a"
@@ -255,3 +255,10 @@ size = 36
 
 [layout.scrolling]
 default_extent_fraction = 0.5
+
+[animation.dim_unfocused]
+enabled = true
+dim = 0.35
+
+[overview]
+background_blur = false

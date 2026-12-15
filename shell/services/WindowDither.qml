@@ -12,24 +12,8 @@ import qs.config
 Singleton {
     id: root
 
+    // Umbriel has no dotted screen-door wheel opacity yet.
     property bool supported: false
-    property bool probed: false
-    readonly property bool on: supported && Config.ready && Config.windows.ditherWheel === true
-    onOnChanged: Niri.action("SetDitherWheel", {
-        "on": on
-    })
-    Component.onCompleted: {
-        if (!Niri.available)
-            return;
-        Niri.request({
-            "Action": {
-                "SetDitherWheel": {
-                    "on": false
-                }
-            }
-        }, (ok, err) => {
-            supported = !err;
-            probed = true;
-        }, true);
-    }
+    property bool probed: true
+    readonly property bool on: false
 }

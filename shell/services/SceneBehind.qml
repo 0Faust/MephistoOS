@@ -16,7 +16,7 @@ import qs.config
 Singleton {
     id: root
 
-    readonly property bool on: Niri.nativeMinimize
+    readonly property bool on: false
     readonly property var apps: (Config.wallpaper.behindApps || []).filter(a => a && typeof a.id === "string" && a.id !== "")
 
     function entryFor(appId) {

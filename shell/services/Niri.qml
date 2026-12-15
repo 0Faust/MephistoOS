@@ -26,6 +26,7 @@ Singleton {
     property var taskWindows: []
     property var workspaces: []
     property var allWorkspaces: []
+    property var outputs: []
     property var casts: []
 
     readonly property string hiddenPrefix: "angelos-minimized-"
@@ -149,6 +150,10 @@ Singleton {
             "is_floating": !!w.floating,
             "is_minimized": !!w.minimized,
             "is_urgent": !!w.urgent,
+            "is_on_top": !!w.pinned,
+            "is_sticky": !!w.pinned,
+            "is_shaded": false,
+            "has_title_bar": false,
             "output": w.output || "",
             "layout": {
                 "pos_in_scrolling_layout": [column, row],
@@ -178,6 +183,7 @@ Singleton {
         state = message;
         connected = message.connected === true;
 
+        outputs = Array.isArray(message.outputs) ? message.outputs : [];
         const workspaceList = Array.isArray(message.workspaces) ? message.workspaces : [];
         allWorkspaces = workspaceList.map(_mapWorkspace);
         workspaces = allWorkspaces.filter(w => !isHidden(w) && w.idx !== 0);
@@ -247,11 +253,28 @@ Singleton {
     }
 
     property var _warnedActions: ({})
+    // Known MephistoOS extensions that Umbriel has no runtime action for.  They return
+    // "unsupported" so callers can use their fallback, but do not flood the log with warnings.
+    property var _ignoredActions: ({
+        "SetCursorZoom": true, "SetCursorCamera": true, "ToggleCursorCamera": true,
+        "SetMinimizeTargets": true, "SetMinimizeStyle": true,
+        "ShowDesktop": true, "PeekWindow": true, "TitleIconReady": true,
+        "SetCastPause": true, "SetPrivacyLook": true, "SetCastOnlyLayer": true,
+        "SetWorkspaceName": true, "UnsetWorkspaceName": true,
+        "MoveWorkspaceToIndex": true, "MoveColumnToIndex": true,
+        "DoScreenTransition": true, "SnapshotWindow": true,
+        "MoveWindowWithPointer": true, "SetWindowOpacity": true,
+        "SetWindowBehindScene": true, "SetAppPlace": true,
+        "SetHideWindowsLayer": true
+    })
     function _unsupported(name) {
-        if (!name || _warnedActions[name])
-            return;
-        _warnedActions[name] = true;
-        console.warn("MephistoOS: Niri action not supported by the Umbriel adapter:", name);
+        if (!name || _ignoredActions[name])
+            return false;
+        if (!_warnedActions[name]) {
+            _warnedActions[name] = true;
+            console.warn("MephistoOS: Niri action not supported by the Umbriel adapter:", name);
+        }
+        return false;
     }
 
     Socket {
@@ -487,6 +510,44 @@ Singleton {
         return extra;
     }
 
+    function _changeValue(change, current) {
+        if (!change)
+            return current;
+        if (change.SetFixed !== undefined)
+            return Number(change.SetFixed);
+        if (change.AdjustFixed !== undefined)
+            return current + Number(change.AdjustFixed);
+        return current;
+    }
+    function _snapRect(output, zone) {
+        const o = outputs.find(x => x.name === output) || outputs.find(x => x.focused) || outputs[0];
+        if (!o)
+            return null;
+        const area = o.usable_area && o.usable_area.width > 0 ? o.usable_area : {
+            "x": (o.position && o.position.x) || 0,
+            "y": (o.position && o.position.y) || 0,
+            "width": (o.logical_size && o.logical_size.width) || 1920,
+            "height": (o.logical_size && o.logical_size.height) || 1080
+        };
+        const fractions = {
+            "left": [0, 0, 0.5, 1], "right": [0.5, 0, 0.5, 1],
+            "top": [0, 0, 1, 0.5], "bottom": [0, 0.5, 1, 0.5],
+            "top-left": [0, 0, 0.5, 0.5], "top-right": [0.5, 0, 0.5, 0.5],
+            "bottom-left": [0, 0.5, 0.5, 0.5], "bottom-right": [0.5, 0.5, 0.5, 0.5],
+            "left-third": [0, 0, 1 / 3, 1], "middle-third": [1 / 3, 0, 1 / 3, 1],
+            "right-third": [2 / 3, 0, 1 / 3, 1],
+            "left-two-thirds": [0, 0, 2 / 3, 1], "right-two-thirds": [1 / 3, 0, 2 / 3, 1]
+        };
+        const f = fractions[zone];
+        if (!f)
+            return null;
+        const x0 = Math.round(area.width * f[0]);
+        const x1 = Math.round(area.width * (f[0] + f[2]));
+        const y0 = Math.round(area.height * f[1]);
+        const y1 = Math.round(area.height * (f[1] + f[3]));
+        return [area.x + x0, area.y + y0, x1 - x0, y1 - y0];
+    }
+
     function action(name, args) {
         const a = args || {};
         if (name === "FocusWorkspace") {
@@ -507,6 +568,46 @@ Singleton {
             _action("keyboard-layout-next");
         } else if (name === "FullscreenWindow") {
             _action("window-toggle-fullscreen", a.id !== undefined ? { "window": _raw(a.id) } : {});
+        } else if (name === "SetWindowFlags") {
+            if (a.id !== undefined && (a.on_top !== undefined || a.sticky !== undefined)) {
+                const on = a.on_top !== undefined ? !!a.on_top : !!a.sticky;
+                _action("window-set-pinned", { "window": _raw(a.id), "pinned": on });
+            }
+        } else if (name === "MoveFloatingWindow") {
+            const w = windows.find(x => x.id === a.id);
+            if (w) {
+                const x = _changeValue(a.x, (w.layout && w.layout.x) || 0);
+                const y = _changeValue(a.y, (w.layout && w.layout.y) || 0);
+                _action("window-move-to", { "window": _raw(w.id), "anchor": "top_left", "x": Math.round(x), "y": Math.round(y) });
+            }
+        } else if (name === "SetWindowWidth" || name === "SetWindowHeight") {
+            const w = windows.find(x => x.id === a.id);
+            if (w) {
+                const horizontal = name === "SetWindowWidth";
+                const size = (w.layout && w.layout.window_size) || [0, 0];
+                const cur = horizontal ? (size[0] || 0) : (size[1] || 0);
+                const target = _changeValue(a.change, cur);
+                const delta = Math.round(target - cur);
+                if (delta !== 0)
+                    _action(horizontal ? "window-modify-width-right" : "window-modify-height-down", {
+                        "window": _raw(w.id),
+                        "delta": delta
+                    });
+            }
+        } else if (name === "SnapWindow") {
+            const w = windows.find(x => x.id === a.id);
+            const zone = String(a.zone || "");
+            const output = String(a.output || (w && w.output) || focusedOutput || "");
+            const area = _snapRect(output, zone);
+            if (w && area) {
+                _action("window-move-to", { "window": _raw(w.id), "anchor": "top_left", "x": area[0], "y": area[1] });
+                const size = (w.layout && w.layout.window_size) || [0, 0];
+                if (Math.abs(area[2] - (size[0] || 0)) > 1)
+                    _action("window-modify-width-right", { "window": _raw(w.id), "delta": Math.round(area[2] - (size[0] || 0)) });
+                if (Math.abs(area[3] - (size[1] || 0)) > 1)
+                    _action("window-modify-height-down", { "window": _raw(w.id), "delta": Math.round(area[3] - (size[1] || 0)) });
+                windowSnapped(w.id, output, zone, area);
+            }
         } else if (_actionMap[name]) {
             _action(_actionMap[name], _actionExtra(a));
         } else if (typeof name === "string" && /^[a-z][a-z0-9-]*$/.test(name)) {
@@ -517,8 +618,9 @@ Singleton {
             _action(name, extra);
         } else {
             // Other niri actions have no Umbriel adapter equivalent yet.
-            _unsupported(name);
+            return _unsupported(name);
         }
+        return true;
     }
 
     function focusWorkspace(id) {
@@ -603,9 +705,9 @@ Singleton {
             return;
         }
         const name = Object.keys(act)[0];
-        action(name, act[name] || {});
+        const ok = action(name, act[name] || {});
         if (cb)
-            cb({}, null);
+            cb(ok ? {} : null, ok ? null : "unsupported");
     }
 
     // Old IPC helpers kept so callers that reference them do not break.

@@ -720,21 +720,9 @@ Singleton {
     // stream came back); nativeStyle: niri took it — an Err (an older niri) leaves the flights on
     property bool nativeStyle: false
     function _sendStyle() {
-        if (!Niri.available)
-            return;
-        const on = false;
-        Niri.request({
-            "Action": {
-                "SetMinimizeStyle": {
-                    "native": on
-                }
-            }
-        }, (ok, err) => {
-            root.nativeStyle = on && !err;
-            root._sentTargets = "";
-            if (root.nativeStyle)
-                targetsLater.restart();
-        }, true);
+        // Umbriel does not implement the angel-niri native minimize style.
+        root.nativeStyle = false;
+        root._sentTargets = "";
     }
     Connections {
         target: Niri
