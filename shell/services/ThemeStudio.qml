@@ -70,7 +70,7 @@ Singleton {
         if (!p)
             return;
         if (p.skin)
-            Config.settingsUi.skin = p.skin === "relic" ? "relic" : "classic";
+            Config.settingsUi.skin = ["classic", "relic", "mephisto"].includes(p.skin) ? p.skin : "classic";
         if (p.mode)
             Config.appearance.mode = p.mode;
         if (p.customAccent)

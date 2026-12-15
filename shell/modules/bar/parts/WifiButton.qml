@@ -17,12 +17,25 @@ PxButton {
 
     property bool above: true
 
+    readonly property bool mephistoIcon: Theme.mephisto && !barInk
     compact: true
     flat: true
-    icon: !Wifi.enabled ? "wifiOff" : !Wifi.connected ? "wifiOff" : ["wifi1", "wifi1", "wifi2", "wifi", "wifi"][Wifi.bars(Wifi.strength)]
+    icon: mephistoIcon ? "" : (!Wifi.enabled ? "wifiOff" : !Wifi.connected ? "wifiOff" : ["wifi1", "wifi1", "wifi2", "wifi", "wifi"][Wifi.bars(Wifi.strength)])
     checked: pop.visible
     onClicked: pop.toggle()
     onRightClicked: Wifi.setEnabled(!Wifi.enabled)
+
+    Image {
+        visible: root.mephistoIcon
+        anchors.centerIn: parent
+        readonly property real ps: Theme.artScaleV5(Screen.devicePixelRatio)
+        width: Math.round(26 * ps)
+        height: Math.round(26 * ps)
+        source: visible ? Qt.resolvedUrl("../../../assets/mephisto/tray/" + (Wifi.enabled && Wifi.connected ? "wifi.png" : "wifi_off.png")) : ""
+        sourceSize: Qt.size(26, 26)
+        smooth: false
+        mipmap: false
+    }
 
     // built when the pointer comes to the button, gone a while after it closed (LazyPopup)
     LazyPopup {

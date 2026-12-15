@@ -145,9 +145,17 @@ Scope {
                 width: Math.min(parent.width - win.u * 12, win.u * 560)
                 height: Math.min(parent.height * 0.6, win.u * 250)
                 prominent: Theme.relic
-                shadow: true
+                outline: !Theme.mephisto
+                color: Theme.mephisto ? "transparent" : Theme.face
+                shadow: !Theme.mephisto
                 focus: true
 
+                MephistoFrame {
+                    visible: Theme.mephisto
+                    anchors.fill: parent
+                    anchors.margins: -win.u * 3
+                    active: true
+                }
                 Image {
                     visible: Theme.relic
                     anchors.fill: parent

@@ -183,7 +183,8 @@ def mac_icons(pal):  # Golden Gate → «значки MacTahoe» (палитра
     if "macIcons" in pal:
         return pal["macIcons"] != ""
     try:
-        return json.loads((HOME / ".config/angelos/settings.json").read_text()).get("mac", {}).get("dockMacIcons", True)
+        settings = Path(os.environ.get("MEPHISTO_CONFIG_DIR") or (HOME / ".config/mephistoos")) / "settings.json"
+        return json.loads(settings.read_text()).get("mac", {}).get("dockMacIcons", True)
     except (OSError, ValueError, AttributeError):
         return True
 
@@ -206,7 +207,7 @@ def mac_folders(palette):
     Golden Gate's colours, the pixel theme's logic: a tinted copy in angelos-folders-mac-a/-b (the name
     swaps on every change, so GTK apps reload live), the icon theme for GTK, Qt and Strata. The pixel
     theme's own angelos-folders-a/-b stay as they are for when it comes back"""
-    gg = HOME / ".local/state/angelos/goldengate-before.json"
+    gg = Path(os.environ.get("MEPHISTO_STATE_DIR") or (HOME / ".local/state/mephistoos")) / "goldengate-before.json"
     own = (json.loads(gg.read_text())["gsettings"].get("icon-theme") or "").strip("'") if gg.exists() else current()
     base = base_of(own)
     if base not in BASES or not theme_dirs(base):

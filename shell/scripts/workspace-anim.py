@@ -22,6 +22,7 @@ PRESETS = {
     "dash": (460, "ease-out-quint"),
     "snap": (170, "ease-out-expo"),
     "spring": (320, "spring"),
+    "burn": (300, "ease-out-cubic"),
     "instant": None,
 }
 
@@ -37,6 +38,10 @@ def read_state() -> dict:
         return {"preset": "instant", "routed": False, "slowdown": 1.0, "speed": 1.0, "ms": 0}
     ms = int(ws.get("duration_ms", 380))
     curve = str(ws.get("curve", "ease-out-cubic"))
+    style = str(ws.get("style", "slide"))
+    effect = str(ws.get("effect", ""))
+    if style == "reveal" and effect == "mephisto_burn":
+        return {"preset": "burn", "routed": False, "slowdown": 1.0, "speed": round(300 / max(1, ms), 2), "ms": ms}
     preset = "custom"
     speed = 1.0
     for name, spec in PRESETS.items():
@@ -54,12 +59,15 @@ def apply_preset(preset: str, speed: float) -> str:
         raise ValueError(f"unknown preset: {preset}")
     spec = PRESETS[preset]
     if spec is None:
-        updates: dict[str, object] = {"enabled": False}
+        updates: dict[str, object] = {"enabled": False, "style": "slide", "effect": None}
+    elif preset == "burn":
+        ms = max(180, min(450, round(spec[0] / clamp_speed(speed))))
+        updates = {"enabled": True, "style": "reveal", "effect": "mephisto_burn", "duration_ms": ms, "curve": spec[1]}
     elif spec[1] == "spring":
-        updates = {"enabled": True, "curve": "spring", "duration_ms": None}
+        updates = {"enabled": True, "style": "slide", "effect": None, "curve": "spring", "duration_ms": None}
     else:
         ms = max(40, round(spec[0] / clamp_speed(speed)))
-        updates = {"enabled": True, "duration_ms": ms, "curve": spec[1]}
+        updates = {"enabled": True, "style": "slide", "effect": None, "duration_ms": ms, "curve": spec[1]}
     text = TARGET.read_text(encoding="utf-8") if TARGET.exists() else ""
     updated = toml_txn.upsert_section_keys(text, "animation.workspaces", updates)
     if updated == text:

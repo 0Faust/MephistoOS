@@ -39,7 +39,7 @@ Singleton {
     function selectSkin(skin) {
         if (busy)
             return I18n.t("Профиль ещё переключается", "The profile is still switching");
-        const next = skin === "relic" ? "relic" : "classic";
+        const next = ["classic", "relic", "mephisto"].includes(skin) ? skin : "classic";
         if (next === Config.settingsUi.skin && profile === profileFor(next))
             return "ok";
         pendingSkin = next;

@@ -22,7 +22,7 @@ Item {
     Component.onCompleted: if (plugin)
         Cpu.intervalMs = plugin.get("poll", 2) * 1000
     implicitWidth: row.implicitWidth + Theme.u * 4
-    implicitHeight: Theme.u * 13
+    implicitHeight: Theme.mephisto ? Math.max(Theme.u * 13, Math.round(28 * Theme.artScaleV5(Screen.devicePixelRatio))) : Theme.u * 13
 
     Row {
         id: row
@@ -64,7 +64,7 @@ Item {
             title: Skin.title(Angel.demon ? I18n.t("цербер", "cerberus") : I18n.t("котик", "cat"))
             icon: "heart"
             contentWidth: Skin.px(240)
-            contentHeight: Skin.px(140)
+            contentHeight: Theme.mephisto ? Skin.px(164) : Skin.px(140)
 
             Column {
                 anchors.centerIn: parent

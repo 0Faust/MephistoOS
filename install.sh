@@ -54,19 +54,27 @@ if [[ "$UNINSTALL" -eq 1 ]]; then
 fi
 
 # 1. Dependency checks
-missing=()
-for cmd in qs python3 grim slurp wl-copy wl-paste wtype setpriv tesseract wf-recorder; do
-    command -v "$cmd" >/dev/null 2>&1 || missing+=("$cmd")
+missing_required=()
+missing_optional=()
+for cmd in qs python3; do
+    command -v "$cmd" >/dev/null 2>&1 || missing_required+=("$cmd")
 done
 if [[ ! -x "$UMBRIEL" ]]; then
     echo "ERROR: Umbriel binary not found: $UMBRIEL" >&2
     exit 1
 fi
+for cmd in grim slurp wl-copy wl-paste wtype setpriv tesseract wf-recorder; do
+    command -v "$cmd" >/dev/null 2>&1 || missing_optional+=("$cmd")
+done
 if [[ ! -f /usr/share/xdg-desktop-portal/portals/wlr.portal ]]; then
-    missing+=("xdg-desktop-portal-wlr")
+    missing_optional+=("xdg-desktop-portal-wlr")
 fi
-if [[ "${#missing[@]}" -gt 0 ]]; then
-    echo "WARNING: optional/required tools missing: ${missing[*]}" >&2
+if [[ "${#missing_required[@]}" -gt 0 ]]; then
+    echo "ERROR: required tools missing: ${missing_required[*]}" >&2
+    exit 1
+fi
+if [[ "${#missing_optional[@]}" -gt 0 ]]; then
+    echo "WARNING: optional tools missing (some features will not work): ${missing_optional[*]}" >&2
 fi
 
 # 2. Validate Umbriel desktop TOML before touching anything
@@ -83,8 +91,8 @@ fi
 # 3. Install user CLI and MephistoOS-only portal config (never affects niri/AngelOS)
 mkdir -p "$HOME/.local/bin" "$CONFIG_DIR/plugins" "$CONFIG_DIR/backups" "$HOME/.config/xdg-desktop-portal"
 ln -sf "$REPO/shell/bin/mephisto" "$HOME/.local/bin/mephisto"
-if [[ ! -f "$HOME/.config/xdg-desktop-portal/MephistoOS-portals.conf" ]]; then
-    cat >"$HOME/.config/xdg-desktop-portal/MephistoOS-portals.conf" <<'EOF'
+if [[ ! -f "$HOME/.config/xdg-desktop-portal/mephistoos-portals.conf" ]]; then
+    cat >"$HOME/.config/xdg-desktop-portal/mephistoos-portals.conf" <<'EOF'
 [preferred]
 default=gtk
 org.freedesktop.impl.portal.ScreenCast=wlr
@@ -101,14 +109,26 @@ if [[ "$IMPORT_ANGELOS" -eq 1 || ! -f "$CONFIG_DIR/settings.json" ]]; then
     if [[ -d "$HOME/.config/angelos" ]]; then
         seed_tmp="$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/mephisto-install.XXXXXX")"
         python3 "$REPO/session/copy_config.py" "$HOME" "$seed_tmp"
-        cp -R "$seed_tmp/.config/angelos/." "$CONFIG_DIR/"
+        cp -Rn "$seed_tmp/.config/angelos/." "$CONFIG_DIR/"
+        if [[ -d "$seed_tmp/.local/share/fonts" ]]; then
+            mkdir -p "$HOME/.local/share/fonts"
+            cp -Rn "$seed_tmp/.local/share/fonts/." "$HOME/.local/share/fonts/" 2>/dev/null || true
+        fi
+        if [[ -d "$seed_tmp/.local/state/angelos" ]]; then
+            mkdir -p "${MEPHISTO_STATE_DIR:-$HOME/.local/state/mephistoos}"
+            cp -Rn "$seed_tmp/.local/state/angelos/." "${MEPHISTO_STATE_DIR:-$HOME/.local/state/mephistoos}/" 2>/dev/null || true
+        fi
+        if [[ -f "$seed_tmp/.cache/angelos/weather.json" ]]; then
+            mkdir -p "${MEPHISTO_CACHE_DIR:-$HOME/.cache/mephistoos}"
+            cp -n "$seed_tmp/.cache/angelos/weather.json" "${MEPHISTO_CACHE_DIR:-$HOME/.cache/mephistoos}/weather.json" 2>/dev/null || true
+        fi
         rm -rf "$seed_tmp"
         echo "Imported sanitized profile into $CONFIG_DIR (original ~/.config/angelos untouched)."
     fi
 fi
 
 # 5. Sync cleaned built-in plugins
-rm -rf "$CONFIG_DIR/plugins/mac-eq" "$CONFIG_DIR/plugins/skin-morph" "$CONFIG_DIR/plugins/osu-mini"
+rm -rf "$CONFIG_DIR/plugins/mac-eq" "$CONFIG_DIR/plugins/skin-morph"
 cp -R "$REPO/shell/plugins/." "$CONFIG_DIR/plugins/"
 
 echo ""

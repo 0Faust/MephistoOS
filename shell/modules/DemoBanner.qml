@@ -21,6 +21,8 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
+    RightClickGuard {}
+
     PxBox {
         anchors.fill: parent
         prominent: true

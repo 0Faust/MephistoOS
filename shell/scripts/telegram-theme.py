@@ -42,6 +42,7 @@ import json
 import re
 import shutil
 import socket
+import os
 import subprocess
 import sys
 import time
@@ -50,7 +51,7 @@ from pathlib import Path
 
 HOME = Path.home()
 SHELL = Path(__file__).resolve().parent.parent
-BASE = HOME / ".local/share/angelos/telegram"
+BASE = Path(os.environ.get("MEPHISTO_DATA_DIR") or (HOME / ".local/share/mephistoos")) / "telegram"
 THEME = BASE / "MephistoOS.tdesktop-theme"
 STATE = BASE / "applied.json"
 

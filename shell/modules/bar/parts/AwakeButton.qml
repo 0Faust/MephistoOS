@@ -15,8 +15,9 @@ PxButton {
     compact: true
     flat: true
     checked: Awake.manual
-    opacity: Awake.active ? 1 : 0.55
+    opacity: Theme.mephisto && !barInk ? 1 : (Awake.active ? 1 : 0.55)
     icon: !Awake.active ? "coffeeCold" : steam ? "coffeeSteam" : "coffee"
+    iconSource: Theme.mephisto && !barInk ? Qt.resolvedUrl("../../../assets/mephisto/tray/" + (Awake.active ? "awake_on.png" : "awake_off.png")) : ""
     onClicked: Awake.set("toggle")
     onRightClicked: Shell.openSettings("lock")
 

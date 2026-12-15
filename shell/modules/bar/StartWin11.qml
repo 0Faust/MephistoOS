@@ -34,7 +34,7 @@ PxBox {
     readonly property int iu: prefs.iu              // the art pixel of icons, a whole number
     // THE inset, from the outer edge: all four sides, above the footer, the footer's sides
     // (PxBox puts the content `inset` in from its edge: the frame; that is taken off)
-    readonly property int pad: px(8)
+    readonly property int pad: Theme.mephisto ? Math.max(px(8), 16) : px(8)
     readonly property int gap: px(4)                // inside a section: rows, a row's own padding
     readonly property int sectionGap: px(6)         // between search, heading and body
     readonly property int innerW: width - pad * 2   // the column's width
@@ -204,7 +204,8 @@ PxBox {
 
     width: Math.round(prefs.unit * 250 * sizeFactor)
     height: chrome + bodyH
-    color: Qt.alpha(Theme.relic ? Theme.desk : Theme.menuSurface, prefs.alpha)
+    color: Theme.mephisto ? "transparent" : Qt.alpha(Theme.relic ? Theme.desk : Theme.menuSurface, prefs.alpha)
+    outline: !Theme.mephisto
     edgeColor: Theme.relic ? Theme.edge : Theme.menuBorder
     prominent: Theme.relic
     flat: true
@@ -593,11 +594,11 @@ PxBox {
         anchors.bottom: parent.bottom
         width: parent.width
         height: root.footerH
-        color: Theme.relic ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.22) : Qt.alpha(Theme.menuHeader, 0.55)
+        color: Theme.mephisto ? "#1a1214" : Theme.relic ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.22) : Qt.alpha(Theme.menuHeader, 0.55)
         Rectangle {
             width: parent.width
             height: root.iu
-            color: Theme.relic ? Theme.relicGold : Theme.menuBorder
+            color: Theme.mephisto ? "#6a3424" : Theme.relic ? Theme.relicGold : Theme.menuBorder
         }
         StartUser {
             visible: root.prefs.user

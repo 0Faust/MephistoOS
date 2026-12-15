@@ -24,13 +24,14 @@ rules). This writes what the templates can't:
 """
 import importlib.util
 import json
+import os
 import random
 import re
 import sys
 from pathlib import Path
 
 HOME = Path.home()
-OUT = HOME / ".local/share/angelos/terminal"
+OUT = Path(os.environ.get("MEPHISTO_DATA_DIR") or (HOME / ".local/share/mephistoos")) / "terminal"
 FASTFETCH = HOME / ".config/fastfetch/config.jsonc"
 FISH = HOME / ".config/fish/conf.d/angelos-realm.fish"
 PAINT_VERSION = "2"

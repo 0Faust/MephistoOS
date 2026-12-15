@@ -61,13 +61,13 @@ Item {
             BorderImage {
                 anchors.fill: parent
                 source: visible ? Qt.resolvedUrl("../assets/mephisto/window_frame_active.png") : ""
-                border { left: 16; top: 16; right: 16; bottom: 16 }
+                border { left: 21; top: 21; right: 21; bottom: 21 }
                 smooth: false
             }
             Image {
                 anchors.centerIn: parent
-                width: 32
-                height: 32
+                width: 36
+                height: 36
                 source: visible ? Qt.resolvedUrl("../assets/mephisto/start_mask.png") : ""
                 smooth: false
                 mipmap: false

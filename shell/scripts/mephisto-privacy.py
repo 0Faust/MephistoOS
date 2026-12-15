@@ -81,11 +81,16 @@ def save_shown(shown: list[str]) -> None:
 def focused_app_id() -> str:
     try:
         state = json.loads(ADAPTER_STATE.read_text(encoding="utf-8"))
-        for w in state.get("windows") or []:
-            if w.get("is_focused") and w.get("app_id"):
-                return str(w["app_id"])
     except (OSError, ValueError):
-        pass
+        return ""
+    if not isinstance(state, dict):
+        return ""
+    focused = state.get("focused_window")
+    if isinstance(focused, dict) and focused.get("app_id"):
+        return str(focused["app_id"])
+    for w in state.get("windows") or []:
+        if isinstance(w, dict) and (w.get("active") or w.get("is_focused")) and w.get("app_id"):
+            return str(w["app_id"])
     return ""
 
 

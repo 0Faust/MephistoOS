@@ -887,7 +887,8 @@ def write_wav(path, x):
 
 
 def main():
-    out = Path(sys.argv[1] if len(sys.argv) > 1 else Path.home() / ".local/share/angelos/sounds/y2k")
+    default_out = Path(os.environ.get("MEPHISTO_DATA_DIR") or (Path.home() / ".local/share/mephistoos")) / "sounds/y2k"
+    out = Path(sys.argv[1]) if len(sys.argv) > 1 else default_out
     out.mkdir(parents=True, exist_ok=True)
     ffmpeg = shutil.which("ffmpeg")
     made = {}

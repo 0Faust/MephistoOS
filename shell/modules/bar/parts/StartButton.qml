@@ -27,12 +27,133 @@ Item {
     readonly property bool relicLook: Theme.relic && !hellish && !barInk
     readonly property bool mephistoLook: Theme.mephisto && !hellish && !barInk
 
-    implicitWidth: capsule ? cap.implicitWidth : btn.implicitWidth
-    implicitHeight: btn.implicitHeight
+    implicitWidth: mephistoLook ? mephistoBtn.implicitWidth : (capsule ? cap.implicitWidth : btn.implicitWidth)
+    implicitHeight: mephistoLook ? mephistoBtn.implicitHeight : btn.implicitHeight
+
+    // Dedicated Mephisto v5 Start button: single unified forged-iron socket (9-slice BorderImage)
+    // with 36x36 horned mask at native 1:1 pixel grid and recessed forged label.
+    Item {
+        id: mephistoBtn
+        visible: root.mephistoLook
+        anchors.fill: parent
+
+        Accessible.role: Accessible.Button
+        Accessible.name: I18n.t("Пуск", "Start")
+        Accessible.focusable: true
+        Accessible.onPressAction: Shell.toggleStart(root.screenName)
+
+        readonly property real ps: Theme.artScaleV5(Screen.devicePixelRatio)
+        readonly property bool down: mephistoMouse.pressed || root.open
+        readonly property bool hovered: mephistoMouse.containsMouse
+        readonly property bool showWord: !root.small && Config.bar.logoText !== false
+        readonly property int socketH: Theme.snapPx(30 * ps, Screen.devicePixelRatio)
+        readonly property int maskSz: Theme.snapPx(24 * ps, Screen.devicePixelRatio)
+        readonly property int baseW: Theme.snapPx(36 * ps, Screen.devicePixelRatio)
+
+        implicitWidth: showWord ? (baseW + mephistoWord.implicitWidth + 16) : baseW
+        implicitHeight: socketH
+
+        // Unified forged-iron plate with corner rivets and bevelled socket
+        BorderImage {
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.left: parent.left
+            width: parent.width
+            height: mephistoBtn.socketH
+            source: root.mephistoLook ? Qt.resolvedUrl("../../../assets/mephisto/mask_socket.png") : ""
+            border.left: 8
+            border.right: 8
+            border.top: 8
+            border.bottom: 8
+            horizontalTileMode: BorderImage.Stretch
+            verticalTileMode: BorderImage.Stretch
+            smooth: false
+        }
+
+        // Subtle heated inner rim on hover / open
+        Rectangle {
+            visible: mephistoBtn.down || mephistoBtn.hovered
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.left: parent.left
+            anchors.leftMargin: 2
+            width: Math.max(0, parent.width - 4)
+            height: Math.max(0, mephistoBtn.socketH - 4)
+            color: mephistoBtn.down ? Qt.alpha(Theme.accent, 0.16) : Qt.alpha(Theme.accent, 0.08)
+            border.width: 1
+            border.color: mephistoBtn.down ? Theme.accent : Qt.alpha(Theme.accent, 0.72)
+        }
+
+        Row {
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.left: parent.left
+            anchors.leftMargin: 6
+            spacing: 5
+
+            Image {
+                anchors.verticalCenter: parent.verticalCenter
+                width: mephistoBtn.maskSz
+                height: mephistoBtn.maskSz
+                source: root.mephistoLook ? Qt.resolvedUrl("../../../assets/mephisto/start_mask_24.png") : ""
+                smooth: false
+                mipmap: false
+            }
+
+            // Engraved vertical seam between mask and label
+            Rectangle {
+                visible: mephistoBtn.showWord
+                anchors.verticalCenter: parent.verticalCenter
+                width: 2
+                height: 16
+                color: "#090607"
+                Rectangle {
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
+                    width: 1
+                    color: "#3d2a28"
+                }
+            }
+
+            Item {
+                visible: mephistoBtn.showWord
+                anchors.verticalCenter: parent.verticalCenter
+                width: mephistoWord.implicitWidth + 2
+                height: mephistoWord.implicitHeight + 2
+
+                PxText {
+                    x: 1 + (mephistoBtn.down ? 1 : 0)
+                    y: 1 + (mephistoBtn.down ? 1 : 0)
+                    kind: "title"
+                    color: "#080405"
+                    text: mephistoWord.text
+                }
+                PxText {
+                    id: mephistoWord
+                    x: mephistoBtn.down ? 1 : 0
+                    y: mephistoBtn.down ? 1 : 0
+                    kind: "title"
+                    color: mephistoBtn.down || mephistoBtn.hovered ? "#ffcf9e" : "#e8dfd6"
+                    text: I18n.t("Пуск", "Start")
+                }
+            }
+        }
+
+        MouseArea {
+            id: mephistoMouse
+            enabled: root.mephistoLook
+            anchors.fill: parent
+            hoverEnabled: true
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            cursorShape: Qt.PointingHandCursor
+            onClicked: e => {
+                if (e.button === Qt.LeftButton)
+                    Shell.toggleStart(root.screenName);
+            }
+        }
+    }
 
     PxButton {
         id: btn
-        visible: !root.capsule
+        visible: !root.capsule && !root.mephistoLook
         anchors.fill: parent
         // screen readers (widgets/A11y.js): what this icon is
         Accessible.name: I18n.t("Пуск", "Start")
@@ -44,8 +165,8 @@ Item {
         // pushed in (or Start open): a darker face, not the accent tint the logo's own colours vanish into
         downColor: root.relicLook ? Theme.mix(Theme.face, Theme.relicCrimson, 0.55) : Theme.mix(Theme.face, Theme.lo, Theme.dark ? 0.6 : 0.45)
         accent: root.relicLook && root.open
-        implicitWidth: (root.mephistoLook ? (root.small ? Theme.u * 14 : Theme.u * 36) : logo.implicitWidth) + Theme.u * 8
-        implicitHeight: Math.max(Theme.u * 15, logo.implicitHeight + Theme.u * 3)
+        implicitWidth: (root.mephistoLook ? (root.small ? 44 : 44 + wordClassic.implicitWidth + 14) : logo.implicitWidth) + (root.mephistoLook ? 0 : Theme.u * 8)
+        implicitHeight: root.mephistoLook ? Math.max(Theme.u * 15, 36) : Math.max(Theme.u * 15, logo.implicitHeight + Theme.u * 3)
         AngelLogo {
             id: logo
             visible: !root.mephistoLook
@@ -63,18 +184,30 @@ Item {
             anchors.centerIn: parent
             anchors.horizontalCenterOffset: btn.down ? Theme.u : 0
             anchors.verticalCenterOffset: btn.down ? Theme.u : 0
-            spacing: Theme.u * 2
-            Image {
+            spacing: 4
+            Item {
                 anchors.verticalCenter: parent.verticalCenter
-                readonly property real ps: Theme.artScale(Screen.devicePixelRatio)
-                width: Theme.snapPx(16 * ps, Screen.devicePixelRatio)
-                height: Theme.snapPx(16 * ps, Screen.devicePixelRatio)
-                source: visible ? Qt.resolvedUrl("../../../assets/mephisto/start_mask.png") : ""
-                smooth: false
-                mipmap: false
-                fillMode: Image.PreserveAspectFit
+                readonly property real ps: Theme.artScaleV5(Screen.devicePixelRatio)
+                width: Theme.snapPx(44 * ps, Screen.devicePixelRatio)
+                height: Theme.snapPx(36 * ps, Screen.devicePixelRatio)
+                Image {
+                    anchors.fill: parent
+                    source: root.mephistoLook ? Qt.resolvedUrl("../../../assets/mephisto/mask_socket.png") : ""
+                    smooth: false
+                    mipmap: false
+                }
+                Image {
+                    anchors.centerIn: parent
+                    width: Theme.snapPx(36 * parent.ps, Screen.devicePixelRatio)
+                    height: Theme.snapPx(36 * parent.ps, Screen.devicePixelRatio)
+                    source: root.mephistoLook ? Qt.resolvedUrl("../../../assets/mephisto/start_mask.png") : ""
+                    smooth: false
+                    mipmap: false
+                    fillMode: Image.PreserveAspectFit
+                }
             }
             PxText {
+                id: wordClassic
                 visible: !root.small && Config.bar.logoText !== false
                 anchors.verticalCenter: parent.verticalCenter
                 kind: "title"
@@ -93,7 +226,7 @@ Item {
     // gradients). Drawn row by row so every edge lands on the art-pixel grid.
     Item {
         id: cap
-        visible: root.capsule
+        visible: root.capsule && !root.mephistoLook
         anchors.fill: parent
 
         Accessible.role: Accessible.Button
@@ -190,16 +323,28 @@ Item {
                 emblemOnly: true
                 hell: cap.hell
             }
-            Image {
+            Item {
                 visible: cap.mephisto
                 anchors.verticalCenter: parent.verticalCenter
-                readonly property real ps: Theme.artScale(Screen.devicePixelRatio)
-                width: Theme.snapPx(13 * ps, Screen.devicePixelRatio)
-                height: Theme.snapPx(13 * ps, Screen.devicePixelRatio)
-                source: visible ? Qt.resolvedUrl("../../../assets/mephisto/start_mask.png") : ""
-                smooth: false
-                mipmap: false
-                fillMode: Image.PreserveAspectFit
+                readonly property real ps: Theme.artScaleV5(Screen.devicePixelRatio)
+                width: Theme.snapPx(34 * ps, Screen.devicePixelRatio)
+                height: Theme.snapPx(30 * ps, Screen.devicePixelRatio)
+                Image {
+                    anchors.fill: parent
+                    source: cap.mephisto ? Qt.resolvedUrl("../../../assets/mephisto/mask_socket.png") : ""
+                    smooth: false
+                    mipmap: false
+                    fillMode: Image.PreserveAspectFit
+                }
+                Image {
+                    anchors.centerIn: parent
+                    width: Theme.snapPx(28 * parent.ps, Screen.devicePixelRatio)
+                    height: Theme.snapPx(28 * parent.ps, Screen.devicePixelRatio)
+                    source: cap.mephisto ? Qt.resolvedUrl("../../../assets/mephisto/start_mask.png") : ""
+                    smooth: false
+                    mipmap: false
+                    fillMode: Image.PreserveAspectFit
+                }
             }
             RelicCross {
                 visible: cap.relic

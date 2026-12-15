@@ -61,6 +61,8 @@ def write_umbriel_colors(pal):
     import toml_txn
     old = target.read_text(encoding="utf-8")
     new = toml_txn.upsert_section_keys(old, "colors.border", updates)
+    if "focused" in updates:
+        new = toml_txn.upsert_section_keys(new, "colors", {"accent_primary": updates["focused"]})
     if new == old:
         return False
     res = toml_txn.apply_config(target, new)

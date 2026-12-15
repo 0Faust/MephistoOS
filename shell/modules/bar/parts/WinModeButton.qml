@@ -39,6 +39,7 @@ PxButton {
     compact: true
     flat: true
     icon: icons[current] || "strip"
+    iconSource: Theme.mephisto && !barInk ? Qt.resolvedUrl("../../../assets/mephisto/tray/layout_scroll.png") : ""
     text: shortLabels[current] || "SCR"
     onClicked: {
         const idx = modes.indexOf(current);

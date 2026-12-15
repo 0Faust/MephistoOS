@@ -8,6 +8,8 @@ Item {
 
     property string text: ""
     property string icon: ""
+    property url iconSource: ""
+    property int iconSourceSize: 26
     property bool checked: false
     property bool checkable: false
     property bool accent: false
@@ -34,6 +36,7 @@ Item {
     // accent under the pointer (P5Slant)
     readonly property bool p5: settingsSkin === "p5" && !root.barInk && !root.hell
     readonly property bool relic: Theme.relic && !root.hell && !p5 && !root.barInk
+    readonly property bool mephisto: Theme.mephisto && !root.hell && !p5 && !root.barInk
     readonly property bool pixelClassic: settingsSkin === "classic" || settingsSkin === "relic"
     property int iconPixel: Theme.u
     property bool middleButton: false      // also report middle clicks (task buttons close windows with them)
@@ -73,7 +76,7 @@ Item {
 
     // left + right padding; -1 = by `compact` (the bar's dense right side sets it)
     property real hpad: -1
-    readonly property real pads: hpad >= 0 ? hpad : compact ? Theme.u * 6 : Theme.pad * 2 + Theme.u * 2
+    readonly property real pads: hpad >= 0 ? hpad : compact ? (root.mephisto ? Theme.u * 9 : Theme.u * 6) : Theme.pad * 2 + (root.mephisto ? Theme.u * 4 : Theme.u * 2)
     // at most this wide (0: as wide as the words): past it the words elide
     property real maxWidth: 0
     implicitWidth: row.implicitWidth + pads
@@ -98,19 +101,34 @@ Item {
         visible: root.flatChrome && !root.bare
         color: root.checked ? Theme.mix(Theme.face, root.tint, 0.26) : root.pressed || root.hovered ? Theme.mix(Theme.face, Theme.text, root.pressed ? 0.18 : 0.10) : "transparent"
     }
+    // Mephisto v6 pure pixel-art 9-slice forged buttons (btn_idle / btn_hover / btn_active)
+    BorderImage {
+        anchors.fill: parent
+        visible: root.mephisto && !root.flatChrome && !root.barInk && !root.bare && root.pixelClassic && (!root.flat || mouse.containsMouse || root.checked)
+        source: visible ? Qt.resolvedUrl("../assets/mephisto/" + (root.accent || root.checked || root.down ? "btn_active.png" : mouse.containsMouse ? "btn_hover.png" : "btn_idle.png")) : ""
+        border {
+            left: 6
+            top: 6
+            right: 6
+            bottom: 6
+        }
+        horizontalTileMode: BorderImage.Stretch
+        verticalTileMode: BorderImage.Stretch
+        smooth: false
+    }
     PxBox {
         anchors.fill: parent
-        visible: !root.flatChrome && !root.barInk && !root.bare && root.pixelClassic && (!root.flat || mouse.containsMouse || root.checked)
+        visible: !root.mephisto && !root.flatChrome && !root.barInk && !root.bare && root.pixelClassic && (!root.flat || mouse.containsMouse || root.checked)
         sunken: root.down
         prominent: root.accent || (!root.quietChecked && root.checked) || mouse.containsMouse
         hell: root.hell
-        edgeColor: root.hell ? Theme.hellEdge : root.relic && (root.accent || mouse.containsMouse || root.checked) ? Theme.relicGold : Theme.edge
-        hiColor: root.hell ? Theme.hellHi : root.relic && (root.accent || root.checked) ? (Theme.relicDark ? "#b8842e" : Theme.hi) : root.relic && mouse.containsMouse ? Theme.relicGold : Theme.hi
+        edgeColor: root.hell ? Theme.hellEdge : root.mephisto && (root.accent || mouse.containsMouse || root.checked) ? Theme.accent : root.relic && (root.accent || mouse.containsMouse || root.checked) ? Theme.relicGold : Theme.edge
+        hiColor: root.hell ? Theme.hellHi : root.mephisto ? (root.accent || root.checked ? "#f59e36" : mouse.containsMouse ? "#d45324" : "#5c403c") : root.relic && (root.accent || root.checked) ? (Theme.relicDark ? "#b8842e" : Theme.hi) : root.relic && mouse.containsMouse ? Theme.relicGold : Theme.hi
         loColor: root.hell ? Theme.hellLo : root.relic && (root.accent || root.checked) ? (Theme.relicDark ? "#3b0912" : Theme.lo) : Theme.lo
         // the light theme: a raised button stands on a one-pixel ink shadow, a pressed one sits on the paper
         shadow: Theme.zine && !root.hell && !root.flat && !root.compact && !root.down
         shadowSize: Theme.u
-        color: root.down && root.downColor.a > 0 && !root.hell && !root.accent && !root.danger ? root.downColor : root.hell ? (root.accent ? (mouse.containsMouse ? Qt.lighter(Theme.hellBlood, 1.15) : Theme.hellBlood) : root.checked ? Theme.mix(Theme.hellFace, Theme.hellBlood, 0.45) : mouse.containsMouse ? Theme.mix(Theme.hellFace, Theme.hellEmber, 0.2) : Theme.hellFace) : root.accent ? (root.relic ? Theme.relicCrimson : mouse.containsMouse ? Qt.lighter(root.tint, 1.08) : root.tint) : root.danger && mouse.containsMouse ? Theme.danger : root.relic ? (root.checked ? (Theme.relicDark ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.45) : Theme.mix(Theme.face, Theme.relicCrimson, 0.16)) : mouse.containsMouse ? Theme.mix(Theme.faceAlt, Theme.relicGold, Theme.relicDark ? 0.12 : 0.10) : Theme.face) : root.checked ? Theme.mix(Theme.face, root.tint, Theme.dark ? 0.4 : 0.3) : mouse.containsMouse ? Theme.mix(Theme.face, root.tint, 0.12) : Theme.face
+        color: root.down && root.downColor.a > 0 && !root.hell && !root.accent && !root.danger ? root.downColor : root.hell ? (root.accent ? (mouse.containsMouse ? Qt.lighter(Theme.hellBlood, 1.15) : Theme.hellBlood) : root.checked ? Theme.mix(Theme.hellFace, Theme.hellBlood, 0.45) : mouse.containsMouse ? Theme.mix(Theme.hellFace, Theme.hellEmber, 0.2) : Theme.hellFace) : root.mephisto ? (root.danger && mouse.containsMouse ? Theme.danger : root.accent ? (mouse.containsMouse ? "#752519" : "#5c1d15") : root.checked ? "#3b1713" : mouse.containsMouse ? "#2b1b1c" : "#1e1517") : root.accent ? (root.relic ? Theme.relicCrimson : mouse.containsMouse ? Qt.lighter(root.tint, 1.08) : root.tint) : root.danger && mouse.containsMouse ? Theme.danger : root.relic ? (root.checked ? (Theme.relicDark ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.45) : Theme.mix(Theme.face, Theme.relicCrimson, 0.16)) : mouse.containsMouse ? Theme.mix(Theme.faceAlt, Theme.relicGold, Theme.relicDark ? 0.12 : 0.10) : Theme.face) : root.checked ? Theme.mix(Theme.face, root.tint, Theme.dark ? 0.4 : 0.3) : mouse.containsMouse ? Theme.mix(Theme.face, root.tint, 0.12) : Theme.face
     }
 
     P5Slant {
@@ -129,7 +147,7 @@ Item {
 
         PxIcon {
             id: glyph
-            visible: root.icon !== ""
+            visible: root.icon !== "" && root.iconSource.toString() === ""
             name: root.icon || "heart"
             pixel: root.iconPixel
             anchors.verticalCenter: parent.verticalCenter
@@ -137,6 +155,7 @@ Item {
                 : root.hell ? Theme.hellText
                 : root.p5 ? (root.checked || root.danger ? Theme.p5Paper : Theme.p5Black)
                 : !root.pixelClassic ? (root.accent || root.checked ? Theme.selectText : Theme.text)
+                : root.mephisto && (root.accent || root.checked) ? "#fff2e2"
                 : root.accent ? Theme.selectText
                 : Theme.dark ? Theme.text : Theme.edge
             bad: root.barInk ? Theme.hellAccent : Theme.danger
@@ -149,14 +168,26 @@ Item {
                     "f": "none"
                 }) : ({})
         }
+        Image {
+            id: customGlyph
+            visible: root.iconSource.toString() !== ""
+            readonly property real ps: Theme.artScaleV5(Screen.devicePixelRatio)
+            width: Math.round(root.iconSourceSize * ps)
+            height: width
+            source: visible ? root.iconSource : ""
+            sourceSize: Qt.size(root.iconSourceSize, root.iconSourceSize)
+            smooth: false
+            mipmap: false
+            anchors.verticalCenter: parent.verticalCenter
+        }
         PxText {
             visible: root.text !== ""
-            width: root.maxWidth > 0 ? Math.max(0, Math.min(implicitWidth, root.maxWidth - root.pads - (glyph.visible ? glyph.width + row.spacing : 0))) : implicitWidth
+            width: root.maxWidth > 0 ? Math.max(0, Math.min(implicitWidth, root.maxWidth - root.pads - (glyph.visible ? glyph.width + row.spacing : customGlyph.visible ? customGlyph.width + row.spacing : 0))) : implicitWidth
             elide: Text.ElideRight
             text: root.text
             kind: root.kind
             anchors.verticalCenter: parent.verticalCenter
-            color: root.barInk ? (root.checked ? Theme.hellAccent : Theme.hellText) : root.hell ? Theme.hellText : root.p5 ? (root.checked || root.danger ? Theme.p5Paper : Theme.p5Black) : !root.pixelClassic ? (root.danger ? "#ffffff" : root.accent || root.checked ? Theme.selectText : Theme.text) : root.accent ? Theme.selectText : root.danger && mouse.containsMouse ? "#ffffff" : Theme.text
+            color: root.barInk ? (root.checked ? Theme.hellAccent : Theme.hellText) : root.hell ? Theme.hellText : root.p5 ? (root.checked || root.danger ? Theme.p5Paper : Theme.p5Black) : !root.pixelClassic ? (root.danger ? "#ffffff" : root.accent || root.checked ? Theme.selectText : Theme.text) : root.mephisto && (root.accent || root.checked) ? "#fff2e2" : root.accent ? Theme.selectText : root.danger && mouse.containsMouse ? "#ffffff" : Theme.text
             font.bold: root.checked || root.p5
         }
     }

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Copy a live AngelOS profile into a nested-session HOME.
+"""Copy a live AngelOS profile into a target HOME (seed or nested session).
 
 Only reads the source.  Secrets are never copied: plugin data blocks and any
 file that contains a token-like string are skipped.  The settings file is
-sanitized in place before it is written.
+sanitized in place before it is written.  Pass --nested to also copy
+niri/kitty/foot configs for the nested session.
 """
 
 from __future__ import annotations
@@ -33,8 +34,13 @@ def sanitize(value):
     if isinstance(value, dict):
         out = {}
         for key, item in value.items():
-            if key in ("token", "apiKey", "api_key", "secret", "password", "key"):
+            low = key.lower()
+            if low in ("token", "apikey", "api_key", "secret", "password"):
                 continue
+            # `key` is usually a shortcut ("Mod+Return"), but can hold an API key.
+            if low == "key" and isinstance(item, str):
+                if len(item) >= 16 and not any(c.isspace() for c in item) and "+" not in item:
+                    continue
             out[key] = sanitize(item)
         return out
     if isinstance(value, list):
@@ -63,11 +69,13 @@ def copy_file(src: Path, dst: Path) -> bool:
 
 
 def main() -> int:
-    if len(sys.argv) != 3:
-        print("usage: copy_config.py SOURCE_HOME DEST_HOME", file=sys.stderr)
+    args = [a for a in sys.argv[1:] if a != "--nested"]
+    nested = len(args) != len(sys.argv) - 1
+    if len(args) != 2:
+        print("usage: copy_config.py [--nested] SOURCE_HOME DEST_HOME", file=sys.stderr)
         return 2
-    source = Path(sys.argv[1]) / ".config" / "angelos"
-    dest_root = Path(sys.argv[2])
+    source = Path(args[0]) / ".config" / "angelos"
+    dest_root = Path(args[1])
     dest = dest_root / ".config" / "angelos"
     if not source.is_dir():
         print(f"no AngelOS profile at {source}", file=sys.stderr)
@@ -93,7 +101,7 @@ def main() -> int:
             # Fallback any removed skin/style to classic / angelos.
             if isinstance(data.get("settingsUi"), dict):
                 data["settingsUi"] = dict(data["settingsUi"])
-                if data["settingsUi"].get("skin") not in ("classic", "relic"):
+                if data["settingsUi"].get("skin") not in ("classic", "relic", "mephisto"):
                     data["settingsUi"]["skin"] = "classic"
             # The nested copy keeps the bar visible so a screenshot can be compared.
             if isinstance(data.get("bar"), dict):
@@ -125,7 +133,7 @@ def main() -> int:
                 continue
             copy_file(path, dest / "plugins" / path.relative_to(plugins_src))
 
-    state_src = Path(sys.argv[1]) / ".local" / "state" / "angelos"
+    state_src = Path(args[0]) / ".local" / "state" / "angelos"
     if state_src.is_dir():
         for path in state_src.iterdir():
             if not path.is_file() or path.name in ("backups", "clipboard.json"):
@@ -133,21 +141,22 @@ def main() -> int:
             copy_file(path, dest_root / ".local" / "state" / "angelos" / path.name)
 
     # Reuse the last weather answer so the clock shows weather offline.
-    weather_cache = Path(sys.argv[1]) / ".cache" / "angelos" / "weather.json"
+    weather_cache = Path(args[0]) / ".cache" / "angelos" / "weather.json"
     if weather_cache.is_file():
         copy_file(weather_cache, dest_root / ".cache" / "angelos" / "weather.json")
 
     # Keybinds (Settings → Shortcuts) and the terminal theme come from the live
     # profile.  These are plain config files; secrets are still filtered.
-    for name in ("niri", "kitty", "foot"):
-        src_dir = Path(sys.argv[1]) / ".config" / name
-        if src_dir.is_dir():
-            for path in src_dir.rglob("*"):
-                if not path.is_file():
-                    continue
-                copy_file(path, dest_root / ".config" / name / path.relative_to(src_dir))
+    if nested:
+        for name in ("niri", "kitty", "foot"):
+            src_dir = Path(args[0]) / ".config" / name
+            if src_dir.is_dir():
+                for path in src_dir.rglob("*"):
+                    if not path.is_file():
+                        continue
+                    copy_file(path, dest_root / ".config" / name / path.relative_to(src_dir))
 
-    fonts_src = Path(sys.argv[1]) / ".local" / "share" / "fonts"
+    fonts_src = Path(args[0]) / ".local" / "share" / "fonts"
     if fonts_src.is_dir():
         for path in fonts_src.rglob("*"):
             if not path.is_file():

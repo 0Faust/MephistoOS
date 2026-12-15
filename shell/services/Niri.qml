@@ -240,6 +240,20 @@ Singleton {
         _send(message);
     }
 
+    function setTheme(theme) {
+        if (theme !== "classic" && theme !== "relic" && theme !== "mephisto")
+            return;
+        _send({ "type": "theme-set", "theme": theme });
+    }
+
+    property var _warnedActions: ({})
+    function _unsupported(name) {
+        if (!name || _warnedActions[name])
+            return;
+        _warnedActions[name] = true;
+        console.warn("MephistoOS: Niri action not supported by the Umbriel adapter:", name);
+    }
+
     Socket {
         id: socket
         path: root.socketPath
@@ -375,6 +389,104 @@ Singleton {
     }
 
     // ---------------------------------------------------------------- actions
+    readonly property var _actionMap: ({
+        "FocusWindowLeft": "window-focus-left",
+        "FocusWindowRight": "window-focus-right",
+        "FocusWindowUp": "window-focus-up",
+        "FocusWindowDown": "window-focus-down",
+        "FocusWindowNext": "window-focus-next",
+        "FocusWindowPrevious": "window-focus-previous",
+        "FocusColumnLeft": "window-focus-left",
+        "FocusColumnRight": "window-focus-right",
+        "FocusColumnUp": "window-focus-up",
+        "FocusColumnDown": "window-focus-down",
+        "FocusColumnFirst": "column-focus-first",
+        "FocusColumnLast": "column-focus-last",
+        "FocusWorkspaceUp": "workspace-previous",
+        "FocusWorkspaceDown": "workspace-next",
+        "FocusWorkspacePrevious": "workspace-focus-last",
+        "focus-workspace-up": "workspace-previous",
+        "focus-workspace-down": "workspace-next",
+        "focus-workspace-previous": "workspace-focus-last",
+        "FocusOutputLeft": "output-focus-left",
+        "FocusOutputRight": "output-focus-right",
+        "FocusOutputUp": "output-focus-up",
+        "FocusOutputDown": "output-focus-down",
+        "FocusOutputNext": "output-focus-next",
+        "FocusOutputPrevious": "output-focus-previous",
+        "focus-monitor-left": "output-focus-left",
+        "focus-monitor-right": "output-focus-right",
+        "focus-monitor-up": "output-focus-up",
+        "focus-monitor-down": "output-focus-down",
+        "MoveColumnLeft": "column-move-left",
+        "MoveColumnRight": "column-move-right",
+        "MoveColumnToFirst": "column-move-to-first",
+        "MoveColumnToLast": "column-move-to-last",
+        "MoveColumnToWorkspaceUp": "column-move-to-workspace-previous",
+        "MoveColumnToWorkspaceDown": "column-move-to-workspace-next",
+        "MoveColumnToOutputLeft": "column-move-to-output-left",
+        "MoveColumnToOutputRight": "column-move-to-output-right",
+        "MoveColumnToOutputUp": "column-move-to-output-up",
+        "MoveColumnToOutputDown": "column-move-to-output-down",
+        "MoveWindowLeft": "window-move-left",
+        "MoveWindowRight": "window-move-right",
+        "MoveWindowUp": "window-move-up",
+        "MoveWindowDown": "window-move-down",
+        "MoveWindowToWorkspaceUp": "window-move-to-workspace-previous",
+        "MoveWindowToWorkspaceDown": "window-move-to-workspace-next",
+        "MoveWindowToOutputLeft": "window-move-to-output-left",
+        "MoveWindowToOutputRight": "window-move-to-output-right",
+        "MoveWindowToOutputUp": "window-move-to-output-up",
+        "MoveWindowToOutputDown": "window-move-to-output-down",
+        "MoveWindowToOutputNext": "window-move-to-output-next",
+        "MoveWindowToOutputPrevious": "window-move-to-output-previous",
+        "CenterWindow": "window-center",
+        "CenterColumn": "column-center",
+        "OverviewOpen": "overview-open",
+        "OverviewClose": "overview-close",
+        "OverviewToggle": "overview-toggle",
+        "toggle-overview": "overview-toggle",
+        "overview-toggle": "overview-toggle",
+        "LayoutMasterCountIncrease": "layout-master-count-increase",
+        "LayoutMasterCountDecrease": "layout-master-count-decrease",
+        "EffectBorderSet": "effect-border-set",
+        "EffectBorderCycle": "effect-border-cycle",
+        "EffectBorderReset": "effect-border-reset",
+        "EffectBorderToggle": "effect-border-toggle",
+        "EffectWindowSet": "effect-window-set",
+        "EffectWindowCycle": "effect-window-cycle",
+        "EffectWindowReset": "effect-window-reset",
+        "EffectWindowToggle": "effect-window-toggle",
+        "EffectCursorSet": "effect-cursor-set",
+        "EffectCursorCycle": "effect-cursor-cycle",
+        "EffectCursorReset": "effect-cursor-reset",
+        "EffectCursorToggle": "effect-cursor-toggle",
+        "EffectScreenSet": "effect-screen-set",
+        "EffectScreenCycle": "effect-screen-cycle",
+        "EffectScreenReset": "effect-screen-reset",
+        "EffectScreenToggle": "effect-screen-toggle"
+    })
+
+    function _actionExtra(a) {
+        const extra = {};
+        const w = a.window_id !== undefined ? a.window_id : a.id;
+        if (w !== undefined && w !== null)
+            extra.window = _raw(w);
+        if (a.output !== undefined && a.output !== null)
+            extra.output = String(a.output);
+        if (a.name !== undefined && a.name !== null)
+            extra.name = String(a.name);
+        if (a.pool !== undefined && a.pool !== null)
+            extra.pool = String(a.pool);
+        if (a.scratchpad !== undefined && a.scratchpad !== null)
+            extra.scratchpad = String(a.scratchpad);
+        if (a.index !== undefined && a.index !== null)
+            extra.index = a.index;
+        if (a.nits !== undefined && a.nits !== null)
+            extra.nits = a.nits;
+        return extra;
+    }
+
     function action(name, args) {
         const a = args || {};
         if (name === "FocusWorkspace") {
@@ -393,8 +505,20 @@ Singleton {
             _action("session-quit", { "skip_confirmation": true });
         } else if (name === "SwitchLayout") {
             _action("keyboard-layout-next");
+        } else if (name === "FullscreenWindow") {
+            _action("window-toggle-fullscreen", a.id !== undefined ? { "window": _raw(a.id) } : {});
+        } else if (_actionMap[name]) {
+            _action(_actionMap[name], _actionExtra(a));
+        } else if (typeof name === "string" && /^[a-z][a-z0-9-]*$/.test(name)) {
+            const extra = _actionExtra(a);
+            if (extra.window !== undefined && !/^window-(focus|close|kill|minimize|move-to-workspace|toggle-floating)/.test(name)
+                && !/^column-focus-tab$/.test(name))
+                delete extra.window;
+            _action(name, extra);
+        } else {
+            // Other niri actions have no Umbriel adapter equivalent yet.
+            _unsupported(name);
         }
-        // Other niri actions have no Umbriel adapter equivalent yet.
     }
 
     function focusWorkspace(id) {
@@ -451,8 +575,10 @@ Singleton {
             _action("workspace-switch", { "workspace": next });
     }
     function powerOffMonitors() {
+        _action("dpms-off");
     }
     function toggleOverview() {
+        _action("overview-toggle");
     }
     function quit() {
         _action("session-quit", { "skip_confirmation": true });

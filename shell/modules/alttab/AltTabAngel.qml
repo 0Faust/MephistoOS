@@ -21,6 +21,7 @@ Item {
         anchors.fill: parent
         title: Theme.relic ? "Alt+Tab" : I18n.exe("alt+tab")
         icon: "layers"
+        active: true
         compact: true
         cornerStep: Config.windows.pixelCorners ? 2 : 0
         closable: false
@@ -43,8 +44,18 @@ Item {
                         readonly property bool picked: index === AltTab.index
                         width: root.cell
                         height: root.cell + (Config.alttab.titles ? Theme.u * 10 : 0)
+                        BorderImage {
+                            anchors.fill: parent
+                            visible: Theme.mephisto
+                            source: visible ? Qt.resolvedUrl("../../assets/mephisto/" + (card.picked ? "btn_active.png" : mouse.containsMouse ? "btn_hover.png" : "btn_idle.png")) : ""
+                            border { left: 6; top: 6; right: 6; bottom: 6 }
+                            horizontalTileMode: BorderImage.Stretch
+                            verticalTileMode: BorderImage.Stretch
+                            smooth: false
+                        }
                         PxBox {
                             anchors.fill: parent
+                            visible: !Theme.mephisto
                             sunken: card.picked && !Theme.relic
                             prominent: Theme.relic && card.picked
                             flat: !card.picked
@@ -72,7 +83,7 @@ Item {
                             color: card.picked ? Theme.text : Theme.textDim
                         }
                         WsSprite {
-                            visible: card.picked
+                            visible: card.picked && !Theme.mephisto
                             anchors.right: parent.right
                             anchors.top: parent.top
                             anchors.margins: Theme.u * 2
@@ -101,7 +112,7 @@ Item {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideMiddle
-                    text: "♡ " + (AltTab.current ? (Niri.titleOf(AltTab.current) || root.host.appName(AltTab.current)) : "")
+                    text: (Theme.mephisto ? "◆ " : "♡ ") + (AltTab.current ? (Niri.titleOf(AltTab.current) || root.host.appName(AltTab.current)) : "")
                     font.bold: true
                 }
                 PxText {

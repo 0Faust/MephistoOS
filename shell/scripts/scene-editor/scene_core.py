@@ -113,7 +113,7 @@ def check_picture(pic):
 
 def _settings():
     try:
-        return json.loads((Path.home() / ".config/angelos/settings.json").read_text())
+        return json.loads((Path(os.environ.get("MEPHISTO_CONFIG_DIR") or (Path.home() / ".config/mephistoos")) / "settings.json").read_text())
     except (OSError, ValueError):
         return {}
 

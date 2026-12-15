@@ -51,7 +51,7 @@ import time
 from pathlib import Path
 
 HOME = Path.home()
-DATA = HOME / ".local/share/angelos"
+DATA = Path(os.environ.get("MEPHISTO_DATA_DIR") or (HOME / ".local/share/mephistoos"))
 STATE = DATA / "browsers"
 THEME = DATA / "helium/theme"                    # Chromium's theme extension (path kept: loaded copies point here)
 FF_CSS = STATE / "firefox/angelos-theme.css"     # Firefox's userChrome part, linked into the profile

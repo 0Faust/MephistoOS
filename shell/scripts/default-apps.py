@@ -229,7 +229,7 @@ def open_files(folder):
     # the same folder again before the first window came up (a double press — #127): a file manager
     # that starts slowly would open one window per press, all at once. Short: the bind doesn't
     # repeat, and a window opened, closed and asked for again must come back (#133)
-    last = Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp") / "angelos-open-files"
+    last = Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp") / "mephistoos-open-files"
     try:
         if time.time() - last.stat().st_mtime < 0.4 and last.read_text() == folder:
             return
@@ -251,7 +251,7 @@ def open_files(folder):
 
 def backup():
     src = HOME / ".config/mimeapps.list"
-    base = HOME / ".local/state/angelos/backups" / (time.strftime("%Y%m%d-%H%M%S") + "-default-apps")
+    base = Path(os.environ.get("MEPHISTO_STATE_DIR") or (HOME / ".local/state/mephistoos")) / "backups" / (time.strftime("%Y%m%d-%H%M%S") + "-default-apps")
     dst, n = base, 1
     while dst.exists():
         n += 1

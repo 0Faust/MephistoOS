@@ -48,8 +48,8 @@ Item {
         Rectangle {
             anchors.fill: parent
             color: "transparent"
-            border.width: card.picked ? card.u * 2 : mouse.containsMouse ? card.u : 0
-            border.color: Theme.relic ? Theme.relicGold : Theme.accent
+            border.width: card.picked ? card.u * 2 : mouse.containsMouse ? card.u : (Theme.mephisto ? 1 : 0)
+            border.color: Theme.mephisto ? (card.picked ? "#ff9838" : mouse.containsMouse ? "#b86430" : "#4a383b") : (Theme.relic ? Theme.relicGold : Theme.accent)
         }
         PxIcon {
             visible: card.up

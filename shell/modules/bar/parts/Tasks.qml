@@ -431,7 +431,18 @@ Item {
                     width: root.buttonWidth
                     height: root.vertical ? root.cellH : flick.height
                     barInk: root.barInk
+                    flat: Theme.mephisto && !root.barInk
                     checked: !!win && win.is_focused
+                    // Noble forged-iron socket for Mephisto task buttons (matches Start button, no loud orange box)
+                    Rectangle {
+                        visible: Theme.mephisto && !root.barInk && !btn.ghost
+                        anchors.fill: parent
+                        anchors.margins: 1
+                        z: -1
+                        color: btn.checked ? "#261b1d" : (btn.hovered ? "#201719" : "#181113")
+                        border.width: 1
+                        border.color: btn.checked ? "#6e4d46" : "#3a2826"
+                    }
                     // Sleek reliquary underline: gold for focused window, muted bronze for others.
                     Rectangle {
                         visible: Theme.relic && !root.barInk && !btn.ghost
@@ -440,6 +451,22 @@ Item {
                         x: root.vertical ? Theme.u * 2 : Theme.u * 3
                         y: root.vertical ? Theme.u * 3 : btn.height - Theme.u * 2
                         color: btn.checked ? Theme.relicGold : Qt.alpha(Theme.relicBronze, 0.7)
+                    }
+                    // Mephisto v5 forged ember underline for focused / open task buttons.
+                    Rectangle {
+                        visible: Theme.mephisto && !root.barInk && !btn.ghost
+                        width: root.vertical ? 2 : Math.max(0, btn.width - 10)
+                        height: root.vertical ? Math.max(0, btn.height - 10) : 2
+                        x: root.vertical ? 3 : 5
+                        y: root.vertical ? 5 : btn.height - 4
+                        color: btn.checked ? "#e86224" : "#6e2918"
+                        Rectangle {
+                            visible: btn.checked
+                            anchors.centerIn: parent
+                            width: root.vertical ? 2 : Math.max(4, Math.round(parent.width * 0.45))
+                            height: root.vertical ? Math.max(4, Math.round(parent.height * 0.45)) : 2
+                            color: "#ffd978"
+                        }
                     }
                     DragHandler {
                         enabled: root.stable

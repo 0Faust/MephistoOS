@@ -13,7 +13,9 @@ Column {
     id: root
 
     required property var game
-    readonly property var rec: game ? game.rec : ({})
+    // null while the note is empty (GameTune.noteGame): every read below goes through g
+    readonly property var g: game || ({})
+    readonly property var rec: g.rec || ({})
     property string proton: rec.proton || ""
     property string options: rec.options || ""
     property bool guide: false
@@ -97,11 +99,11 @@ Column {
                     "silver": Theme.faceAlt,
                     "bronze": Theme.accent3,
                     "borked": Theme.danger
-                })[root.game.rating.tier] || Theme.sunken
+                })[root.g.rating.tier] || Theme.sunken
             PxText {
                 id: tierLabel
                 anchors.centerIn: parent
-                text: root.tierText(root.game.rating.tier)
+                text: root.tierText(root.g.rating.tier)
                 kind: "tiny"
                 font.bold: true
             }
@@ -110,8 +112,8 @@ Column {
             anchors.verticalCenter: parent.verticalCenter
             width: Math.max(0, parent.width - tierPill.width - parent.spacing)
             wrapMode: Text.Wrap
-            visible: root.game.rating.n > 0
-            text: I18n.t("работает у %1 из %2", "runs for %1 of %2").replace("%1", root.game.rating.ok).replace("%2", root.game.rating.n) + (root.game.rating.oob !== null && root.game.rating.oob !== undefined ? I18n.t(", сразу без настроек — %1 %", ", out of the box — %1 %").replace("%1", Math.round(root.game.rating.oob * 100)) : "")
+            visible: root.g.rating.n > 0
+            text: I18n.t("работает у %1 из %2", "runs for %1 of %2").replace("%1", root.g.rating.ok).replace("%2", root.g.rating.n) + (root.g.rating.oob !== null && root.g.rating.oob !== undefined ? I18n.t(", сразу без настроек — %1 %", ", out of the box — %1 %").replace("%1", Math.round(root.g.rating.oob * 100)) : "")
             kind: "tiny"
             dim: true
         }
@@ -120,16 +122,16 @@ Column {
         width: parent.width
         visible: text !== ""
         wrapMode: Text.Wrap
-        text: root.acText(root.game.anticheat).replace("%1", ((root.game.anticheat || {}).anticheats || []).join(", "))
-        color: root.game.anticheat && ["Denied", "Broken"].includes(root.game.anticheat.status) ? Theme.danger : Theme.text
+        text: root.acText(root.g.anticheat).replace("%1", ((root.g.anticheat || {}).anticheats || []).join(", "))
+        color: root.g.anticheat && ["Denied", "Broken"].includes(root.g.anticheat.status) ? Theme.danger : Theme.text
     }
 
     // ---- Proton
     SettingRow {
         width: parent.width
-        visible: !root.game.native && !root.bench
+        visible: !root.g.native && !root.bench
         label: "Proton"
-        hint: (root.game.now.proton !== root.proton ? I18n.t("сейчас: ", "now: ") + GameTune.toolName(root.game.now.proton) + " · " : "") + (root.proton === root.rec.proton ? root.protonWhy(root.rec.protonWhy) : "")
+        hint: (root.g.now.proton !== root.proton ? I18n.t("сейчас: ", "now: ") + GameTune.toolName(root.g.now.proton) + " · " : "") + (root.proton === root.rec.proton ? root.protonWhy(root.rec.protonWhy) : "")
         PxCombo {
             width: parent.width
             model: [
@@ -147,14 +149,14 @@ Column {
     }
     PxText {
         width: parent.width
-        visible: root.game.native
+        visible: root.g.native
         wrapMode: Text.Wrap
         text: root.protonWhy("native")
         kind: "tiny"
         dim: true
     }
     PxButton {
-        visible: !root.game.native && !root.bench
+        visible: !root.g.native && !root.bench
         compact: true
         flat: true
         icon: "info"
@@ -162,7 +164,7 @@ Column {
         onClicked: root.guide = !root.guide
     }
     Column {
-        visible: root.guide && !root.game.native
+        visible: root.guide && !root.g.native
         width: parent.width
         spacing: Theme.u
         Repeater {
@@ -188,7 +190,7 @@ Column {
         width: parent.width
         visible: !root.bench
         label: I18n.t("Параметры запуска", "Launch options")
-        hint: (root.game.now.options && root.game.now.options !== root.options ? I18n.t("сейчас: ", "now: ") + root.game.now.options + " · " : "") + (root.options === root.rec.options ? root.optionsWhy(root.rec.optionsWhy || "") : "")
+        hint: (root.g.now.options && root.g.now.options !== root.options ? I18n.t("сейчас: ", "now: ") + root.g.now.options + " · " : "") + (root.options === root.rec.options ? root.optionsWhy(root.rec.optionsWhy || "") : "")
         PxField {
             width: parent.width
             text: root.options
@@ -278,7 +280,7 @@ Column {
     readonly property var tool: GameTune.tools.find(t => t.name === root.proton) || null
     readonly property var hw: GameTune.data && GameTune.data.hardware ? GameTune.data.hardware : null
     PxText {
-        visible: !root.game.native && (root.rec.variants || []).length > 0 && !root.bench
+        visible: !root.g.native && (root.rec.variants || []).length > 0 && !root.bench
         width: parent.width
         wrapMode: Text.Wrap
         font.bold: true
@@ -309,7 +311,7 @@ Column {
     }
     PxText {
         width: parent.width
-        visible: !root.game.native && !root.bench && !!root.hw && !root.hw.ntsync
+        visible: !root.g.native && !root.bench && !!root.hw && !root.hw.ntsync
         wrapMode: Text.Wrap
         kind: "tiny"
         dim: true
@@ -318,11 +320,11 @@ Column {
 
     PxText {
         width: parent.width
-        visible: root.game.pending || GameTune.data.running
+        visible: root.g.pending || GameTune.data.running
         wrapMode: Text.Wrap
         kind: "tiny"
         color: Theme.accent
-        text: root.game.pending ? I18n.t("Ждёт, пока закроешь Steam — тогда запишу сам.", "Waiting for Steam to close — then it goes in by itself.") : GameTune.instant === "on" ? I18n.t("«Применить» сработает со следующего запуска игры — Steam перезапускать не надо.", "\"Apply\" counts from the game's next start — no Steam restart.") : I18n.t("Steam открыт: «Применить» запишет, когда он закроется. Чтобы без этого — включи «Без перезапуска Steam» в Обслуживание → Игры.", "Steam is open: \"Apply\" writes it once Steam closes. To skip that, turn on \"No Steam restart\" in Maintenance → Games.")
+        text: root.g.pending ? I18n.t("Ждёт, пока закроешь Steam — тогда запишу сам.", "Waiting for Steam to close — then it goes in by itself.") : GameTune.instant === "on" ? I18n.t("«Применить» сработает со следующего запуска игры — Steam перезапускать не надо.", "\"Apply\" counts from the game's next start — no Steam restart.") : I18n.t("Steam открыт: «Применить» запишет, когда он закроется. Чтобы без этого — включи «Без перезапуска Steam» в Обслуживание → Игры.", "Steam is open: \"Apply\" writes it once Steam closes. To skip that, turn on \"No Steam restart\" in Maintenance → Games.")
     }
     Flow {
         width: parent.width
@@ -332,20 +334,20 @@ Column {
             accent: true
             icon: "check"
             text: I18n.t("Применить", "Apply")
-            enabled: !GameTune.busy && (root.proton !== root.game.now.proton || root.options !== root.game.now.options)
-            onClicked: GameTune.apply(root.game.appid, root.game.native ? root.game.now.proton : root.proton, root.options)
+            enabled: !GameTune.busy && (root.proton !== root.g.now.proton || root.options !== root.g.now.options)
+            onClicked: GameTune.apply(root.g.appid, root.g.native ? root.g.now.proton : root.proton, root.options)
         }
         PxButton {
-            visible: root.game.undo
+            visible: root.g.undo
             icon: "refresh"
             text: I18n.t("Вернуть как было", "Put back")
             enabled: !GameTune.busy
-            onClicked: GameTune.undo(root.game.appid)
+            onClicked: GameTune.undo(root.g.appid)
         }
         PxButton {
             icon: "chat"
             text: I18n.t("Подобрать с агентом", "Tune with the agent")
-            onClicked: GameTune.askAgent(root.game.appid)
+            onClicked: GameTune.askAgent(root.g.appid)
         }
     }
     // ---- compare Protons here: FPS measured on this machine (GameTune.bench)
@@ -382,13 +384,13 @@ Column {
     Component.onCompleted: picked = defaultPick()
 
     PxText {
-        visible: !root.game.native
+        visible: !root.g.native
         text: I18n.t("Сравнить у себя", "Compare here")
         font.bold: true
     }
     PxText {
         width: parent.width
-        visible: !root.game.native && !root.bench
+        visible: !root.g.native && !root.bench
         wrapMode: Text.Wrap
         kind: "tiny"
         dim: true
@@ -396,7 +398,7 @@ Column {
     }
     Flow {
         width: parent.width
-        visible: !root.game.native && !root.bench && GameTune.hasMangoHud
+        visible: !root.g.native && !root.bench && GameTune.hasMangoHud
         spacing: Theme.u * 3
         Repeater {
             model: root.runs
@@ -409,11 +411,11 @@ Column {
         }
     }
     PxButton {
-        visible: !root.game.native && !root.bench && GameTune.hasMangoHud
+        visible: !root.g.native && !root.bench && GameTune.hasMangoHud
         icon: "sparkle"
         text: I18n.t("Сравнить (%1 захода)", "Compare (%1 runs)").replace("%1", root.picked.length)
         enabled: root.picked.length >= 2 && !GameTune.bench && !GameTune.busy
-        onClicked: GameTune.benchStart(root.game.appid, root.picked)
+        onClicked: GameTune.benchStart(root.g.appid, root.picked)
     }
     PxText {
         width: parent.width

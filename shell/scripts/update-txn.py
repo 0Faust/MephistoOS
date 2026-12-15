@@ -41,7 +41,7 @@ MANIFEST = "installed-files.sha256"
 REPO_ROOTS = (".config/", ".local/bin/", ".local/share/", "Pictures/")
 # written by install_shell, switch.py and render-templates.py besides the repository's files
 EXTRAS = [
-    ".local/bin/mephisto", ".config/angelos/active", ".config/angelos/dotfiles-source",
+    ".local/bin/mephisto", ".config/mephistoos/active", ".config/mephistoos/dotfiles-source",
     ".config/niri/config.kdl", ".config/niri/cfg/autostart.kdl", ".config/niri/cfg/keybinds.kdl",
     ".config/niri/cfg/keybinds-common.kdl", ".config/niri/cfg/keybinds-pixel.kdl", ".config/niri/cfg/keybinds-macos.kdl",
     ".config/niri/cfg/keybinds-desktop10.kdl",
@@ -53,7 +53,7 @@ EXTRAS = [
 ]
 # the installer's state besides the manifest: new versions it parked, the bases of its merges
 STATE_DIRS = ("kept-updates", "key-profile-bases")
-TEMPLATES = ".config/quickshell/angelos/templates/templates.json"
+TEMPLATES = "shell/templates/templates.json"
 ABSENT = {"kind": "absent"}
 
 
@@ -119,7 +119,7 @@ def destinations(rel):
     """install.sh destination(): where repository file `rel` can land (every variant)."""
     if not rel.startswith(REPO_ROOTS):
         return []
-    if "/__pycache__/" in rel or rel.endswith(".pyc") or ".bak." in rel or rel.startswith(".config/quickshell/angelos/owner/"):
+    if "/__pycache__/" in rel or rel.endswith(".pyc") or ".bak." in rel or rel.startswith(".config/quickshell/mephistoos/owner/"):
         return []
     out = [rel]
     # niri's variants for no desktop shell (*-no-noctalia.kdl in revisions before 2026-10-11)
@@ -168,7 +168,7 @@ def candidates(home, state, repo, revs):
         shown = git(repo, "show", f"{rev}:{TEMPLATES}", check=False)
         if shown.returncode == 0:
             paths.update(template_targets(shown.stdout, home))
-    for user in sorted(Path(home, ".config/angelos/templates").glob("*.json")):
+    for user in sorted((Path(os.environ.get("MEPHISTO_CONFIG_DIR") or Path(home, ".config/mephistoos")) / "templates").glob("*.json")):
         try:
             paths.update(template_targets(user.read_text(), home))
         except OSError:

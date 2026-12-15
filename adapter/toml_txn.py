@@ -10,7 +10,7 @@ Every GUI config write goes through:
 """
 from __future__ import annotations
 
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 import argparse
 import fcntl
 import json
@@ -78,9 +78,15 @@ def discover_umbriel_socket() -> str:
     if os.environ.get("UMBRIEL_SOCKET"):
         return os.environ["UMBRIEL_SOCKET"]
     runtime = Path(os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}")
-    for cand in sorted(runtime.glob("umbriel-*.sock")):
-        if cand.is_socket():
-            return str(cand)
+    display = os.environ.get("WAYLAND_DISPLAY")
+    if display:
+        candidate = runtime / f"umbriel-{display}.sock"
+        if candidate.is_socket():
+            return str(candidate)
+    sockets = [cand for cand in runtime.glob("umbriel-*.sock") if cand.is_socket()]
+    if sockets:
+        newest = max(sockets, key=lambda p: p.stat().st_mtime)
+        return str(newest)
     return ""
 
 
@@ -220,6 +226,8 @@ def apply_config(
             tmp_path = Path(tmp.name)
 
         armed_token = None
+        backup_path: Path | None = None
+        backup_keep = False
         try:
             ok, detail = validate_toml(umbriel_bin, tmp_path)
             if not ok:
@@ -227,7 +235,6 @@ def apply_config(
                 return {"ok": False, "stage": "validate", "error": detail}
 
             token_val = f"{os.getpid()}-{time.time_ns()}"
-            backup_path: Path | None = None
             if target.exists():
                 bdir = state_backups_dir()
                 backup_path = bdir / f"{target.name}.bak.{token_val}"
@@ -276,8 +283,15 @@ def apply_config(
                 reload_compositor(umbriel_bin, target)
             except Exception:
                 if backup_path:
-                    restore_backup(target, backup_path)
-                    reload_compositor(umbriel_bin, target)
+                    restored = False
+                    try:
+                        restore_backup(target, backup_path)
+                        restored = True
+                    except Exception:
+                        backup_keep = True
+                    if restored:
+                        with suppress(Exception):
+                            reload_compositor(umbriel_bin, target)
                 else:
                     target.unlink(missing_ok=True)
                 raise
@@ -286,6 +300,8 @@ def apply_config(
             if armed_token is not None:
                 armed_token.unlink(missing_ok=True)
             tmp_path.unlink(missing_ok=True)
+            if backup_path is not None and not backup_keep:
+                backup_path.unlink(missing_ok=True)
             return {"ok": False, "stage": "apply", "error": str(err)}
 
 
@@ -304,10 +320,12 @@ def run_watchdog(target: Path, backup: Path, token_file: Path, token: str, timeo
     with locked(token_file):
         if not token_file.exists() or token_file.read_text().strip() != token:
             return 0
-        with locked(target):
-            restore_backup(target, backup)
-            reload_compositor(umbriel_bin, target)
-        token_file.unlink()
+        try:
+            with locked(target):
+                restore_backup(target, backup)
+                reload_compositor(umbriel_bin, target)
+        finally:
+            token_file.unlink(missing_ok=True)
     return 0
 
 

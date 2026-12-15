@@ -34,7 +34,7 @@ SHELL = Path(__file__).resolve().parents[1]
 DATA = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
 EXTENSIONS = DATA / "nautilus-python/extensions"
-BACKUPS = Path.home() / ".local/state/angelos/backups"
+BACKUPS = Path(os.environ.get("MEPHISTO_STATE_DIR") or (Path.home() / ".local/state/mephistoos")) / "backups"
 OURS = ("mephistoos_open_terminal.py", "mephistoos_mediafix.py", "mephistoos_share.py")
 # earlier stand-alone versions of the same menu items (dotfiles / mediafix install.sh)
 LEGACY = {"open_in_kitty.py": "class OpenInKitty", "mediafix.py": "class MediafixNautilus"}

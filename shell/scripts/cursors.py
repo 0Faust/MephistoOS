@@ -44,9 +44,9 @@ SHELL = Path(__file__).resolve().parent.parent
 CIRCLES = SHELL / "story/circles.json"
 ICONS = HOME / ".local/share/icons"
 LEGACY_ICONS = HOME / ".icons"
-CACHE = HOME / ".cache/angelos/cursors"
+CACHE = Path(os.environ.get("MEPHISTO_CACHE_DIR") or (HOME / ".cache/mephistoos")) / "cursors"
 NIRI = HOME / ".config/niri"
-BACKUPS = HOME / ".local/state/angelos/backups"
+BACKUPS = Path(os.environ.get("MEPHISTO_STATE_DIR") or (HOME / ".local/state/mephistoos")) / "backups"
 
 PIXEL_SRC = ("https://codeload.github.com/mikaeladev/pixel-cursors/tar.gz/736814216bcd5558ec904287b18deeabd0b91f78",
              "679a2df495b1333208a61f01fff3fe7bfba28fd81a28e61b6508d4a2ac9d5dfb")
@@ -58,8 +58,9 @@ CATALOG = [
      "about": "MephistoOS Pixel with twinkling Y2K sparkles", "license": "GPL-3.0 (mikaeladev/pixel-cursors)",
      "build": "pixel", "palette": None, "glitter": True},
     {"id": "mephisto", "theme": "Mephisto-Pixel", "name": "Mephisto Pixel",
-     "about": "obsidian, bone & ember 8-bit set (same shape as Pixel Amethyst)", "license": "GPL-3.0 (mikaeladev/pixel-cursors)",
-     "build": "pixel", "palette": {"primary": "#f2ebe0", "secondary": "#f4742a", "border": "#0b0a0d"}},
+     "about": "sculpted forged iron & ember 8-bit set (same shape as Pixel Amethyst)", "license": "GPL-3.0 (mikaeladev/pixel-cursors)",
+     "build": "pixel", "forged_hd": True,
+     "palette": {"primary": "#b8a8ae", "secondary": "#5c424a", "border": "#140b0f"}},
     {"id": "pixel-amethyst", "theme": "Pixel-Amethyst", "name": "Pixel Amethyst",
      "about": "lavender 8-bit set", "license": "GPL-3.0 (mikaeladev/pixel-cursors)",
      "build": "pixel", "palette": {"primary": "#fad6ff", "secondary": "#9c8bdb", "border": "#7864c6"}},
@@ -435,6 +436,114 @@ def pixel_source():
     return data
 
 
+def shade_forged_iron_hd(im12, default_pal, nominal, is_wait=False):
+    """Preserve the exact 12x12 pixel-cursors silhouette while sculpting 8-tone hammered forged steel at 24/32/36/48px."""
+    from PIL import Image
+    p_rgb = hex_rgb(default_pal["primary"])
+    s_rgb = hex_rgb(default_pal["secondary"])
+    b_rgb = hex_rgb(default_pal["border"])
+
+    OUTLINE   = (18, 9, 13, 255)
+    IRON_DEEP = (40, 26, 32, 255)
+    IRON_SH   = (68, 47, 55, 255)
+    IRON_MID2 = (99, 73, 82, 255)
+    IRON_MID1 = (130, 108, 117, 255)
+    IRON_BASE = (164, 146, 153, 255)
+    IRON_LT   = (196, 182, 188, 255)
+    IRON_RIM  = (228, 218, 224, 255)
+    WARM_RIM  = (132, 62, 42, 255)
+    WARM_HI   = (196, 98, 52, 255)
+
+    if nominal % 12 == 0:
+        s = nominal // 12
+        bw, bh = im12.width * s, im12.height * s
+    else:
+        bw = max(1, round(im12.width * nominal / 12))
+        bh = max(1, round(im12.height * nominal / 12))
+
+    up = im12.resize((bw, bh), Image.NEAREST).convert("RGBA")
+    upx = up.load()
+    role = [[0] * bw for _ in range(bh)]
+    for y in range(bh):
+        for x in range(bw):
+            r, g, b, a = upx[x, y]
+            if a == 0:
+                role[y][x] = 0
+            elif (r, g, b) == b_rgb:
+                role[y][x] = 1
+            elif (r, g, b) == s_rgb:
+                role[y][x] = 2
+            else:
+                role[y][x] = 3
+
+    def get_role(x, y):
+        return role[y][x] if (0 <= x < bw and 0 <= y < bh) else 0
+
+    thin_border = [[False] * bw for _ in range(bh)]
+    for y in range(bh):
+        for x in range(bw):
+            if role[y][x] == 1 and any(get_role(x + dx, y + dy) == 0 for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1))):
+                thin_border[y][x] = True
+
+    interior = [[(role[y][x] > 0 and not thin_border[y][x]) for x in range(bw)] for y in range(bh)]
+
+    def is_int(x, y):
+        return 0 <= x < bw and 0 <= y < bh and interior[y][x]
+
+    out = Image.new("RGBA", (bw, bh), (0, 0, 0, 0))
+    opx = out.load()
+    for y in range(bh):
+        for x in range(bw):
+            r0 = role[y][x]
+            if r0 == 0:
+                continue
+            if thin_border[y][x]:
+                opx[x, y] = OUTLINE
+                continue
+            tl_edge  = (not is_int(x - 1, y)) or (not is_int(x, y - 1))
+            tl_edge2 = (not is_int(x - 2, y)) or (not is_int(x, y - 2))
+            br_edge  = (not is_int(x + 1, y)) or (not is_int(x, y + 1))
+            br_edge2 = (not is_int(x + 2, y)) or (not is_int(x, y + 2))
+            bot_only = (not is_int(x, y + 1)) and is_int(x, y - 1)
+            bot_mid  = bot_only and is_int(x - 1, y) and is_int(x + 1, y)
+            facet = ((x * 2 + y * 3) // (3 if nominal <= 32 else 4)) % 3
+
+            if r0 == 1:
+                if tl_edge:
+                    opx[x, y] = IRON_MID2
+                elif bot_mid:
+                    opx[x, y] = WARM_RIM
+                else:
+                    opx[x, y] = IRON_DEEP if facet != 0 else IRON_SH
+            elif r0 == 2:
+                if is_wait:
+                    opx[x, y] = WARM_HI if (tl_edge or facet == 0) else WARM_RIM
+                elif br_edge:
+                    opx[x, y] = WARM_RIM if bot_mid else IRON_DEEP
+                elif tl_edge:
+                    opx[x, y] = IRON_MID1
+                else:
+                    opx[x, y] = IRON_SH if facet == 2 else IRON_MID2
+            else:
+                if tl_edge:
+                    opx[x, y] = IRON_RIM
+                elif tl_edge2 and nominal >= 32:
+                    opx[x, y] = IRON_LT if facet != 2 else IRON_BASE
+                elif br_edge:
+                    opx[x, y] = IRON_MID2
+                elif br_edge2 and nominal >= 36:
+                    opx[x, y] = IRON_MID1
+                else:
+                    diag_t = (x + y) / max(1.0, bw + bh)
+                    if diag_t < 0.42:
+                        opx[x, y] = IRON_LT if facet == 0 else IRON_BASE
+                    elif diag_t < 0.65:
+                        opx[x, y] = IRON_BASE if facet != 2 else IRON_MID1
+                    else:
+                        opx[x, y] = IRON_MID1 if facet != 2 else IRON_MID2
+    return out
+
+
 def build_pixel(entry, accent=None, edge=None, light=None):
     from PIL import Image
     data = pixel_source()
@@ -459,12 +568,13 @@ def build_pixel(entry, accent=None, edge=None, light=None):
                 img, hx, hy = hell_shape(shape, palette, opts.get("flop"))
             else:
                 img = Image.open(src / "assets" / (opts["name"] + ".png")).convert("RGBA")
-                px = img.load()
-                for y in range(img.height):
-                    for x in range(img.width):
-                        r, g, b, a = px[x, y]
-                        if a and (r, g, b) in recolor:
-                            px[x, y] = recolor[(r, g, b)] + (a,)
+                if not entry.get("forged_hd"):
+                    px = img.load()
+                    for y in range(img.height):
+                        for x in range(img.width):
+                            r, g, b, a = px[x, y]
+                            if a and (r, g, b) in recolor:
+                                px[x, y] = recolor[(r, g, b)] + (a,)
                 if opts.get("flop"):
                     img = img.transpose(Image.FLIP_LEFT_RIGHT)
             frames = [img]
@@ -498,10 +608,23 @@ def build_pixel(entry, accent=None, edge=None, light=None):
             if entry.get("variant") in ("tip", "alive"):
                 frames = [tip_accent(f, hx, hy, hex_rgb(entry["accent"])) for f in frames]
             images = []
-            for s in scales:
+            for nominal in (24, 32, 36, 48):
                 for i, f in enumerate(frames):
-                    big = f.resize((f.width * s, f.height * s), Image.NEAREST)
-                    images.append((12 * s, big.width, big.height, hx * s + s // 2, hy * s + s // 2, delays[i] if delays else delay, big.tobytes()))
+                    if nominal % 12 == 0:
+                        s = nominal // 12
+                        bw, bh = f.width * s, f.height * s
+                        xh, yh = hx * s + s // 2, hy * s + s // 2
+                    else:
+                        # 32px nominal size between 24 and 36
+                        bw = max(1, round(f.width * nominal / 12))
+                        bh = max(1, round(f.height * nominal / 12))
+                        xh = min(bw - 1, max(0, round((hx + 0.5) * nominal / 12)))
+                        yh = min(bh - 1, max(0, round((hy + 0.5) * nominal / 12)))
+                    if entry.get("forged_hd"):
+                        big = shade_forged_iron_hd(f, default, nominal, is_wait=(name in ("wait", "progress", "half-busy", "watch")))
+                    else:
+                        big = f.resize((bw, bh), Image.NEAREST)
+                    images.append((nominal, big.width, big.height, xh, yh, delays[i] if delays else delay, big.tobytes()))
             (out / "cursors" / name).write_bytes(xcursor_bytes(images))
             for alias in list(spec.get("aliases", [])) + EXTRA_ALIASES.get(name, []):
                 link = out / "cursors" / alias

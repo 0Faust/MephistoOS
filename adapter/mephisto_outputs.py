@@ -9,7 +9,6 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
-import re
 import sys
 
 REPO = Path(__file__).resolve().parents[1]
@@ -56,19 +55,56 @@ def format_output_block(name: str, cfg: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def output_updates(cfg: dict) -> dict:
+    updates: dict[str, object] = {
+        "enabled": None,
+        "mode": None,
+        "scale": None,
+        "vrr": None,
+        "hdr": None,
+        "transform": None,
+        "position": None,
+    }
+    if cfg.get("off"):
+        updates["enabled"] = False
+        return updates
+    mode = str(cfg.get("mode") or "").strip()
+    if mode:
+        updates["mode"] = mode
+    scale = cfg.get("scale")
+    if scale is not None:
+        try:
+            updates["scale"] = round(float(scale), 2)
+        except (TypeError, ValueError):
+            pass
+    vrr_val = cfg.get("vrr")
+    if vrr_val is not None:
+        if isinstance(vrr_val, bool):
+            vrr_str = "always" if vrr_val else "disabled"
+        else:
+            vrr_str = str(vrr_val) if str(vrr_val) in ("disabled", "always", "fullscreen", "fullscreen_any") else "disabled"
+        updates["vrr"] = vrr_str
+    hdr_val = cfg.get("hdr")
+    if hdr_val is not None:
+        if isinstance(hdr_val, bool):
+            hdr_str = "on" if hdr_val else "off"
+        else:
+            hdr_str = str(hdr_val) if str(hdr_val) in ("off", "on", "auto", "fullscreen") else "off"
+        updates["hdr"] = hdr_str
+    transform = str(cfg.get("transform") or "normal").lower()
+    if transform and transform != "normal":
+        updates["transform"] = transform
+    if cfg.get("x") is not None and cfg.get("y") is not None:
+        updates["position"] = [int(round(cfg["x"])), int(round(cfg["y"]))]
+    return updates
+
+
 def update_toml_outputs(text: str, outputs: dict) -> str:
-    # Replace or append [output.<name>] blocks cleanly.
+    # Update or append [output.<name>] sections while keeping comments and formatting.
     for name, cfg in outputs.items():
         if not isinstance(cfg, dict):
             continue
-        block = format_output_block(name, cfg)
-        pattern = re.compile(
-            rf"(?ms)^\[output\.{re.escape(name)}\]\n.*?(?=^\[|\Z)"
-        )
-        if pattern.search(text):
-            text = pattern.sub(block + "\n", text, count=1)
-        else:
-            text = text.rstrip() + "\n\n" + block
+        text = toml_txn.upsert_section_keys(text, f"output.{name}", output_updates(cfg))
     return text
 
 
@@ -88,7 +124,7 @@ def change_outputs(cmd: str, payload: dict) -> dict:
             if cmd == "revert":
                 if not re.fullmatch(r"[0-9]+-[0-9]+", pending):
                     raise ValueError("Invalid monitor preview token")
-                backup = target.with_name(f"{target.name}.bak.{pending}")
+                backup = toml_txn.state_backups_dir() / f"{target.name}.bak.{pending}"
                 with toml_txn.locked(target):
                     toml_txn.restore_backup(target, backup)
                     toml_txn.reload_compositor(toml_txn.DEFAULT_UMBRIEL, target)

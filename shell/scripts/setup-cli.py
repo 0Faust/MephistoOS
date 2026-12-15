@@ -24,7 +24,7 @@ def main(args):
         return 2
 
     # the same folder as Config.dir (~/.config/mephistoos, XDG_CONFIG_HOME is not followed there)
-    marker = Path.home() / ".config/angelos/setup-skipped"
+    marker = Path(os.environ.get("MEPHISTO_CONFIG_DIR") or (Path.home() / ".config/mephistoos")) / "setup-skipped"
     try:
         marker.parent.mkdir(parents=True, exist_ok=True)
         with marker.open("a") as stream:

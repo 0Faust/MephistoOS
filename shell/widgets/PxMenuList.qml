@@ -185,26 +185,29 @@ Item {
 
     PxBox {
         id: frame
+        readonly property bool isMephistoScroll: Theme.mephisto && !list.t.hellBox
+        readonly property int scrollPadX: isMephistoScroll ? Math.round(11 * Theme.artScaleV5(Screen.devicePixelRatio)) : 0
+        readonly property int scrollPadY: isMephistoScroll ? Math.round(18 * Theme.artScaleV5(Screen.devicePixelRatio)) : 0
         readonly property real natural: Math.max(list.minWidth, titleNeed, quickRow.visible ? quickRow.implicitWidth + Theme.u * 4 : 0, ...rowCol.children.map(list.need), ...headCol.children.map(list.need), ...footCol.children.map(list.need))
         readonly property real titleNeed: list.title === "" ? 0 : plainText.implicitWidth + Theme.u * 8
         // the scroll bar's room on top of the widest row
-        width: Math.min(list.maxWidth, Math.ceil(natural)) + inset * 2 + (scroll.barVisible ? Theme.u * 11 : 0)
-        height: col.implicitHeight + inset * 2
+        width: Math.min(list.maxWidth, Math.ceil(natural)) + inset * 2 + scrollPadX * 2 + (scroll.barVisible ? Theme.u * 11 : 0)
+        height: col.implicitHeight + inset * 2 + scrollPadY * 2
         // everything but the rows: what a limited height leaves them
-        readonly property real chrome: (plainText.visible ? plainText.height : 0) + (quickRow.visible ? quickRow.height + quickLine.height : 0) + headCol.height + footCol.height + inset * 2
+        readonly property real chrome: (plainText.visible ? plainText.height : 0) + (quickRow.visible ? quickRow.height + quickLine.height : 0) + headCol.height + footCol.height + inset * 2 + scrollPadY * 2
         hell: list.t.hellBox
-        color: list.t.face
-        outline: list.t.outline
-        flat: list.t.flat
+        color: isMephistoScroll ? "transparent" : list.t.face
+        outline: isMephistoScroll ? false : list.t.outline
+        flat: isMephistoScroll ? true : list.t.flat
         hiColor: list.t.hi
         loColor: list.t.lo
         edgeColor: list.t.edge
-        shadow: Config.appearance.shadows && list.t.shadow
+        shadow: Config.appearance.shadows && list.t.shadow && !isMephistoScroll
         shadowColor: list.t.shadowColor
         shadowSize: Theme.u * list.t.shadowU
 
         MephistoScrollMenu {
-            visible: Theme.mephisto && !list.t.hellBox
+            visible: frame.isMephistoScroll
             x: -frame.inset
             y: -frame.inset
             width: frame.width
@@ -214,7 +217,9 @@ Item {
 
         Column {
             id: col
-            width: parent.width
+            x: frame.scrollPadX
+            y: frame.scrollPadY
+            width: parent.width - frame.scrollPadX * 2
 
             // the title: small and dim
             PxText {

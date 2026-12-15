@@ -155,12 +155,20 @@ Item {
             anchors.fill: parent
             anchors.margins: -Theme.u * 2
             anchors.rightMargin: 0
-            color: Theme.relic ? Theme.faceAlt : Theme.mix(Theme.face, Theme.sunken, Theme.dark ? 0.62 : 0.4)
+            color: Theme.mephisto ? "#140e10" : Theme.relic ? Theme.faceAlt : Theme.mix(Theme.face, Theme.sunken, Theme.dark ? 0.62 : 0.4)
             Rectangle {
                 anchors.right: parent.right
-                width: Theme.relic ? Theme.u * 3 : Theme.u
+                width: Theme.relic ? Theme.u * 3 : Theme.mephisto ? 2 : Theme.u
                 height: parent.height
-                color: Theme.relic ? Theme.relicGold : Theme.pixelDivider
+                color: Theme.mephisto ? "#5c403c" : Theme.relic ? Theme.relicGold : Theme.pixelDivider
+            }
+            Rectangle {
+                visible: Theme.mephisto
+                anchors.right: parent.right
+                anchors.rightMargin: 2
+                width: 1
+                height: parent.height
+                color: "#090607"
             }
             Rectangle {
                 visible: Theme.relic

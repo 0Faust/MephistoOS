@@ -74,8 +74,9 @@ Item {
         { "id": "air", "label": I18n.t("ВОЗДУХ", "AIR") },
         { "id": "soft", "label": I18n.t("МЯГКО", "SOFT") }
     ]
-    implicitWidth: vertical ? Theme.u * 17 : Theme.u * 45
-    implicitHeight: Theme.u * 15
+    readonly property bool mephistoIcon: Theme.mephisto && !root.barInk
+    implicitWidth: mephistoIcon ? Math.round(30 * Theme.artScaleV5(Screen.devicePixelRatio)) : (vertical ? Theme.u * 17 : Theme.u * 45)
+    implicitHeight: mephistoIcon ? Math.max(Theme.u * 15, Math.round(28 * Theme.artScaleV5(Screen.devicePixelRatio))) : Theme.u * 15
     activeFocusOnTab: true
     Accessible.role: Accessible.Button
     Accessible.name: I18n.t("Эквалайзер EasyEffects", "EasyEffects equalizer")
@@ -113,9 +114,29 @@ Item {
         border.width: Theme.u
         border.color: root.active ? Qt.alpha(Theme.relicGold, 0.7) : Qt.alpha(Theme.relicBronze, 0.5)
     }
+    BorderImage {
+        anchors.fill: parent
+        visible: root.mephistoIcon && (hot.containsMouse || pop.visible)
+        source: visible ? Qt.resolvedUrl("../../../assets/mephisto/" + (pop.visible ? "btn_active.png" : "btn_hover.png")) : ""
+        border { left: 6; top: 6; right: 6; bottom: 6 }
+        horizontalTileMode: BorderImage.Stretch
+        verticalTileMode: BorderImage.Stretch
+        smooth: false
+    }
+    Image {
+        visible: root.mephistoIcon
+        anchors.centerIn: parent
+        readonly property real ps: Theme.artScaleV5(Screen.devicePixelRatio)
+        width: Math.round(26 * ps)
+        height: Math.round(26 * ps)
+        source: visible ? Qt.resolvedUrl("../../../assets/mephisto/tray/" + (root.active ? "eq.png" : "eq_off.png")) : ""
+        sourceSize: Qt.size(26, 26)
+        smooth: false
+        mipmap: false
+    }
     PxBox {
         anchors.fill: parent
-        visible: !Theme.relic || root.barInk || pop.visible
+        visible: !root.mephistoIcon && (!Theme.relic || root.barInk || pop.visible)
         sunken: pop.visible
         prominent: Theme.relic && pop.visible
         hell: root.barInk
@@ -123,6 +144,7 @@ Item {
     }
     PxText {
         id: mark
+        visible: !root.mephistoIcon
         anchors.left: parent.left
         anchors.leftMargin: Theme.u * 3
         anchors.verticalCenter: parent.verticalCenter
@@ -133,7 +155,7 @@ Item {
     }
     Canvas {
         id: thumbnail
-        visible: !root.vertical
+        visible: !root.vertical && !root.mephistoIcon
         anchors.left: mark.right
         anchors.leftMargin: Theme.u * 2
         anchors.right: parent.right
@@ -457,20 +479,58 @@ Item {
                                 id: rail
                                 x: (parent.width - width) / 2
                                 y: Theme.u * 3
-                                width: Theme.u * 5
+                                width: Theme.mephisto ? Theme.u * 6 : Theme.u * 5
                                 height: Theme.u * 46
-                                color: Theme.sunken
+                                color: Theme.mephisto ? "#0e090b" : Theme.sunken
                                 border.width: Theme.u
-                                border.color: Theme.edge
+                                border.color: Theme.mephisto ? "#4e3d40" : Theme.edge
+                                // Molten lava fill below the fader thumb in Mephisto skin
+                                Rectangle {
+                                    visible: Theme.mephisto
+                                    anchors.left: parent.left
+                                    anchors.right: parent.right
+                                    anchors.bottom: parent.bottom
+                                    anchors.margins: 1
+                                    height: Math.max(0, Math.round((band.shown + 12) / 24 * (parent.height - 2)))
+                                    gradient: Gradient {
+                                        GradientStop { position: 0.0; color: root.active ? "#ffd060" : "#6e4a3a" }
+                                        GradientStop { position: 0.35; color: root.active ? "#ff7a18" : "#4a2c24" }
+                                        GradientStop { position: 1.0; color: root.active ? "#9e2610" : "#281818" }
+                                    }
+                                }
                             }
                             Rectangle {
+                                id: thumb
                                 x: rail.x - Theme.u * 3
                                 y: rail.y + (12 - band.shown) * (rail.height - Theme.u * 5) / 24
-                                width: Theme.u * 11
-                                height: Theme.u * 5
-                                color: root.active ? Theme.accent : Theme.textDim
+                                width: Theme.mephisto ? Theme.u * 12 : Theme.u * 11
+                                height: Theme.mephisto ? Theme.u * 6 : Theme.u * 5
+                                color: Theme.mephisto ? "#3e3236" : (root.active ? Theme.accent : Theme.textDim)
                                 border.width: 1
-                                border.color: Theme.edge
+                                border.color: Theme.mephisto ? "#0c0809" : Theme.edge
+                                // Forged steel top bevel + two corner rivets in Mephisto skin
+                                Rectangle {
+                                    visible: Theme.mephisto
+                                    anchors.left: parent.left
+                                    anchors.right: parent.right
+                                    anchors.top: parent.top
+                                    anchors.margins: 1
+                                    height: 1
+                                    color: root.active ? "#9c8c90" : "#685c60"
+                                }
+                                Rectangle {
+                                    visible: Theme.mephisto
+                                    x: 2; anchors.verticalCenter: parent.verticalCenter
+                                    width: 2; height: 2
+                                    color: root.active ? "#ffb048" : "#78686c"
+                                }
+                                Rectangle {
+                                    visible: Theme.mephisto
+                                    anchors.right: parent.right; anchors.rightMargin: 2
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: 2; height: 2
+                                    color: root.active ? "#ffb048" : "#78686c"
+                                }
                             }
                             Rectangle {
                                 x: rail.x - Theme.u * 4

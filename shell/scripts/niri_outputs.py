@@ -36,7 +36,7 @@ import time
 
 HOME = Path.home()
 NIRI = Path(os.environ.get("MEPHISTO_NIRI_DIR") or HOME / ".config/niri")
-BACKUPS = HOME / ".local/state/angelos/backups"
+BACKUPS = Path(os.environ.get("MEPHISTO_STATE_DIR") or (HOME / ".local/state/mephistoos")) / "backups"
 MANAGED = {"mode", "scale", "transform", "position", "variable-refresh-rate", "off", "focus-at-startup"}
 
 

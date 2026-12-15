@@ -176,7 +176,7 @@ def stored_path(entry):
     path = Path(str(entry.get("path", "")))
     allowed = {STORE.resolve()}
     if not os.environ.get("MEPHISTO_CLIPBOARD_DIR"):
-        allowed.add((Path.home() / ".local/state/angelos/clipboard").resolve())
+        allowed.add((Path(os.environ.get("MEPHISTO_STATE_DIR") or (Path.home() / ".local/state/mephistoos")) / "clipboard").resolve())
     if not NAME_RE.fullmatch(path.name) or path.parent.resolve() not in allowed or path.is_symlink():
         return None
     return path

@@ -175,7 +175,7 @@ natural_scroll = true
 background = "#e6dabf"
 text_primary = "#17141f"
 text_muted = "#5d5666"
-accent_primary = "#fb407f"
+accent_primary = "#d45c2a"
 accent_secondary = "#7b4fc9"
 
 [appearance]
@@ -187,12 +187,27 @@ corner_radius = 4
 enabled = false
 
 [colors.border]
-focused = "#8ab3af"
-unfocused = "#171c21"
+focused = "#d45c2a"
+unfocused = "#070506"
 outer = "#1A1720FF"
 
 [effects]
 in_capture = true
+
+[effects.preset.mephisto_burn]
+kind = "animation"
+shader = "shaders/mephisto_burn/shader.glsl"
+palette = true
+
+[effects.preset.mephisto_win_in]
+kind = "animation"
+shader = "shaders/mephisto_win_in/shader.glsl"
+palette = true
+
+[effects.preset.mephisto_win_out]
+kind = "animation"
+shader = "shaders/mephisto_win_out/shader.glsl"
+palette = true
 
 [output.eDP-1]
 mode = "1920x1080@144"
@@ -209,11 +224,34 @@ radius = 5
 
 [animation.workspaces]
 enabled = true
-duration_ms = 380
+style = "reveal"
+effect = "mephisto_burn"
+duration_ms = 300
 curve = "ease-out-cubic"
+
+[animation.windows_in]
+enabled = true
+style = "popin"
+effect = "mephisto_win_in"
+duration_ms = 260
+curve = "ease-out-cubic"
+
+[animation.windows_out]
+enabled = true
+style = "fade"
+effect = "mephisto_win_out"
+duration_ms = 240
+curve = "ease-out-quad"
 
 [input.focus]
 follows_mouse = "sloppy"
 
 [environment]
 QT_QPA_PLATFORMTHEME = "qt6ct"
+
+[input.cursor]
+theme = "Mephisto-Pixel"
+size = 36
+
+[layout.scrolling]
+default_extent_fraction = 0.5

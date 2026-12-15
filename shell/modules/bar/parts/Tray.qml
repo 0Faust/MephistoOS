@@ -32,9 +32,11 @@ PxButton {
     readonly property var loose: SystemTray.items.values.filter(t => !BarLayout.pinned(t))
     readonly property int rows: Math.ceil(loose.length / columns)
     readonly property real gridHeight: Math.max(0, rows * (cellSize + cellGap) - cellGap)
+    readonly property bool mephistoIcon: Theme.mephisto && !barInk && !vertical
     compact: true
     flat: true
     icon: vertical ? ((BarLayout.side === "left") !== pop.visible ? "arrowRight" : "arrowLeft") : pop.visible === root.above ? "arrowDown" : "arrowUp"
+    iconSource: mephistoIcon ? Qt.resolvedUrl("../../../assets/mephisto/tray/" + (pop.visible === root.above ? "tray_down.png" : "tray_up.png")) : ""
     checked: pop.visible
     onClicked: pop.toggle()
 

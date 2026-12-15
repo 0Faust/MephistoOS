@@ -893,7 +893,7 @@ class Studio:
         tmp = Path(tempfile.mkdtemp(prefix="check-", dir=self.state))
         try:
             root, home, run = tmp / "shell", tmp / "home", tmp / "run"
-            (home / ".config/angelos").mkdir(parents=True)
+            (home / ".config/mephistoos").mkdir(parents=True)
             run.mkdir(mode=0o700)
             imports, binds = [], []
             # every folder the shell's QML reaches into (novel/: NovelCore.js, data/: fonts)
@@ -1078,7 +1078,7 @@ class Studio:
         return token
 
     def backups_dir(self, pid):
-        return self.home / ".local/state/angelos/plugin-backups" / pid
+        return (Path(os.environ["MEPHISTO_STATE_DIR"]) if (self.home == Path.home() and os.environ.get("MEPHISTO_STATE_DIR")) else (self.home / ".local/state/mephistoos")) / "plugin-backups" / pid
 
     def backup_list(self, pid):
         folder = self.backups_dir(pid)
@@ -1128,7 +1128,7 @@ class Studio:
     def link_load_dir(self, pid, destination):
         """QML caches components by URL, so the shell loads a changed plugin through a fresh path:
         ~/.cache/mephistoos/plugin-load/<id>.<n> → the plugin folder (children reload too)."""
-        root = self.home / ".cache/angelos/plugin-load"
+        root = (Path(os.environ["MEPHISTO_CACHE_DIR"]) if (self.home == Path.home() and os.environ.get("MEPHISTO_CACHE_DIR")) else (self.home / ".cache/mephistoos")) / "plugin-load"
         root.mkdir(parents=True, exist_ok=True)
         for old in root.glob(pid + ".*"):
             if old.is_symlink():

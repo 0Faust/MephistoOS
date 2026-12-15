@@ -19,13 +19,28 @@ PxButton {
 
     property bool above: true
 
+    readonly property bool mephistoIcon: Theme.mephisto && !barInk
     compact: true
     flat: true
-    icon: Bt.enabled ? "bluetooth" : "bluetoothOff"
+    icon: mephistoIcon ? "" : (Bt.enabled ? "bluetooth" : "bluetoothOff")
     text: Bt.enabled && Bt.connectedDevices.length > 0 ? String(Bt.connectedDevices.length) : ""
     checked: pop.visible
     onClicked: pop.toggle()
     onRightClicked: Bt.setEnabled(!Bt.enabled)
+
+    Image {
+        visible: root.mephistoIcon
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.horizontalCenterOffset: root.text !== "" ? -Theme.u * 4 : 0
+        readonly property real ps: Theme.artScaleV5(Screen.devicePixelRatio)
+        width: Math.round(26 * ps)
+        height: Math.round(26 * ps)
+        source: visible ? Qt.resolvedUrl("../../../assets/mephisto/tray/" + (Bt.enabled ? "bluetooth.png" : "bluetooth_off.png")) : ""
+        sourceSize: Qt.size(26, 26)
+        smooth: false
+        mipmap: false
+    }
 
     // built when the pointer comes to the button, gone a while after it closed (LazyPopup)
     LazyPopup {

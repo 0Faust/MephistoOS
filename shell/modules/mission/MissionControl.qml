@@ -288,9 +288,19 @@ Scope {
                         id: zeroBox
                         width: win.deskW
                         height: win.deskH
-                        color: zeroTile.hot ? Theme.accent : Theme.face
+                        color: Theme.mephisto ? "transparent" : (zeroTile.hot ? Theme.accent : Theme.face)
                         edgeColor: win.zero && win.zero.is_active ? Theme.accent : Theme.edge
+                        outline: !Theme.mephisto
                         flat: Theme.zine
+                        BorderImage {
+                            visible: Theme.mephisto
+                            anchors.fill: parent
+                            source: visible ? Qt.resolvedUrl("../../assets/mephisto/" + (zeroTile.hot || (win.zero && win.zero.is_active) ? "btn_active.png" : "btn_idle.png")) : ""
+                            border { left: 6; top: 6; right: 6; bottom: 6 }
+                            horizontalTileMode: BorderImage.Stretch
+                            verticalTileMode: BorderImage.Stretch
+                            smooth: false
+                        }
                         PxIcon {
                             anchors.centerIn: parent
                             name: "plus"
@@ -341,9 +351,19 @@ Scope {
                             id: deskBox
                             width: win.deskW
                             height: win.deskH
-                            color: win.dropDesk === deskTile.modelData.id ? Theme.accent : Theme.face
+                            color: Theme.mephisto ? "transparent" : (win.dropDesk === deskTile.modelData.id ? Theme.accent : Theme.face)
                             edgeColor: deskTile.current ? Theme.accent : Theme.edge
+                            outline: !Theme.mephisto
                             flat: Theme.zine
+                            BorderImage {
+                                visible: Theme.mephisto
+                                anchors.fill: parent
+                                source: visible ? Qt.resolvedUrl("../../assets/mephisto/" + (win.dropDesk === deskTile.modelData.id || deskTile.current ? "btn_active.png" : "btn_idle.png")) : ""
+                                border { left: 6; top: 6; right: 6; bottom: 6 }
+                                horizontalTileMode: BorderImage.Stretch
+                                verticalTileMode: BorderImage.Stretch
+                                smooth: false
+                            }
                             readonly property var minis: win.grid(deskTile.list.map(w => win.sizeOf(w)), width - win.u * 6, height - win.u * 6, win.u * 2)
                             Repeater {
                                 model: deskTile.list.length
@@ -532,7 +552,18 @@ Scope {
                         }
 
                         readonly property bool lit: pick.containsMouse || win.sel === index || dragging
+                        BorderImage {
+                            visible: Theme.mephisto
+                            anchors.fill: parent
+                            anchors.margins: -win.u * 2
+                            source: visible ? Qt.resolvedUrl("../../assets/mephisto/" + (card.lit ? "btn_active.png" : "btn_idle.png")) : ""
+                            border { left: 6; top: 6; right: 6; bottom: 6 }
+                            horizontalTileMode: BorderImage.Stretch
+                            verticalTileMode: BorderImage.Stretch
+                            smooth: false
+                        }
                         PxBox {
+                            visible: !Theme.mephisto
                             anchors.fill: parent
                             anchors.margins: -win.u * 2
                             color: card.lit ? Theme.accent : "transparent"

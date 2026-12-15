@@ -124,11 +124,19 @@ Scope {
                 width: Math.min(parent.width - win.u * 20, grid.implicitWidth + win.u * 12)
                 height: Math.min(parent.height - win.u * 20, head.height + grid.implicitHeight + win.u * 16)
                 prominent: Theme.relic
-                shadow: true
+                outline: !Theme.mephisto
+                color: Theme.mephisto ? "transparent" : Theme.face
+                shadow: !Theme.mephisto
                 transform: Translate {
                     id: sheetRise
                 }
 
+                MephistoFrame {
+                    visible: Theme.mephisto
+                    anchors.fill: parent
+                    anchors.margins: -win.u * 3
+                    active: true
+                }
                 Image {
                     visible: Theme.relic
                     anchors.fill: parent

@@ -13,6 +13,7 @@ Item {
     // the P5 settings window: a flat paper plate with a black outline
     readonly property bool p5: settingsSkin === "p5"
     readonly property bool relic: Theme.relic && !hell && !p5
+    readonly property bool mephisto: Theme.mephisto && !hell && !p5
     property color color: hell ? Theme.hellFace : p5 ? Theme.p5Paper2 : Theme.face
     property int bevel: Theme.u
     property bool sunken: false
@@ -186,6 +187,22 @@ Item {
                 color: Theme.relicDark ? "#ffe39e" : Theme.hi
             }
         }
+    }
+
+    // Mephisto v6 pure pixel-art 9-slice forged plate (panel_card.png, 24x24, border=6)
+    BorderImage {
+        visible: root.mephisto && root.outline && !root.flat && !root.sunken && root.width >= 20 && root.height >= 20 && root.color.a > 0
+        anchors.fill: parent
+        source: visible ? Qt.resolvedUrl("../assets/mephisto/panel_card.png") : ""
+        border {
+            left: 6
+            top: 6
+            right: 6
+            bottom: 6
+        }
+        horizontalTileMode: BorderImage.Stretch
+        verticalTileMode: BorderImage.Stretch
+        smooth: false
     }
 
     Item {

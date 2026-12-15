@@ -779,14 +779,14 @@ Item {
         }
     }
 
-    // the look: classic pixel MephistoOS or Relic
+    // the look: classic pixel MephistoOS, Relic or Mephisto
     Component {
         id: from
         Column {
             spacing: Theme.u * 4
             Choices {
                 width: parent.width
-                n: 2
+                n: 3
                 Choice {
                     width: parent.cardWidth
                     label: I18n.t("Пиксельный MephistoOS", "The pixel MephistoOS")
@@ -811,12 +811,24 @@ Item {
                         pixel: Theme.u * 4
                     }
                 }
+                Choice {
+                    width: parent.cardWidth
+                    label: "Mephisto"
+                    hint: I18n.t("тёмный огненный скин", "dark fiery skin")
+                    checked: Config.settingsUi.skin === "mephisto"
+                    onPicked: root.pickSkin("mephisto")
+                    PxIcon {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        name: "skull"
+                        pixel: Theme.u * 4
+                    }
+                }
             }
         }
     }
     function pickSkin(skin) {
         Config.setup.from = "";
-        Config.settingsUi.skin = skin === "relic" ? "relic" : "classic";
+        Config.settingsUi.skin = ["classic", "relic", "mephisto"].includes(skin) ? skin : "classic";
         Config.settingsUi.skinChosen = true;
     }
     // a little picture of each system, drawn in pixels (no logos: shapes that recall them)

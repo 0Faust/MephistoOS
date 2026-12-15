@@ -20,6 +20,14 @@ PxButton {
 
     property bool above: true
     readonly property bool hell: Theme.realm === "hell"
+    readonly property bool mephistoHearts: Theme.mephisto && !hell && !barInk
+    readonly property bool mephistoAnim: mephistoHearts && Config.appearance.mephistoAnim !== false && !Motion.still
+    readonly property real mephistoPs: Theme.artScaleV5(Screen.devicePixelRatio)
+    readonly property int mephistoHeartW: Math.round(28 * mephistoPs)
+    readonly property int mephistoHeartH: Math.round(26 * mephistoPs)
+    readonly property int mephistoRuneW: Math.round(12 * mephistoPs)
+    readonly property int mephistoRuneH: Math.round(26 * mephistoPs)
+    property int mephistoTick: 0
     readonly property bool low: Power.discharging && Power.percent <= Config.power.lowAt
     readonly property bool blink: Power.discharging && Power.percent <= Config.power.veryLowAt && !Motion.calm
     readonly property bool saver: Power.profilesAvailable && Power.profile === "power-saver"
@@ -29,7 +37,7 @@ PxButton {
     icon: ""
     text: ""
     checked: pop.visible
-    implicitWidth: hearts.width + (pct.visible ? pct.implicitWidth + Theme.u * 2 : 0) + (bolt.visible ? bolt.width + Theme.u * 2 : 0) + (saverIco.visible ? saverIco.width + Theme.u * 2 : 0) + (hpad >= 0 ? hpad : Theme.u * 6)
+    implicitWidth: (mephistoHearts ? mephistoRow.width : hearts.width) + (pct.visible ? pct.implicitWidth + Theme.u * 2 : 0) + (!mephistoHearts && bolt.visible ? bolt.width + Theme.u * 2 : 0) + (mephistoHearts && mephistoRune.visible ? mephistoRune.width + Theme.u : 0) + (!mephistoHearts && saverIco.visible ? saverIco.width + Theme.u * 2 : 0) + (hpad >= 0 ? hpad : Theme.u * 6)
     onClicked: pop.toggle()
     onMiddleClicked: if (Power.profilesAvailable)
         Power.setProfile(root.saver ? "balanced" : "power-saver")
@@ -38,8 +46,76 @@ PxButton {
     Row {
         anchors.centerIn: parent
         spacing: Theme.u * 2
+        // MephistoOS: 5 Thorny Soul-Hearts (22x24 GPU sprite sheet, 8 frames) + animated S-rune charging sigil
+        Row {
+            id: mephistoRow
+            visible: root.mephistoHearts
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 0
+            Repeater {
+                model: 5
+                Item {
+                    id: mhCell
+                    required property int index
+                    readonly property real part: Math.max(0, Math.min(1, (Power.percent / 100) * 5 - index))
+                    readonly property bool isFull: part >= 0.85
+                    readonly property bool isHalf: part > 0.05 && part < 0.85
+                    readonly property bool surge: Power.charging && root.mephistoAnim && (root.mephistoTick % 7 === index)
+                    readonly property int frameIdx: {
+                        if (!isFull && !isHalf)
+                            return 5; // empty dead cracked obsidian husk
+                        if (root.low)
+                            return (root.mephistoAnim && root.mephistoTick % 2 === 1) ? 2 : 6;
+                        if (root.saver && isFull)
+                            return 7; // alchemical emerald
+                        if (isHalf)
+                            return surge ? 4 : 3;
+                        if (surge)
+                            return 2; // charging heartbeat surge
+                        if (!Power.charging && root.mephistoAnim && (root.mephistoTick % 4 === 1))
+                            return 1; // gentle idle magma breath
+                        return 0;
+                    }
+                    width: root.mephistoHeartW
+                    height: root.mephistoHeartH
+                    clip: true
+                    Image {
+                        x: -mhCell.frameIdx * root.mephistoHeartW
+                        y: 0
+                        width: root.mephistoHeartW * 8
+                        height: root.mephistoHeartH
+                        source: root.mephistoHearts ? Qt.resolvedUrl("../../../assets/mephisto/battery_hearts_sheet.png") : ""
+                        sourceSize: Qt.size(224, 26)
+                        fillMode: Image.Stretch
+                        smooth: false
+                        mipmap: false
+                    }
+                }
+            }
+        }
+        Item {
+            id: mephistoRune
+            visible: root.mephistoHearts && (Power.charging || Power.holding)
+            anchors.verticalCenter: parent.verticalCenter
+            width: root.mephistoRuneW
+            height: root.mephistoRuneH
+            opacity: Power.holding ? 0.55 : 1.0
+            clip: true
+            Image {
+                x: -(Power.charging && root.mephistoAnim ? (root.mephistoTick % 4) : 0) * root.mephistoRuneW
+                y: 0
+                width: root.mephistoRuneW * 4
+                height: root.mephistoRuneH
+                source: mephistoRune.visible ? Qt.resolvedUrl("../../../assets/mephisto/battery_rune_sheet.png") : ""
+                sourceSize: Qt.size(48, 26)
+                fillMode: Image.Stretch
+                smooth: false
+                mipmap: false
+            }
+        }
         PxHearts {
             id: hearts
+            visible: !root.mephistoHearts
             anchors.verticalCenter: parent.verticalCenter
             count: 5
             pixel: Math.max(1, Theme.u - 1)
@@ -51,7 +127,7 @@ PxButton {
         }
         PxIcon {
             id: bolt
-            visible: Power.charging || Power.holding
+            visible: !root.mephistoHearts && (Power.charging || Power.holding)
             anchors.verticalCenter: parent.verticalCenter
             name: "bolt"
             pixel: Math.max(1, Theme.u - 1)
@@ -60,7 +136,7 @@ PxButton {
         }
         PxIcon {
             id: saverIco
-            visible: root.saver
+            visible: !root.mephistoHearts && root.saver
             anchors.verticalCenter: parent.verticalCenter
             name: "leaf"
             pixel: Math.max(1, Theme.u - 1)
@@ -75,13 +151,20 @@ PxButton {
             color: root.low ? Theme.danger : root.barInk ? Theme.hellText : Theme.text
         }
     }
+    // MephistoOS thorny-heart animation driver (fast magma surge while charging, calm slow breath at rest, 0% when off)
+    Timer {
+        interval: Power.charging ? 150 : (root.low ? 320 : 1100)
+        repeat: true
+        running: root.mephistoAnim && root.visible
+        onTriggered: root.mephistoTick = (root.mephistoTick + 1) % 28
+    }
     // the hearts beat while charging, blink when it is very low (calm motion: neither)
     QtObject {
         id: pulse
         property real value: 1
     }
     SequentialAnimation {
-        running: Power.charging && !Motion.still && root.visible
+        running: !root.mephistoHearts && Power.charging && !Motion.still && root.visible
         loops: Animation.Infinite
         onRunningChanged: if (!running)
             pulse.value = 1
@@ -149,8 +232,56 @@ PxButton {
                 width: parent.width
                 spacing: Theme.u * 4
                 Row {
-                    spacing: Theme.u * 4
+                    spacing: Theme.u * 3
+                    Row {
+                        visible: root.mephistoHearts
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 0
+                        Repeater {
+                            model: 10
+                            Item {
+                                id: popHeart
+                                required property int index
+                                readonly property int cellW: Math.round(23 * root.mephistoPs)
+                                readonly property int cellH: Math.round(21 * root.mephistoPs)
+                                readonly property real part: Math.max(0, Math.min(1, (Power.percent / 100) * 10 - index))
+                                readonly property bool isFull: part >= 0.85
+                                readonly property bool isHalf: part > 0.05 && part < 0.85
+                                readonly property bool surge: Power.charging && root.mephistoAnim && (root.mephistoTick % 12 === index)
+                                readonly property int frameIdx: {
+                                    if (!isFull && !isHalf)
+                                        return 5;
+                                    if (root.low)
+                                        return (root.mephistoAnim && root.mephistoTick % 2 === 1) ? 2 : 6;
+                                    if (root.saver && isFull)
+                                        return 7;
+                                    if (isHalf)
+                                        return surge ? 4 : 3;
+                                    if (surge)
+                                        return 2;
+                                    if (!Power.charging && root.mephistoAnim && (root.mephistoTick % 4 === 1))
+                                        return 1;
+                                    return 0;
+                                }
+                                width: cellW
+                                height: cellH
+                                clip: true
+                                Image {
+                                    x: -popHeart.frameIdx * popHeart.cellW
+                                    y: 0
+                                    width: popHeart.cellW * 8
+                                    height: popHeart.cellH
+                                    source: root.mephistoHearts ? Qt.resolvedUrl("../../../assets/mephisto/battery_hearts_sheet.png") : ""
+                                    sourceSize: Qt.size(224, 26)
+                                    fillMode: Image.Stretch
+                                    smooth: false
+                                    mipmap: false
+                                }
+                            }
+                        }
+                    }
                     PxHearts {
+                        visible: !root.mephistoHearts
                         anchors.verticalCenter: parent.verticalCenter
                         count: 10
                         pixel: Theme.u

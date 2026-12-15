@@ -25,10 +25,10 @@ from pathlib import Path
 
 HOME = Path.home()
 SHELL = Path(__file__).resolve().parent.parent
-STATE = HOME / ".local/state/angelos"
-MARK = HOME / ".config/angelos/active"
-SETTINGS = HOME / ".config/angelos/settings.json"
-PALETTE = HOME / ".cache/angelos/palette.json"   # the user's palette (services/ThemeExport)
+STATE = Path(os.environ.get("MEPHISTO_STATE_DIR") or (HOME / ".local/state/mephistoos"))
+MARK = Path(os.environ.get("MEPHISTO_CONFIG_DIR") or (HOME / ".config/mephistoos")) / "active"
+SETTINGS = Path(os.environ.get("MEPHISTO_CONFIG_DIR") or (HOME / ".config/mephistoos")) / "settings.json"
+PALETTE = Path(os.environ.get("MEPHISTO_CACHE_DIR") or (HOME / ".cache/mephistoos")) / "palette.json"   # the user's palette (services/ThemeExport)
 NIRI = HOME / ".config/niri"
 FILES = [
     NIRI / "config.kdl", NIRI / "cfg/autostart.kdl", NIRI / "cfg/keybinds.kdl", NIRI / "cfg/rules.kdl",
@@ -40,7 +40,7 @@ FILES = [
     HOME / ".config/gtk-3.0/gtk.css", HOME / ".config/gtk-4.0/gtk.css",
 ]
 
-CLI = "qs -c angelos ipc call angelos"
+CLI = 'qs -p "$MEPHISTO_SHELL" ipc call mephistoos'
 KEYS = [  # noctalia msg ... -> angelos function
     (r"panel-toggle wallpaper", "settings wallpaper", "MephistoOS: обои"),
     (r"panel-toggle control-center", "settings appearance", "MephistoOS: настройки"),
@@ -80,7 +80,7 @@ RULES = '''
         place-within-backdrop true
     }
     layer-rule {
-        match namespace="^angelos-"
+        match namespace="^mephistoos-"
         background-effect {
             xray false
         }
@@ -122,8 +122,8 @@ RULES = '''
 
 EXTRA_BINDS = '''
     // ─── MephistoOS extras ───
-    Mod+Alt+Y                           hotkey-overlay-title="MephistoOS: лирика вкл/выкл" { spawn-sh "qs -c angelos ipc call mephistoos lyrics"; }
-    Mod+Alt+T                           hotkey-overlay-title="MephistoOS: светлая/тёмная" { spawn-sh "qs -c angelos ipc call mephistoos theme toggle"; }
+    Mod+Alt+Y                           hotkey-overlay-title="MephistoOS: лирика вкл/выкл" { spawn-sh "qs -p \"$MEPHISTO_SHELL\" ipc call mephistoos lyrics"; }
+    Mod+Alt+T                           hotkey-overlay-title="MephistoOS: светлая/тёмная" { spawn-sh "qs -p \"$MEPHISTO_SHELL\" ipc call mephistoos theme toggle"; }
 '''
 
 

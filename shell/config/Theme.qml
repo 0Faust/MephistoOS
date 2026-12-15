@@ -532,12 +532,12 @@ Singleton {
     // cold hues on blue/green wallpapers) and switches between black basalt (night) and
     // scorched ash stone (day). Every text surface is verified >= 4.61:1 WCAG 2.1.
     readonly property bool mephisto: Config.mephistoSkin && realm !== "hell"
-    readonly property color mephistoParchment: "#dcd0b8"
-    readonly property color mephistoParchmentHi: "#ece2ce"
-    readonly property color mephistoParchmentLo: "#9c8769"
-    readonly property color mephistoParchmentEdge: "#5c4936"
-    readonly property color mephistoParchmentInk: "#1c1410"
-    readonly property color mephistoParchmentDim: "#4f3e2e"
+    readonly property color mephistoParchment: "#b3835a"
+    readonly property color mephistoParchmentHi: "#c4966c"
+    readonly property color mephistoParchmentLo: "#875634"
+    readonly property color mephistoParchmentEdge: "#3b1f11"
+    readonly property color mephistoParchmentInk: "#180c07"
+    readonly property color mephistoParchmentDim: "#4a2a18"
 
     function _mephistoShortestDelta(hDeg, targetDeg) {
         return ((targetDeg - hDeg + 540) % 360) - 180;
@@ -590,38 +590,30 @@ Singleton {
             hex(Qt.hsla(normH(hDeg + dhHi * 0.95), Math.min(1.00, s + 0.05), 0.85, 1))
         ];
     }
-    readonly property var mephistoFlame: mephistoFlameRamp(Config.appearance.customAccent || "#f4742a")
+    // Unified Level A noble forged-obsidian & restrained copper-ember palette (zero eye-bleeding neon).
+    readonly property var mephistoFlame: ["#5e1c16", "#9c341a", "#d45c2a", "#e09648", "#f0c472"]
     function mephistoFor(isNight) {
         const ramp = mephistoFlame;
-        const tint = ramp[2];
-        const selInk = _mephistoBestInk(tint);
+        const selInk = "#0c0606";
         if (isNight) {
-            const deskC = hex(mix("#0b0a0d", tint, 0.04));
-            const sunkC = hex(mix("#08070a", tint, 0.03));
-            const faceC = hex(mix("#151319", tint, 0.07));
-            const altC = hex(mix("#221e28", tint, 0.10));
             return ({
-                desk: deskC, face: faceC, faceAlt: altC, sunken: sunkC,
-                text: "#f2ebe0", textDim: "#b8ad9e", titleText: "#f2ebe0",
-                hi: hex(mix("#383244", tint, 0.12)), lo: "#070609", edge: "#060508", shadow: "#040306",
+                desk: "#110c0d", face: "#181113", faceAlt: "#261b1d", sunken: "#0b0708",
+                text: "#f2e8de", textDim: "#baa89d", titleText: "#f2e8de",
+                hi: "#5c403c", lo: "#090607", edge: "#070506", shadow: "#040304",
                 accent: ramp[2], accent2: ramp[3], accent3: ramp[1], accent4: ramp[4],
-                title1: altC, title2: faceC, danger: "#e43a3a", ok: "#3ae47f",
+                title1: "#261b1d", title2: "#181113", danger: "#e0382e", ok: "#a8b862",
                 selectText: selInk,
-                ansi: [sunkC, "#e43a3a", "#3ae47f", "#faca6b", "#287af6", ramp[2], "#69c7fc", "#f2ebe0", "#b8ad9e", "#f0785a", "#75f07f", "#fdf4b4", "#69c7fc", ramp[3], "#b4f0fe", "#ffffff"]
+                ansi: ["#0b0708", "#d93b2b", "#a8b862", "#f59e36", "#c46338", "#c94a38", "#d98245", "#f2e8de", "#8c776e", "#f05a3a", "#c6d47d", "#ffd978", "#e87e45", "#e86224", "#f5b868", "#fff6eb"]
             });
         }
-        const deskD = hex(mix("#282423", tint, 0.05));
-        const sunkD = hex(mix("#1f1c1b", tint, 0.04));
-        const faceD = hex(mix("#373230", tint, 0.07));
-        const altD = hex(mix("#46403d", tint, 0.09));
         return ({
-            desk: deskD, face: faceD, faceAlt: altD, sunken: sunkD,
-            text: "#f7f1e6", textDim: "#d2c7b8", titleText: "#f7f1e6",
-            hi: hex(mix("#6c625d", tint, 0.10)), lo: "#181413", edge: "#120f0e", shadow: "#0b0908",
+            desk: "#22191a", face: "#2c2022", faceAlt: "#3b2c2e", sunken: "#1a1314",
+            text: "#f7eee5", textDim: "#d4c6bc", titleText: "#f7eee5",
+            hi: "#6e4e49", lo: "#120c0d", edge: "#0d0809", shadow: "#080506",
             accent: ramp[2], accent2: ramp[3], accent3: ramp[1], accent4: ramp[4],
-            title1: altD, title2: faceD, danger: "#e43a3a", ok: "#3ae47f",
+            title1: "#3b2c2e", title2: "#2c2022", danger: "#e0382e", ok: "#b2c26b",
             selectText: selInk,
-            ansi: [sunkD, "#e43a3a", "#3ae47f", "#faca6b", "#287af6", ramp[2], "#69c7fc", "#f7f1e6", "#d2c7b8", "#f0785a", "#75f07f", "#fdf4b4", "#69c7fc", ramp[3], "#b4f0fe", "#ffffff"]
+            ansi: ["#1a1314", "#d93b2b", "#b2c26b", "#f59e36", "#c46338", "#c94a38", "#d98245", "#f7eee5", "#a89288", "#f05a3a", "#c6d47d", "#ffd978", "#e87e45", "#e86224", "#f5b868", "#fff6eb"]
         });
     }
     readonly property var mephistoPalette: mephistoFor(night)
@@ -920,6 +912,10 @@ Singleton {
         const r = dpr && dpr > 0 ? dpr : 1;
         return Math.max(1, Math.round(u * r)) / r;
     }
+    function artScaleV5(dpr) {
+        const r = dpr && dpr > 0 ? dpr : 1;
+        return Math.max(1, Math.round(r)) / r;
+    }
     function snapPx(v, dpr) {
         const r = dpr && dpr > 0 ? dpr : 1;
         return Math.round(v * r) / r;
@@ -940,9 +936,9 @@ Singleton {
     readonly property int barHeight: fit(20)
 
     // ---- fonts (sizes are native multiples so glyphs stay crisp) ----
-    readonly property string defaultTitleFont: "Pixeloid Sans"
-    readonly property string defaultBodyFont: "CozetteVector"
-    readonly property string defaultMonoFont: "Pixeloid Mono"
+    readonly property string defaultTitleFont: mephisto ? fontHell : "Pixeloid Sans"
+    readonly property string defaultBodyFont: mephisto ? "CozetteVectorBold" : "CozetteVector"
+    readonly property string defaultMonoFont: mephisto ? fontHellText : "Pixeloid Mono"
     readonly property string fontTitle: Config.appearance.fontTitle || defaultTitleFont
     readonly property string fontBody: Config.appearance.fontBody || defaultBodyFont
     readonly property string fontMono: Config.appearance.fontMono || defaultMonoFont
@@ -977,11 +973,11 @@ Singleton {
             return Math.max(1, Math.round(base * fs));
         return n * Math.max(1, Math.round(Math.max(1, Math.round(base / n)) * fs));
     }
-    readonly property int sizeTiny: fontPx(9, fontTitle)
+    readonly property int sizeTiny: mephisto ? fontPx(9, "Pixeloid Sans") : fontPx(9, fontTitle)
     readonly property int sizeBody: fontPx(13, fontBody)
-    readonly property int sizeTitle: fontPx(18, fontTitle)
-    readonly property int sizeBig: fontPx(27, fontTitle)
-    readonly property int sizeHuge: fontPx(36, fontTitle)
+    readonly property int sizeTitle: mephisto ? fontPx(24, fontTitle) : fontPx(18, fontTitle)
+    readonly property int sizeBig: mephisto ? fontPx(36, fontTitle) : fontPx(27, fontTitle)
+    readonly property int sizeHuge: mephisto ? fontPx(48, fontTitle) : fontPx(36, fontTitle)
     readonly property int sizeMono: fontPx(18, fontMono)
     readonly property int sizeMonoSmall: fontPx(13, fontMono)
 

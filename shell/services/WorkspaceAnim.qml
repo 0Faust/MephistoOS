@@ -23,6 +23,12 @@ Singleton {
     // `fx` is the shader's mode (shaders/ws_transition.frag), `ms` its length at speed 1
     readonly property var styles: [
         {
+            "id": "burn",
+            "niri": "burn",
+            "label": I18n.t("Договор сгорает", "Burning contract"),
+            "hint": I18n.t("рваный пиксельный фронт огня с угольками и пеплом (шейдер Umbriel, 300 мс)", "jagged pixel fire front with embers and ash (native Umbriel shader, 300 ms)")
+        },
+        {
             "id": "soft",
             "niri": "soft",
             "label": I18n.t("Мягкий", "Soft"),

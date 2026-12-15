@@ -257,7 +257,7 @@ class Stand:
 
     def start(self):
         h = os.path.join(self.dir, "home")
-        for d in (".config/angelos", ".local/share", ".cache", ".local/state"):
+        for d in (".config/mephistoos", ".local/share", ".cache", ".local/state"):
             os.makedirs(os.path.join(h, d), exist_ok=True)
         os.makedirs(os.path.join(self.dir, "rt"), mode=0o700, exist_ok=True)
         for d in ("fonts", "angelos"):
@@ -286,7 +286,7 @@ class Stand:
             if (settings.get(sect) or {}).get(key):
                 settings[sect][key] = [self.screen]
         settings.setdefault("updates", {})["autoCheck"] = False
-        json.dump(settings, open(os.path.join(h, ".config/angelos/settings.json"), "w"))
+        json.dump(settings, open(os.path.join(h, ".config/mephistoos/settings.json"), "w"))
         cmd = [quickshell()[0], "-p", SHELL_DIR]
         if self.port:
             cmd += ["--debug", str(self.port)]

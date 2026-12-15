@@ -45,7 +45,7 @@ DATA = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share")
 STRATA = CONFIG / "strata"
 ACTIONS = STRATA / "actions"
 SETTINGS = STRATA / "settings.toml"
-STATE = HOME / ".local/state/angelos"
+STATE = Path(os.environ.get("MEPHISTO_STATE_DIR") or (HOME / ".local/state/mephistoos"))
 BEFORE = STATE / "strata-before.json"
 BACKUPS = STATE / "backups"
 DESKTOP = "io.github.lgse.Strata.desktop"
@@ -228,7 +228,7 @@ def backup_dir():
 
 
 def build_theme(errors):
-    palette = HOME / ".cache/angelos/palette.json"
+    palette = Path(os.environ.get("MEPHISTO_CACHE_DIR") or (HOME / ".cache/mephistoos")) / "palette.json"
     if (STRATA / "themes/angelos.toml").is_file():
         return
     if not palette.is_file():

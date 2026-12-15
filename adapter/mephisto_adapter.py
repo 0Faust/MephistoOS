@@ -11,7 +11,7 @@ Protocol (newline-delimited JSON on the control socket):
   adapter -> client   {"type":"state", ...snapshot...}
   client -> adapter   {"type":"get-state"}
                       {"type":"ping"}
-                      {"type":"theme-set","theme":"classic|relic"}
+                      {"type":"theme-set","theme":"classic|relic|mephisto"}
                       {"type":"theme-toggle"}
                       {"type":"action","action":"workspace-switch","workspace":2}
                       {"type":"action","action":"window-focus","window":"<id>"}
@@ -46,21 +46,168 @@ ALLOWED_ACTIONS = {
     "workspace-switch",
     "window-focus",
     "window-close",
+    "window-kill",
     "spawn",
+    "spawn-floating",
     "window-minimize",
     "window-restore-minimized",
     "window-move-to-workspace",
+    "window-move-to-workspace-next",
+    "window-move-to-workspace-previous",
     "window-toggle-fullscreen",
     "window-toggle-maximize",
+    "window-toggle-maximize-to-edges",
+    "window-toggle-windowed-fullscreen",
+    "window-toggle-pinned",
     "window-toggle-floating",
     "window-move-to",
+    "window-center",
+    "window-clear-region",
     "window-move-to-output-next",
+    "window-move-to-output-previous",
+    "window-move-to-output-left",
+    "window-move-to-output-right",
+    "window-move-to-output-up",
+    "window-move-to-output-down",
+    "window-move-left",
+    "window-move-right",
+    "window-move-up",
+    "window-move-down",
+    "window-move-or-output-left",
+    "window-move-or-output-right",
+    "window-move-or-output-up",
+    "window-move-or-output-down",
+    "window-move-or-workspace-up",
+    "window-move-or-workspace-down",
+    "window-swap-left",
+    "window-swap-right",
+    "window-swap-up",
+    "window-swap-down",
+    "window-swap-next",
+    "window-swap-previous",
+    "window-cycle-primary-extent",
+    "window-cycle-primary-extent-back",
+    "window-cycle-secondary-extent",
+    "window-cycle-secondary-extent-back",
     "window-toggle-scratchpad",
+    "window-move-to-scratchpad",
+    "window-restore-from-scratchpad",
     "scratchpad-toggle",
     "workspace-set-layout",
+    "workspace-next",
+    "workspace-previous",
+    "workspace-focus-last",
+    "workspace-move-up",
+    "workspace-move-down",
+    "workspace-return-home",
+    "workspace-toggle-show-desktop",
+    "workspace-arrange",
+    "workspace-swap",
     "layout-toggle-split",
+    "layout-master-count-increase",
+    "layout-master-count-decrease",
+    "layout-scroll-left",
+    "layout-scroll-right",
+    "layout-scroll-up",
+    "layout-scroll-down",
+    "column-focus-first",
+    "column-focus-last",
+    "column-focus-tab",
+    "column-focus-tab-next",
+    "column-focus-tab-previous",
+    "column-center",
+    "column-move-left",
+    "column-move-right",
+    "column-move-to-first",
+    "column-move-to-last",
+    "column-move-to-workspace-next",
+    "column-move-to-workspace-previous",
+    "column-move-to-output-left",
+    "column-move-to-output-right",
+    "column-move-to-output-up",
+    "column-move-to-output-down",
+    "column-toggle-tabbed",
+    "column-toggle-tab-bar",
+    "column-show-tab-bar",
+    "column-hide-tab-bar",
+    "column-move-tab-next",
+    "column-move-tab-previous",
+    "window-focus-left",
+    "window-focus-right",
+    "window-focus-up",
+    "window-focus-down",
+    "window-focus-next",
+    "window-focus-previous",
+    "window-focus-last",
+    "window-focus-switch-floating",
+    "window-focus-or-output-left",
+    "window-focus-or-output-right",
+    "window-focus-or-output-up",
+    "window-focus-or-output-down",
+    "window-focus-or-workspace-up",
+    "window-focus-or-workspace-down",
+    "output-focus-left",
+    "output-focus-right",
+    "output-focus-up",
+    "output-focus-down",
+    "output-focus-next",
+    "output-focus-previous",
+    "output-toggle",
+    "output-enable",
+    "output-disable",
+    "output-sdr-white",
+    "overview-open",
+    "overview-close",
+    "overview-toggle",
+    "cheatsheet-open",
+    "cheatsheet-close",
+    "cheatsheet-toggle",
+    "dpms-off",
+    "dpms-on",
+    "cursor-hide",
+    "cursor-show",
+    "shortcuts-inhibit-toggle",
+    "zoom-in",
+    "zoom-out",
+    "zoom-reset",
+    "effect-border-set",
+    "effect-border-cycle",
+    "effect-border-reset",
+    "effect-border-toggle",
+    "effect-window-set",
+    "effect-window-cycle",
+    "effect-window-reset",
+    "effect-window-toggle",
+    "effect-cursor-set",
+    "effect-cursor-cycle",
+    "effect-cursor-reset",
+    "effect-cursor-toggle",
+    "effect-screen-set",
+    "effect-screen-cycle",
+    "effect-screen-reset",
+    "effect-screen-toggle",
     "session-quit",
     "keyboard-layout-next",
+}
+
+FOCUSED_WINDOW_ACTIONS = {
+    "window-toggle-fullscreen",
+    "window-toggle-maximize",
+    "window-toggle-maximize-to-edges",
+    "window-toggle-windowed-fullscreen",
+    "window-toggle-pinned",
+    "window-center",
+    "window-clear-region",
+    "window-move-to-output-next",
+    "window-move-to-output-previous",
+    "window-move-to-output-left",
+    "window-move-to-output-right",
+    "window-move-to-output-up",
+    "window-move-to-output-down",
+    "window-move-to-workspace-next",
+    "window-move-to-workspace-previous",
+    "window-move-to-scratchpad",
+    "window-restore-from-scratchpad",
 }
 
 
@@ -152,7 +299,11 @@ class Adapter:
         self._mark_dirty()
 
     def toggle_theme(self) -> None:
-        self.set_theme("relic" if self.theme == "classic" else "classic")
+        try:
+            nxt = THEMES[(THEMES.index(self.theme) + 1) % len(THEMES)]
+        except ValueError:
+            nxt = DEFAULT_THEME
+        self.set_theme(nxt)
 
     async def _apply_borders(self) -> None:
         """Give Umbriel the AngelOS focus-ring colours of the current theme."""
@@ -169,10 +320,10 @@ class Adapter:
             ("colors.border.outer", outer),
         ):
             try:
-                await self._request({"cmd": "config set", "args": [key, value]})
+                await self._request({"cmd": "config-set", "args": [key, f'"{value}"']})
             except (RuntimeError, OSError, asyncio.TimeoutError, ValueError) as error:
                 log(f"border colour not set ({key}): {error}")
-                return
+                continue
 
     # ---------------------------------------------------------------- state
     def snapshot(self) -> dict[str, Any]:
@@ -339,7 +490,7 @@ class Adapter:
                 focused = await self._request({"cmd": "focused-window"})
                 if not isinstance(focused, dict) or focused.get("id") != target:
                     raise ValueError("window lost focus before workspace move")
-        elif action in ("window-focus", "window-close", "window-minimize", "window-toggle-floating"):
+        elif action in ("window-focus", "window-close", "window-kill", "window-minimize", "window-toggle-floating"):
             window_id = message.get("window")
             if window_id is None and action in ("window-close", "window-toggle-floating"):
                 focused = self.snapshot().get("focused_window")
@@ -358,12 +509,21 @@ class Adapter:
             x = int(message.get("x", 0))
             y = int(message.get("y", 0))
             request["args"] = [anchor, str(x), str(y)] + (["--window", window_id] if window_id else [])
-        elif action in ("window-toggle-fullscreen", "window-toggle-maximize", "window-move-to-output-next"):
+        elif action in FOCUSED_WINDOW_ACTIONS:
             if message.get("window") is not None:
                 target = str(message["window"])
                 if not self._known_window(target):
                     raise ValueError(f"unknown window: {target}")
                 await self._request({"cmd": "action", "action": "window-focus", "window": target})
+        elif action == "column-focus-tab":
+            index = message.get("index")
+            try:
+                tab = int(index)
+            except (TypeError, ValueError):
+                raise ValueError("column-focus-tab needs index")
+            if tab < 0:
+                raise ValueError("column-focus-tab index must not be negative")
+            request["args"] = [str(tab)]
         elif action == "workspace-set-layout":
             layout = str(message.get("layout", "")).strip()
             if layout not in ("scrolling", "dwindle", "master", "stacking", "toggle"):
@@ -375,11 +535,66 @@ class Adapter:
                 request["scratchpad"] = pad.strip()
         elif action == "layout-toggle-split":
             pass
-        elif action == "spawn":
+        elif action in ("spawn", "spawn-floating"):
             command = message.get("command")
             if not isinstance(command, str) or not command.strip():
-                raise ValueError("spawn needs command")
+                raise ValueError(f"{action} needs command")
             request["command"] = command.strip()
+        elif action in ("output-toggle", "output-enable", "output-disable", "dpms-off", "dpms-on"):
+            output = message.get("output")
+            if output is not None:
+                if not isinstance(output, str) or not output.strip():
+                    raise ValueError(f"{action} needs a valid output name")
+                request["args"] = [output.strip()]
+        elif action == "output-sdr-white":
+            nits = message.get("nits")
+            try:
+                value = int(nits)
+            except (TypeError, ValueError):
+                raise ValueError("output-sdr-white needs nits")
+            if value <= 0:
+                raise ValueError("output-sdr-white nits must be positive")
+            args = [str(value)]
+            output = message.get("output")
+            if output is not None:
+                if not isinstance(output, str) or not output.strip():
+                    raise ValueError("output-sdr-white needs a valid output name")
+                args += ["--output", output.strip()]
+            request["args"] = args
+        elif action.startswith("effect-"):
+            args: list[str] = []
+            name = message.get("name")
+            pool = message.get("pool")
+            window_id = message.get("window")
+            output = message.get("output")
+            if window_id not in (None, ""):
+                window_id = str(window_id)
+                if not self._known_window(window_id):
+                    raise ValueError(f"unknown window: {window_id}")
+            else:
+                window_id = ""
+            if output is not None and (not isinstance(output, str) or not output.strip()):
+                raise ValueError(f"{action} needs a valid output name")
+            output = output.strip() if isinstance(output, str) else ""
+            if action.endswith("-set"):
+                if not isinstance(name, str) or not name.strip():
+                    raise ValueError(f"{action} needs name")
+                args.append(name.strip())
+            elif action.endswith("-cycle"):
+                if isinstance(pool, str) and pool.strip():
+                    args.append(pool.strip())
+            if action.startswith(("effect-border-", "effect-window-")):
+                if action.endswith(("-reset", "-toggle")) and window_id:
+                    args.append(window_id)
+                elif window_id:
+                    args += ["--window", window_id]
+            if action.startswith("effect-screen-") and output:
+                if action.endswith("-set") or action.endswith("-cycle"):
+                    args += ["--output", output]
+                elif action.endswith(("-reset", "-toggle")):
+                    args.append(output)
+            if args:
+                request["args"] = args
         elif action == "window-restore-minimized":
             pass
         elif action == "session-quit":
@@ -414,7 +629,11 @@ class Adapter:
         try:
             await self._send(writer, self.snapshot())
             while True:
-                line = await reader.readline()
+                try:
+                    line = await reader.readline()
+                except (ValueError, asyncio.LimitOverrunError):
+                    await self._send(writer, {"type": "error", "error": "request too long"})
+                    break
                 if not line:
                     break
                 if len(line) > 65536:

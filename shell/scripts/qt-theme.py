@@ -45,7 +45,7 @@ SCHEME = QT6CT / "colors/angelos.conf"
 QSS = QT6CT / "qss/angelos.qss"
 NIRI = HOME / ".config/niri/cfg/misc.kdl"
 MARK = "// MephistoOS qt: was "
-BACKUPS = HOME / ".local/state/angelos/backups"
+BACKUPS = Path(os.environ.get("MEPHISTO_STATE_DIR") or (HOME / ".local/state/mephistoos")) / "backups"
 
 
 def write(path, text):
@@ -396,7 +396,8 @@ def mac_icons(pal):  # Golden Gate: MacTahoe's icons on? (the palette, else sett
     if "macIcons" in pal:
         return pal["macIcons"] != ""
     try:
-        return json.loads((HOME / ".config/angelos/settings.json").read_text()).get("mac", {}).get("dockMacIcons", True)
+        settings = Path(os.environ.get("MEPHISTO_CONFIG_DIR") or (HOME / ".config/mephistoos")) / "settings.json"
+        return json.loads(settings.read_text()).get("mac", {}).get("dockMacIcons", True)
     except (OSError, ValueError, AttributeError):
         return True
 
@@ -431,7 +432,7 @@ def set_conf(on, mac=False, mac_ic=True, d10=False):
             pass
         elif not mac_ic:  # the icon theme from before the skin (Qt has none of its own: GTK's)
             prev = json.loads(keep_mac.read_text()).get("Appearance/icon_theme") if keep_mac.exists() else None
-            gg = HOME / ".local/state/angelos/goldengate-before.json"
+            gg = Path(os.environ.get("MEPHISTO_STATE_DIR") or (HOME / ".local/state/mephistoos")) / "goldengate-before.json"
             if not prev and gg.exists():
                 prev = (json.loads(gg.read_text())["gsettings"].get("icon-theme") or "").strip("'") or None
             try:  # the folders in Golden Gate's colours (folder-tint.py) when they are on

@@ -1,84 +1,82 @@
 import QtQuick
 import qs.config
 
-// 9-slice forged-iron window/panel frame with corner rivets.
-// Uses the neutral forged-iron base sprite so active heat seams render purely
-// in Theme.mephistoFlame[0..4] (pure cold blue/teal on cold wallpapers, zero red bleed).
+// 9-slice forged-iron window/panel frame (v5 Level A, 64x64 source with 21px corners).
+// Active windows use window_frame_active.png (smooth corner-to-mid ember heat);
+// inactive windows use window_frame_idle.png (distinct charcoal-crimson iron rim).
 Item {
     id: root
 
     property bool active: false
-    readonly property real pxScale: Theme.artScale(Screen.devicePixelRatio)
-    readonly property real unit: Theme.snapPx(pxScale, Screen.devicePixelRatio)
-    readonly property real grooveInset: Theme.snapPx(6 * pxScale, Screen.devicePixelRatio)
-    readonly property real outerGlowInset: Theme.snapPx(5 * pxScale, Screen.devicePixelRatio)
+    readonly property real pxScale: Theme.artScaleV5(Screen.devicePixelRatio)
+    readonly property int bodyInset: Theme.snapPx(10 * pxScale, Screen.devicePixelRatio)
 
-    Rectangle {
+    // Window interior: seamless dark obsidian ashlar stone texture + deep recessed frame shadow
+    Item {
         anchors.fill: parent
-        anchors.margins: root.grooveInset
-        color: Theme.face
+        anchors.margins: root.bodyInset
+        clip: true
+
+        Rectangle {
+            anchors.fill: parent
+            color: Theme.face
+        }
+
+        Image {
+            x: 0
+            y: 0
+            width: Math.ceil(parent.width / root.pxScale)
+            height: Math.ceil(parent.height / root.pxScale)
+            source: root.visible ? Qt.resolvedUrl(Theme.dark ? "../assets/mephisto/window_bg.png" : "../assets/mephisto/window_bg_day.png") : ""
+            fillMode: Image.Tile
+            smooth: false
+            mipmap: false
+            asynchronous: true
+            transformOrigin: Item.TopLeft
+            scale: root.pxScale
+        }
+
+        // Inner top/left crevice shadow so body sits deep behind forged iron frame
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            height: 2
+            color: "#090607"
+        }
+        Rectangle {
+            anchors.left: parent.left
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            width: 2
+            color: "#090607"
+        }
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            height: 1
+            color: "#2b1d1e"
+        }
     }
 
     BorderImage {
         id: frameImg
         x: 0
         y: 0
-        width: Math.max(48, Math.round(root.width / root.pxScale))
-        height: Math.max(48, Math.round(root.height / root.pxScale))
-        source: root.visible ? Qt.resolvedUrl("../assets/mephisto/window_frame_idle.png") : ""
+        width: Math.max(64, Math.round(root.width / root.pxScale))
+        height: Math.max(64, Math.round(root.height / root.pxScale))
+        source: root.visible ? Qt.resolvedUrl("../assets/mephisto/" + (root.active ? "window_frame_active.png" : "window_frame_idle.png")) : ""
         border {
-            left: 16
-            top: 16
-            right: 16
-            bottom: 16
+            left: 21
+            top: 21
+            right: 21
+            bottom: 21
         }
         horizontalTileMode: BorderImage.Stretch
         verticalTileMode: BorderImage.Stretch
         smooth: false
         transformOrigin: Item.TopLeft
         scale: root.pxScale
-    }
-
-    // Active window heated seam: pure Theme.mephistoFlame ramp (zero color clash on cold walls).
-    Item {
-        visible: root.active
-        anchors.fill: parent
-
-        // Deep ember halo on the inner iron lip (5px inset)
-        Rectangle {
-            anchors.fill: parent
-            anchors.margins: root.outerGlowInset
-            color: "transparent"
-            border.width: root.unit
-            border.color: Theme.mephistoFlame[0]
-        }
-        // Main glowing molten seam along the recessed groove (6px inset)
-        Rectangle {
-            anchors.fill: parent
-            anchors.margins: root.grooveInset
-            color: "transparent"
-            border.width: root.unit
-            border.color: Theme.mephistoFlame[2]
-        }
-        // Brighter top/left lit edge of the molten seam
-        Rectangle {
-            x: root.grooveInset
-            y: root.grooveInset
-            width: parent.width - root.grooveInset * 2
-            height: root.unit
-            color: Theme.mephistoFlame[3]
-        }
-        Rectangle {
-            x: root.grooveInset
-            y: root.grooveInset
-            width: root.unit
-            height: parent.height - root.grooveInset * 2
-            color: Theme.mephistoFlame[3]
-        }
-        // White-hot corner gusset joints
-        Rectangle { x: root.grooveInset; y: root.grooveInset; width: root.unit * 3; height: root.unit; color: Theme.mephistoFlame[4] }
-        Rectangle { x: root.grooveInset; y: root.grooveInset; width: root.unit; height: root.unit * 3; color: Theme.mephistoFlame[4] }
-        Rectangle { x: parent.width - root.grooveInset - root.unit * 3; y: root.grooveInset; width: root.unit * 3; height: root.unit; color: Theme.mephistoFlame[4] }
-        Rectangle { x: parent.width - root.grooveInset - root.unit; y: root.grooveInset; width: root.unit; height: root.unit * 3; color: Theme.mephistoFlame[4] }
     }
 }

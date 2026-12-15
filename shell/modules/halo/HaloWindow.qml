@@ -167,6 +167,13 @@ PanelWindow {
     readonly property bool rest: !main && !vol && !seeking && (restLeft !== "none" || restRight !== "none" || restCat)
     // the Relic's rest: a reliquary plaque instead of the pill (widgets/RelicPlaque)
     readonly property bool relicPlaque: Theme.relic && rest && !expanded && !earsRest
+    // Mephisto's closed bar: forged obsidian & gargoyle-wing plaque kept across rest, music, volume, seek and notifications
+    readonly property bool mephistoPlaque: Theme.mephisto && !hell && open && !expanded && !earsRest
+    readonly property real mephistoPs: Theme.artScaleV5(Screen.devicePixelRatio)
+    readonly property real mephistoWingW: Theme.snapPx(50 * mephistoPs, Screen.devicePixelRatio)
+    readonly property real mephistoDemonW: Theme.snapPx(72 * mephistoPs, Screen.devicePixelRatio)
+    readonly property real mephistoDemonH: Theme.snapPx(56 * mephistoPs, Screen.devicePixelRatio)
+    readonly property bool mephistoDemonOn: mephistoPlaque && Config.halo.idleMiddle !== "none"
     Timer {
         interval: Math.max(3, Config.halo.idleRotate) * 1000
         repeat: true
@@ -179,7 +186,7 @@ PanelWindow {
     readonly property bool night: Config.halo.nightDim !== false && Forecast.ok && !!Forecast.now && Forecast.now.day === false
     IdleWatch {
         id: napWatch
-        enabled: win.shown && win.restCat
+        enabled: win.shown && (win.restCat || win.mephistoDemonOn)
         timeout: win.night ? 20 : 60
         respectInhibitors: false
     }
@@ -581,7 +588,7 @@ PanelWindow {
     readonly property int notch: Math.ceil(closedW + u * 8)
     onNotchChanged: Halo.notch = notch
     // the closed pill's height, the one wantH draws (the menu bar is as tall: Halo.pillHeight)
-    readonly property int closedH: px(skin === "tamagotchi" ? 20 : 16)
+    readonly property int closedH: Theme.mephisto && !hell && !earsRest ? Math.max(px(skin === "tamagotchi" ? 20 : 16), Math.ceil(32 * mephistoPs)) : px(skin === "tamagotchi" ? 20 : 16)
     onClosedHChanged: Halo.pillHeight = closedH
     Component.onCompleted: {
         Halo.strip = strip;
@@ -622,6 +629,9 @@ PanelWindow {
         Region {
             item: privacy.visible ? privacy : null
         }
+        Region {
+            item: mephistoDemonFaceHit.visible ? mephistoDemonFaceHit : null
+        }
     }
 
     // the pill's size and corners, sprung on the render clock; the pill snaps to whole pixels
@@ -630,7 +640,16 @@ PanelWindow {
     readonly property bool open: expanded || !!main || vol || seeking || rest
     // closed: the content between the round ends (a radius of room each side); open: a card at
     // least as wide as the closed pill was, so opening never makes it narrower
-    readonly property real closedW: fixedWidth ? fixedW : (main || vol || seeking ? compact.implicitWidth : restRow.implicitWidth) + px(16)
+    // the two widths the art was drawn for (264 narrow / 440 wide compact), in whole art pixels so
+    // the plaque, its wings and the demon stay 1:1 at 125 % and 150 %, leaving a generous safe zone
+    // strictly to the left of the demon's claws for long track titles, volume bars and notifications
+    readonly property real mephistoRestMinW: Math.ceil(264 * mephistoPs)
+    readonly property real mephistoCompactMinW: Math.ceil(440 * mephistoPs)
+    readonly property real closedW: mephistoPlaque
+        ? ((main || vol || seeking)
+            ? Math.max(mephistoCompactMinW, fixedWidth ? fixedW : Math.min(width - u * 40, mephistoCompactMinW))
+            : Math.max(mephistoRestMinW, fixedWidth ? fixedW : Math.max(mephistoRestMinW, restRow.implicitWidth + mephistoWingW * 2 + 16)))
+        : (fixedWidth ? fixedW : (main || vol || seeking ? compact.implicitWidth : restRow.implicitWidth) + px(16))
     readonly property bool fixedWidth: Config.halo.fixedWidth !== false
     // the bass's «halo» style draws an arc over the pill: the pill comes down a few pixels for it
     readonly property bool bassHalo: Config.halo.bassGlow !== false && Config.halo.bassStyle === "halo" && !glued
@@ -643,12 +662,12 @@ PanelWindow {
     readonly property real wantW: expanded ? cardW : main || vol || seeking || rest ? Math.min(width - u * 40, closedW) + (lifted ? u * 4 : 0) : ring.width
     readonly property real wantH: expanded ? cardTop + cardBoxH + frame.chrome + u * 4 : main || vol || seeking || rest ? closedH + (lifted ? u * 2 : 0) : ring.height
     // open it is a desktop widget's window (square, PxWindow); closed the look's pill
-    readonly property real wantR: expanded || Theme.relic ? 0 : px(8)
+    readonly property real wantR: expanded || Theme.relic || Theme.mephisto ? 0 : px(8)
     // the open card's content starts under the window's title bar
     readonly property real cardTop: frame.chrome + frame.titleHeight + u * 4
     property real w: wantW
     // snug at rest the sides differ: the pill moves by half the difference, the middle stays put
-    property real restShift: rest && !expanded && !(main || vol || seeking) && restRow.inRow ? (restRow.rightW - restRow.leftW) / 2 : 0
+    property real restShift: mephistoPlaque ? 0 : (rest && !expanded && !(main || vol || seeking) && restRow.inRow ? (restRow.rightW - restRow.leftW) / 2 : 0)
     Behavior on restShift {
         Spring {}
     }
@@ -737,8 +756,8 @@ PanelWindow {
     // the widgets' see-through plate, a little denser: it lies over windows
     readonly property color baseFace: hell ? Theme.hellPanel : Qt.alpha(Theme.face, Math.max(0.9, Theme.panelAlpha))
     // (the notch is black on a dark theme; by day the text is dark, so the day's plate)
-    readonly property color face: Theme.relic && !hell ? Theme.faceAlt : skin === "notch" && (Theme.dark || hell) ? "#000000" : skin === "tamagotchi" ? Qt.tint(baseFace, "#402f6f9f") : baseFace
-    readonly property color line: Theme.relic && !hell ? Theme.relicGold : skin === "notch" ? "transparent" : hell ? Theme.hellEdge : Theme.edge
+    readonly property color face: Theme.mephisto && !hell ? "#1a1214" : Theme.relic && !hell ? Theme.faceAlt : skin === "notch" && (Theme.dark || hell) ? "#000000" : skin === "tamagotchi" ? Qt.tint(baseFace, "#402f6f9f") : baseFace
+    readonly property color line: Theme.mephisto && !hell ? "#6a4a45" : Theme.relic && !hell ? Theme.relicGold : skin === "notch" ? "transparent" : hell ? Theme.hellEdge : Theme.edge
     readonly property color inkColor: hell ? "#ff4d4d" : Theme.text
     readonly property color textInk: Theme.text
     readonly property color textInkDim: Theme.textDim
@@ -765,7 +784,7 @@ PanelWindow {
         visible: win.shown
         // the Relic's reliquary stays solid: its face is the theme's own, not the desk's (a dim
         // one read as a see-through bar over the window under it)
-        opacity: win.night && !Theme.relic && !win.expanded && !win.main ? 0.7 : 1
+        opacity: win.night && !Theme.relic && !Theme.mephisto && !win.expanded && !win.main ? 0.7 : 1
         Behavior on opacity {
             NumberAnimation {
                 duration: Motion.ms(600)
@@ -958,11 +977,34 @@ PanelWindow {
             color: win.face
             edge: win.edgeColor
         }
+        // Mephisto's forged Halo plaque (192x32, 9-slice border 50/50/7/6 in native source pixels):
+        // scaled by Theme.artScaleV5 via transformOrigin TopLeft so 50px gargoyle wings never crop
+        // or blur on 125 % / 150 % fractional DPR.
+        BorderImage {
+            readonly property real bs: win.mephistoPs
+            visible: win.mephistoPlaque
+            x: pill.x
+            y: pill.y + Math.round((pill.height - Math.round(32 * bs)) / 2)
+            width: Math.max(192, Math.round(pill.width / bs))
+            height: 32
+            scale: bs
+            transformOrigin: Item.TopLeft
+            source: visible ? Qt.resolvedUrl("../../assets/mephisto/halo_plaque.png") : ""
+            border {
+                left: 50
+                right: 50
+                top: 7
+                bottom: 6
+            }
+            horizontalTileMode: BorderImage.Repeat
+            verticalTileMode: BorderImage.Stretch
+            smooth: false
+        }
 
         // closed: the widgets' hard pixel shadow down-right (the notch hangs from the edge: none);
         // open, the window has its own. The Relic's plaque sits flat, as the reference's bar does
         PxPill {
-            visible: win.open && !win.glued && !win.earsRest && !win.expanded && !win.relicPlaque && Config.appearance.shadows
+            visible: win.open && !win.glued && !win.earsRest && !win.expanded && !win.relicPlaque && !win.mephistoPlaque && Config.appearance.shadows
             width: pill.width
             height: pill.height
             radius: pill.radius
@@ -983,8 +1025,38 @@ PanelWindow {
             flatTop: win.glued
             // ears at rest: the pill itself is see-through, its three pieces have their own; open:
             // the window draws it
-            color: win.earsRest || win.expanded || win.relicPlaque ? "transparent" : win.face
-            edge: win.earsRest || win.expanded || win.relicPlaque ? "transparent" : win.edgeColor
+            color: win.earsRest || win.expanded || win.relicPlaque || win.mephistoPlaque ? "transparent" : win.face
+            edge: win.earsRest || win.expanded || win.relicPlaque || win.mephistoPlaque ? "transparent" : win.edgeColor
+
+            // Mephisto v5 forged obsidian interior + subtle ember bottom edge for non-resting compact Halo pill
+            Item {
+                visible: Theme.mephisto && !win.hell && !win.earsRest && !win.expanded && !win.mephistoPlaque
+                anchors.fill: parent
+                anchors.margins: 2
+                clip: true
+                z: -1
+                Image {
+                    anchors.fill: parent
+                    source: visible ? Qt.resolvedUrl(Theme.dark ? "../../assets/mephisto/window_bg.png" : "../../assets/mephisto/window_bg_day.png") : ""
+                    fillMode: Image.Tile
+                    smooth: false
+                    mipmap: false
+                }
+                Rectangle {
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    height: 1
+                    color: "#5c403c"
+                }
+                Rectangle {
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    height: 1
+                    color: "#c94a1f"
+                }
+            }
 
             // Reference's sunburst sits *over* the live clock/weather sides of
             // the resting pill. Nothing is baked into the cathedral wallpaper.
@@ -993,6 +1065,230 @@ PanelWindow {
                 anchors.centerIn: parent
                 pixel: 1
                 z: 6
+            }
+            // Mephisto's familiar peeking from behind the plaque's lower edge (72x56 single GPU sprite sheet,
+            // 25 frames in halo_demon_sheet.png — zero Image.source reloads, smooth multi-frame pixel-art).
+            // Always strictly centered across rest, music, volume, seek and notifications.
+            Item {
+                id: mephistoDemon
+                readonly property real ps: win.mephistoPs
+                readonly property bool musicActive: (win.musicEar || (compact.visible && compact.kind === "music")) && Lyrics.playing
+                readonly property bool sleeping: napWatch.isIdle && !hover.hovered && !demonFaceMouse.containsMouse && !musicActive && seqName !== "snap" && seqName !== "appear"
+                readonly property bool animating: Config.appearance.mephistoAnim !== false && !Motion.still
+                readonly property int pace: Motion.calm ? 2 : 1
+
+                // Active multi-frame sequence: "" (idle) | "appear" | "snap" | "blink" | "tapR" | "tapL" | "sleepFade"
+                property string seqName: ""
+                property var seqFrames: []
+                property int seqIdx: 0
+                property int idlePhase: 0
+                property int musicPhase: 0
+                readonly property var idleCycle: [0, 0, 1, 2, 2, 1, 0, 0]
+                readonly property var musicCycle: [0, 9, 10, 11, 12, 9]
+
+                // Cursor-tracking eye embers (event-driven only while pointer is over Halo/face, zero idle polling)
+                readonly property bool pointerActive: (hover.hovered || demonFaceMouse.containsMouse) && !sleeping && animating && seqName === "" && !musicActive
+                readonly property real ptrX: demonFaceMouse.containsMouse
+                    ? (mephistoDemonFaceHit.x + demonFaceMouse.mouseX)
+                    : (hover.point.position.x - pill.x - x)
+                readonly property real ptrY: demonFaceMouse.containsMouse
+                    ? (mephistoDemonFaceHit.y + demonFaceMouse.mouseY)
+                    : (hover.point.position.y - pill.y - y)
+                readonly property int lookDx: !pointerActive ? 0 : (ptrX < width * 0.36 ? -1 : ptrX > width * 0.64 ? 1 : 0)
+                readonly property int lookDy: !pointerActive ? 0 : (ptrY < height * 0.32 ? -1 : ptrY > height * 0.62 ? 1 : 0)
+                readonly property bool trackingEyes: pointerActive && (lookDx !== 0 || lookDy !== 0)
+
+                readonly property int frameIndex: {
+                    if (!animating)
+                        return 0;
+                    if (seqName !== "" && seqIdx < seqFrames.length)
+                        return seqFrames[seqIdx];
+                    if (sleeping)
+                        return 19;
+                    if (musicActive)
+                        return musicCycle[musicPhase % musicCycle.length];
+                    if (trackingEyes)
+                        return 24;
+                    return idleCycle[idlePhase % idleCycle.length];
+                }
+
+                visible: win.mephistoDemonOn
+                width: win.mephistoDemonW
+                height: win.mephistoDemonH
+                x: Math.round((pill.width - width) / 2)
+                // row 30 of the sprite is the grip of the claws: it lands on the plaque's lower edge
+                y: Math.round(pill.height / 2 + (16 - 30) * ps)
+                z: 10
+
+                function playSeq(name, frames, ms) {
+                    if (!animating)
+                        return;
+                    seqName = name;
+                    seqFrames = frames;
+                    seqIdx = 0;
+                    demonSeqTimer.interval = ms * pace;
+                    demonSeqTimer.restart();
+                }
+
+                function snap() {
+                    if (!animating || seqName === "appear")
+                        return;
+                    playSeq("snap", [13, 14, 15, 16, 0], 55);
+                }
+
+                onSleepingChanged: {
+                    if (!visible || !animating)
+                        return;
+                    if (sleeping) {
+                        playSeq("sleepFade", [17, 18, 19], 110);
+                    } else if (seqName === "sleepFade") {
+                        demonSeqTimer.stop();
+                        seqName = "";
+                    }
+                }
+
+                onVisibleChanged: {
+                    if (!visible) {
+                        demonSeqTimer.stop();
+                        seqName = "";
+                        return;
+                    }
+                    if (animating)
+                        playSeq("appear", [20, 21, 22, 23, 0], 65);
+                }
+
+                // Single GPU-resident sprite sheet (25 frames x 72x56): zero texture reloads, instant frame step
+                Item {
+                    anchors.fill: parent
+                    clip: true
+                    Image {
+                        x: -mephistoDemon.frameIndex * mephistoDemon.width
+                        y: 0
+                        width: mephistoDemon.width * 25
+                        height: mephistoDemon.height
+                        source: Theme.mephisto ? Qt.resolvedUrl("../../assets/mephisto/halo_demon_sheet.png") : ""
+                        sourceSize: Qt.size(1800, 56)
+                        fillMode: Image.Stretch
+                        smooth: false
+                        mipmap: false
+                        Accessible.ignored: true
+                    }
+                }
+
+                // Crisp 2x2 pixel embers + 1px halo inside both eye sockets when tracking cursor
+                Repeater {
+                    model: mephistoDemon.trackingEyes ? [27, 43] : []
+                    Item {
+                        required property int modelData
+                        readonly property real ps: mephistoDemon.ps
+                        readonly property int ex: modelData + mephistoDemon.lookDx
+                        readonly property int ey: 24 + mephistoDemon.lookDy
+                        x: Math.round((ex - 1) * ps)
+                        y: Math.round((ey - 1) * ps)
+                        width: Math.round(4 * ps)
+                        height: Math.round(4 * ps)
+                        Rectangle {
+                            x: Math.round(ps)
+                            y: 0
+                            width: Math.round(2 * ps)
+                            height: Math.round(4 * ps)
+                            color: "#7a2212"
+                        }
+                        Rectangle {
+                            x: 0
+                            y: Math.round(ps)
+                            width: Math.round(4 * ps)
+                            height: Math.round(2 * ps)
+                            color: "#7a2212"
+                        }
+                        Rectangle {
+                            x: Math.round(ps)
+                            y: Math.round(ps)
+                            width: Math.round(2 * ps)
+                            height: Math.round(2 * ps)
+                            color: "#ffa62b"
+                            Rectangle {
+                                width: Math.round(ps)
+                                height: Math.round(ps)
+                                color: "#fff2b8"
+                            }
+                            Rectangle {
+                                x: Math.round(ps)
+                                y: Math.round(ps)
+                                width: Math.round(ps)
+                                height: Math.round(ps)
+                                color: "#e8621a"
+                            }
+                        }
+                    }
+                }
+
+                // Dedicated click & hover zone strictly on the demon's face (~28x26 art px):
+                // consumes clicks to snap the maw without opening the Halo card; clicks around
+                // claws/chin pass through to windows underneath.
+                Item {
+                    id: mephistoDemonFaceHit
+                    visible: mephistoDemon.visible
+                    x: Math.round(22 * mephistoDemon.ps)
+                    y: Math.round(18 * mephistoDemon.ps)
+                    width: Math.round(28 * mephistoDemon.ps)
+                    height: Math.round(26 * mephistoDemon.ps)
+                    MouseArea {
+                        id: demonFaceMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        acceptedButtons: Qt.LeftButton
+                        cursorShape: Qt.PointingHandCursor
+                        onEntered: opener.stop()
+                        onClicked: {
+                            opener.stop();
+                            mephistoDemon.snap();
+                        }
+                    }
+                }
+
+                // Multi-frame one-shot sequence driver (appear, snap, blink, finger taps, sleepFade)
+                Timer {
+                    id: demonSeqTimer
+                    repeat: true
+                    onTriggered: {
+                        if (mephistoDemon.seqIdx + 1 < mephistoDemon.seqFrames.length) {
+                            mephistoDemon.seqIdx++;
+                        } else {
+                            demonSeqTimer.stop();
+                            mephistoDemon.seqName = "";
+                        }
+                    }
+                }
+
+                // Gentle idle breathing + occasional smooth blink / finger tap (0% CPU while sleeping or disabled)
+                Timer {
+                    id: demonIdleTimer
+                    interval: 220 * mephistoDemon.pace
+                    repeat: true
+                    running: mephistoDemon.visible && mephistoDemon.animating && !mephistoDemon.sleeping && !mephistoDemon.musicActive && mephistoDemon.seqName === ""
+                    onTriggered: {
+                        mephistoDemon.idlePhase = (mephistoDemon.idlePhase + 1) % mephistoDemon.idleCycle.length;
+                        if (mephistoDemon.idlePhase === 0) {
+                            const r = Math.random();
+                            if (r < 0.22)
+                                mephistoDemon.playSeq("blink", [3, 4, 4, 3, 0], 65);
+                            else if (r < 0.36)
+                                mephistoDemon.playSeq("tapR", [5, 6, 6, 5, 0], 75);
+                            else if (r < 0.48)
+                                mephistoDemon.playSeq("tapL", [7, 8, 8, 7, 0], 75);
+                        }
+                    }
+                }
+
+                // Smooth 6-frame rhythmic jaw snarl while music plays (~10.5 FPS)
+                Timer {
+                    id: demonMusicTimer
+                    interval: 95 * mephistoDemon.pace
+                    repeat: true
+                    running: mephistoDemon.visible && mephistoDemon.animating && mephistoDemon.musicActive && mephistoDemon.seqName === ""
+                    onTriggered: mephistoDemon.musicPhase = (mephistoDemon.musicPhase + 1) % mephistoDemon.musicCycle.length
+                }
             }
             // open: a desktop widget's pixel window (as clock.sh, music.sh), the title bar ours
             PxWindow {
@@ -1183,9 +1479,15 @@ PanelWindow {
 
             // the content shows through the growing pill, inside its round ends
             Item {
+                id: pillContent
+                readonly property real sidePad: win.u * (win.relicPlaque ? 12 : 4)
+                readonly property real mephistoLeftX: Math.max(0, win.mephistoWingW - sidePad + 2)
+                readonly property real mephistoDemonL: Math.round((pill.width - win.mephistoDemonW) / 2) - sidePad
+                readonly property real mephistoDemonR: mephistoDemonL + win.mephistoDemonW
+                readonly property real mephistoSafeW: Math.max(0, mephistoDemonL - mephistoLeftX - 4)
                 anchors.fill: parent
-                anchors.leftMargin: win.u * (win.relicPlaque ? 12 : 4)
-                anchors.rightMargin: win.u * (win.relicPlaque ? 12 : 4)
+                anchors.leftMargin: sidePad
+                anchors.rightMargin: sidePad
                 clip: true
 
                 // at rest: a side each, the arc or the cat between them
@@ -1193,8 +1495,9 @@ PanelWindow {
                     id: restRow
                     readonly property real gap: win.earsRest ? win.u * 14 : win.u * 6
                     // fixed width: the sides share what is left; snug (fixedWidth off) the Halo grows to
-                    // them, so no cap: a cap from its own width fed back through implicitWidth (a polish() loop)
-                    readonly property real sideW: win.fixedWidth ? Math.max(0, (width - restMid.width) / 2 - gap) : Infinity
+                    // them, so no cap: a cap from its own width fed back through implicitWidth (a polish() loop).
+                    // In Mephisto mode, sideW is strictly capped before the demon's claws and after the 50px wing.
+                    readonly property real sideW: win.mephistoPlaque ? pillContent.mephistoSafeW : (win.fixedWidth ? Math.max(0, (width - restMid.width) / 2 - gap) : Infinity)
                     anchors.fill: parent
                     readonly property real leftW: restL.visible ? restL.implicitWidth + gap : 0
                     readonly property real rightW: restR.visible ? restR.implicitWidth + gap : 0
@@ -1266,23 +1569,25 @@ PanelWindow {
                         what: win.restLeft
                         maxW: restRow.sideW
                         anchors.verticalCenter: parent.verticalCenter
-                        // steady width: by the round end; else snug to the middle
-                        x: win.fixedWidth && !win.earsRest ? win.u * 2 : restMid.x - restRow.gap - width
+                        x: win.mephistoPlaque ? pillContent.mephistoLeftX : (win.fixedWidth && !win.earsRest ? win.u * 2 : restMid.x - restRow.gap - width)
+                        width: win.mephistoPlaque ? Math.min(implicitWidth, pillContent.mephistoSafeW) : implicitWidth
+                        clip: win.mephistoPlaque
                     }
                     Item {
                         id: restMid
-                        width: win.restCat ? restSprite.width : restArc.width
-                        height: win.restCat ? restSprite.height : restArc.height
-                        x: restRow.inRow ? (parent.width - restRow.implicitWidth) / 2 + restRow.leftW : (parent.width - width) / 2
+                        // the demon hangs here: as wide as it, so the clock and the weather clear its face
+                        width: win.mephistoPlaque ? win.mephistoDemonW : (win.restCat ? restSprite.width : restArc.width)
+                        height: win.mephistoPlaque ? 28 : (win.restCat ? restSprite.height : restArc.height)
+                        x: win.mephistoPlaque ? pillContent.mephistoDemonL : (restRow.inRow ? (parent.width - restRow.implicitWidth) / 2 + restRow.leftW : (parent.width - width) / 2)
                         anchors.verticalCenter: parent.verticalCenter
                         Arc {
                             id: restArc
-                            visible: !win.restCat
+                            visible: !win.restCat && !win.mephistoPlaque
                             cols: 18
                         }
                         RestCat {
                             id: restSprite
-                            visible: win.restCat && !Theme.relic
+                            visible: win.restCat && !Theme.relic && !win.mephistoPlaque
                             ink: win.earsRest || String(win.face) === "#000000" ? "#efe9ff" : win.inkColor
                         }
                     }
@@ -1291,12 +1596,18 @@ PanelWindow {
                         what: win.restRight
                         maxW: restRow.sideW
                         anchors.verticalCenter: parent.verticalCenter
-                        x: win.fixedWidth && !win.earsRest ? parent.width - width - win.u * 2 : restMid.x + restMid.width + restRow.gap
+                        x: win.mephistoPlaque ? Math.max(pillContent.mephistoDemonR + 4, parent.width - pillContent.mephistoLeftX - width) : (win.fixedWidth && !win.earsRest ? parent.width - width - win.u * 2 : restMid.x + restMid.width + restRow.gap)
+                        width: win.mephistoPlaque ? Math.min(implicitWidth, pillContent.mephistoSafeW) : implicitWidth
+                        clip: win.mephistoPlaque
                     }
                 }
                 Compact {
                     id: compact
-                    anchors.centerIn: parent
+                    anchors.verticalCenter: parent.verticalCenter
+                    x: win.mephistoPlaque ? pillContent.mephistoLeftX : Math.round((parent.width - width) / 2)
+                    width: win.mephistoPlaque ? pillContent.mephistoSafeW : implicitWidth
+                    clip: win.mephistoPlaque
+                    mephistoMaxW: win.mephistoPlaque ? pillContent.mephistoSafeW : 0
                     readonly property var live: win.vol ? {
                         "key": "vol",
                         "kind": "vol"
@@ -2410,6 +2721,7 @@ PanelWindow {
     component Compact: Row {
         id: cp
         property var item: null
+        property real mephistoMaxW: 0
         readonly property string kind: item ? item.kind : ""
         readonly property var t: win.timerOf(item)
         readonly property var s: win.simple(item)
@@ -2484,14 +2796,14 @@ PanelWindow {
             screenName: win.modelData.name
             place: "halo"
             fixedWidth: false
-            maxWidth: win.fixedWidth ? win.innerW - win.u * 12 : Math.min(win.px(160), win.width - win.u * 60)
+            maxWidth: cp.mephistoMaxW > 0 ? Math.max(24, cp.mephistoMaxW - 22) : (win.fixedWidth ? win.innerW - win.u * 12 : Math.min(win.px(160), win.width - win.u * 60))
         }
         PxText {
             anchors.verticalCenter: parent.verticalCenter
             visible: cp.kind === "music" && !lyr.visible
             text: Lyrics.title
             elide: Text.ElideRight
-            width: Math.min(implicitWidth, win.fixedWidth ? win.innerW - win.px(10) - win.u * 16 : win.u * 100)
+            width: Math.min(implicitWidth, cp.mephistoMaxW > 0 ? Math.max(16, cp.mephistoMaxW - win.u * 10 - cp.spacing * 2 - 20) : (win.fixedWidth ? win.innerW - win.px(10) - win.u * 16 : win.u * 100))
         }
         EqBars {
             visible: cp.kind === "music"
@@ -2549,7 +2861,7 @@ PanelWindow {
         BlockBar {
             visible: cp.kind === "osd"
             anchors.verticalCenter: parent.verticalCenter
-            width: win.px(70)
+            width: cp.mephistoMaxW > 0 ? Math.min(win.px(70), Math.max(28, cp.mephistoMaxW - win.px(38))) : win.px(70)
             value: cp.kind === "osd" ? Halo.osdLevel(cp.item.what) : 0
         }
         PxText {
@@ -2557,8 +2869,8 @@ PanelWindow {
             visible: !!cp.s && cp.s.text !== ""
             text: cp.s ? cp.s.text : ""
             color: cp.s && cp.s.bad ? Theme.danger : win.textInk
-            elide: Text.ElideMiddle
-            width: Math.min(implicitWidth, win.px(140))
+            elide: cp.mephistoMaxW > 0 ? Text.ElideRight : Text.ElideMiddle
+            width: Math.min(implicitWidth, cp.mephistoMaxW > 0 ? Math.max(16, cp.mephistoMaxW - (cp.kind === "osd" ? win.px(56) : win.px(20))) : win.px(140))
         }
         // a download: the round progress at the right, as the iPhone's island
         PxRing {

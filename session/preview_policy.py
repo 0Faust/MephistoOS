@@ -23,10 +23,13 @@ def shown_apps() -> set[str]:
     if not path.exists():
         return set()
     try:
-        ids = json.loads(path.read_text()).get("shown") or []
-        return {str(x) for x in ids if isinstance(x, str) and x}
+        data = json.loads(path.read_text())
     except (OSError, ValueError):
         return set()
+    ids = data.get("shown") if isinstance(data, dict) else None
+    if not isinstance(ids, list):
+        return set()
+    return {str(x) for x in ids if isinstance(x, str) and x}
 
 
 def private_apps(profile: Path, include_probe: bool = True) -> list[str]:
@@ -35,10 +38,14 @@ def private_apps(profile: Path, include_probe: bool = True) -> list[str]:
                 "Bitwarden", "helium", "discord"]
     if profile.exists():
         try:
-            apps = json.loads(profile.read_text()).get("apps") or []
-            defaults = [app["id"] for app in apps if app.get("on", True)]
+            raw = json.loads(profile.read_text())
         except (OSError, ValueError):
-            pass
+            raw = None
+        apps = raw.get("apps") if isinstance(raw, dict) else None
+        if isinstance(apps, list):
+            defaults = [app["id"] for app in apps
+                        if isinstance(app, dict) and isinstance(app.get("id"), str)
+                        and app["id"] and app.get("on", True) is not False]
     shown = shown_apps()
     defaults = [app for app in defaults if app not in shown]
     if include_probe:
@@ -46,12 +53,24 @@ def private_apps(profile: Path, include_probe: bool = True) -> list[str]:
     return sorted(set(defaults))
 
 
+def materialize_shaders(rules: str, template_dir: Path) -> str:
+    """Resolve relative [effects.preset.*] shader paths against the template directory."""
+    def resolve(match: re.Match[str]) -> str:
+        indent, value = match.group(1), match.group(2)
+        path = Path(value)
+        if not path.is_absolute():
+            value = str((template_dir / path).resolve())
+        return f"{indent}shader = {json.dumps(value, ensure_ascii=False)}"
+
+    return re.sub(r'^(\s*)shader\s*=\s*"([^"]+)"', resolve, rules, flags=re.MULTILINE)
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     when_enabled = "--when-enabled" in args
     args = [a for a in args if a != "--when-enabled"]
     profile, template, destination = map(Path, args[:3])
-    rules = template.read_text()
+    rules = materialize_shaders(template.read_text(), template.parent)
     if when_enabled and not privacy_enabled(profile):
         apps = []
     else:

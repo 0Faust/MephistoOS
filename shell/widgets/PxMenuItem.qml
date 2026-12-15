@@ -59,11 +59,44 @@ Item {
         }
     }
 
-    // the highlight
+    // the highlight (Mephisto uses a heated forged crimson plate with ember rim instead of flat red)
     Rectangle {
-        visible: !root.separator
+        visible: !root.separator && (!Theme.mephisto || !root.lit)
         anchors.fill: parent
         color: root.lit ? root.t.lit : "transparent"
+    }
+    Rectangle {
+        visible: !root.separator && Theme.mephisto && root.lit
+        anchors.fill: parent
+        anchors.leftMargin: 2
+        anchors.rightMargin: 2
+        color: "#4d1714"
+        border.width: 1
+        border.color: "#0c0505"
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.margins: 1
+            height: 1
+            color: "#d45324"
+        }
+        Rectangle {
+            anchors.left: parent.left
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.margins: 1
+            width: 2
+            color: "#e86a28"
+        }
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.margins: 1
+            height: 1
+            color: "#290b0a"
+        }
     }
 
     Row {

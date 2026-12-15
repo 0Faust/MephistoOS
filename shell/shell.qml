@@ -89,7 +89,14 @@ ShellRoot {
             if (theme !== "classic" && theme !== "relic" && theme !== "mephisto")
                 return;
             if (root._lastAdapterTheme === "") {
-                root._lastAdapterTheme = theme;
+                const skin = Config.settingsUi.skin;
+                if (skin === "classic" || skin === "relic" || skin === "mephisto") {
+                    root._lastAdapterTheme = skin;
+                    if (skin !== theme)
+                        Niri.setTheme(skin);
+                } else {
+                    root._lastAdapterTheme = theme;
+                }
                 return;
             }
             if (theme !== root._lastAdapterTheme) {
@@ -97,6 +104,18 @@ ShellRoot {
                 if (Config.settingsUi.skin !== theme)
                     Config.settingsUi.skin = theme;
             }
+        }
+    }
+    Connections {
+        target: Config.settingsUi
+        function onSkinChanged() {
+            const skin = Config.settingsUi.skin;
+            if (skin !== "classic" && skin !== "relic" && skin !== "mephisto")
+                return;
+            if (skin === root._lastAdapterTheme)
+                return;
+            root._lastAdapterTheme = skin;
+            Niri.setTheme(skin);
         }
     }
 }

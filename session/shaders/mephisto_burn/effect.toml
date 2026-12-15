@@ -1,0 +1,4 @@
+# Mephisto burning contract workspace reveal transition (live outgoing & incoming scenes).
+[effects.preset.mephisto_burn]
+kind = "animation"
+shader = "shader.glsl"

@@ -135,15 +135,25 @@ PanelWindow {
         id: box
         width: (win.kind === "hint" ? hint.implicitWidth : row.implicitWidth) + Theme.u * (win.compactLayout ? 10 : 14)
         height: win.kind === "hint" ? hint.implicitHeight + Theme.u * 10 : win.compactLayout ? Theme.u * 15 : Theme.u * 17
-        color: Theme.relic ? Theme.desk : Theme.panel
+        color: Theme.mephisto ? "transparent" : Theme.relic ? Theme.desk : Theme.panel
+        outline: !Theme.mephisto
         prominent: Theme.relic
-        shadow: Config.appearance.shadows
+        shadow: !Theme.mephisto && Config.appearance.shadows
         opacity: win.shown ? 1 : 0
         Behavior on opacity {
             NumberAnimation {
                 id: fade
                 duration: Motion.ms(Theme.fast)
             }
+        }
+        BorderImage {
+            visible: Theme.mephisto
+            anchors.fill: parent
+            source: visible ? Qt.resolvedUrl("../../assets/mephisto/btn_active.png") : ""
+            border { left: 6; top: 6; right: 6; bottom: 6 }
+            horizontalTileMode: BorderImage.Stretch
+            verticalTileMode: BorderImage.Stretch
+            smooth: false
         }
         Image {
             visible: Theme.relic

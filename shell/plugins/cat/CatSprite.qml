@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.config
 import qs.services
 import qs.widgets
@@ -21,6 +22,12 @@ Item {
     readonly property int frameMs: pace === "walk" ? 380 - (cpu - walkAt) / Math.max(1, runAt - walkAt) * 200 : 160 - (cpu - runAt) / Math.max(1, 100 - runAt) * 105
     readonly property color fur: plugin && plugin.get("colorMode", "theme") === "custom" ? plugin.get("color", "#e8a24c") : Theme.accent4
     readonly property bool hell: Angel.demon
+    readonly property bool mephistoCat: Theme.mephisto && !hell
+    readonly property bool popupMode: pixel >= Theme.u * 3
+    readonly property real ps: Theme.artScaleV5(Screen.devicePixelRatio)
+    readonly property int mephistoW: Math.round((popupMode ? 120 : 44) * ps)
+    readonly property int mephistoH: Math.round((popupMode ? 68 : 26) * ps)
+    readonly property int mephistoIdx: pace === "idle" ? (frame % 2) : (2 + (frame % 5))
     property color ink: fur
     // a cat in a popup takes the bar cat's frames, so the two walk and sleep in step (#82)
     property Item master: null
@@ -28,26 +35,44 @@ Item {
     // shown on a screen: a cat in a closed popup or tucked bar stands still
     readonly property bool onScreen: visible && !Motion.still && !!Window.window && Window.window.visible && Window.window.height > 4
 
-    implicitWidth: hell ? cerberus.width : sprite.width
-    implicitHeight: (hell ? cerberus.height : sprite.height) + pixel
+    implicitWidth: mephistoCat ? mephistoW : (hell ? cerberus.width : sprite.width)
+    implicitHeight: mephistoCat ? mephistoH : ((hell ? cerberus.height : sprite.height) + pixel)
 
     Timer {
         interval: Math.max(50, root.frameMs)
-        running: root.pace !== "idle" && root.onScreen && !root.master
+        running: root.pace !== "idle" && root.onScreen && !root.master && (!root.mephistoCat || Config.appearance.mephistoAnim)
         repeat: true
         onTriggered: root.frame = (root.frame + 1) % 5
     }
     Timer {
-        // slow zzz blink while asleep (paused in reduced motion; the Cerberus sleeps without it)
-        interval: 700
-        running: root.pace === "idle" && root.onScreen && !Motion.calm && !root.hell && !root.master
+        // slow zzz / breathing blink while asleep (paused in reduced motion; the Cerberus sleeps without it)
+        interval: root.mephistoCat ? 950 : 700
+        running: root.pace === "idle" && root.onScreen && !Motion.calm && !root.hell && !root.master && (!root.mephistoCat || Config.appearance.mephistoAnim)
         repeat: true
         onTriggered: root.frame = (root.frame + 1) % 2
     }
 
+    Item {
+        id: mephistoClip
+        visible: root.mephistoCat
+        width: root.mephistoW
+        height: root.mephistoH
+        clip: true
+        Image {
+            x: -root.mephistoIdx * mephistoClip.width
+            y: 0
+            width: mephistoClip.width * 7
+            height: mephistoClip.height
+            source: mephistoClip.visible ? Qt.resolvedUrl(Quickshell.shellPath(root.popupMode ? "assets/mephisto/cat_infernal_popup.png" : "assets/mephisto/cat_infernal_bar.png")) : ""
+            sourceSize: root.popupMode ? Qt.size(840, 68) : Qt.size(308, 26)
+            smooth: false
+            mipmap: false
+        }
+    }
+
     PxIcon {
         id: sprite
-        visible: !root.hell
+        visible: !root.hell && !root.mephistoCat
         pixel: root.pixel
         bitmap: !visible ? Frames.sleep : root.pace === "idle" ? Frames.sleep.map((r, i) => root.frame === 1 && i < 2 ? r.replace(/y/g, ".") : r) : Frames.run(root.frame)
         // "from the theme": the fur of the bar's icons (their 'f'), so the cat reads as one of them

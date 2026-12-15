@@ -82,8 +82,35 @@ Item {
                 required property int index
                 readonly property var modelData: root.list[index] || ({})
                 readonly property bool active: modelData.is_active
-                // looks inactive while the animation is still flying here
-                readonly property bool lit: active && anim.hiddenIndex !== index
+                readonly property bool mephistoWs: Theme.mephisto && !root.barInk
+                readonly property real sealPs: Theme.artScaleV5(Screen.devicePixelRatio)
+                readonly property int sealSz: Theme.snapPx(28 * sealPs, Screen.devicePixelRatio)
+                // looks inactive while the classic animation is still flying here (Mephisto uses its own 5-frame heat transfer)
+                readonly property bool lit: active && (mephistoWs || anim.hiddenIndex !== index)
+                property int heatStep: active ? 4 : 0
+                onActiveChanged: {
+                    if (!mephistoWs)
+                        return;
+                    if (!Config.appearance.mephistoAnim || Motion.calm) {
+                        heatStep = active ? 4 : 0;
+                    } else {
+                        heatTimer.restart();
+                    }
+                }
+                Timer {
+                    id: heatTimer
+                    interval: 45
+                    repeat: true
+                    onTriggered: {
+                        const target = cell.active ? 4 : 0;
+                        if (cell.heatStep < target)
+                            cell.heatStep++;
+                        else if (cell.heatStep > target)
+                            cell.heatStep--;
+                        if (cell.heatStep === target)
+                            stop();
+                    }
+                }
                 readonly property alias heartItem: heart
                 readonly property var wins: Niri.sortedWindows(Niri.windowsOn(modelData.id))
                 readonly property bool occupied: wins.length > 0
@@ -91,8 +118,8 @@ Item {
                 readonly property bool showIcons: style !== "hearts" && occupied
                 readonly property bool showHeart: style !== "icons" || !occupied
                 readonly property var icons: wins.slice(0, Math.max(1, Config.bar.workspaceIcons))
-                width: (showHeart ? heart.width : 0) + (showIcons ? iconRow.width + (showHeart ? Theme.u * 2 : 0) : 0) + Theme.u * 4
-                height: Math.max(heart.height, Theme.u * 9) + Theme.u * 4
+                width: (showHeart ? (mephistoWs ? sealSz : heart.width) : 0) + (showIcons ? iconRow.width + (showHeart ? Theme.u * 2 : 0) : 0) + (mephistoWs ? 4 : Theme.u * 4)
+                height: mephistoWs ? Math.max(sealSz, Theme.u * 15) : Math.max(heart.height, Theme.u * 9) + Theme.u * 4
 
                 // active workspace gets a soft plate when icons are shown
                 Rectangle {
@@ -100,15 +127,15 @@ Item {
                     anchors.fill: parent
                     anchors.topMargin: Theme.u
                     anchors.bottomMargin: Theme.u
-                    color: root.barInk ? (cell.lit ? Theme.hellBarActive : mouse.containsMouse ? Theme.hellBarHover : "transparent") : cell.lit ? Qt.alpha(Theme.accent, 0.28) : mouse.containsMouse ? Qt.alpha(Theme.accent, 0.12) : "transparent"
-                    border.width: cell.lit && !root.barInk ? Math.max(1, Theme.u / 2) : 0
-                    border.color: Theme.accent
+                    color: root.barInk ? (cell.lit ? Theme.hellBarActive : mouse.containsMouse ? Theme.hellBarHover : "transparent") : cell.mephistoWs ? (cell.lit ? "#331714" : mouse.containsMouse ? "#241719" : "#171012") : cell.lit ? Qt.alpha(Theme.accent, 0.28) : mouse.containsMouse ? Qt.alpha(Theme.accent, 0.12) : "transparent"
+                    border.width: (cell.lit || cell.mephistoWs) && !root.barInk ? Math.max(1, Theme.u / 2) : 0
+                    border.color: cell.mephistoWs ? (cell.lit ? Theme.accent : "#3d2a28") : Theme.accent
                 }
                 Row {
                     id: iconRow
                     visible: cell.showIcons
                     anchors.verticalCenter: parent.verticalCenter
-                    x: (cell.showHeart ? heart.x + heart.width + Theme.u * 2 : Theme.u * 2)
+                    x: (cell.showHeart ? (cell.mephistoWs ? 2 + cell.sealSz : heart.x + heart.width) + Theme.u * 2 : Theme.u * 2)
                     spacing: Theme.u
                     Repeater {
                         model: cell.showIcons ? cell.icons : []
@@ -130,9 +157,27 @@ Item {
                     }
                 }
 
+                // Mephisto circular forged-iron seal with Roman numeral (28x28, 5 distinct states + 5-frame heat transfer)
+                Image {
+                    visible: cell.showHeart && cell.mephistoWs
+                    x: 2
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: cell.sealSz
+                    height: cell.sealSz
+                    readonly property int romanIdx: Math.max(1, Math.min(10, cell.index + 1))
+                    readonly property string sealState: cell.modelData.is_urgent ? "urgent"
+                        : cell.heatStep > 0 ? ("heat_" + cell.heatStep)
+                        : mouse.containsMouse ? "hover"
+                        : cell.occupied ? "occupied"
+                        : "empty"
+                    source: visible ? Qt.resolvedUrl("../../../assets/mephisto/ws/ws_" + romanIdx + "_" + sealState + ".png") : ""
+                    smooth: false
+                    mipmap: false
+                }
+
                 WsSprite {
                     id: heart
-                    visible: cell.showHeart
+                    visible: cell.showHeart && !cell.mephistoWs
                     x: Theme.u * 2
                     anchors.verticalCenter: parent.verticalCenter
                     pixel: Theme.u
@@ -189,12 +234,15 @@ Item {
     Connections {
         target: Shell
         function onHeartDemo(from, to) {
+            if (Theme.mephisto && !root.barInk)
+                return;
             if (from >= 0 && to >= 0 && from < root.list.length && to < root.list.length)
                 anim.play(from, to);
         }
     }
     WsAnimator {
         id: anim
+        visible: !Theme.mephisto || root.barInk
         x: row.x
         y: row.y
         width: row.width
@@ -218,12 +266,118 @@ Item {
 
     // "bar" popup mode: the workspace name pops out next to the hearts, on top of the bar
     property string flashText: ""
+    // Mephisto taskbar workspace-switch animation: pixel ember arc flying from old seal to new seal
+    // with 3-step trailing sparks and a brief arrival heat ring (zero queue on rapid switches).
+    Item {
+        id: mephistoArc
+        visible: Theme.mephisto && !root.barInk && sparkProg > 0 && sparkProg < 1
+        anchors.fill: row
+        z: 8
+
+        property real fromX: 0
+        property real fromY: 0
+        property real toX: 0
+        property real toY: 0
+        property real sparkProg: 0
+
+        function launch(fromIdx, toIdx) {
+            if (!Theme.mephisto || root.barInk || !Config.appearance.mephistoAnim || Motion.calm)
+                return;
+            if (fromIdx < 0 || toIdx < 0 || fromIdx === toIdx)
+                return;
+            row.forceLayout();
+            const c0 = cells.itemAt(fromIdx);
+            const c1 = cells.itemAt(toIdx);
+            if (!c0 || !c1)
+                return;
+            fromX = c0.x + c0.width / 2;
+            fromY = c0.y + c0.height / 2;
+            toX = c1.x + c1.width / 2;
+            toY = c1.y + c1.height / 2;
+            sparkAnim.restart();
+        }
+
+        function arcX(t) {
+            const cl = Math.max(0, Math.min(1, t));
+            return Math.round(fromX + (toX - fromX) * cl);
+        }
+        function arcY(t) {
+            const cl = Math.max(0, Math.min(1, t));
+            const lift = root.vertical ? 0 : Math.sin(cl * Math.PI) * 6;
+            return Math.round(fromY + (toY - fromY) * cl - lift);
+        }
+
+        NumberAnimation {
+            id: sparkAnim
+            target: mephistoArc
+            property: "sparkProg"
+            from: 0.01
+            to: 1.0
+            duration: Motion.ms(210)
+            easing.type: Easing.OutQuad
+        }
+
+        // Trailing pixel embers (3 discrete stepped sparks behind the lead ember)
+        Repeater {
+            model: [
+                { lag: 0.18, sz: 2, col: "#9c341a" },
+                { lag: 0.11, sz: 3, col: "#d45c2a" },
+                { lag: 0.05, sz: 4, col: "#e09648" }
+            ]
+            Rectangle {
+                required property var modelData
+                readonly property real t: mephistoArc.sparkProg - modelData.lag
+                visible: t > 0.01 && t < 0.96
+                x: mephistoArc.arcX(t) - Math.floor(width / 2)
+                y: mephistoArc.arcY(t) - Math.floor(height / 2)
+                width: modelData.sz
+                height: modelData.sz
+                color: modelData.col
+            }
+        }
+
+        // Lead pixel ember core
+        Rectangle {
+            visible: mephistoArc.sparkProg < 0.92
+            x: mephistoArc.arcX(mephistoArc.sparkProg) - 3
+            y: mephistoArc.arcY(mephistoArc.sparkProg) - 3
+            width: 6
+            height: 6
+            color: "#d45c2a"
+            Rectangle {
+                anchors.centerIn: parent
+                width: 4
+                height: 4
+                color: "#f0c472"
+            }
+        }
+
+        // Brief arrival heat burst ring around the destination seal
+        Rectangle {
+            readonly property real burst: Math.max(0, (mephistoArc.sparkProg - 0.65) / 0.35)
+            visible: burst > 0 && burst < 1
+            readonly property int sz: Math.round(24 + burst * 10)
+            x: Math.round(mephistoArc.toX - sz / 2)
+            y: Math.round(mephistoArc.toY - sz / 2)
+            width: sz
+            height: sz
+            color: "transparent"
+            border.width: 1
+            border.color: "#e09648"
+            opacity: 1.0 - burst
+        }
+    }
+
     Connections {
         target: Niri
         function onWorkspaceActivated(ws, focused) {
             if (ws.output !== root.screenName)
                 return;
-            anim.play(root.previousIndex, root.list.findIndex(w => w.id === ws.id));
+            const toIdx = root.list.findIndex(w => w.id === ws.id);
+            if (!Theme.mephisto || root.barInk)
+                anim.play(root.previousIndex, toIdx);
+            else
+                mephistoArc.launch(root.previousIndex, toIdx);
             if (Config.workspaces.popupMode !== "bar" || root.vertical)
                 return;
             const names = Config.workspaces.names || {};
@@ -248,7 +402,7 @@ Item {
             text: "✧ " + root.flashText
             horizontalAlignment: Text.AlignHCenter
             elide: Text.ElideRight
-            color: root.barInk ? Theme.hellPlate : Theme.selectText
+            color: root.barInk ? Theme.hellPlate : Theme.mephisto ? "#f2e8de" : Theme.selectText
             font.bold: true
         }
     }

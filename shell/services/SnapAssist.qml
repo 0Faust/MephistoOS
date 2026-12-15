@@ -181,8 +181,8 @@ Singleton {
         }
     }
     Connections {
-        target: Theme
-        function onDesktop10Changed() {
+        target: Config.settingsUi
+        function onSkinChanged() {
             root.dismiss();
             root.bar = null;
             root.filling = {};

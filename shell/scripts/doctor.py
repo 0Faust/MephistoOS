@@ -16,9 +16,11 @@ import sys
 from pathlib import Path
 
 HOME = Path.home()
-LIVE_DIR = HOME / ".config/quickshell/angelos"
-REPO_ROOT = HOME / "MephistoOS-Dotfiles"
-SETTINGS = HOME / ".config/angelos/settings.json"
+CONFIG_DIR = Path(os.environ.get("MEPHISTO_CONFIG_DIR") or (HOME / ".config/mephistoos"))
+LIVE_DIR = CONFIG_DIR
+REPO_ROOT = Path(__file__).resolve().parents[2]
+UNIT = os.environ.get("MEPHISTO_UNIT", "mephistoos.service")
+SETTINGS = CONFIG_DIR / "settings.json"
 
 
 def run(cmd: list[str], timeout: float = 5.0) -> tuple[int, str]:
@@ -91,7 +93,7 @@ def check_niri() -> dict:
 
 def check_services() -> dict:
     sys_svcs = ["NetworkManager.service", "bluetooth.service"]
-    usr_svcs = ["pipewire.service", "angelos.service"]
+    usr_svcs = ["pipewire.service"]
     states = {}
     bad = []
     for s in sys_svcs:
@@ -106,9 +108,13 @@ def check_services() -> dict:
         states[s] = st
         if rc != 0:
             bad.append(f"{s}={st}")
+    shell_rc, _ = run(["pgrep", "-u", str(os.getuid()), "-f", "qs -p"])
+    states["shell"] = "active" if shell_rc == 0 else "inactive"
+    if shell_rc != 0:
+        bad.append("shell=inactive")
     if bad:
         return {"ok": False, "level": "warn", "states": states, "detail": "inactive: " + ", ".join(bad)}
-    return {"ok": True, "level": "ok", "states": states, "detail": "NM, Bluetooth, PipeWire, angelos active"}
+    return {"ok": True, "level": "ok", "states": states, "detail": "NM, Bluetooth, PipeWire, shell active"}
 
 
 def check_settings() -> dict:
@@ -132,7 +138,7 @@ def check_settings() -> dict:
 
 
 def check_journal() -> dict:
-    rc, out = run(["journalctl", "--user", "-u", "angelos.service", "--since", "10 minutes ago", "--no-pager"])
+    rc, out = run(["journalctl", "--user", "-u", UNIT, "--since", "10 minutes ago", "--no-pager"])
     if rc != 0:
         return {"ok": True, "level": "ok", "errors": 0, "detail": "journalctl unavailable"}
     errs = [
@@ -147,7 +153,7 @@ def check_journal() -> dict:
 
 def check_repo() -> dict:
     if not (REPO_ROOT / ".git").exists():
-        return {"ok": True, "level": "ok", "detail": "no local dotfiles repo at ~/MephistoOS"}
+        return {"ok": True, "level": "ok", "detail": "no local git repo"}
     rc, branch = run(["git", "-C", str(REPO_ROOT), "rev-parse", "--abbrev-ref", "HEAD"])
     _, dirty = run(["git", "-C", str(REPO_ROOT), "status", "--porcelain"])
     n_dirty = len([l for l in dirty.splitlines() if l.strip()])
@@ -162,10 +168,10 @@ def check_repo() -> dict:
 
 
 def check_full_static() -> dict:
-    script = REPO_ROOT / ".config/quickshell/angelos/tests/qml-singleton-cycles.py"
+    script = REPO_ROOT / "shell/tests/qml-singleton-cycles.py"
     if not script.is_file():
         return {"ok": True, "level": "ok", "detail": "cycle checker not found"}
-    rc, out = run(["python3", str(script), str(REPO_ROOT / ".config/quickshell/angelos")], timeout=15.0)
+    rc, out = run(["python3", str(script), str(REPO_ROOT / "shell")], timeout=15.0)
     if rc == 0:
         return {"ok": True, "level": "ok", "detail": out.splitlines()[-1] if out else "0 singleton cycles"}
     return {"ok": False, "level": "fail", "detail": out.splitlines()[0][:140] if out else "cycle check failed"}

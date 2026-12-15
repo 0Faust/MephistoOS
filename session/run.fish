@@ -70,7 +70,7 @@ chmod 700 $session $session/run
 # Copy the live AngelOS profile into the temporary HOME (read-only source,
 # no secrets).  Absolute wallpaper paths keep working because they point at
 # the real Pictures folder.
-python3 $repo/session/copy_config.py $host_home $session/home
+python3 $repo/session/copy_config.py --nested $host_home $session/home
 
 set -gx HOME $session/home
 set -gx XDG_RUNTIME_DIR $session/run
@@ -78,7 +78,11 @@ set -gx XDG_CONFIG_HOME $session/home/.config
 set -e NIRI_SOCKET
 set -gx DBUS_SYSTEM_BUS_ADDRESS unix:path=$session/run/unavailable-system-bus
 set -gx MEPHISTO_SHELL $repo/shell
+# copy_config.py writes the nested profile into ~/.config/angelos; point the
+# shell at it so the nested session uses the copied profile and plugins.
+set -gx MEPHISTO_CONFIG_DIR $session/home/.config/angelos
 set -gx MEPHISTO_STATE_DIR $session/home/.local/state/angelos
+set -gx MEPHISTO_CACHE_DIR $session/home/.cache/angelos
 set -gx MEPHISTO_CLIPBOARD_DIR $MEPHISTO_STATE_DIR/clipboard
 set -gx XDG_STATE_HOME $session/state
 set -gx XDG_DATA_HOME $session/data

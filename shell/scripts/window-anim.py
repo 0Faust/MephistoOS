@@ -20,10 +20,11 @@ import toml_txn  # noqa: E402
 TARGET = REPO / "session" / "umbriel-desktop.toml"
 SECTIONS = {"open": "animation.windows_in", "close": "animation.windows_out"}
 PRESETS = {
-    "open": ["default", "off", "popin", "zoom", "slide", "fade"],
-    "close": ["default", "off", "fade", "slide", "popin", "zoom"],
+    "open": ["mephisto", "default", "off", "popin", "zoom", "slide", "fade"],
+    "close": ["mephisto", "default", "off", "fade", "slide", "popin", "zoom"],
 }
-BASE_MS = {"open": 240, "close": 200}
+BASE_MS = {"open": 260, "close": 240}
+MEPHISTO_EFFECTS = {"open": "mephisto_win_in", "close": "mephisto_win_out"}
 
 
 def clamp_speed(speed: float) -> float:
@@ -38,6 +39,10 @@ def read_state() -> dict:
         sec = anim.get(key) or {}
         if sec.get("enabled") is False:
             out[kind] = {"preset": "off", "speed": 1.0, "ms": 0}
+        elif str(sec.get("effect", "")) == MEPHISTO_EFFECTS[kind]:
+            ms = int(sec.get("duration_ms", BASE_MS[kind]))
+            speed = round(BASE_MS[kind] / max(1, ms), 2)
+            out[kind] = {"preset": "mephisto", "speed": speed, "ms": ms}
         else:
             style = str(sec.get("style", "default"))
             if style not in PRESETS[kind]:
@@ -53,12 +58,17 @@ def set_anim(kind: str, preset: str, speed: float = 1.0) -> str:
         raise ValueError(f"unknown kind: {kind}")
     sp = clamp_speed(speed)
     if preset == "off":
-        updates: dict[str, object] = {"enabled": False}
+        updates: dict[str, object] = {"enabled": False, "effect": None}
+    elif preset == "mephisto":
+        curve = "ease-out-cubic" if kind == "open" else "ease-out-quad"
+        style = "popin" if kind == "open" else "fade"
+        ms = max(80, round(BASE_MS[kind] / sp))
+        updates = {"enabled": True, "style": style, "effect": MEPHISTO_EFFECTS[kind], "curve": curve, "duration_ms": ms}
     else:
         style = preset if preset in ("popin", "zoom", "slide", "fade") else ("popin" if kind == "open" else "fade")
         curve = "ease-out-cubic" if kind == "open" else "ease-out-quad"
         ms = max(40, round(BASE_MS[kind] / sp))
-        updates = {"enabled": True, "style": style, "curve": curve, "duration_ms": ms}
+        updates = {"enabled": True, "style": style, "effect": None, "curve": curve, "duration_ms": ms}
     text = TARGET.read_text(encoding="utf-8") if TARGET.exists() else ""
     updated = toml_txn.upsert_section_keys(text, SECTIONS[kind], updates)
     if updated == text:

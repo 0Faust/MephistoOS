@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.config
 import qs.services
 import qs.widgets
@@ -30,6 +31,7 @@ Item {
         hpad: root.hpad
         barInk: root.barInk
         icon: "gauge"
+        iconSource: Theme.mephisto && !root.barInk ? Qt.resolvedUrl(Quickshell.shellPath("assets/mephisto/tray/speedtest.png")) : ""
         text: Speed.running ? "…" : ""
         checked: popup.visible
         onClicked: popup.toggle()

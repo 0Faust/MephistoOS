@@ -78,11 +78,40 @@ Item {
     implicitHeight: bare ? col.implicitHeight : fluent ? col.y + col.implicitHeight + Theme.u * (pixelLayout ? 5 : 4) : card.y + col.implicitHeight + Theme.pad * 2
 
     // ---- the MephistoOS look: one raised card, the caption inside ----
+    BorderImage {
+        visible: Theme.mephisto && root.angel && !root.bare && root.outlined
+        width: root.width
+        height: root.height
+        source: visible ? Qt.resolvedUrl("../assets/mephisto/btn_idle.png") : ""
+        border { left: 6; top: 6; right: 6; bottom: 6 }
+        horizontalTileMode: BorderImage.Stretch
+        verticalTileMode: BorderImage.Stretch
+        smooth: false
+    }
     PxBox {
-        visible: root.angel && !root.bare && root.outlined
+        visible: !Theme.mephisto && root.angel && !root.bare && root.outlined
         width: root.width
         height: root.height
         color: Theme.mix(Theme.toneOf(root.settingsSkin, "face"), Theme.toneOf(root.settingsSkin, "faceAlt"), 0.6)
+    }
+    // Mephisto: forged iron header strip & ember hairline inside every Settings group card
+    Rectangle {
+        visible: Theme.mephisto && root.angel && !root.bare && head.visible
+        x: Theme.u * 4
+        y: Theme.u * 4
+        width: Math.max(0, root.width - Theme.u * 8)
+        height: head.height + Theme.u * 3
+        color: "#1a1214"
+        opacity: 0.78
+    }
+    Rectangle {
+        visible: Theme.mephisto && root.angel && !root.bare && head.visible
+        x: Theme.u * 4
+        y: Theme.u * 4 + head.height + Theme.u * 3
+        width: Math.max(0, root.width - Theme.u * 8)
+        height: 1
+        color: "#b85828"
+        opacity: 0.65
     }
     // Relic: engraved header plate & gold hairline divider inside every Settings group card
     Rectangle {

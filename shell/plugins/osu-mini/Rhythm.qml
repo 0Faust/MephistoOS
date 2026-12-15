@@ -8,7 +8,7 @@ import qs.config
 import qs.services
 import qs.widgets
 import "RhythmCore.js" as Core
-import "../../modules/halo/HaloCat.js" as Kitty
+import "HaloCat.js" as Kitty
 
 // osu!mini's rhythm mode: two drums under the track that plays now, no maps, nothing
 // downloaded. D (left) on the sung words — services/Lyrics' synced lines, each word when the

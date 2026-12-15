@@ -5,6 +5,7 @@ import QtMultimedia
 import Qt.labs.folderlistmodel
 import Quickshell
 import qs.config
+import Quickshell.Io
 import qs.services
 import qs.widgets
 
@@ -45,6 +46,8 @@ Item {
     readonly property bool sharp: st.sharp !== false
     readonly property bool polaroid: st.mat === "polaroid"
     readonly property bool seen: root.visible && !Shell.hiddenScreen(root.screenName)
+    property bool fileExists: false
+    readonly property bool missing: !slideshow && file !== "" && !fileExists
 
     // ---- the mat around the picture ----
     readonly property int matSide: polaroid ? Theme.u * 4 : 0
@@ -58,6 +61,29 @@ Item {
     readonly property size pic: slideshow ? Qt.size(side, Math.round(side * 3 / 4)) : video ? videoBox.fitted : gifSize
     implicitWidth: ok ? pic.width + matSide * 2 : Theme.u * 80
     implicitHeight: ok ? pic.height + matSide + matBottom : empty.implicitHeight + Theme.u * 8
+
+    Process {
+        id: fileCheck
+        running: false
+        command: ["test", "-e", root.file]
+        onExited: code => root.fileExists = code === 0
+    }
+    Timer {
+        id: fileCheckDelay
+        interval: 10
+        repeat: false
+        onTriggered: if (root.file)
+            fileCheck.running = true
+        else
+            root.fileExists = false
+    }
+    function refreshFile() {
+        fileCheck.running = false;
+        root.fileExists = false;
+        fileCheckDelay.restart();
+    }
+    Component.onCompleted: refreshFile()
+    onFileChanged: refreshFile()
 
     Rectangle {
         visible: root.polaroid && root.ok
@@ -94,7 +120,7 @@ Item {
         Loader {
             id: holder
             anchors.fill: parent
-            active: !root.slideshow && !root.video
+            active: !root.slideshow && !root.video && root.fileExists
             sourceComponent: AnimatedImage {
                 visible: root.gifOk
                 asynchronous: true
@@ -122,7 +148,7 @@ Item {
         Loader {
             id: videoBox
             anchors.fill: parent
-            active: root.video
+            active: root.video && root.fileExists
             readonly property bool ok: !!item && item.ok
             readonly property size fitted: item ? item.fitted : Qt.size(root.side, root.side)
             sourceComponent: Item {
@@ -252,7 +278,7 @@ Item {
     readonly property bool cached: loops > 0
     onCachedChanged: {
         holder.active = false;
-        holder.active = Qt.binding(() => !root.slideshow && !root.video);
+        holder.active = Qt.binding(() => !root.slideshow && !root.video && root.fileExists);
     }
     readonly property AnimatedImage gif: holder.item
     readonly property int status: gif ? gif.status : AnimatedImage.Null
@@ -292,7 +318,7 @@ Item {
         spacing: Theme.u * 2
         PxIcon {
             anchors.horizontalCenter: parent.horizontalCenter
-            name: root.status === AnimatedImage.Error ? "heartBroken" : root.slideshow ? "folder" : "image"
+            name: root.missing || root.status === AnimatedImage.Error ? "heartBroken" : root.slideshow ? "folder" : "image"
         }
         PxText {
             width: parent.width
@@ -300,7 +326,7 @@ Item {
             wrapMode: Text.Wrap
             kind: "tiny"
             dim: true
-            text: root.slideshow ? (root.st.folder ? I18n.t("в папке нет картинок", "No pictures in the folder") : I18n.t("выбери папку: ПКМ → Слайд-шоу из папки…", "Choose a folder: right-click → Slideshow from a folder…")) : root.status === AnimatedImage.Error ? I18n.t("картинка не открылась — выбери другую: ПКМ → Выбрать картинку…", "The picture did not open: right-click → Choose a picture…") : root.status === AnimatedImage.Loading ? I18n.t("загружаю…", "Loading…") : I18n.t("выбери картинку: ПКМ → Выбрать картинку…", "Choose a picture: right-click → Choose a picture…")
+            text: root.slideshow ? (root.st.folder ? I18n.t("в папке нет картинок", "No pictures in the folder") : I18n.t("выбери папку: ПКМ → Слайд-шоу из папки…", "Choose a folder: right-click → Slideshow from a folder…")) : root.missing || root.status === AnimatedImage.Error ? I18n.t("картинка не открылась — выбери другую: ПКМ → Выбрать картинку…", "The picture did not open: right-click → Choose a picture…") : root.status === AnimatedImage.Loading ? I18n.t("загружаю…", "Loading…") : I18n.t("выбери картинку: ПКМ → Выбрать картинку…", "Choose a picture: right-click → Choose a picture…")
         }
     }
 }

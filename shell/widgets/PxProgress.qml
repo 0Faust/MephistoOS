@@ -35,8 +35,8 @@ Item {
         id: trough
         anchors.fill: parent
         sunken: true
-        color: Theme.relic ? Theme.lo : Theme.sunken
-        edgeColor: Theme.edge
+        color: Theme.mephisto ? "#0e090b" : Theme.relic ? Theme.lo : Theme.sunken
+        edgeColor: Theme.mephisto ? "#4e3d40" : Theme.edge
         hell: Theme.hell
 
         Item {
@@ -107,8 +107,50 @@ Item {
                     }
                 }
             }
+            // Mephisto: forged obsidian trough with molten lava flow & iron ribs
+            Item {
+                visible: Theme.mephisto && root.shown > 0
+                width: Math.max(Theme.u, Math.round(well.width * root.shown))
+                height: well.height
+                clip: true
+                Rectangle {
+                    anchors.fill: parent
+                    gradient: Gradient {
+                        orientation: Gradient.Horizontal
+                        GradientStop { position: 0.0; color: "#8f220e" }
+                        GradientStop { position: 0.65; color: "#ff7a18" }
+                        GradientStop { position: 1.0; color: "#ffd060" }
+                    }
+                }
+                Rectangle {
+                    width: parent.width
+                    height: 1
+                    color: "#ffe49c"
+                    opacity: 0.72
+                }
+                Rectangle {
+                    anchors.bottom: parent.bottom
+                    width: parent.width
+                    height: 1
+                    color: "#2b0a06"
+                    opacity: 0.65
+                }
+                Row {
+                    anchors.fill: parent
+                    spacing: Theme.u * 7
+                    Repeater {
+                        model: Math.max(0, Math.floor(well.width / (Theme.u * 8)))
+                        Rectangle {
+                            width: Theme.u
+                            height: well.height
+                            color: "#12090b"
+                            opacity: 0.62
+                        }
+                    }
+                }
+            }
             Row {
-                visible: !Theme.relic
+                visible: !Theme.relic && !Theme.mephisto
                 spacing: well.gap
                 height: parent.height
                 Repeater {
@@ -134,7 +176,7 @@ Item {
             }
             // nothing filled yet but working: three blocks walk the trough
             Row {
-                visible: !Theme.relic && root.busy && well.lit === 0
+                visible: !Theme.relic && !Theme.mephisto && root.busy && well.lit === 0
                 spacing: well.gap
                 height: parent.height
                 x: (sweep.at - 3) * (well.block + well.gap)

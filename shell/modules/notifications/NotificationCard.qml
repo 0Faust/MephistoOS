@@ -20,7 +20,7 @@ PxWindow {
     icon: critical ? "warn" : "bell"
     compact: true
     decor: false
-    implicitHeight: titleHeight + body.implicitHeight + Theme.pad * 2 + Theme.u * 8
+    implicitHeight: titleHeight + body.implicitHeight + Theme.pad * 2 + Theme.u * 8 + (Theme.mephisto ? 12 : 0)
     onCloseClicked: Notifs.close(notification)
 
     // pop in with a small overshoot
@@ -203,7 +203,16 @@ PxWindow {
             Rectangle {
                 height: parent.height - Theme.u * 2
                 width: (parent.width - Theme.u * 2) * root.remaining
-                color: Theme.relic ? Theme.relicCrimson : Theme.accent
+                color: Theme.mephisto ? "#240e0e" : Theme.relic ? Theme.relicCrimson : Theme.accent
+                clip: true
+                Image {
+                    visible: Theme.mephisto && parent.width > 0
+                    anchors.fill: parent
+                    source: visible ? Qt.resolvedUrl("../../assets/mephisto/lava_fill.png") : ""
+                    fillMode: Image.TileHorizontally
+                    smooth: false
+                    mipmap: false
+                }
                 Rectangle {
                     visible: Theme.relic && parent.width > 0
                     width: parent.width

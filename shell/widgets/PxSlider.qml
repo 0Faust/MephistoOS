@@ -81,31 +81,35 @@ Item {
         anchors.right: valueLabel.visible ? valueLabel.left : parent.right
         anchors.rightMargin: valueLabel.visible ? Theme.u * 4 : 0
         anchors.verticalCenter: parent.verticalCenter
-        height: root.flatChrome ? 4 : Theme.u * 6
+        height: root.flatChrome ? 4 : Theme.mephisto ? 12 : Theme.u * 6
         flat: root.flatChrome || root.p5 || Theme.zine
         outline: !root.flatChrome
         sunken: true
-        color: root.flatChrome ? Theme.edge : Theme.toneOf(root.settingsSkin, "sunken")
+        color: root.flatChrome ? Theme.edge : Theme.mephisto ? "#0a0607" : Theme.toneOf(root.settingsSkin, "sunken")
+        edgeColor: Theme.mephisto ? "#3d2a28" : Theme.toneOf(root.settingsSkin, "edge")
 
         Rectangle {
             x: 0
             y: 0
             height: parent.height - track.inset * 2
-            width: Math.max(0, thumb.x + thumb.width / 2 - track.inset)
-            color: Theme.mephisto ? Theme.mephistoFlame[1] : Theme.relic ? Theme.relicCrimson : root.fill
+            width: Math.max(0, (Theme.mephisto ? mephistoThumbImg.x + mephistoThumbImg.width / 2 : thumb.x + thumb.width / 2) - track.inset)
+            color: Theme.mephisto ? "#240e0e" : Theme.relic ? Theme.relicCrimson : root.fill
+            clip: true
+            Image {
+                visible: Theme.mephisto && parent.width > 0
+                anchors.fill: parent
+                source: visible ? Qt.resolvedUrl("../assets/mephisto/lava_fill.png") : ""
+                fillMode: Image.TileHorizontally
+                smooth: false
+                mipmap: false
+            }
             Rectangle {
                 visible: Theme.mephisto && parent.width > 0
-                anchors.verticalCenter: parent.verticalCenter
-                width: parent.width
-                height: Math.max(2, Math.round(parent.height * 0.55))
-                color: Theme.mephistoFlame[2]
-                Rectangle {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: Math.max(0, parent.width - Theme.u * 2)
-                    x: Theme.u
-                    height: Math.max(1, Theme.u)
-                    color: Theme.mephistoFlame[3]
-                }
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                width: 2
+                color: "#ffd660"
             }
             Rectangle {
                 visible: Theme.relic && parent.width > 0
@@ -138,15 +142,14 @@ Item {
     Image {
         id: mephistoThumbImg
         visible: Theme.mephisto
-        readonly property real ps: Theme.artScale(Screen.devicePixelRatio)
-        width: Theme.snapPx(10 * ps, Screen.devicePixelRatio)
-        height: Theme.snapPx(14 * ps, Screen.devicePixelRatio)
+        readonly property real ps: Theme.artScaleV5(Screen.devicePixelRatio)
+        width: Theme.snapPx(20 * ps, Screen.devicePixelRatio)
+        height: Theme.snapPx(20 * ps, Screen.devicePixelRatio)
         anchors.verticalCenter: track.verticalCenter
         x: Theme.snapPx(track.x + root.frac * (track.width - width), Screen.devicePixelRatio)
         source: visible ? Qt.resolvedUrl("../assets/mephisto/slider_thumb.png") : ""
         smooth: false
         mipmap: false
-        fillMode: Image.PreserveAspectFit
     }
     PxText {
         id: valueLabel

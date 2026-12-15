@@ -33,7 +33,7 @@ from pathlib import Path
 HOME = Path.home()
 SHELL = Path(__file__).resolve().parent.parent
 SRC = SHELL / "data/steam"
-BASE = HOME / ".local/share/angelos/steam/MephistoOS"
+BASE = Path(os.environ.get("MEPHISTO_DATA_DIR") or (HOME / ".local/share/mephistoos")) / "steam/MephistoOS"
 NAME = "MephistoOS"
 MARK = ".angelos"
 STEAMS = [HOME / ".local/share/Steam", HOME / ".steam/steam",

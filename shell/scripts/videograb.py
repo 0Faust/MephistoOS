@@ -159,7 +159,8 @@ def edit(src, start, end):
         cut = (start, length)
     # the folder from Settings → Screenshots and recording (capture.mediafixDir), as Strata's item gets it
     try:
-        folder = (json.loads((Path.home() / ".config/angelos/settings.json").read_text()).get("capture") or {}).get("mediafixDir")
+        settings = Path(os.environ.get("MEPHISTO_CONFIG_DIR") or (Path.home() / ".config/mephistoos")) / "settings.json"
+        folder = (json.loads(settings.read_text()).get("capture") or {}).get("mediafixDir")
     except (OSError, ValueError, AttributeError):
         folder = ""
     if folder:

@@ -14,6 +14,17 @@ else
 fi
 UMBRIEL_LIB="$HOME/mephisto-build-deps/wlroots020/usr/lib"
 
+for _cmd in qs python3; do
+    if ! command -v "$_cmd" >/dev/null 2>&1; then
+        echo "ERROR: required command not found: $_cmd" >&2
+        exit 1
+    fi
+done
+if [[ ! -x "$UMBRIEL" ]]; then
+    echo "ERROR: Umbriel binary not found: $UMBRIEL" >&2
+    exit 1
+fi
+
 export MEPHISTO_SHELL="$REPO/shell"
 export MEPHISTO_CONFIG_DIR="$HOME/.config/mephistoos"
 export MEPHISTO_STATE_DIR="$HOME/.local/state/mephistoos"
@@ -31,8 +42,9 @@ mkdir -p "$MEPHISTO_CONFIG_DIR" "$MEPHISTO_STATE_DIR" "$MEPHISTO_CACHE_DIR"
 LOG_DIR="$MEPHISTO_STATE_DIR"
 
 # Route PipeWire ScreenCast/Screenshot to xdg-desktop-portal-wlr for XDG_CURRENT_DESKTOP=MephistoOS only.
+# Note: xdg-desktop-portal lowercases XDG_CURRENT_DESKTOP when looking up <desktop>-portals.conf.
 PORTAL_DIR="$HOME/.config/xdg-desktop-portal"
-PORTAL_CONF="$PORTAL_DIR/MephistoOS-portals.conf"
+PORTAL_CONF="$PORTAL_DIR/mephistoos-portals.conf"
 if [[ ! -f "$PORTAL_CONF" ]]; then
     mkdir -p "$PORTAL_DIR"
     cat >"$PORTAL_CONF" <<'EOF'
@@ -48,6 +60,18 @@ if [[ ! -f "$MEPHISTO_CONFIG_DIR/settings.json" && -d "$HOME/.config/angelos" ]]
     SEED_TMP="$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/mephisto-seed.XXXXXX")"
     if python3 "$REPO/session/copy_config.py" "$HOME" "$SEED_TMP" >>"$LOG_DIR/session.log" 2>&1; then
         cp -Rn "$SEED_TMP/.config/angelos/." "$MEPHISTO_CONFIG_DIR/" 2>/dev/null || true
+        if [[ -d "$SEED_TMP/.local/share/fonts" ]]; then
+            mkdir -p "$HOME/.local/share/fonts"
+            cp -Rn "$SEED_TMP/.local/share/fonts/." "$HOME/.local/share/fonts/" 2>/dev/null || true
+        fi
+        if [[ -d "$SEED_TMP/.local/state/angelos" ]]; then
+            mkdir -p "$MEPHISTO_STATE_DIR"
+            cp -Rn "$SEED_TMP/.local/state/angelos/." "$MEPHISTO_STATE_DIR/" 2>/dev/null || true
+        fi
+        if [[ -f "$SEED_TMP/.cache/angelos/weather.json" ]]; then
+            mkdir -p "$MEPHISTO_CACHE_DIR"
+            cp -n "$SEED_TMP/.cache/angelos/weather.json" "$MEPHISTO_CACHE_DIR/weather.json" 2>/dev/null || true
+        fi
     fi
     rm -rf "$SEED_TMP"
 fi
@@ -89,6 +113,9 @@ if [[ -n "${LD_LIBRARY_PATH:-}" ]]; then
     UMBRIEL_LD="$UMBRIEL_LIB:$LD_LIBRARY_PATH"
 fi
 
+# Remember sockets that already exist so a stale or another session's socket is not picked.
+BEFORE_SOCKS="$(for c in "$RUNTIME_DIR"/umbriel-*.sock; do [[ -S "$c" ]] && printf '%s\n' "$c"; done || true)"
+
 env LD_LIBRARY_PATH="$UMBRIEL_LD" "$UMBRIEL" -c "$RUNTIME_TOML" >"$LOG_DIR/compositor.log" 2>&1 &
 COMPOSITOR_PID="$!"
 
@@ -100,10 +127,12 @@ for _ in $(seq 1 120); do
         exit 1
     fi
     for candidate in "$RUNTIME_DIR"/umbriel-*.sock; do
-        if [[ -S "$candidate" ]]; then
-            SOCK="$candidate"
-            break
+        [[ -S "$candidate" ]] || continue
+        if [[ -n "$BEFORE_SOCKS" ]] && grep -Fxq "$candidate" <<<"$BEFORE_SOCKS"; then
+            continue
         fi
+        SOCK="$candidate"
+        break
     done
     [[ -n "$SOCK" ]] && break
     sleep 0.1
@@ -120,9 +149,25 @@ WAYLAND_NAME="${WAYLAND_NAME%.sock}"
 export WAYLAND_DISPLAY="$WAYLAND_NAME"
 export UMBRIEL_SOCKET="$SOCK"
 
+# Wait briefly for Umbriel to bind its XWayland display and export DISPLAY
+# so Quickshell and apps launched from it (e.g. Steam) inherit DISPLAY.
+XWAYLAND_DISPLAY=""
+for _ in $(seq 1 40); do
+    XWAYLAND_DISPLAY="$(sed -n 's/.*Xwayland listening on DISPLAY=\(:[0-9][0-9]*\).*/\1/p' "$LOG_DIR/compositor.log" | tail -n 1)"
+    [[ -n "$XWAYLAND_DISPLAY" ]] && break
+    kill -0 "$COMPOSITOR_PID" 2>/dev/null || break
+    sleep 0.05
+done
+if [[ -z "$XWAYLAND_DISPLAY" ]] && command -v systemctl >/dev/null 2>&1; then
+    XWAYLAND_DISPLAY="$(systemctl --user show-environment 2>/dev/null | sed -n 's/^DISPLAY=//p' | head -n 1 || true)"
+fi
+if [[ -n "$XWAYLAND_DISPLAY" ]]; then
+    export DISPLAY="$XWAYLAND_DISPLAY"
+fi
+
 if command -v dbus-update-activation-environment >/dev/null 2>&1; then
     dbus-update-activation-environment --systemd \
-        WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP XDG_SESSION_TYPE \
+        WAYLAND_DISPLAY ${DISPLAY:+DISPLAY} XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP XDG_SESSION_TYPE \
         UMBRIEL_SOCKET MEPHISTO_SHELL MEPHISTO_CONFIG_DIR >/dev/null 2>&1 || true
 fi
 

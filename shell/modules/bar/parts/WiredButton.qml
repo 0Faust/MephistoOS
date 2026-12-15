@@ -22,7 +22,8 @@ PxButton {
     compact: true
     flat: true
     icon: "ethernet"
-    opacity: up ? 1 : 0.55
+    iconSource: Theme.mephisto && !barInk ? Qt.resolvedUrl("../../../assets/mephisto/tray/" + (up ? "ethernet.png" : "ethernet_off.png")) : ""
+    opacity: Theme.mephisto && !barInk ? 1 : (up ? 1 : 0.55)
     checked: pop.visible
     onClicked: pop.toggle()
 

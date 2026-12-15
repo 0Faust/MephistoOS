@@ -361,7 +361,14 @@ PanelWindow {
             anchors.fill: parent
         }
 
+        MephistoFrame {
+            visible: Theme.mephisto
+            anchors.fill: parent
+            anchors.margins: -Theme.u * 3
+            active: true
+        }
         PxBox {
+            visible: !Theme.mephisto
             anchors.fill: parent
             color: Theme.relic ? Theme.desk : Theme.panel
             prominent: Theme.relic
@@ -380,6 +387,7 @@ PanelWindow {
         // the ribbon: the title gradient, a few pixels twinkling along it
         Rectangle {
             id: ribbon
+            visible: !Theme.mephisto
             x: Theme.u * 2
             y: Theme.u * 2
             width: parent.width - Theme.u * 4

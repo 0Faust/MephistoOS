@@ -14,7 +14,7 @@ Text {
     // the P5 window's text in its own narrow face (Theme.fontP5Body), a size larger
     readonly property bool p5Body: p5 && !script && (kind === "body" || kind === "tiny")
     color: dim ? (p5 ? Theme.p5Dim : Theme.textDim) : (p5 ? Theme.p5Black : Theme.text)
-    font.family: script ? Theme.fontScript : p5Body ? Theme.fontP5Body : kind === "body" ? Theme.fontBody : kind === "mono" ? Theme.fontMono : Theme.fontTitle
+    font.family: script ? Theme.fontScript : p5Body ? Theme.fontP5Body : (Theme.mephisto && kind === "tiny") ? "Pixeloid Sans" : kind === "body" ? Theme.fontBody : kind === "mono" ? Theme.fontMono : Theme.fontTitle
     font.pixelSize: script ? Theme.scriptPx(Math.max(basePx, Theme.sizeTiny + 2)) : p5Body ? Theme.p5BodyPx(basePx) : basePx
     font.weight: p5 && kind !== "mono" ? Font.Bold : Font.Normal
     font.hintingPreference: Font.PreferFullHinting

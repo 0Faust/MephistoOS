@@ -47,9 +47,16 @@ find . -name '*.qml' -not -name RealShell.qml | sed 's|^\./||' | sort >"$T/files
 {
   sed -n '/^\/\/@ pragma/p' RealShell.qml
   grep -E '^import ' RealShell.qml
-  # every qs module the tree has, so a file's types resolve as in the real shell
-  find . -name qmldir -not -path './plugins/*' | sed 's|^\./||; s|/qmldir$||; s|/|.|g' | sort -u |
-    while read -r m; do echo "import qs.$m"; done
+  # every qs module the tree has (qmldir or a directory of .qml files), so a file's types resolve as in the real shell
+  {
+    find . -name qmldir -not -path './plugins/*' | sed 's|^\./||; s|/qmldir$||; s|/|.|g'
+    find . -mindepth 1 -maxdepth 2 -type d -not -path './plugins/*' -not -path './extras/*' -not -path './tests/*' |
+      while read -r d; do
+        if find "$d" -maxdepth 1 -name '*.qml' -print -quit | grep -q .; then
+          printf '%s\n' "${d#./}" | tr '/' '.'
+        fi
+      done
+  } | sort -u | while read -r m; do [ -n "$m" ] && echo "import qs.$m"; done
   echo 'ShellRoot {'
   echo '    Component.onCompleted: {'
   printf '        const files = ["RealShell.qml"'
