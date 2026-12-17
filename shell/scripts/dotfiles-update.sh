@@ -43,13 +43,9 @@ say() { printf '» %s\n' "$*"; }
 # the messages in the shell's language (MEPHISTO_LANG, Settings → Account), else the session's
 case "${MEPHISTO_LANG:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}" in ru*) UI=ru ;; *) UI=en ;; esac
 _() { if [[ "$UI" == ru ]]; then printf '%s' "$2"; else printf '%s' "$1"; fi; }
-OFFICIAL="https://github.com/MixaDoDs/AngelOS-Dotfiles"
-FORK="https://github.com/0Faust/MephistoOS"
-FORK_MODE=0
-CLONE_FORK=0
-# the name before 2026-09-30: installs cloned from it keep it as their origin (GitHub redirects)
-LEGACY="https://github.com/MixaDoDs/PixelStreetArt_Dotfiles_Niri"
-STATE="${XDG_STATE_HOME:-$HOME/.local/state}/angelos"
+# The official MephistoOS repository: single source for updates.
+OFFICIAL="https://github.com/0Faust/MephistoOS"
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}/mephistoos"
 CONF="${XDG_CONFIG_HOME:-$HOME/.config}"
 TXN="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)/update-txn.py"
 NIRI_BIN="${NIRI_BIN:-niri}"   # tests point it elsewhere
@@ -109,20 +105,20 @@ norm_url() {
 trusted_remote() {
   local url rec=""
   url="$(git remote get-url origin 2>/dev/null || true)"
-  [[ -f "$CONF/angelos/dotfiles-source" ]] && rec="$(sed -n 's/^remote=//p' "$CONF/angelos/dotfiles-source" | head -1)"
+  [[ -f "$CONF/mephistoos/dotfiles-source" ]] && rec="$(sed -n 's/^remote=//p' "$CONF/mephistoos/dotfiles-source" | head -1)"
   [[ -n "$url" ]] || return 1
-  [[ "$(norm_url "$url")" == "$(norm_url "$FORK")" || "$(norm_url "$url")" == "$(norm_url "$OFFICIAL")" || "$(norm_url "$url")" == "$(norm_url "$LEGACY")" ]] && return 0
+  [[ "$(norm_url "$url")" == "$(norm_url "$OFFICIAL")" ]] && return 0
   [[ -n "$rec" && "$(norm_url "$url")" == "$(norm_url "$rec")" ]]
 }
 
 find_repo() {
-  local marker="$CONF/angelos/dotfiles-source" r
+  local marker="$CONF/mephistoos/dotfiles-source" r
   if [[ -f "$marker" ]]; then
     r="$(sed -n 's/^repo=//p' "$marker" | head -1)"
     is_repo "$r" && { printf '%s\n' "$r"; return 0; }
   fi
-  for r in "$HOME/MephistoOS-Dotfiles" "$HOME/PixelStreetArt_Dotfiles_Niri" "${XDG_DATA_HOME:-$HOME/.local/share}/angelos/dotfiles" \
-           "$HOME/Projects/MephistoOS-Dotfiles" "$HOME/Projects/PixelStreetArt_Dotfiles_Niri" "$HOME/.dotfiles/PixelStreetArt_Dotfiles_Niri"; do
+  for r in "$HOME/MephistoOS" "$HOME/MephistoOS-Dotfiles" "${XDG_DATA_HOME:-$HOME/.local/share}/mephistoos/dotfiles" \
+           "$HOME/Projects/MephistoOS-Dotfiles"; do
     is_repo "$r" && { printf '%s\n' "$r"; return 0; }
   done
   return 1
@@ -192,7 +188,7 @@ system_upgrade() {
 # the new version's own word on the Quickshell it needs (its scripts/qs-version.sh)
 quickshell_fits() {
   local script state found want
-  script="$(git show "$1:.config/quickshell/angelos/scripts/qs-version.sh" 2>/dev/null)" || return 0
+  script="$(git show "$1:shell/scripts/qs-version.sh" 2>/dev/null)" || return 0
   read -r state found want < <(printf '%s\n' "$script" | sh -s 2>/dev/null || true) || true
   case "$state" in
     too-old)
@@ -203,21 +199,6 @@ quickshell_fits() {
   esac
   return 0
 }
-
-# The fork uses a separate clone and must always follow the exact trusted remote.
-if [[ "${1:-}" == --fork-check || "${1:-}" == --fork-update ]]; then
-  mode="$1"; target="${2:?fork repository}"
-  if [[ "$mode" == --fork-check && ! -e "$target" ]]; then echo "MISSING 1"; exit 0; fi
-  is_repo "$target" || { echo "ERR not a dotfiles repository"; exit 2; }
-  url="$(git -C "$target" remote get-url origin 2>/dev/null || true)"
-  upstream="$(git -C "$target" rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null || true)"
-  if [[ "$(norm_url "$url")" != "$(norm_url "$FORK")" || "$upstream" != origin/main ]]; then
-    echo "ERR untrusted fork remote or branch (expected 0Faust/MephistoOS origin/main)"; exit 4
-  fi
-  if [[ "$mode" == --fork-check ]]; then set -- --check "$target"; else FORK_MODE=1; set -- "$target"; fi
-elif [[ "${1:-}" == --clone-fork ]]; then
-  CLONE_FORK=1; set -- --clone "${2:?destination}" "$FORK"
-fi
 
 case "${1:-}" in
   --find)
@@ -264,10 +245,8 @@ case "${1:-}" in
       fi
     fi
     rm -f "$err"
-    mkdir -p -- "$CONF/angelos"
-    if (( ! CLONE_FORK )); then
-      printf 'repo=%s\nremote=%s\n' "$DEST" "$URL" >"$CONF/angelos/dotfiles-source"
-    fi
+    mkdir -p -- "$CONF/mephistoos"
+    printf 'repo=%s\nremote=%s\n' "$DEST" "$URL" >"$CONF/mephistoos/dotfiles-source"
     say "$(_ "done ♡" "готово ♡")"
     exit 0 ;;
   --restore)
@@ -324,9 +303,6 @@ up="$(git rev-parse --abbrev-ref '@{u}')"
 # commits of the clone's own: a fast-forward would lose them (a developer's working clone)
 ahead="$(own_commits)" behind="$(git rev-list --count "$old..$new")"
 rewritten="$(git rev-list --count "$new..$old")"  # upstream was force-pushed past these: drop them
-if ((FORK_MODE && rewritten > 0)); then
-  fail_early local-commits "$(_ "fork history diverged: refusing to reset it" "история форка разошлась — автоматический сброс отключён")" 7
-fi
 if ((ahead > 0 && behind == 0)); then
   fail_early local-commits "$(_ "the repository has $ahead commit(s) of its own that $up doesn't have, and nothing new came: there is nothing to update. Nothing changed. Install your own version with its installer (./install.sh)" \
                                 "в репозитории $ahead своих коммит(а/ов), которых нет в $up, а нового там нет — обновлять нечего. Ничего не менялось. Свою версию ставь её установщиком (./install.sh)")" 7
@@ -403,25 +379,6 @@ if [[ -e "$CONF/systemd/user/kit-update.path" || -L "$HOME/.local/bin/kit" || -d
   rm -f "$HOME/.local/bin/niri-game-mode.angelos-orig" "$HOME"/.local/bin/niri-game-mode.bak.*
 fi
 
-# Older fork revisions may not understand MEPHISTO_KEEP_DOTFILES_SOURCE. Preserve
-# the original channel marker even if their installer changes it or fails.
-if ((FORK_MODE)); then
-  fork_marker="$CONF/angelos/dotfiles-source"
-  fork_marker_saved=0
-  if [[ -f "$fork_marker" ]]; then
-    cp -p -- "$fork_marker" "$B/fork-source-marker"
-    fork_marker_saved=1
-  fi
-  restore_fork_marker() {
-    if ((fork_marker_saved)); then
-      mkdir -p -- "$(dirname -- "$fork_marker")"
-      cp -p -- "$B/fork-source-marker" "$fork_marker"
-    else
-      rm -f -- "$fork_marker"
-    fi
-  }
-  trap restore_fork_marker EXIT
-fi
 STAGE=install
 say "$(_ "running the installer (no packages, SDDM or services)" "запускаю установщик (без пакетов, SDDM и служб)")"
 # MEPHISTO_RESTART=shell: the running shell asks about the restart itself (UpdatePrompt);
@@ -429,7 +386,7 @@ say "$(_ "running the installer (no packages, SDDM or services)" "запуска
 # niri is validated once, below, after the wiring
 # its output goes to the log as it comes, and into the snapshot for later (install.log)
 ilog="$B/install.log"
-if ! { env MEPHISTO_KEEP_DOTFILES_SOURCE="$FORK_MODE" MEPHISTO_RESTART=shell DOTFILES_MODE=full DESKTOP_SHELL=angelos SKIP_PACKAGES=1 INSTALL_SDDM=0 INSTALL_VOXTYPE=0 \
+if ! { env MEPHISTO_RESTART=shell DOTFILES_MODE=full SKIP_PACKAGES=1 INSTALL_SDDM=0 INSTALL_VOXTYPE=0 \
          DOWNLOAD_VOXTYPE_MODEL=0 INSTALL_WALLPAPERS=0 INSTALL_FLATPAK=0 ENABLE_SERVICES=0 DOTFILES_STAMP="$STAMP" VALIDATE_NIRI=0 \
          "${kb_env[@]}" bash ./install.sh </dev/null 2>&1; } | tee "$ilog"; then
   code="${PIPESTATUS[0]}"
@@ -440,7 +397,7 @@ if ! { env MEPHISTO_KEEP_DOTFILES_SOURCE="$FORK_MODE" MEPHISTO_RESTART=shell DOT
   fail install "$(_ "the installer stopped (code $code): ${why:-no message}" "установщик остановился (код $code): ${why:-без сообщения}")" 10
 fi
 
-# The theme lives in the fork's own files now, so pc-kit is not needed at all. Remove it
+# The theme lives in MephistoOS's own files now, so pc-kit is not needed at all. Remove it
 # whole, but only after the install succeeded: a failed update leaves it in place.
 if ((kit_found)); then
   STAGE=pc-kit-cleanup
@@ -453,10 +410,10 @@ if ((kit_found)); then
 fi
 
 STAGE=niri-integration
-if [[ -f "$CONF/angelos/active" ]]; then
+if [[ -f "$CONF/mephistoos/active" ]]; then
   say "$(_ "MephistoOS is active — wiring it into niri again" "MephistoOS активен — перепроверяю интеграцию с niri")"
   # --no-validate: validated below; a failure is undone with the snapshot
-  python3 "$CONF/quickshell/angelos/scripts/switch.py" angelos --no-restart --no-validate 2>&1 ||
+  python3 "$PWD/shell/scripts/switch.py" angelos --no-restart --no-validate 2>&1 ||
     fail niri-integration "$(_ "switch.py could not wire MephistoOS into niri (see the log above)" "switch.py не смог подключить MephistoOS к niri (подробности в журнале выше)")" 11
 fi
 
@@ -470,8 +427,8 @@ fi
 say "$(_ "niri: the config is valid" "niri: конфиг валиден")"
 
 STAGE=qml-check
-if [[ -f "$CONF/quickshell/angelos/scripts/qml-check.sh" && -S "${XDG_RUNTIME_DIR:-/run/user/$UID}/${WAYLAND_DISPLAY:-wayland-1}" ]]; then
-  if ! qout="$(bash "$CONF/quickshell/angelos/scripts/qml-check.sh" "$CONF/quickshell/angelos" 2>&1)"; then
+if [[ -f "$PWD/shell/scripts/qml-check.sh" && -S "${XDG_RUNTIME_DIR:-/run/user/$UID}/${WAYLAND_DISPLAY:-wayland-1}" ]]; then
+  if ! qout="$(bash "$PWD/shell/scripts/qml-check.sh" "$PWD/shell" 2>&1)"; then
     printf '%s\n' "$qout" | tail -n 20 | sed 's/^/  /'
     why="$(printf '%s\n' "$qout" | grep -v '^[[:space:]]*$' | tail -n 1)"
     fail qml-check "$(_ "MephistoOS QML check failed: $why" "проверка QML не прошла: $why")" 13

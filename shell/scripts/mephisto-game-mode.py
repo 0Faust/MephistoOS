@@ -27,6 +27,8 @@ SETTINGS = CONFIG_DIR / "settings.json"
 FLAG_DIR = RUNTIME / "mephistoos"
 ECO_FLAG = FLAG_DIR / "eco"
 ESPORTS_FLAG = FLAG_DIR / "esports"
+GAME_FLAG = FLAG_DIR / "game"
+PREV_PROFILE = FLAG_DIR / "prev_profile"
 STATE_DIR = RUNTIME / "mephistoos-game-mode"
 STATE_FILE = STATE_DIR / "state"
 TARGET_TOML = REPO / "session" / "umbriel-desktop.toml"
@@ -53,14 +55,32 @@ def main() -> int:
     want_blur = appearance.get("blur", True) is not False
     is_eco = ECO_FLAG.exists()
     is_esports = ESPORTS_FLAG.exists()
+    is_game = GAME_FLAG.exists()
+    is_gaming = is_esports or is_game
 
-    anim_enabled = not (is_esports or is_eco or motion_off)
-    blur_enabled = False if (is_esports or is_eco) else want_blur
+    anim_enabled = not (is_gaming or is_eco or motion_off)
+    blur_enabled = False if (is_gaming or is_eco) else want_blur
 
-    write_state(is_esports)
+    write_state(is_gaming)
 
-    if is_esports:
+    if is_gaming:
+        if not PREV_PROFILE.exists():
+            try:
+                cur = subprocess.check_output(["powerprofilesctl", "get"], text=True, stderr=subprocess.DEVNULL).strip()
+                if cur and cur != "performance":
+                    FLAG_DIR.mkdir(parents=True, exist_ok=True)
+                    PREV_PROFILE.write_text(cur + "\n", encoding="utf-8")
+            except (OSError, subprocess.SubprocessError):
+                pass
         subprocess.run(["powerprofilesctl", "set", "performance"], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    elif PREV_PROFILE.exists() and not is_eco:
+        try:
+            prev = PREV_PROFILE.read_text(encoding="utf-8").strip()
+            PREV_PROFILE.unlink(missing_ok=True)
+            if prev in ("balanced", "power-saver", "performance"):
+                subprocess.run(["powerprofilesctl", "set", prev], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except OSError:
+            pass
 
     if not TARGET_TOML.exists():
         return 0

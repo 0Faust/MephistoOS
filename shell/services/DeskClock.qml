@@ -21,7 +21,9 @@ Singleton {
 
     property int walls: 0
     property int spectra: 0
-    readonly property int spectrumFps: 20
+    // calm/off modes slow the spectrum clock instead of redrawing the full-screen wallpaper window
+    // at 20 fps for subtle bars; the newest cava frame waiting in `pending` is picked up each tick
+    readonly property int spectrumFps: Motion.still ? 0 : (Motion.calm ? 10 : 20)
     readonly property int batteryFps: 24
     // a laptop on its battery (the self-test sets it by hand)
     property bool battery: Power.discharging

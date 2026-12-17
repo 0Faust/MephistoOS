@@ -118,6 +118,8 @@ Scene {
         property real maxBlock: Math.max(4, Config.wallpaper.maxBlock * root.width / 1920 * 2)
         property real style: Math.max(0, root.index)
         property size resolution: Qt.size(width, height)
+        // the screen in physical pixels; 0 (the preview's size in units) falls back to resolution
+        property size phys: Qt.size(0, 0)
         property color accent: Theme.accent
         property var titleTex: title.texture
         property size titleSize: title.size

@@ -28,10 +28,10 @@ import uuid
 from pathlib import Path
 
 CONF = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
-STATE = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local/state")) / "angelos"
-CACHE = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "angelos"
+STATE = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local/state")) / "mephistoos"
+CACHE = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "mephistoos"
 SHELL_DIR = Path(__file__).resolve().parents[1]
-SETTINGS = CONF / "angelos/settings.json"
+SETTINGS = CONF / "mephistoos/settings.json"
 ID_FILE = STATE / "telemetry-id"
 STATE_FILE = STATE / "telemetry.json"
 WALL_CACHE = CACHE / "sponsors.json"
@@ -105,13 +105,13 @@ def angelos_version():
     info = {"release": rel.get("number"), "codename": rel.get("codename", "")}
     src = {}
     try:
-        for line in (CONF / "angelos/dotfiles-source").read_text().splitlines():
+        for line in (CONF / "mephistoos/dotfiles-source").read_text().splitlines():
             if "=" in line:
                 k, v = line.split("=", 1)
                 src[k.strip()] = v.strip()
     except OSError:
         pass
-    repo = src.get("repo") or str(Path.home() / "MephistoOS-Dotfiles")
+    repo = src.get("repo") or str(Path.home() / "MephistoOS")
     if Path(repo, ".git").exists():
         info["commit"] = run(["git", "-C", repo, "log", "-1", "--format=%h %cs"])
     return info

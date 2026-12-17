@@ -377,11 +377,10 @@ Singleton {
     function hiddenScreen(name) {
         return locked || setupLocked || idleOver(name) || fullscreenOn(name);
     }
-    // a game runs (niri-game-mode's $XDG_RUNTIME_DIR/niri-game-mode/state says "game"): what only
-    // animates (the live wallpaper, the spectrum, hell's flames) stands still on every screen, the
-    // other one too, so niri draws nothing but the game. The clocks and the readings go on.
-    // Motion goes "off" for it too: the bar, the Halo, the menus without animations.
+    // a game runs (mephisto-game-mode's $XDG_RUNTIME_DIR/mephistoos-game-mode/state says "game"):
+    // what only animates (live wallpaper, spectrum, flames) pauses on every screen, and Motion goes "off".
     property bool gaming: false
+    property bool _autoGameActive: false
     onGamingChanged: Motion.gaming = gaming
     FileView {
         path: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/mephistoos-game-mode/state"
@@ -390,6 +389,58 @@ Singleton {
         onFileChanged: reload()
         onLoaded: root.gaming = text().trim() === "game"
         onLoadFailed: root.gaming = false
+    }
+
+    function _isGameWindow(w) {
+        if (!w)
+            return false;
+        const id = String(w.app_id || "").toLowerCase();
+        if (!id)
+            return false;
+        // Never treat launchers, browsers, editors, media players, or shell windows as games
+        if (/^(steam|lutris|heroic|bottles|quickshell|mephistoos|angelos|firefox|chromium|google-chrome|helium|zen|brave|vivaldi|obsidian|code|codium|antigravity|discord|vesktop|telegram|obs|com\.obsproject|mpv|vlc|pixelorama|blender|gimp|krita|foot|kitty|alacritty|wezterm|ghostty|nautilus|dolphin|thunar)$/.test(id))
+            return false;
+        if (id.startsWith("steam_app_") || id === "gamescope" || id.endsWith(".exe"))
+            return true;
+        if (/^(cs2|dota2|hl2_linux|tf_linux64|portal2_linux|left4dead2|minecraft|osu!|osu|terraria|celeste|hollow_knight|deadcells|hades|hades2|stardew|factorio|valheim|retroarch|rpcs3|pcsx2|dolphin-emu|yuzu|ryujinx|cemu|ppsspp|citra|melonds|duckstation|xonotic|supertuxkart|0ad|warthunder|cyberpunk2077|eldenring|witcher3|balatro|slaythespire|isaac|binding-of-isaac|rimworld|projectzomboid|dontstarve|subnautica|rust|apex|overwatch|valorant|league)/.test(id))
+            return true;
+        return false;
+    }
+
+    readonly property bool _gameWindowOpen: Config.ready && Config.gaming.autoMode && (Niri.windows || []).some(w => _isGameWindow(w))
+    on_GameWindowOpenChanged: {
+        if (_gameWindowOpen) {
+            autoGameOffTimer.stop();
+            if (!_autoGameActive) {
+                _autoGameActive = true;
+                _syncAutoGameFlag(true);
+            }
+        } else if (_autoGameActive) {
+            autoGameOffTimer.restart();
+        }
+    }
+    Timer {
+        id: autoGameOffTimer
+        interval: 5000
+        onTriggered: {
+            if (!root._gameWindowOpen && root._autoGameActive) {
+                root._autoGameActive = false;
+                root._syncAutoGameFlag(false);
+            }
+        }
+    }
+    Process {
+        id: autoGameSync
+    }
+    function _syncAutoGameFlag(on) {
+        if (autoGameSync.running)
+            autoGameSync.running = false;
+        autoGameSync.command = [
+            "sh", "-c",
+            'd="${XDG_RUNTIME_DIR:-/tmp}/mephistoos"; mkdir -p "$d"; if [ "$1" = 1 ]; then : > "$d/game"; else rm -f "$d/game"; fi; exec python3 "$2" >/dev/null 2>&1',
+            "sh", on ? "1" : "0", Quickshell.shellDir + "/scripts/mephisto-game-mode.py"
+        ];
+        autoGameSync.running = true;
     }
     // Windows cover the screen (the wallpaper, spectrum and desktop widgets are not seen): the union of
     // the windows' rectangles on the screen's active workspace is >= 95% of the screen. Debounced (150ms)

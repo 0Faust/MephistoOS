@@ -55,10 +55,8 @@ vec4 animation(vec2 uv) {
   vec3 tipFlame = clamp(mix(baseFlame, vec3(1.0, 0.96, 0.82), 0.78), 0.0, 1.0);
   vec3 ashCol = vec3(0.24, 0.20, 0.20);
 
-  vec4 oldCol = umbriel_sample(uv);
-  vec4 newCol = umbriel_sample_incoming(uv);
-
   if (dist < 0.0) {
+    vec4 newCol = umbriel_sample_incoming(uv);
     // Behind the fire front: revealed incoming desk + sparse drifting pixel embers & ash
     float trail = -dist;
     if (trail > 0.006 && trail < 0.14) {
@@ -76,6 +74,8 @@ vec4 animation(vec2 uv) {
     }
     return newCol;
   }
+
+  vec4 oldCol = umbriel_sample(uv);
 
   // Crisp narrow burning rim (no blinding flashes: bright tips only on sparse pixels)
   float spark = m_hash(cell + floor(p * 24.0));

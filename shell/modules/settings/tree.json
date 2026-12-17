@@ -714,6 +714,7 @@
           "hintEn": "clocks, the visualizer and more on the desktop",
           "blocks": [
             "widgets/add",
+            "widgets/unavailable",
             "widgets/on-desktop",
             "widgets/behavior"
           ],
@@ -1205,7 +1206,6 @@
           "hintEn": "update MephistoOS, go back to the previous version",
           "blocks": [
             "updates/status",
-            "updates/my-fork",
             "updates/what-s-new"
           ],
           "more": [

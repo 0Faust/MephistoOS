@@ -269,6 +269,74 @@ CatPage {
         }
     }
     CatGroup {
+        name: "unavailable"
+        title: I18n.t("Недоступные виджеты", "Unavailable widgets") + " (" + DesktopWidgets.unavailableWidgets.length + ")"
+        icon: "warn"
+        present: DesktopWidgets.unavailableWidgets.length > 0
+        CatCustom {
+            wide: true
+            CatBox {
+                Repeater {
+                    model: DesktopWidgets.unavailableWidgets.map(w => w.uid)
+                    PxBox {
+                        id: lost
+                        required property string modelData
+                        readonly property var w: DesktopWidgets.byUidRaw(modelData)
+                        readonly property string pid: w && String(w.type).startsWith("plugin:") ? String(w.type).slice(7) : ""
+                        readonly property var plug: pid ? Plugins.byId(pid) : null
+                        width: parent.width
+                        height: lostRow.height + Theme.u * 8
+                        color: Theme.toneFor("faceAlt", parent)
+                        Item {
+                            id: lostRow
+                            x: Theme.u * 4
+                            y: Theme.u * 4
+                            width: parent.width - Theme.u * 8
+                            height: Math.max(lostIcon.height, lostCol.implicitHeight, lostDel.height)
+                            PxIcon {
+                                id: lostIcon
+                                anchors.left: parent.left
+                                anchors.verticalCenter: parent.verticalCenter
+                                name: "warn"
+                            }
+                            PxButton {
+                                id: lostDel
+                                anchors.right: parent.right
+                                anchors.verticalCenter: parent.verticalCenter
+                                compact: true
+                                icon: "trash"
+                                danger: true
+                                onClicked: DesktopWidgets.remove(lost.modelData)
+                            }
+                            Column {
+                                id: lostCol
+                                anchors.left: lostIcon.right
+                                anchors.leftMargin: Theme.u * 3
+                                anchors.right: lostDel.left
+                                anchors.rightMargin: Theme.u * 3
+                                anchors.verticalCenter: parent.verticalCenter
+                                spacing: Theme.u
+                                PxText {
+                                    width: parent.width
+                                    elide: Text.ElideRight
+                                    font.bold: true
+                                    text: lost.plug ? I18n.label(lost.plug.name) : (lost.pid || (lost.w ? String(lost.w.type) : "?"))
+                                }
+                                PxText {
+                                    width: parent.width
+                                    elide: Text.ElideRight
+                                    kind: "tiny"
+                                    dim: true
+                                    text: lost.pid && !lost.plug ? I18n.t("плагин не установлен", "plugin is not installed") : lost.plug && !Plugins.isEnabled(lost.plug) ? I18n.t("плагин выключен", "plugin is switched off") : I18n.t("неизвестный тип", "unknown type")
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    CatGroup {
         name: "on-desktop"
         title: I18n.t("На рабочем столе", "On the desktop") + " (" + DesktopWidgets.widgets.length + ")"
         icon: "layers"
@@ -299,36 +367,53 @@ CatPage {
                             width: parent.width - Theme.u * 8
                             spacing: Theme.u * 3
 
-                            Row {
+                            Item {
+                                id: cardHead
                                 width: parent.width
-                                spacing: Theme.u * 4
+                                height: Math.max(headIcon.height, headScreen.height, headReset.height, headDel.height)
                                 PxIcon {
+                                    id: headIcon
+                                    anchors.left: parent.left
                                     anchors.verticalCenter: parent.verticalCenter
                                     name: card.info ? card.info.icon : "heart"
                                 }
-                                PxText {
+                                PxButton {
+                                    id: headDel
+                                    anchors.right: parent.right
                                     anchors.verticalCenter: parent.verticalCenter
-                                    width: parent.width - Theme.u * 170
-                                    text: (card.info ? DesktopWidgets.titleOf(card.info) : "?") + "  ·  " + (card.info ? card.info.label : "")
-                                    font.bold: true
-                                    elide: Text.ElideRight
-                                }
-                                PxCombo {
-                                    width: Theme.u * 60
-                                    model: page.screenModel
-                                    currentValue: card.w ? card.w.screen : ""
-                                    onActivated: v => DesktopWidgets.setScreen(card.modelData, v)
-                                }
-                                PxButton {
-                                    compact: true
-                                    icon: "refresh"
-                                    onClicked: DesktopWidgets.resetPosition(card.modelData)
-                                }
-                                PxButton {
                                     compact: true
                                     icon: "trash"
                                     danger: true
                                     onClicked: DesktopWidgets.remove(card.modelData)
+                                }
+                                PxButton {
+                                    id: headReset
+                                    anchors.right: headDel.left
+                                    anchors.rightMargin: Theme.u * 2
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    compact: true
+                                    icon: "refresh"
+                                    onClicked: DesktopWidgets.resetPosition(card.modelData)
+                                }
+                                PxCombo {
+                                    id: headScreen
+                                    anchors.right: headReset.left
+                                    anchors.rightMargin: Theme.u * 2
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: Theme.u * 45
+                                    model: page.screenModel
+                                    currentValue: card.w ? card.w.screen : ""
+                                    onActivated: v => DesktopWidgets.setScreen(card.modelData, v)
+                                }
+                                PxText {
+                                    anchors.left: headIcon.right
+                                    anchors.leftMargin: Theme.u * 3
+                                    anchors.right: headScreen.left
+                                    anchors.rightMargin: Theme.u * 3
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: (card.info ? DesktopWidgets.titleOf(card.info) : "?") + "  ·  " + (card.info ? card.info.label : "")
+                                    font.bold: true
+                                    elide: Text.ElideRight
                                 }
                             }
 
@@ -612,26 +697,6 @@ CatPage {
         name: "behavior"
         title: I18n.t("Все виджеты", "All widgets")
         icon: "gear"
-        CatChoice {
-            label: I18n.t("Стиль виджетов", "Widget style")
-            hint: I18n.t("«Авто»: карточки macOS со скином Golden Gate, пиксельные окна с остальными. В аду — всегда адские", "Auto: macOS cards with the Golden Gate skin, pixel windows with the others. In hell always hell's own")
-            model: [
-                {
-                    "label": I18n.t("Авто", "Auto"),
-                    "value": "auto"
-                },
-                {
-                    "label": I18n.t("Пиксельный", "Pixel"),
-                    "value": "pixel"
-                },
-                {
-                    "label": "macOS",
-                    "value": "mac"
-                }
-            ]
-            currentValue: DesktopWidgets.style
-            onActivated: v => Config.desktop.widgetStyle = v
-        }
         CatChoice {
             label: I18n.t("Вторая видеокарта в системном мониторе", "Second GPU in System Monitor")
             hint: I18n.t("Авто показывает Intel при двух видеокартах. Без службы загрузка недоступна; выключение скрывает строку, но не останавливает службу.", "Auto shows Intel when two GPUs are detected. Without the service usage is unavailable; Off hides the row but does not stop the service.")

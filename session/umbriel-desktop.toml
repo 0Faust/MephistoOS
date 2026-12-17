@@ -4,7 +4,7 @@ autostart = []
 show_cheatsheet = false
 
 [input.keyboard]
-layout = "ru,us"
+layout = "us,ru"
 options = "grp:alt_shift_toggle"
 track_layout = "global"
 
@@ -231,9 +231,9 @@ curve = "ease-out-cubic"
 
 [animation.windows_in]
 enabled = true
-style = "popin"
+style = "fade"
 effect = "mephisto_win_in"
-duration_ms = 260
+duration_ms = 200
 curve = "ease-out-cubic"
 
 [animation.windows_out]

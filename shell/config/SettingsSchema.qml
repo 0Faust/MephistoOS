@@ -770,6 +770,7 @@ JsonAdapter {
 
     // games: a fast mouse thinned while one runs (.local/bin/mouse-coalesce; niri-game-mode's flag)
     property JsonObject gaming: JsonObject {
+        property bool autoMode: true        // auto-enable game mode (performance profile, no animations/blur) when a game window opens
         property int mouseRate: 0           // motion reports a second in games: 0 = the mouse as it is | 1000 | 2000 | 4000
         property string mouseDevice: ""     // a part of the mouse's /dev/input/by-id name ("" = the first USB mouse)
         property bool tuneNotes: true       // a new Steam game gets its note: Proton and launch options (services/GameTune)

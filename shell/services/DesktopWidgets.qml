@@ -475,7 +475,11 @@ Singleton {
     // the demon's widgets (the Wheel of Hell) don't exist in heaven: not offered, not shown
     // (they stay in the settings and come back with her)
     readonly property var types: builtin.filter(t => !t.hell || Angel.hellShown).concat(pluginTypes)
-    readonly property var widgets: (Config.desktop.widgets || []).filter(w => !!typeInfo(w.type))
+    // saved entries whose type is not available (a plugin is switched off or not installed):
+    // keep them out of the desktop, but show them in Settings so they can be managed or removed
+    readonly property var rawWidgets: Config.desktop.widgets || []
+    readonly property var widgets: rawWidgets.filter(w => !!typeInfo(w.type))
+    readonly property var unavailableWidgets: rawWidgets.filter(w => !typeInfo(w.type))
 
     // "clock.exe" → "clock.sh": the ending picked in Settings → Appearance (I18n.exe)
     readonly property var suffixes: I18n.suffixes
@@ -631,6 +635,9 @@ Singleton {
     }
     function byUid(uid) {
         return widgets.find(w => w.uid === uid) || null;
+    }
+    function byUidRaw(uid) {
+        return rawWidgets.find(w => w.uid === uid) || null;
     }
     // a widget whose monitor isn't connected (unplugged, renamed) shows on the main screen
     function screenOf(w) {

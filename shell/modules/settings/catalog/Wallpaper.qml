@@ -24,6 +24,8 @@ CatPage {
         name: "background"
         title: I18n.t("Фоновое изображение", "Background image")
         icon: "image"
+        // the Desktop 10 skin is gone (Wallpapers.desktop10): these rows would change nothing
+        present: Wallpapers.desktop10
         property string scope: "mode"
         readonly property string current: Wallpapers.desktop10Background(scope, page.output, page.wsIdx)
         CatCustom {
@@ -38,11 +40,11 @@ CatPage {
                         objectName: "desktop10-background-preview"
                         anchors.fill: parent
                         anchors.margins: 1
-                        source: background.current ? "file://" + Wallpapers.display(background.current) : ""
+                        source: background.present && background.current ? "file://" + Wallpapers.display(background.current) : ""
                         sourceSize: Qt.size(width * 2, height * 2)
                         fillMode: Wallpapers.fillMode
                         asynchronous: true
-                        onStatusChanged: if (status === Image.Error)
+                        onStatusChanged: if (background.present && status === Image.Error)
                             Wallpapers.fit(background.current)
                     }
                 }

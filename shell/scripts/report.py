@@ -31,8 +31,8 @@ HOME = str(Path.home())
 USER = getpass.getuser()
 CONF = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
 CACHE = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache"))
-SHELL_DIR = CONF / "quickshell/angelos"
-DEFAULT_REPO = "https://github.com/MixaDoDs/AngelOS-Dotfiles"
+SHELL_DIR = CONF / "mephistoos"
+DEFAULT_REPO = "https://github.com/0Faust/MephistoOS"
 
 
 def run(cmd, timeout=15, env=None):
@@ -55,13 +55,13 @@ def scrub(text):
 def source_repo():
     info = {}
     try:
-        for line in (CONF / "angelos/dotfiles-source").read_text().splitlines():
+        for line in (CONF / "mephistoos/dotfiles-source").read_text().splitlines():
             if "=" in line:
                 k, v = line.split("=", 1)
                 info[k.strip()] = v.strip()
     except OSError:
         pass
-    repo = info.get("repo") or next((str(p) for p in (Path.home() / "MephistoOS-Dotfiles", Path.home() / "PixelStreetArt_Dotfiles_Niri") if p.exists()), str(Path.home() / "MephistoOS-Dotfiles"))
+    repo = info.get("repo") or next((str(p) for p in (Path.home() / "MephistoOS", Path.home() / "MephistoOS-Dotfiles") if p.exists()), str(Path.home() / "MephistoOS"))
     remote = info.get("remote") or DEFAULT_REPO
     return repo, remote
 
@@ -105,7 +105,7 @@ def versions():
         pass
     gpus = [l for l in run(["lspci", "-nn"]).splitlines() if re.search(r"VGA|3D|Display", l)]
     lines.extend("gpu: " + g for g in gpus)
-    renderer = (CONF / "angelos/renderer")
+    renderer = (CONF / "mephistoos/renderer")
     lines.append("renderer: " + (renderer.read_text().strip() if renderer.exists() else "auto"))
     lines.append("language: " + os.environ.get("LANG", "?"))
     lines.append("desktop: " + os.environ.get("XDG_CURRENT_DESKTOP", "?") + " / " + os.environ.get("XDG_SESSION_TYPE", "?"))
@@ -114,7 +114,7 @@ def versions():
 
 def settings():
     try:
-        d = json.loads((CONF / "angelos/settings.json").read_text())
+        d = json.loads((CONF / "mephistoos/settings.json").read_text())
     except (OSError, ValueError) as e:
         return f"<no settings: {e}>"
 
@@ -135,7 +135,7 @@ def settings():
 
 
 def crash_reports(limit=3):
-    root = CACHE / "quickshell/crashes"
+    root = CACHE / "mephistoos/crashes"
     dirs = sorted((p for p in root.glob("*") if p.is_dir()), key=lambda p: p.stat().st_mtime, reverse=True)[:limit]
     out = []
     for d in dirs:
@@ -202,7 +202,7 @@ def main():
         "load.txt": scrub(load()),
         "niri-validate.txt": scrub(run(["niri", "validate"])),
         "settings.json": settings(),
-        "plugins.txt": scrub("\n".join(sorted(p.name for p in (CONF / "angelos/plugins").glob("*") if p.is_dir())) or "(none)"),
+        "plugins.txt": scrub("\n".join(sorted(p.name for p in (CONF / "mephistoos/plugins").glob("*") if p.is_dir())) or "(none)"),
         "README.txt": "MephistoOS bug report made by `angelos report`.\n"
                       "Home path and user name are replaced; launcher history, workspace names,\n"
                       "plugin data and free texts are left out. Logs can still mention window or\n"

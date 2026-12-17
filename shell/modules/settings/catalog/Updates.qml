@@ -8,14 +8,13 @@ import qs.services
 import qs.widgets
 import qs.modules.settings.kit
 
-// Updates for everyone: check the dotfiles repository and apply new versions.
+// Updates for MephistoOS: check the repository and apply new versions.
 CatPage {
     id: page
     heading: I18n.t("Обновления", "Updates")
     subtitle: I18n.t("Перед обновлением всё сохраняется — если что-то сломается, вернёшь здесь же.", "Everything is saved before an update; if something breaks, roll back right here.")
     Component.onCompleted: {
         Updates.find();
-        Updates.checkFork();
         if (Updates.repo && Updates.state === "idle")
             Updates.check();
     }
@@ -35,13 +34,13 @@ CatPage {
                     PxText {
                         width: parent.width
                         wrapMode: Text.Wrap
-                        text: I18n.t("Репозиторий dotfiles не найден. Скачать официальный в ~/.local/share/mephistoos/dotfiles, чтобы получать обновления?", "No dotfiles repository found. Download the official one to ~/.local/share/mephistoos/dotfiles to receive updates?")
+                        text: I18n.t("Репозиторий MephistoOS не найден. Скачать официальный в ~/.local/share/mephistoos/dotfiles, чтобы получать обновления?", "No MephistoOS repository found. Download the official one to ~/.local/share/mephistoos/dotfiles to receive updates?")
                     }
                     PxButton {
                         icon: "download"
                         accent: true
                         enabled: !Updates.busy
-                        text: Updates.state === "cloning" ? I18n.t("скачиваю…", "downloading…") : I18n.t("Скачать dotfiles", "Download dotfiles")
+                        text: Updates.state === "cloning" ? I18n.t("скачиваю…", "downloading…") : I18n.t("Скачать MephistoOS", "Download MephistoOS")
                         onClicked: Updates.clone()
                     }
                 }
@@ -174,58 +173,6 @@ CatPage {
             icon: "download"
             text: I18n.t("Посмотреть", "Look")
             onClicked: AppsSync.install()
-        }
-    }
-    CatGroup {
-        name: "my-fork"
-        title: I18n.t("Обновления моего форка", "My fork updates")
-        icon: "download"
-        CatNote {
-            text: I18n.t("0Faust/MephistoOS. Отдельная копия для обновлений; исходный репозиторий не меняется. Установка создаёт резервную копию и сначала обновляет систему.", "0Faust/MephistoOS. Uses a separate checkout and keeps the original repository. Installation creates a backup and updates system packages first.")
-        }
-        CatCustom {
-            wide: true
-            CatBox {
-                Column {
-                    width: parent.width
-                    spacing: Theme.u * 3
-                    PxText {
-                        width: parent.width
-                        wrapMode: Text.Wrap
-                        color: Updates.forkError ? Theme.danger : Updates.forkCanInstall ? Theme.accent : Theme.toneFor("textDim", parent)
-                        text: Updates.forkChecking ? I18n.t("Проверяю форк…", "Checking the fork…") : Updates.forkCloning ? I18n.t("Скачиваю форк…", "Downloading the fork…") : Updates.forkError ? "✕ " + Updates.forkError : Updates.forkMissing ? (Updates.primaryIsFork ? I18n.t("Основной репозиторий уже указывает на 0Faust/MephistoOS — обновления выше идут из форка.", "The primary repository already points to 0Faust/MephistoOS — updates above come from the fork.") : I18n.t("Скачайте отдельную копию, чтобы получать обновления форка.", "Download a separate copy to receive fork updates.")) : Updates.forkDirty > 0 || Updates.forkAhead > 0 ? I18n.t("В копии форка есть локальные изменения или коммиты: обновление отключено.", "The fork checkout has local changes or commits: updating is disabled.") : Updates.forkBehind > 0 ? I18n.t("Доступно изменений: ", "Changes available: ") + Updates.forkBehind : Updates.forkFreshClone ? I18n.t("Форк скачан и готов к установке.", "Fork downloaded and ready to install.") : I18n.t("Новых коммитов в копии форка нет.", "There are no new commits in the fork checkout.")
-                    }
-                    Flow {
-                        width: parent.width
-                        spacing: Theme.u * 3
-                        PxButton {
-                            visible: Updates.forkMissing && !Updates.primaryIsFork
-                            enabled: !Updates.busy
-                            icon: "download"
-                            text: I18n.t("Подключить форк", "Connect fork")
-                            onClicked: Updates.cloneFork()
-                        }
-                        PxButton {
-                            visible: !Updates.forkMissing
-                            enabled: !Updates.busy
-                            icon: "refresh"
-                            text: I18n.t("Проверить форк", "Check fork")
-                            onClicked: Updates.checkFork()
-                        }
-                        PxButton {
-                            visible: !Updates.forkMissing
-                            enabled: !Updates.busy && Updates.forkCanInstall
-                            accent: Updates.forkCanInstall
-                            icon: "download"
-                            text: Updates.state === "updating" ? I18n.t("обновляю…", "updating…") : (Updates.forkFreshClone && Updates.forkBehind === 0 ? I18n.t("Установить форк", "Install fork") : I18n.t("Установить обновление форка", "Install fork update"))
-                            onClicked: Updates.update(true)
-                        }
-                    }
-                }
-            }
-        }
-        CatNote {
-            text: I18n.t("Тема Serpantinum и правки форка идут вместе с ним: отдельного набора патчей больше нет.", "The Serpantinum theme and the fork's changes come with it: there is no separate patch set any more.")
         }
     }
     // the last attempt went wrong: what, where its snapshot is, the way back

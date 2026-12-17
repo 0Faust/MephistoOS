@@ -63,25 +63,29 @@ def die(msg, code=2):
 # ---- the process ----
 
 def shell_pid():
+    # MephistoOS runs the shell as `qs -p <shell dir>`; find that process by its command line
+    me = os.path.basename(qs())
     try:
-        out = subprocess.run(["systemctl", "--user", "show", "-p", "MainPID", "--value", "angelos.service"],
-                             capture_output=True, text=True, timeout=5).stdout.strip()
-        if out and out != "0" and os.path.exists("/proc/" + out):
-            return int(out)
-    except Exception:
-        pass
-    try:
-        out = subprocess.run([qs(), "-c", "angelos", "list"], capture_output=True, text=True, timeout=5).stdout
-        for line in out.splitlines():
-            if "Process ID:" in line:
-                return int(line.split(":")[1])
+        for name in os.listdir("/proc"):
+            if not name.isdigit():
+                continue
+            try:
+                argv = open("/proc/%s/cmdline" % name, "rb").read().split(b"\0")
+            except OSError:
+                continue
+            args = [a.decode("utf-8", "replace") for a in argv if a]
+            if not args or os.path.basename(args[0]) not in (me, "quickshell"):
+                continue
+            for i, a in enumerate(args[:-1]):
+                if a == "-p" and os.path.realpath(args[i + 1]) == os.path.realpath(SHELL_DIR):
+                    return int(name)
     except Exception:
         pass
     return None
 
 
 def ipc(pid, fn, *args, env=None, timeout=20):
-    r = subprocess.run([qs(), "ipc", "--pid", str(pid), "call", "angelos", fn, *map(str, args)],
+    r = subprocess.run([qs(), "-p", SHELL_DIR, "ipc", "call", "mephistoos", fn, *map(str, args)],
                        capture_output=True, text=True, timeout=timeout, env=env)
     if r.returncode != 0:
         raise RuntimeError((r.stderr or r.stdout).strip()[:300])

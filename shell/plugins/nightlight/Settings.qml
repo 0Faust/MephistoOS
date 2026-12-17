@@ -34,7 +34,7 @@ Column {
             PxSlider {
                 width: parent.width
                 from: 4500
-                to: 6500
+                to: 6600
                 stepSize: 100
                 value: root.plugin ? root.plugin.get("day", 6600) : 6600
                 suffix: " K"

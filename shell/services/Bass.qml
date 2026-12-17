@@ -37,7 +37,7 @@ Singleton {
     // the living pointer that hops on the kicks (services/CursorShake)
     property bool cursorListens: false
     readonly property bool haloWants: !!Config.halo.enabled && Config.halo.bassGlow !== false && shownMusic && Shell.screens.some(s => Halo.on(s.name) && !Shell.stillScreen(s.name))
-    readonly property bool wanted: Config.ready && !Shell.dev && !Power.eco && Lyrics.playing && !Lyrics.unseen && (haloWants || angelListens || walls > 0 || windowsListen || cursorListens)
+    readonly property bool wanted: Config.ready && !Shell.dev && !Power.eco && !Motion.still && Lyrics.playing && !Lyrics.unseen && (haloWants || angelListens || walls > 0 || windowsListen || cursorListens)
 
     property int level: 0
     property real flash: 0
@@ -214,6 +214,15 @@ Singleton {
             }
         }
     }
+    Connections {
+        target: Motion
+        function onLevelChanged() {
+            if (proc.running) {
+                root.written = "";
+                root.writeConf();
+            }
+        }
+    }
     onEarOnChanged: {
         if (earOn)
             proc.running = false;
@@ -242,7 +251,7 @@ Singleton {
     readonly property string fifo: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/angelos-cava-halo-bass.fifo"
     // nine bands at the same edges as the eight of before (40…6000 Hz, the kick's tuned on them) and
     // one more to 11 kHz for the hats: 44.1 kHz, 22 kHz stops at 11
-    readonly property string confText: ["[general]", "bars = 9", "framerate = 30", "autosens = 1", "lower_cutoff_freq = 40", "higher_cutoff_freq = 11220", "[input]", "method = fifo", "source = " + fifo, "sample_rate = 44100", "sample_bits = 16", "[output]", "method = raw", "raw_target = /dev/stdout", "data_format = ascii", "ascii_max_range = 1000", "bar_delimiter = 59", "frame_delimiter = 10", "channels = mono", "[smoothing]", "noise_reduction = 15", ""].join("\n")
+    readonly property string confText: ["[general]", "bars = 9", "framerate = " + (Motion.calm ? 15 : 30), "autosens = 1", "lower_cutoff_freq = 40", "higher_cutoff_freq = 11220", "[input]", "method = fifo", "source = " + fifo, "sample_rate = 44100", "sample_bits = 16", "[output]", "method = raw", "raw_target = /dev/stdout", "data_format = ascii", "ascii_max_range = 1000", "bar_delimiter = 59", "frame_delimiter = 10", "channels = mono", "[smoothing]", "noise_reduction = 15", ""].join("\n")
     property string written: ""
     function writeConf() {
         // the same text again: FileView writes nothing and says no `saved`

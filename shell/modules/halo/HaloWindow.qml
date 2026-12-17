@@ -1411,7 +1411,7 @@ PanelWindow {
                 property real corner: Math.round(pill.radius / win.u)
                 property real style: win.bassHalo ? 1 : 0
                 property real level: here ? Bass.level : 0
-                property real flash: here ? Bass.flash : 0
+                property real flash: here && !Motion.calm ? Bass.flash : 0
                 // the rings in whole steps out (an int animated: the window draws when the step
                 // changes, not each frame of the monitor — 03.11); -1 = none
                 readonly property int steps: Math.max(1, margin - 1)
@@ -1447,7 +1447,7 @@ PanelWindow {
                 property bool second: false
                 Connections {
                     target: Bass
-                    enabled: beat.here && win.bassHalo
+                    enabled: beat.here && win.bassHalo && !Motion.calm
                     function onKicked() {
                         (beat.second ? waveRun2 : waveRun).restart();
                         beat.second = !beat.second;
@@ -2304,7 +2304,7 @@ PanelWindow {
         // kept the whole Halo window drawing at the monitor's rate for four steps (22.10)
         property int tick: 0
         Timer {
-            interval: 130
+            interval: 130 * (Motion.calm ? 2 : 1)
             repeat: true
             running: eq.visible && Lyrics.playing && win.shown && !win.expanded && !Motion.still
             onTriggered: eq.tick++
