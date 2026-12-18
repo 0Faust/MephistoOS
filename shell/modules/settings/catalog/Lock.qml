@@ -139,6 +139,70 @@ CatPage {
         }
     }
     CatGroup {
+        name: "lock-stream"
+        title: I18n.t("Эфир на блокировке", "Broadcast on the lock screen")
+        icon: "camera"
+        CatToggle {
+            label: I18n.t("Включить эфирную заставку", "Enable the broadcast screen")
+            hint: I18n.t("экран блокировки в стиле MephistoOS: чат, счётчики и размытый повтор; отдельный облик «Эфир» доступен выше", "MephistoOS broadcast lock screen: chat, counters and a blurred replay; its separate Broadcast look is above")
+            checked: Config.lock.stream
+            onToggled: c => Config.lock.stream = c
+        }
+        CatToggle {
+            enabled: Config.lock.stream
+            label: I18n.t("Сообщения чата и события", "Chat and stream events")
+            checked: Config.lock.streamAlerts
+            onToggled: c => Config.lock.streamAlerts = c
+        }
+        CatToggle {
+            enabled: Config.lock.stream
+            label: I18n.t("Счётчики эфира", "Stream counters")
+            hint: I18n.t("показывать показатели активности заставки", "show the lock screen's activity counters")
+            checked: Config.lock.streamMeters
+            onToggled: c => Config.lock.streamMeters = c
+        }
+        CatToggle {
+            enabled: Config.lock.stream
+            label: I18n.t("Итоги после разблокировки", "Highlights after unlock")
+            hint: I18n.t("короткая подборка событий сессии блокировки", "a short recap of the lock screen session")
+            checked: Config.lock.highlights
+            onToggled: c => Config.lock.highlights = c
+        }
+        CatToggle {
+            enabled: Config.lock.stream
+            label: I18n.t("Размытый видеоповтор", "Blurred video replay")
+            hint: I18n.t("случайное видео из выбранной папки; показывается размытым и без звука, если экран не передаётся в OBS", "a random video from the selected folder, blurred and silent; hidden when the screen is being streamed in OBS")
+            checked: Config.lock.replay
+            onToggled: c => Config.lock.replay = c
+        }
+        CatSlider {
+            enabled: Config.lock.stream && Config.lock.replay
+            label: I18n.t("Показывать повтор через", "Show replay after")
+            from: 5
+            to: 300
+            stepSize: 5
+            value: Config.lock.replayDelay
+            suffix: I18n.t(" с", " s")
+            onMoved: v => Config.lock.replayDelay = Math.round(v)
+        }
+        CatField {
+            enabled: Config.lock.stream && Config.lock.replay
+            label: I18n.t("Папка с видео", "Video folder")
+            hint: I18n.t("пусто — используется ~/Videos", "leave empty to use ~/Videos")
+            text: Config.lock.replayDir
+            placeholder: "~/Videos"
+            onEdited: Config.lock.replayDir = text
+        }
+        CatField {
+            enabled: Config.lock.stream
+            label: I18n.t("Подпись эфира", "Broadcast title")
+            hint: I18n.t("строка над заставкой; пусто — текст по умолчанию", "caption above the screen; empty uses the default")
+            text: Config.lock.streamTitle
+            placeholder: I18n.t("скоро вернусь ♡", "be right back ♡")
+            onEdited: Config.lock.streamTitle = text
+        }
+    }
+    CatGroup {
         // services/Awake: a Wayland idle inhibitor — niri then never counts the system idle
         name: "awake"
         title: I18n.t("Не засыпать", "Stay awake")
