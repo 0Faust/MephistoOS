@@ -88,7 +88,7 @@ REPOS = Path(__file__).resolve().parent / "cachyos-repos.sh"
 DEFAULT_APPS = Path(__file__).resolve().parent / "default-apps.py"
 APPS_ROOT = Path(__file__).resolve().parent / "apps-root.py"
 APPS_SUDO = Path(__file__).resolve().parent / "apps-sudo"
-STATE = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "angelos/apps.json"
+STATE = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "mephistoos/apps.json"
 # the base package lists of the dotfiles repository an update brings in (install.sh's full profile)
 BASE_LISTS = ("pacman.txt", "angelos.txt", "tools.txt", "fish.txt")
 RU = (os.environ.get("MEPHISTO_LANG") or os.environ.get("LANG", "ru")).startswith("ru")
