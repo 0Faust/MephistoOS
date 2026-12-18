@@ -713,6 +713,17 @@
           ]
         },
         {
+          "id": "halo",
+          "ru": "Нимб",
+          "en": "Halo",
+          "icon": "sparkle",
+          "hintRu": "музыка, таймеры, загрузки, уведомления и кнопки",
+          "hintEn": "music, timers, downloads, notifications and buttons",
+          "blocks": [
+            "halo"
+          ]
+        },
+        {
           "id": "lock",
           "ru": "Экран блокировки",
           "en": "Lock screen",
