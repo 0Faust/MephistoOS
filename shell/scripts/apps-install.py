@@ -691,7 +691,10 @@ def claim_defaults(items):
             continue
         da = da or default_apps()
         cur, did = da.configured(da.CATEGORIES[key]["mimes"][0]), desktop_of(a)
-        if not did or cur == did or (cur and cur not in a.get("replaces", []) and da.desktop_file(cur)):
+        # Explicitly installing Strata makes it the file manager even if the base
+        # image had a different manager registered; other apps keep the user's choice.
+        strata_default = a.get("id") == "strata" and key == "files"
+        if not did or cur == did or (not strata_default and cur and cur not in a.get("replaces", []) and da.desktop_file(cur)):
             continue
         if subprocess.run([sys.executable, str(DEFAULT_APPS), "set", key, did], stdout=subprocess.DEVNULL).returncode == 0:
             say(t(f"по умолчанию ({key}): {did}", f"default ({key}): {did}"))
