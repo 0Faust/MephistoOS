@@ -45,7 +45,8 @@ for arg in "$@"; do
         --import-angelos) IMPORT_ANGELOS=1 ;;
         --uninstall) UNINSTALL=1 ;;
         --no-session) NO_SESSION=1 ;;
-        --enable-sddm) ENABLE_SDDM=1 ;;\n        --keep-display-manager) ENABLE_SDDM=0 ;;
+        --enable-sddm) ENABLE_SDDM=1 ;;
+        --keep-display-manager) ENABLE_SDDM=0 ;;
         -h|--help)
             sed -n '2,11p' "$SCRIPT_PATH" | sed 's/^# \?//'
             exit 0
