@@ -1706,7 +1706,10 @@ PanelWindow {
                                 visible: at >= 0 && !win.dropping && win.pageSeen(at)
                                 spacing: win.u * 4
                                 Repeater {
-                                    model: win.expanded ? win.events : []
+                                    // The event cards are sizeable components. Keep them out of
+                                    // the scene graph on the Now, Shelf and Buttons pages; build
+                                    // them only while the Events page is actually in view.
+                                    model: win.expanded && eventsCol.visible ? win.events : []
                                     Column {
                                         id: ev
                                         required property var modelData
