@@ -2040,6 +2040,8 @@ PanelWindow {
             return item.ok ? "" : Updates.failure;
         case "trophy":
             return c ? [c.name, c.desc, c.reward ? I18n.t("Награда: ", "Reward: ") + c.reward : ""].filter(x => x).join("\n") : "";
+        case "chest":
+            return I18n.t("Бесплатный сундук: звёзды, реликвии и облики.", "A free chest: stars, relics and looks.");
         }
         return "";
     }
@@ -2056,6 +2058,11 @@ PanelWindow {
     }
     // Open the current diary or achievement card.
     function openGame(kind) {
+        if (kind === "chest") {
+            Halo.chestWaiting = false;
+            Chests.openOne();
+            return;
+        }
         const c = Achievements.current;
         if (!c)
             return;
@@ -2123,6 +2130,11 @@ PanelWindow {
             return {
                 "icon": c && c.kind === "diary" ? "document" : "star",
                 "text": c ? c.name : ""
+            };
+        case "chest":
+            return {
+                "icon": "star",
+                "text": I18n.t("Сундук дня", "The day's chest")
             };
         case "place":
             return {
@@ -3905,7 +3917,7 @@ PanelWindow {
                 }
             }
             PxButton {
-                visible: card.kind === "trophy"
+                visible: card.kind === "trophy" || card.kind === "chest"
                 compact: true
                 hell: win.hell
                 text: I18n.t("Открыть", "Open")
@@ -3913,6 +3925,13 @@ PanelWindow {
                     win.expanded = false;
                     win.openGame(card.kind);
                 }
+            }
+            PxButton {
+                visible: card.kind === "chest"
+                compact: true
+                hell: win.hell
+                text: I18n.t("Потом", "Later")
+                onClicked: Halo.chestWaiting = false
             }
             PxButton {
                 visible: card.kind === "dlDone" && !!card.item.path && !win.onAir
