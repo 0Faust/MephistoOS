@@ -463,6 +463,8 @@ Singleton {
     }
     // the open Halo holds the card, as the pointer on the toast does
     property bool trophyHeld: false
+    // the free chest of the day is shown as a card in the Halo instead of a corner notice
+    property bool chestWaiting: false
 
     // paused music keeps its capsule a while (Settings → Halo → «In a pause», 30 s), then the
     // pill rests and a ▶ bubble with its cover stays beside it for an hour (`pausedResume`)
@@ -554,7 +556,7 @@ Singleton {
     // a timer's end, an achievement, a moment's event, a recording, an update, downloads,
     // timers, the chest; the music (with its lyrics) is the least — in the pill only when nothing
     // else goes on; the shelf's stack is no event, it stays a bubble
-    readonly property var order: ["ring", "call", "trophy", "flash", "castPause", "rec", "update", "dl", "chat", "timer", "music", "paused", "shelf"]
+    readonly property var order: ["ring", "call", "trophy", "flash", "castPause", "rec", "update", "dl", "chat", "timer", "chest", "music", "paused", "shelf"]
     function rank(item) {
         const i = order.indexOf(["pick", "net", "power", "dlDone", "updated", "notif", "osd"].includes(item.kind) ? "flash" : item.kind);
         return i < 0 ? order.indexOf("flash") : i;
@@ -630,6 +632,12 @@ Singleton {
             l.push({
                 "key": "music",
                 "kind": "music"
+            });
+        if (gameScreen && chestWaiting && Chests.freeReady && !Chests.open)
+            l.push({
+                "key": "chest",
+                "kind": "chest",
+                "only": gameScreen
             });
         // paused a while ago: a ▶ bubble with the cover, never the pill (HaloWindow)
         if (H.showMusic && pausedResume && hasTrack && !Lyrics.playing)
