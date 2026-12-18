@@ -682,8 +682,10 @@ def browsers():
 
 
 def claim_defaults(items):
-    """an app with "defaultFor" (Strata: files) takes that category once it is there — unless the
-    user already chose something other than the stock one (Nautilus)"""
+    """Take an app's defaultFor category when missing or replacing a stock default.
+
+    Explicitly installing Strata also makes it the file manager over another registered default.
+    """
     da = None
     for a, _, _ in items:
         key = a.get("defaultFor")
