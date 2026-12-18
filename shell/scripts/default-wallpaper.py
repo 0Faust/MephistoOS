@@ -1,48 +1,48 @@
 #!/usr/bin/env python3
-"""Create the small built-in MephistoOS wallpaper used when no wallpaper pack is present."""
+"""Create a built-in MephistoOS fallback wallpaper with Python's standard library."""
+import math
 from pathlib import Path
+import struct
 import sys
-
-from PIL import Image, ImageDraw, ImageFilter
 
 
 def main():
     if len(sys.argv) != 2:
-        raise SystemExit("usage: default-wallpaper.py OUTPUT.png")
+        raise SystemExit("usage: default-wallpaper.py OUTPUT.bmp")
     output = Path(sys.argv[1]).expanduser()
     if output.exists():
         return
 
     width, height = 1920, 1080
-    base = Image.new("RGB", (width, height))
-    pixels = base.load()
-    for y in range(height):
+    row_bytes = ((width * 3 + 3) // 4) * 4
+    rows = bytearray()
+    cx, cy = width // 2, height // 2
+    for y in range(height - 1, -1, -1):
+        row = bytearray()
         for x in range(width):
             glow = max(0.0, 1.0 - (((x - width * .52) / (width * .9)) ** 2
                                     + ((y - height * .42) / (height * .9)) ** 2))
-            pixels[x, y] = (int(12 + 22 * glow), int(8 + 8 * glow), int(13 + 13 * glow))
+            red, green, blue = int(12 + 22 * glow), int(8 + 8 * glow), int(13 + 13 * glow)
 
-    tile_path = Path(__file__).resolve().parents[1] / "assets/sanctum_damask_64x64.png"
-    tile = Image.open(tile_path).convert("RGBA")
-    motif = Image.new("RGBA", (width, height), (0, 0, 0, 0))
-    for y in range(0, height, tile.height):
-        for x in range(0, width, tile.width):
-            motif.alpha_composite(tile, (x, y))
-    motif.putalpha(motif.getchannel("A").point(lambda a: int(a * 0.62)))
-    base = Image.alpha_composite(base.convert("RGBA"), motif)
+            # A quiet repeating diamond pattern, kept low contrast behind windows.
+            dx, dy = abs(x % 64 - 32), abs(y % 64 - 32)
+            if 29 <= dx + dy <= 31 and max(dx, dy) < 23:
+                red, green, blue = min(255, red + 12), green + 2, blue + 4
 
-    # A quiet central sigil is drawn from the same small texture, so it stays crisp at every size.
-    sigil = Image.new("RGBA", (width, height), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(sigil)
-    cx, cy = width // 2, height // 2
-    draw.ellipse((cx - 172, cy - 172, cx + 172, cy + 172), outline=(174, 71, 91, 68), width=3)
-    draw.ellipse((cx - 150, cy - 150, cx + 150, cy + 150), outline=(174, 71, 91, 34), width=2)
-    draw.polygon([(cx, cy - 115), (cx + 88, cy), (cx, cy + 115), (cx - 88, cy)],
-                 outline=(208, 117, 129, 66), width=3)
-    sigil = sigil.filter(ImageFilter.GaussianBlur(0.35))
-    base = Image.alpha_composite(base, sigil).convert("RGB")
+            # Fine rings and a diamond sigil at the center.
+            distance = math.hypot(x - cx, y - cy)
+            diamond = abs(abs(x - cx) / 88 + abs(y - cy) / 115 - 1) < 0.025
+            if abs(distance - 172) < 2 or abs(distance - 150) < 1.5 or diamond:
+                red, green, blue = min(255, red + 35), green + 10, blue + 15
+            row.extend((blue, green, red))
+        row.extend(b"\0" * (row_bytes - len(row)))
+        rows.extend(row)
+
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.save(output, "PNG", optimize=True)
+    image_size = len(rows)
+    header = b"BM" + struct.pack("<IHHI", 54 + image_size, 0, 0, 54)
+    dib = struct.pack("<IiiHHIIiiII", 40, width, height, 1, 24, 0, image_size, 2835, 2835, 0, 0)
+    output.write_bytes(header + dib + rows)
 
 
 if __name__ == "__main__":
