@@ -37,7 +37,7 @@ DRY_RUN=0
 IMPORT_ANGELOS=0
 UNINSTALL=0
 NO_SESSION=0
-ENABLE_SDDM=0
+ENABLE_SDDM=1
 
 for arg in "$@"; do
     case "$arg" in
@@ -45,7 +45,7 @@ for arg in "$@"; do
         --import-angelos) IMPORT_ANGELOS=1 ;;
         --uninstall) UNINSTALL=1 ;;
         --no-session) NO_SESSION=1 ;;
-        --enable-sddm) ENABLE_SDDM=1 ;;
+        --enable-sddm) ENABLE_SDDM=1 ;;\n        --keep-display-manager) ENABLE_SDDM=0 ;;
         -h|--help)
             sed -n '2,11p' "$SCRIPT_PATH" | sed 's/^# \?//'
             exit 0
