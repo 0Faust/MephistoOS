@@ -28,7 +28,17 @@ if [[ ! -r /etc/arch-release ]] && ! grep -qE '^ID=(arch|cachyos)$|^ID_LIKE=.*ar
 fi
 
 echo "==> Installing MephistoOS, audio, portal, and desktop packages with pacman..."
-sudo pacman -Syu --needed "${PACKAGES[@]}"
+# Under `curl ... | bash`, stdin is the script itself: pacman's confirmation prompts
+# would read (and swallow) lines of this script. Send them to the terminal instead.
+if [[ -t 0 ]]; then
+    sudo pacman -Syu --needed "${PACKAGES[@]}"
+elif { : </dev/tty; } 2>/dev/null; then
+    sudo pacman -Syu --needed "${PACKAGES[@]}" </dev/tty
+else
+    echo "pacman needs a terminal to ask for confirmation, but none is available." >&2
+    echo "Download install-one-command.sh and run it from an interactive shell instead." >&2
+    exit 1
+fi
 
 if [[ -d "$INSTALL_DIR/.git" ]]; then
     if [[ -n "$(git -C "$INSTALL_DIR" status --porcelain)" ]]; then
