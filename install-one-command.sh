@@ -7,10 +7,12 @@ INSTALL_DIR="${MEPHISTO_INSTALL_DIR:-$HOME/MephistoOS}"
 DRY_RUN=0
 SKIP_PACKAGES=0
 INSTALL_ARGS=()
-PACKAGES=(git python quickshell qt6-multimedia umbriel xdg-desktop-portal xdg-desktop-portal-umbriel
+PACKAGES=(git python python-pillow quickshell qt6-multimedia umbriel xdg-desktop-portal xdg-desktop-portal-umbriel
     xdg-desktop-portal-gtk pipewire wireplumber pipewire-pulse brightnessctl sddm foot
     kitty nautilus firefox grim slurp wl-clipboard wtype util-linux wf-recorder tesseract
-    tesseract-data-eng tesseract-data-rus)
+    tesseract-data-eng tesseract-data-rus flatpak polkit xdg-utils xdg-user-dirs
+    fontconfig noto-fonts noto-fonts-cjk noto-fonts-emoji ttf-dejavu gtk3 gtk4
+    gsettings-desktop-schemas libnotify)
 
 usage() {
     cat <<'EOF'
@@ -28,7 +30,7 @@ Options:
   --keep-display-manager  Keep the currently configured display manager
   --import-angelos   Import sanitized AngelOS settings with a backup
 
-The default enables SDDM for the next boot. Run as your regular user;
+The default leaves the current display manager unchanged. Run as your regular user;
 sudo is requested only for pacman and system session files.
 EOF
 }
