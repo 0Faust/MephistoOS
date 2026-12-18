@@ -160,7 +160,7 @@ echo "==> Configuring SDDM to start automatically at boot..."
 # Replace the display-manager alias (e.g. greetd/lightdm) with SDDM.
 # Do not stop the currently running graphical session; the change takes effect on reboot.
 sudo systemctl disable display-manager.service >/dev/null 2>&1 || true
-sudo systemctl enable sddm.service
+sudo systemctl enable --force sddm.service
 
 echo ""
 echo "MephistoOS installation complete."
