@@ -68,7 +68,8 @@ fi
 bash "$INSTALL_DIR/install.sh" "$@"
 
 echo "==> Registering the MephistoOS Wayland session for SDDM..."
-sudo install -Dm755 "$INSTALL_DIR/session/mephistoos-session.sh" /usr/local/bin/mephistoos-session
+sudo install -d /usr/local/bin
+sudo ln -sfn "$INSTALL_DIR/session/mephistoos-session.sh" /usr/local/bin/mephistoos-session
 sudo install -Dm644 "$INSTALL_DIR/session/mephistoos.desktop" /usr/share/wayland-sessions/mephistoos.desktop
 
 cat <<'EOF'
