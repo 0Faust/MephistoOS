@@ -36,7 +36,7 @@ import "../novel/NovelCore.js" as Core
 Singleton {
     id: root
 
-    readonly property bool enabled: Config.game.enabled !== false && Config.settingsUi.skin !== "desktop10"
+    readonly property bool enabled: false
     readonly property bool calm: Motion.calm
     readonly property string file: Config.dir + "/save.json"
     property bool ready: false
