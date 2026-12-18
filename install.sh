@@ -153,7 +153,7 @@ fi
 
 # The public source checkout does not carry the large release wallpaper packs. Make sure a clean
 # install still has a MephistoOS wallpaper, and keep any wallpaper the user already chose.
-WALLPAPER="$HOME/Pictures/MephistoOS/00-sanctum/01-sanctum.png"
+WALLPAPER="$HOME/Pictures/MephistoOS/00-sanctum/01-sanctum.bmp"
 if [[ ! -e "$WALLPAPER" ]]; then
     if ! python3 "$REPO/shell/scripts/default-wallpaper.py" "$WALLPAPER"; then
         echo "WARNING: could not generate the default wallpaper; add one under ~/Pictures." >&2
