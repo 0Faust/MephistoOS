@@ -106,6 +106,10 @@ fi
 
 if [[ "$DRY_RUN" -eq 1 ]]; then
     echo "[dry-run] Would symlink $HOME/.local/bin/mephisto -> $REPO/shell/bin/mephisto"
+    echo "[dry-run] Would install bundled fonts into $HOME/.local/share/fonts/mephistoos"
+    echo "[dry-run] Would install CozetteVector from its checksum-pinned font catalog entry"
+    echo "[dry-run] Would create the built-in wallpaper if $HOME/Pictures/MephistoOS has no wallpaper"
+    echo "[dry-run] Would install and apply the Mephisto-Pixel cursor"
     echo "[dry-run] Would ensure $CONFIG_DIR and sync built-in plugins"
     exit 0
 fi
@@ -133,6 +137,29 @@ else
 fi
 echo "Installed CLI: $HOME/.local/bin/mephisto"
 
+# Ship the fonts the UI loads from the repository to fontconfig too. In particular,
+# CozetteVector is the default body face but comes from the pinned font catalog rather than
+# the repository; installing it here makes the default UI usable on a clean Arch install.
+FONT_DIR="$HOME/.local/share/fonts/mephistoos"
+mkdir -p "$FONT_DIR"
+find "$REPO/shell/data/fonts" -maxdepth 1 -type f \( -iname '*.ttf' -o -iname '*.otf' -o -iname '*.txt' \) \
+    -exec install -m 644 -t "$FONT_DIR" -- {} +
+if command -v fc-cache >/dev/null 2>&1; then
+    fc-cache -f "$FONT_DIR" >/dev/null 2>&1 || echo "WARNING: font cache refresh failed; fonts will load after login." >&2
+fi
+if ! python3 "$REPO/shell/scripts/fonts.py" install cozette >/dev/null; then
+    echo "WARNING: CozetteVector download failed; install it later in Settings → Appearance → Fonts." >&2
+fi
+
+# The public source checkout does not carry the large release wallpaper packs. Make sure a clean
+# install still has a MephistoOS wallpaper, and keep any wallpaper the user already chose.
+WALLPAPER="$HOME/Pictures/MephistoOS/00-sanctum/01-sanctum.png"
+if [[ ! -e "$WALLPAPER" ]]; then
+    if ! python3 "$REPO/shell/scripts/default-wallpaper.py" "$WALLPAPER"; then
+        echo "WARNING: could not generate the default wallpaper; add one under ~/Pictures." >&2
+    fi
+fi
+
 # 4. Seed or re-import sanitized AngelOS settings (with versioned backup)
 if [[ "$IMPORT_ANGELOS" -eq 1 || ! -f "$CONFIG_DIR/settings.json" ]]; then
     if [[ -f "$CONFIG_DIR/settings.json" ]]; then
@@ -157,6 +184,23 @@ if [[ "$IMPORT_ANGELOS" -eq 1 || ! -f "$CONFIG_DIR/settings.json" ]]; then
         rm -rf "$seed_tmp"
         echo "Imported sanitized profile into $CONFIG_DIR (original ~/.config/angelos untouched)."
     fi
+fi
+
+# Install the default pixel pointer before the first login. Pillow is part of the bootstrap
+# package set; cursors.py verifies downloaded source data before building the theme. Keep an
+# explicitly chosen cursor from an existing MephistoOS profile.
+if python3 "$REPO/shell/scripts/cursors.py" install mephisto >/dev/null; then
+    cursor_theme=""
+    if [[ -f "$CONFIG_DIR/settings.json" ]]; then
+        cursor_theme="$(python3 -c 'import json,sys; print((json.load(open(sys.argv[1])).get("cursor") or {}).get("theme", ""))' "$CONFIG_DIR/settings.json" 2>/dev/null || true)"
+    fi
+    if [[ -z "$cursor_theme" || "$cursor_theme" == "Mephisto-Pixel" ]]; then
+        if ! python3 "$REPO/shell/scripts/cursors.py" apply Mephisto-Pixel 36 >/dev/null; then
+            echo "WARNING: the cursor theme was installed but could not be applied; choose it in Settings → Cursor." >&2
+        fi
+    fi
+else
+    echo "WARNING: the default cursor could not be installed; choose or install one in Settings → Cursor." >&2
 fi
 
 # 5. Sync cleaned built-in plugins
