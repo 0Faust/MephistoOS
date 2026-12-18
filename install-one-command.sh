@@ -25,7 +25,7 @@ Options:
   --skip-packages    Skip pacman (dependencies must already be installed)
   --install-dir DIR  Choose the checkout directory (or set MEPHISTO_INSTALL_DIR)
   --no-session       Install user files without registering a system session
-  --enable-sddm      Enable SDDM for the next boot
+  --keep-display-manager  Keep the currently configured display manager
   --import-angelos   Import sanitized AngelOS settings with a backup
 
 The default leaves the current display manager unchanged. Run as your regular user;
@@ -42,7 +42,7 @@ while (($#)); do
             (($# >= 2)) || { echo "--install-dir requires a directory" >&2; exit 2; }
             INSTALL_DIR="$2"; shift
             ;;
-        --no-session|--enable-sddm|--import-angelos) INSTALL_ARGS+=("$1") ;;
+        --no-session|--enable-sddm|--keep-display-manager|--import-angelos) INSTALL_ARGS+=("$1") ;;
         *) echo "Unknown option: $1" >&2; usage >&2; exit 2 ;;
     esac
     shift
