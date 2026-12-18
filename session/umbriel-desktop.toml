@@ -23,7 +23,7 @@ natural_scroll = true
 "Mod+Return" = { action = "spawn foot", repeat = false }
 "Mod+KP_Enter" = { action = "spawn foot", repeat = false }
 "Mod+T" = { action = "spawn kitty --single-instance", repeat = false }
-"Mod+E" = { action = "spawn nautilus", repeat = false }
+"Mod+E" = { action = "spawn gtk-launch io.github.lgse.Strata", repeat = false }
 "Mod+Z" = { action = "spawn gtk-launch firefox", repeat = false }
 "Mod+A" = { action = "spawn gtk-launch steam", repeat = false }
 
