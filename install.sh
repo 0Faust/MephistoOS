@@ -153,7 +153,8 @@ cp -R "$REPO/shell/plugins/." "$CONFIG_DIR/plugins/"
 
 echo ""
 echo "==> Registering MephistoOS Wayland session..."
-sudo install -Dm755 "$REPO/session/mephistoos-session.sh" /usr/local/bin/mephistoos-session
+sudo install -d /usr/local/bin
+sudo ln -sfn "$REPO/session/mephistoos-session.sh" /usr/local/bin/mephistoos-session
 sudo install -Dm644 "$REPO/session/mephistoos.desktop" /usr/share/wayland-sessions/mephistoos.desktop
 
 echo "==> Configuring SDDM to start automatically at boot..."
