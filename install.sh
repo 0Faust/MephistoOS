@@ -3,10 +3,10 @@
 #
 # Usage:
 #   ./install.sh                  Install user CLI (~/.local/bin/mephisto), validate config,
-#                                 seed ~/.config/mephistoos if missing, print SDDM session commands.
+#                                 seed ~/.config/mephistoos if missing, register and enable the SDDM session.
 #   ./install.sh --dry-run        Check dependencies and validate config without writing anything.
 #   ./install.sh --import-angelos Re-import sanitized settings from ~/.config/angelos with backup.
-#   ./install.sh --uninstall      Remove ~/.local/bin/mephisto and print system session removal cmd.
+#   ./install.sh --uninstall      Remove ~/.local/bin/mephisto (system session removal is shown separately).
 set -euo pipefail
 
 SCRIPT_PATH="$(realpath "${BASH_SOURCE[0]}")"
@@ -152,6 +152,17 @@ rm -rf "$CONFIG_DIR/plugins/mac-eq" "$CONFIG_DIR/plugins/skin-morph"
 cp -R "$REPO/shell/plugins/." "$CONFIG_DIR/plugins/"
 
 echo ""
-echo "User install complete. To register the SDDM session (requires sudo):"
-echo "  sudo ln -sf $REPO/session/mephistoos-session.sh /usr/local/bin/mephistoos-session"
-echo "  sudo install -m 644 $REPO/session/mephistoos.desktop /usr/share/wayland-sessions/mephistoos.desktop"
+echo "==> Registering MephistoOS Wayland session..."
+sudo install -Dm755 "$REPO/session/mephistoos-session.sh" /usr/local/bin/mephistoos-session
+sudo install -Dm644 "$REPO/session/mephistoos.desktop" /usr/share/wayland-sessions/mephistoos.desktop
+
+echo "==> Configuring SDDM to start automatically at boot..."
+# Replace the display-manager alias (e.g. greetd/lightdm) with SDDM.
+# Do not stop the currently running graphical session; the change takes effect on reboot.
+sudo systemctl disable display-manager.service >/dev/null 2>&1 || true
+sudo systemctl enable sddm.service
+
+echo ""
+echo "MephistoOS installation complete."
+echo "SDDM is enabled for the next boot. Reboot, then choose 'MephistoOS (Umbriel)'"
+echo "from the session selector on the login screen."
