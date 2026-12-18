@@ -131,6 +131,7 @@
           "hintEn": "the wallpaper, the windows and the lyrics with the music",
           "blocks": [
             "wallpaper/scene-rhythm",
+            "halo/bass",
             "windows/kick",
             "lyrics/beat"
           ],
@@ -720,7 +721,14 @@
           "hintRu": "музыка, таймеры, загрузки, уведомления и кнопки",
           "hintEn": "music, timers, downloads, notifications and buttons",
           "blocks": [
-            "halo"
+            "halo/main",
+            "halo/show"
+          ],
+          "more": [
+            "halo/show-more",
+            "halo/rest",
+            "halo/look",
+            "halo/buttons"
           ]
         },
         {
