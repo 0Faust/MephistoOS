@@ -20,20 +20,13 @@ sudo pacman -Syu umbriel xdg-desktop-portal-umbriel
 
 Пакет Umbriel подтягивает `wlroots0.20` и портал как зависимости; в текущих Arch/CachyOS репозиториях у пакета нет объявленных конфликтов. После установки оболочки и регистрации SDDM-сессии (команды ниже) выйдите из текущего сеанса и выберите **MephistoOS (Umbriel)**.
 
-На Arch/CachyOS, когда Umbriel и `qs` уже установлены, оболочку и пользовательские dotfiles MephistoOS можно установить одной командой:
+На Arch/CachyOS оболочка, пользовательские dotfiles, системные зависимости и сессия SDDM устанавливаются одной командой (понадобится `sudo`):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/0Faust/MephistoOS/main/install-one-command.sh | bash
 ```
 
-Команда скачивает репозиторий в `~/MephistoOS` (или использует существующий checkout), обновляет его fast-forward и запускает `install.sh`. Для проверки без изменений сначала можно клонировать репозиторий и вызвать `./install.sh --dry-run`. Установщик требует `qs`, `python3` и установленный Umbriel; системные зависимости и регистрацию SDDM он не меняет автоматически.
-
-Регистрация отдельной Wayland-сессии в SDDM (рядом с `niri.desktop`):
-
-```sh
-sudo ln -sf ~/MephistoOS/session/mephistoos-session.sh /usr/local/bin/mephistoos-session
-sudo install -m 644 ~/MephistoOS/session/mephistoos.desktop /usr/share/wayland-sessions/mephistoos.desktop
-```
+Команда выполняет `pacman -Syu`, ставит Umbriel, Quickshell, SDDM, порталы, аудио, терминалы, файловый менеджер, браузер, управление яркостью и утилиты для снимков экрана/OCR, затем устанавливает MephistoOS и регистрирует Wayland-сессию. Уже включённый дисплейный менеджер она не переключает: после установки выберите **MephistoOS (Umbriel)** на экране входа. Для проверки оболочки без изменений запустите `./install.sh --dry-run` после установки пакетов.
 
 Вложенная тестовая сессия (без выхода из текущего сеанса):
 

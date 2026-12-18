@@ -4,15 +4,31 @@ set -euo pipefail
 
 REPO_URL="https://github.com/0Faust/MephistoOS.git"
 INSTALL_DIR="${MEPHISTO_INSTALL_DIR:-$HOME/MephistoOS}"
+PACKAGES=(
+    git python quickshell umbriel
+    xdg-desktop-portal xdg-desktop-portal-umbriel xdg-desktop-portal-gtk
+    pipewire wireplumber pipewire-pulse brightnessctl
+    sddm foot kitty nautilus firefox
+    grim slurp wl-clipboard wtype util-linux wf-recorder
+    tesseract tesseract-data-eng tesseract-data-rus
+)
 
 if [[ ${EUID:-$(id -u)} -eq 0 ]]; then
     echo "Run this installer as your regular user, not as root." >&2
     exit 1
 fi
-command -v git >/dev/null 2>&1 || {
-    echo "git is required. On Arch/CachyOS: sudo pacman -S --needed git" >&2
+command -v pacman >/dev/null 2>&1 || {
+    echo "This one-command installer currently supports Arch Linux and CachyOS (pacman)." >&2
     exit 1
 }
+
+if [[ ! -r /etc/arch-release ]] && ! grep -qE '^ID=(arch|cachyos)$|^ID_LIKE=.*arch' /etc/os-release 2>/dev/null; then
+    echo "This installer supports Arch Linux and CachyOS only." >&2
+    exit 1
+fi
+
+echo "==> Installing MephistoOS, audio, portal, and desktop packages with pacman..."
+sudo pacman -Syu --needed "${PACKAGES[@]}"
 
 if [[ -d "$INSTALL_DIR/.git" ]]; then
     git -C "$INSTALL_DIR" pull --ff-only
@@ -24,4 +40,14 @@ else
     git clone --depth 1 "$REPO_URL" "$INSTALL_DIR"
 fi
 
-exec bash "$INSTALL_DIR/install.sh" "$@"
+bash "$INSTALL_DIR/install.sh" "$@"
+
+echo "==> Registering the MephistoOS Wayland session for SDDM..."
+sudo install -Dm755 "$INSTALL_DIR/session/mephistoos-session.sh" /usr/local/bin/mephistoos-session
+sudo install -Dm644 "$INSTALL_DIR/session/mephistoos.desktop" /usr/share/wayland-sessions/mephistoos.desktop
+
+cat <<'EOF'
+
+MephistoOS is installed. At the login screen, choose “MephistoOS (Umbriel)”.
+SDDM was installed and the session registered; the current display manager was not enabled or replaced.
+EOF
