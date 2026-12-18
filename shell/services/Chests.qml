@@ -2,6 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import qs.config
 
 // Heaven's prayers as chests (modules/chest/ChestOverlay): the same prayer as ever
@@ -100,6 +101,36 @@ Singleton {
             root.pendingLock = null;
             root.source = "lock";
             root.open = true;
+        }
+    }
+
+    // Once a day, announce a free chest after the desktop has settled. The Halo gets
+    // the interactive card when it is visible; otherwise use a standard notification.
+    Timer {
+        interval: 3 * 60 * 1000
+        repeat: true
+        running: Config.ready && Config.lock.wish && !Shell.dev && Quickshell.env("MEPHISTO_TEST") !== "1"
+        onTriggered: {
+            const day = new Date().toDateString();
+            if (!root.freeReady || Shell.locked || Shell.setupLocked || root.open || Config.lock.chestNotified === day || StreamMode.active)
+                return;
+            Config.lock.chestNotified = day;
+            if (Halo.gameScreen) {
+                Halo.chestWaiting = true;
+                Sounds.play("stars");
+                return;
+            }
+            notifier.command = ["notify-send", "-a", "MephistoOS", "-h", "string:x-angelos-sound:stars", "-i", Quickshell.shellDir + "/data/icons/heaven-star.svg", "--wait", "-A", "open=" + I18n.t("Открыть сундук", "Open the chest"), I18n.t("Сундук дня ждёт ✦", "The day's chest is waiting ✦"), I18n.t("Бесплатный сундук: звёзды, реликвии и облики.", "A free chest: stars, relics and looks.")];
+            notifier.running = true;
+        }
+    }
+    Process {
+        id: notifier
+        stdout: SplitParser {
+            onRead: line => {
+                if (line.trim() === "open")
+                    root.openOne();
+            }
         }
     }
 
