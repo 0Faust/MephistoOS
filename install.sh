@@ -203,6 +203,43 @@ else
     echo "WARNING: the default cursor could not be installed; choose or install one in Settings → Cursor." >&2
 fi
 
+# AngelOS profiles may say setup is complete even though MephistoOS's first-run app install
+# never ran. When there is a saved app selection but no MephistoOS install record, reopen the
+# wizard so its final step can install the selected apps. Preserve the selection and back up the
+# profile before changing only this completion flag.
+APP_STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
+APP_STATE="$APP_STATE_HOME/mephistoos/apps.json"
+if [[ -f "$CONFIG_DIR/settings.json" && ! -f "$APP_STATE" ]]; then
+    if python3 - "$CONFIG_DIR/settings.json" "$APP_STATE" <<'PY'
+import json
+import os
+import shutil
+import sys
+from datetime import datetime
+from pathlib import Path
+
+settings = Path(sys.argv[1])
+app_state = Path(sys.argv[2])
+try:
+    data = json.loads(settings.read_text(encoding="utf-8"))
+except (OSError, ValueError):
+    raise SystemExit(1)
+setup = data.get("setup") or {}
+if not isinstance(setup, dict) or setup.get("complete") is not True or not setup.get("apps"):
+    raise SystemExit(1)
+setup["complete"] = False
+backup = settings.with_name("settings.json.bak.setup-" + datetime.now().strftime("%Y%m%d-%H%M%S"))
+shutil.copy2(settings, backup)
+tmp = settings.with_name(settings.name + ".pending")
+tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+os.replace(tmp, settings)
+print("resume")
+PY
+    then
+        echo "Resuming first-run setup: selected apps have not been installed yet."
+    fi
+fi
+
 # 5. Sync cleaned built-in plugins
 rm -rf "$CONFIG_DIR/plugins/mac-eq" "$CONFIG_DIR/plugins/skin-morph"
 cp -R "$REPO/shell/plugins/." "$CONFIG_DIR/plugins/"
