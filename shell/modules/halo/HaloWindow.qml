@@ -2040,8 +2040,6 @@ PanelWindow {
             return item.ok ? "" : Updates.failure;
         case "trophy":
             return c ? [c.name, c.desc, c.reward ? I18n.t("Награда: ", "Reward: ") + c.reward : ""].filter(x => x).join("\n") : "";
-        case "chest":
-            return I18n.t("Бесплатная молитва: карточка в альбом или скин ангела.", "A free prayer: a card for the album or one of the angel's skins.");
         }
         return "";
     }
@@ -2056,13 +2054,8 @@ PanelWindow {
             return c.secret ? I18n.t("Тайный грех", "A secret sin") : I18n.t("Грех засчитан", "A sin counted");
         return (c.secret ? I18n.t("Тайное достижение", "Secret achievement") : I18n.t("Достижение", "Achievement")) + " · " + (c.plugin || Achievements.tierName(c.tier));
     }
-    // «Open» on the game's cards: the diary's page, the thing it gave, the list; the chest
+    // Open the current diary or achievement card.
     function openGame(kind) {
-        if (kind === "chest") {
-            Halo.chestWaiting = false;
-            Chests.openOne();
-            return;
-        }
         const c = Achievements.current;
         if (!c)
             return;
@@ -2130,11 +2123,6 @@ PanelWindow {
             return {
                 "icon": c && c.kind === "diary" ? "document" : "star",
                 "text": c ? c.name : ""
-            };
-        case "chest":
-            return {
-                "icon": "sparkleStar",
-                "text": I18n.t("Сундук дня", "The day's chest")
             };
         case "place":
             return {
@@ -3917,7 +3905,7 @@ PanelWindow {
                 }
             }
             PxButton {
-                visible: card.kind === "trophy" || card.kind === "chest"
+                visible: card.kind === "trophy"
                 compact: true
                 hell: win.hell
                 text: I18n.t("Открыть", "Open")
@@ -3925,13 +3913,6 @@ PanelWindow {
                     win.expanded = false;
                     win.openGame(card.kind);
                 }
-            }
-            PxButton {
-                visible: card.kind === "chest"
-                compact: true
-                hell: win.hell
-                text: I18n.t("Потом", "Later")
-                onClicked: Halo.chestWaiting = false
             }
             PxButton {
                 visible: card.kind === "dlDone" && !!card.item.path && !win.onAir

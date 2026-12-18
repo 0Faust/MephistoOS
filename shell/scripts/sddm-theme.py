@@ -1,25 +1,24 @@
 #!/usr/bin/env python3
 """The MephistoOS login screen for SDDM (extras/sddm/mephistoos), dressed like the desktop.
 
-  sddm-theme.py build [--wallpaper FILE] [--tall FILE] [--palette ngo|system] [--look LOOK] [--out DIR]
+  sddm-theme.py build [--wallpaper FILE] [--tall FILE] [--palette system] [--look LOOK] [--out DIR]
       puts the theme together in ~/.cache/mephistoos/sddm/mephistoos (or DIR): its QML, the
-      pixel fonts, the wallpaper shader, the sleeping angel (modules/y2k/sprites/angel),
-      the wallpapers (walls/wide.jpg for landscape screens, walls/tall.jpg for portrait
-      ones; --tall defaults to --wallpaper) and a theme.conf with MephistoOS's NGO pink (the
-      default) or the desktop's own colours (~/.cache/mephistoos/palette.json), the look
-      (stream, heaven, retro, hell, quiet — see extras/sddm/mephistoos/Main.qml) and the
+      pixel fonts, the wallpaper shader, the wallpapers (walls/wide.jpg for landscape screens,
+      walls/tall.jpg for portrait ones; --tall defaults to --wallpaper) and a theme.conf with
+      the desktop's own colours (~/.cache/mephistoos/palette.json, the default), the look
+      (mephisto, gothic, retro, quiet — see extras/sddm/mephistoos/Main.qml) and the
       shell's language
   sddm-theme.py install [same options]
       builds it, then asks for the admin password (pkexec) to copy it to
-      /usr/share/sddm/themes/angelos and make it SDDM's theme
-      (/etc/sddm.conf.d/zz-angelos.conf; a Current= in /etc/sddm.conf or in another
+      /usr/share/sddm/themes/mephistoos and make it SDDM's theme
+      (/etc/sddm.conf.d/zz-mephistoos.conf; a Current= in /etc/sddm.conf or in another
       drop-in, which could win, is commented out with a backup next to it). The theme's walls/ folder is left to
       the user, so the wallpapers and the look can follow the desktop without a password
       (theme.conf.user, which SDDM reads over theme.conf, is a link to walls/theme.conf.user):
   sddm-theme.py walls [--wallpaper FILE] [--tall FILE]
       puts these pictures into the installed theme's walls/ (MephistoOS runs it whenever the
       wallpaper changes); a picture already there is not redone; prints JSON
-  sddm-theme.py look LOOK [--palette ngo|system]
+  sddm-theme.py look LOOK [--palette system]
       the installed theme takes this look (and these colours) from now on: written into
       walls/theme.conf.user, no password; prints JSON {"set": bool}
   sddm-theme.py primary [NAME]
@@ -44,24 +43,24 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent           # the MephistoOS folder
-SRC = HERE / "extras" / "sddm" / "angelos"
+SRC = HERE / "extras" / "sddm" / "mephistoos"
 HOME = Path.home()
-CACHE = Path(os.environ.get("XDG_CACHE_HOME", HOME / ".cache")) / "angelos"
+CACHE = Path(os.environ.get("XDG_CACHE_HOME", HOME / ".cache")) / "mephistoos"
 CONFIG = Path(os.environ.get("MEPHISTO_CONFIG_DIR") or (Path(os.environ.get("XDG_CONFIG_HOME", HOME / ".config")) / "mephistoos"))
 FONTS = Path(os.environ.get("XDG_DATA_HOME", HOME / ".local" / "share")) / "fonts" / "pixel"
-TARGET = Path("/usr/share/sddm/themes/angelos")
-LOOKS = ("stream", "heaven", "retro", "hell", "quiet")
+TARGET = Path("/usr/share/sddm/themes/mephistoos")
+# Canonical MephistoOS looks plus legacy IDs kept for existing theme.conf files.
+LOOKS = ("mephisto", "gothic", "retro", "quiet", "sanctuary", "inferno", "broadcast", "heaven", "hell", "stream")
 WALL_BOX = "2560x2560"                                   # walls are fitted into this
-CONF_D = Path("/etc/sddm.conf.d/zz-angelos.conf")
+CONF_D = Path("/etc/sddm.conf.d/zz-mephistoos.conf")
 
-# MephistoOS's NGO pink ("overdose" at night): the look of the lock's stream
-NGO = {
-    "desk": "#2a1b3d", "face": "#3a2350", "faceAlt": "#4a2c66", "sunken": "#1d1230",
-    "edge": "#140c20", "hi": "#5c3a80", "lo": "#1d1230", "text": "#fdf3ff",
-    "textDim": "#c7b2d8", "titleText": "#ffffff", "accent": "#ff5fa2", "accent2": "#c9a0ff",
-    "accent3": "#ffd36a", "danger": "#ff4f6d", "title1": "#ff5fa2", "title2": "#c9a0ff",
+DEFAULT_PALETTE = {
+    "desk": "#110c0d", "face": "#181113", "faceAlt": "#261b1d", "sunken": "#0b0708",
+    "edge": "#070506", "hi": "#5c403c", "lo": "#090607", "text": "#f2e8de",
+    "textDim": "#baa89d", "titleText": "#f2e8de", "accent": "#d45c2a", "accent2": "#e09648",
+    "accent3": "#9c341a", "danger": "#e0382e", "title1": "#261b1d", "title2": "#181113",
 }
-KEYS = list(NGO)
+KEYS = list(DEFAULT_PALETTE)
 HEX = re.compile(r"^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$")
 
 
@@ -99,8 +98,8 @@ def system_palette():
     try:
         p = json.loads((CACHE / "palette.json").read_text())
     except (OSError, ValueError):
-        return dict(NGO)
-    out = dict(NGO)
+        return dict(DEFAULT_PALETTE)
+    out = dict(DEFAULT_PALETTE)
     for k in KEYS:
         v = p.get(k)
         if isinstance(v, str) and HEX.match(v):
@@ -170,31 +169,11 @@ def put_walls(walls: Path, wide, tall):
     return done
 
 
-def angel_into(out: Path):
-    """the sleeping angel of the second camera: the rig's pictures and its layout as JS"""
-    rig_dir = HERE / "modules" / "y2k" / "sprites" / "angel"
-    rig = None
-    try:
-        rig = json.loads((rig_dir / "rig.json").read_text())
-    except (OSError, ValueError):
-        pass
-    names = ["body", "eyes"] + list((rig or {}).get("parts", {}))
-    if rig and all((rig_dir / f"{n}.png").is_file() for n in names):
-        (out / "angel").mkdir(exist_ok=True)
-        for n in names:
-            shutil.copy2(rig_dir / f"{n}.png", out / "angel" / f"{n}.png")
-    else:
-        rig = None
-    (out / "AngelRig.js").write_text(
-        "// written by `angelos sddm build` from modules/y2k/sprites/angel/rig.json\n"
-        ".pragma library\n\nvar rig = " + json.dumps(rig) + ";\n")
-
-
 def conf_lines(conf):
     return "[General]\n" + "".join(f"{k}={v}\n" for k, v in conf.items())
 
 
-def build(out: Path, wallpaper, palette_name, tall=None, look="stream"):
+def build(out: Path, wallpaper, palette_name, tall=None, look="mephisto"):
     if not (SRC / "Main.qml").is_file():
         sys.exit(f"no theme sources in {SRC}")
     if out.exists():
@@ -203,8 +182,8 @@ def build(out: Path, wallpaper, palette_name, tall=None, look="stream"):
             sys.exit(f"{out} is not an MephistoOS theme folder; not touching it")
         shutil.rmtree(out)
     shutil.copytree(SRC, out)
+    # SRC contains only the selectable MephistoOS login looks and their shared pieces.
     shutil.copy2(HERE / "shaders" / "sddm_wall.frag.qsb", out / "sddm_wall.frag.qsb")
-    angel_into(out)
     fonts = out / "fonts"
     fonts.mkdir(exist_ok=True)
     found = []
@@ -216,17 +195,27 @@ def build(out: Path, wallpaper, palette_name, tall=None, look="stream"):
     if (HERE / "data" / "fonts" / "Jacquard12Hell-Regular.ttf").is_file():
         shutil.copy2(HERE / "data" / "fonts" / "Jacquard12Hell-Regular.ttf", fonts / "Jacquard12Hell-Regular.ttf")
         found.append("Jacquard12Hell-Regular.ttf")
+    # the gothic look: its medallion, auras, filigree and icons (assets/gothic_login), and the pixel
+    # fonts it uses when its theme.conf asks for fontMode=pixel
+    gothic = HERE / "assets" / "gothic_login"
+    if gothic.is_dir():
+        shutil.copytree(gothic, out / "assets" / "gothic", ignore=shutil.ignore_patterns("*.md"))
+    if (HERE / "data" / "fonts" / "DepartureMono-Regular.otf").is_file():
+        shutil.copy2(HERE / "data" / "fonts" / "DepartureMono-Regular.otf", fonts / "DepartureMono-Regular.otf")
+    if (FONTS / "CozetteVectorBold.ttf").is_file():
+        shutil.copy2(FONTS / "CozetteVectorBold.ttf", fonts / "CozetteVectorBold.ttf")
     (fonts / "LICENSES.txt").write_text(
         "Pixeloid Sans by GGBotNet: SIL Open Font License 1.1 (https://openfontlicense.org)\n"
         "CozetteVector by Ines (slavfox): MIT (https://github.com/the-moonwitch/Cozette)\n"
         "Jacquard 12 by Sarah Cadigan-Fried, Cyrillic added for MephistoOS: SIL Open Font License 1.1\n")
     s = settings()
-    pal = system_palette() if palette_name == "system" else dict(NGO)
+    palette_name = "system"
+    pal = system_palette()
     lang = (s.get("appearance") or {}).get("language") or ("ru" if os.environ.get("LANG", "").startswith("ru") else "en")
     lock = s.get("lock") or {}
     suffix = (s.get("desktop") or {}).get("titleSuffix") or "exe"
     conf = {**pal, "language": lang, "pixelate": "true" if lock.get("pixelate", True) else "false", "palette": palette_name,
-            "suffix": suffix if suffix in ("exe", "sh", "bin") else "exe", "look": look if look in LOOKS else "stream"}
+            "suffix": suffix if suffix in ("exe", "sh", "bin") else "exe", "look": look if look in LOOKS else "mephisto"}
     wp = Path(wallpaper) if wallpaper else wallpaper_of(s)
     if wp and wp.is_file():
         # the last resort when walls/ has nothing (the theme prefers walls/)
@@ -246,7 +235,7 @@ PRIMARY_KEYS = ("primary", "primaryMake", "primaryModel", "primarySerial")
 
 
 def user_conf(walls: Path, look, pal, palette_name, primary=None):
-    conf = {**pal, "palette": palette_name, "look": look if look in LOOKS else "stream"}
+    conf = {**pal, "palette": palette_name, "look": look if look in LOOKS else "mephisto"}
     # the main screen stays what it was unless it is given
     old = read_conf(walls / "theme.conf.user")
     keep = primary if primary is not None else {k: old[k] for k in PRIMARY_KEYS if old.get(k)}
@@ -274,8 +263,8 @@ def source_fingerprint(here: Path = HERE, fonts: Path = FONTS):
     inputs = [here / "shaders" / "sddm_wall.frag.qsb",
               here / "data" / "fonts" / "Jacquard12Hell-Regular.ttf",
               here / "scripts" / "sddm-theme.py"]
-    inputs.extend((here / "extras" / "sddm" / "angelos").rglob("*"))
-    inputs.extend((here / "modules" / "y2k" / "sprites" / "angel").rglob("*"))
+    inputs.extend((here / "extras" / "sddm" / "mephistoos").rglob("*"))
+    inputs.extend((here / "assets" / "gothic_login").rglob("*"))
     inputs.extend(fonts / name for name in ("PixeloidSans.ttf", "PixeloidSans-Bold.ttf", "CozetteVector.ttf"))
     digest = hashlib.sha256()
     for path in sorted((p for p in inputs if p.is_file()), key=str):
@@ -311,7 +300,7 @@ case "$prefix" in ''|/*) ;; *) echo "bad system root" >&2; exit 2;; esac
 case "$mode" in preserve|replace) ;; *) echo "bad install mode" >&2; exit 2;; esac
 case "$owner" in ''|*[!0-9]*) echo "bad owner" >&2; exit 2;; esac
 [ -f "$src/Main.qml" ] || { echo "no theme in $src" >&2; exit 2; }
-case "$target" in "$prefix"/usr/share/sddm/themes/angelos) ;; *) echo "bad target" >&2; exit 2;; esac
+case "$target" in "$prefix"/usr/share/sddm/themes/mephistoos) ;; *) echo "bad target" >&2; exit 2;; esac
 case "$confd" in "$prefix"/etc/sddm.conf.d/*.conf) ;; *) echo "bad confd" >&2; exit 2;; esac
 stamp=$(date +%Y%m%d-%H%M%S)
 mkdir -p "$(dirname "$target")"
@@ -337,31 +326,31 @@ fi
 [ -n "$prefix" ] || chown -R "$owner" "$target.new/walls"
 # SDDM reads theme.conf.user over theme.conf: the user's copy in walls/
 ln -sfn walls/theme.conf.user "$target.new/theme.conf.user"
-[ ! -d "$target" ] || mv "$target" "$(dirname "$target")/.angelos.bak.$stamp-$$"
+[ ! -d "$target" ] || mv "$target" "$(dirname "$target")/.mephistoos.bak.$stamp-$$"
 mv "$target.new" "$target"
 mkdir -p "$(dirname "$confd")"
 chmod 0755 "$target/xsetup.sh" "$target/xsetup.py" 2>/dev/null || true
 # [X11] DisplayCommand: the theme's xsetup.sh runs the system's own Xsetup first, then puts the
 # main screen first and the pointer on it (people did not see where to type the password)
-printf '[Theme]\nCurrent=angelos\nCursorTheme=capitaine-cursors\n\n[X11]\nDisplayCommand=/usr/share/sddm/themes/angelos/xsetup.sh\n' > "$confd"
+printf '[Theme]\nCurrent=mephistoos\nCursorTheme=capitaine-cursors\n\n[X11]\nDisplayCommand=/usr/share/sddm/themes/mephistoos/xsetup.sh\n' > "$confd"
 # SDDM reads EVERY file of sddm.conf.d in alphabetical order, not only *.conf, and the last
 # Current= wins. So backups never go in there: the old zz-pixelstreetart.conf.bak.<stamp> next to
-# it sorted last and put pixel-cyberpunk back on every boot. Backups: /etc/angelos-sddm-backups.
-bakdir="$prefix/etc/angelos-sddm-backups"
+# it sorted last and put pixel-cyberpunk back on every boot. Backups: /etc/mephistoos-sddm-backups.
+bakdir="$prefix/etc/mephistoos-sddm-backups"
 mkdir -p "$bakdir"
 for f in "$(dirname "$confd")"/*; do
   [ -f "$f" ] && [ "$f" != "$confd" ] || continue
   sed -n '/^[[:space:]]*\[Theme[[:space:]]*\]/,/^[[:space:]]*\[/p' "$f" | grep -Eq '^[[:space:]]*Current[[:space:]]*=' || continue
   # a backup (earlier runs left *.bak.<stamp> here) goes out; another drop-in that names a theme
-  # (the installer's old zz-pixelstreetart.conf sorts after zz-angelos.conf) is commented out
+  # (the installer's old zz-pixelstreetart.conf sorts after zz-mephistoos.conf) is commented out
   case "$f" in *.conf) ;; *) mv "$f" "$bakdir/"; echo "moved out of sddm.conf.d: $(basename "$f")"; continue ;; esac
   cp -p "$f" "$bakdir/$(basename "$f").$stamp"
-  sed -i -E '/^[[:space:]]*\[Theme[[:space:]]*\]/,/^[[:space:]]*\[/ s/^([[:space:]]*Current[[:space:]]*=)/# (MephistoOS: zz-angelos.conf sets the theme) \1/' "$f"
+  sed -i -E '/^[[:space:]]*\[Theme[[:space:]]*\]/,/^[[:space:]]*\[/ s/^([[:space:]]*Current[[:space:]]*=)/# (MephistoOS: zz-mephistoos.conf sets the theme) \1/' "$f"
 done
 main="$prefix/etc/sddm.conf"
 if [ -f "$main" ] && sed -n '/^[[:space:]]*\[Theme[[:space:]]*\]/,/^[[:space:]]*\[/p' "$main" | grep -Eq '^[[:space:]]*Current[[:space:]]*='; then
   cp "$main" "$bakdir/sddm.conf.$stamp"
-  sed -i -E '/^[[:space:]]*\[Theme[[:space:]]*\]/,/^[[:space:]]*\[/ s/^([[:space:]]*Current[[:space:]]*=)/# (MephistoOS: zz-angelos.conf sets the theme) \1/' "$main"
+  sed -i -E '/^[[:space:]]*\[Theme[[:space:]]*\]/,/^[[:space:]]*\[/ s/^([[:space:]]*Current[[:space:]]*=)/# (MephistoOS: zz-mephistoos.conf sets the theme) \1/' "$main"
 fi
 # The theme that came with the installer before MephistoOS's own: nothing else points at it now.
 old="$prefix/usr/share/sddm/themes/pixel-cyberpunk"
@@ -381,7 +370,7 @@ def install(out: Path, prefix: str = "", replace: bool = False):
     env = {**os.environ, "SHELL": "/bin/sh"}
     if prefix and not Path(prefix).is_absolute():
         sys.exit("--prefix must be an absolute path")
-    target, confd = f"{prefix}/usr/share/sddm/themes/angelos", f"{prefix}/etc/sddm.conf.d/zz-angelos.conf"
+    target, confd = f"{prefix}/usr/share/sddm/themes/mephistoos", f"{prefix}/etc/sddm.conf.d/zz-mephistoos.conf"
     r = subprocess.run(["pkexec", "sh", "-c", ROOT_SCRIPT, "sh", str(out), target, confd,
                         str(os.getuid()), prefix, "replace" if replace else "preserve"], env=env)
     if r.returncode != 0:
@@ -394,9 +383,9 @@ def main():
     ap.add_argument("look_name", nargs="?")
     ap.add_argument("--wallpaper")
     ap.add_argument("--tall", help="the picture for portrait screens (default: --wallpaper)")
-    ap.add_argument("--palette", choices=["system", "ngo"], default=None)
+    ap.add_argument("--palette", choices=["system"], default=None)
     ap.add_argument("--look", choices=LOOKS, default=None)
-    ap.add_argument("--out", default=str(CACHE / "sddm" / "angelos"))
+    ap.add_argument("--out", default=str(CACHE / "sddm" / "mephistoos"))
     ap.add_argument("--prefix", default="", help="a fake system root (tests); empty on a real machine")
     a = ap.parse_args()
     if a.cmd == "fingerprint":
@@ -408,11 +397,11 @@ def main():
         print(json.dumps({"installed": (TARGET / "Main.qml").is_file(), "current": current_theme(),
                           "sddm": shutil.which("sddm") is not None,
                           "walls": walls.is_dir() and os.access(walls, os.W_OK),
-                          "look": installed.get("look", "stream") if (TARGET / "Main.qml").is_file() else "",
-                          "palette": installed.get("palette", "ngo"),
+                          "look": installed.get("look", "mephisto") if (TARGET / "Main.qml").is_file() else "",
+                          "palette": installed.get("palette", "system"),
                           "primary": installed.get("primary", ""),
                           "xsetup": (TARGET / "xsetup.sh").is_file(),
-                          "user": (TARGET / "theme.conf.user").is_symlink() and (TARGET / "HeavenLook.qml").is_file()}))
+                          "user": (TARGET / "theme.conf.user").is_symlink() and (TARGET / "MephistoLook.qml").is_file()}))
         return
     if a.cmd == "primary":
         walls = TARGET / "walls"
@@ -420,10 +409,10 @@ def main():
             print(json.dumps({"set": False, "reason": "the theme is not installed (or predates walls/): install it again"}))
             return
         now = read_conf(walls / "theme.conf.user")
-        name = now.get("palette") or "ngo"
-        pal = system_palette() if name == "system" else dict(NGO)
+        name = "system"
+        pal = system_palette()
         keys = primary_keys(a.look_name)
-        user_conf(walls, now.get("look") or "stream", pal, name, keys)
+        user_conf(walls, now.get("look") or "mephisto", pal, name, keys)
         print(json.dumps({"set": True, **keys, "xsetup": (TARGET / "xsetup.sh").is_file()}))
         return
     if a.cmd == "look":
@@ -435,8 +424,8 @@ def main():
             # installed before the looks: `install --look` once
             print(json.dumps({"set": False, "reason": "the installed theme predates the looks: install it again"}))
             return
-        name = a.palette or read_conf(walls / "theme.conf.user").get("palette") or "ngo"
-        pal = system_palette() if name == "system" else dict(NGO)
+        name = "system"
+        pal = system_palette()
         user_conf(walls, a.look_name, pal, name)
         print(json.dumps({"set": True, "look": a.look_name, "palette": name}))
         return
@@ -450,9 +439,8 @@ def main():
         return
     # unsaid: what the installed theme has now
     now = {**read_conf(TARGET / "theme.conf"), **read_conf(TARGET / "walls" / "theme.conf.user")}
-    palette = a.palette or now.get("palette") or "ngo"
-    look = a.look or now.get("look") or "stream"
-    info = build(Path(a.out), a.wallpaper, palette if palette in ("ngo", "system") else "ngo", a.tall, look if look in LOOKS else "stream")
+    look = a.look or now.get("look") or "mephisto"
+    info = build(Path(a.out), a.wallpaper, "system", a.tall, look if look in LOOKS else "mephisto")
     if a.cmd == "install":
         install(Path(a.out), a.prefix, any(v is not None for v in (a.look, a.palette, a.wallpaper, a.tall)))
         info["installed"] = True

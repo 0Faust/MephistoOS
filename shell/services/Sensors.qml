@@ -38,7 +38,7 @@ Singleton {
         if (String(p["node.link-group"] || "").startsWith("loopback"))
             return "";
         const name = String(p["application.name"] || "");
-        if (!name || ownNames.includes(name.toLowerCase()) || String(p["node.name"] || "").startsWith("angelos"))
+        if (!name || ownNames.includes(name.toLowerCase()) || (String(p["node.name"] || "").startsWith("angelos") || String(p["node.name"] || "").startsWith("mephisto")))
             return "";
         return name;
     }

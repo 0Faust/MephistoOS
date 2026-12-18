@@ -3,7 +3,7 @@ import Quickshell
 import Quickshell.Io
 import "."
 
-// IPC endpoint for hooks and the MCP shim:  qs -c angelos ipc call claude <fn> …
+// IPC endpoint for hooks and the MCP shim: `mephisto ipc-target claude <fn> …`.
 Item {
     id: root
     property var plugin

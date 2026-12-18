@@ -4,7 +4,7 @@ import Quickshell.Io
 import qs.config
 
 // The login screen (extras/sddm/mephistoos) live, in miniature (Settings → Lock → Login screen):
-// the theme as `angelos sddm build` puts it together, loaded under stand-ins for SDDM's
+// the theme as `mephistoos sddm build` puts it together, loaded under stand-ins for SDDM's
 // objects (sddm, userModel, sessionModel, keyboard, config — the theme looks them up by
 // name) on a 1920×1080 stage (1080×1920 standing) scaled into the box. It only looks:
 // keys and clicks never reach it; failed()/succeeded() play the answers.

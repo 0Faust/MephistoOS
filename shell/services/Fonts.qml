@@ -20,7 +20,7 @@ Singleton {
     // presets offered by the setup wizard: [title, body, mono]
     readonly property var presets: [
         {
-            "id": "angelos",
+            "id": "mephisto",
             "label": "MephistoOS",
             "fonts": ["", "", ""],
             "needs": []

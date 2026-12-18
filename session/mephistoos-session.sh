@@ -7,12 +7,21 @@ SCRIPT_PATH="$(realpath "${BASH_SOURCE[0]}")"
 REPO="$(realpath "$(dirname "$SCRIPT_PATH")/..")"
 if [[ -n "${MEPHISTO_UMBRIEL:-}" ]]; then
     UMBRIEL="$MEPHISTO_UMBRIEL"
+elif command -v umbriel >/dev/null 2>&1; then
+    UMBRIEL="$(command -v umbriel)"
 elif [[ -x "$HOME/umbriel-current/build/umbriel" ]]; then
     UMBRIEL="$HOME/umbriel-current/build/umbriel"
 else
     UMBRIEL="$HOME/umbriel-ae24886b/build/umbriel"
 fi
-UMBRIEL_LIB="$HOME/mephisto-build-deps/wlroots020/usr/lib"
+UMBRIEL_LIB="${MEPHISTO_UMBRIEL_LIB:-}"
+if [[ -z "$UMBRIEL_LIB" && "$UMBRIEL" == "$HOME"/umbriel-*/build/umbriel && -d "$HOME/mephisto-build-deps/wlroots020/usr/lib" ]]; then
+    UMBRIEL_LIB="$HOME/mephisto-build-deps/wlroots020/usr/lib"
+fi
+export MEPHISTO_UMBRIEL="$UMBRIEL"
+if [[ -n "$UMBRIEL_LIB" ]]; then
+    export MEPHISTO_UMBRIEL_LIB="$UMBRIEL_LIB"
+fi
 
 for _cmd in qs python3; do
     if ! command -v "$_cmd" >/dev/null 2>&1; then
@@ -41,7 +50,7 @@ unset NIRI_SOCKET
 mkdir -p "$MEPHISTO_CONFIG_DIR" "$MEPHISTO_STATE_DIR" "$MEPHISTO_CACHE_DIR"
 LOG_DIR="$MEPHISTO_STATE_DIR"
 
-# Route PipeWire ScreenCast/Screenshot to xdg-desktop-portal-wlr for XDG_CURRENT_DESKTOP=MephistoOS only.
+# Route PipeWire ScreenCast/Screenshot to Umbriel's portal for this session only.
 # Note: xdg-desktop-portal lowercases XDG_CURRENT_DESKTOP when looking up <desktop>-portals.conf.
 PORTAL_DIR="$HOME/.config/xdg-desktop-portal"
 PORTAL_CONF="$PORTAL_DIR/mephistoos-portals.conf"
@@ -50,8 +59,8 @@ if [[ ! -f "$PORTAL_CONF" ]]; then
     cat >"$PORTAL_CONF" <<'EOF'
 [preferred]
 default=gtk
-org.freedesktop.impl.portal.ScreenCast=wlr
-org.freedesktop.impl.portal.Screenshot=wlr
+org.freedesktop.impl.portal.ScreenCast=umbriel
+org.freedesktop.impl.portal.Screenshot=umbriel
 EOF
 fi
 
@@ -109,14 +118,18 @@ trap cleanup EXIT INT TERM
 
 # Start Umbriel with its private wlroots 0.20 library path (only for Umbriel).
 UMBRIEL_LD="$UMBRIEL_LIB"
-if [[ -n "${LD_LIBRARY_PATH:-}" ]]; then
+if [[ -n "$UMBRIEL_LD" && -n "${LD_LIBRARY_PATH:-}" ]]; then
     UMBRIEL_LD="$UMBRIEL_LIB:$LD_LIBRARY_PATH"
 fi
 
 # Remember sockets that already exist so a stale or another session's socket is not picked.
 BEFORE_SOCKS="$(for c in "$RUNTIME_DIR"/umbriel-*.sock; do [[ -S "$c" ]] && printf '%s\n' "$c"; done || true)"
 
-env LD_LIBRARY_PATH="$UMBRIEL_LD" "$UMBRIEL" -c "$RUNTIME_TOML" >"$LOG_DIR/compositor.log" 2>&1 &
+if [[ -n "$UMBRIEL_LD" ]]; then
+    env LD_LIBRARY_PATH="$UMBRIEL_LD" "$UMBRIEL" -c "$RUNTIME_TOML" >"$LOG_DIR/compositor.log" 2>&1 &
+else
+    "$UMBRIEL" -c "$RUNTIME_TOML" >"$LOG_DIR/compositor.log" 2>&1 &
+fi
 COMPOSITOR_PID="$!"
 
 # Wait for Umbriel's IPC socket.

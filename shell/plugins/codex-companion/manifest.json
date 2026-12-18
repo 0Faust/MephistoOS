@@ -16,6 +16,6 @@
   "launcher": "Launcher.qml",
   "settings": "Settings.qml",
   "menu": [
-    { "label": "Codex: продолжить сессию", "icon": "terminal", "exec": "qs -c angelos ipc call codex resume" }
+    { "label": "Codex: продолжить сессию", "icon": "terminal", "exec": "mephisto ipc-target codex resume" }
   ]
 }

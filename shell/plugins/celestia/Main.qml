@@ -4,7 +4,7 @@ import Quickshell.Io
 import qs.services
 import "."
 
-// qs -c angelos ipc call celestia <fn> … : the mood and the words, from Claude and the hooks.
+// mephisto ipc-target celestia <fn> … : the mood and the words, from Claude and the hooks.
 Item {
     id: root
     property var plugin

@@ -24,9 +24,18 @@ Scope {
     readonly property bool previewing: Shell.lockPreview && !Shell.locked
     readonly property bool shown: Shell.locked || previewing
     // Settings → Lock → Look; the unlock picked there ("auto": the look's own)
-    readonly property string look: Config.lock.style === "heaven" || Config.lock.style === "2004" ? Config.lock.style : "ngo"
-    readonly property var fxStyles: ["heart", "pixels", "crt", "gate", "glitch"]
-    readonly property string fx: !Config.lock.reactions || Config.lock.unlockFx === "none" ? "none" : fxStyles.includes(Config.lock.unlockFx) ? Config.lock.unlockFx : look === "heaven" ? "gate" : look === "2004" ? "pixels" : "heart"
+    function lookForStyle(style) {
+        if (["mephisto", "gothic", "2004"].includes(style))
+            return style;
+        if (style === "sanctuary" || style === "heaven")
+            return "sanctuary";
+        if (style === "broadcast" || style === "ngo")
+            return "broadcast";
+        return "mephisto";
+    }
+    readonly property string look: lookForStyle(Config.lock.style)
+    readonly property var fxStyles: ["pixels", "crt"]
+    readonly property string fx: !Config.lock.reactions || Config.lock.unlockFx === "none" ? "none" : fxStyles.includes(Config.lock.unlockFx) ? Config.lock.unlockFx : "pixels"
 
     signal shake
     signal success
@@ -72,45 +81,27 @@ Scope {
     }
 
     // ---- the unlock ----
-    // 1. the lock plays its own part (a sticker, the gate swinging open)
+    // 1. the lock plays its own part (the success flash)
     // 2. every screen grabs a picture of itself
     // 3. an overlay over the desktop puts those pictures up (still under the lock)
     // 4. the lock goes; the overlay plays the pictures away (UnlockReveal)
     property var shots: ({})               // screen name -> grab result
-    property var origins: ({})             // screen name -> where the heart grows from
+    property var origins: ({})             // screen name -> where the unlock grows from
     property bool revealing: false         // the overlay is up
     property bool revealGo: false          // …and playing
-    // a look that plays something longer at the unlock (the stream's highlights, heaven's
-    // prayer) asks for the time from its success handler; any key or click hurries it
+    // a look that plays something longer at the unlock asks for the time from its success
+    // handler; any key or click hurries it
     property int hold: 0
-    // what this unlock brought (both looks show it): the day's login reward (LockStream.claim)
-    // and the prayer (HeavenStars.pull) — the preview prays for show, nothing counted
-    property var claimed: null
-    property var wished: null
     function succeed() {
         status = "";
         unlocking = true;
         hold = 0;
-        claimed = null;
-        wished = null;
-        if (Config.lock.reactions && !Motion.still) {
-            if (!previewing && Config.lock.dailyReward)
-                claimed = LockStream.claim();
-            if (previewing ? Config.lock.wish : HeavenStars.canWish && HeavenStars.payWish(true))
-                wished = HeavenStars.pull(previewing);
-            // the lock only teases the rarity (the falling star's colour): the prize itself
-            // opens in the chest on the desktop (services/Chests)
-            if (wished && !previewing)
-                Chests.fromLock(wished);
-        }
         success();
-        if (!previewing)
-            HeavenStars.unlocked(fails);
         if (fx === "none" && hold === 0) {
             leave();
             return;
         }
-        ownPart.interval = Motion.still ? 0 : Math.max(hold, look === "heaven" ? 700 : fx === "crt" ? 650 : 420);
+        ownPart.interval = Motion.still ? 0 : Math.max(hold, fx === "crt" ? 650 : 420);
         ownPart.restart();
     }
     function hurry() {
@@ -186,8 +177,6 @@ Scope {
         }
     }
 
-    // heaven's stars count the minutes at the computer from the start, not from the first lock
-    readonly property bool starsReady: HeavenStars.loaded
     Component.onCompleted: Shell.lockPreviewTry = text => {
         if (!root.previewing)
             return;
@@ -430,7 +419,7 @@ Scope {
         }
     }
 
-    // preview: Settings → Lock screen, or `angelos lockPreview`
+    // preview: Settings → Lock screen, or `mephisto lockPreview`
     Variants {
         model: root.previewing ? Shell.screens : []
         PanelWindow {

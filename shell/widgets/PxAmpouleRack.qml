@@ -65,7 +65,7 @@ Item {
                     visible: root.c.glyphs
                     anchors.bottom: parent.bottom
                     bitmap: root.tags[cell.modelData.kind] || root.tags.other
-                    iconStyle: "angelos"
+                    iconStyle: "mephisto"
                     pixel: root.pixel
                     // quieter than the glass next to it
                     opacity: cell.modelData.asleep ? 0.4 : 0.75

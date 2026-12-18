@@ -1,6 +1,6 @@
 # MephistoOS
 
-Оболочка рабочего стола на базе [Umbriel](https://github.com/noctalia-dev/umbriel) (`ae24886b`) и Quickshell, производная от форка [0Faust/AngelOS-Dotfiles](https://github.com/0Faust/AngelOS-Dotfiles) (`1528dfb4`) и upstream [MixaDoDs/AngelOS-Dotfiles](https://github.com/MixaDoDs/AngelOS-Dotfiles).
+MephistoOS — самостоятельный проект рабочего стола на базе [Umbriel](https://github.com/noctalia-dev/umbriel) и Quickshell. В нём повторно используются и переработаны отдельные функции из [AngelOS-Dotfiles](https://github.com/0Faust/AngelOS-Dotfiles) и их upstream [MixaDoDs/AngelOS-Dotfiles](https://github.com/MixaDoDs/AngelOS-Dotfiles); авторство и лицензии указаны в [CREDITS.md](CREDITS.md) и [THIRD-PARTY.md](THIRD-PARTY.md).
 
 Утверждённые темы — **`classic`** и **`relic`** (1:1). Исключённые темы (`Golden Gate`, `Serp`, `Desktop 10`, `Win10`, `Windose`, `Stream`, `Control Center`) удалены; профиль с удалённым скином автоматически переходит на `classic`.
 
@@ -12,11 +12,21 @@
 
 ## Установка и запуск
 
+Umbriel устанавливается как системный пакет Arch/CachyOS, а MephistoOS использует его из `PATH` (локальная сборка остаётся резервным вариантом для разработки). Установка Umbriel и его родного портала:
+
 ```sh
-cd ~/MephistoOS
-./install.sh --dry-run
-./install.sh
+sudo pacman -Syu umbriel xdg-desktop-portal-umbriel
 ```
+
+Пакет Umbriel подтягивает `wlroots0.20` и портал как зависимости; в текущих Arch/CachyOS репозиториях у пакета нет объявленных конфликтов. После установки оболочки и регистрации SDDM-сессии (команды ниже) выйдите из текущего сеанса и выберите **MephistoOS (Umbriel)**.
+
+На Arch/CachyOS, когда Umbriel и `qs` уже установлены, оболочку и пользовательские dotfiles MephistoOS можно установить одной командой:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/0Faust/MephistoOS/main/install-one-command.sh | bash
+```
+
+Команда скачивает репозиторий в `~/MephistoOS` (или использует существующий checkout), обновляет его fast-forward и запускает `install.sh`. Для проверки без изменений сначала можно клонировать репозиторий и вызвать `./install.sh --dry-run`. Установщик требует `qs`, `python3` и установленный Umbriel; системные зависимости и регистрацию SDDM он не меняет автоматически.
 
 Регистрация отдельной Wayland-сессии в SDDM (рядом с `niri.desktop`):
 

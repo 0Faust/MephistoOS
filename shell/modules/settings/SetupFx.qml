@@ -6,11 +6,10 @@ import Quickshell.Io
 import qs.config
 import qs.services
 import qs.widgets
-import "../y2k/AngelSpriteMini.js" as AngelMini
 
 // The setup wizard's life over its stage (SetupAssistant), drawn in pixels: now and then one
-// random effect — a trail of sparkles across the screen, a feather falling through, the angel
-// peeking in from an edge, pixels twinkling in the ground — a red/blue split of the title for a
+// random effect — a trail of sparkles across the screen, a feather falling through,
+// pixels twinkling in the ground — a red/blue split of the title for a
 // blink (the assistant draws it: `glitched`), the step change (the question breaks into blocks of
 // its ground and comes back out, or slides in) and the gloss passing over the cards (SetupGloss,
 // one at a time). What plays how often: data/setup-effects.json, one table.
@@ -122,8 +121,7 @@ Item {
         sourceComponent: ({
                 "sparks": sparks,
                 "pixels": pixels,
-                "feather": feather,
-                "peek": peek
+                "feather": feather
             })[root.playing] || null
     }
     function snap(v) {
@@ -485,89 +483,10 @@ Item {
         }
     }
 
-    // ---- peek: the angel looks in from an edge for a moment (a little overshoot out, a look
-    // round, back in). On the game step the title splits as it arrives ----
-    property bool peekGlitch: false
-    Timer {
-        id: peekArrived
-        interval: 420
-        onTriggered: if (root.peekGlitch) {
-            root.peekGlitch = false;
-            root.glitch();
-        }
-    }
-    Component {
-        id: peek
-        Item {
-            id: nook
-            readonly property int side: Math.floor(Math.random() * 3)    // left, right, bottom
-            Component.onCompleted: peekArrived.restart()
-            PxIcon {
-                id: an
-                bitmap: AngelMini.up
-                pixel: Theme.u * 4
-                ink: Theme.dark ? Theme.text : Theme.edge
-                body: "#ffd9c7"
-                fill: Theme.accent
-                fill2: "#3a1a46"
-                fill3: Theme.dark ? "#ffe07a" : "#f5c542"
-                light: "#ffffff"
-                bad: "#d8203a"
-                readonly property real reach: (nook.side === 2 ? height : width) * 0.62
-                rotation: nook.side === 0 ? 90 : nook.side === 1 ? -90 : 0
-                readonly property real inX: nook.side === 0 ? -width - (height - width) / 2 : nook.side === 1 ? nook.width + (height - width) / 2 : root.snap(nook.width * 0.72)
-                readonly property real inY: nook.side === 2 ? nook.height : root.snap(nook.height * 0.42)
-                readonly property real outX: nook.side === 0 ? inX + reach : nook.side === 1 ? inX - reach : inX
-                readonly property real outY: nook.side === 2 ? inY - reach : inY
-                x: inX
-                y: inY
-                SequentialAnimation {
-                    running: true
-                    ParallelAnimation {
-                        XAnimator {
-                            target: an
-                            to: an.outX
-                            duration: 420
-                            easing.type: Easing.OutBack
-                        }
-                        YAnimator {
-                            target: an
-                            to: an.outY
-                            duration: 420
-                            easing.type: Easing.OutBack
-                        }
-                    }
-                    PauseAnimation {
-                        duration: 1300
-                    }
-                    ParallelAnimation {
-                        XAnimator {
-                            target: an
-                            to: an.inX
-                            duration: 380
-                            easing.type: Easing.InQuad
-                        }
-                        YAnimator {
-                            target: an
-                            to: an.inY
-                            duration: 380
-                            easing.type: Easing.InQuad
-                        }
-                    }
-                }
-            }
-        }
-    }
-    // a step's moment: the title splits on the steps the table names; on the game step the
-    // angel peeks in and the title splits as it arrives
+    // a step's moment: the title splits on the steps the table names
     function landed(stepId) {
         if (!live || !moving)
             return;
-        if (stepId === "game" && playing === "") {
-            peekGlitch = true;
-            play("peek");
-            return;
-        }
         if (((table.chroma || {}).steps || []).includes(stepId))
             glitch();
     }

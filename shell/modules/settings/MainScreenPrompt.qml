@@ -89,7 +89,7 @@ PanelWindow {
             PxText {
                 width: parent.width
                 wrapMode: Text.Wrap
-                text: I18n.t("Там при входе в систему и на блокировке появятся поле пароля и курсор, там же живут виджеты и ангел. Потом: Настройки → Монитор → Главный экран.", "The password field and the pointer of the login and the lock show there, the widgets and the angel live there. Later: Settings → Monitor → Main screen.")
+                text: I18n.t("Там при входе в систему и на блокировке появятся поле пароля и курсор, там же будут виджеты и помощник MephistoOS. Потом: Настройки → Монитор → Главный экран.", "The login and lock screens, widgets and MephistoOS assistant will appear there. Later: Settings → Monitor → Main screen.")
             }
             Flow {
                 width: parent.width

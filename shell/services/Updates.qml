@@ -59,7 +59,7 @@ Singleton {
     // «what's new» hung on the desktop (modules/desktop/ChangelogPaper) after an update to a big
     // release whose author ticked the paper (owner Dotfiles → «ВАЖНО»): once per release, not on a
     // fresh system (its first run already is this release), not in tests unless asked
-    property bool paperForced: false              // IPC `angelos paper`: hang it again
+    property bool paperForced: false              // IPC `mephisto paper`: hang it again
     property bool _paperSettled: false
     readonly property var paperNotes: release && release.paper && Array.isArray(release.notes) ? release.notes : []
     readonly property bool paperShown: paperNotes.length > 0 && !Shell.setupLocked && (paperForced || _paperSettled && release.number > Config.updates.paperSeen && Quickshell.env("MEPHISTO_TEST") !== "1")
@@ -126,8 +126,8 @@ Singleton {
             "pull": I18n.t("Проверь подключение к интернету и попробуй ещё раз. Если снимок уже сделан — можно вернуть как было.", "Check the internet connection and try again. If a snapshot was taken, you can restore it."),
             "system": I18n.t("Ничего из MephistoOS не менялось. Причина — в сообщении: введи пароль, дождись другого менеджера пакетов или обнови систему в терминале (sudo pacman -Syu), потом «Обновить» снова.", "Nothing of MephistoOS changed. The reason is in the message: give the password, wait for the other package manager, or update the system in a terminal (sudo pacman -Syu), then Update again."),
             "quickshell": I18n.t("Ничего из MephistoOS не менялось, рабочий стол работает как прежде. Обнови пакет quickshell, когда в репозиториях появится нужная версия, и обнови снова.", "Nothing of MephistoOS changed, the desktop keeps working as it was. Update the quickshell package once the repositories have the needed version, then update again."),
-            "install": I18n.t("Верни как было кнопкой ниже: система вернётся к версии до попытки. Причина — в сообщении, весь вывод установщика — в install.log в папке снимка; если повторяется, приложи его к issue (angelos report).", "Restore with the button below: the system goes back to the version before the attempt. The reason is in the message, the installer's whole output is install.log in the snapshot folder; if it happens again, attach it to an issue (angelos report)."),
-            "niri-integration": I18n.t("Верни как было кнопкой ниже, затем приложи журнал к issue (angelos report).", "Restore with the button below, then attach the log to an issue (angelos report)."),
+            "install": I18n.t("Верни как было кнопкой ниже: система вернётся к версии до попытки. Причина — в сообщении, весь вывод установщика — в install.log в папке снимка; если повторяется, приложи его к issue (mephisto report).", "Restore with the button below: the system goes back to the version before the attempt. The reason is in the message, the installer's whole output is install.log in the snapshot folder; if it happens again, attach it to an issue (mephisto report)."),
+            "niri-integration": I18n.t("Верни как было кнопкой ниже, затем приложи журнал к issue (mephisto report).", "Restore with the button below, then attach the log to an issue (mephisto report)."),
             "niri-validate": I18n.t("Новый конфиг niri не прошёл проверку — со следующим входом niri бы его не принял. Верни как было кнопкой ниже.", "niri refuses the new config — the next login would fail with it. Restore with the button below."),
             "niri-missing": I18n.t("Поставь niri (sudo pacman -S niri) и обнови снова, или верни как было кнопкой ниже.", "Install niri (sudo pacman -S niri) and update again, or restore with the button below."),
             "qml-check": I18n.t("Новая версия не прошла проверку QML — рабочий стол мог бы не запуститься. Верни как было кнопкой ниже.", "The new version failed the QML check — the desktop might not start. Restore with the button below."),

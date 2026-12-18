@@ -20,6 +20,7 @@ import io
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -33,6 +34,14 @@ CONF = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
 CACHE = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache"))
 SHELL_DIR = CONF / "mephistoos"
 DEFAULT_REPO = "https://github.com/0Faust/MephistoOS"
+
+
+def shell_path():
+    configured = os.environ.get("MEPHISTO_SHELL")
+    if configured:
+        return configured
+    repo, _ = source_repo()
+    return str(Path(repo) / "shell")
 
 
 def run(cmd, timeout=15, env=None):
@@ -50,6 +59,25 @@ def scrub(text):
     # tokens that might slip into a log
     text = re.sub(r"(sk-ant-|sk-|ghp_|github_pat_)[A-Za-z0-9_-]{8,}", r"\1<redacted>", text)
     return text
+
+
+def shell_pid():
+    """Find the Quickshell process launched from the MephistoOS shell directory."""
+    wanted = os.path.realpath(shell_path())
+    for line in run(["ps", "-eo", "pid=,args="]).splitlines():
+        fields = line.strip().split(None, 1)
+        if len(fields) != 2 or not fields[0].isdigit():
+            continue
+        try:
+            argv = shlex.split(fields[1])
+        except ValueError:
+            continue
+        if not argv or Path(argv[0]).name not in ("qs", "quickshell"):
+            continue
+        if any(argv[i] == "-p" and i + 1 < len(argv) and os.path.realpath(argv[i + 1]) == wanted
+               for i in range(len(argv))):
+            return fields[0]
+    return ""
 
 
 def source_repo():
@@ -157,8 +185,8 @@ def load(seconds=2):
     twice: a shell that eats a core at idle, or Voxtype started both by niri and by its service
     (the service then restarting every 5 s for good), show up here."""
     lines = []
-    pid = run(["systemctl", "--user", "show", "-p", "MainPID", "--value", "angelos.service"])
-    if pid.isdigit() and pid != "0":
+    pid = shell_pid()
+    if pid:
         def ticks():   # utime + stime of the shell's process
             f = Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()
             return int(f[11]) + int(f[12])
@@ -171,7 +199,7 @@ def load(seconds=2):
             lines.append(f"shell CPU: <{e}>")
         lines += ["", run(["ps", "-o", "pid,ppid,pcpu,rss,etime,args", "--sort=-pcpu", "-p", pid, "--ppid", pid])]
     else:
-        lines.append("angelos.service is not running")
+        lines.append("MephistoOS Quickshell process was not found")
     procs = run(["ps", "-u", USER, "-o", "args="]).splitlines()
     lines.append("")
     for what, rx in (("Voxtype daemon", r"voxtype\s+daemon"), ("Quickshell", r"^\S*\b(qs|quickshell)(\s(?!.*\b(ipc|log|list|kill)\b)|$)"),
@@ -191,19 +219,19 @@ def main():
     args = ap.parse_args()
 
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
-    name = f"angelos-report-{stamp}"
+    name = f"mephistoos-report-{stamp}"
     ver, remote = versions()
+    qs = shutil.which("qs") or shutil.which("quickshell") or "qs"
+    pid = shell_pid()
     files = {
         "versions.txt": scrub(ver),
-        "service.txt": scrub(run([str(SHELL_DIR / "bin/mephisto"), "status"]) + "\n\n" +
-                             run(["systemctl", "--user", "status", "angelos.service", "--no-pager", "-n", "0"]) + "\n\n" +
-                             run(["journalctl", "--user", "-u", "angelos.service", "-n", "300", "--no-pager", "-o", "short-iso"])),
-        "shell-log.txt": scrub(run([shutil.which("qs") or "qs", "log", "-c", "angelos", "--no-color", "-t", "4000"], timeout=20)),
+        "session.txt": scrub(run(["ps", "-o", "pid,ppid,pcpu,rss,etime,args", "-p", pid]) if pid else "MephistoOS Quickshell process was not found"),
+        "shell-log.txt": scrub(run([qs, "log", "-p", shell_path(), "--no-color", "-t", "4000"], timeout=20)),
         "load.txt": scrub(load()),
         "niri-validate.txt": scrub(run(["niri", "validate"])),
         "settings.json": settings(),
         "plugins.txt": scrub("\n".join(sorted(p.name for p in (CONF / "mephistoos/plugins").glob("*") if p.is_dir())) or "(none)"),
-        "README.txt": "MephistoOS bug report made by `angelos report`.\n"
+        "README.txt": "MephistoOS bug report made by `mephisto report`.\n"
                       "Home path and user name are replaced; launcher history, workspace names,\n"
                       "plugin data and free texts are left out. Logs can still mention window or\n"
                       "track titles — have a look before you attach it.\n",

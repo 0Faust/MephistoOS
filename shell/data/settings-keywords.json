@@ -117,20 +117,6 @@
     "lock screen",
     "password"
   ],
-  "lock/lock-stream": [
-    "ngo",
-    "нго",
-    "needy girl overdose",
-    "эфир на блокировке",
-    "стрим на локе"
-  ],
-  "lock/lock-rewards": [
-    "крутка",
-    "гача",
-    "награда за вход",
-    "gacha",
-    "daily reward"
-  ],
   "lock/awake": [
     "не засыпать",
     "не спать",
@@ -175,62 +161,6 @@
     "эфир",
     "stream mode"
   ],
-  "y2k/stream-angel": [
-    "ангел на стриме",
-    "стример",
-    "вебка",
-    "angel on stream",
-    "streamer"
-  ],
-  "y2k/stream-angel-voice": [
-    "микрофон",
-    "рот",
-    "голос",
-    "чувствительность",
-    "mic",
-    "voice"
-  ],
-  "y2k/stream-angel-obs": [
-    "obs",
-    "окно для obs",
-    "mod+alt+a",
-    "спрятать ангела"
-  ],
-  "y2k/demon-corner": [
-    "ангел в углу",
-    "помощница",
-    "помощник",
-    "демоница",
-    "размер ангела",
-    "angel",
-    "helper",
-    "demon"
-  ],
-  "y2k/looks": [
-    "внешность",
-    "скин ангела",
-    "чиби",
-    "глитч",
-    "looks",
-    "chibi",
-    "облик",
-    "облик ангела",
-    "как выглядит",
-    "look"
-  ],
-  "y2k/hell": [
-    "ад",
-    "круги ада",
-    "hell",
-    "circles"
-  ],
-  "y2k/novel": [
-    "новелла",
-    "история",
-    "сюжет",
-    "novel",
-    "story"
-  ],
   "y2k/glitter": [
     "блёстки",
     "блестки",
@@ -239,21 +169,6 @@
     "glitter",
     "sparkles",
     "trail"
-  ],
-  "y2k/game-effects": [
-    "тряска",
-    "дрожание",
-    "лучи",
-    "хор",
-    "shake",
-    "rays"
-  ],
-  "system/game": [
-    "игра",
-    "выключить игру",
-    "спокойный режим",
-    "game",
-    "calm mode"
   ],
   "system/development": [
     "разработчик",
@@ -326,16 +241,6 @@
     "win",
     "клавиша windows",
     "super"
-  ],
-  "bar/angelos-logo": [
-    "логотип",
-    "надпись angelos",
-    "logo",
-    "кнопка пуск",
-    "капсула",
-    "скин пуска",
-    "значок пуска",
-    "эмблема"
   ],
   "windows/app-themes/Цвет панели браузера": [
     "helium",
@@ -548,25 +453,6 @@
     "weather",
     "note",
     "disks"
-  ],
-  "achievements/achievements": [
-    "ачивки",
-    "достижения",
-    "achievements"
-  ],
-  "stars/stars-wish": [
-    "звёзды",
-    "звезды",
-    "молитвы",
-    "сундуки",
-    "сундук",
-    "stars",
-    "chests"
-  ],
-  "achievements/things": [
-    "дневник",
-    "закладка",
-    "diary"
   ],
   "defaults/defaults": [
     "браузер по умолчанию",
@@ -898,13 +784,6 @@
     "wallpaper editor",
     "speakers"
   ],
-  "halo/bass": [
-    "нимб под бас",
-    "свечение нимба",
-    "кольцо под бас",
-    "halo glow",
-    "bass glow"
-  ],
   "windows/kick": [
     "окна под бочку",
     "окна пружинят",
@@ -912,11 +791,6 @@
     "пульс окон",
     "window pulse",
     "kick"
-  ],
-  "y2k/nod": [
-    "кивает",
-    "ангел под музыку",
-    "nod"
   ],
   "lyrics/beat": [
     "слова на бит",
@@ -1001,5 +875,14 @@
     "доступность",
     "accessibility",
     "hearing"
+  ],
+  "bar/logo": [
+    "кнопка пуск",
+    "логотип",
+    "эмблема",
+    "значок",
+    "start button",
+    "logo",
+    "emblem"
   ]
 }

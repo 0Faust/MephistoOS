@@ -5,7 +5,6 @@ import qs.config
 import qs.services
 import qs.widgets
 import qs.modules.bar
-import qs.modules.chest
 import qs.modules.clipboard
 import qs.modules.cobweb
 import qs.modules.desktop
@@ -57,16 +56,6 @@ Scope {
     LazyLoader {
         active: startKeep.alive
         StartOverlay {}
-    }
-
-    // heaven's chest (services/Chests): built when one opens
-    Linger {
-        id: chestKeep
-        when: Chests.open
-    }
-    LazyLoader {
-        active: chestKeep.alive
-        ChestOverlay {}
     }
 
     // the people of the Discord call over the bar: only while there is a call to show

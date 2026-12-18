@@ -7,7 +7,7 @@ import qs.config
 import qs.services
 import qs.widgets
 
-// One screen of the lock: the look picked in Settings → Lock (NGO stream, heaven's gate or 2004's save point).
+// One screen of the lock: the look picked in Settings → Lock (MephistoOS, 2004's save point or the gothic medallion).
 // When the password is right, Lock.qml asks every screen for a picture of itself
 // (captureNow): the unlock overlay plays it away over the desktop (UnlockReveal).
 Item {
@@ -26,11 +26,15 @@ Item {
     Loader {
         id: look
         anchors.fill: parent
-        sourceComponent: root.lockScope.look === "heaven" ? heaven : root.lockScope.look === "2004" ? save : ngo
+        sourceComponent: root.lockScope.look === "2004" ? save
+            : root.lockScope.look === "gothic" ? gothic
+            : root.lockScope.look === "sanctuary" ? sanctuary
+            : root.lockScope.look === "broadcast" ? broadcast
+            : mephisto
     }
     Component {
-        id: ngo
-        NgoLock {
+        id: mephisto
+        MephistoLock {
             screenName: root.screenName
             primary: root.primary
             lockScope: root.lockScope
@@ -49,8 +53,28 @@ Item {
         }
     }
     Component {
-        id: heaven
+        id: gothic
+        GothicLock {
+            screenName: root.screenName
+            primary: root.primary
+            lockScope: root.lockScope
+            now: clock.date
+            preview: root.preview
+        }
+    }
+    Component {
+        id: sanctuary
         HeavenLock {
+            screenName: root.screenName
+            primary: root.primary
+            lockScope: root.lockScope
+            now: clock.date
+            preview: root.preview
+        }
+    }
+    Component {
+        id: broadcast
+        NgoLock {
             screenName: root.screenName
             primary: root.primary
             lockScope: root.lockScope
@@ -60,8 +84,7 @@ Item {
     }
 
     // the notifications that came while locked (Settings → Lock → Notifications): one stack over
-    // every look, under the indicators (top right), on the password's screen; above NGO's
-    // stream chat when it is on (StreamOverlay: bottom right)
+    // every look, under the indicators (top right), on the password's screen
     LockNotifs {
         visible: root.primary && Config.lock.notifs && items.length > 0
         anchors.top: parent.top
@@ -72,8 +95,7 @@ Item {
         anchors.topMargin: Math.max(Theme.u * (Config.lock.indicators ? 30 : 10), underClock ? clockBox.y + clockBox.height + Theme.u * 6 : 0)
         anchors.rightMargin: Theme.u * 10
         width: Theme.u * 150
-        readonly property int chat: root.lockScope.look === "ngo" && Config.lock.stream ? Math.min(Theme.u * 210, root.height * 0.55) + Theme.u * 16 : 0
-        height: Math.max(Theme.u * 30, (chat > 0 ? root.height - chat : root.height * (underClock ? 0.85 : 0.6)) - anchors.topMargin)
+        height: Math.max(Theme.u * 30, root.height * (underClock ? 0.85 : 0.6) - anchors.topMargin)
         lockScope: root.lockScope
         preview: root.preview
     }

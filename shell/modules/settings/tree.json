@@ -107,15 +107,14 @@
           "ru": "Системные звуки",
           "en": "Sounds",
           "icon": "music",
-          "hintRu": "щелчки, звуки событий, голос ангела, свои звуки",
-          "hintEn": "clicks, event sounds, the angel's voice, your own sounds",
+          "hintRu": "щелчки, звуки событий, свои звуки",
+          "hintEn": "clicks, event sounds, your own sounds",
           "blocks": [
             "sfx/general"
           ],
           "more": [
             "sfx/mouse-keyboard",
             "sfx/system-events",
-            "sfx/angel-demon",
             "sfx/your-own-sounds"
           ],
           "links": [
@@ -128,13 +127,11 @@
           "ru": "Музыка и ритм",
           "en": "Music and rhythm",
           "icon": "music",
-          "hintRu": "обои, Нимб, окна, ангел и текст песни под музыку",
-          "hintEn": "the wallpaper, the Halo, the windows, the angel and the lyrics with the music",
+          "hintRu": "обои, окна и текст песни под музыку",
+          "hintEn": "the wallpaper, the windows and the lyrics with the music",
           "blocks": [
             "wallpaper/scene-rhythm",
-            "halo/bass",
             "windows/kick",
-            "y2k/nod",
             "lyrics/beat"
           ],
           "more": [
@@ -226,8 +223,8 @@
           "ru": "Экранное время",
           "en": "Wellbeing",
           "icon": "clock",
-          "hintRu": "сколько ты за компьютером, лимит, напоминания ангела про воду и перерывы",
-          "hintEn": "how long you're at the computer, a limit, the angel's water and break reminders",
+          "hintRu": "сколько ты за компьютером, лимит, напоминания про воду и перерывы",
+          "hintEn": "how long you're at the computer, a limit, water and break reminders",
           "blocks": [
             "wellbeing/screen-time",
             "wellbeing/breaks",
@@ -238,8 +235,7 @@
             "wellbeing/history"
           ],
           "links": [
-            "notifications",
-            "helper"
+            "notifications"
           ]
         }
       ]
@@ -354,8 +350,7 @@
             "shortcuts/new-shortcut"
           ],
           "links": [
-            "keyboard",
-            "obs:stream-angel-obs"
+            "keyboard"
           ]
         },
         {
@@ -585,8 +580,7 @@
             "cursor/size-compatibility"
           ],
           "links": [
-            "a11y:shake-find-pointer",
-            "hell:cursor-hell"
+            "a11y:shake-find-pointer"
           ],
           "more": [
             "y2k/glitter"
@@ -648,7 +642,7 @@
           "blocks": [
             "bar/start-button",
             "bar/start-avatar-fine",
-            "bar/angelos-logo",
+            "bar/logo",
             "deskmenu/start-buttons"
           ],
           "more": [
@@ -680,29 +674,7 @@
             "deskmenu/your-own-entries"
           ],
           "links": [
-            "start",
-            "hell:hell"
-          ]
-        },
-        {
-          "id": "halo",
-          "ru": "Нимб",
-          "en": "Halo",
-          "icon": "sparkle",
-          "hintRu": "капсулы сверху: музыка, таймеры, запись",
-          "hintEn": "capsules at the top: music, timers, recording",
-          "blocks": [
-            "halo/main",
-            "halo/show"
-          ],
-          "links": [
-            "lyrics"
-          ],
-          "more": [
-            "halo/show-more",
-            "halo/rest",
-            "halo/look",
-            "halo/buttons"
+            "start"
           ]
         },
         {
@@ -754,7 +726,6 @@
             "laptop/fingerprint"
           ],
           "more": [
-            "lock/lock-stream",
             "y2k/loading-screen"
           ],
           "links": [
@@ -1012,7 +983,6 @@
             "y2k/stream-mode-more"
           ],
           "links": [
-            "stream-angel",
             "capture",
             "obs"
           ]
@@ -1025,26 +995,7 @@
           "hintRu": "подключение к OBS: состояние и порт",
           "hintEn": "the link to OBS: status and port",
           "blocks": [
-            "obs/obs",
-            "y2k/stream-angel-obs"
-          ],
-          "links": [
-            "stream",
-            "stream-angel"
-          ]
-        },
-        {
-          "id": "stream-angel",
-          "ru": "Ангел на стриме",
-          "en": "The angel on stream",
-          "icon": "mic",
-          "hintRu": "сидит в кадре и говорит твоим голосом",
-          "hintEn": "sits in the frame and talks with your voice",
-          "blocks": [
-            "y2k/stream-angel"
-          ],
-          "more": [
-            "y2k/stream-angel-voice"
+            "obs/obs"
           ],
           "links": [
             "stream"
@@ -1084,111 +1035,6 @@
       ]
     },
     {
-      "id": "game",
-      "ru": "Ангел ✧",
-      "en": "Angel ✧",
-      "icon": "heart",
-      "tint": "#f06aa8",
-      "hintRu": "она в углу, игра, награды, дневник",
-      "hintEn": "her in the corner, the game, rewards, the diary",
-      "pages": [
-        {
-          "id": "helper",
-          "ru": "Ангел",
-          "en": "The angel",
-          "icon": "heart",
-          "hintRu": "показывать, размер, экран, болтовня, внешность",
-          "hintEn": "show her, size, screen, chatter, looks",
-          "blocks": [
-            "y2k/demon-corner",
-            "y2k/looks"
-          ],
-          "more": [],
-          "ruHell": "Демоница",
-          "enHell": "The demon",
-          "links": [
-            "sfx:angel-demon",
-            "stream-angel"
-          ]
-        },
-        {
-          "id": "game",
-          "ru": "Игра",
-          "en": "The game",
-          "icon": "star",
-          "hintRu": "игра, рай и ад, эффекты",
-          "hintEn": "the game, heaven and hell, effects",
-          "blocks": [
-            "system/game",
-            "y2k/angel-or-demon",
-            "y2k/game-effects"
-          ],
-          "more": [
-            "y2k/sounds"
-          ],
-          "links": [
-            "rewards",
-            "helper",
-            "hell"
-          ]
-        },
-        {
-          "id": "hell",
-          "ru": "Ад и новелла",
-          "en": "Hell and the novel",
-          "icon": "ghost",
-          "hintRu": "круги ада, курсор демоницы, новелла",
-          "hintEn": "hell's circles, the demon's cursor, the novel",
-          "blocks": [
-            "y2k/hell",
-            "cursor/cursor-hell"
-          ],
-          "more": [
-            "y2k/novel"
-          ],
-          "links": [
-            "game"
-          ]
-        },
-        {
-          "id": "rewards",
-          "ru": "Награды",
-          "en": "Rewards",
-          "icon": "sparkleStar",
-          "hintRu": "достижения, звёзды, сундуки, пропуск",
-          "hintEn": "achievements, stars, chests, the pass",
-          "blocks": [
-            "achievements/achievements",
-            "stars/stars-wish",
-            "stars/stars-tasks"
-          ],
-          "more": [
-            "stars/stars-album",
-            "stars/stars-pass",
-            "stars/stars-skins",
-            "achievements/heaven",
-            "lock/lock-rewards"
-          ],
-          "game": true,
-          "links": [
-            "diary"
-          ]
-        },
-        {
-          "id": "diary",
-          "ru": "Дневник",
-          "en": "Diary",
-          "icon": "document",
-          "hintRu": "закладка и как он открывается",
-          "hintEn": "the bookmark and how it opens",
-          "blocks": [
-            "achievements/things"
-          ],
-          "game": true
-        }
-      ]
-    },
-    {
       "id": "angelos",
       "ru": "О системе",
       "en": "About",
@@ -1222,7 +1068,7 @@
           "hintEn": "this computer, the MephistoOS version, report a problem",
           "blocks": [
             "system/this-computer",
-            "system/angelos",
+            "system/about",
             "system/memory",
             "system/report-problem"
           ],
@@ -1264,8 +1110,7 @@
             "system/development"
           ],
           "more": [
-            "system/rendering",
-            "system/game-developer-tools"
+            "system/rendering"
           ]
         }
       ]
@@ -1305,30 +1150,6 @@
             "@owner/DotfilesPage.qml"
           ],
           "owner": true
-        },
-        {
-          "id": "achievements-admin",
-          "ru": "Редактор достижений",
-          "en": "Achievements editor",
-          "icon": "star",
-          "hintRu": "добавить и поправить достижения",
-          "hintEn": "add and edit achievements",
-          "blocks": [
-            "@owner/AchievementsAdmin.qml"
-          ],
-          "owner": true
-        },
-        {
-          "id": "diary-admin",
-          "ru": "Редактор дневника",
-          "en": "Diary editor",
-          "icon": "document",
-          "hintRu": "страницы дневника, картинка ключа",
-          "hintEn": "the diary's pages, the key's picture",
-          "blocks": [
-            "@owner/DiaryAdmin.qml"
-          ],
-          "owner": true
         }
       ]
     }
@@ -1344,15 +1165,10 @@
     "after": {
       "nightlight": "display",
       "speedtest": "network",
-      "stream-stats": "stream-angel",
-      "realm-toggle": "game",
       "window-visibility-indicator": "windows",
       "emoji-picker": "keyboard",
       "web-search": "start",
       "community-search": "start",
-      "claude-companion": "helper",
-      "codex-companion": "helper",
-      "open-llm": "helper",
       "pixel-blinds": "wallpaper"
     }
   },
@@ -1369,9 +1185,6 @@
     "bar": {
       "page": "taskbar"
     },
-    "y2k": {
-      "page": "helper"
-    },
     "system": {
       "page": "about"
     },
@@ -1380,22 +1193,6 @@
     },
     "dlcMore": {
       "page": "account"
-    },
-    "achievements": {
-      "page": "rewards",
-      "to": "achievements/achievements"
-    },
-    "stars": {
-      "page": "rewards",
-      "to": "stars/stars-wish"
-    },
-    "hell": {
-      "page": "hell",
-      "to": "y2k/hell"
-    },
-    "novel": {
-      "page": "hell",
-      "to": "y2k/novel"
     },
     "developer": {
       "page": "developer"

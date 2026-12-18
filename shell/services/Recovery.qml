@@ -5,8 +5,7 @@ import Quickshell
 import Quickshell.Io
 import qs.config
 
-// Recovery: the game's progress and every setting on the user's own GitHub (a private repo,
-// angelos-save) or in a file (scripts/recovery.py). With gh logged in it saves once a day by
+// Recovery: your settings on your own GitHub (a private repo) or in a file (scripts/recovery.py). With gh logged in it saves once a day by
 // itself (Config.recovery.auto); the setup wizard's GitHub step offers to restore a save it
 // finds, and so does Settings → Account → Recovery. gh keeps the login, MephistoOS no token.
 Singleton {
@@ -57,7 +56,7 @@ Singleton {
             picker.running = true;
     }
     function exportNow() {
-        exportTo(exportDir + "/angelos-" + Qt.formatDateTime(new Date(), "yyyy-MM-dd-HHmm") + ".angelos.tar.gz");
+        exportTo(exportDir + "/mephistoos-" + Qt.formatDateTime(new Date(), "yyyy-MM-dd-HHmm") + ".tar.gz");
     }
 
     Process {

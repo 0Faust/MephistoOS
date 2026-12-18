@@ -276,7 +276,7 @@ Item {
                 spacing: root.u * 3
                 Text {
                     id: markA
-                    text: "angel"
+                    text: "MephistoOS"
                     color: "#ffffff"
                     style: Text.Outline
                     styleColor: root.goldDark
@@ -623,7 +623,7 @@ Item {
                     width: parent.width
                     wrapMode: Text.Wrap
                     visible: text !== ""
-                    text: g.busy ? g.t("врата слушают…", "the gate is listening…") : g.live ? g.t("врата открываются ♡", "the gate opens ♡") : g.fails > 2 ? g.t("ангелы шепчут: проверь раскладку и Caps Lock", "the angels whisper: check the layout and Caps Lock") : g.fails > 0 && breakTimer.running ? g.t("врата не открылись — попробуй ещё", "the gate stayed shut — try again") : ""
+                    text: g.busy ? g.t("врата слушают…", "the gate is listening…") : g.live ? g.t("врата открываются", "the gate opens") : g.fails > 2 ? g.t("проверь раскладку и Caps Lock", "check the layout and Caps Lock") : g.fails > 0 && breakTimer.running ? g.t("врата не открылись — попробуй ещё", "the gate stayed shut — try again") : ""
                     color: g.fails > 0 && !g.busy && !g.live ? root.pal.danger : root.sky.dim
                     font.family: g.bodyFont
                     font.pixelSize: g.bodyPx(13)
@@ -746,7 +746,7 @@ Item {
         }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: g.t("✦ ангел дремлет на облаке ✦", "✦ the angel naps on a cloud ✦")
+            text: g.t("✦ хранитель дремлет на облаке ✦", "✦ the familiar rests on a cloud ✦")
             color: "#ffffff"
             style: Text.Outline
             styleColor: root.night ? "#2a2f6a" : "#8a5a14"

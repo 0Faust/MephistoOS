@@ -29,7 +29,7 @@
     {
       "label": "Быстрая заметка",
       "icon": "note",
-      "exec": "qs -c angelos ipc call typer-notes compose"
+      "exec": "mephisto ipc-target typer-notes compose"
     }
   ],
   "main": "TyperService.qml",

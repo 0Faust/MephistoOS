@@ -8,9 +8,9 @@ JsonAdapter {
     property JsonObject appearance: JsonObject {
         property bool highContrast: false   // Accessibility → Contrast: stronger text and edges (config/Theme.qml)
         property bool mephistoAnim: true    // Mephisto skin: subtle frame-by-frame lava crack & ember cycles
-        property string customAccent: "#c77dff"
+        property string customAccent: "#b3262e"
         property string motion: "full"      // how much moves: full | calm (no flashes, shaking, sudden loud sounds) | off (no animations: the shell, niri, hell) — config/Motion
-        property string iconStyle: "angelos" // the shell's icons: angelos (our own) | pixelarticons | hackernoon — widgets/IconSets.js (D3)
+        property string iconStyle: "mephisto" // the shell's icons: mephisto (our own; old "angelos" is read as it) | pixelarticons | hackernoon — widgets/IconSets.js (D3)
         property string folders: "theme"     // Pixora's folders (scripts/folder-tint.py): pixora (as drawn) | theme (the accent) | pink | lavender | mint | sky | gold
         property string customAccentHell: ""  // unused since 2026-10-08: hell wears its circle's accent, not its wallpaper's
         property string language: "ru"
@@ -18,7 +18,7 @@ JsonAdapter {
         property string dayLook: "dusk"     // the interface by day (Theme.dayLooks): dusk | sage | lavender | olive | amber | glass | scheme
         property int lightFrom: 8           // auto: light theme from this hour
         property int darkFrom: 20           // auto: dark theme from this hour
-        property string flavor: "overdose" // bubblegum | overdose | cyberangel
+        property string flavor: "mephisto" // mephisto | wallpaper | bubblegum | overdose | gruvbox | rosepine | catppuccin | nord | everforest
         property real opacity: 0.84         // panel background opacity (blur shows through)
         property bool blur: true
         property int px: 2                  // size of one "art pixel" in screen pixels
@@ -70,8 +70,8 @@ JsonAdapter {
         property string avatar: ""          // the user's picture in Start (a copy in ~/.local/share/mephistoos); "" = the system's (AccountsService, ~/.face)
         property bool avatarPixel: false    // the avatar drawn in big pixels, like the rest of MephistoOS
         property string userName: ""        // the name under / next to it; "" = the login name
-        property string logoStyle: "classic" // wordmark: classic | angel | windose (NGO, pill O) | hell (gothic, drips) | chrome (Y2K)
-        property string logoEmblem: "heart" // emblem: heart (winged, halo) | pill | star | cd | kitty
+        property string logoStyle: "classic" // wordmark: classic (Mephisto + OS) | windose (sticker letters) | chrome (Y2K)
+        property string logoEmblem: "sigil" // emblem: sigil (the horned Mephisto mark) | pill | star | cd | kitty
         property bool logoFastfetch: true   // fastfetch draws the chosen emblem (~/.config/fastfetch/logo.txt)
         // fastfetch's style (scripts/fastfetch_style.py, FastfetchLogo.styles): compact | angel |
         // helper | receipt | stream | window | mini, or "own"
@@ -243,7 +243,7 @@ JsonAdapter {
     }
 
     property JsonObject alttab: JsonObject {
-        property string style: "angelos"    // angelos | ngo | y2k — MephistoOS's own switcher; niri = niri's with live previews
+        property string style: "mephisto"   // mephisto (MephistoOS's own switcher; old "angelos" is read as it) | y2k | niri
         property string scope: "all"        // all | output (this monitor) | workspace (this desk)
         property int delayMs: 150           // a quick Alt+Tab tap switches without showing anything
         property bool titles: true          // window titles under the icons
@@ -331,7 +331,7 @@ JsonAdapter {
     }
 
     property JsonObject voxtype: JsonObject {
-        property string indicator: "angelos" // angelos | classic (old GTK circle) | off
+        property string indicator: "mephisto" // mephisto (our own) | classic (old GTK circle) | off
         property string position: "bottom-center"
     }
 
@@ -393,11 +393,11 @@ JsonAdapter {
         property bool notifsText: false     // …with their text (else the app and who only; never on air)
         property bool logo: true            // the MephistoOS logo above the clock
         property bool stream: false         // NGO stream overlay: LIVE badge, viewers, cute chat
-        property string streamTitle: ""      // "" = "angel is on a break" 
-        property string style: "ngo"        // ngo (the NGO stream) | heaven (a game's login screen at heaven's gate)
+        property string streamTitle: ""      // legacy stream caption (hidden)
+        property string style: "mephisto"   // mephisto (the MephistoOS lock: castle under a blood moon) | gothic (bronze medallion) | 2004 (a game on pause)
         property string passwordOn: "main"  // main (Settings → Monitor → Main screen; keys typed on any screen reach it) | focus (where niri's focus is)
         property real size: 1.5             // the login window: ×1 … ×2, kept to whole screen pixels
-        property string unlockFx: "auto"    // auto (the look's own) | heart | pixels | crt | gate | glitch | none
+        property string unlockFx: "auto"    // auto (the look's own) | pixels | crt | none
         property bool replay: true          // the stream shows a random video, blurred beyond reading…
         property int replayDelay: 30        // …after this many seconds locked
         property string replayDir: ""       // "" = ~/Videos
@@ -742,7 +742,7 @@ JsonAdapter {
         property int dailyLimit: 0          // minutes a day; 0 = no limit
         property bool limitWarn: true       // at the limit: the angel says so (and again after "15 more minutes")
         property bool breaks: true          // the reminders at all
-        property string via: "angel"        // angel (a notification when she's not around) | notify
+        property string via: "notify"       // notify (legacy "angel" is hidden and shown as a notification)
         property bool eyes: true            // look into the distance (20-20-20)
         property int eyesEvery: 20          // minutes of use
         property bool move: true            // get up and stretch
@@ -935,14 +935,14 @@ JsonAdapter {
         property string view: "win11"
         property bool win11Once: false      // an install still on the old default (sidebar) moved to win11 once
         property string viewPicked: ""      // the view picked in the setup wizard — the player's first choice, kept when changed later
-        property string skin: "classic"     // classic | win10 | windose | stream | relic (Sanctum) | goldengate | serp | desktop10
-        property string desktop10PreviousSkin: "classic" // fallback if the saved mode cannot start
+        property string skin: "mephisto"    // mephisto (the MephistoOS look) | classic | relic (Sanctum) | goldengate | …
+        property string desktop10PreviousSkin: "mephisto" // fallback if the saved mode cannot start
         // the Settings window's look (services/SettingsLook): win11 (the Windows 11 view, the default
         // while P5 is being redone) | p5 (the P5 window over the desk); asked once (SettingsLookPrompt)
         property string look: "win11"
         property bool lookAsked: false
         property bool dollRest: true        // P5: the character stands as a flat silhouette at rest (off: always in her colours)
-        property bool skinChosen: false     // the look was picked (the wizard, or the banner on the settings home)
+        property bool skinChosen: true      // the look was picked (the wizard, or the banner on the settings home)
         property var usage: ({})            // page id -> visits; "Everyday" on the home page follows it
         property var searchHistory: []      // what was searched and opened, newest first: [{q, title, page, icon}] (SettingsView: a click into the empty search shows it)
     }

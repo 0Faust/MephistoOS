@@ -16,10 +16,10 @@ import qs.widgets
 // and niri's own keys too (a shortcut inhibitor: Mod+T, Mod+Q, workspaces… wait; only the
 // binds marked allow-inhibiting=false — media keys, Mod+Escape — still go to niri).
 // The first run has no way out on screen: the questions to the end. The way out for when it
-// is broken: `angelos setup skip` from a text console, and when the questions themselves
-// fail to load, the screens are let go at once. Opened again from Settings or `angelos
+// is broken: `mephisto setup skip` from a text console, and when the questions themselves
+// fail to load, the screens are let go at once. Opened again from Settings or `mephisto
 // setup` it is the same full screen, with "Close" and Esc.
-// The first run's intro also plays alone (Shell.introOpen: once after an update, `angelos intro`):
+// The first run's intro also plays alone (Shell.introOpen: once after an update, `mephisto intro`):
 // the same covers over a still of the desktop, no questions.
 Scope {
     id: root
@@ -197,7 +197,7 @@ Scope {
                     }
                 }
 
-                // opened again (from Settings, `angelos setup`): "Close" and Esc, on every screen.
+                // opened again (from Settings, `mephisto setup`): "Close" and Esc, on every screen.
                 // The first run: «Skip setup» (a plain desktop, see SetupFlow.skipAll)
                 PxButton {
                     visible: Shell.setupOpen && !Shell.setupFirstRun
@@ -229,7 +229,7 @@ Scope {
                     kind: "tiny"
                     dim: true
                     opacity: 0.7
-                    text: I18n.t("Мастер не отвечает? Ctrl+Alt+F3, войди и набери: angelos setup skip", "Wizard stuck? Ctrl+Alt+F3, log in and type: angelos setup skip")
+                    text: I18n.t("Мастер не отвечает? Ctrl+Alt+F3, войди и набери: mephisto setup skip", "Wizard stuck? Ctrl+Alt+F3, log in and type: mephisto setup skip")
                 }
 
                 // the first run's minute before the questions (SetupIntro), over all of it

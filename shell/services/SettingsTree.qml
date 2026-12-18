@@ -8,7 +8,7 @@ import qs.config
 // The settings tree (modules/settings/tree.json): the categories on the left, their pages and
 // what each page is put together from — the groups of the page files (PxGroup.name). Data, so
 // moving a group to another page is a line in the JSON. Old page ids (links from the wizard,
-// the tour, the helper, `angelos settings <page>`) lead to their new places through "legacy",
+// the tour, the helper, `mephistoos settings <page>`) lead to their new places through "legacy",
 // and every group knows its page (the search, a link to one setting).
 Singleton {
     id: root
@@ -62,8 +62,6 @@ Singleton {
     function label(o) {
         if (!o)
             return "";
-        if (Angel.demon && o.ruHell)
-            return I18n.t(o.ruHell, o.enHell || o.en);
         return I18n.t(o.ru, o.en);
     }
     function hint(o) {
@@ -84,7 +82,7 @@ Singleton {
     // "needs": the hardware a page is about ("battery", "touchpad", "laptop"): a desktop doesn't
     // see the laptop's pages, in developer mode neither (the laptop stand fakes one to look)
     function shown(p) {
-        return !!p && (!p.owner || Owner.enabled) && (!p.developer || Config.developer.enabled) && (!p.game || Story.enabled) && (!p.needs || Laptop.has(p.needs));
+        return !!p && (!p.owner || Owner.enabled) && (!p.developer || Config.developer.enabled) && (!p.needs || Laptop.has(p.needs));
     }
     // every page of the tree (the hidden ones too), id -> {id, label, icon, hint, blocks, open,
     // category, owner, developer}; "open": its groups shown open (a page of sub-pages only)
@@ -113,7 +111,7 @@ Singleton {
                     "blocks": top.concat(more),
                     "top": top,
                     "more": more,
-                    // pages next door ("lens", "game:y2k/hell" — a page, and a group on it)
+                    // pages next door ("lens", "deskmenu:section" — a page, and a group on it)
                     "links": p.links || [],
                     // a live preview over the page: {scene (widgets/previews), key: "section.key" its variant}
                     "preview": p.preview || null,
@@ -121,7 +119,6 @@ Singleton {
                     "category": c.id,
                     "owner": !!p.owner,
                     "developer": !!p.developer,
-                    "game": !!p.game,
                     "needs": p.needs || ""
                 };
             }
@@ -155,8 +152,8 @@ Singleton {
             out.push({
                 "id": c.id,
                 "label": label(c),
-                "icon": Angel.demon && c.iconHell ? c.iconHell : c.icon,
-                "tint": Angel.demon && c.tintHell ? c.tintHell : c.tint,
+                "icon": c.icon,
+                "tint": c.tint,
                 "hint": hint(c),
                 "pages": ids
             });
@@ -209,10 +206,7 @@ Singleton {
                 "page": id,
                 "to": ""
             };
-        // a category's own page in the Windows 11 look ("cat:<id>") is a place of the tree too:
-        // in hell the Golden Gate tree is shown in that look (the grimoire, a circle's dress), and
-        // its categories fell through to the fallback below — every click on one opened
-        // Appearance (#59)
+        // a category's own page in the Windows 11 look ("cat:<id>") is a place of the tree too
         if (String(id).startsWith("cat:") && categories.some(c => c.id === id.slice(4)))
             return {
                 "page": id,

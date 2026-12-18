@@ -12,8 +12,6 @@ import qs.modules.settings.kit
 
 CatPage {
     id: lockPage
-    // the stream's options belong to the NGO look only
-    readonly property bool ngo: Config.lock.style !== "heaven" && Config.lock.style !== "2004"
     heading: I18n.t("Блокировка и заставка", "Lock and idle screen")
     subtitle: I18n.t("Экран блокировки и заставка, когда ты отошёл. Любая клавиша возвращает стол.", "The lock screen and the idle screen. Any key brings the desktop back.")
     CatGroup {
@@ -23,26 +21,35 @@ CatPage {
         CatChoice {
             id: lookRow
             label: I18n.t("Облик", "Look")
-            hint: I18n.t("Стрим — замок как пиксельная трансляция; Небеса — врата над облаками; 2004 — игра на паузе.", "Stream: a pixel broadcast. Heaven: a gate above the clouds. 2004: a game on pause.")
+            hint: I18n.t("Облики MephistoOS: замок и угли, готический медальон, MephistoOS 98, светлое святилище и эфирная заставка.", "MephistoOS looks: the ember-lit castle, a gothic medallion, MephistoOS 98, a bright sanctuary and a broadcast waiting screen.")
             preview: "LockScreen"
             model: [
                 {
-                    "label": I18n.t("Стрим", "Stream"),
-                    "value": "ngo"
+                    "label": "MephistoOS",
+                    "value": "mephisto"
                 },
                 {
-                    "label": I18n.t("Небеса", "Heaven"),
-                    "value": "heaven"
+                    "label": I18n.t("Готика", "Gothic"),
+                    "value": "gothic"
                 },
                 {
                     "label": "2004",
                     "value": "2004"
+                },
+                {
+                    "label": I18n.t("Святилище", "Sanctuary"),
+                    "value": "sanctuary"
+                },
+                {
+                    "label": I18n.t("Эфир", "Broadcast"),
+                    "value": "broadcast"
                 }
             ]
-            currentValue: Config.lock.style === "heaven" || Config.lock.style === "2004" ? Config.lock.style : "ngo"
+            currentValue: ["mephisto", "gothic", "2004", "sanctuary", "broadcast"].includes(Config.lock.style) ? Config.lock.style : Config.lock.style === "heaven" ? "sanctuary" : Config.lock.style === "ngo" ? "broadcast" : "mephisto"
             onActivated: v => {
                 Config.lock.style = v;
-                lookRow.show(v === "heaven" ? "heaven" : "stream", v === "heaven" ? I18n.t("небеса", "heaven") : I18n.t("стрим", "stream"));
+                const found = model.find(m => m.value === v);
+                lookRow.show(v, found ? found.label : v);
             }
         }
         CatChoice {
@@ -75,7 +82,7 @@ CatPage {
         CatChoice {
             id: fxRow
             label: I18n.t("Разблокировка", "Unlock")
-            hint: I18n.t("как экран блокировки уходит с рабочего стола: «Авто» — сердце у NGO, врата у Небес, пиксели у 2004", "how the lock leaves the desktop: Auto is the heart for NGO, the gate for Heaven, pixels for 2004")
+            hint: I18n.t("как экран блокировки уходит с рабочего стола: «Авто» — пиксели, как в MephistoOS 98", "how the lock leaves the desktop: Auto is pixels, as in MephistoOS 98")
             preview: "LockScreen"
             combo: true
             model: [
@@ -84,47 +91,24 @@ CatPage {
                     "value": "auto"
                 },
                 {
-                    "label": I18n.t("Сердце", "Heart"),
-                    "value": "heart"
-                },
-                {
                     "label": I18n.t("Пиксели", "Pixels"),
                     "value": "pixels"
                 },
                 {
-                    "label": I18n.t("«Стрим окончен» (ТВ)", "“Stream ended” (TV)"),
+                    "label": I18n.t("ТВ", "TV"),
                     "value": "crt"
-                },
-                {
-                    "label": I18n.t("Небесные врата", "Heaven's gate"),
-                    "value": "gate"
-                },
-                {
-                    "label": I18n.t("Глитч", "Glitch"),
-                    "value": "glitch"
                 },
                 {
                     "label": I18n.t("Без анимации", "None"),
                     "value": "none"
                 }
             ]
-            currentValue: Config.lock.unlockFx
+            currentValue: ["auto", "pixels", "crt", "none"].includes(Config.lock.unlockFx) ? Config.lock.unlockFx : "auto"
             onActivated: v => {
                 Config.lock.unlockFx = v;
-                const fx = v === "auto" ? (Config.lock.style === "heaven" ? "gate" : Config.lock.style === "2004" ? "pixels" : "heart") : v;
+                const fx = v === "auto" ? "pixels" : v;
                 if (fx !== "none")
                     fxRow.show("fx:" + fx, I18n.t("разблокировка", "unlock"));
-            }
-        }
-        CatToggle {
-            id: pixelRow
-            label: I18n.t("Пикселизовать обои", "Pixelate the wallpaper")
-            preview: "LockScreen"
-            checked: Config.lock.pixelate
-            onToggled: c => {
-                Config.lock.pixelate = c;
-                if (c)
-                    pixelRow.show("pixelate", I18n.t("пиксели", "pixels"));
             }
         }
         CatButton {
@@ -136,10 +120,10 @@ CatPage {
             }
             CatButton {
                 text: I18n.t("Показать вход", "Show the unlock")
-                icon: "heart"
+                icon: "lock"
                 onClicked: {
                     lockPage.nav.settingsOpen = false;
-                    Shell.lockPreviewDemo = "angel";
+                    Shell.lockPreviewDemo = "mephisto";
                     Shell.lockPreview = true;
                 }
             }
@@ -183,21 +167,9 @@ CatPage {
         title: I18n.t("Детали блокировки", "Lock screen details")
         icon: "sparkle"
         CatToggle {
-            id: heartsRow
-            label: I18n.t("Летающие сердечки", "Floating hearts")
-            hint: I18n.t("Сердечки плывут по экрану блокировки.", "Hearts drift across the lock screen.")
-            preview: "LockScreen"
-            checked: Config.lock.hearts
-            onToggled: c => {
-                Config.lock.hearts = c;
-                if (c)
-                    heartsRow.show("hearts", I18n.t("сердечки", "hearts"));
-            }
-        }
-        CatToggle {
             id: reactRow
             label: I18n.t("Реакции на ввод", "Typing reactions")
-            hint: I18n.t("сердечко на каждый символ, разбитое сердце при ошибке, фейерверк при входе", "A heart per character, a broken heart on a mistake, a burst on unlock")
+            hint: I18n.t("дрожь и красная рамка при ошибке, золотой отклик при входе; без реакции экран просто ждёт пароль", "a shake and a red frame on a mistake, a golden glow on unlock; without it the screen simply waits for the password")
             preview: "LockScreen"
             checked: Config.lock.reactions
             onToggled: c => {
@@ -240,146 +212,30 @@ CatPage {
         }
     }
     CatGroup {
-        name: "lock-stream"
-        title: I18n.t("Эфир на блокировке", "Stream on the lock screen")
-        icon: "camera"
-        CatToggle {
-            id: streamRow
-            present: lockPage.ngo
-            label: I18n.t("NGO-стрим", "NGO stream")
-            hint: I18n.t("Чат замка выдумывает сообщения про твой день. Всё на этом компьютере, никуда не уходит.", "The lock's chat makes up messages about your day. All on this computer, nothing leaves it.")
-            preview: "LockScreen"
-            checked: Config.lock.stream
-            onToggled: c => {
-                Config.lock.stream = c;
-                if (c)
-                    streamRow.show("stream", "LIVE");
-            }
-        }
-        CatField {
-            present: Config.lock.stream && lockPage.ngo
-            label: I18n.t("Название «стрима»", "Stream title")
-            hint: I18n.t("Подпись над «эфиром» на экране блокировки.", "The caption over the lock screen's «stream».")
-            text: Config.lock.streamTitle
-            placeholder: I18n.t("ангел ушёл на перерыв ♡ скоро вернусь", "angel is on a break ♡ be right back")
-            onEdited: Config.lock.streamTitle = text
-        }
-        CatToggle {
-            present: Config.lock.stream && lockPage.ngo
-            label: I18n.t("Повтор эфира", "Replay")
-            hint: I18n.t("Через время сзади идёт случайное видео с компьютера — без звука и сильно размыто.", "After a while a random video plays behind — silent and heavily blurred.")
-            checked: Config.lock.replay
-            onToggled: c => Config.lock.replay = c
-        }
-        CatSpin {
-            present: Config.lock.stream && Config.lock.replay && lockPage.ngo
-            label: I18n.t("Повтор через", "Replay after")
-            hint: I18n.t("Через сколько после блокировки пойдёт размытый повтор видео.", "How long after locking the blurred video replay starts.")
-            from: 10
-            to: 600
-            stepSize: 10
-            value: Config.lock.replayDelay
-            suffix: I18n.t(" с", " s")
-            onMoved: v => Config.lock.replayDelay = v
-        }
-        CatField {
-            present: Config.lock.stream && Config.lock.replay && lockPage.ngo
-            label: I18n.t("Папка с видео", "Video folder")
-            hint: I18n.t("пусто — ~/Videos (записи экрана, клипы); берутся и вложенные папки", "empty: ~/Videos (screen recordings, clips); folders inside count too")
-            text: Config.lock.replayDir
-            placeholder: "~/Videos"
-            onEdited: Config.lock.replayDir = text
-        }
-        CatToggle {
-            present: lockPage.ngo && Config.lock.stream
-            label: I18n.t("Вебка с ангелом", "Webcam with the angel")
-            hint: I18n.t("спит, пока тебя нет, просыпается от клавиш, закрывает глаза на пароле, плачет при ошибке", "sleeps while you are away, wakes at a key, shuts her eyes on the password, cries at a mistake")
-            checked: Config.lock.streamCam
-            onToggled: c => Config.lock.streamCam = c
-        }
-        CatToggle {
-            present: lockPage.ngo && Config.lock.stream
-            label: I18n.t("Шкалы как в NGO", "NGO stats")
-            hint: I18n.t("подписчики, стресс (нагрузка процессора и аптайм), привязанность (дни с MephistoOS), тьма (ночь и ошибки)", "followers, stress (CPU load and uptime), affection (days with MephistoOS), darkness (night and mistakes)")
-            checked: Config.lock.streamMeters
-            onToggled: c => Config.lock.streamMeters = c
-        }
-        CatToggle {
-            present: lockPage.ngo && Config.lock.stream
-            label: I18n.t("Опросы и алерты", "Polls and alerts")
-            hint: I18n.t("опрос в чате, донаты, рейды, подписки, рубежи зрителей", "a poll in the chat, donations, raids, follows, viewer milestones")
-            checked: Config.lock.streamAlerts
-            onToggled: c => Config.lock.streamAlerts = c
-        }
-        CatToggle {
-            present: lockPage.ngo && Config.lock.stream
-            label: I18n.t("Клипы и хайлайты", "Clips and highlights")
-            hint: I18n.t("ошибки становятся клипами, при входе — короткие хайлайты стрима (клик или клавиша пропускают)", "mistakes become clips, the unlock shows the stream\u2019s highlights (a click or a key skips)")
-            checked: Config.lock.highlights
-            onToggled: c => Config.lock.highlights = c
-        }
-    }
-    CatGroup {
-        name: "lock-rewards"
-        title: I18n.t("Награды при входе", "Rewards at login")
-        icon: "star"
-        CatToggle {
-            present: Config.lock.style === "heaven"
-            label: I18n.t("Ангел у врат", "The angel by the gate")
-            hint: I18n.t("дремлет, просыпается, не подглядывает пароль, грустит при ошибке, радуется входу", "dozes, wakes up, never peeks at the password, is sad at a mistake, cheers at the unlock")
-            checked: Config.lock.heavenAngel
-            onToggled: c => Config.lock.heavenAngel = c
-        }
-        CatToggle {
-            label: I18n.t("Крутка при входе", "A wish at the unlock")
-            hint: I18n.t("Первый вход за день — бесплатная молитва за звёзды. Клик или клавиша пропускают.", "The first unlock of a day prays for free. A click or a key skips it.")
-            checked: Config.lock.wish
-            onToggled: c => Config.lock.wish = c
-        }
-        CatToggle {
-            present: Config.lock.wish
-            label: I18n.t("Платные крутки при входе", "Paid wishes at the unlock")
-            hint: I18n.t("после бесплатной — каждый вход тратит 160 ✦, пока хватает звёзд", "past the free one, every unlock spends 160 ✦ while the stars last")
-            checked: Config.lock.wishPaid
-            onToggled: c => Config.lock.wishPaid = c
-        }
-        CatToggle {
-            label: I18n.t("Награда за вход", "Daily login reward")
-            hint: I18n.t("звёзды ✦ при первом входе за день, цикл на 7 дней, серия дней — в обоих обликах", "stars ✦ with the first unlock of a day, a 7-day cycle, a streak — in both looks")
-            checked: Config.lock.dailyReward
-            onToggled: c => Config.lock.dailyReward = c
-        }
-        CatToggle {
-            present: Config.lock.style === "heaven"
-            label: I18n.t("Доска объявлений", "Notice board")
-            hint: I18n.t("обновления MephistoOS, кто писал, пока тебя не было, музыка, достижения, время за компьютером", "MephistoOS updates, who wrote while you were away, music, achievements, time at the computer")
-            checked: Config.lock.notices
-            onToggled: c => Config.lock.notices = c
-        }
-    }
-    CatGroup {
         id: sddmGroup
         name: "login-screen"
         title: I18n.t("Экран входа", "Login screen")
         icon: "monitor"
         property var info: ({})
-        property string palette: "ngo"
-        property string pick: "stream"           // the look shown in the preview
+        property string palette: "system"
+        property string pick: "mephisto"           // the look shown in the preview
         property string screenKind: "wide"
         property string log: ""
         readonly property string previewDir: (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/mephistoos/sddm/preview"
+        readonly property var lookAliases: ({ "heaven": "sanctuary", "hell": "inferno", "stream": "broadcast" })
+        function canonicalLook(id) { return lookAliases[id] || id; }
         readonly property var looks: [
             {
-                "id": "stream",
-                "icon": "chat",
-                "name": I18n.t("NGO-стрим", "NGO stream"),
-                "hint": I18n.t("«скоро эфир»: пиксельные обои, сердечки вместо пароля, чат ждёт", "“starting soon”: pixel wallpaper, hearts for the password, a waiting chat")
+                "id": "mephisto",
+                "icon": "sparkle",
+                "name": "MephistoOS",
+                "hint": I18n.t("тёмный замок под кровавой луной, угли и панель входа в стиле системы", "a dark castle under a blood moon, embers and a system-style login panel")
             },
             {
-                "id": "heaven",
-                "icon": "sparkle",
-                "name": I18n.t("Небеса", "Heaven"),
-                "hint": I18n.t("золотые врата над облаками, небо по времени суток, ангел дремлет рядом", "a gold gate above the clouds, the sky of the hour, the angel dozing by it")
+                "id": "gothic",
+                "icon": "lock",
+                "name": I18n.t("Готика", "Gothic"),
+                "hint": I18n.t("бронзовый медальон с портретом, кольца отвечают на пароль; серифные часы, чёткие обои", "a bronze portrait medallion whose rings answer the password; serif clock, sharp wallpaper")
             },
             {
                 "id": "retro",
@@ -388,16 +244,28 @@ CatPage {
                 "hint": I18n.t("Y2K-рабочий стол: окно входа, «Пуск», ошибка как в 98-й", "a Y2K desktop: the logon dialog, Start, the error box of ’98")
             },
             {
-                "id": "hell",
-                "icon": "ghost",
-                "name": I18n.t("Ад", "Hell"),
-                "hint": I18n.t("пентаграмма, угли, договор о душе — подпись паролем", "a pentagram, embers, a contract for your soul signed with the password")
-            },
-            {
                 "id": "quiet",
                 "icon": "moon",
                 "name": I18n.t("Тишина", "Quiet"),
                 "hint": I18n.t("только обои, большие часы и одно тонкое поле", "just the wallpaper, a big clock and one slim field")
+            },
+            {
+                "id": "sanctuary",
+                "icon": "star",
+                "name": I18n.t("Святилище", "Sanctuary"),
+                "hint": I18n.t("светлый камень, золото и знак MephistoOS", "pale stone, gold and the MephistoOS sigil")
+            },
+            {
+                "id": "inferno",
+                "icon": "fire",
+                "name": I18n.t("Инферно", "Inferno"),
+                "hint": I18n.t("тёмное железо, угли и кровавый свет MephistoOS", "dark iron, embers and MephistoOS bloodlight")
+            },
+            {
+                "id": "broadcast",
+                "icon": "signal",
+                "name": I18n.t("Эфир", "Broadcast"),
+                "hint": I18n.t("заставка скорого начала эфира в стиле MephistoOS", "a MephistoOS-styled starting-soon screen")
             }
         ]
         readonly property bool canSwitch: info.installed === true && info.user === true && info.walls === true
@@ -410,16 +278,14 @@ CatPage {
                 onStreamFinished: {
                     try {
                         sddmGroup.info = JSON.parse(text);
-                        if (sddmGroup.info.look)
-                            sddmGroup.pick = sddmGroup.info.look;
-                        if (sddmGroup.info.palette === "system" || sddmGroup.info.palette === "ngo")
-                            sddmGroup.palette = sddmGroup.info.palette;
+                        const installedLook = sddmGroup.canonicalLook(sddmGroup.info.look || "");
+                        if (sddmGroup.info.look && sddmGroup.looks.some(l => l.id === installedLook))
+                            sddmGroup.pick = installedLook;
                     } catch (e) {}
                     previewBuild.start();
                 }
             }
         }
-        // the theme for the preview, built like the real one (the colours, the wallpapers)
         // the theme for the preview, built like the real one (the colours, the wallpapers)
         Process {
             id: previewBuild
@@ -450,12 +316,11 @@ CatPage {
                     sddmGroup.log = text.trim().split("\n").slice(-1)[0]
             }
             onExited: code => {
-                sddmGroup.log = code === 0 ? I18n.t("готово: тема входа установлена ♡", "done: the login theme is installed ♡") : sddmGroup.log || I18n.t("не вышло (пароль не введён?)", "it did not work (no password given?)");
+                sddmGroup.log = code === 0 ? I18n.t("готово: тема входа установлена", "done: the login theme is installed") : sddmGroup.log || I18n.t("не вышло (пароль не введён?)", "it did not work (no password given?)");
                 sddmStatus.running = true;
             }
         }
-        // a look (and colours) for the installed theme: walls/theme.conf.user, no password
-        // a look (and colours) for the installed theme: walls/theme.conf.user, no password
+        // a look for the installed theme: walls/theme.conf.user, no password
         Process {
             id: sddmLook
             command: ["python3", Quickshell.shellDir + "/scripts/sddm-theme.py", "look", sddmGroup.pick, "--palette", sddmGroup.palette]
@@ -465,7 +330,8 @@ CatPage {
                     try {
                         r = JSON.parse(text);
                     } catch (e) {}
-                    sddmGroup.log = r.set ? I18n.t("готово: при следующем входе — «", "done: the next login shows “") + sddmGroup.looks.find(l => l.id === sddmGroup.pick).name + I18n.t("» ♡", "” ♡") : I18n.t("не вышло — обновите тему входа кнопкой рядом", "it did not work: update the login theme with the button beside it");
+                    const picked = sddmGroup.looks.find(l => l.id === sddmGroup.pick) || { "name": sddmGroup.pick };
+                    sddmGroup.log = r.set ? I18n.t("готово: при следующем входе — «", "done: the next login shows “") + picked.name + I18n.t("»", "”") : I18n.t("не вышло — обновите тему входа кнопкой рядом", "it did not work: update the login theme with the button beside it");
                     sddmStatus.running = true;
                 }
             }
@@ -478,7 +344,6 @@ CatPage {
         CatCustom {
             wide: true
             CatBox {
-                // the looks: a card each; the one picked plays below
                 Flow {
                     width: parent.width
                     spacing: Theme.u * 4
@@ -488,7 +353,7 @@ CatPage {
                             id: card
                             required property var modelData
                             readonly property bool picked: sddmGroup.pick === modelData.id
-                            readonly property bool current: sddmGroup.info.installed === true && sddmGroup.info.look === modelData.id
+                            readonly property bool current: sddmGroup.info.installed === true && sddmGroup.canonicalLook(sddmGroup.info.look || "") === modelData.id
                             width: Math.floor((parent.width - Theme.u * 8) / 3)
                             height: cardCol.implicitHeight + Theme.u * 10
                             PxBox {
@@ -607,28 +472,12 @@ CatPage {
                     }
                     PxButton {
                         text: I18n.t("Вход", "Log in")
-                        icon: "heart"
+                        icon: "lock"
                         enabled: preview.ready && sddmGroup.screenKind !== "cam"
                         onClicked: preview.succeeded()
                     }
                 }
             }
-        }
-        CatChoice {
-            label: I18n.t("Цвета", "Colours")
-            hint: I18n.t("Небеса и Ад держат свои цвета; остальные облики — NGO-розовый или цвета системы", "Heaven and Hell keep their own colours; the other looks take NGO pink or the desktop's")
-            model: [
-                {
-                    "label": I18n.t("NGO-розовый", "NGO pink"),
-                    "value": "ngo"
-                },
-                {
-                    "label": I18n.t("Как в системе", "As the desktop"),
-                    "value": "system"
-                }
-            ]
-            currentValue: sddmGroup.palette
-            onActivated: v => sddmGroup.palette = v
         }
         CatToggle {
             label: I18n.t("Обои как на рабочем столе", "Wallpaper as on the desktop")
@@ -645,9 +494,9 @@ CatPage {
                     PxButton {
                         visible: sddmGroup.canSwitch
                         text: I18n.t("Поставить этот облик", "Use this look")
-                        icon: "heart"
+                        icon: "sparkle"
                         accent: true
-                        enabled: !sddmLook.running && (sddmGroup.pick !== sddmGroup.info.look || sddmGroup.palette !== sddmGroup.info.palette)
+                        enabled: !sddmLook.running && (sddmGroup.pick !== sddmGroup.canonicalLook(sddmGroup.info.look || "") || sddmGroup.palette !== sddmGroup.info.palette)
                         onClicked: {
                             sddmGroup.log = "";
                             sddmLook.running = true;
@@ -667,7 +516,7 @@ CatPage {
             }
         }
         CatNote {
-            text: sddmGroup.log !== "" ? sddmGroup.log : sddmGroup.info.sddm === false ? I18n.t("SDDM не установлен", "SDDM is not installed") : sddmGroup.info.installed && !sddmGroup.canSwitch ? I18n.t("тема входа старая: обновите её один раз — дальше облики меняются без пароля", "the login theme is an old one: update it once, then the looks change without a password") : I18n.t("сейчас: ", "now: ") + (sddmGroup.info.current || "—") + (sddmGroup.info.current === "angelos" ? " · " + ((sddmGroup.looks.find(l => l.id === sddmGroup.info.look) || {}).name || "") + " ♡" : "")
+            text: sddmGroup.log !== "" ? sddmGroup.log : sddmGroup.info.sddm === false ? I18n.t("SDDM не установлен", "SDDM is not installed") : sddmGroup.info.installed && !sddmGroup.canSwitch ? I18n.t("тема входа старая: обновите её один раз — дальше облики меняются без пароля", "the login theme is an old one: update it once, then the looks change without a password") : I18n.t("сейчас: ", "now: ") + (sddmGroup.info.current || "—") + (sddmGroup.info.current === "mephistoos" ? " · " + ((sddmGroup.looks.find(l => l.id === sddmGroup.canonicalLook(sddmGroup.info.look || "")) || {}).name || "") : "")
             dim: sddmGroup.log === ""
         }
     }
@@ -792,7 +641,7 @@ CatPage {
         icon: "clock"
         CatToggle {
             label: I18n.t("Вместо заставки — AOD", "AOD instead of the screensaver")
-            hint: I18n.t("на всех экранах, кроме основного и стримового: время, музыка, уведомления на чёрном, тускло и почти неподвижно", "on every screen but the main and the streamed one: time, music, notifications on black, dim and almost still")
+            hint: I18n.t("на всех экранах, кроме основного: время, музыка, уведомления на чёрном, тускло и почти неподвижно", "on every screen but the main one: time, music, notifications on black, dim and almost still")
             checked: Config.idle.aod
             onToggled: c => Config.idle.aod = c
         }
@@ -812,13 +661,6 @@ CatPage {
             label: I18n.t("Заряд беспроводных", "Wireless charge")
             checked: Config.idle.aodDevices
             onToggled: c => Config.idle.aodDevices = c
-            enabled: Config.idle.aod
-        }
-        CatToggle {
-            label: I18n.t("Спящий ангел", "The angel asleep")
-            hint: I18n.t("На других экранах дремлет ангел.", "The angel dozes on the other screens.")
-            checked: Config.idle.aodAngel
-            onToggled: c => Config.idle.aodAngel = c
             enabled: Config.idle.aod
         }
         CatButton {

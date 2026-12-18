@@ -243,7 +243,9 @@ Item {
     // it is the camera that moves, not the things: the whole picture drifts a little against the
     // pointer (pan, art px), the nearer layers a hair more (their parallax × depthGain — the pack's
     // amplitudes were ten times too much: barely, but you can tell)
-    readonly property real pan: 1
+    // Keep the whole canvas anchored while the pointer moves. Individual layers can still
+    // use their own parallax below; translating every pixel made the desktop visibly jitter.
+    readonly property real pan: 0
     readonly property real depthGain: 0.1
     readonly property point panShift: moving ? Qt.point(-camera.x * pan * strength, -camera.y * pan * strength) : Qt.point(0, 0)
     property real lastTime: 0

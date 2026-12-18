@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""`angelos setup skip`: out of the first-run wizard, also when the shell cannot answer.
+"""`mephisto setup skip`: out of the first-run wizard, also when the shell cannot answer.
 
 The wizard holds the desktop until it is done (modules/settings/SetupWizard). If it breaks,
 a new user must not stay locked in: from a terminal or a text console (Ctrl+Alt+F3)
-`angelos setup skip` leaves ~/.config/mephistoos/setup-skipped first — a shell started after
+`mephisto setup skip` leaves ~/.config/mephistoos/setup-skipped first — a shell started after
 that never holds the desktop — and then asks the running shell to let go at once.
 """
 import os
@@ -20,7 +20,7 @@ def t(ru, en):
 
 def main(args):
     if args != ["skip"]:
-        print(t("Как: angelos setup [skip]", "Usage: angelos setup [skip]"), file=sys.stderr)
+        print(t("Как: mephisto setup [skip]", "Usage: mephisto setup [skip]"), file=sys.stderr)
         return 2
 
     # the same folder as Config.dir (~/.config/mephistoos, XDG_CONFIG_HOME is not followed there)
@@ -36,11 +36,11 @@ def main(args):
 
     print(t("Мастер пропущен: при следующем запуске он рабочий стол не закроет.",
             "Setup skipped: the next start won't hold the desktop."), flush=True)
-    angelos = Path(__file__).resolve().parents[1] / "bin/mephisto"
+    mephisto = Path(__file__).resolve().parents[1] / "bin/mephisto"
     try:
         # a text console has no WAYLAND_DISPLAY: the shell is found on any display
         result = subprocess.run(
-            [angelos, "ipc", "--any-display", "call", "angelos", "setupSkip"],
+            [mephisto, "ipc", "--any-display", "call", "mephistoos", "setupSkip"],
             capture_output=True, text=True, timeout=2,
         )
         # a void IPC call answers with nothing; an older shell (or none) may still exit 0
@@ -55,8 +55,8 @@ def main(args):
     if answered:
         print(t("Рабочий стол свободен.", "The desktop is free."))
     else:
-        print(t("Оболочка не ответила. Если экран всё ещё закрыт мастером: angelos restart",
-                "The shell did not answer. If the wizard still covers the screen: angelos restart"))
+        print(t("Оболочка не ответила. Если экран всё ещё закрыт мастером: mephisto restart",
+                "The shell did not answer. If the wizard still covers the screen: mephisto restart"))
     return 0
 
 

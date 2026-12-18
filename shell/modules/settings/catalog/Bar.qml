@@ -447,8 +447,8 @@ CatPage {
         // the phone's line (services/PhoneLine)
         CatToggle {
             present: Config.sidebar.enabled && Sidebar.phone
-            label: I18n.t("Звонки ангела", "The angel calls")
-            hint: I18n.t("иногда звонит и пишет SMS на раскладушку (демоница — из ада)", "Now and then she calls and texts the flip phone (the demon, from hell)")
+            label: I18n.t("Звонки на раскладушку", "Calls to the flip phone")
+            hint: I18n.t("иногда приходят звонки и SMS на раскладушку", "Now and then a call or an SMS arrives on the flip phone")
             checked: Config.phone.calls
             onToggled: c => Config.phone.calls = c
         }
@@ -723,7 +723,7 @@ CatPage {
         }
     }
     CatGroup {
-        name: "angelos-logo"
+        name: "logo"
         title: I18n.t("Кнопка «Пуск» и логотип", "The Start button and the logo")
         icon: "heart"
         CatChoice {
@@ -751,30 +751,20 @@ CatPage {
                     width: parent.width
                     spacing: Theme.u * 6
                     Repeater {
-                        // Hell is hell's own: offered only while the demon rules (or while it
-                        // is the wordmark in use — the portal lets it stay in heaven)
                         model: [
                             {
                                 "value": "classic",
-                                "label": "Classic 95"
-                            },
-                            {
-                                "value": "angel",
-                                "label": "Angel +"
+                                "label": "MephistoOS 95"
                             },
                             {
                                 "value": "windose",
-                                "label": "Windose"
-                            },
-                            {
-                                "value": "hell",
-                                "label": "Hell"
+                                "label": "Sticker"
                             },
                             {
                                 "value": "chrome",
                                 "label": "Y2K Chrome"
                             }
-                        ].filter(v => v.value !== "hell" || Angel.hellShown || (Config.bar.logoStyle === "hell" && Angel.hellAllowed))
+                        ]
                         PxButton {
                             id: logoCard
                             required property var modelData
@@ -804,7 +794,7 @@ CatPage {
         }
         CatCustom {
             label: I18n.t("Значок", "Emblem")
-            hint: Angel.hellShown ? I18n.t("пока правит демоница, нимб становится рожками", "while the demon rules, the halo turns into horns") : ""
+            hint: I18n.t("знак MephistoOS — рогатый сигил; остальные — простые пиксельные значки", "the MephistoOS mark is the horned sigil; the rest are simple pixel emblems")
             CatBox {
                 Flow {
                     width: parent.width
@@ -812,8 +802,8 @@ CatPage {
                     Repeater {
                         model: [
                             {
-                                "value": "heart",
-                                "label": I18n.t("Сердце", "Heart")
+                                "value": "sigil",
+                                "label": I18n.t("Сигил", "Sigil")
                             },
                             {
                                 "value": "pill",
@@ -885,7 +875,7 @@ CatPage {
         }
         CatNote {
             dim: true
-            text: Angel.hellShown ? I18n.t("Classic 95 и Angel + — шрифтом темы, Windose, Hell и Y2K Chrome — пиксельные буквы. Цвета следуют теме (Hell всегда кровавый). Этот же значок рисует fastfetch (Приложения → Приветствие терминала).", "Classic 95 and Angel + use the theme font; Windose, Hell and Y2K Chrome are pixel letters. Colours follow the theme (Hell is always blood red). fastfetch draws this emblem too (Apps → Terminal greeting).") : I18n.t("Classic 95 и Angel + — шрифтом темы, Windose и Y2K Chrome — пиксельные буквы. Цвета следуют теме. Этот же значок рисует fastfetch (Приложения → Приветствие терминала).", "Classic 95 and Angel + use the theme font; Windose and Y2K Chrome are pixel letters. Colours follow the theme. fastfetch draws this emblem too (Apps → Terminal greeting).")
+            text: I18n.t("MephistoOS 95 — шрифтом темы, Sticker и Y2K Chrome — пиксельные буквы. Цвета следуют теме. Этот же значок рисует fastfetch (Приложения → Приветствие терминала).", "MephistoOS 95 uses the theme font; Sticker and Y2K Chrome are pixel letters. Colours follow the theme. fastfetch draws this emblem too (Apps → Terminal greeting).")
         }
     }
 }

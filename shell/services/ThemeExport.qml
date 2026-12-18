@@ -204,7 +204,7 @@ Singleton {
             "title": h(Theme.hellText),
             "dim": h(Theme.hellTextDim),
             "logo": Config.bar.logoFastfetch === false ? null : {
-                "rows": Logos.emblem(["heart", "pill", "star", "cd", "kitty"].includes(Config.bar.logoEmblem) ? Config.bar.logoEmblem : "heart", true),
+                "rows": Logos.emblem(["sigil", "pill", "star", "cd", "kitty"].includes(Config.bar.logoEmblem) ? Config.bar.logoEmblem : "sigil", true),
                 "palette": {
                     "#": h(ink),
                     "o": h(Theme.hellAccent),

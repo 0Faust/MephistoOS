@@ -4,7 +4,7 @@ import Quickshell.Io
 import qs.config
 import qs.services
 
-// `qs -c angelos ipc call mephistoos <fn> [args]` — the `angelos` CLI wraps this.
+// `mephisto ipc <fn> [args]` — the MephistoOS CLI routes calls to this handler.
 IpcHandler {
     target: "mephistoos"
 
@@ -87,7 +87,7 @@ IpcHandler {
     function findCursor(): void {
         CursorShake.demo();
     }
-    // open Start with its search filled in: `angelos startText "2+2"` (classic Start: the launcher)
+    // open Start with its search filled in: `mephisto ipc startText "2+2"` (classic Start: the launcher)
     function startText(text: string): void {
         if (Shell.setupLocked)
             return;
@@ -878,13 +878,6 @@ IpcHandler {
             return;
         DesktopActions.launchMonitor();
     }
-    // heaven's chest: the day's free one, else one for 160 ✦ ("ten": ten for 1600 ✦)
-    function chest(n: string): string {
-        if (Shell.setupLocked)
-            return "the setup wizard is open";
-        const ok = n === "demo" ? Chests.demo(1) : n === "demo10" ? Chests.demo(10) : n === "ten" ? Chests.openTen() : Chests.openOne();
-        return ok ? "opened" : "no chest: " + HeavenStars.stars + " ✦";
-    }
     // Wellbeing (services/Wellbeing): `angelos wellbeing` (status) | water | unwater |
     // test eyes|move|water|limit (the reminder now) | clear (the history gone)
     function wellbeing(cmd: string): string {
@@ -1444,7 +1437,7 @@ IpcHandler {
                 "id": 900000 + Math.floor(Math.random() * 99999),
                 "appName": "MephistoOS",
                 "summary": I18n.t("Привет, это тест ♡", "Hello, this is a test ♡"),
-                "body": I18n.t("Уведомление в стиле <b>NGO</b>: пиксели, розовый и сердечки. <i>Клик</i> — закрыть.", "An <b>NGO</b> notification: pixels, pink and hearts. <i>Click</i> to dismiss."),
+                "body": I18n.t("Пиксельное уведомление MephistoOS с дополнительной игривой палитрой. <i>Клик</i> — закрыть.", "A MephistoOS pixel notification with an optional playful palette. <i>Click</i> to dismiss."),
                 "actions": [
                     {
                         "text": I18n.t("Ответить", "Reply"),

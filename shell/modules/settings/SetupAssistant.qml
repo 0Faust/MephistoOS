@@ -6,7 +6,6 @@ import Quickshell.Io
 import qs.config
 import qs.services
 import qs.widgets
-import "../y2k/AngelSpriteMini.js" as AngelMini
 
 // The setup wizard's questions (SetupWizard.qml covers the screens with them). One question
 // a screen, like a Windows 11 / macOS first run: the step's picture beside it, a big title,
@@ -150,7 +149,6 @@ Item {
                     readonly property real room: Math.min(art.width, art.height * 1.6)
                     sourceComponent: !root.shown ? null : root.arts[root.shown.id] || ({
                             "hello": artHello,
-                            "game": artGame,
                             "from": artFrom,
                             "windows": artWindows,
                             "look": artLook,
@@ -324,7 +322,6 @@ Item {
                                 width: parent.width
                                 sourceComponent: !root.shown ? null : root.bodies[root.shown.id] || ({
                                         "hello": hello,
-                                        "game": game,
                                         "from": from,
                                         "mouse": mouse,
                                         "windows": windows,
@@ -449,34 +446,6 @@ Item {
         AngelLogo {
             pixel: Theme.u * 2
             fontSize: Theme.sizeHuge
-        }
-    }
-    Component {
-        id: artGame
-        Item {
-            implicitWidth: Config.game.enabled === false ? gameIcon.width : angel.width
-            implicitHeight: Config.game.enabled === false ? gameIcon.height : angel.height
-            PxIcon {
-                id: angel
-                visible: Config.game.enabled !== false
-                anchors.centerIn: parent
-                bitmap: AngelMini.up
-                pixel: Theme.u * 5
-                ink: Theme.dark ? Theme.text : Theme.edge
-                body: "#ffd9c7"
-                fill: Theme.accent
-                fill2: "#3a1a46"
-                fill3: Theme.dark ? "#ffe07a" : "#f5c542"
-                light: "#ffffff"
-                bad: "#d8203a"
-            }
-            PxIcon {
-                id: gameIcon
-                visible: Config.game.enabled === false
-                anchors.centerIn: parent
-                name: "window"
-                pixel: Theme.u * 7
-            }
         }
     }
     Component {
@@ -1137,7 +1106,7 @@ Item {
                     width: parent.width
                     wrapMode: Text.Wrap
                     color: Recovery.exists ? Theme.accent : Theme.text
-                    text: !Recovery.checked || Recovery.login === "" ? I18n.t("Ищу твоё сохранение MephistoOS…", "Looking for your MephistoOS save…") : Recovery.exists ? I18n.t("Нашёл твоё сохранение: ", "Found your save: ") + (Recovery.last || "?") + I18n.t(". Вернуть прогресс и все настройки?", ". Bring back your progress and every setting?") : I18n.t("Сохранений пока нет. MephistoOS будет сам раз в день сохранять прогресс и настройки в твой приватный репозиторий angelos-save — на другом компьютере вернёшь их здесь же.", "No saves yet. MephistoOS will save your progress and settings into your private repository angelos-save once a day; on another computer you bring them back right here.")
+                    text: !Recovery.checked || Recovery.login === "" ? I18n.t("Ищу твоё сохранение MephistoOS…", "Looking for your MephistoOS save…") : Recovery.exists ? I18n.t("Нашёл твоё сохранение: ", "Found your save: ") + (Recovery.last || "?") + I18n.t(". Вернуть прогресс и все настройки?", ". Bring back your progress and every setting?") : I18n.t("Сохранений пока нет. MephistoOS будет сам раз в день сохранять настройки в твой приватный репозиторий — на другом компьютере вернёшь их здесь же.", "No saves yet. MephistoOS will back up your settings into your private repository once a day; on another computer you bring them back right here.")
                 }
                 PxButton {
                     visible: Recovery.exists
@@ -1167,45 +1136,6 @@ Item {
                 kind: "tiny"
                 dim: true
                 text: I18n.t("Токен хранит gh, не MephistoOS. Позже — Настройки → Учётная запись → Восстановление.", "gh keeps the token, not MephistoOS. Later: Settings → Account → Recovery.")
-            }
-        }
-    }
-
-    // the game over the desktop, or plain dotfiles (Story.setEnabled; the installer asks too)
-    Component {
-        id: game
-        Choices {
-            n: 2
-            Choice {
-                width: parent.cardWidth
-                label: I18n.t("С игрой", "With the game")
-                hint: I18n.t("В углу живёт ангел, а что будет дальше, зависит от твоих выборов. За достижения открываются райские вещи (Крылья, Арфа, Glitter…). Выйти можно в любой момент: angelos game off или Mod+Ctrl+Shift+Escape.", "An angel lives in the corner, and what happens next depends on your choices. Achievements open heaven's things (Wings, Harp, Glitter…). Leave any time: angelos game off or Mod+Ctrl+Shift+Escape.")
-                checked: Config.game.enabled !== false
-                onPicked: Story.setEnabled(true)
-                PxIcon {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    bitmap: AngelMini.up
-                    pixel: Math.max(1, Theme.u * 2)
-                    ink: Theme.dark ? Theme.text : Theme.edge
-                    body: "#ffd9c7"
-                    fill: Theme.accent
-                    fill2: "#3a1a46"
-                    fill3: Theme.dark ? "#ffe07a" : "#f5c542"
-                    light: "#ffffff"
-                    bad: "#d8203a"
-                }
-            }
-            Choice {
-                width: parent.cardWidth
-                label: I18n.t("Без игры", "Without the game")
-                hint: I18n.t("Панель, окна и темы — без ангела, демоницы, новеллы и ада, а всё райское открыто сразу. Игру можно включить потом.", "The bar, windows and themes — no angel, demon, novel or hell, and all of heaven's things open at once. The game can be turned on later.")
-                checked: Config.game.enabled === false
-                onPicked: Story.setEnabled(false)
-                PxIcon {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    name: "window"
-                    pixel: Theme.u * 4
-                }
             }
         }
     }
@@ -2153,7 +2083,7 @@ Item {
     }
     // a little desktop in a palette: the desk, a window with its title, text, the bar
 
-    // how much moves (Motion.set — Settings → Theme → Motion, `angelos motion`)
+    // how much moves (Motion.set — Settings → Theme → Motion, `mephisto motion`)
     Component {
         id: motion
         Choices {

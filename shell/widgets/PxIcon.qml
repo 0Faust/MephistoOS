@@ -33,10 +33,11 @@ Image {
     // cell, in the box of ours — at most a third larger; smaller than that, or a name the set
     // lacks, and it is ours (a custom `bitmap` too)
     property string iconStyle: Theme.iconStyle
+    readonly property string _style: iconStyle === "angelos" ? "mephisto" : iconStyle
     readonly property var _alt: {
-        if ((bitmap && bitmap.length) || iconStyle === "angelos")
+        if ((bitmap && bitmap.length) || _style === "mephisto")
             return null;
-        const rows = IconSets.get(iconStyle, name);
+        const rows = IconSets.get(_style, name);
         if (!rows)
             return null;
         const own = Icons.get(name);

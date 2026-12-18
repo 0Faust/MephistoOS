@@ -1246,17 +1246,17 @@ Item {
                     visible: win.results.length === 0 && win.query.trim() !== ""
                     width: parent.width
                     wrapMode: Text.Wrap
-                    text: SettingsSearch.loaded ? I18n.t("Ничего не нашлось. Попробуй другое слово — «экран», «прозрачность», «хоткеи»… или спроси ангела.", "Nothing found. Try another word — “display”, “transparency”, “hotkeys”… or ask the angel.") : "…"
+                    text: SettingsSearch.loaded ? I18n.t("Ничего не нашлось. Попробуй другое слово — «экран», «прозрачность», «хоткеи»… или спроси помощника MephistoOS.", "Nothing found. Try another word — “display”, “transparency”, “hotkeys”… or ask the MephistoOS assistant.") : "…"
                     dim: true
                     leftPadding: Theme.u * 3
                 }
-                // nothing found: ask her (she knows the settings and more), and the miss is noted
+                // nothing found: ask the MephistoOS helper; the search miss is noted
                 PxButton {
                     visible: win.results.length === 0 && win.query.trim() !== "" && SettingsSearch.loaded && Angel.shown
                     x: Theme.u * 3
                     compact: true
                     icon: "chat"
-                    text: (Angel.demon ? I18n.t("Спросить демоницу: «", "Ask the demon: “") : I18n.t("Спросить ангела: «", "Ask the angel: “")) + win.query.trim() + I18n.t("»", "”")
+                    text: I18n.t("Спросить помощника MephistoOS: «", "Ask the MephistoOS assistant: “") + win.query.trim() + I18n.t("»", "”")
                     onClicked: {
                         const q = win.query.trim();
                         win.setQuery("");

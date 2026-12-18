@@ -16,6 +16,6 @@
   "launcher": "Launcher.qml",
   "settings": "Settings.qml",
   "menu": [
-    { "label": "Claude: продолжить сессию", "icon": "bot", "exec": "qs -c angelos ipc call claude continueSession" }
+    { "label": "Claude: продолжить сессию", "icon": "bot", "exec": "mephisto ipc-target claude continueSession" }
   ]
 }

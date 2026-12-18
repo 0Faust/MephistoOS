@@ -24,6 +24,12 @@ import time
 
 
 def _default_umbriel() -> Path:
+    configured = os.environ.get("MEPHISTO_UMBRIEL")
+    if configured:
+        return Path(configured)
+    installed = shutil.which("umbriel")
+    if installed:
+        return Path(installed)
     current = Path.home() / "umbriel-current/build/umbriel"
     if current.is_file() and os.access(current, os.X_OK):
         return current
@@ -31,7 +37,7 @@ def _default_umbriel() -> Path:
 
 
 DEFAULT_UMBRIEL = _default_umbriel()
-DEFAULT_LIB = Path.home() / "mephisto-build-deps/wlroots020/usr/lib"
+LOCAL_LIB = Path.home() / "mephisto-build-deps/wlroots020/usr/lib"
 MAX_BACKUPS = 20
 
 
@@ -54,18 +60,21 @@ def prune_backups(backup_dir: Path, target_name: str, keep: int = MAX_BACKUPS) -
         old.unlink(missing_ok=True)
 
 
-def umbriel_env() -> dict[str, str]:
+def umbriel_env(umbriel_bin: Path = DEFAULT_UMBRIEL) -> dict[str, str]:
     env = os.environ.copy()
-    if DEFAULT_LIB.is_dir():
+    configured_lib = os.environ.get("MEPHISTO_UMBRIEL_LIB")
+    uses_local_build = str(umbriel_bin).startswith(str(Path.home() / "umbriel-")) and "/build/umbriel" in str(umbriel_bin)
+    lib_dir = Path(configured_lib) if configured_lib else LOCAL_LIB if uses_local_build else None
+    if lib_dir and lib_dir.is_dir():
         prev = env.get("LD_LIBRARY_PATH", "")
-        env["LD_LIBRARY_PATH"] = f"{DEFAULT_LIB}:{prev}" if prev else str(DEFAULT_LIB)
+        env["LD_LIBRARY_PATH"] = f"{lib_dir}:{prev}" if prev else str(lib_dir)
     return env
 
 
 def validate_toml(umbriel_bin: Path, candidate: Path) -> tuple[bool, str]:
     res = sp.run(
         [str(umbriel_bin), "config", "validate", "-c", str(candidate)],
-        env=umbriel_env(),
+        env=umbriel_env(umbriel_bin),
         capture_output=True,
         text=True,
         timeout=10,
@@ -105,7 +114,7 @@ def reload_compositor(umbriel_bin: Path, target: Path | None = None) -> None:
     sock = discover_umbriel_socket()
     if not sock:
         return
-    env = umbriel_env()
+    env = umbriel_env(umbriel_bin)
     env["UMBRIEL_SOCKET"] = sock
     sp.run(
         [str(umbriel_bin), "msg", "config-reload"],

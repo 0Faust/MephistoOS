@@ -9,15 +9,13 @@ import qs.widgets
 import qs.modules.settings.kit
 
 // Wellbeing (2026-10-08; services/Wellbeing), like GNOME's and Noctalia's: today's screen time,
-// the week as bars, the day by the hour and by app; the breaks the angel reminds you of (the
-// eyes, a stretch, water — with the day's glasses), a daily limit, when to keep quiet.
+// the week as bars, the day by the hour and by app; break reminders (the eyes, a stretch,
+// water — with the day's glasses), a daily limit, when to keep quiet.
 CatPage {
     id: page
     heading: I18n.t("Благополучие", "Wellbeing")
-    subtitle: I18n.t("Сколько ты за компьютером, и перерывы, о которых напомнит ангел.", "How long you're at the computer, and the breaks the angel reminds you of.")
+    subtitle: I18n.t("Сколько ты за компьютером, и перерывы, о которых напомнит MephistoOS.", "How long you're at the computer, and the breaks MephistoOS reminds you of.")
     readonly property var w: Config.wellbeing
-    readonly property bool hell: Angel.demon
-    readonly property string who: hell ? I18n.t("демоница", "the demon") : I18n.t("ангел", "the angel")
     readonly property var wd: I18n.english ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] : ["вс", "пн", "вт", "ср", "чт", "пт", "сб"]
     readonly property var week: Wellbeing.lastDays(7)
     readonly property int avg: Wellbeing.average(7)
@@ -251,19 +249,15 @@ CatPage {
         CatChoice {
             present: page.w.breaks
             label: I18n.t("Кто напоминает", "Who reminds")
-            hint: I18n.t("когда ангела нет на экране — всё равно уведомлением", "When the angel isn't on screen, a notification anyway")
+            hint: I18n.t("уведомлением на экране", "As a notification on screen")
             model: [
-                {
-                    "label": page.hell ? I18n.t("Демоница", "The demon") : I18n.t("Ангел", "The angel"),
-                    "value": "angel"
-                },
                 {
                     "label": I18n.t("Уведомление", "Notification"),
                     "value": "notify"
                 }
             ]
-            currentValue: page.w.via
-            onActivated: v => page.w.via = v
+            currentValue: "notify"
+            onActivated: v => page.w.via = "notify"
         }
         CatCustom {
             present: page.w.breaks
@@ -411,7 +405,7 @@ CatPage {
         CatButton {
             present: page.w.breaks
             label: I18n.t("Проверить", "Try it")
-            hint: Wellbeing.quietWhy === "fullscreen" ? I18n.t("сейчас окно на весь экран — настоящее напоминание подождёт", "A window fills the screen now: a real reminder would wait") : Wellbeing.quietWhy === "stream" ? I18n.t("сейчас стрим — настоящее напоминание подождёт", "You're streaming: a real reminder would wait") : Wellbeing.quietWhy === "dnd" ? I18n.t("сейчас «Не беспокоить» — настоящее напоминание подождёт", "Do not disturb is on: a real reminder would wait") : I18n.t("так напомнит ", "This is how ") + page.who + I18n.t("", " will remind you")
+            hint: Wellbeing.quietWhy === "fullscreen" ? I18n.t("сейчас окно на весь экран — настоящее напоминание подождёт", "A window fills the screen now: a real reminder would wait") : Wellbeing.quietWhy === "stream" ? I18n.t("сейчас стрим — настоящее напоминание подождёт", "You're streaming: a real reminder would wait") : Wellbeing.quietWhy === "dnd" ? I18n.t("сейчас «Не беспокоить» — настоящее напоминание подождёт", "Do not disturb is on: a real reminder would wait") : I18n.t("так напомнит уведомление", "A notification will remind you like this")
             text: I18n.t("Глаза", "Eyes")
             compact: true
             onClicked: Wellbeing.remind("eyes", true)

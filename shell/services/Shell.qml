@@ -400,7 +400,7 @@ Singleton {
         // Never treat launchers, browsers, editors, media players, or shell windows as games
         if (/^(steam|lutris|heroic|bottles|quickshell|mephistoos|angelos|firefox|chromium|google-chrome|helium|zen|brave|vivaldi|obsidian|code|codium|antigravity|discord|vesktop|telegram|obs|com\.obsproject|mpv|vlc|pixelorama|blender|gimp|krita|foot|kitty|alacritty|wezterm|ghostty|nautilus|dolphin|thunar)$/.test(id))
             return false;
-        if (id.startsWith("steam_app_") || id === "gamescope" || id.endsWith(".exe"))
+        if (id.startsWith("steam_app_") || id === "gamescope" || id.endsWith(".exe")) // suffix-ok: matching a game's executable name
             return true;
         if (/^(cs2|dota2|hl2_linux|tf_linux64|portal2_linux|left4dead2|minecraft|osu!|osu|terraria|celeste|hollow_knight|deadcells|hades|hades2|stardew|factorio|valheim|retroarch|rpcs3|pcsx2|dolphin-emu|yuzu|ryujinx|cemu|ppsspp|citra|melonds|duckstation|xonotic|supertuxkart|0ad|warthunder|cyberpunk2077|eldenring|witcher3|balatro|slaythespire|isaac|binding-of-isaac|rimworld|projectzomboid|dontstarve|subnautica|rust|apex|overwatch|valorant|league)/.test(id))
             return true;

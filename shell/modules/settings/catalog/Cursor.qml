@@ -14,22 +14,18 @@ CatPage {
     subtitle: I18n.t("Пиксельные курсоры одним нажатием — одинаковые во всех программах и играх.", "Pixel cursors in one click — the same in every app and game.")
     Component.onCompleted: Cursors.refresh()
     readonly property int size: Config.cursor.size || 24
-    // one theme: preview strip, about, licence and the buttons; `hell` cards pick
-    // the demon's cursor (Config.cursor.hell) instead of yours
+    // one theme: preview strip, about, licence and the buttons
     component CursorCard: PxBox {
         id: card
         required property var modelData
-        property bool hell: false
         property int columns: 1
         property real gap: 0
-        readonly property bool current: hell ? (Cursors.byCircle ? Cursors.circleTheme.startsWith(modelData.theme) && !!modelData.circle : Config.cursor.hell === modelData.theme) : Cursors.theme === modelData.theme
+        readonly property bool current: Cursors.theme === modelData.theme
         readonly property bool working: Cursors.busy && (Cursors.working === modelData.id || Cursors.working === modelData.theme)
-        // heaven's own (services/Heaven): MephistoOS Glitter is earned
-        readonly property bool locked: !hell && Cursors.allowed(modelData.theme) !== modelData.theme
         width: (parent.width - (columns - 1) * gap) / columns
         height: cardCol.implicitHeight + Theme.u * 8
         sunken: current
-        color: current ? Theme.mix(Theme.toneFor("face", parent), hell ? Theme.hellBlood : Theme.accent, 0.3) : Theme.toneFor("face", parent)
+        color: current ? Theme.mix(Theme.toneFor("face", parent), Theme.accent, 0.3) : Theme.toneFor("face", parent)
         Column {
             id: cardCol
             x: Theme.u * 4
@@ -37,14 +33,14 @@ CatPage {
             width: parent.width - Theme.u * 8
             spacing: Theme.u * 2
             PxText {
-                text: (card.current ? (card.hell ? "⛧ " : "♡ ") : "") + card.modelData.name
+                text: (card.current ? "• " : "") + card.modelData.name
                 font.bold: true
             }
             // preview strip: arrow, hand, text, wait, grab, forbidden
             Rectangle {
                 width: parent.width
                 height: Theme.u * 22
-                color: card.hell ? Theme.hellBody : Theme.dark ? "#1b1d24" : "#e9e3ec"
+                color: Theme.dark ? "#1b1d24" : "#e9e3ec"
                 border.width: Math.max(1, Theme.u / 2)
                 border.color: Theme.toneFor("lo", parent)
                 Image {
@@ -75,13 +71,6 @@ CatPage {
                 wrapMode: Text.Wrap
             }
             PxText {
-                visible: card.locked
-                width: parent.width
-                text: Heaven.label("cursor.glitter") + ": " + Heaven.lockHint("cursor.glitter")
-                kind: "tiny"
-                wrapMode: Text.Wrap
-            }
-            PxText {
                 width: parent.width
                 text: "© " + card.modelData.license
                 kind: "tiny"
@@ -94,15 +83,11 @@ CatPage {
                 PxButton {
                     compact: true
                     visible: !card.modelData.installed
-                    enabled: !Cursors.busy && !card.locked
+                    enabled: !Cursors.busy
                     icon: "download"
-                    text: card.working ? I18n.t("качаю…", "downloading…") : card.hell ? I18n.t("Скачать для ада", "Get it for hell") : I18n.t("Скачать и включить", "Get and use")
+                    text: card.working ? I18n.t("качаю…", "downloading…") : I18n.t("Скачать и включить", "Get and use")
                     accent: true
                     onClicked: {
-                        if (card.hell) {
-                            Cursors.setHell(card.modelData.theme);
-                            return;
-                        }
                         Config.cursor.theme = card.modelData.theme;
                         Cursors.install(card.modelData.id, true);
                     }
@@ -110,21 +95,11 @@ CatPage {
                 PxButton {
                     compact: true
                     visible: !!card.modelData.installed && !card.current
-                    enabled: !Cursors.busy && !card.locked
-                    text: card.working ? I18n.t("применяю…", "applying…") : card.hell ? I18n.t("Для ада", "Use in hell") : I18n.t("Включить", "Use")
-                    accent: true
-                    onClicked: card.hell ? Cursors.setHell(card.modelData.theme) : Cursors.apply(card.modelData.theme, page.size)
-                }
-                // the portal is open (the angel came back three times): hell's cursors may be worn in heaven too
-                PxButton {
-                    compact: true
-                    visible: card.hell && Angel.portalOpen && !!card.modelData.installed && Cursors.theme !== card.modelData.theme
                     enabled: !Cursors.busy
-                    icon: "sparkle"
-                    text: I18n.t("Носить и в раю", "Wear in heaven too")
+                    text: card.working ? I18n.t("применяю…", "applying…") : I18n.t("Включить", "Use")
+                    accent: true
                     onClicked: Cursors.apply(card.modelData.theme, page.size)
-                }
-                PxButton {
+                }                PxButton {
                     compact: true
                     visible: card.modelData.id === "angelos" && !!card.modelData.installed
                     enabled: !Cursors.busy
@@ -140,12 +115,10 @@ CatPage {
             }
         }
     }
-    // in hell the pointer is hers (Cursors.hellOn): only hell's themes are offered
     CatGroup {
         name: "pixel-themes"
         title: I18n.t("Пиксельные темы", "Pixel themes")
         icon: "cursor"
-        present: !(Angel.demon && !!Config.cursor.hell)
         CatCustom {
             wide: true
             CatBox {
@@ -165,63 +138,14 @@ CatPage {
             }
         }
     }
-    CatGroup {
-        name: "cursor-hell"
-        title: I18n.t("Курсор в аду", "Cursor in hell")
-        icon: "fire"
-        present: Angel.hellShown
-        CatToggle {
-            label: I18n.t("Демоница меняет курсор", "The demon changes the cursor")
-            hint: Cursors.hellOn ? I18n.t("сейчас она тут — курсор адский; твой вернётся вместе с ангелом", "she's here now, so the cursor is hers; yours comes back with the angel") : I18n.t("пока она правит, курсор адский; ангел вернёт твой", "while she rules the pointer is hers; the angel gives yours back")
-            checked: !!Config.cursor.hell
-            onToggled: c => Cursors.setHell(c ? "circle" : "")
-        }
-        CatChoice {
-            present: !!Config.cursor.hell
-            label: I18n.t("Какой", "Which")
-            hint: Cursors.byCircle ? I18n.t("у каждого круга свой: пепельный в Лимбе, с каплей масла в Чревоугодии, золотой в Жадности, ледяной в Предательстве… Меняется вместе с кругом", "each circle its own: ash in Limbo, dripping oil in Gluttony, gold in Greed, ice in Treachery… It changes with the circle") : I18n.t("всегда одна тема — выбери ниже", "always one theme — pick it below")
-            model: [
-                {
-                    "label": I18n.t("По кругу", "By circle"),
-                    "value": "circle"
-                },
-                {
-                    "label": I18n.t("Одна тема", "One theme"),
-                    "value": "one"
-                }
-            ]
-            currentValue: Cursors.byCircle ? "circle" : "one"
-            onActivated: v => Cursors.setHell(v === "circle" ? "circle" : (Config.cursor.hellPick || "angelOS-Hell"))
-        }
-        CatCustom {
-            wide: true
-            CatBox {
-                Grid {
-                    id: hellGrid
-                    visible: !!Config.cursor.hell
-                    width: parent.width
-                    columns: Math.max(1, Math.floor(width / (Theme.u * 150)))
-                    spacing: Theme.u * 3
-                    Repeater {
-                        model: Cursors.hellish
-                        CursorCard {
-                            hell: true
-                            columns: hellGrid.columns
-                            gap: hellGrid.spacing
-                        }
-                    }
-                }
-            }
-        }
-    }
-    // the camera that follows the pointer (angel-niri camera.rs)
+    // the camera that follows the pointer
     CatGroup {
         name: "camera"
         title: I18n.t("Камера за курсором", "Camera follows the pointer")
         icon: "search"
         CatToggle {
             label: I18n.t("Камера за курсором", "Follow the pointer")
-            hint: !CursorShake.ownCamera ? I18n.t("нужна сборка angel-niri с камерой", "needs angel-niri with the camera") : I18n.t("Super + Ctrl + Shift + U — экран приближается к курсору и плавно едет за ним, смазываясь в движении; ещё раз — назад. Курсор, клики и окна работают как обычно.", "Super + Ctrl + Shift + U — the screen zooms in on the pointer and glides after it, smearing as it moves; again — back out. The pointer, clicks and windows work as usual.")
+            hint: !CursorShake.ownCamera ? I18n.t("нужна поддержка камеры за курсором", "needs pointer-camera support") : I18n.t("Super + Ctrl + Shift + U — экран приближается к курсору и плавно едет за ним, смазываясь в движении; ещё раз — назад. Курсор, клики и окна работают как обычно.", "Super + Ctrl + Shift + U — the screen zooms in on the pointer and glides after it, smearing as it moves; again — back out. The pointer, clicks and windows work as usual.")
             enabled: CursorShake.ownCamera
             checked: Config.cursor.camera && CursorShake.ownCamera
             onToggled: c => Config.cursor.camera = c

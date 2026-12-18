@@ -30,7 +30,7 @@ Singleton {
 
     readonly property var styles: [
         {
-            "id": "angelos",
+            "id": "mephisto",
             "label": "MephistoOS",
             "hint": I18n.t("пиксельное окошко " + I18n.exe("alt+tab") + " в цветах темы, выбранное — в розовой рамке с сердечком", "a pixel " + I18n.exe("alt+tab") + " window in the theme colours, the pick framed in pink with a heart")
         },
@@ -40,7 +40,7 @@ Singleton {
             "hint": I18n.t("встроенный переключатель niri с живыми превью окон", "niri's built-in switcher with live window previews")
         }
     ]
-    readonly property string style: styles.some(s => s.id === Config.alttab.style) ? Config.alttab.style : "angelos"
+    readonly property string style: (Config.alttab.style === "angelos" ? "mephisto" : Config.alttab.style) && styles.some(s => s.id === (Config.alttab.style === "angelos" ? "mephisto" : Config.alttab.style)) ? (Config.alttab.style === "angelos" ? "mephisto" : Config.alttab.style) : "mephisto"
     readonly property bool ours: style !== "niri"
 
     // ---- most recently used ----

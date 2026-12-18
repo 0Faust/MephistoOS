@@ -14,7 +14,7 @@ Column {
     PxText {
         width: parent.width
         wrapMode: Text.Wrap
-        text: I18n.t("Проверить настроения. Из терминала: qs -c angelos ipc call celestia mood НАСТРОЕНИЕ [сила] [\"реплика\"] [секунды]", "Try her moods. From a terminal: qs -c angelos ipc call celestia mood MOOD [strength] [\"line\"] [seconds]")
+        text: I18n.t("Проверить настроение. Из терминала: mephisto ipc-target celestia mood НАСТРОЕНИЕ [сила] [\"реплика\"] [секунды]", "Try her moods. From a terminal: mephisto ipc-target celestia mood MOOD [strength] [\"line\"] [seconds]")
         dim: true
     }
     ClaudeSettings {

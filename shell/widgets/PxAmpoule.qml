@@ -133,7 +133,7 @@ Item {
             anchors.bottom: parent.bottom
             bitmap: root.column.rows
             palette: root.column.palette
-            iconStyle: "angelos"
+            iconStyle: "mephisto"
             exactPixel: root.column.unit
         }
         // bubbles rise while it charges: squares, a whole art pixel a step on a timer — an endless
@@ -185,7 +185,7 @@ Item {
     PxIcon {
         bitmap: root.bitmap
         pixel: root.pixel
-        iconStyle: "angelos"
+        iconStyle: "mephisto"
         ink: root.ink
         palette: ({
                 "k": Theme.hex(root.ring)

@@ -11,7 +11,9 @@ set -l script (realpath (status filename))
 set -l repo (realpath (dirname $script)/..)
 set -l umbriel $MEPHISTO_UMBRIEL
 if test -z "$umbriel"
-    if test -x $HOME/umbriel-current/build/umbriel
+    if command -q umbriel
+        set umbriel (command -s umbriel)
+    else if test -x $HOME/umbriel-current/build/umbriel
         set umbriel $HOME/umbriel-current/build/umbriel
     else
         set umbriel $HOME/umbriel-ae24886b/build/umbriel
@@ -23,6 +25,7 @@ if not test -x $umbriel
     echo "Задайте MEPHISTO_UMBRIEL=/путь/к/umbriel или соберите чистый ae24886b." >&2
     exit 1
 end
+set -gx MEPHISTO_UMBRIEL $umbriel
 if not command -q qs
     echo "Не найден Quickshell (qs)." >&2
     exit 1
@@ -121,11 +124,16 @@ echo "  Родительский Wayland: $parent_socket"
 
 # The clean build links wlroots 0.20; keep a private copy for the beta system.
 set -l umbriel_lib ""
-if test -d $host_home/mephisto-build-deps/wlroots020/usr/lib
+if set -q MEPHISTO_UMBRIEL_LIB
+    set umbriel_lib $MEPHISTO_UMBRIEL_LIB
+else if string match -q "$host_home/umbriel-*/build/umbriel" -- $umbriel; and test -d $host_home/mephisto-build-deps/wlroots020/usr/lib
     set umbriel_lib $host_home/mephisto-build-deps/wlroots020/usr/lib
     if set -q LD_LIBRARY_PATH
         set umbriel_lib "$umbriel_lib:$LD_LIBRARY_PATH"
     end
+end
+if test -n "$umbriel_lib"
+    set -gx MEPHISTO_UMBRIEL_LIB $umbriel_lib
 end
 if set -q _flag_headless
     set -gx MEPHISTO_HEADLESS 1

@@ -11,7 +11,7 @@ Column {
     readonly property var samples: ["gear", "folder", "search", "bell", "trash", "music", "calendar", "refresh", "image", "lock"]
     readonly property var styles: [
         {
-            "value": "angelos",
+            "value": "mephisto",
             "label": "MephistoOS",
             "hint": I18n.t("свои, цветные, крупный пиксель", "Our own: in colour, a big pixel")
         },
@@ -31,7 +31,7 @@ Column {
         Rectangle {
             id: card
             required property var modelData
-            readonly property bool chosen: (Config.appearance.iconStyle || "angelos") === modelData.value
+            readonly property bool chosen: ((Config.appearance.iconStyle === "angelos" ? "mephisto" : Config.appearance.iconStyle) || "mephisto") === modelData.value
             width: root.width
             height: cardCol.implicitHeight + Theme.u * 6
             color: chosen ? Theme.mix(Theme.face, Theme.accent, 0.2) : (hover.hovered ? Theme.mix(Theme.face, Theme.accent, 0.08) : Theme.face)
@@ -68,7 +68,7 @@ Column {
                         id: mark
                         anchors.verticalCenter: parent.verticalCenter
                         name: card.chosen ? "heart" : "sparkle"
-                        iconStyle: "angelos"
+                        iconStyle: "mephisto"
                     }
                     PxText {
                         anchors.verticalCenter: parent.verticalCenter

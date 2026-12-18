@@ -8,7 +8,7 @@ import qs.services
 import qs.widgets
 import "../../widgets/Place.js" as Place
 
-// Small NGO window that pops up on workspace switch.
+// A small MephistoOS pixel window that pops up on workspace switch.
 PanelWindow {
     id: win
 
@@ -23,7 +23,7 @@ PanelWindow {
         const names = Config.workspaces.names || {};
         return names[ws.output + ":" + ws.idx] || ws.name || ("workspace " + ws.idx);
     }
-    readonly property var phrases: ["♡ welcome back ♡", I18n.t("работаем~", "Working~"), I18n.t("не забудь попить воды", "Remember to drink water"), "OMG kawaii", I18n.t("ты справишься ♡", "You can do it ♡"), I18n.t("стрим скоро?", "Streaming soon?"), "angel mode: ON", I18n.t("ещё чуть-чуть…", "Just a little more…"), "internet angel ✧", I18n.t("лайк, подписка ♡", "Like and subscribe ♡")]
+    readonly property var phrases: ["♡ welcome back ♡", I18n.t("работаем~", "Working~"), I18n.t("не забудь попить воды", "Remember to drink water"), "pixel mode: ON", I18n.t("ты справишься ♡", "You can do it ♡"), I18n.t("стрим скоро?", "Streaming soon?"), "MephistoOS ✦", I18n.t("ещё чуть-чуть…", "Just a little more…"), "dark mode: ON", I18n.t("лайк, подписка ♡", "Like and subscribe ♡")]
     property string phrase: ""
 
     onSerialChanged: {

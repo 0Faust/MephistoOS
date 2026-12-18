@@ -243,7 +243,7 @@ def recent_changes(n=20):
 def reload_shell(pic):
     """The running shell looks at the picture again (if it shows it): qs IPC, in the background."""
     try:
-        subprocess.Popen(["qs", "-c", "angelos", "ipc", "call", "mephistoos", "liveWall", "reload " + str(pic)],
+        subprocess.Popen(["qs", "-p", str(SHELL), "ipc", "call", "mephistoos", "liveWall", "reload " + str(pic)],
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     except OSError:
         pass

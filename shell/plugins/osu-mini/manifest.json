@@ -17,6 +17,6 @@
       "desc": {"ru": "Рекорды на десяти разных треках в «Ритме»", "en": "Bests on ten different tracks in the rhythm mode"}, "icon": "music", "goal": 10, "tier": 3 }
   ],
   "menu": [
-    { "label": "osu!mini ♡", "icon": "heart", "exec": "qs -c angelos ipc call osu start" }
+    { "label": "osu!mini ♡", "icon": "heart", "exec": "mephisto ipc-target osu start" }
   ]
 }

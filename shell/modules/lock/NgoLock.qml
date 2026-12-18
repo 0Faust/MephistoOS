@@ -8,9 +8,8 @@ import qs.config
 import qs.services
 import qs.widgets
 
-// The NGO lock (Settings → Lock → Look: NGO): the pixelated wallpaper, floating hearts,
-// the stream overlay with its chat and, after a while, a blurred replay behind it; the
-// clock and the login window in the middle, drawn bigger than the rest of the shell
+// Broadcast lock: pixelated wallpaper, a familiar mascot, stream chat and a blurred replay;
+// the clock and login window stay sharp when scaled up.
 // (Config.lock.size, whole screen pixels only — the art stays sharp).
 Item {
     id: root
@@ -264,7 +263,7 @@ Item {
                         Column {
                             anchors.verticalCenter: parent.verticalCenter
                             PxText {
-                                text: root.greeting + ", " + (Quickshell.env("USER") || "angel") + " ♡"
+                                text: root.greeting + ", " + (Quickshell.env("USER") || "user") + " ♡"
                                 kind: "title"
                             }
                             PxText {
@@ -326,39 +325,6 @@ Item {
                             text: I18n.t("раскладка: ", "layout: ") + Niri.layoutShort
                             kind: "tiny"
                             dim: true
-                        }
-                    }
-                    // the stars and the wish this unlock will make (services/HeavenStars)
-                    Row {
-                        visible: Config.lock.wish
-                        spacing: Theme.u * 4
-                        PxText {
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: "✦ " + HeavenStars.stars
-                            color: Theme.accent3
-                            font.bold: true
-                        }
-                        PxBox {
-                            width: wishLine.implicitWidth + Theme.u * 8
-                            height: wishLine.implicitHeight + Theme.u * 4
-                            color: wishMouse.containsMouse ? Theme.faceAlt : Theme.face
-                            PxText {
-                                id: wishLine
-                                anchors.centerIn: parent
-                                text: HeavenStars.freeWishToday ? I18n.t("крутка сегодня бесплатно ✧", "today's wish is free ✧") : !Config.lock.wishPaid ? I18n.t("☐ крутка при входе (%1 ✦)", "☐ wish at the unlock (%1 ✦)").arg(HeavenStars.wishCost) : HeavenStars.stars >= HeavenStars.wishCost ? I18n.t("☑ крутка при входе (%1 ✦)", "☑ wish at the unlock (%1 ✦)").arg(HeavenStars.wishCost) : I18n.t("на крутку нужно %1 ✦", "a wish takes %1 ✦").arg(HeavenStars.wishCost)
-                                kind: "tiny"
-                            }
-                            MouseArea {
-                                id: wishMouse
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                enabled: !HeavenStars.freeWishToday
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    Config.lock.wishPaid = !Config.lock.wishPaid;
-                                    field.focusField();
-                                }
-                            }
                         }
                     }
                     PxText {
@@ -521,139 +487,6 @@ Item {
         }
     }
 
-    // ---- the gachapon: a wish at the unlock (HeavenStars.pull via Lock.qml) ----
-    // a capsule drops onto the login window, bounces, shakes, pops open in its rarity's
-    // colour; the sticker says what it gave
-    property var got: null
-    property real gachaT: 0
-    readonly property color gachaColor: !got ? "#ffffff" : got.stars >= 5 ? "#ffd25a" : got.stars === 4 ? "#c48bff" : "#7fb2ff"
-    readonly property point gachaAt: Qt.point(center.x + boxHolder.x + boxHolder.width / 2, center.y + boxHolder.y + boxHolder.height / 2)
-    function bounce(p) {
-        const n = 7.5625, d = 2.75;
-        if (p < 1 / d)
-            return n * p * p;
-        if (p < 2 / d)
-            return n * (p -= 1.5 / d) * p + 0.75;
-        if (p < 2.5 / d)
-            return n * (p -= 2.25 / d) * p + 0.9375;
-        return n * (p -= 2.625 / d) * p + 0.984375;
-    }
-    Item {
-        id: gacha
-        anchors.fill: parent
-        visible: root.got !== null && root.gachaT > 0
-        readonly property int px: Theme.u * 5
-        readonly property real fall: root.bounce(Math.min(1, root.gachaT / 0.3))
-        readonly property real cy: root.gachaAt.y - capTop.height
-        readonly property real shake: root.gachaT > 0.3 && root.gachaT < 0.45 ? Math.round(Math.sin(root.gachaT * 260) * Theme.u * 3) : 0
-        readonly property real open: Math.max(0, Math.min(1, (root.gachaT - 0.45) / 0.18))
-        Rectangle {
-            anchors.fill: parent
-            color: Theme.desk
-            opacity: 0.55 * Math.min(1, root.gachaT * 6)
-        }
-        // the rarity's light behind the capsule once it opens
-        Repeater {
-            model: 12
-            Rectangle {
-                required property int index
-                visible: gacha.open > 0
-                width: Theme.u * 4
-                height: Theme.u * 40 * gacha.open
-                x: root.gachaAt.x - width / 2
-                y: root.gachaAt.y - height
-                color: root.gachaColor
-                opacity: 0.6 * (1 - Math.max(0, root.gachaT - 0.7) * 2)
-                transformOrigin: Item.Bottom
-                rotation: index * 30 + root.gachaT * 60
-            }
-        }
-        PxIcon {
-            id: capBottom
-            bitmap: ["############", "#wwwwwwwwww#", "#wwwwwwwwww#", ".#wwwwwwww#.", ".#wwwwwwww#.", "..##wwww##..", "....####...."]
-            pixel: gacha.px
-            ink: Theme.edge
-            light: "#ffffff"
-            x: Math.round(root.gachaAt.x - width / 2 + gacha.shake)
-            y: Math.round(gacha.cy - (1 - gacha.fall) * (gacha.cy + height * 3)) + capTop.height
-        }
-        PxIcon {
-            id: capTop
-            bitmap: ["....####....", "..##oooo##..", ".#oowooooo#.", ".#owoooooo#.", "#oooooooooo#"]
-            pixel: gacha.px
-            ink: Theme.edge
-            fill: root.gachaColor
-            light: "#ffffff"
-            x: Math.round(root.gachaAt.x - width / 2 + gacha.shake - gacha.open * Theme.u * 18)
-            y: Math.round(gacha.cy - (1 - gacha.fall) * (gacha.cy + height * 3) - gacha.open * Theme.u * 30)
-            rotation: -gacha.open * 50
-            opacity: 1 - Math.max(0, gacha.open - 0.6) * 2.5
-        }
-        // what it gave
-        PxBox {
-            id: gachaCard
-            visible: root.gachaT >= 0.55
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: Math.round(root.gachaAt.y + Theme.u * 10)
-            width: gachaCol.implicitWidth + Theme.u * 20
-            height: gachaCol.implicitHeight + Theme.u * 12
-            color: Theme.face
-            edgeColor: root.gachaColor
-            shadow: true
-            rotation: -3
-            scale: Math.min(1, (root.gachaT - 0.55) * 12) * root.boxScale
-            Column {
-                id: gachaCol
-                anchors.centerIn: parent
-                spacing: Theme.u * 3
-                PxText {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: root.got ? "★".repeat(root.got.stars) : ""
-                    kind: "title"
-                    color: root.gachaColor
-                    style: Text.Outline
-                    styleColor: Theme.edge
-                }
-                Row {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    spacing: Theme.u * 4
-                    PxIcon {
-                        anchors.verticalCenter: parent.verticalCenter
-                        name: root.got ? root.got.icon : "heart"
-                        pixel: Theme.u * 2
-                        fill: root.gachaColor
-                    }
-                    PxText {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: !root.got ? "" : !root.lockScope.previewing ? I18n.t("капсула откроется на рабочем столе ✦", "the capsule opens on the desktop ✦") : (root.got.kind === "skin" ? I18n.t("скин ангела: ", "the angel's skin: ") : I18n.t("карточка: ", "card: ")) + root.got.name
-                        kind: "title"
-                        font.bold: true
-                    }
-                }
-                PxText {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: !root.got || !root.lockScope.previewing ? "" : root.got.fresh ? I18n.t("НОВОЕ! ♡", "NEW! ♡") : I18n.t("повтор · +%1 ✦", "duplicate · +%1 ✦").arg(root.got.refund)
-                    color: root.got && root.got.fresh ? Theme.accent : Theme.textDim
-                    font.bold: true
-                }
-            }
-        }
-    }
-    NumberAnimation {
-        id: gachaAnim
-        target: root
-        property: "gachaT"
-        from: 0
-        to: 1
-    }
-    Timer {
-        id: gachaOpen
-        onTriggered: {
-            const p = root.gachaAt;
-            burst.burst(p.x, p.y - Theme.u * 20, root.got && root.got.stars >= 5 ? 64 : root.got && root.got.stars === 4 ? 40 : 24, Theme.u * (root.got && root.got.stars >= 5 ? 14 : 10));
-        }
-    }
-
     // the stream's highlights at the unlock: the clips of the mistakes, the peak, a line of chat
     PxWindow {
         id: reel
@@ -709,7 +542,7 @@ Item {
         z: -1
     }
 
-    // `angelos lockPreviewTry <text>`: types it in, key by key, then presses Enter
+    // `mephistoos lockPreviewTry <text>`: types it in, key by key, then presses Enter
     Timer {
         id: demoKeys
         interval: 85
@@ -764,19 +597,10 @@ Item {
                 return;
             field.win();
             jumpAnim.restart();
-            // a wish: the gachapon capsule; else the stream's highlights, when there is something to show
-            const w = root.lockScope.wished;
+            // Preserve the stream highlights reel as a recap of the lock session.
             const s = stream.item;
-            if (w) {
-                root.got = w;
-                const d = w.stars >= 5 ? 2600 : w.stars === 4 ? 2000 : 1600;
-                gachaAnim.duration = d;
-                gachaAnim.restart();
-                gachaOpen.interval = Math.round(d * 0.45);
-                gachaOpen.restart();
-                root.lockScope.hold = Math.max(root.lockScope.hold, d + 250);
-            } else if (Config.lock.highlights && s && (s.clips.length > 0 || s.elapsed >= 120)) {
-                const f = [I18n.t("✦ ХАЙЛАЙТЫ СТРИМА ✦", "✦ STREAM HIGHLIGHTS ✦")];
+            if (Config.lock.highlights && s && (s.clips.length > 0 || s.elapsed >= 120)) {
+                const f = [I18n.t("✦ ЭФИР · ИТОГИ ✦", "✦ BROADCAST RECAP ✦")];
                 for (const c of s.clips.slice(-3))
                     f.push("✂ #" + c.n + " «" + c.title + "» · " + Math.floor(c.at / 60) + ":" + ("0" + c.at % 60).slice(-2));
                 f.push(I18n.t("пик: %1 зрителей · %2 сообщений", "peak: %1 viewers · %2 messages").arg(s.peak).arg(s.said));

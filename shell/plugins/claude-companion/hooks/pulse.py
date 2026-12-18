@@ -2,7 +2,7 @@
 """Pulse hook dispatcher — MephistoOS port of lowcache/claude-companion (MIT).
 
 Original: https://github.com/lowcache/noctalia-claude-plugin — transport changed from
-`noctalia msg plugin …` to MephistoOS IPC: `qs -c angelos ipc call claude event <event> <payload>`.
+`noctalia msg plugin …` to MephistoOS IPC through `mephisto ipc-target`.
 
 
 Bridges a Claude Code lifecycle hook to the pulse aggregator service, enriching the
@@ -135,7 +135,7 @@ def main():
     except (ValueError, OSError):
         data = {}
     payload = _payload(data, event)
-    argv = ["qs", "-c", "angelos", "ipc", "call", "claude", "event", event, payload or ""]
+    argv = ["mephisto", "ipc-target", "claude", "event", event, payload or ""]
     if os.environ.get("MEPHISTO_PULSE_DRYRUN"):
         print(" ".join(argv))
     else:

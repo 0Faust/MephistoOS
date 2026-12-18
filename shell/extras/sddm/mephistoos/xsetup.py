@@ -7,7 +7,7 @@ primary output, which X picks by itself. This makes the screen picked in Mephist
 Monitor → Main screen, the installer, the wizard) X's primary and puts the pointer in its middle.
 
 What it reads is walls/theme.conf.user, the user's own file (the keys primary, primaryModel,
-primarySerial, written by `angelos sddm primary`): so it is only ever compared, never run or
+primarySerial, written by `mephistoos sddm primary`): so it is only ever compared, never run or
 passed to a shell. niri's names (DP-1) are not X's (DP-0 on NVIDIA, DisplayPort-0 on AMD): the
 screen is found by its EDID (monitor name, serial), the name only when no EDID says.
 

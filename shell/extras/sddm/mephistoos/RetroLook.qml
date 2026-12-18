@@ -289,7 +289,7 @@ Item {
                         }
                     }
                     Text {
-                        text: "Internet Angel Edition ♡"
+                        text: "MephistoOS 98 Edition"
                         color: Qt.rgba(1, 1, 1, 0.8)
                         font.family: g.bodyFont
                         font.pixelSize: g.bodyPx(13)
@@ -577,7 +577,7 @@ Item {
             Caption {
                 width: errorBox.width - root.u * 40
                 wrapMode: Text.Wrap
-                text: g.fails > 2 ? g.t("Пароль снова не подошёл. Проверьте раскладку (" + g.layoutShort + ") и Caps Lock — ангел верит в вас.", "Still not it. Check the layout (" + g.layoutShort + ") and Caps Lock — the angel believes in you.") : g.t("Система не может войти: неверный пароль. Буквы пароля вводятся с учётом регистра.", "The system could not log you on: the password is incorrect. Letters in passwords are case-sensitive.")
+                text: g.fails > 2 ? g.t("Пароль снова не подошёл. Проверьте раскладку (" + g.layoutShort + ") и Caps Lock — MephistoOS верит в вас.", "Still not it. Check the layout (" + g.layoutShort + ") and Caps Lock — MephistoOS believes in you.") : g.t("Система не может войти: неверный пароль. Буквы пароля вводятся с учётом регистра.", "The system could not log you on: the password is incorrect. Letters in passwords are case-sensitive.")
             }
         }
         Btn {

@@ -175,7 +175,7 @@ Item {
             anchors.verticalCenterOffset: btn.down ? Theme.u : 0
             // Settings → Bar → Logo → "Wordmark on the Start button": off leaves the emblem
             emblemOnly: root.small || Config.bar.logoText === false
-            emblemName: emblemNames.includes(Config.bar.logoEmblem) ? Config.bar.logoEmblem : "heart"
+            emblemName: emblemNames.includes(Config.bar.logoEmblem) ? Config.bar.logoEmblem : "sigil"
             horns: Angel.demon || Story.marked
             hell: root.hellish || root.barInk
         }

@@ -1,17 +1,19 @@
-# Credits — 0Faust/AngelOS-Dotfiles
+# Credits — MephistoOS
 
-This fork is built on other people's work. Thank you.
+MephistoOS is maintained as a separate desktop project. It reuses and adapts work from other projects; their authors and licenses are credited here. Thank you.
 
-## angelOS itself
+## AngelOS-Dotfiles components
 
-- **MixaDoDs/AngelOS-Dotfiles** — the original angelOS shell, configs and
+- **MixaDoDs/AngelOS-Dotfiles** — the original AngelOS shell, configs and
   installer: https://github.com/MixaDoDs/AngelOS-Dotfiles (MIT).
-  This fork starts from upstream `89feddf` and adds personal patches on top.
+- MephistoOS's initial shell base came from upstream commit `89feddf`, via
+  **0Faust/AngelOS-Dotfiles** at `1528dfb4`; MephistoOS has since been developed
+  as a separate project. The original work remains under its MIT license.
 
 ## Features taken from Frostpix11/pc-kit-share
 
 The following was taken, with thanks, from **Frostpix11**'s personal
-angelOS kit: https://github.com/Frostpix11/pc-kit-share
+AngelOS kit: https://github.com/Frostpix11/pc-kit-share
 
 The kit's author shares it openly and advises taking the individual
 pieces you want ("Бери отдельные фишки, которые нравятся"). No license
@@ -51,7 +53,7 @@ redistributed, that license and attribution must be preserved.
 
 ## Personal patches on top of upstream
 
-Added by this fork (not from pc-kit):
+MephistoOS-specific additions (not from pc-kit):
 
 - lazy rare windows (LazyLoader for 7 modules, issue #168)
 - SysmonWidget `/proc` polling 2s → 5s (issue #168)

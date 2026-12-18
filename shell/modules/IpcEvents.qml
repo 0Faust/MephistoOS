@@ -4,9 +4,9 @@ import Quickshell.Io
 import qs.config
 import qs.services
 
-// Events for other programs (Quickshell 0.3's IPC signal listeners): `angelos events [signal]`
-// (= `qs -c angelos ipc listen events [signal]`) prints a line each time one fires, so a stream
-// bot, a fader script or a status bar follows MephistoOS without polling it. `angelos eventsNow`
+// Events for other programs (Quickshell 0.3's IPC signal listeners):
+// `qs -p "$MEPHISTO_SHELL" ipc listen events [signal]` prints each event, so a stream bot,
+// a fader script or a status bar follows MephistoOS without polling it. `mephisto ipc-target events now`
 // gives the state they describe right now, as JSON. Quickshell lets a signal carry one value:
 // awake gives its reason ("" = off), angelSaid a line of JSON.
 Scope {

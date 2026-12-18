@@ -40,6 +40,14 @@ def sh(args, timeout=5):
         return f"error: {e}"
 
 
+def ipc(target, *args):
+    """Build a call to this session's MephistoOS instance, not a legacy config name."""
+    shell_dir = os.environ.get("MEPHISTO_SHELL")
+    if shell_dir:
+        return ["qs", "-p", shell_dir, "ipc", "call", target, *args]
+    return ["mephisto", "ipc-target", target, *args]
+
+
 # ── compositor abstraction ────────────────────────────────────────────────────
 # The window/workspace ops are the ONLY compositor-coupled surface. Everything
 # else (`noctalia msg`, playerctl, nmcli, /sys, notify-send) is compositor-neutral.
@@ -364,8 +372,8 @@ def _set_wallpaper(a):
     if conn and not re.fullmatch(r"[A-Za-z0-9._-]{1,32}", conn):
         return "error: invalid connector name"
     if conn:
-        return sh(["qs", "-c", "angelos", "ipc", "call", "mephistoos", "wallpaperOn", conn, path or "random"])
-    return sh(["qs", "-c", "angelos", "ipc", "call", "mephistoos", "wallpaper", path or "random"])
+        return sh(ipc("mephistoos", "wallpaperOn", conn, path or "random"))
+    return sh(ipc("mephistoos", "wallpaper", path or "random"))
 
 
 # ── presence (the agent's own voice) ──────────────────────────────────────────
@@ -397,7 +405,7 @@ def _presence_path():
 
 
 def _poke():
-    sh(["qs", "-c", "angelos", "ipc", "call", "claude", "presence"])
+    sh(ipc("claude", "presence"))
 
 
 def _set_presence(a):
@@ -460,7 +468,7 @@ TOOLS = {
     "get_shell_state": (
         "MephistoOS shell state (theme, bar edge, lyrics, plugins, screens) as JSON.",
         {},
-        lambda a: sh(["qs", "-c", "angelos", "ipc", "call", "mephistoos", "status"]),
+        lambda a: sh(ipc("mephistoos", "status")),
     ),
     "get_power": (
         "Battery level/status and AC state as JSON (battery=null on desktops).",
@@ -524,7 +532,7 @@ TOOLS = {
     "set_theme_mode": (
         "Set the shell light/dark mode.",
         {"mode": {"type": "string", "enum": ["dark", "light", "auto"]}},
-        lambda a: sh(["qs", "-c", "angelos", "ipc", "call", "mephistoos", "theme", a.get("mode", "auto")]),
+        lambda a: sh(ipc("mephistoos", "theme", a.get("mode", "auto"))),
     ),
     "set_color_scheme": (
         "Set the MephistoOS palette flavor.",
@@ -534,7 +542,7 @@ TOOLS = {
                               "catppuccin", "nord", "dracula", "tokyonight", "solarized", "everforest"],
                      "description": "Palette flavor ('wallpaper' derives it from the wallpaper)"},
         },
-        lambda a: sh(["qs", "-c", "angelos", "ipc", "call", "mephistoos", "flavor", a.get("name", "bubblegum")]),
+        lambda a: sh(ipc("mephistoos", "flavor", a.get("name", "bubblegum"))),
     ),
     "focus_window": (
         "Focus a window by its id (the id/address returned by get_window).",

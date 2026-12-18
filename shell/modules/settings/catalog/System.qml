@@ -8,7 +8,6 @@ import Quickshell.Io
 import qs.config
 import qs.services
 import qs.widgets
-import "../../../widgets/Logos.js" as Logos
 import qs.modules.settings.kit
 
 CatPage {
@@ -638,66 +637,24 @@ CatPage {
         }
     }
     // fastfetch in MephistoOS's styles (scripts/fastfetch_style.py, services/FastfetchLogo):
-    // a card each, the picked one run for real below — in heaven or in any circle of hell
+    // a card each, the picked one run for real below
     CatGroup {
         id: ffGroup
         name: "fastfetch"
         title: "fastfetch"
         icon: "monitor"
         property string pick: FastfetchLogo.style
-        property string realm: Angel.demon ? (HellLook.circle || "base") : "heaven"
         readonly property var styles: FastfetchLogo.styles
-        readonly property var circles: ["base", "limbo", "lust", "gluttony", "greed", "wrath", "heresy", "violence", "fraud", "treachery"]
-        // what ThemeExport.fastfetchHell gives terminal-hell.py, for any circle
-        function hellOf(c) {
-            const look = HellLook.merged(HellLook.fallback, HellLook.looks.base, c !== "base" ? HellLook.looks[c] : null);
-            const p = look.palette, n = look.n || 0;
-            const h = x => Theme.hex(Qt.color(x));
-            const lab = id => look.labels && look.labels[id] ? I18n.label(look.labels[id]) : "";
-            return {
-                "circle": c,
-                "number": n,
-                "roman": n > 0 ? Theme.roman(n) : "",
-                "name": I18n.label(look.name || {}),
-                "where": I18n.label(look.where || {}),
-                "circleWord": I18n.t("Круг", "Circle"),
-                "labels": {
-                    "cpu": lab("cpu"),
-                    "gpu": lab("gpu"),
-                    "ram": lab("ram")
-                },
-                "keys": h(p.accent),
-                "title": h(p.text),
-                "dim": h(p.textDim),
-                "palette": {
-                    "#": h(Theme.mix(Qt.color(p.accent), Qt.color(p.edge), 0.55)),
-                    "o": h(p.accent),
-                    "x": h(p.blood),
-                    "y": h(p.flame),
-                    "w": h(p.text),
-                    "f": h(p.textDim),
-                    "r": h(p.accent),
-                    "p": h(Theme.mix(Qt.color(p.accent), Qt.color(p.text), 0.45))
-                }
-            };
-        }
         function refresh() {
             if (ffPreview.running) {
                 ffPreview.again = true;
                 return;
             }
             const st = pick === "own" ? "compact" : pick;
-            let cmd = FastfetchLogo.args("preview", st);
-            if (realm !== "heaven") {
-                cmd = cmd.concat(["--hell", JSON.stringify(hellOf(realm))]);
-                // before any circle: the emblem with horns
-                cmd[cmd.indexOf("--emblem-rows") + 1] = JSON.stringify(Logos.emblem(FastfetchLogo.emblem, true));
-            }
-            ffPreview.command = cmd;
+            ffPreview.command = FastfetchLogo.args("preview", st);
             ffPreview.running = true;
         }
         onPickChanged: refresh()
-        onRealmChanged: refresh()
         Component.onCompleted: refresh()
         Process {
             id: ffPreview
@@ -747,7 +704,7 @@ CatPage {
                                 width: parent.width - Theme.u * 10
                                 spacing: Theme.u * 2
                                 PxText {
-                                    text: (ffCard.picked ? "♡ " : "") + ffCard.modelData.name
+                                    text: (ffCard.picked ? "• " : "") + ffCard.modelData.name
                                     font.bold: true
                                 }
                                 PxText {
@@ -775,7 +732,7 @@ CatPage {
         }
         CatChoice {
             label: I18n.t("Анимация", "Animation")
-            hint: I18n.t("картинка оживает в новом терминале: машет крыльями, блестит, искрится; любая клавиша — сразу к делу", "the picture comes alive in a new terminal: wings flap, it shines and sparkles; any key gets you straight to work")
+            hint: I18n.t("картинка оживает в новом терминале: светится и искрится; любая клавиша — сразу к делу", "the picture comes alive in a new terminal: it shines and sparkles; any key gets you straight to work")
             combo: true
             model: [
                 {
@@ -799,25 +756,6 @@ CatPage {
             dim: true
             present: Motion.still && Config.bar.fastfetchAnim !== "off"
             text: I18n.t("Сейчас картинка стоит: анимации выключены (Окна и столы → Анимации).", "The picture stays still for now: animations are off (Windows and desks → Animations).")
-        }
-        CatChoice {
-            label: I18n.t("Показать", "Show")
-            hint: I18n.t("рай — как сейчас; круги — как будет в аду (там fastfetch меняется сам)", "heaven is how it is now; the circles are how hell shows it (it changes there by itself)")
-            combo: true
-            model: [
-                {
-                    "label": I18n.t("Рай", "Heaven"),
-                    "value": "heaven"
-                }
-            ].concat(ffGroup.circles.map(c => {
-                const look = c === "base" ? null : HellLook.looks[c];
-                return {
-                    "label": c === "base" ? I18n.t("Ад (до кругов)", "Hell (before the circles)") : (look && look.n ? Theme.roman(look.n) + " · " : "") + I18n.label(look ? look.name || {} : {}),
-                    "value": c
-                };
-            }))
-            currentValue: ffGroup.realm
-            onActivated: v => ffGroup.realm = v
         }
         CatCustom {
             wide: true
@@ -855,7 +793,7 @@ CatPage {
         }
     }
     CatGroup {
-        name: "angelos"
+        name: "about"
         title: "MephistoOS"
         icon: "heart"
         CatNote {
@@ -900,7 +838,7 @@ CatPage {
         }
         CatNote {
             dim: true
-            text: I18n.t("Почему столько. Оболочка рисует всё сама и держит наготове, чтобы открывалось сразу: обои-сцены — слои картинки, свет и волны под музыку — на каждом мониторе (больше всего, около 150 МБ на экран), панель, Нимб, меню и окна MephistoOS. Ещё около 250 МБ — сам Qt и видеодрайвер, они есть у любой такой оболочки. Помощники — маленькие программы для звука, ритма, повтора игр и устройств, по 5–20 МБ; запись повтора держит в памяти последние секунды видео. Ночные слои обоев грузятся только ночью.", "Why so much. The shell draws everything itself and keeps it ready to open at once: the scene wallpapers — the picture's layers, the light and the waves with the music — on every monitor (the most, about 150 MB a screen), the bar, the Halo, the menus and MephistoOS's windows. Another 250 MB or so is Qt itself and the graphics driver, as with any such shell. The helpers are small programs for the sound, the rhythm, the game replay and the devices, 5–20 MB each; the replay keeps its last seconds of video in memory. The wallpaper's night layers load only at night.")
+            text: I18n.t("Почему столько. Оболочка рисует всё сама и держит наготове, чтобы открывалось сразу: обои-сцены — слои картинки, свет и волны под музыку — на каждом мониторе (больше всего, около 150 МБ на экран), панель, меню и окна MephistoOS. Ещё около 250 МБ — сам Qt и видеодрайвер, они есть у любой такой оболочки. Помощники — маленькие программы для звука, ритма и устройств, по 5–20 МБ; запись повтора держит в памяти последние секунды видео. Ночные слои обоев грузятся только ночью.", "Why so much. The shell draws everything itself and keeps it ready to open at once: the scene wallpapers — the picture's layers, the light and the waves with the music — on every monitor (the most, about 150 MB a screen), the bar, the menus and MephistoOS's windows. Another 250 MB or so is Qt itself and the graphics driver, as with any such shell. The helpers are small programs for the sound, the rhythm and the devices, 5–20 MB each; the replay keeps its last seconds of video in memory. The wallpaper's night layers load only at night.")
         }
         CatButton {
             text: I18n.t("Пересчитать", "Count again")
@@ -931,7 +869,7 @@ CatPage {
         property bool busy: false
         CatButton {
             label: I18n.t("Отчёт для issue", "A report for an issue")
-            hint: reportGroup.result ? I18n.t("готово: ", "done: ") + reportGroup.result.archive.replace(Config.home, "~") + I18n.t(" — прикрепи его к issue на GitHub", " — attach it to a GitHub issue") : I18n.t("версии, лог оболочки, краш-отчёты и настройки в одном архиве; путь к дому и имя заменены, личное (история запусков, имена столов, данные плагинов) не попадает. То же в терминале: angelos report", "Versions, the shell log, crash reports and settings in one archive; your home path and name are replaced, personal bits (launch history, workspace names, plugin data) stay out. Same in a terminal: angelos report")
+            hint: reportGroup.result ? I18n.t("готово: ", "done: ") + reportGroup.result.archive.replace(Config.home, "~") + I18n.t(" — прикрепи его к issue на GitHub", " — attach it to a GitHub issue") : I18n.t("версии, лог оболочки, краш-отчёты и настройки в одном архиве; путь к дому и имя заменены, личное (история запусков, имена столов, данные плагинов) не попадает. То же в терминале: mephisto report", "Versions, the shell log, crash reports and settings in one archive; your home path and name are replaced, personal bits (launch history, workspace names, plugin data) stay out. Same in a terminal: mephisto report")
             enabled: !reportGroup.busy
             icon: "package"
             text: reportGroup.busy ? I18n.t("Собираю…", "Packing…") : I18n.t("Собрать отчёт", "Make a report")
@@ -1003,22 +941,6 @@ CatPage {
                     onClicked: Shell.settingsGo(systemPage, "studio")
                 }
             }
-        }
-    }
-    // ---- the author's only: see and steer the story — the game's debug panel (GameDebug,
-    // owner/debug after the GitHub login); developer mode does not open it ----
-    CatGroup {
-        name: "game-developer-tools"
-        title: I18n.t("Игра: инструменты разработчика", "The game: developer tools")
-        advanced: true
-        icon: "chip"
-        present: GameDebug.allowed
-        CatButton {
-            label: I18n.t("Панель отладки игры", "The game's debug panel")
-            hint: I18n.t("Всё состояние игры и любая переменная, любой круг и сцена, эффекты, облики и звуки, снимок сохранения — в отдельном окне. Или `angelos debug`.", "The whole state of the game and every variable, any circle and scene, the effects, looks and sounds, a snapshot of the save — in a window of its own. Or `angelos debug`.")
-            icon: "chip"
-            text: I18n.t("Открыть", "Open")
-            onClicked: GameDebug.open = true
         }
     }
     CatGroup {
@@ -1166,22 +1088,6 @@ CatPage {
             label: I18n.t("Файловый менеджер", "File manager")
             text: Config.system.fileManager
             onEdited: Config.system.fileManager = text
-        }
-    }
-    // ---- the game (services/Story): accessibility, and the way back in once it was switched off ----
-    CatGroup {
-        name: "game"
-        title: I18n.t("Игра", "The game")
-        icon: "heart"
-        present: !Config.game.enabled
-        CatButton {
-            present: !Config.game.enabled
-            label: I18n.t("Игра выключена", "The game is off")
-            hint: I18n.t("MephistoOS без ангела, демоницы и новеллы. Включишь — ангел снова в углу.", "MephistoOS without the angel, the demon or the novel. Switch it on and she's back.")
-            icon: "heart"
-            accent: true
-            text: I18n.t("Включить игру", "Turn the game on")
-            onClicked: Story.setEnabled(true)
         }
     }
 }

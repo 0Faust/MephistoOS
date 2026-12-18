@@ -4,258 +4,186 @@ import QtQuick
 import qs.config
 import qs.widgets
 
-// The lock screen's options (Settings → Lock): pixelate | hearts | reactions |
-// indicators | stream | heaven (the look) | fx:<style> (the unlock). A small lock
-// screen with the clock and the password box; the option being shown plays on top of
-// it. An unlock style plays the real shader (shaders/unlock_reveal) over a small desktop.
+// Settings → Lock preview. It follows the active MephistoOS lock looks and their
+// pixels/CRT unlock effects instead of showing the retired NGO lock artwork.
 Scene {
     id: root
 
-    readonly property bool heaven: variant === "heaven"
+    readonly property bool gothic: variant === "gothic"
+    readonly property bool retro: variant === "2004"
     readonly property string fx: variant.indexOf("fx:") === 0 ? variant.slice(3) : ""
-    readonly property int typed: variant === "reactions" ? Math.min(5, Math.floor(seg(0.1, 0.55) * 6)) : fx ? Math.floor(seg(0.05, 0.3) * 5) : Math.floor(seg(0.2, 0.8) * 4)
-    readonly property bool mistake: variant === "reactions" && t > 0.62 && t < 0.8
+    readonly property bool mistake: variant === "reactions" && t > 0.62 && t < 0.82
+    readonly property int typed: variant === "reactions" ? Math.min(6, Math.floor(seg(0.08, 0.55) * 7)) : Math.floor(seg(0.2, 0.8) * 5)
+    readonly property color coal: "#0b0809"
+    readonly property color blood: "#9a1521"
+    readonly property color ember: "#d45c2a"
+    readonly property color gold: "#d8b36a"
+    readonly property color bone: "#f2e6d0"
 
-    // the desktop the unlock reveals: the desk and a window
     Rectangle {
         anchors.fill: parent
         visible: root.fx !== ""
-        color: Theme.desk
+        color: "#171214"
         Rectangle {
-            x: parent.width * 0.18
+            x: parent.width * 0.14
             y: parent.height * 0.2
-            width: parent.width * 0.5
-            height: parent.height * 0.55
-            color: Theme.face
+            width: parent.width * 0.54
+            height: parent.height * 0.58
+            color: "#241a1d"
             border.width: Math.max(1, Theme.u / 2)
-            border.color: Theme.edge
+            border.color: root.gold
             Rectangle {
                 width: parent.width
                 height: Theme.u * 5
-                color: Theme.menuHeader
+                color: "#9a1521"
             }
         }
     }
 
-    // the lock itself (an unlock style plays it away)
     Item {
-        id: mini
+        id: lockFace
         anchors.fill: parent
-        // the wallpaper: soft blobs, or big pixel blocks when pixelated
-        Grid {
-            anchors.fill: parent
-            columns: root.variant === "pixelate" ? 8 : 32
-            readonly property int rowsN: root.variant === "pixelate" ? 5 : 20
-            Repeater {
-                model: parent.columns * parent.rowsN
-                Rectangle {
-                    required property int index
-                    readonly property int c: index % parent.columns
-                    readonly property int r: Math.floor(index / parent.columns)
-                    width: root.width / parent.columns
-                    height: root.height / parent.rowsN
-                    readonly property real u: (c + 0.5) / parent.columns
-                    readonly property real v: (r + 0.5) / parent.rowsN
-                    color: Theme.mix(Theme.mix(Theme.desk, Theme.accent, 0.35 + 0.3 * Math.sin(u * 5 + v * 3)), Theme.accent2, 0.25 + 0.25 * Math.cos(u * 7 - v * 4))
-                }
-            }
-        }
+
         Rectangle {
             anchors.fill: parent
-            color: Qt.alpha("#000000", 0.25)
-            visible: !root.heaven
-        }
-        // heaven: a sky in bands, clouds, the gate
-        Column {
-            anchors.fill: parent
-            visible: root.heaven
-            Repeater {
-                model: 8
-                Rectangle {
-                    required property int index
-                    width: root.width
-                    height: Math.ceil(root.height / 8)
-                    color: Theme.dark ? Qt.tint("#0b1236", Qt.rgba(0.35, 0.3, 0.6, index / 9)) : Qt.tint("#3d8ef0", Qt.rgba(1, 0.9, 0.85, index / 9))
-                }
-            }
-        }
-        Repeater {
-            model: root.heaven ? 3 : 0
-            Rectangle {
-                required property int index
-                x: ((index * 0.37 + root.t * 0.2) % 1.2 - 0.1) * root.width
-                y: root.height * (0.25 + index * 0.18)
-                width: root.width * 0.3
-                height: Theme.u * 4
-                color: "#ffffff"
-                opacity: 0.85
-            }
-        }
-        Item {
-            visible: root.heaven
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: root.height * 0.22
-            width: root.height * 0.5
-            height: root.height * 0.66
-            Rectangle {
-                anchors.fill: parent
-                color: "#f2c95c"
-                radius: width / 2
-                border.width: Theme.u
-                border.color: "#8a5a1e"
-            }
-            Rectangle {
-                anchors.fill: parent
-                anchors.margins: Theme.u * 3
-                anchors.bottomMargin: 0
-                color: "#fff8ea"
-                radius: width / 2
-                Rectangle {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    width: Math.max(1, Theme.u / 2)
-                    height: parent.height
-                    color: "#e3bd6a"
-                }
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: root.retro ? "#172538" : root.coal }
+                GradientStop { position: 0.48; color: root.gothic ? "#171214" : "#291619" }
+                GradientStop { position: 1.0; color: root.retro ? "#080d15" : "#090607" }
             }
         }
 
-        // clock and password box
-        Column {
+        Rectangle {
+            visible: !root.retro
+            width: Math.min(parent.width, parent.height) * 0.6
+            height: width
+            x: parent.width * 0.66 - width / 2
+            y: parent.height * 0.1 - height / 2
+            radius: width / 2
+            color: root.gothic ? "#5b3b2d" : root.blood
+            opacity: root.gothic ? 0.26 : 0.38
+            border.width: Math.max(1, Theme.u)
+            border.color: root.gothic ? root.gold : "#c5333b"
+        }
+
+        // A compact login card carries the charcoal, iron, parchment and ember palette.
+        Rectangle {
+            id: card
             anchors.centerIn: parent
-            spacing: Theme.u * 2
-            PxText {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: "12:00"
-                kind: "title"
-                color: "#ffffff"
-            }
+            width: Math.min(parent.width * 0.62, Theme.u * 230)
+            height: Math.min(parent.height * 0.72, Theme.u * 154)
+            color: root.retro ? "#1c2838" : "#171214"
+            border.width: Math.max(1, Theme.u)
+            border.color: root.mistake ? "#e0382e" : root.gothic ? "#9a7c52" : "#5a2427"
+            radius: root.gothic ? Theme.u * 2 : 0
+
             Rectangle {
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: root.width * 0.36
-                height: Theme.u * 9
-                color: root.heaven ? "#ffffff" : Theme.face
-                border.width: Math.max(1, Theme.u / 2)
-                border.color: root.mistake ? Theme.danger : root.heaven ? "#e8b84a" : Theme.edge
-                x: root.mistake ? Math.sin(root.t * 90) * Theme.u : 0
-                Row {
-                    anchors.centerIn: parent
-                    spacing: Theme.u
-                    Repeater {
-                        model: root.typed
-                        PxIcon {
-                            name: root.heaven ? "sparkle" : "heartSmall"
-                            pixel: 1
+                width: parent.width
+                height: Math.max(2, Theme.u * 4)
+                color: root.retro ? "#7d422c" : root.gothic ? "#9a7c52" : root.blood
+            }
+            Column {
+                anchors.centerIn: parent
+                width: parent.width * 0.82
+                spacing: Math.max(2, Theme.u * 3)
+
+                PxText {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: root.gothic ? "12:00" : "MEPHISTOOS"
+                    kind: root.gothic ? "title" : "tiny"
+                    color: root.gothic ? root.gold : root.bone
+                }
+                PxText {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: root.gothic ? "12:00" : root.retro ? "MephistoOS 98" : "12:00"
+                    kind: root.retro ? "body" : "title"
+                    color: root.gothic ? root.bone : root.gold
+                }
+
+                Rectangle {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: parent.width * 0.88
+                    height: Math.max(Theme.u * 10, 12)
+                    color: root.gothic ? "#0e0a0b" : "#0b0809"
+                    border.width: Math.max(1, Theme.u / 2)
+                    border.color: root.mistake ? "#e0382e" : root.gothic ? "#4a372a" : "#342629"
+                    Row {
+                        anchors.centerIn: parent
+                        spacing: Theme.u * 2
+                        Repeater {
+                            model: root.typed
+                            delegate: Rectangle {
+                                required property int index
+                                width: Theme.u * 2
+                                height: width
+                                radius: root.gothic ? width / 2 : 0
+                                color: root.mistake ? "#e0382e" : root.gothic ? root.gold : root.ember
+                            }
                         }
                     }
                 }
+
+                Row {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    spacing: Theme.u * 3
+                    visible: root.variant === "indicators"
+                    PxText { text: "CAPS"; kind: "tiny"; color: root.gold }
+                    PxText { text: "RU"; kind: "tiny"; color: root.bone }
+                    PxText { text: "87%"; kind: "tiny"; color: root.bone }
+                }
+                PxText {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    visible: root.retro
+                    text: "SAVE SLOT 01   ·   3 LIVES"
+                    kind: "tiny"
+                    color: root.gold
+                }
             }
         }
 
-        // floating hearts
-        Repeater {
-            model: root.variant === "hearts" ? 7 : 0
-            PxIcon {
-                required property int index
-                name: index % 3 ? "heartSmall" : "heart"
-                pixel: Math.max(1, Math.round(Theme.u / 2))
-                x: root.width * ((index * 0.137 + 0.08) % 0.9)
-                y: root.height - ((root.t * root.height * 1.2 + index * root.height * 0.19) % (root.height * 1.1))
-                opacity: 0.8
-            }
-        }
-        // reactions: a heart pops per character, a broken one on the mistake
-        PxIcon {
-            visible: root.variant === "reactions" && root.typed > 0 && !root.mistake && root.t < 0.6
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: root.height * 0.3 - (root.t * 40 % 10) * Theme.u / 2
-            name: "heart"
-            pixel: Theme.u
-        }
-        PxIcon {
-            visible: root.mistake
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: root.height * 0.28
-            name: "heartBroken"
-            pixel: Theme.u
-        }
-        // indicators row
-        Row {
-            visible: root.variant === "indicators"
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: Theme.u * 3
-            anchors.horizontalCenter: parent.horizontalCenter
-            spacing: Theme.u * 3
-            opacity: root.seg(0.1, 0.3)
-            PxText {
-                text: "CAPS"
-                kind: "tiny"
-                color: root.t > 0.5 ? Theme.accent3 : "#ffffff"
-            }
-            PxText {
-                text: "EN"
-                kind: "tiny"
-                color: "#ffffff"
-            }
-            PxText {
-                text: "87%"
-                kind: "tiny"
-                color: "#ffffff"
-            }
-            PxIcon {
-                name: "bell"
-                pixel: 1
-            }
-        }
-        // the NGO stream: LIVE, viewers, a chat
+        // The gothic look's signature: a bronze portrait medallion above the card.
         Rectangle {
-            visible: root.variant === "stream"
-            x: Theme.u * 3
-            y: Theme.u * 3
-            width: live.implicitWidth + Theme.u * 4
-            height: live.implicitHeight + Theme.u * 2
-            color: Theme.danger
-            opacity: Math.floor(root.t * 8) % 2 ? 1 : 0.75
-            PxText {
-                id: live
+            visible: root.gothic
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: card.y - height * 0.55
+            width: Math.min(parent.height * 0.22, Theme.u * 48)
+            height: width
+            radius: width / 2
+            color: "#2b211d"
+            border.width: Math.max(1, Theme.u * 2)
+            border.color: root.mistake ? "#9a1521" : root.gold
+            Rectangle {
                 anchors.centerIn: parent
-                text: "● LIVE  " + (1200 + Math.floor(root.t * 90))
-                kind: "tiny"
-                color: "#ffffff"
-            }
-        }
-        Column {
-            visible: root.variant === "stream"
-            x: root.width - width - Theme.u * 3
-            y: Theme.u * 3
-            width: root.width * 0.3
-            spacing: Theme.u
-            Repeater {
-                model: Math.min(4, 1 + Math.floor(root.t * 5))
-                Rectangle {
-                    required property int index
-                    width: parent.width * [0.9, 0.7, 0.8, 0.6][index]
-                    height: Theme.u * 3
-                    color: Qt.alpha("#ffffff", 0.7)
+                width: parent.width * 0.62
+                height: width
+                radius: width / 2
+                color: "#090607"
+                border.width: Math.max(1, Theme.u)
+                border.color: "#9a7c52"
+                PxText {
+                    anchors.centerIn: parent
+                    text: "M"
+                    kind: "title"
+                    color: root.bone
                 }
             }
         }
     }
 
-    // an unlock style: the real shader, the lock leaving over the desktop
     ShaderEffect {
         anchors.fill: parent
         visible: root.fx !== ""
         property var source: ShaderEffectSource {
-            sourceItem: mini
-            hideSource: root.fx !== ""
+            sourceItem: lockFace
+            hideSource: true
         }
-        property real progress: root.fx ? root.seg(0.35, 0.9) : 0
+        property real progress: root.seg(0.12, 0.9)
         property real style: ["heart", "pixels", "crt", "gate", "glitch"].indexOf(root.fx)
         property real cell: Math.max(1, Theme.u / 2)
         property size resolution: Qt.size(width, height)
         property point origin: Qt.point(0.5, 0.55)
-        property color accent: Theme.accent
-        property color light: root.fx === "gate" ? "#fff6d8" : "#ffffff"
+        property color accent: root.gothic ? root.gold : root.blood
+        property color light: root.bone
         fragmentShader: Qt.resolvedUrl("../../shaders/unlock_reveal.frag.qsb")
     }
 }

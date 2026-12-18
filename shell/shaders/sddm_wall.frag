@@ -1,5 +1,5 @@
 #version 440
-// The login screen's wallpaper (extras/sddm/angelos), alive: cropped to cover the screen
+// The login screen's wallpaper (extras/sddm/mephistoos), alive: cropped to cover the screen
 // like PreserveAspectCrop, it drifts and zooms very slowly; big pixels, with a band of
 // finer ones sweeping across now and then; a block twinkles here and there; scanlines
 // and a vignette; the hour's tint; and a ring of pixels from where a key was typed.

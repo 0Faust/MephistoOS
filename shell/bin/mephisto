@@ -7,17 +7,23 @@ SHELL_DIR="${MEPHISTO_SHELL:-$(realpath "$(dirname "$SCRIPT_PATH")/..")}"
 REPO="$(realpath "$SHELL_DIR/..")"
 if [[ -n "${MEPHISTO_UMBRIEL:-}" ]]; then
     UMBRIEL="$MEPHISTO_UMBRIEL"
+elif command -v umbriel >/dev/null 2>&1; then
+    UMBRIEL="$(command -v umbriel)"
 elif [[ -x "$HOME/umbriel-current/build/umbriel" ]]; then
     UMBRIEL="$HOME/umbriel-current/build/umbriel"
 else
     UMBRIEL="$HOME/umbriel-ae24886b/build/umbriel"
 fi
-UMBRIEL_LIB="$HOME/mephisto-build-deps/wlroots020/usr/lib"
+UMBRIEL_LIB="${MEPHISTO_UMBRIEL_LIB:-}"
+if [[ -z "$UMBRIEL_LIB" && "$UMBRIEL" == "$HOME"/umbriel-*/build/umbriel && -d "$HOME/mephisto-build-deps/wlroots020/usr/lib" ]]; then
+    UMBRIEL_LIB="$HOME/mephisto-build-deps/wlroots020/usr/lib"
+fi
 
 export MEPHISTO_SHELL="$SHELL_DIR"
 export MEPHISTO_CONFIG_DIR="${MEPHISTO_CONFIG_DIR:-$HOME/.config/mephistoos}"
 export MEPHISTO_STATE_DIR="${MEPHISTO_STATE_DIR:-$HOME/.local/state/mephistoos}"
 export MEPHISTO_CACHE_DIR="${MEPHISTO_CACHE_DIR:-$HOME/.cache/mephistoos}"
+export MEPHISTO_UMBRIEL="$UMBRIEL"
 RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 export MEPHISTO_ADAPTER_DIR="${MEPHISTO_ADAPTER_DIR:-$RUNTIME_DIR/mephistoos-adapter}"
 export MEPHISTO_ADAPTER_SOCKET="${MEPHISTO_ADAPTER_SOCKET:-$MEPHISTO_ADAPTER_DIR/control.sock}"
@@ -26,6 +32,10 @@ LOG_DIR="$MEPHISTO_STATE_DIR"
 mkdir -p "$LOG_DIR" "$MEPHISTO_CONFIG_DIR" "$MEPHISTO_CACHE_DIR"
 
 umbriel_run() {
+    if [[ -z "$UMBRIEL_LIB" ]]; then
+        "$UMBRIEL" "$@"
+        return
+    fi
     local ld="$UMBRIEL_LIB"
     if [[ -n "${LD_LIBRARY_PATH:-}" ]]; then
         ld="$UMBRIEL_LIB:$LD_LIBRARY_PATH"
@@ -172,6 +182,25 @@ case "$cmd" in
     ipc)
         exec qs -p "$SHELL_DIR" ipc call mephistoos "$@"
         ;;
+    ipc-target)
+        target="${1:-}"
+        if [[ -z "$target" ]]; then
+            echo "usage: mephisto ipc-target <target> <function> [args…]" >&2
+            exit 2
+        fi
+        shift
+        if [[ "$#" -eq 0 ]]; then
+            echo "usage: mephisto ipc-target <target> <function> [args…]" >&2
+            exit 2
+        fi
+        exec qs -p "$SHELL_DIR" ipc call "$target" "$@"
+        ;;
+    report)
+        exec python3 "$REPO/shell/scripts/report.py" "$@"
+        ;;
+    setup)
+        exec python3 "$REPO/shell/scripts/setup-cli.py" "$@"
+        ;;
     log)
         exec tail -n 60 -f "$LOG_DIR/shell.log"
         ;;
@@ -186,6 +215,9 @@ MephistoOS CLI:
   mephisto restart-all        Reload Umbriel + restart adapter + restart Quickshell
   mephisto privacy on|off|toggle|status  Stream privacy block_capture
   mephisto ipc <fn> [args]    Call shell IPC handler
+  mephisto ipc-target <target> <fn> [args]  Call another MephistoOS IPC handler
+  mephisto report             Collect diagnostics for an issue
+  mephisto setup [skip]       Finish or skip the first-run wizard
   mephisto log                Follow ~/.local/state/mephistoos/shell.log
 EOF
         ;;

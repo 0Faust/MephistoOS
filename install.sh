@@ -13,12 +13,17 @@ SCRIPT_PATH="$(realpath "${BASH_SOURCE[0]}")"
 REPO="$(realpath "$(dirname "$SCRIPT_PATH")")"
 if [[ -n "${MEPHISTO_UMBRIEL:-}" ]]; then
     UMBRIEL="$MEPHISTO_UMBRIEL"
+elif command -v umbriel >/dev/null 2>&1; then
+    UMBRIEL="$(command -v umbriel)"
 elif [[ -x "$HOME/umbriel-current/build/umbriel" ]]; then
     UMBRIEL="$HOME/umbriel-current/build/umbriel"
 else
     UMBRIEL="$HOME/umbriel-ae24886b/build/umbriel"
 fi
-UMBRIEL_LIB="$HOME/mephisto-build-deps/wlroots020/usr/lib"
+UMBRIEL_LIB="${MEPHISTO_UMBRIEL_LIB:-}"
+if [[ -z "$UMBRIEL_LIB" && "$UMBRIEL" == "$HOME"/umbriel-*/build/umbriel && -d "$HOME/mephisto-build-deps/wlroots020/usr/lib" ]]; then
+    UMBRIEL_LIB="$HOME/mephisto-build-deps/wlroots020/usr/lib"
+fi
 CONFIG_DIR="${MEPHISTO_CONFIG_DIR:-$HOME/.config/mephistoos}"
 
 DRY_RUN=0
@@ -61,13 +66,14 @@ for cmd in qs python3; do
 done
 if [[ ! -x "$UMBRIEL" ]]; then
     echo "ERROR: Umbriel binary not found: $UMBRIEL" >&2
+    echo "Install the system package first: sudo pacman -Syu umbriel xdg-desktop-portal-umbriel" >&2
     exit 1
 fi
 for cmd in grim slurp wl-copy wl-paste wtype setpriv tesseract wf-recorder; do
     command -v "$cmd" >/dev/null 2>&1 || missing_optional+=("$cmd")
 done
-if [[ ! -f /usr/share/xdg-desktop-portal/portals/wlr.portal ]]; then
-    missing_optional+=("xdg-desktop-portal-wlr")
+if [[ ! -f /usr/share/xdg-desktop-portal/portals/umbriel.portal ]]; then
+    missing_optional+=("xdg-desktop-portal-umbriel")
 fi
 if [[ "${#missing_required[@]}" -gt 0 ]]; then
     echo "ERROR: required tools missing: ${missing_required[*]}" >&2
@@ -78,9 +84,13 @@ if [[ "${#missing_optional[@]}" -gt 0 ]]; then
 fi
 
 # 2. Validate Umbriel desktop TOML before touching anything
-ld="$UMBRIEL_LIB"
-[[ -n "${LD_LIBRARY_PATH:-}" ]] && ld="$UMBRIEL_LIB:$LD_LIBRARY_PATH"
-env LD_LIBRARY_PATH="$ld" "$UMBRIEL" config validate -c "$REPO/session/umbriel-desktop.toml"
+if [[ -n "$UMBRIEL_LIB" ]]; then
+    ld="$UMBRIEL_LIB"
+    [[ -n "${LD_LIBRARY_PATH:-}" ]] && ld="$UMBRIEL_LIB:$LD_LIBRARY_PATH"
+    env LD_LIBRARY_PATH="$ld" "$UMBRIEL" config validate -c "$REPO/session/umbriel-desktop.toml"
+else
+    "$UMBRIEL" config validate -c "$REPO/session/umbriel-desktop.toml"
+fi
 
 if [[ "$DRY_RUN" -eq 1 ]]; then
     echo "[dry-run] Would symlink $HOME/.local/bin/mephisto -> $REPO/shell/bin/mephisto"
@@ -95,9 +105,19 @@ if [[ ! -f "$HOME/.config/xdg-desktop-portal/mephistoos-portals.conf" ]]; then
     cat >"$HOME/.config/xdg-desktop-portal/mephistoos-portals.conf" <<'EOF'
 [preferred]
 default=gtk
-org.freedesktop.impl.portal.ScreenCast=wlr
-org.freedesktop.impl.portal.Screenshot=wlr
+org.freedesktop.impl.portal.ScreenCast=umbriel
+org.freedesktop.impl.portal.Screenshot=umbriel
 EOF
+else
+    # Migrate the exact defaults written by older MephistoOS installers.
+    if grep -Eq '^org\.freedesktop\.impl\.portal\.(ScreenCast|Screenshot)=wlr$' "$HOME/.config/xdg-desktop-portal/mephistoos-portals.conf"; then
+        cp -a "$HOME/.config/xdg-desktop-portal/mephistoos-portals.conf" \
+            "$HOME/.config/xdg-desktop-portal/mephistoos-portals.conf.bak.$(date +%Y%m%d-%H%M%S)"
+        sed -i \
+            -e 's/^org\.freedesktop\.impl\.portal\.ScreenCast=wlr$/org.freedesktop.impl.portal.ScreenCast=umbriel/' \
+            -e 's/^org\.freedesktop\.impl\.portal\.Screenshot=wlr$/org.freedesktop.impl.portal.Screenshot=umbriel/' \
+            "$HOME/.config/xdg-desktop-portal/mephistoos-portals.conf"
+    fi
 fi
 echo "Installed CLI: $HOME/.local/bin/mephisto"
 

@@ -13,12 +13,11 @@ import "../../y2k/AngelSpriteMini.js" as AngelMini
 import "../../y2k/DemonSpriteMini.js" as DemonMini
 import qs.modules.settings.kit
 
-// Y2K bits: the helper angel, glitter, the sound pack and the CD-ROM loading screen.
+// Y2K bits: pixel glitter, the sound pack, loading screen and stream mode.
 CatPage {
     id: page
-    heading: Angel.demon ? I18n.t("Демоница ⛧", "The demon ⛧") : I18n.t("Ангел ✧", "The angel ✧")
-    // in hell the angel's own things step aside: the page is about the demon (Angel.demon)
-    subtitle: Angel.demon ? I18n.t("Немного 2000-х: демоница в углу экрана, блёстки, звуки и загрузка как у игры с диска.", "A bit of the 2000s: the demon in the corner, glitter, sounds and a loading screen like a game on a disc.") : I18n.t("Немного 2000-х: ангелочек-помощник, блёстки, звуки и загрузка как у игры с диска.", "A bit of the 2000s: a helper angel, glitter, sounds and a loading screen like a game on a disc.")
+    heading: I18n.t("MephistoOS 2000", "MephistoOS 2000")
+    subtitle: I18n.t("Ретро-эффекты и стрим-режим: блёстки, загрузочный экран и приватность в эфире.", "Retro touches and stream mode: glitter, the loading screen and privacy while live.")
     readonly property var screenNames: Quickshell.screens.map(s => s.name)
     function toggleIn(list, name, on) {
         const l = (list || []).filter(n => n !== name);
@@ -72,12 +71,6 @@ CatPage {
         title: I18n.t("Что меняется в эфире", "What changes while live")
         icon: "camera"
         CatToggle {
-            label: I18n.t("Ангел уходит с экрана", "The angel leaves the screen")
-            hint: I18n.t("на другой экран, а если его нет — прячется", "To another screen, or hides if there is none")
-            checked: Config.stream.hideAngel
-            onToggled: c => Config.stream.hideAngel = c
-        }
-        CatToggle {
             label: I18n.t("Тишина", "Quiet")
             hint: I18n.t("звуки MephistoOS не попадут в эфир", "MephistoOS sounds stay off the stream")
             checked: Config.stream.mute
@@ -91,7 +84,7 @@ CatPage {
         }
         CatToggle {
             label: I18n.t("Без эффектов", "No effects")
-            hint: Angel.hellShown ? I18n.t("ни блёсток, ни загрузочного экрана, ни лучей и трещин на экранах в эфире", "No sparkles, loading screen, rays or cracks on streamed screens") : I18n.t("ни блёсток, ни загрузочного экрана, ни лучей на экранах в эфире", "No sparkles, loading screen or rays on streamed screens")
+            hint: I18n.t("ни блёсток, ни загрузочного экрана на экранах в эфире", "No sparkles or loading screen on streamed screens")
             checked: Config.stream.effects
             onToggled: c => Config.stream.effects = c
         }
@@ -111,8 +104,8 @@ CatPage {
         }
         CatToggle {
             present: !!Config.stream.chatLog
-            label: I18n.t("Сообщения в Нимбе", "Messages on the Halo")
-            hint: I18n.t("ник и текст на несколько секунд, котик поднимает лапы; донат — с сердечком. Поверх игры тоже, пока идёт эфир", "The nick and the text for a few seconds, the cat raises its paws; a paid one with a heart. Over a game too while on air")
+            label: I18n.t("Сообщения на экране", "Messages on screen")
+            hint: I18n.t("ник и текст на несколько секунд; платное сообщение — с сердечком. Поверх окон тоже, пока идёт эфир", "The nick and the text for a few seconds; a paid one with a heart. Over windows too while on air")
             checked: Config.stream.chatHalo !== false
             onToggled: c => Config.stream.chatHalo = c
         }
@@ -151,7 +144,7 @@ CatPage {
             checked: Config.stream.privacyAuto
             onToggled: c => Config.stream.privacyAuto = c
         }
-        // angel-niri: what the viewers see, drawn into the stream by niri itself
+        // what the viewers see, drawn into the stream by niri itself
         CatChoice {
             present: Privacy.nativeLook
             label: I18n.t("Что видят зрители", "What the viewers see")
@@ -217,7 +210,7 @@ CatPage {
                                     onToggled: c => Privacy.app(c ? "add" : "remove", hiddenApp.modelData.id)
                                 }
                             }
-                            // its own look (angel-niri): "" — as every app
+                            // its own look: "" — as every app
                             PxCombo {
                                 visible: Privacy.nativeLook && hiddenApp.modelData.on
                                 width: Math.min(Theme.u * 100, hiddenFlow.width)
@@ -538,9 +531,8 @@ CatPage {
         icon: "sparkle"
         CatToggle {
             label: I18n.t("Шлейф за курсором", "Sparkle trail")
-            hint: Heaven.lockHint("fx.sparkles") || I18n.t("видно, пока курсор над рабочим столом (над окнами он чужой — там блестит сам курсор)", "Shows while the pointer is over the desktop; over windows only the glitter cursor sparkles")
-            enabled: Heaven.has("fx.sparkles")
-            checked: Config.y2k.sparkles && Heaven.has("fx.sparkles")
+            hint: I18n.t("видно, пока курсор над рабочим столом (над окнами он чужой — там блестит сам курсор)", "Shows while the pointer is over the desktop; over windows only the glitter cursor sparkles")
+            checked: Config.y2k.sparkles
             onToggled: c => Config.y2k.sparkles = c
         }
         CatCustom {
@@ -567,8 +559,8 @@ CatPage {
         }
         CatButton {
             label: I18n.t("Блестящий курсор", "Glitter cursor")
-            hint: !Cursors.glitterOk ? Heaven.lockHint("cursor.glitter") : Cursors.theme === "angelOS-Glitter" ? I18n.t("стоит ♡ другие курсоры — выше", "In use ♡ other cursors are above") : I18n.t("MephistoOS Pixel с мерцающими искорками, во всех программах", "MephistoOS Pixel with twinkling sparks, in every app")
-            enabled: !Cursors.busy && Cursors.theme !== "angelOS-Glitter" && Cursors.glitterOk
+            hint: Cursors.theme === "angelOS-Glitter" ? I18n.t("уже включён", "In use") : I18n.t("MephistoOS Pixel с мерцающими искорками, во всех программах", "MephistoOS Pixel with twinkling sparks, in every app")
+            enabled: !Cursors.busy && Cursors.theme !== "angelOS-Glitter"
             icon: "cursor"
             text: Cursors.busy ? I18n.t("Ставлю…", "Installing…") : I18n.t("Поставить", "Use it")
             onClicked: Cursors.install("glitter", true)

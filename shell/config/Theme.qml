@@ -161,7 +161,7 @@ Singleton {
         // circle's: a new Theme.accent re-binds the whole shell, and following the circle made
         // the switch in the dark between circles freeze it for 170–440 ms (the circles' own
         // colours come through Theme.hell*)
-        const seed = Qt.color(root.hell ? HellLook.fallback.palette.accent : Config.appearance.customAccent || "#c77dff");
+        const seed = Qt.color(root.hell ? HellLook.fallback.palette.accent : Config.appearance.customAccent || "#b3262e");
         if (!isDark) {
             // the paper and the ink stay; the wallpaper gives the spot colour (a grey one stays grey)
             const sat = seed.hslSaturation < 0.1 ? seed.hslSaturation : 0.95;
@@ -424,19 +424,19 @@ Singleton {
                     title2: "#5b1a8f"
                 }
             },
-            cyberangel: {
-                name: "Cyber Angel",
+            mephisto: {
+                name: I18n.t("Мефисто", "Mephisto"),
                 light: {
-                    accent: "#c41f72",
-                    accent2: "#126f9a",
-                    title1: "#126f9a",
-                    title2: "#c41f72"
+                    accent: "#8f1d26",
+                    accent2: "#6b4a2a",
+                    title1: "#8f1d26",
+                    title2: "#6b4a2a"
                 },
                 dark: {
-                    accent: "#ff6ec2",
-                    accent2: "#3ff0ff",
-                    title1: "#1a9fd6",
-                    title2: "#ff4fa3"
+                    accent: "#b3262e",
+                    accent2: "#d8b36a",
+                    title1: "#b3262e",
+                    title2: "#d8b36a"
                 }
             }
         })
@@ -679,7 +679,7 @@ Singleton {
         return p && iconRev && !p.includes("?") ? p + "?fallback=angelos-rev-" + iconRev : p;
     }
     // Relic and Mephisto always use crisp pixel glyphs; other skins keep the user's choice.
-    readonly property string iconStyle: (relic || mephisto) ? "angelos" : Config.appearance.iconStyle || "angelos"
+    readonly property string iconStyle: (relic || mephisto) ? "mephisto" : (Config.appearance.iconStyle === "angelos" ? "mephisto" : Config.appearance.iconStyle || "mephisto")
     // the shell's own windows and menus (PxWindow, MenuLook)
     readonly property color popShadow: Qt.alpha(shadow, shadowAlpha)
     readonly property var ansi: base.ansi

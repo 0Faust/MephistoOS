@@ -358,7 +358,7 @@ Item {
                         renderType: Text.NativeRendering
                     }
                     Text {
-                        text: g.busy ? g.t("ад читает подпись…", "hell reads the signature…") : g.live ? g.t("договор подписан †", "the contract is sealed †") : g.fails > 2 ? g.t("рука дрожит? раскладка, Caps Lock…", "a shaking hand? layout, Caps Lock…") : g.fails > 0 ? g.t("подпись не принята", "the signature is refused") : g.t("Enter — подписать", "Enter signs")
+                        text: g.busy ? g.t("печать проверяется…", "the seal is checking…") : g.live ? g.t("договор подписан †", "the contract is sealed †") : g.fails > 2 ? g.t("рука дрожит? раскладка, Caps Lock…", "a shaking hand? layout, Caps Lock…") : g.fails > 0 ? g.t("подпись не принята", "the signature is refused") : g.t("Enter — подписать", "Enter signs")
                         color: g.fails > 0 && !g.busy && !g.live ? root.ember : root.ashDim
                         font.family: g.bodyFont
                         font.pixelSize: g.bodyPx(13)

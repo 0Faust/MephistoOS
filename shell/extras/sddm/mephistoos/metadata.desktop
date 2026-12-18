@@ -1,6 +1,6 @@
 [SddmGreeterTheme]
-Name=angelOS
-Description=angelOS login: the NGO stream that is "starting soon"
+Name=MephistoOS
+Description=MephistoOS login: several looks, picked in Settings
 Type=sddm-theme
 Version=1.0
 MainScript=Main.qml

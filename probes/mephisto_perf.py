@@ -9,19 +9,33 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess as sp
 import sys
 
 
-_CUR_UMBRIEL = Path.home() / "umbriel-current/build/umbriel"
-_DEFAULT_UMBRIEL = _CUR_UMBRIEL if (_CUR_UMBRIEL.is_file() and os.access(_CUR_UMBRIEL, os.X_OK)) else (Path.home() / "umbriel-ae24886b/build/umbriel")
-UMBRIEL = Path(os.environ.get("MEPHISTO_UMBRIEL", _DEFAULT_UMBRIEL))
-UMBRIEL_LIB = Path.home() / "mephisto-build-deps/wlroots020/usr/lib"
+def default_umbriel() -> Path:
+    configured = os.environ.get("MEPHISTO_UMBRIEL")
+    if configured:
+        return Path(configured)
+    installed = shutil.which("umbriel")
+    if installed:
+        return Path(installed)
+    current = Path.home() / "umbriel-current/build/umbriel"
+    if current.is_file() and os.access(current, os.X_OK):
+        return current
+    return Path.home() / "umbriel-ae24886b/build/umbriel"
+
+
+UMBRIEL = default_umbriel()
+_LOCAL_LIB = Path.home() / "mephisto-build-deps/wlroots020/usr/lib"
+_USES_LOCAL_BUILD = str(UMBRIEL).startswith(str(Path.home() / "umbriel-")) and "/build/umbriel" in str(UMBRIEL)
+UMBRIEL_LIB = Path(os.environ["MEPHISTO_UMBRIEL_LIB"]) if os.environ.get("MEPHISTO_UMBRIEL_LIB") else (_LOCAL_LIB if _USES_LOCAL_BUILD else None)
 
 
 def umbriel_env() -> dict[str, str]:
     env = os.environ.copy()
-    if UMBRIEL_LIB.is_dir():
+    if UMBRIEL_LIB and UMBRIEL_LIB.is_dir():
         prev = env.get("LD_LIBRARY_PATH", "")
         env["LD_LIBRARY_PATH"] = f"{UMBRIEL_LIB}:{prev}" if prev else str(UMBRIEL_LIB)
     return env

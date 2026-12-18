@@ -17,13 +17,13 @@ Scope {
     property string state: "idle"
     readonly property bool recording: state === "recording" || state === "listening"
     readonly property bool working: state === "transcribing" || state === "processing" || state === "busy"
-    readonly property bool shown: Config.voxtype.indicator === "angelos" && (recording || working)
+    readonly property bool shown: (Config.voxtype.indicator === "mephisto" || Config.voxtype.indicator === "angelos") && (recording || working)
     property bool hasVoxtype: false
 
     // voxtype rewrites the file on every change: the watch follows it through the renames and a
     // file made again (it polled every 150 ms before — 7 wake-ups a second for nothing); while the
     // file is not there yet (voxtype not started) a slow look every 3 s finds it
-    readonly property bool watching: hasVoxtype && Config.voxtype.indicator === "angelos"
+    readonly property bool watching: hasVoxtype && (Config.voxtype.indicator === "mephisto" || Config.voxtype.indicator === "angelos")
     property bool fileThere: false
     Timer {
         interval: 3000

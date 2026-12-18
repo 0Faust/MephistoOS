@@ -103,12 +103,11 @@ Singleton {
             "capture": ["скриншот", "скрин", "снимок экрана", "запись экрана", "видео", "обс", "распознать текст", "текст с экрана", "ocr", "перевести", "перевод", "обвести", "найти на экране", "live text", "circle to search", "print screen", "принтскрин", "prtsc", "найти картинкой", "поиск по картинке", "google lens", "классический выбор", "старый скриншот", "classic region", "остров", "мини-остров", "ссылки", "island", "links", "screenshot", "recording", "capture", "video", "grim", "wf-recorder", "translate", "lens"],
             "cursor": ["курсор", "указатель", "cursor", "pointer"],
             "widgets": ["виджет", "часы", "визуализатор", "cava", "гифка", "гиф", "анимация", "погода", "музыка", "заметка", "стикер", "диски", "слайд-шоу", "картинка", "рамка", "widget", "clock", "visualizer", "gif", "weather", "music", "note", "sticker", "disks", "slideshow", "picture", "frame", "гонка", "трасса", "чат", "race", "chat"],
-            "deskmenu": ["меню", "пкм", "правая кнопка", "контекстное", "контекстное меню", "облик меню", "вид меню", "сейв", "наклейка", "тетрадь", "кнопки пуска", "меню рабочего стола", "меню обоев", "меню трея", "меню нимба", "кольцо", "радиальное меню", "menus", "menu", "right click", "context menu", "menu look", "save look", "sticker", "start buttons", "desktop menu", "radial menu", "pie menu"],
+            "deskmenu": ["меню", "пкм", "правая кнопка", "контекстное", "контекстное меню", "облик меню", "вид меню", "сейв", "наклейка", "тетрадь", "кнопки пуска", "меню рабочего стола", "меню обоев", "меню трея", "кольцо", "радиальное меню", "menus", "menu", "right click", "context menu", "menu look", "save look", "sticker", "start buttons", "desktop menu", "radial menu", "pie menu"],
             "taskbar": ["панель", "таскбар", "док", "нижняя панель", "трей", "кнопки окон", "часы", "taskbar", "panel", "dock", "system tray", "tray", "clock"],
             "start": ["пуск", "меню пуск", "кнопка пуск", "вид кнопки пуск", "капсула", "как в xp", "meta", "win", "start", "start menu", "start button", "start button style", "capsule", "xp start"],
             "workspaces": ["рабочие столы", "воркспейсы", "столы", "сердечки", "desks", "virtual desktops", "workspaces"],
             "lyrics": ["лирика", "текст песни", "караоке", "песня", "музыка", "lyrics", "song", "karaoke", "music"],
-            "halo": ["нимб", "динамический остров", "остров сверху", "капсулы", "капсула", "пилюля", "таймер", "запись", "dynamic island", "halo", "pill", "capsules", "timer", "now playing", "размер нимба", "маленький", "большой", "что показывать", "скрыть музыку", "скрыть таймеры", "size", "small", "large", "hide music", "быстрые кнопки", "кнопки нимба", "помодоро", "порядок кнопок", "quick buttons", "halo buttons", "pomodoro", "загрузки", "скачивание", "пауза записи", "пипетка", "полка", "downloads", "pause recording", "shelf", "точка приватности", "микрофон", "камера", "кто слушает", "privacy dot", "microphone", "camera", "миниатюра скриншота", "screenshot thumbnail", "цвет обложки", "cover colour", "анимация нимба", "ступени", "пружина", "animation", "steps", "spring", "басы", "свечение", "в такт", "bass", "glow", "ширина нимба", "постоянная ширина", "steady width", "в покое", "покой", "ушки", "часы в нимбе", "погода в нимбе", "экранное время", "котик", "кот", "runcat", "кот на нимбе", "загрузка процессора", "дужка", "менять", "по очереди", "подсказки", "at rest", "idle", "clock", "weather", "screen time", "cat", "cpu", "arc", "rotate", "hints", "облик нимба", "облик", "вырез", "macbook", "ушки", "тамагочи", "win98", "неон", "lcd", "бегущая строка", "look", "notch", "skin", "ticker", "кассета", "пластинка", "обложка", "уведомления в нимбе", "громкость в нимбе", "яркость", "звонки", "звонок", "мьют", "полноэкранная игра", "ночью", "закат", "cassette", "vinyl", "notifications", "volume", "brightness", "calls", "fullscreen", "night", "пауза", "музыка на паузе", "видео", "ютуб", "youtube", "без лирики", "синхронная лирика", "pause", "video", "synced lyrics"],
             "display": ["экран", "дисплей", "монитор", "разрешение", "частота", "герцы", "масштаб", "ночной свет", "display", "screen", "monitor", "resolution", "refresh rate", "hz", "scale", "night light"],
             "keyboard": ["клавиатура", "раскладка", "повтор клавиш", "numlock", "keyboard", "layout", "key repeat"],
             "mouse": ["мышь", "мышка", "тачпад", "чувствительность", "ускорение", "mouse", "touchpad", "sensitivity", "acceleration"],
@@ -117,7 +116,7 @@ Singleton {
             "alttab": ["альт таб", "переключение окон", "alt tab", "window switcher"],
             "animations": ["анимации", "анимация окон", "открытие окон", "animations", "window animation"],
             "sound": ["звук", "громкость", "микрофон", "аудио", "колонки", "наушники", "osd", "sound", "audio", "volume", "microphone", "speakers", "headphones"],
-            "sfx": ["звуки", "звуки системы", "клик", "клики", "щелчок", "клавиши", "набор", "печать", "звук уведомления", "тихие часы", "sounds", "system sounds", "click", "clicks", "typing", "notification sound", "quiet hours", "грехи", "круги ада", "переход круга", "sins", "hell circles", "приглушить", "микшер", "duck"],
+            "sfx": ["звуки", "звуки системы", "клик", "клики", "щелчок", "клавиши", "набор", "печать", "звук уведомления", "тихие часы", "sounds", "system sounds", "click", "clicks", "typing", "notification sound", "quiet hours", "приглушить", "микшер", "duck"],
             "network": ["сеть", "интернет", "вайфай", "кабель", "wifi", "network", "internet", "ethernet"],
             "care": ["обслуживание", "очистка", "мусор", "кэш", "место на диске", "освободить место", "обслуживание устройства", "device care", "maintenance", "cleanup", "disk space", "smart", "игры", "доктор игр", "steam", "proton", "префикс", "шейдеры", "снимки", "snapper", "games", "shader cache", "помощник", "агент", "сломалось", "helper", "agent", "claude", "codex", "opencode"],
             "quickshare": ["отправить рядом", "airdrop", "эирдроп", "localsend", "локалсенд", "quick share", "передать файл", "на телефон", "с телефона", "nearby share", "send to phone", "share"],
@@ -138,12 +137,7 @@ Singleton {
             "terminal": ["терминал", "fastfetch", "фастфетч", "неофетч", "neofetch", "логотип в терминале", "консоль", "terminal", "console", "logo"],
             "stream": ["стрим", "эфир", "трансляция", "стример", "stream", "broadcast", "on air", "streamer"],
             "obs": ["obs", "обс", "websocket", "порт", "port"],
-            "stream-angel": ["ангел на стриме", "стример", "вебка", "голос", "микрофон", "angel on stream", "streamer", "voice"],
-            "a11y": ["доступность", "спецвозможности", "accessibility", "размер интерфейса", "масштаб", "крупнее", "мельче", "пиксель", "ui size", "scale", "bigger", "smaller", "pixel", "меньше движения", "анимации", "тряска", "вспышки", "спокойно", "reduce motion", "animations", "shaking", "flashes", "calm", "контраст", "прозрачность", "чёткость", "читаемость", "contrast", "transparency", "readability", "лупа", "увеличение", "зум", "приблизить", "magnifier", "lens", "zoom", "найти курсор", "потрясти мышь", "потерял курсор", "shake", "find pointer", "голосовой ввод", "диктовка", "voxtype", "voice typing", "dictation"],
-            "helper": ["y2k", "ангел", "ангелочек", "помощник", "помощница", "демоница", "облик", "angel", "helper", "demon", "looks"],
-            "game": ["игра", "спокойный режим", "ад", "круги", "портал", "новелла", "истории", "game", "calm", "hell", "circles", "portal", "novel"],
-            "rewards": ["награды", "достижения", "ачивки", "звёзды", "звезды", "сундуки", "сундук", "пропуск", "молитвы", "rewards", "achievements", "stars", "chests", "pass"],
-            "diary": ["дневник", "закладка", "diary", "bookmark"]
+            "a11y": ["доступность", "спецвозможности", "accessibility", "размер интерфейса", "масштаб", "крупнее", "мельче", "пиксель", "ui size", "scale", "bigger", "smaller", "pixel", "меньше движения", "анимации", "тряска", "вспышки", "спокойно", "reduce motion", "animations", "shaking", "flashes", "calm", "контраст", "прозрачность", "чёткость", "читаемость", "contrast", "transparency", "readability", "лупа", "увеличение", "зум", "приблизить", "magnifier", "lens", "zoom", "найти курсор", "потрясти мышь", "потерял курсор", "shake", "find pointer", "голосовой ввод", "диктовка", "voxtype", "voice typing", "dictation"]
         })
     // words that mean the same thing; a query word pulls in its whole group
     readonly property var synonyms: [
@@ -340,32 +334,6 @@ Singleton {
     // on every step of a language or skin switch, the entries read them through their text
     readonly property string _pageInfoText: JSON.stringify(pageInfo)
     readonly property var _pages: JSON.parse(_pageInfoText)
-    // hell's own groups and rows ("page|Russian title"): their pages hide them while the
-    // angel is here (Angel.hellShown), so the search does too …
-    readonly property var hellOnly: ["cursor|Курсор в аду", "y2k|Демоница", "y2k|ПКМ в аду", "y2k|Настройки в аду", "y2k|Виджеты в аду", "y2k|Курсор в аду", "y2k|Какой ад на обоях", "y2k|Трещины на экране", "y2k|Alt+Tab в аду", "y2k|Терминал в аду", "y2k|Приложения в аду", "y2k|Лирика в аду", "y2k|Колесо Ада", "y2k|Панель в аду", "y2k|Ад"]
-    // … and these groups go by the angel's name there
-    readonly property var heavenGroups: ({
-            "y2k|Рай и ад": {
-                "ru": "Ангел и портал",
-                "en": "Angel and the portal"
-            },
-            "sfx|Голос ангела и демоницы": {
-                "ru": "Голос ангела",
-                "en": "The angel's voice"
-            }
-        })
-    function _inHeaven(e) {
-        const key = e.page + "|" + e.ru, gkey = e.group ? e.page + "|" + e.group.ru : "";
-        if (hellOnly.includes(key) || (gkey && hellOnly.includes(gkey)))
-            return null;
-        if (e.kind === "group" && heavenGroups[key])
-            return Object.assign({}, e, heavenGroups[key]);
-        if (gkey && heavenGroups[gkey])
-            return Object.assign({}, e, {
-                "group": heavenGroups[gkey]
-            });
-        return e;
-    }
     // The entries as their inputs say now — re-run whenever one of those changes (a language or
     // skin switch changes the pages, the tree and the language one after another, 4–9 times in
     // one go) — and `docs`, the same taken over once a beat later. The index, the concepts and
@@ -390,7 +358,6 @@ Singleton {
     }
     readonly property var _docsNow: {
         const lang = I18n.english ? "en" : "ru", other = I18n.english ? "ru" : "en";
-        const heaven = !Angel.hellShown;
         const out = [];
         const seenPages = {};
         const developer = Config.developer.enabled;
@@ -400,9 +367,7 @@ Singleton {
             // game's debug panel, owner/debug) only for the author
             if (raw.developer && !developer || raw.owner && !author || raw.needs && !Laptop.has(raw.needs))
                 continue;
-            const e = heaven && raw.kind !== "page" ? _inHeaven(raw) : raw;
-            if (!e)
-                continue;
+            const e = raw;
             // the page of the tree it is on now (services/SettingsTree): a group by its name, a
             // page file by where its groups went (its old heading stays a word to find it by)
             const page = e.kind === "page" ? SettingsTree.resolve(e.page).page : SettingsTree.pageOfGroup(e.page, e.name || "");
@@ -427,7 +392,7 @@ Singleton {
                 // a plain switch ("section.key"): the results show it, flipped right there
                 "toggle": e.kind === "row" && e.toggle ? e.toggle : "",
                 "icon": info.icon,
-                // a page's section («Ангелочек ✧ › Игра») is where it is, not its name
+                // a page's section («О системе › Игра») is where it is, not its name
                 "primary": words((e.kind === "page" ? title.split(" › ").slice(-1)[0] + " " + (e[lang] || "") : title)),
                 "other": words(e[other] || ""),
                 "aliasNames": (e.kind === "page" ? aliases[page] || [] : keywordsOf(raw)).map(a => norm(a)),

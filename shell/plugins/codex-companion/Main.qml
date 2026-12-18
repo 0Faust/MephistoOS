@@ -3,7 +3,7 @@ import Quickshell
 import Quickshell.Io
 import "."
 
-// IPC:  qs -c angelos ipc call codex <fn>
+// IPC:  mephisto ipc-target codex <fn>
 Item {
     id: root
     property var plugin

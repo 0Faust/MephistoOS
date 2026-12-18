@@ -87,7 +87,7 @@ Variants {
                 revealAnim.restart();
             }
         }
-        // `angelos startText …`: the search box of the open Start takes the text
+        // `mephisto ipc startText …`: the search box of the open Start takes the text
         function takePrefill() {
             if (!open || !body.item || !body.item.setQuery)
                 return;

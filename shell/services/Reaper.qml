@@ -7,7 +7,7 @@ import qs.config
 
 // «Смерть на смене», a mini-game after Peace, Death!: the window modules/reaper/ReaperWindow
 // (modules/LazyWindows, while `open`), its rules modules/reaper/ReaperCore.js. Opened by the
-// Halo's button «Смерть» (services/HaloButtons) or `qs -c angelos ipc call reaper open`.
+// Halo's button «Смерть» (services/HaloButtons) or `mephisto ipc-target reaper open`.
 // The day reached and the best one: ~/.config/mephistoos/reaper.json.
 Singleton {
     id: root

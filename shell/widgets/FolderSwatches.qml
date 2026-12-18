@@ -66,7 +66,7 @@ Flow {
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: Theme.u * 3
                 name: "folder"
-                iconStyle: "angelos"
+                iconStyle: "mephisto"
                 pixel: root.pixel * 3
                 fill3: cell.modelData.color
             }

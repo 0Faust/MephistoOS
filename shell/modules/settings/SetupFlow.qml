@@ -7,7 +7,7 @@ import qs.config
 import qs.services
 
 // The setup wizard's course (SetupWizard.qml covers the screens with it): the questions in
-// order, where one is, how it ends — done, closed (opened again) or `angelos setup skip` —
+// order, where one is, how it ends — done, closed (opened again) or `mephisto setup skip` —
 // and when it opens by itself.
 Scope {
     id: root
@@ -56,18 +56,12 @@ Scope {
             "text": I18n.t("Пиксельный MephistoOS или Golden Gate — как на Mac. Поменять можно в Настройках.", "The pixel MephistoOS or Golden Gate, like a Mac. Settings change it later.")
         },
         {
-            "id": "game",
-            "icon": "sparkle",
-            "title": I18n.t("Ангел и сюжет?", "The angel and the story?"),
-            "text": I18n.t("MephistoOS — это ещё и игра поверх рабочего стола. Работать она не мешает.", "MephistoOS is also a game played over your desktop. It never gets in the way of work.")
-        },
-        {
             "id": "screens",
             "icon": "monitor",
             // which one is the main (with more than one) and how each stands: turned on its side,
             // upside down (SetupAssistant: screens)
             "title": Shell.screens.length > 1 ? I18n.t("Экраны: какой главный и как стоят?", "Screens: which is the main one, and how do they stand?") : I18n.t("Как стоит монитор?", "How does the monitor stand?"),
-            "text": (Shell.screens.length > 1 ? I18n.t("На главном будут виджеты, ангел и заставка, на него niri ставит фокус при входе. ", "The main one gets the widgets, the angel and the screensaver; niri focuses it at login. ") : "") + I18n.t("Стоит вертикально или вверх ногами — поверни картинку. Частота: у монитора на 144 Гц и выше выбери самую большую — всё станет плавнее.", "Standing on its side or upside down? Turn the picture. Refresh rate: on a 144 Hz monitor or faster pick the highest, and everything gets smoother."),
+            "text": (Shell.screens.length > 1 ? I18n.t("На главном будут виджеты и заставка, на него niri ставит фокус при входе. ", "The main one gets the widgets and the screensaver; niri focuses it at login. ") : "") + I18n.t("Стоит вертикально или вверх ногами — поверни картинку. Частота: у монитора на 144 Гц и выше выбери самую большую — всё станет плавнее.", "Standing on its side or upside down? Turn the picture. Refresh rate: on a 144 Hz monitor or faster pick the highest, and everything gets smoother."),
             "when": Shell.screens.length > 0
         },
         {
@@ -121,7 +115,7 @@ Scope {
             "id": "motion",
             "icon": "sparkle",
             "title": I18n.t("Сколько всего движется?", "How much should move?"),
-            "text": I18n.t("В MephistoOS много анимаций, а в игре бывают вспышки и тряска экрана.", "MephistoOS has plenty of animation, and the game has flashes and screen shaking.")
+            "text": I18n.t("В MephistoOS много анимаций — выбери, сколько движения оставить.", "MephistoOS has plenty of animation: pick how much motion to keep.")
         },
         {
             "id": "laptop",
@@ -160,7 +154,7 @@ Scope {
             "id": "github",
             "icon": "plug",
             "title": I18n.t("GitHub — сохранение и восстановление", "GitHub: save and restore"),
-            "text": I18n.t("Войди — и прогресс игры со всеми настройками будет храниться в твоём приватном репозитории. Уже играл на другом компьютере? Здесь же вернёшь всё одной кнопкой. Не хочешь — «Пропустить».", "Log in and your game progress with every setting is kept in a private repository of yours. Played on another computer before? Bring it all back right here with one button. Don't want to? Skip."),
+            "text": I18n.t("Войди — и настройки будут храниться в твоём приватном репозитории. Настраивал MephistoOS на другом компьютере? Здесь же вернёшь всё одной кнопкой. Не хочешь — «Пропустить».", "Log in and your settings are kept in a private repository of yours. Set up MephistoOS on another computer before? Bring it all back right here with one button. Don't want to? Skip."),
             "attention": "next",
             "when": github.state !== "no-gh"
         },
@@ -533,13 +527,12 @@ Scope {
         Shell.setupFirstRun = false;
         step = 0;
     }
-    // the first run's «Skip setup»: a plain desktop as it comes — no game, nothing installed, no
+    // the first run's «Skip setup»: a plain desktop as it comes — nothing installed, no
     // telemetry; the wizard stays in Settings → Account (16.10: the first run could only be left
     // from a text console)
     function skipAll() {
         if (setupInstall.running)
             return;
-        Config.game.enabled = false;
         Config.setup.complete = true;
         if (!Config.setup.telemetry && Telemetry.hasEndpoint)
             Telemetry.setConsent("no");
@@ -562,7 +555,7 @@ Scope {
         if (tipsOn)
             tipsTimer.start();
     }
-    // `angelos setup skip`: done for now; Settings → Account has it again
+    // `mephisto setup skip`: done for now; Settings → Account has it again
     function later() {
         Config.setup.complete = true;
         close();
@@ -622,7 +615,7 @@ Scope {
             hostName = "";
     }
 
-    // ~/.config/mephistoos/setup-skipped, left by `angelos setup skip` (scripts/setup-cli.py):
+    // ~/.config/mephistoos/setup-skipped, left by `mephisto setup skip` (scripts/setup-cli.py):
     // the way out that works even when this shell never answered
     property int marker: 0          // 0: not known yet, 1: there, 2: not
     FileView {

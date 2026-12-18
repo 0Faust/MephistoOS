@@ -10,7 +10,7 @@ import qs.widgets
 // nothing is sent anywhere.
 //   top left   LIVE, viewers (services/LockStream: nobody on day 1, ~1000–1500 by day 30),
 //              time on air, the stream day, the title
-//   left       the stats of the game (StreamMeters) and the webcam with the angel (StreamCam)
+//   left       broadcast status and the MephistoOS familiar's webcam
 //   right      the chat: people with their own nicks, colours, badges and manners (caps,
 //              lowercase, emotes, typos), talking at uneven moments, answering each other,
 //              in waves when something happens ("F" for a mistake). It knows what you were
@@ -515,17 +515,6 @@ Item {
             root._capsSaid = false;
         }
         function onSuccess() {
-            const c = root.lockScope.claimed;
-            if (c)
-                root.alert("milestone", I18n.t("награда за вход", "login reward"), I18n.t("+%1 ✦ · серия %2", "+%1 ✦ · streak %2").arg(c.n).arg(LockStream.streak));
-            const w = root.lockScope.wished;
-            if (w) {
-                wishTalk.lines = w.stars >= 5 ? [I18n.t("ЛЕГЕНДАРКА!!!", "LEGENDARY!!!"), I18n.t("5★ ПОЗДРАВЛЯЮ", "5★ CONGRATS"), I18n.t("ВОТ ЭТО ВЕЗЕНИЕ", "WHAT LUCK"), I18n.t("золото!!", "gold!!"), "OMG"] : w.stars === 4 ? [I18n.t("фиолетовая!", "purple!"), I18n.t("4★ неплохо", "4★ not bad"), "W", "pog"] : [I18n.t("синяя…", "blue…"), I18n.t("ну хоть что-то", "better than nothing"), I18n.t("3★ классика", "3★ classic"), "F"];
-                // what it is stays in the chest on the desktop; the chat only sees the colour
-                wishTalk.lines = wishTalk.lines.concat([I18n.t("открывай сундук!!", "open the chest!!")]);
-                wishTalk.interval = w.stars >= 5 ? 1300 : w.stars === 4 ? 1000 : 800;
-                wishTalk.restart();
-            }
             if (root.poll && root.poll.kind === "first")
                 root.endPoll(root.lockScope.fails === 0 ? 0 : 1);
             if (root.poll && root.poll.kind === "afk")
@@ -534,20 +523,6 @@ Item {
             if (root.seen.app)
                 root.say([I18n.t("назад в %1!", "back to %1!").arg(root.seen.app)]);
             root.viewers += Math.max(1, Math.round(root.viewers * 0.08));
-        }
-    }
-    // the chat sees the capsule open
-    Timer {
-        id: wishTalk
-        property var lines: []
-        onTriggered: root.wave(lines, lines.length > 5 ? 8 : 4, 300)
-    }
-    // stars that come in while locked: the bot says so (not the minute-by-minute ones)
-    Connections {
-        target: HeavenStars
-        function onRewarded(text) {
-            if (!text.endsWith("· "))
-                root.post(text, "bot");
         }
     }
     function mouseMoved() {
@@ -653,24 +628,11 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                 }
                 PxText {
-                    text: I18n.t("· день ", "· day ") + root.day
+                    text: I18n.t("· эфир", "· live")
                     color: Theme.accent
                     font.bold: true
                     anchors.verticalCenter: parent.verticalCenter
                 }
-            }
-        }
-        // heaven's stars ✦ (services/HeavenStars): the wishes cost them
-        PxBox {
-            width: starsText.implicitWidth + Theme.u * 10
-            height: Theme.u * 15
-            color: Qt.alpha(Theme.face, 0.85)
-            PxText {
-                id: starsText
-                anchors.centerIn: parent
-                text: "✦ " + HeavenStars.stars
-                color: Theme.accent3
-                font.bold: true
             }
         }
         PxBox {
@@ -705,7 +667,7 @@ Item {
         }
     }
 
-    // ---- left: the game's stats, the webcam ----
+    // ---- left: broadcast stats and the familiar webcam ----
     StreamMeters {
         id: meters
         visible: Config.lock.streamMeters
@@ -715,12 +677,6 @@ Item {
         stream: root
         onChanged: (stress, dark) => root.onMeters(stress, dark)
     }
-    StreamGoals {
-        x: Theme.u * 10
-        y: meters.visible ? meters.y + meters.height + Theme.u * 6 : topRow.y + topRow.height + Theme.u * 8
-        width: Theme.u * 120
-    }
-
     // ---- alert (top middle) ----
     PxBox {
         id: alertBox
