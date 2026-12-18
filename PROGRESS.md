@@ -117,7 +117,7 @@ fish ~/MephistoOS/session/run.fish --headless --stage3-check ~/mephisto-stage3-c
 - `recording_classic`: 63 кадра, `public_max: 704`, `private_max: 0`
 - `recording_relic`: 67 кадров, `public_max: 703`, `private_max: 0`
 
-Снимки сохранены в `screenshots/stage3/` ([switcher-classic](screenshots/stage3/switcher-classic.png), [switcher-relic](screenshots/stage3/switcher-relic.png), [overview-classic](screenshots/stage3/overview-classic.png), [overview-relic](screenshots/stage3/overview-relic.png), [minimized-before](screenshots/stage3/minimized-before.png), [minimized-after](screenshots/stage3/minimized-after.png)). Приватность через PipeWire и портал остаётся **не проверено**.
+Снимки сохранены в `screenshots/stage3/` ([switcher-classic](screenshots/stage3/switcher-classic.png), [switcher-relic](screenshots/stage3/switcher-relic.png), [overview-classic](screenshots/stage3/overview-classic.png), [overview-relic](screenshots/stage3/overview-relic.png), [minimized-before](screenshots/stage3/minimized-before.png), [minimized-after](screenshots/stage3/minimized-after.png)). На момент приёмки этапа 3 приватность через PipeWire и портал оставалась **не проверено**; позже проверена вручную (см. раздел «Измерения и лицензии» в `PARITY.md`).
 
 ## Этап 4 · чистка тем, живая сессия Umbriel и перенос функций
 
@@ -130,4 +130,6 @@ fish ~/MephistoOS/session/run.fish --headless --stage3-check ~/mephisto-stage3-c
   - Подключены остальные оверлеи с отложенной загрузкой (`overlaysReady` 600 мс, без рекурсии `Theme`): `Launcher`, `ClipboardPicker`, `SidebarHost`, `KeySheetWindow`, `WallPickerWindow`, `SkinPickerWindow`, `LensOverlay`, `LensWindow`, `ChalkOverlay`, `QuickLookWindow`, `ConvertRing`, `ThemeStudioWindow`, `KeyCastOverlay`, `PolkitDialog`.
   - Добавлены транзакционный редактор TOML (`adapter/toml_txn.py` с валидацией `umbriel config validate -c` и таймером отката мониторов), безопасный установщик `install.sh`, замерщик `probes/mephisto_baseline.py`, `README.md`, `LICENSE`, `CREDITS.md` и `THIRD-PARTY.md`.
 - **Быстрый замер живой сессии MephistoOS (`mephisto-bench-quick`, 5 с прогрев / 30,2 с, 29 отсчётов):** медиана PSS **602 970 KiB (588,8 MiB, −48,7% к `angelos2`)** — `umbriel` 64,6 MiB, `adapter` 15,4 MiB, `quickshell` 508,9 MiB; CPU в простое **1,49% ядра (−4,62 п.п. к `angelos2`)**.
-- **Ожидают решения / проверки на хосте:** удаление встроенной игры (5 спорных пунктов в `stage4-game-cleanup-plan.md`), полный 300-секундный замер + плавность кадров `mpv`, проверка приватности через PipeWire и портал (**не проверено**), проверка HDR и VRR на физическом выходе (**не проверено**).
+- **Решено:** встроенная игра AngelOS, награды и дневник намеренно исключены из MephistoOS (подробности в `.planning/2026-12-18-mephistoos-full-parity-audit/findings.md`).
+- **Проверено вручную:** приватность через PipeWire и портал работает (`mephisto privacy on/off`, `MephistoOS-portals.conf`; см. `PARITY.md`).
+- **Ожидают проверки на хосте:** полный 300-секундный замер + плавность кадров `mpv`, проверка HDR и VRR на физическом выходе (**не проверено**).
