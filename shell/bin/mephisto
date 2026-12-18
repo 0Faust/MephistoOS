@@ -29,7 +29,6 @@ export MEPHISTO_ADAPTER_DIR="${MEPHISTO_ADAPTER_DIR:-$RUNTIME_DIR/mephistoos-ada
 export MEPHISTO_ADAPTER_SOCKET="${MEPHISTO_ADAPTER_SOCKET:-$MEPHISTO_ADAPTER_DIR/control.sock}"
 
 LOG_DIR="$MEPHISTO_STATE_DIR"
-mkdir -p "$LOG_DIR" "$MEPHISTO_CONFIG_DIR" "$MEPHISTO_CACHE_DIR"
 
 umbriel_run() {
     if [[ -z "$UMBRIEL_LIB" ]]; then
@@ -74,6 +73,7 @@ reload_umbriel() {
 }
 
 restart_adapter() {
+    mkdir -p "$LOG_DIR" "$MEPHISTO_CONFIG_DIR" "$MEPHISTO_CACHE_DIR" "$MEPHISTO_ADAPTER_DIR"
     local pid=""
     if [[ -f "$MEPHISTO_ADAPTER_DIR/state.json" ]]; then
         pid="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("adapter_pid", ""))' "$MEPHISTO_ADAPTER_DIR/state.json" 2>/dev/null || true)"
@@ -97,6 +97,7 @@ restart_adapter() {
 }
 
 restart_shell() {
+    mkdir -p "$LOG_DIR" "$MEPHISTO_CONFIG_DIR" "$MEPHISTO_CACHE_DIR"
     # Refresh built-in plugins so cleaned plugins stay in sync.
     if [[ -d "$SHELL_DIR/plugins" ]]; then
         mkdir -p "$MEPHISTO_CONFIG_DIR/plugins"
@@ -139,6 +140,31 @@ restart_shell() {
 cmd="${1:-help}"
 shift || true
 
+usage() {
+    cat <<'EOF'
+MephistoOS control
+
+Usage: mephisto <command> [arguments]
+
+Session:
+  restart                 Restart Quickshell; keep Umbriel and open windows
+  reload                  Validate/reload Umbriel config, then restart Quickshell
+  reload-umbriel          Validate and reload Umbriel config only
+  restart-adapter         Restart the MephistoOS IPC adapter
+  restart-all             Reload Umbriel, adapter, and Quickshell
+  privacy on|off|toggle|status  Control stream capture privacy
+  status                  Show runtime paths and privacy state
+  log                     Follow the Quickshell log
+
+Tools:
+  ipc <function> [args]   Call the shell IPC handler
+  ipc-target <target> <function> [args]  Call another shell handler
+  report [args]           Collect diagnostics
+  setup [skip]            Finish or skip first-run setup
+  help                    Show this help
+EOF
+}
+
 case "$cmd" in
     restart)
         restart_shell
@@ -154,12 +180,13 @@ case "$cmd" in
         flag="$RUNTIME_DIR/mephistoos-privacy.on"
         sub="${1:-toggle}"
         case "$sub" in
-            on) touch "$flag" ;;
+            on) mkdir -p "$RUNTIME_DIR"; touch "$flag" ;;
             off) rm -f "$flag" ;;
             toggle)
                 if [[ -f "$flag" ]]; then
                     rm -f "$flag"
                 else
+                    mkdir -p "$RUNTIME_DIR"
                     touch "$flag"
                 fi
                 ;;
@@ -167,6 +194,7 @@ case "$cmd" in
                 if [[ -f "$flag" ]]; then echo "on"; else echo "off"; fi
                 exit 0
                 ;;
+            *) echo "Usage: mephisto privacy on|off|toggle|status" >&2; exit 2 ;;
         esac
         reload_umbriel
         if [[ -f "$flag" ]]; then echo "privacy: on"; else echo "privacy: off"; fi
@@ -202,23 +230,25 @@ case "$cmd" in
         exec python3 "$REPO/shell/scripts/setup-cli.py" "$@"
         ;;
     log)
+        [[ -f "$LOG_DIR/shell.log" ]] || { echo "No shell log yet: $LOG_DIR/shell.log" >&2; exit 1; }
         exec tail -n 60 -f "$LOG_DIR/shell.log"
         ;;
+    status)
+        printf 'shell: %s\nconfig: %s\nstate: %s\n' "$SHELL_DIR" "$MEPHISTO_CONFIG_DIR" "$MEPHISTO_STATE_DIR"
+        printf 'privacy: '
+        [[ -f "$RUNTIME_DIR/mephistoos-privacy.on" ]] && echo on || echo off
+        if [[ -S "$MEPHISTO_ADAPTER_SOCKET" ]]; then
+            echo "adapter: running ($MEPHISTO_ADAPTER_SOCKET)"
+        else
+            echo "adapter: unavailable ($MEPHISTO_ADAPTER_SOCKET)"
+        fi
+        ;;
+    help|-h|--help)
+        usage
+        ;;
     *)
-        cat <<'EOF'
-MephistoOS CLI:
-  mephisto restart            Restart Quickshell in place (keeps Umbriel & windows)
-  mephisto reload             Validate/reload Umbriel config + restart Quickshell
-  mephisto reload-umbriel     Validate & reload Umbriel config only
-  mephisto reload-compositor  Validate & reload Umbriel config only
-  mephisto restart-adapter    Restart mephisto_adapter.py
-  mephisto restart-all        Reload Umbriel + restart adapter + restart Quickshell
-  mephisto privacy on|off|toggle|status  Stream privacy block_capture
-  mephisto ipc <fn> [args]    Call shell IPC handler
-  mephisto ipc-target <target> <fn> [args]  Call another MephistoOS IPC handler
-  mephisto report             Collect diagnostics for an issue
-  mephisto setup [skip]       Finish or skip the first-run wizard
-  mephisto log                Follow ~/.local/state/mephistoos/shell.log
-EOF
+        echo "Unknown command: $cmd" >&2
+        usage >&2
+        exit 2
         ;;
 esac

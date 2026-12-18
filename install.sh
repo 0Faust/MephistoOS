@@ -3,14 +3,21 @@
 #
 # Usage:
 #   ./install.sh                  Install user CLI (~/.local/bin/mephisto), validate config,
-#                                 seed ~/.config/mephistoos if missing, register and enable the SDDM session.
+#                                 seed ~/.config/mephistoos if missing and register the SDDM session.
 #   ./install.sh --dry-run        Check dependencies and validate config without writing anything.
 #   ./install.sh --import-angelos Re-import sanitized settings from ~/.config/angelos with backup.
+#   ./install.sh --no-session     Install user files only; do not write system session files.
+#   ./install.sh --enable-sddm    Also enable SDDM for the next boot (does not stop this session).
 #   ./install.sh --uninstall      Remove ~/.local/bin/mephisto (system session removal is shown separately).
 set -euo pipefail
 
 SCRIPT_PATH="$(realpath "${BASH_SOURCE[0]}")"
 REPO="$(realpath "$(dirname "$SCRIPT_PATH")")"
+SESSION_SCRIPT="$(realpath "$REPO/session/mephistoos-session.sh")"
+if [[ ! -x "$SESSION_SCRIPT" ]]; then
+    echo "ERROR: MephistoOS session launcher is missing or not executable: $SESSION_SCRIPT" >&2
+    exit 1
+fi
 if [[ -n "${MEPHISTO_UMBRIEL:-}" ]]; then
     UMBRIEL="$MEPHISTO_UMBRIEL"
 elif command -v umbriel >/dev/null 2>&1; then
@@ -29,14 +36,18 @@ CONFIG_DIR="${MEPHISTO_CONFIG_DIR:-$HOME/.config/mephistoos}"
 DRY_RUN=0
 IMPORT_ANGELOS=0
 UNINSTALL=0
+NO_SESSION=0
+ENABLE_SDDM=0
 
 for arg in "$@"; do
     case "$arg" in
         --dry-run) DRY_RUN=1 ;;
         --import-angelos) IMPORT_ANGELOS=1 ;;
         --uninstall) UNINSTALL=1 ;;
+        --no-session) NO_SESSION=1 ;;
+        --enable-sddm) ENABLE_SDDM=1 ;;
         -h|--help)
-            sed -n '2,10p' "$SCRIPT_PATH" | sed 's/^# \?//'
+            sed -n '2,11p' "$SCRIPT_PATH" | sed 's/^# \?//'
             exit 0
             ;;
         *)
@@ -151,19 +162,31 @@ fi
 rm -rf "$CONFIG_DIR/plugins/mac-eq" "$CONFIG_DIR/plugins/skin-morph"
 cp -R "$REPO/shell/plugins/." "$CONFIG_DIR/plugins/"
 
-echo ""
-echo "==> Registering MephistoOS Wayland session..."
-sudo install -d /usr/local/bin
-sudo ln -sfn "$REPO/session/mephistoos-session.sh" /usr/local/bin/mephistoos-session
-sudo install -Dm644 "$REPO/session/mephistoos.desktop" /usr/share/wayland-sessions/mephistoos.desktop
+if [[ "$NO_SESSION" -eq 0 ]]; then
+    echo ""
+    echo "==> Registering MephistoOS Wayland session..."
+    sudo install -d /usr/local/bin
+    sudo ln -sfn -- "$SESSION_SCRIPT" /usr/local/bin/mephistoos-session
+    if ! sudo test -x /usr/local/bin/mephistoos-session; then
+        echo "ERROR: session launcher link is broken: /usr/local/bin/mephistoos-session" >&2
+        echo "Expected target: $SESSION_SCRIPT" >&2
+        exit 1
+    fi
+    sudo install -Dm644 "$REPO/session/mephistoos.desktop" /usr/share/wayland-sessions/mephistoos.desktop
+fi
 
-echo "==> Configuring SDDM to start automatically at boot..."
-# Replace the display-manager alias (e.g. greetd/lightdm) with SDDM.
-# Do not stop the currently running graphical session; the change takes effect on reboot.
-sudo systemctl disable display-manager.service >/dev/null 2>&1 || true
-sudo systemctl enable --force sddm.service
+if [[ "$ENABLE_SDDM" -eq 1 ]]; then
+    echo "==> Enabling SDDM for the next boot..."
+    sudo systemctl enable --force sddm.service
+fi
 
 echo ""
 echo "MephistoOS installation complete."
-echo "SDDM is enabled for the next boot. Reboot, then choose 'MephistoOS (Umbriel)'"
-echo "from the session selector on the login screen."
+if [[ "$NO_SESSION" -eq 0 ]]; then
+    echo "Wayland session registered: choose 'MephistoOS (Umbriel)' at your display manager."
+fi
+if [[ "$ENABLE_SDDM" -eq 1 ]]; then
+    echo "SDDM is enabled for the next boot."
+else
+    echo "Your current display manager was left unchanged. Use --enable-sddm to enable SDDM."
+fi
