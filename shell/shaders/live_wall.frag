@@ -117,10 +117,10 @@ vec2 cellUv(vec2 c) {
 
 // the layer at a place of the picture, with the hand's corrections (Settings: sky / water "yes"
 // = above / below the waterline, "no" = none)
-float layerAt(vec2 iu) {
+float layerFrom(vec2 iu, float encoded) {
     if (iu.x < 0.0 || iu.x > 1.0 || iu.y < 0.0 || iu.y > 1.0)
         return 0.0;
-    float l = floor(texture(mask, iu).r * 255.0 / 32.0 + 0.5);
+    float l = floor(encoded * 255.0 / 32.0 + 0.5);
     if (waterMode > 1.5 && (l == WATER || l == FALL))
         l = 0.0;
     if (skyMode > 1.5 && l == SKY)
@@ -130,6 +130,11 @@ float layerAt(vec2 iu) {
     if (skyMode > 0.5 && skyMode < 1.5 && iu.y < axis && l != THING)
         l = SKY;
     return l;
+}
+float layerAt(vec2 iu) {
+    if (iu.x < 0.0 || iu.x > 1.0 || iu.y < 0.0 || iu.y > 1.0)
+        return 0.0;
+    return layerFrom(iu, texture(mask, iu).r);
 }
 vec3 pictureAt(vec2 iu) {
     return texture(source, toItem(iu)).rgb;
@@ -356,8 +361,8 @@ void main() {
     vec2 iu = toImg(qt_TexCoord0);
     vec2 c = cellOf(iu);
     vec2 cu = cellUv(c);
-    float lay = layerAt(cu);
     vec4 m = texture(mask, cu);
+    float lay = layerFrom(cu, m.r);
     // what a hint marked here (R's low bits: 0 in older masks): 1…3 a bulb, 4…6 a screen
     float r8 = floor(m.r * 255.0 + 0.5);
     float code = r8 - 32.0 * floor(r8 / 32.0 + 0.5);
