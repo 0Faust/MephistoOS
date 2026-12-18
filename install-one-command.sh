@@ -31,7 +31,22 @@ echo "==> Installing MephistoOS, audio, portal, and desktop packages with pacman
 sudo pacman -Syu --needed "${PACKAGES[@]}"
 
 if [[ -d "$INSTALL_DIR/.git" ]]; then
-    git -C "$INSTALL_DIR" pull --ff-only
+    if [[ -n "$(git -C "$INSTALL_DIR" status --porcelain)" ]]; then
+        echo "The checkout has local changes: $INSTALL_DIR" >&2
+        echo "Commit or stash them, then run this command again." >&2
+        exit 1
+    fi
+    git -C "$INSTALL_DIR" fetch origin main
+    local_tree="$(git -C "$INSTALL_DIR" rev-parse 'HEAD^{tree}')"
+    remote_tree="$(git -C "$INSTALL_DIR" rev-parse 'FETCH_HEAD^{tree}')"
+    if [[ "$local_tree" != "$remote_tree" ]]; then
+        if git -C "$INSTALL_DIR" merge-base --is-ancestor HEAD FETCH_HEAD; then
+            git -C "$INSTALL_DIR" merge --ff-only FETCH_HEAD
+        else
+            echo "The checkout has diverged from GitHub main; leaving it untouched: $INSTALL_DIR" >&2
+            exit 1
+        fi
+    fi
 elif [[ -e "$INSTALL_DIR" ]]; then
     echo "Install directory already exists and is not a Git checkout: $INSTALL_DIR" >&2
     echo "Move it aside or set MEPHISTO_INSTALL_DIR to another path." >&2
