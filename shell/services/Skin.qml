@@ -6,10 +6,9 @@ import qs.config
 
 // The Theme API: one place that says which look is on and gives its tokens — for plugins,
 // Plugin Studio's generated code and the shell's own plugin hosts. MephistoOS has two looks:
-//   "pixel"  the original MephistoOS (Win98 / NEEDY GIRL OVERDOSE): square bevelled boxes, the
-//            pixel fonts, sizes on the art-pixel grid (Theme.u), window titles "name.exe"
-//   "mac"    Golden Gate (macOS 27, Liquid Glass): rounded glass, the system font (Inter or
-//            SF Pro), point sizes, titles without an ending
+//   "classic"  the original MephistoOS (Win98 / NEEDY GIRL OVERDOSE): square bevelled boxes,
+//              the pixel fonts, sizes on the art-pixel grid (Theme.u), window titles "name.exe"
+//   "relic"    the Relic palette: crimson, gilding and parchment over the classic pixel layout
 // and hell over either while the demon rules ("hell": Theme.hell, the circle's palette).
 // Bind to these, never copy their values: the look, light/dark, the accent, the font scale and
 // Reduce transparency change while the shell runs.
@@ -21,17 +20,19 @@ import qs.config
 Singleton {
     id: root
 
-    // Plugin Studio's check loads a draft in every look: "" (the real one) | "pixel" | "mac"
+    // Plugin Studio's check loads a draft in every approved look: "" (the real one) | "classic" | "relic"
     property string force: ""
+    readonly property string skinName: ["classic", "relic"].includes(force) ? force : (Config.settingsUi.skin === "relic" ? "relic" : "classic")
 
     // ---- which look ----
     readonly property bool hell: Theme.hell
+    // legacy flags kept for plugins written for the removed Golden Gate look
     readonly property bool mac: false
     readonly property bool pixel: !mac
-    readonly property string name: hell ? "hell" : "pixel"
+    readonly property string name: hell ? "hell" : skinName
     readonly property bool macWidgets: false
     // what the shared controls read (Theme.settingsSkinFor): hosts put it on plugin content
-    readonly property string settingsSkin: "classic"
+    readonly property string settingsSkin: skinName
     readonly property bool dark: Theme.dark
     readonly property bool reduceTransparency: !Config.appearance.blur
     readonly property bool glass: false

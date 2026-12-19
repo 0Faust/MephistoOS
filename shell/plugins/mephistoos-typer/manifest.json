@@ -10,8 +10,8 @@
   "icon": "note",
   "enabledByDefault": false,
   "themes": [
-    "pixel",
-    "mac"
+    "classic",
+    "relic"
   ],
   "realms": [
     "heaven",

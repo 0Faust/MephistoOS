@@ -601,14 +601,16 @@ def validate_files(files, directory, spec, taken, edit=False):
         if "hell" in (realms or []) and not any(re.search(r"\bTheme\.(?:hell|realm)\b", t)
                                                 for n, t in files.items() if n.endswith((".qml", ".js"))):
             errors.append('manifest.realms has "hell", but no QML reads Theme.hell or Theme.realm')
-    # pixel and macOS (contract "Two looks"): a new plugin draws both and takes its look from the
-    # Theme API; an edited one keeps what it declares
+    # classic and relic (contract "Two looks"): a new plugin draws both and takes its look from the
+    # Theme API; an edited one keeps what it declares. Legacy "pixel" is read as "classic";
+    # "mac" belonged to the removed Golden Gate look and is no longer accepted.
     themes = manifest.get("themes")
+    normalized = [("classic" if t == "pixel" else t) for t in themes] if isinstance(themes, list) else themes
     if themes is not None and (not isinstance(themes, list) or not themes
-                               or any(t not in ("pixel", "mac") for t in themes)):
-        errors.append('manifest.themes must be a list of "pixel" and "mac"')
-    elif not edit and set(themes or []) != {"pixel", "mac"}:
-        errors.append('A new plugin must draw both themes: add "themes": ["pixel", "mac"] to manifest.json '
+                               or any(t not in ("classic", "relic") for t in normalized)):
+        errors.append('manifest.themes must be a list of "classic" and "relic"')
+    elif not edit and set(normalized or []) != {"classic", "relic"}:
+        errors.append('A new plugin must draw both themes: add "themes": ["classic", "relic"] to manifest.json '
                       "and take colours, fonts and sizes from the Theme API (contract: Two looks)")
     visual = [manifest.get(k) for k in ("desktopWidget", "barWidget", "sidebarWidget", "menuComponent", "settings")]
     visual = [v for v in visual if isinstance(v, str) and v in files]
@@ -623,7 +625,7 @@ def validate_files(files, directory, spec, taken, edit=False):
         if re.search(r"font\.family\s*:\s*[\"']", code):
             errors.append(name + ": hard-coded font family; use PxText kind or Skin.font / Skin.mono")
         if "I18n.exe(" in code:
-            errors.append(name + ": I18n.exe() puts .exe into the macOS look; use Skin.title(name)")
+            errors.append(name + ": I18n.exe() hard-codes the .exe ending; use Skin.title(name)")
         if re.search(r"\bImage\s*\{", code) and "sourceSize" not in code:
             errors.append(name + ": every Image needs sourceSize (memory: decode at the shown size)")
     return manifest, errors[:30]
@@ -656,10 +658,10 @@ ShellRoot {
                 console.log("CHECK-FAIL " + e.kind + " :: " + c.errorString().replace(/\\n/g, " | "));
                 continue;
             }
-            // every entry point in both looks (Skin.force: pixel, then macOS — the bindings of the
-            // pixel one re-run under it), a desktop widget also made in hell
+            // every entry point in both looks (Skin.force: classic, then relic — the bindings of the
+            // classic one re-run under it), a desktop widget also made in hell
             // (a service or a launcher provider has no look: made once)
-            const runs = e.kind === "desktopWidget" ? [["pixel", "heaven"], ["mac", "heaven"], ["pixel", "hell"]] : e.kind === "main" || e.kind === "launcher" ? [["pixel", ""]] : [["pixel", ""], ["mac", ""]];
+            const runs = e.kind === "desktopWidget" ? [["classic", "heaven"], ["relic", "heaven"], ["classic", "hell"]] : e.kind === "main" || e.kind === "launcher" ? [["classic", ""]] : [["classic", ""], ["relic", ""]];
             for (const [look, realm] of runs) {
                 Skin.force = look;
                 Theme.realm = realm || "heaven";

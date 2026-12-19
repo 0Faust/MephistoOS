@@ -9,6 +9,6 @@
   },
   "icon": "eye",
   "enabledByDefault": false,
-  "themes": ["pixel", "mac"],
+  "themes": ["classic", "relic"],
   "barWidget": "BarWidget.qml"
 }

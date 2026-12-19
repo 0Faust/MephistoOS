@@ -14,8 +14,6 @@ Singleton {
     id: root
 
     property var data: ({})
-    readonly property bool mac: false
-    readonly property bool desktop10: false
     readonly property var tree: data
     FileView {
         id: file

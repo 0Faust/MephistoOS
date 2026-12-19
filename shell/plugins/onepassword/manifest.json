@@ -6,6 +6,6 @@
   "description": {"ru": "Неофициальная интеграция 1Password CLI в password manager MephistoOS.", "en": "Unofficial 1Password CLI integration for the MephistoOS password manager."},
   "icon": "lock",
   "enabledByDefault": true,
-  "themes": ["pixel", "mac"],
+  "themes": ["classic", "relic"],
   "vault": {"entry": "vault.py", "id": "op", "packageManager": "aur", "package": "1password-cli", "docs": "https://developer.1password.com/docs/cli/get-started/"}
 }

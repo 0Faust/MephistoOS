@@ -26,12 +26,11 @@ CatPage {
             }
         }
     }
-    // how the Settings window looks (services/SettingsLook); Golden Gate has System Settings instead
+    // how the Settings window looks (services/SettingsLook)
     CatGroup {
         name: "settingslook"
         title: I18n.t("Вид окна настроек", "Settings window look")
         icon: "gear"
-        present: Config.settingsUi.skin !== "goldengate"
         CatChoice {
             label: I18n.t("Вид окна настроек", "Settings window look")
             hint: I18n.t("Привычный — окно как в Windows 11. Новый — Persona 5 на весь экран. Сменится, когда закроешь настройки.", "Familiar: a window like Windows 11. New: Persona 5 over the whole screen. Changes once Settings are closed.")

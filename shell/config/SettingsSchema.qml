@@ -935,8 +935,8 @@ JsonAdapter {
         property string view: "win11"
         property bool win11Once: false      // an install still on the old default (sidebar) moved to win11 once
         property string viewPicked: ""      // the view picked in the setup wizard — the player's first choice, kept when changed later
-        property string skin: "mephisto"    // mephisto (the MephistoOS look) | classic | relic (Sanctum) | goldengate | …
-        property string desktop10PreviousSkin: "mephisto" // fallback if the saved mode cannot start
+        property string skin: "classic"     // classic (the MephistoOS look) | relic (Sanctum); legacy mephisto is still read
+        property string desktop10PreviousSkin: "classic" // legacy fallback if a saved mode cannot start
         // the Settings window's look (services/SettingsLook): win11 (the Windows 11 view, the default
         // while P5 is being redone) | p5 (the P5 window over the desk); asked once (SettingsLookPrompt)
         property string look: "win11"
@@ -1031,7 +1031,7 @@ JsonAdapter {
         // apps that draw their own title bar: Golden Gate's Qt frame (QT_WAYLAND_DECORATION adwaita) is
         // not put over them (Shell.envFor; desktop ids or app ids)
         property var ownFrameApps: ["org.telegram.desktop", "TelegramDesktop", "com.ayugram.desktop", "io.github.kotatogram", "org.materialgram.desktop"]
-        property bool keys: false           // Mac-style shortcuts: Golden Gate's key profile (cfg/keybinds-macos.kdl, services/KeyProfile) — offered, never imposed
+        property bool keys: false           // legacy Mac-style shortcuts flag (kept for saved settings compatibility)
         property string minimizeEffect: "genie" // genie | scale — how a window goes to the Dock (modules/mac/MacMinimizeFx)
         // what the green light of angel-niri's title bars does: fullscreen (onto a workspace of its own,
         // over the menu bar and the Dock, as on a Mac) | maximize (the room between the menu bar and the
@@ -1046,7 +1046,7 @@ JsonAdapter {
         property int dockMagnifySize: 96    // the icon right under the pointer, logical px (dockSize..128)
         property int dockSpacing: 10        // between the Dock's icons, % of an icon (MacDock)
         property int dockPadding: 14        // inside the slab around the icons, % of an icon
-        property bool dockMacIcons: true    // MacTahoe's icons in the Dock (DockIcons, scripts/mac-icons.py)
+        property bool dockMacIcons: true    // legacy Golden Gate flag (the MacTahoe Dock icons were removed)
         property bool dockAutohide: false
         // a click on the app in front minimizes its focused window (as the pixel taskbar does);
         // off, as on a Mac: the click goes to its next window
@@ -1054,7 +1054,7 @@ JsonAdapter {
         property string dockPosition: "bottom" // bottom | left | right — the screen's edge the Dock stands on
         property var dockApps: []           // desktop ids in the Dock; empty: Start's pinned apps
         property string font: ""            // "" = Inter (open, drawn close to SF Pro); any installed family
-        property bool wallpaper: true       // the skin's own wallpaper (scripts/goldengate-wallpaper.py), light or dark with the theme
+        property bool wallpaper: true       // legacy Golden Gate flag (the skin's own wallpaper was removed)
         property var wallBefore: ({})       // the wallpapers it replaced, given back when the skin goes
     }
 
