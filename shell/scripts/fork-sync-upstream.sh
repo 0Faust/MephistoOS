@@ -243,7 +243,7 @@ if ((applied == 0)); then
 fi
 
 # the repo's own checks: a fork that installs itself must still parse
-CHECK="$REPO/.config/quickshell/mephistoos/scripts/qml-check.sh"
+CHECK="$REPO/shell/scripts/qml-check.sh"
 if [[ -f "$CHECK" ]]; then
   if bash "$CHECK" >"$TMP/check.log" 2>&1; then
     QRES="$(tail -n 1 "$TMP/check.log" | sed 's/^qml-check: //' || true)"
@@ -255,7 +255,7 @@ if [[ -f "$CHECK" ]]; then
 fi
 
 if command -v python3 >/dev/null 2>&1; then
-  mapfile -t PY_FILES < <(find "$REPO/.config/quickshell/mephistoos/scripts" -maxdepth 1 -type f -name '*.py' 2>/dev/null)
+  mapfile -t PY_FILES < <(find "$REPO/shell/scripts" -maxdepth 1 -type f -name '*.py' 2>/dev/null)
   if ((${#PY_FILES[@]})); then
     if python3 -m py_compile "${PY_FILES[@]}" >"$TMP/py.log" 2>&1; then
       say "py_compile: ok (${#PY_FILES[@]} scripts)"

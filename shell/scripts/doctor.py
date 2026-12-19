@@ -1,26 +1,33 @@
 #!/usr/bin/env python3
-"""angelos doctor — fast health & performance diagnostics for the MephistoOS fork.
+"""MephistoOS doctor — fast health & performance diagnostics.
 
 usage:
-  angelos doctor           concise colored health report
-  angelos doctor --full    also run static QML/cycle checks on the repo
-  angelos doctor --json    machine-readable JSON output
+  doctor.py           concise colored health report
+  doctor.py --full    also run static checks and the QML compile check
+  doctor.py --json    machine-readable JSON output
 """
 from __future__ import annotations
 
 import json
 import os
 import shutil
+import socket
+import stat
 import subprocess
 import sys
 from pathlib import Path
 
 HOME = Path.home()
 CONFIG_DIR = Path(os.environ.get("MEPHISTO_CONFIG_DIR") or (HOME / ".config/mephistoos"))
+STATE_DIR = Path(os.environ.get("MEPHISTO_STATE_DIR") or (HOME / ".local/state/mephistoos"))
 LIVE_DIR = CONFIG_DIR
 REPO_ROOT = Path(__file__).resolve().parents[2]
-UNIT = os.environ.get("MEPHISTO_UNIT", "mephistoos.service")
 SETTINGS = CONFIG_DIR / "settings.json"
+SHELL_LOG = STATE_DIR / "shell.log"
+RUNTIME_DIR = Path(os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}")
+ADAPTER_SOCKET = Path(os.environ.get("MEPHISTO_ADAPTER_SOCKET")
+                      or (RUNTIME_DIR / "mephistoos-adapter" / "control.sock"))
+ADAPTER_STATE = ADAPTER_SOCKET.parent / "state.json"
 
 
 def run(cmd: list[str], timeout: float = 5.0) -> tuple[int, str]:
@@ -43,7 +50,7 @@ def check_qs() -> dict:
             continue
         pid, ppid, pcpu, rss, etime, comm = int(parts[0]), int(parts[1]), float(parts[2]), int(parts[3]), parts[4], parts[5]
         rows.append((pid, ppid, pcpu, rss, etime, comm))
-        if comm in ("qs", "quickshell") and ppid != 1 and qs_row is None:
+        if comm in ("qs", "quickshell") and qs_row is None:
             qs_row = (pid, ppid, pcpu, rss, etime, comm)
     if not qs_row:
         return {"ok": False, "level": "fail", "detail": "qs process not running"}
@@ -81,14 +88,104 @@ def check_power() -> dict:
     return {"ok": level == "ok", "level": level, "profile": prof, "mhz": mhz, "detail": f"{prof}{extra}{note}"}
 
 
-def check_niri() -> dict:
-    if not shutil.which("niri"):
-        return {"ok": False, "level": "warn", "detail": "niri not in PATH"}
-    rc, out = run(["niri", "validate"])
+def check_umbriel() -> dict:
+    rc, out = run(["pgrep", "-u", str(os.getuid()), "-f", "umbriel"])
+    running = rc == 0 and bool(out.strip())
+    if not running:
+        return {"ok": False, "level": "fail", "detail": "Umbriel compositor not running"}
+    toml = RUNTIME_DIR / "mephistoos-umbriel.toml"
+    if not toml.is_file():
+        toml = REPO_ROOT / "session/umbriel-desktop.toml"
+    umbriel = shutil.which("umbriel")
+    if not umbriel:
+        for candidate in sorted(HOME.glob("umbriel-*/build/umbriel"), reverse=True):
+            if candidate.is_file() and os.access(candidate, os.X_OK):
+                umbriel = str(candidate)
+                break
+    if not toml.is_file():
+        return {"ok": True, "level": "warn", "detail": "running · config toml not found"}
+    if not umbriel:
+        return {"ok": True, "level": "warn", "detail": f"running · umbriel CLI not in PATH (checked {toml})"}
+    rc, out = run([umbriel, "config", "validate", "-c", str(toml)], timeout=10.0)
     if rc == 0:
-        return {"ok": True, "level": "ok", "detail": "config valid"}
+        return {"ok": True, "level": "ok", "detail": f"running · config valid ({toml})"}
     first = out.splitlines()[0] if out else "validation failed"
-    return {"ok": False, "level": "fail", "detail": first[:120]}
+    return {"ok": False, "level": "fail", "detail": f"config invalid ({toml}): {first[:120]}"}
+
+
+def check_adapter() -> dict:
+    try:
+        st = ADAPTER_SOCKET.stat()
+    except OSError:
+        return {"ok": False, "level": "fail", "detail": f"adapter socket missing: {ADAPTER_SOCKET}"}
+    if not stat.S_ISSOCK(st.st_mode):
+        return {"ok": False, "level": "fail", "detail": f"not a socket: {ADAPTER_SOCKET}"}
+    try:
+        mode = stat.S_IMODE(st.st_mode)
+    except OSError:
+        mode = 0
+    pid = None
+    if ADAPTER_STATE.is_file():
+        try:
+            pid = json.loads(ADAPTER_STATE.read_text()).get("adapter_pid")
+        except (OSError, ValueError):
+            pid = None
+    alive = False
+    if isinstance(pid, int):
+        try:
+            os.kill(pid, 0)
+            alive = True
+        except OSError:
+            alive = False
+    level = "ok" if alive or pid is None else "warn"
+    suffix = f" · PID {pid}" if pid else ""
+    if pid and not alive:
+        suffix += " (not running)"
+    return {
+        "ok": True,
+        "level": level,
+        "socket": str(ADAPTER_SOCKET),
+        "mode": oct(mode),
+        "pid": pid,
+        "detail": f"socket ready ({oct(mode)}){suffix}",
+    }
+
+
+def _shell_log_tail(lines: int = 300) -> str:
+    try:
+        text = SHELL_LOG.read_text(errors="replace").splitlines()
+        return "\n".join(text[-lines:])
+    except OSError:
+        pass
+    rc, out = run(["journalctl", "--user", "-u", "mephistoos.service", "-b", "-n", str(lines), "--no-pager"])
+    return out if rc == 0 else ""
+
+
+def check_versions() -> dict:
+    qt = qs = None
+    if shutil.which("pacman"):
+        rc, out = run(["pacman", "-Q", "quickshell", "qt6-base"])
+        if rc == 0:
+            for line in out.splitlines():
+                parts = line.split()
+                if len(parts) >= 2:
+                    if parts[0] == "quickshell":
+                        qs = parts[1]
+                    elif parts[0] == "qt6-base":
+                        qt = parts[1]
+    log = _shell_log_tail(400)
+    mismatch = next((line for line in log.splitlines() if "built against Qt" in line or "built against qt" in line), "")
+    if mismatch:
+        return {
+            "ok": True,
+            "level": "warn",
+            "quickshell": qs,
+            "qt": qt,
+            "mismatch": mismatch.strip(),
+            "detail": f"quickshell {qs or '?'} / qt6-base {qt or '?'} · Qt version mismatch in log: {mismatch.strip()[:90]}",
+        }
+    detail = f"quickshell {qs or '?'} · qt6-base {qt or '?'}" if (qs or qt) else "package versions unavailable"
+    return {"ok": True, "level": "ok", "quickshell": qs, "qt": qt, "detail": detail}
 
 
 def check_services() -> dict:
@@ -127,9 +224,10 @@ def check_settings() -> dict:
     skin = d.get("settingsUi", {}).get("skin", "classic")
     live_w = d.get("wallpaper", {}).get("live", False)
     widgets = len(d.get("desktop", {}).get("widgets", []))
+    level = "warn" if skin not in ("classic", "relic", "mephisto") else "ok"
     return {
         "ok": True,
-        "level": "ok",
+        "level": level,
         "skin": skin,
         "live_wallpaper": live_w,
         "widgets": widgets,
@@ -138,17 +236,31 @@ def check_settings() -> dict:
 
 
 def check_journal() -> dict:
-    rc, out = run(["journalctl", "--user", "-u", UNIT, "--since", "10 minutes ago", "--no-pager"])
-    if rc != 0:
-        return {"ok": True, "level": "ok", "errors": 0, "detail": "journalctl unavailable"}
-    errs = [
+    out = _shell_log_tail(300)
+    if not out:
+        return {"ok": True, "level": "ok", "errors": 0, "warnings": 0, "detail": "shell log unavailable"}
+    errors = [
         line for line in out.splitlines()
         if ("ERROR" in line or "TypeError" in line or "ReferenceError" in line or "Binding loop" in line)
         and "PolkitAgent" not in line
     ]
-    if errs:
-        return {"ok": False, "level": "warn", "errors": len(errs), "sample": errs[-1][:140], "detail": f"{len(errs)} QML error(s) in last 10m"}
-    return {"ok": True, "level": "ok", "errors": 0, "detail": "0 QML errors in last 10m"}
+    warnings = [line for line in out.splitlines() if "WARN qml:" in line or "Warning:" in line]
+    if errors:
+        return {
+            "ok": False,
+            "level": "warn",
+            "errors": len(errors),
+            "warnings": len(warnings),
+            "sample": errors[-1][:140],
+            "detail": f"{len(errors)} error(s), {len(warnings)} warning(s) in the shell log",
+        }
+    return {
+        "ok": True,
+        "level": "ok",
+        "errors": 0,
+        "warnings": len(warnings),
+        "detail": f"0 QML errors, {len(warnings)} warning(s) in the last 300 log lines",
+    }
 
 
 def check_repo() -> dict:
@@ -167,14 +279,50 @@ def check_repo() -> dict:
     }
 
 
-def check_full_static() -> dict:
-    script = REPO_ROOT / "shell/tests/qml-singleton-cycles.py"
-    if not script.is_file():
-        return {"ok": True, "level": "ok", "detail": "cycle checker not found"}
-    rc, out = run(["python3", str(script), str(REPO_ROOT / "shell")], timeout=15.0)
-    if rc == 0:
-        return {"ok": True, "level": "ok", "detail": out.splitlines()[-1] if out else "0 singleton cycles"}
-    return {"ok": False, "level": "fail", "detail": out.splitlines()[0][:140] if out else "cycle check failed"}
+def check_full_static() -> list[tuple[str, dict]]:
+    results: list[tuple[str, dict]] = []
+
+    cycles = REPO_ROOT / "shell/tests/qml-singleton-cycles.py"
+    if not cycles.is_file():
+        results.append(("qml-cycles", {"ok": True, "level": "warn",
+                                       "detail": "cycle checker not found (shell/tests/qml-singleton-cycles.py)"}))
+    else:
+        rc, out = run(["python3", str(cycles), str(REPO_ROOT / "shell")], timeout=15.0)
+        if rc == 0:
+            results.append(("qml-cycles", {"ok": True, "level": "ok",
+                                           "detail": out.splitlines()[-1] if out else "0 singleton cycles"}))
+        else:
+            results.append(("qml-cycles", {"ok": False, "level": "fail",
+                                           "detail": out.splitlines()[0][:140] if out else "cycle check failed"}))
+
+    static = REPO_ROOT / "shell/scripts/static-checks.sh"
+    if static.is_file():
+        rc, out = run(["bash", str(static), str(REPO_ROOT / "shell")], timeout=60.0)
+        if rc == 0:
+            results.append(("static", {"ok": True, "level": "ok", "detail": "static checks passed"}))
+        else:
+            bad = [l.strip() for l in out.splitlines() if "✕" in l or "✗" in l]
+            results.append(("static", {"ok": False, "level": "fail",
+                                       "detail": (bad[0] if bad else "static checks failed")[:140]}))
+    else:
+        results.append(("static", {"ok": True, "level": "warn", "detail": "static-checks.sh not found"}))
+
+    qml = REPO_ROOT / "shell/scripts/qml-check.sh"
+    if not qml.is_file():
+        results.append(("qml-check", {"ok": True, "level": "warn", "detail": "qml-check.sh not found"}))
+    else:
+        rt = Path(os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}")
+        wayland = os.environ.get("WAYLAND_DISPLAY", "wayland-1")
+        if not (rt / wayland).exists():
+            results.append(("qml-check", {"ok": True, "level": "warn",
+                                          "detail": f"skipped: no Wayland socket {rt / wayland}"}))
+        else:
+            rc, out = run(["bash", str(qml), str(REPO_ROOT / "shell")], timeout=180.0)
+            lines = [l for l in out.splitlines() if l.strip()]
+            summary = lines[-1] if lines else "no output"
+            level = "ok" if rc == 0 else "fail"
+            results.append(("qml-check", {"ok": rc == 0, "level": level, "detail": summary[:160]}))
+    return results
 
 
 def main() -> int:
@@ -184,15 +332,17 @@ def main() -> int:
 
     checks = [
         ("shell", check_qs()),
+        ("version", check_versions()),
+        ("umbriel", check_umbriel()),
+        ("adapter", check_adapter()),
         ("power", check_power()),
-        ("niri", check_niri()),
         ("services", check_services()),
         ("settings", check_settings()),
-        ("journal", check_journal()),
+        ("log", check_journal()),
         ("repo", check_repo()),
     ]
     if full:
-        checks.append(("qml-cycles", check_full_static()))
+        checks.extend(check_full_static())
 
     if as_json:
         print(json.dumps({k: v for k, v in checks}, ensure_ascii=False, indent=2))
@@ -203,7 +353,7 @@ def main() -> int:
             "warn": "\033[33m!\033[0m" if tty else "!",
             "fail": "\033[31m✕\033[0m" if tty else "✕",
         }
-        print("angelos doctor")
+        print("MephistoOS doctor")
         for name, res in checks:
             m = marks.get(res.get("level", "ok"), "·")
             print(f"  {m} {name:<10} {res.get('detail', '')}")

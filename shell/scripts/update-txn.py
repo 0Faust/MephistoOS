@@ -57,6 +57,11 @@ TEMPLATES = "shell/templates/templates.json"
 ABSENT = {"kind": "absent"}
 
 
+def is_shell_path(path):
+    """True for the shell's own files in either the old installed layout or the repo's shell/."""
+    return "/.config/quickshell/mephistoos/" in path or "/shell/" in path
+
+
 def say(*a):
     print("»", *a, flush=True)
 
@@ -119,7 +124,7 @@ def destinations(rel):
     """install.sh destination(): where repository file `rel` can land (every variant)."""
     if not rel.startswith(REPO_ROOTS):
         return []
-    if "/__pycache__/" in rel or rel.endswith(".pyc") or ".bak." in rel or rel.startswith(".config/quickshell/mephistoos/owner/"):
+    if "/__pycache__/" in rel or rel.endswith(".pyc") or ".bak." in rel or rel.startswith((".config/quickshell/mephistoos/owner/", "shell/owner/")):
         return []
     out = [rel]
     # niri's variants for no desktop shell (*-no-noctalia.kdl in revisions before 2026-10-11)
@@ -261,7 +266,7 @@ def cmd_finish(a):
     say(f"обновление изменило файлов: {len(changed)}")
     # the shell's own files changed (a run over the same commit after a failed one too):
     # the running shell keeps the old code until it restarts
-    out("CHANGED", len(changed), int(any("/.config/quickshell/mephistoos/" in p for p in changed)))
+    out("CHANGED", len(changed), int(any(is_shell_path(p) for p in changed)))
 
 
 # ---- restore ----
@@ -466,7 +471,7 @@ def cmd_restore(a):
 
     meta.update(status="restored", message="", restored=time.strftime("%Y-%m-%dT%H:%M:%S"))
     write_json(d / "meta.json", meta)
-    shell = int(any("/.config/quickshell/mephistoos/" in p for p in actions))
+    shell = int(any(is_shell_path(p) for p in actions))
     say(f"восстановлено файлов: {len(actions)}, без изменений: {len(same)}, конфликтов: {len(conflicts)}")
     out("RESTORED", len(actions), len(conflicts), shell)
     return 0
