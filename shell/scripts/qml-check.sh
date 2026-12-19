@@ -22,7 +22,10 @@
 # removed `style`, and all four parts of the UI self-test failed to load). Their errors don't stop a
 # restart (exit 3): the shell itself is fine.
 set -u
-SRC="${1:-$HOME/.config/quickshell/mephistoos}"
+SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+SRC="${1:-$SCRIPT_DIR/..}"
+[ -d "$SRC" ] || { echo "qml-check: shell directory not found: $SRC" >&2; exit 2; }
+[ -f "$SRC/shell.qml" ] || { echo "qml-check: no shell.qml in $SRC" >&2; exit 2; }
 P="$HOME/.local/opt/quickshell/usr"
 QS="$P/bin/quickshell"
 [ -x "$QS" ] || QS="$(command -v quickshell 2>/dev/null)"
@@ -36,7 +39,16 @@ trap 'rm -rf "$T"' EXIT INT TERM
 mkdir -p "$T/home" "$T/rt" "$T/shell"
 chmod 700 "$T/rt"
 ln -s "$RT/$WL" "$T/rt/$WL"
-tar -C "$SRC" --exclude=./graphify-out --exclude=./extras --exclude=./.git --exclude='*.bak*' -cf - . | tar -C "$T/shell" -xf -
+if ! tar -C "$SRC" --exclude=./graphify-out --exclude=./extras --exclude=./.git --exclude='*.bak*' -cf "$T/shell.tar" .; then
+  echo "qml-check: could not read $SRC" >&2
+  exit 2
+fi
+if ! tar -C "$T/shell" -xf "$T/shell.tar"; then
+  echo "qml-check: could not unpack the copy of $SRC" >&2
+  exit 2
+fi
+rm -f "$T/shell.tar"
+[ -f "$T/shell/shell.qml" ] || { echo "qml-check: the copy has no shell.qml" >&2; exit 2; }
 cd "$T/shell" || exit 2
 mv shell.qml RealShell.qml
 

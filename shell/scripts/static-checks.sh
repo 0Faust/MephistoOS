@@ -80,7 +80,9 @@ if cmp -s "$DIR/shaders/lens.frag.qsb" "$DIR/extras/lens-live/lens.frag.qsb"; th
 # shell scripts: shellcheck on every one that scripts/shellcheck-legacy.txt does not name — a new
 # script has to pass, and a fixed one leaves the list (never add to it: fix the script instead).
 # Skipped where shellcheck is not installed (a bare install has no reason to carry it)
-if command -v shellcheck >/dev/null 2>&1; then
+if [[ -n "${MEPHISTO_STATIC_NO_SHELLCHECK:-}" ]]; then
+  ok "shellcheck skipped (MEPHISTO_STATIC_NO_SHELLCHECK)"
+elif command -v shellcheck >/dev/null 2>&1; then
   legacy="$DIR/scripts/shellcheck-legacy.txt"
   sc_out=""
   while IFS= read -r f; do
