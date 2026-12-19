@@ -6,10 +6,12 @@ REPO_URL="https://github.com/0Faust/MephistoOS.git"
 INSTALL_DIR="${MEPHISTO_INSTALL_DIR:-$HOME/MephistoOS}"
 DRY_RUN=0
 SKIP_PACKAGES=0
-INSTALL_ARGS=()
-PACKAGES=(git python python-pillow quickshell qt6-multimedia umbriel xdg-desktop-portal xdg-desktop-portal-umbriel
+# The default keeps the current display manager: SDDM is only enabled with --enable-sddm.
+INSTALL_ARGS=(--keep-display-manager)
+PACKAGES=(git python python-pillow python-numpy quickshell qt6-multimedia qt6-webengine umbriel
+    xdg-desktop-portal xdg-desktop-portal-umbriel
     xdg-desktop-portal-gtk pipewire wireplumber pipewire-pulse brightnessctl sddm foot
-    kitty nautilus firefox grim slurp wl-clipboard wtype util-linux wf-recorder tesseract
+    kitty nautilus firefox grim slurp wl-clipboard wtype util-linux wf-recorder ffmpeg tesseract
     tesseract-data-eng tesseract-data-rus flatpak polkit xdg-utils xdg-user-dirs
     fontconfig noto-fonts noto-fonts-cjk noto-fonts-emoji ttf-dejavu gtk3 gtk4
     gsettings-desktop-schemas libnotify)

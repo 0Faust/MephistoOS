@@ -8,6 +8,7 @@
 #   ./install.sh --import-angelos Re-import sanitized settings from ~/.config/angelos with backup.
 #   ./install.sh --no-session     Install user files only; do not write system session files.
 #   ./install.sh --enable-sddm    Also enable SDDM for the next boot (does not stop this session).
+#   ./install.sh --keep-display-manager  Keep the current display manager (the default).
 #   ./install.sh --uninstall      Remove ~/.local/bin/mephisto (system session removal is shown separately).
 set -euo pipefail
 
@@ -37,7 +38,7 @@ DRY_RUN=0
 IMPORT_ANGELOS=0
 UNINSTALL=0
 NO_SESSION=0
-ENABLE_SDDM=1
+ENABLE_SDDM=0
 
 for arg in "$@"; do
     case "$arg" in
@@ -48,7 +49,7 @@ for arg in "$@"; do
         --enable-sddm) ENABLE_SDDM=1 ;;
         --keep-display-manager) ENABLE_SDDM=0 ;;
         -h|--help)
-            sed -n '2,11p' "$SCRIPT_PATH" | sed 's/^# \?//'
+            sed -n '2,12p' "$SCRIPT_PATH" | sed 's/^# \?//'
             exit 0
             ;;
         *)
