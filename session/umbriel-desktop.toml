@@ -140,8 +140,9 @@ natural_scroll = true
 "Down" = { action = "window-modify-secondary-extent +0.04", submap = "resize" }
 "c" = { action = "window-center", submap = "resize", repeat = false }
 "f" = { action = "window-toggle-floating", submap = "resize", repeat = false }
-"Escape" = { action = "submap reset", submap = "resize", repeat = false }
-"Return" = { action = "submap reset", submap = "resize", repeat = false }
+"Escape" = { action = "submap reset", submap = "resize", allow_when_inhibited = true, repeat = false }
+"Return" = { action = "submap reset", submap = "resize", allow_when_inhibited = true, repeat = false }
+"q" = { action = "submap reset", submap = "resize", allow_when_inhibited = true, repeat = false }
 
 # ─── Workspaces 1..9 & Previous ───
 "Mod+O" = { action = "workspace-focus-last", repeat = false }
@@ -308,7 +309,7 @@ style = "titles"
 [[scratchpad]]
 name = "main"
 sticky = false
-modal = true
+modal = false
 proportional_size = true
 
 [[scratchpad]]
