@@ -1,0 +1,57 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MAANB6WJZ7F7XGJAC0K4N2V3",
+  "session_id": "7f6cf832-5773-4011-b395-d7fd7223d326",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-20T21:22:25.693646551Z",
+  "branch": "main",
+  "checkpoints_count": 2,
+  "files_touched": [
+    ".gitignore",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "adapter/mephisto-ctl.py",
+    "shell/scripts/capture_skins.py",
+    "shell/scripts/log-archive.py",
+    "shell/scripts/scene-shards.py",
+    "shell/scripts/stream-chat.py",
+    "shell/scripts/test-ui.sh",
+    "shell/tests/ui/Driver.qml"
+  ],
+  "agent": "Antigravity",
+  "model": "gemini-4-neon-medium",
+  "turn_id": "ff4bde7678a3",
+  "checkpoint_transcript_start": 39,
+  "transcript_lines_at_start": 39,
+  "token_usage": {
+    "input_tokens": 80852,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 3139653,
+    "output_tokens": 14276,
+    "api_call_count": 23
+  },
+  "session_token_usage": {
+    "input_tokens": 205883,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 4011328,
+    "output_tokens": 20699,
+    "api_call_count": 36
+  },
+  "redaction": {
+    "replacements": 26,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 26,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 3
+  }
+}
