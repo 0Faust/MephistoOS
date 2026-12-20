@@ -22,9 +22,9 @@ import time
 from pathlib import Path
 
 HOME = Path.home()
-STATE = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state") / "angelos"
+STATE = Path(os.environ.get("MEPHISTO_STATE_DIR") or (HOME / ".local/state/mephistoos"))
 SRC = STATE / "backups"
-ARCHIVE = Path(os.environ.get("MEPHISTO_ARCHIVE") or HOME / "angelos-archive")
+ARCHIVE = Path(os.environ.get("MEPHISTO_ARCHIVE") or (HOME / "mephistoos-archive"))
 BIG = 5_000_000            # a backup bigger than this is a whole copy
 BIG_KEEP = 3
 STAMP = re.compile(r"^(\d{8}-\d{6})(?:-(.*))?$")

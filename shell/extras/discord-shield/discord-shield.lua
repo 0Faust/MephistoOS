@@ -10,7 +10,7 @@
 -- Discord client sees nothing new by default and every new object is let through here, all but
 -- those streams (and their ports).
 
-log = Log.open_topic ("s-angelos")
+log = Log.open_topic ("s-mephistoos")
 
 all_om = ObjectManager {
   Interest { type = "core" },

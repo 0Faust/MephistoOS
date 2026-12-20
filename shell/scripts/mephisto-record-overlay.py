@@ -48,8 +48,8 @@ def load_skin():
     """MephistoOS skin (Settings → Screenshots): None keeps the ropes → dirt morph."""
     try:
         import os
-        base = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
-        sys.path.insert(0, os.path.join(base, "quickshell/angelos/scripts"))
+        base = os.environ.get("MEPHISTO_CONFIG_DIR") or os.path.expanduser("~/.config/mephistoos")
+        sys.path.insert(0, os.path.join(base, "scripts"))
         import capture_skins
         return capture_skins.load()
     except Exception:

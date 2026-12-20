@@ -12,7 +12,7 @@
 # The answer is GitHub's: nothing here can be edited to say yes.
 url="${1:-}"
 repo=$(printf '%s' "$url" | sed -E 's#^(https://github\.com/|git@github\.com:|ssh://git@github\.com/)##; s#\.git$##; s#/+$##')
-cache="${XDG_CACHE_HOME:-$HOME/.cache}/angelos/owner-check"
+cache="${MEPHISTO_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}}/mephistoos/owner-check"
 [ -n "$repo" ] || { echo unknown; exit 0; }
 
 if command -v gh >/dev/null 2>&1; then

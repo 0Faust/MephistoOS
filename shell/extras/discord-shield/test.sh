@@ -8,9 +8,9 @@
 set -u
 D=$(dirname "$(readlink -f "$0")")
 T=$(mktemp -d /tmp/claude-1000/dshield.XXXX); chmod 700 "$T"
-mkdir -p "$T/home" "$T/run" "$T/cfg/wireplumber/wireplumber.conf.d" "$T/data/wireplumber/scripts/angelos" "$T/state" "$T/bin"
+mkdir -p "$T/home" "$T/run" "$T/cfg/wireplumber/wireplumber.conf.d" "$T/data/wireplumber/scripts/mephistoos" "$T/state" "$T/bin"
 chmod 700 "$T/run"
-cp "$D/discord-shield.lua" "$T/data/wireplumber/scripts/angelos/"
+cp "$D/discord-shield.lua" "$T/data/wireplumber/scripts/mephistoos/"
 [ "${NOSHIELD:-}" ] || cp "$D/90-mephistoos-discord-shield.conf" "$T/cfg/wireplumber/wireplumber.conf.d/"
 cat > "$T/cfg/wireplumber/wireplumber.conf.d/10-test.conf" <<'C'
 wireplumber.profiles = { main = {

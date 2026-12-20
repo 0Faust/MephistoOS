@@ -16,7 +16,7 @@ set -Eeuo pipefail
 
 HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 PATCH="$HERE/../patches/qtbase-723039-wayland-egl-threaded.patch"
-BASE="${XDG_DATA_HOME:-$HOME/.local/share}/angelos/qt"
+BASE="${MEPHISTO_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}}/mephistoos/qt"
 SUBDIR="src/plugins/platforms/wayland/plugins/hardwareintegration/wayland-egl"
 FILES=(CMakeLists.txt main.cpp wayland-egl.json
   qwaylandeglclientbufferintegration.cpp qwaylandeglclientbufferintegration_p.h

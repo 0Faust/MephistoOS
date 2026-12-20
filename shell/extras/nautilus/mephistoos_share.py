@@ -10,7 +10,7 @@ from urllib.parse import unquote
 
 from gi.repository import GObject, Nautilus
 
-SHELL_DIR = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "quickshell/angelos")
+SHELL_DIR = os.path.join(os.environ.get("MEPHISTO_SHELL_DIR") or os.path.expanduser("~/.config/mephistoos"), "scripts")
 ANGELOS = os.path.join(SHELL_DIR, "bin/mephisto")
 
 

@@ -27,7 +27,7 @@ export GIT_TERMINAL_PROMPT=0        # never wait for a login prompt in a shell-d
 UPSTREAM_NAME="${MEPHISTO_UPSTREAM_REMOTE:-upstream}"
 UPSTREAM_URL="${MEPHISTO_UPSTREAM_URL:-https://github.com/MixaDoDs/AngelOS-Dotfiles.git}"
 FORK_URL="${MEPHISTO_FORK_URL:-https://github.com/0Faust/MephistoOS.git}"
-HELPER="${MEPHISTO_UPSTREAM_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/angelos/upstream-dotfiles}"
+HELPER="${MEPHISTO_UPSTREAM_DIR:-${MEPHISTO_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mephistoos}/upstream-dotfiles}"
 MARKER_NAME="angelos-upstream-synced"
 # the paths the fork's history no longer has (the cleanup): a commit of upstream that touches only
 # these has nothing for us and is skipped instead of stopping the sync

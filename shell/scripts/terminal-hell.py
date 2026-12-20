@@ -33,13 +33,13 @@ from pathlib import Path
 HOME = Path.home()
 OUT = Path(os.environ.get("MEPHISTO_DATA_DIR") or (HOME / ".local/share/mephistoos")) / "terminal"
 FASTFETCH = HOME / ".config/fastfetch/config.jsonc"
-FISH = HOME / ".config/fish/conf.d/angelos-realm.fish"
+FISH = HOME / ".config/fish/conf.d/mephistoos-realm.fish"
 PAINT_VERSION = "2"
 
 FISH_SNIPPET = r"""# MephistoOS: the terminal in hell (Settings → Y2K → Terminal in hell).
 # Written by MephistoOS (scripts/terminal-hell.py) — edits here are overwritten.
 status is-interactive; or return
-set -l __angelos_dir (set -q XDG_DATA_HOME; and echo $XDG_DATA_HOME; or echo $HOME/.local/share)/angelos/terminal
+set -l __angelos_dir (set -q XDG_DATA_HOME; and echo $XDG_DATA_HOME; or echo $HOME/.local/share)/mephistoos/terminal
 test -f $__angelos_dir/realm; or return
 test (string trim < $__angelos_dir/realm) = hell; or return
 # the circle's colours for the command line — this session only, the universal colours stay yours
@@ -57,16 +57,16 @@ set -g fish_color_comment {textDim}
 set -g fish_color_selection --background={lo}
 set -g fish_color_search_match --background={bgAlt}
 # fastfetch in the circle (the greeting runs it: CachyOS's fish config does)
-# (angelos-fastfetch.fish, when it's there, already does this, its picture moving)
+# (mephistoos-fastfetch.fish, when it's there, already does this, its picture moving)
 if test -f $__angelos_dir/fastfetch.jsonc; and not functions -q fastfetch
     function fastfetch --wraps fastfetch
-        command fastfetch --config (set -q XDG_DATA_HOME; and echo $XDG_DATA_HOME; or echo $HOME/.local/share)/angelos/terminal/fastfetch.jsonc $argv
+        command fastfetch --config (set -q XDG_DATA_HOME; and echo $XDG_DATA_HOME; or echo $HOME/.local/share)/mephistoos/terminal/fastfetch.jsonc $argv
     end
 end
 # one of her lines before the first prompt (after fastfetch)
 function __angelos_hell_line --on-event fish_prompt
     functions -e __angelos_hell_line
-    set -l file (set -q XDG_DATA_HOME; and echo $XDG_DATA_HOME; or echo $HOME/.local/share)/angelos/terminal/hell-lines.txt
+    set -l file (set -q XDG_DATA_HOME; and echo $XDG_DATA_HOME; or echo $HOME/.local/share)/mephistoos/terminal/hell-lines.txt
     test -s $file; or return
     set -l lines (string match -v -r '^\s*$' < $file)
     test (count $lines) -gt 0; or return
