@@ -139,3 +139,8 @@ fish ~/MephistoOS/session/run.fish --headless --stage3-check ~/mephisto-stage3-c
   - `umbriel color`: `HDR mode on, requested yes, active no`, безопасный fallback в SDR `XR24` (`gamma22`, `203 cd/m2`), причина: **`display does not advertise PQ`** (матрица не заявляет HDR в EDID).
   - Поддержка `mpv` (плавность кадров) и HDR/VRR на внешнем совместимом мониторе — **не проверено**.
 - **Поддержка и чистота репо (`f57f284`, `76e2483`):** полировка 144 Hz spring + фикс `updateSpring()` в `HaloWindow.qml`, удаление orphan-страниц `Achievements.qml` / `Stars.qml`, добавление `shell/tests/qml-singleton-cycles.py` и развязка циклов `Laptop <-> Power` и `Audio <-> MonoAudio` (**0 циклов среди 181 синглтона**, подключено в CI), полная очистка `shellcheck-legacy.txt`.
+- **Serpantinum, снижение Idle CPU, чистка Python и Entire (`32d67cf`, `186d7c1`, `6265f42`, `c49505d`, `5ff4488`):**
+  - Портирована тема Serpantinum и liquid-glass Halo, подключены все системные поверхности под `Serp.on` (включая `SerpDialogSession`/`Polkit`/`Idle`, `SerpSidebarPanel` в `SidebarHost.qml` и `SerpShotFrame` в `ShotEditor.qml`), добавлена проверка группы `input`, убран варнинг `angel-ear`.
+  - Снижена фоновая нагрузка: backoff-сон (10–30 с при `noperm`/отсутствии устройств) в `shell/scripts/meta-tap.py`, добавлен `PR_SET_PDEATHSIG` в `shell/scripts/gesture-watch.py` (устранены зомби-копии после `mephisto restart`).
+  - Применены 183 безопасных автофикса `ruff` в 98 Python-файлах; проверки `qml-check.sh` (832 файла, 0 ошибок), `qml-singleton-cycles.py` (0 циклов, 183 синглтона) и `test-ui.sh` (42/42) зелёные.
+  - Включены чекпоинты Entire (`git-refs`) и агентские хуки (`.entire/settings.json`, `.agents/hooks.json`).
