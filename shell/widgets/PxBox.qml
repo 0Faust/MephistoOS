@@ -60,6 +60,40 @@ Item {
         border.width: root.ob
         border.color: root.edgeColor
     }
+    // Classic / Hell Win98 bevel: raised (hi top/left, lo bottom/right) or sunken (reversed)
+    Item {
+        visible: !root.relic && !root.mephisto && !root.flat && root.cornerStep === 0 && root.bevel > 0 && root.width > (root.ob + root.bevel) * 2 && root.height > (root.ob + root.bevel) * 2
+        anchors.fill: parent
+        anchors.margins: root.ob
+        Rectangle {
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            height: root.bevel
+            color: root.sunken ? root.loColor : root.hiColor
+        }
+        Rectangle {
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.left: parent.left
+            width: root.bevel
+            color: root.sunken ? root.loColor : root.hiColor
+        }
+        Rectangle {
+            anchors.bottom: parent.bottom
+            anchors.left: parent.left
+            anchors.right: parent.right
+            height: root.bevel
+            color: root.sunken ? root.hiColor : root.loColor
+        }
+        Rectangle {
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.right: parent.right
+            width: root.bevel
+            color: root.sunken ? root.hiColor : root.loColor
+        }
+    }
     Loader {
         active: !root.relic && root.cornerStep > 0
         anchors.fill: parent

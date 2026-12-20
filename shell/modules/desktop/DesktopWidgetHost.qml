@@ -79,7 +79,7 @@ Item {
     readonly property real recolor: Theme.hell && !selfHell ? 1 : 0
     readonly property real widgetScale: DesktopWidgets.scaleOf(widget)
     // 70–130 %: the frame is drawn scaled, the host takes the scaled size
-    readonly property real zoom: serpWidget ? 1 : widgetScale
+    readonly property real zoom: widgetScale
     signal contextMenu(real x, real y)
     signal interactionStarted()
 

@@ -395,37 +395,48 @@ Item {
             height: Math.max(1, Theme.u / 2)
             color: Theme.hell ? Theme.hellRim : Qt.alpha(Theme.text, 0.2)
         }
-        Repeater {
-            model: root.size === "l" ? root.busiest : []
-            Row {
-                id: proc
-                required property var modelData
-                required property int index
-                width: col.width
-                PxText {
-                    width: parent.width * 0.7
-                    text: (proc.index + 1) + ". " + proc.modelData.name
-                    elide: Text.ElideRight
-                    font.family: root.labelFont
-                    font.pixelSize: root.labelPx
-                    color: Theme.hell ? Theme.hellText : Theme.text
+        // L: fixed-height slot for the top 5 busiest programs so height never jumps on startup
+        Item {
+            visible: root.size === "l"
+            width: parent.width
+            implicitHeight: visible ? Math.max(procsCol.implicitHeight, 5 * (root.labelPx + Theme.u * 2) + Theme.u * 4) : 0
+            Column {
+                id: procsCol
+                width: parent.width
+                spacing: Theme.u
+                Repeater {
+                    model: root.size === "l" ? root.busiest : []
+                    Row {
+                        id: proc
+                        required property var modelData
+                        required property int index
+                        width: procsCol.width
+                        PxText {
+                            width: parent.width * 0.7
+                            text: (proc.index + 1) + ". " + proc.modelData.name
+                            elide: Text.ElideRight
+                            font.family: root.labelFont
+                            font.pixelSize: root.labelPx
+                            color: Theme.hell ? Theme.hellText : Theme.text
+                        }
+                        PxText {
+                            width: parent.width * 0.3
+                            horizontalAlignment: Text.AlignRight
+                            text: (proc.modelData.cpu >= 10 ? Math.round(proc.modelData.cpu) : proc.modelData.cpu.toFixed(1)) + "%"
+                            font.family: root.labelFont
+                            font.pixelSize: root.labelPx
+                            color: Theme.hell ? Theme.hellTextDim : Theme.textDim
+                        }
+                    }
                 }
                 PxText {
-                    width: parent.width * 0.3
-                    horizontalAlignment: Text.AlignRight
-                    text: (proc.modelData.cpu >= 10 ? Math.round(proc.modelData.cpu) : proc.modelData.cpu.toFixed(1)) + "%"
+                    visible: root.size === "l" && root.busiest.length === 0
+                    text: I18n.t("считаю, кто занят…", "seeing who is busy…")
+                    kind: "tiny"
                     font.family: root.labelFont
-                    font.pixelSize: root.labelPx
                     color: Theme.hell ? Theme.hellTextDim : Theme.textDim
                 }
             }
-        }
-        PxText {
-            visible: root.size === "l" && root.busiest.length === 0
-            text: I18n.t("считаю, кто занят…", "seeing who is busy…")
-            kind: "tiny"
-            font.family: root.labelFont
-            color: Theme.hell ? Theme.hellTextDim : Theme.textDim
         }
     }
 }

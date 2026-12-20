@@ -24,12 +24,14 @@ Item {
     readonly property bool passive: true     // nothing to click: no input copy needed
     readonly property var st: widget && widget.settings ? widget.settings : ({})
     readonly property bool seconds: !!st.seconds
-    readonly property bool weatherOn: st.weather !== false && Forecast.ok
+    readonly property bool weatherWanted: st.weather !== false
+    readonly property bool weatherOn: weatherWanted && Forecast.ok
     readonly property var wx: Forecast.now || ({})
 
     readonly property bool hell: Theme.hell
     readonly property var body: hell ? hellBody : heavenBody
-    implicitWidth: body.implicitWidth + (size === "s" ? 0 : Theme.u * 8)
+    readonly property int minContentW: Theme.u * (size === "l" ? 156 : size === "m" ? 136 : 76)
+    implicitWidth: Math.max(minContentW, body.implicitWidth + (size === "s" ? 0 : Theme.u * 8))
     implicitHeight: body.implicitHeight
     readonly property var locale: Qt.locale(I18n.english ? "en_US" : "ru_RU")
     // "понедельник, 5 октября" ("d MMMM" keeps the month's genitive in Russian)
@@ -187,7 +189,7 @@ Item {
             }
             // clean crisp pixel rule in Relic (no crooked cross PNG)
             Item {
-                visible: Theme.relic && root.weatherOn
+                visible: Theme.relic && root.weatherWanted
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: Math.max(Theme.u * 60, lTime.width)
                 height: Theme.u * 3
@@ -206,7 +208,7 @@ Item {
                 }
             }
             Row {
-                visible: !Theme.relic && root.weatherOn
+                visible: !Theme.relic && root.weatherWanted
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: Theme.u * 2
                 Repeater {
@@ -218,40 +220,54 @@ Item {
                     }
                 }
             }
-            Row {
-                visible: root.weatherOn
+            Item {
+                visible: root.weatherWanted
                 anchors.horizontalCenter: parent.horizontalCenter
-                spacing: Theme.u * 5
-                PxIcon {
-                    anchors.verticalCenter: parent.verticalCenter
-                    name: Forecast.icon(root.wx.code, root.wx.day)
-                    pixel: Theme.u * 3
-                    ink: Theme.relic ? "#090407" : (Theme.dark ? Theme.text : Theme.edge)
-                    fill: Theme.relic ? "#e5c9a8" : Theme.accent
-                    light: Theme.relic ? "#e5c9a8" : "#ffffff"
-                    fill2: Theme.relic ? Theme.relicGold : Theme.accent2
-                    body: Theme.relic ? "#9e7b56" : (Theme.dark ? Theme.faceAlt : Theme.sunken)
-                    palette: Theme.relic ? ({ "w": "#e5c9a8", "f": "#9e7b56", "y": "#e5b34b" }) : ({})
+                implicitWidth: Math.max(Theme.u * 140, weatherRow.implicitWidth)
+                implicitHeight: Math.max(Theme.u * 26, weatherRow.implicitHeight)
+                Row {
+                    id: weatherRow
+                    visible: root.weatherOn
+                    anchors.centerIn: parent
+                    spacing: Theme.u * 5
+                    PxIcon {
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: Forecast.icon(root.wx.code, root.wx.day)
+                        pixel: Theme.u * 3
+                        ink: Theme.relic ? "#090407" : (Theme.dark ? Theme.text : Theme.edge)
+                        fill: Theme.relic ? "#e5c9a8" : Theme.accent
+                        light: Theme.relic ? "#e5c9a8" : "#ffffff"
+                        fill2: Theme.relic ? Theme.relicGold : Theme.accent2
+                        body: Theme.relic ? "#9e7b56" : (Theme.dark ? Theme.faceAlt : Theme.sunken)
+                        palette: Theme.relic ? ({ "w": "#e5c9a8", "f": "#9e7b56", "y": "#e5b34b" }) : ({})
+                    }
+                    Column {
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: Theme.u
+                        PxText {
+                            text: Forecast.deg(root.wx.temp) + "  " + Forecast.words(root.wx.code)
+                            kind: "title"
+                            font.bold: true
+                            color: Theme.relic ? Theme.relicInk : Theme.text
+                        }
+                        PxText {
+                            text: I18n.t("ощущается ", "feels like ") + Forecast.deg(root.wx.feels) + " · " + I18n.t("ветер ", "wind ") + Math.round(root.wx.wind || 0) + I18n.t(" м/с", " m/s")
+                            kind: "tiny"
+                            dim: true
+                        }
+                        PxText {
+                            text: "↑ " + Forecast.deg(root.wx.max) + "  ↓ " + Forecast.deg(root.wx.min) + (Forecast.place ? "  · " + Forecast.place.name : "")
+                            kind: "tiny"
+                            dim: true
+                        }
+                    }
                 }
-                Column {
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: Theme.u
-                    PxText {
-                        text: Forecast.deg(root.wx.temp) + "  " + Forecast.words(root.wx.code)
-                        kind: "title"
-                        font.bold: true
-                        color: Theme.relic ? Theme.relicInk : Theme.text
-                    }
-                    PxText {
-                        text: I18n.t("ощущается ", "feels like ") + Forecast.deg(root.wx.feels) + " · " + I18n.t("ветер ", "wind ") + Math.round(root.wx.wind || 0) + I18n.t(" м/с", " m/s")
-                        kind: "tiny"
-                        dim: true
-                    }
-                    PxText {
-                        text: "↑ " + Forecast.deg(root.wx.max) + "  ↓ " + Forecast.deg(root.wx.min) + (Forecast.place ? "  · " + Forecast.place.name : "")
-                        kind: "tiny"
-                        dim: true
-                    }
+                PxText {
+                    visible: !root.weatherOn
+                    anchors.centerIn: parent
+                    text: "…"
+                    kind: "tiny"
+                    dim: true
                 }
             }
         }

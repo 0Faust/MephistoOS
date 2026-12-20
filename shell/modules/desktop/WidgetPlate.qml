@@ -36,7 +36,7 @@ Item {
         radius: Math.min(Serp.px(24), Math.round(Serp.radius * 1.4))
         color: Serp.cardFill
         border.width: 1
-        border.color: Qt.tint(Serp.base, Qt.alpha(Serp.text, 0.12))
+        border.color: Qt.alpha(Serp.text, 0.22)
     }
 
     PxBox {
