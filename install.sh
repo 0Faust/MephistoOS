@@ -284,3 +284,7 @@ if [[ "$ENABLE_SDDM" -eq 1 ]]; then
 else
     echo "Your current display manager was left unchanged. Use --enable-sddm to enable SDDM."
 fi
+if [[ " $(id -Gn "${USER:-}" 2>/dev/null || true) " != *" input "* ]]; then
+    echo "Tip: to enable lone Super-key tap for the Start menu, add yourself to the 'input' group and re-login:"
+    echo "  sudo usermod -aG input ${USER:-\$USER}"
+fi

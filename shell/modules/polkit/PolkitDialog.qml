@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Services.Polkit
 import qs.config
+import qs.modules.serp
 import qs.services
 import qs.widgets
 
@@ -66,7 +67,7 @@ Scope {
                 field.focusField()
         }
 
-        BackgroundEffect.blurRegion: Config.appearance.blur ? blurRegion : null
+        BackgroundEffect.blurRegion: Config.appearance.blur && !Serp.on ? blurRegion : null
         Region {
             id: blurRegion
             item: dialog
@@ -74,6 +75,7 @@ Scope {
 
         PxWindow {
             id: dialog
+            opacity: Serp.on ? 0 : 1
             anchors.centerIn: parent
             width: Theme.u * 200
             height: titleHeight + col.implicitHeight + Theme.pad * 2 + Theme.u * 8
@@ -150,6 +152,12 @@ Scope {
                     }
                 }
             }
+        }
+
+        SerpDialogPolkit {
+            anchors.centerIn: parent
+            flow: root.flow
+            field: field
         }
 
         RightClickGuard {}

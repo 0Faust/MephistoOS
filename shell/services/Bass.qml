@@ -231,7 +231,7 @@ Singleton {
     }
     Process {
         running: root.activeWanted && root.earOn
-        command: [Quickshell.env("HOME") + "/.local/bin/angel-ear"]
+        command: ["sh", "-c", "[ -x \"$HOME/.local/bin/angel-ear\" ] && exec \"$HOME/.local/bin/angel-ear\" || exit 127"]
         stdout: SplitParser {
             onRead: line => root.earLine(line)
         }

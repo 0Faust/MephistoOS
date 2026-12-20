@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import qs.config
+import qs.modules.serp
 import qs.services
 import qs.widgets
 
@@ -73,14 +74,20 @@ Variants {
             Component.onCompleted: forceActiveFocus()
         }
 
+        SerpIdle {
+            anchors.fill: parent
+            visible: Serp.on
+            screenName: win.modelData.name
+            aod: win.aod
+        }
         AodFace {
             anchors.fill: parent
-            visible: win.aod
+            visible: win.aod && !Serp.on
         }
         // the screensaver itself: not built on an AOD screen (its art and hearts keep moving)
         Loader {
             anchors.fill: parent
-            active: !win.aod
+            active: !win.aod && !Serp.on
             sourceComponent: Component {
                 Item {
                     // ---- floating pixel hearts behind the art ----

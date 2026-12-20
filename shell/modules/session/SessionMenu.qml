@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import qs.config
+import qs.modules.serp
 import qs.services
 import qs.widgets
 
@@ -88,7 +89,7 @@ PanelWindow {
         onClicked: Shell.sessionOpen = false
     }
 
-    BackgroundEffect.blurRegion: Config.appearance.blur ? blurRegion : null
+    BackgroundEffect.blurRegion: Config.appearance.blur && !Serp.on ? blurRegion : null
     Region {
         id: blurRegion
         item: dialog
@@ -96,6 +97,7 @@ PanelWindow {
 
     PxWindow {
         id: dialog
+        opacity: Serp.on ? 0 : 1
         anchors.centerIn: parent
         width: row.implicitWidth + Theme.pad * 2 + Theme.u * 10
         height: titleHeight + col.implicitHeight + Theme.pad * 2 + Theme.u * 12
@@ -198,6 +200,11 @@ PanelWindow {
                 }
             }
         }
+    }
+
+    SerpDialogSession {
+        anchors.centerIn: parent
+        host: win
     }
 
     RightClickGuard {}

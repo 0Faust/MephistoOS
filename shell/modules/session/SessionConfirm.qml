@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import qs.config
+import qs.modules.serp
 import qs.services
 import qs.widgets
 
@@ -44,7 +45,7 @@ PanelWindow {
         onClicked: card.cancel()
     }
 
-    BackgroundEffect.blurRegion: Config.appearance.blur ? blurRegion : null
+    BackgroundEffect.blurRegion: Config.appearance.blur && !Serp.on ? blurRegion : null
     Region {
         id: blurRegion
         item: card
@@ -53,6 +54,12 @@ PanelWindow {
     SessionConfirmCard {
         id: card
         anchors.centerIn: parent
+        opacity: Serp.on ? 0 : 1
+    }
+
+    SerpDialogConfirm {
+        anchors.centerIn: parent
+        host: card
     }
 
     RightClickGuard {}
