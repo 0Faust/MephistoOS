@@ -120,6 +120,12 @@ def main():
         for path in list(devices):
             if path not in seen:
                 drop(path)
+        if not devices and not blocked:
+            try:
+                if any(name.startswith("event") for name in os.listdir("/dev/input")):
+                    blocked = 1
+            except OSError:
+                pass
         if blocked and not devices and not denied:
             denied = True
             say("noperm")

@@ -29,7 +29,7 @@ Singleton {
     }
 
     function selectSkin(skin) {
-        const next = ["classic", "relic", "mephisto"].includes(skin) ? skin : "classic";
+        const next = ["classic", "relic", "mephisto", "serp"].includes(skin) ? skin : "classic";
         Config.settingsUi.skin = next;
         Config.settingsUi.skinChosen = true;
         return "ok";

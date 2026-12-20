@@ -785,7 +785,7 @@ Item {
     }
     function pickSkin(skin) {
         Config.setup.from = "";
-        Config.settingsUi.skin = ["classic", "relic", "mephisto"].includes(skin) ? skin : "classic";
+        Config.settingsUi.skin = ["classic", "relic", "mephisto", "serp"].includes(skin) ? skin : "classic";
         Config.settingsUi.skinChosen = true;
     }
     // a little picture of each system, drawn in pixels (no logos: shapes that recall them)

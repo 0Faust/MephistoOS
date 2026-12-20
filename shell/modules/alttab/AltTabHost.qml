@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import qs.config
+import qs.modules.serp
 import qs.services
 import qs.widgets
 
@@ -94,6 +95,11 @@ Scope {
                 }
             }
 
+            SerpBackdrop {
+                id: serpBack
+                screenName: win.screen ? win.screen.name : ""
+                active: Serp.on && Serp.glassOn
+            }
             MouseArea {
                 id: outside
                 anchors.fill: parent
@@ -105,8 +111,8 @@ Scope {
                 anchors.centerIn: parent
                 width: Math.min(implicitWidth, win.width - Theme.u * 16)
                 height: implicitHeight
-                implicitWidth: view.implicitWidth
-                implicitHeight: view.implicitHeight
+                implicitWidth: viewLoader.item ? viewLoader.item.implicitWidth : 0
+                implicitHeight: viewLoader.item ? viewLoader.item.implicitHeight : 0
                 opacity: 0
                 scale: 0.94
                 Component.onCompleted: {
@@ -129,10 +135,23 @@ Scope {
                     anchors.fill: parent
                     acceptedButtons: Qt.AllButtons
                 }
-                AltTabAngel {
-                    id: view
+                Loader {
+                    id: viewLoader
                     anchors.fill: parent
-                    host: win
+                    sourceComponent: Serp.on ? serpAltTabComp : angelAltTabComp
+                }
+                Component {
+                    id: angelAltTabComp
+                    AltTabAngel {
+                        host: win
+                    }
+                }
+                Component {
+                    id: serpAltTabComp
+                    SerpAltTab {
+                        host: win
+                        backdrop: serpBack
+                    }
                 }
             }
             RightClickGuard {}

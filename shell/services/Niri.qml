@@ -247,7 +247,7 @@ Singleton {
     }
 
     function setTheme(theme) {
-        if (theme !== "classic" && theme !== "relic" && theme !== "mephisto")
+        if (theme !== "classic" && theme !== "relic" && theme !== "mephisto" && theme !== "serp")
             return;
         _send({ "type": "theme-set", "theme": theme });
     }

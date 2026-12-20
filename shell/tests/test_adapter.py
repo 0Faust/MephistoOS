@@ -51,6 +51,8 @@ class AdapterTests(unittest.TestCase):
             self.adapter.toggle_theme()
             self.assertEqual(self.adapter.theme, "mephisto")
             self.adapter.toggle_theme()
+            self.assertEqual(self.adapter.theme, "serp")
+            self.adapter.toggle_theme()
             self.assertEqual(self.adapter.theme, "classic")
             await asyncio.sleep(0.05)   # let _flush_later settle
 

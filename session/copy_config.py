@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 SECRET = re.compile(r"(sk-[A-Za-z0-9_-]{16,}|ghp_[A-Za-z0-9]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}|\bBearer\s+[A-Za-z0-9._-]{16,})")
-KEEP_SETTINGS = ("settingsUi", "appearance", "wallpaper", "bar", "workspaces",
+KEEP_SETTINGS = ("settingsUi", "serpSkin", "appearance", "wallpaper", "bar", "workspaces",
                  "desktop", "island", "y2k", "game", "plugins", "lock", "idle",
                  "alttab", "sidebar", "network", "audio", "power", "peripherals",
                  "laptop", "gestures", "stream", "lens", "circle", "quickshare",
@@ -101,7 +101,7 @@ def main() -> int:
             # Fallback any removed skin/style to classic / angelos.
             if isinstance(data.get("settingsUi"), dict):
                 data["settingsUi"] = dict(data["settingsUi"])
-                if data["settingsUi"].get("skin") not in ("classic", "relic", "mephisto"):
+                if data["settingsUi"].get("skin") not in ("classic", "relic", "mephisto", "serp"):
                     data["settingsUi"]["skin"] = "classic"
             # The nested copy keeps the bar visible so a screenshot can be compared.
             if isinstance(data.get("bar"), dict):

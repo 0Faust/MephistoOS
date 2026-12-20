@@ -79,7 +79,7 @@ Scope {
         when: Shell.clipboardOpen
     }
     LazyLoader {
-        active: clipboardKeep.alive
+        active: !Serp.on && clipboardKeep.alive
         ClipboardPanel {}
     }
 

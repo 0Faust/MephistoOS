@@ -58,8 +58,10 @@ Item {
     readonly property bool wants: has ? liveWants : !face && faceTwin ? faceTwin.wants : keptWants
     readonly property var groupOrigin: DesktopWidgets.drag.group ? DesktopWidgets.drag.group[uid] : null
     readonly property bool dragging: DesktopWidgets.drag.uid === uid || !!groupOrigin
+    // serp-skin: Serpantinum built-in desktop widgets draw their own frosted glass cards
+    readonly property bool serpWidget: Serp.on && !!info && !info.plugin && Serp.widgetFaces.includes(info.type.charAt(0).toUpperCase() + info.type.slice(1))
     // window | plate | none (DesktopWidgets.frameOf)
-    readonly property string frameKind: DesktopWidgets.frameOf(widget)
+    readonly property string frameKind: serpWidget ? "none" : DesktopWidgets.frameOf(widget)
     readonly property bool windowed: frameKind === "window"
     // the frame on show: the pixel window or the plate (or none)
     readonly property Item frame: windowed ? pxFrame : plate.item
@@ -77,7 +79,7 @@ Item {
     readonly property real recolor: Theme.hell && !selfHell ? 1 : 0
     readonly property real widgetScale: DesktopWidgets.scaleOf(widget)
     // 70–130 %: the frame is drawn scaled, the host takes the scaled size
-    readonly property real zoom: widgetScale
+    readonly property real zoom: serpWidget ? 1 : widgetScale
     signal contextMenu(real x, real y)
     signal interactionStarted()
 
@@ -490,6 +492,12 @@ Item {
                     source = "";
                     load();
                 }
+                readonly property bool _serp: host.serpWidget
+                on_SerpChanged: if (item) {
+                    host.has = false;
+                    source = "";
+                    load();
+                }
                 Component.onCompleted: sync()
                 // the content comes and goes with host.wantContent
                 function sync() {
@@ -523,7 +531,7 @@ Item {
                             props.frameKind = Qt.binding(() => host.frameKind);
                             props.face = host.face;
                         }
-                        setSource(Qt.resolvedUrl("widgets/" + name + "Widget.qml"), props);
+                        setSource(Serp.on && Serp.widgetFaces.includes(name) ? Qt.resolvedUrl("../serp/widgets/" + name + "Widget.qml") : Qt.resolvedUrl("widgets/" + name + "Widget.qml"), props);
                     }
                 }
             }

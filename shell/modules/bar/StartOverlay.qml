@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import qs.config
+import qs.modules.serp
 import qs.services
 import qs.widgets
 
@@ -29,13 +30,13 @@ Variants {
         // "hell" — hell's own menu (StartHell), "" — untouched
         readonly property bool hellish: Angel.demon && Config.y2k.hellStart === "hell"
         readonly property bool hellSkin: Angel.demon && Config.y2k.hellStart === "skin"
-        readonly property string style: hellish ? "hell" : StartPrefs.current
+        readonly property string style: hellish ? "hell" : Serp.on ? "serp" : StartPrefs.current
         readonly property bool full: style === "fullscreen" || style === "xmb"
-        readonly property bool spot: style === "spotlight"
+        readonly property bool spot: style === "spotlight" || style === "serp"
         property bool shown: false
         property real reveal: 0
         // this look's deep settings (services/StartPrefs: Settings → Bar → Start → Fine-tune)
-        readonly property var prefs: StartPrefs.of(style === "hell" ? "classic" : style)
+        readonly property var prefs: StartPrefs.of(style === "hell" || style === "serp" ? "classic" : style)
 
         screen: modelData
         visible: shown
@@ -259,6 +260,7 @@ Variants {
                         "xmb": xmbComp,
                         "win11": win11Comp,
                         "spotlight": spotComp,
+                        "serp": serpComp,
                         "hell": hellComp
                     })[win.style] || classicComp
                 // hell's version of whatever look this is
@@ -334,6 +336,10 @@ Variants {
         Component {
             id: spotComp
             StartSpotlight {}
+        }
+        Component {
+            id: serpComp
+            SerpLauncher {}
         }
         Component {
             id: hellComp

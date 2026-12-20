@@ -21,7 +21,7 @@ Column {
         spacing: root.spacing
         readonly property int columns: Math.max(2, Math.floor((width + spacing) / (Theme.u * 92 + spacing)))
         Repeater {
-            model: ["classic", "relic"]
+            model: ["classic", "relic", "mephisto", "serp"]
             SettingsSkinCard {
                 required property string modelData
                 objectName: "settings-skin-" + modelData

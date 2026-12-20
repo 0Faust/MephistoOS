@@ -117,6 +117,10 @@ Variants {
             Item {
                 id: faceArea
                 anchors.fill: parent
+                anchors.topMargin: Serp.on && Serp.cfg.barPosition === "top" ? Serp.barHeight + Serp.barGap + 8 : 0
+                anchors.bottomMargin: Serp.on && Serp.cfg.barPosition === "bottom" ? Serp.barHeight + Serp.barGap + 8 : 0
+                anchors.leftMargin: Serp.on && Serp.cfg.barPosition === "left" ? Serp.barHeight + Serp.barGap + 8 : 0
+                anchors.rightMargin: Serp.on && Serp.cfg.barPosition === "right" ? Serp.barHeight + Serp.barGap + 8 : 0
                 // the music's wave out of the CRT passes through the widgets as through the scene
                 // (shaders/scene_kick, the wall's own kick), and the meteor's blast; not while they
                 // are moved about
@@ -340,6 +344,10 @@ Variants {
             Item {
                 id: deskArea
                 anchors.fill: parent
+                anchors.topMargin: Serp.on && Serp.cfg.barPosition === "top" ? Serp.barHeight + Serp.barGap + 8 : 0
+                anchors.bottomMargin: Serp.on && Serp.cfg.barPosition === "bottom" ? Serp.barHeight + Serp.barGap + 8 : 0
+                anchors.leftMargin: Serp.on && Serp.cfg.barPosition === "left" ? Serp.barHeight + Serp.barGap + 8 : 0
+                anchors.rightMargin: Serp.on && Serp.cfg.barPosition === "right" ? Serp.barHeight + Serp.barGap + 8 : 0
                 // a switch the shell prepares waits for an input copy on show to be gone
                 Connections {
                     target: deskArea.Window.window

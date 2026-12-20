@@ -9,6 +9,7 @@ import qs.services
 import qs.widgets
 import qs.modules.bar.parts
 import qs.modules.desktop
+import qs.modules.serp
 import "HaloCat.js" as Kitty
 
 // The Halo (Нимб) on one screen: the pixel Dynamic Island at the top centre (services/Halo).
@@ -590,7 +591,7 @@ PanelWindow {
     readonly property int notch: Math.ceil(closedW + u * 8)
     onNotchChanged: Halo.notch = notch
     // the closed pill's height, the one wantH draws (the menu bar is as tall: Halo.pillHeight)
-    readonly property int closedH: Theme.mephisto && !hell && !earsRest ? Math.max(px(skin === "tamagotchi" ? 20 : 16), Math.ceil(32 * mephistoPs)) : px(skin === "tamagotchi" ? 20 : 16)
+    readonly property int closedH: serp && !earsRest ? Serp.barHeight : Theme.mephisto && !hell && !earsRest ? Math.max(px(skin === "tamagotchi" ? 20 : 16), Math.ceil(32 * mephistoPs)) : px(skin === "tamagotchi" ? 20 : 16)
     onClosedHChanged: Halo.pillHeight = closedH
     Component.onCompleted: {
         Halo.strip = strip;
@@ -744,7 +745,10 @@ PanelWindow {
     // colour»); pushed lighter / darker until it reads on the face (3:1). The signals keep their
     // own colours: the recording's red, the privacy dots, the rest's green, the errors
     readonly property bool songShown: !!main && main.kind === "music" && !!Halo.coverTint
-    readonly property color accent: songShown ? readable(Theme.mix(Theme.accent, Halo.coverTint, 0.5)) : Theme.accent
+    readonly property color accent: {
+        const base = serp ? Serp.accent : Theme.accent;
+        return songShown ? readable(Theme.mix(base, Halo.coverTint, 0.5)) : base;
+    }
     function lum(c) {
         const f = x => x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
         return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
@@ -768,16 +772,23 @@ PanelWindow {
     readonly property string skin: Halo.skin
     readonly property bool glued: skin === "notch"
     readonly property bool earsRest: skin === "ears" && rest && !expanded && !card.visible
-    readonly property int pillY: glued ? 0 : skin === "float" ? u * 4 + topGap : u + topGap
+    readonly property int pillY: glued ? 0 : serp && Serp.cfg.barPosition === "top" ? Serp.barGap : skin === "float" ? u * 4 + topGap : u + topGap
     readonly property bool hell: Theme.hell
+    readonly property bool serp: Serp.on && !hell
     // the widgets' see-through plate, a little denser: it lies over windows
     readonly property color baseFace: hell ? Theme.hellPanel : Qt.alpha(Theme.face, Math.max(0.9, Theme.panelAlpha))
     // (the notch is black on a dark theme; by day the text is dark, so the day's plate)
-    readonly property color face: Theme.mephisto && !hell ? "#1a1214" : Theme.relic && !hell ? Theme.faceAlt : skin === "notch" && (Theme.dark || hell) ? "#000000" : skin === "tamagotchi" ? Qt.tint(baseFace, "#402f6f9f") : baseFace
-    readonly property color line: Theme.mephisto && !hell ? "#6a4a45" : Theme.relic && !hell ? Theme.relicGold : skin === "notch" ? "transparent" : hell ? Theme.hellEdge : Theme.edge
-    readonly property color inkColor: hell ? "#ff4d4d" : Theme.text
-    readonly property color textInk: Theme.text
-    readonly property color textInkDim: Theme.textDim
+    readonly property color face: serp ? Serp.ground : Theme.mephisto && !hell ? "#1a1214" : Theme.relic && !hell ? Theme.faceAlt : skin === "notch" && (Theme.dark || hell) ? "#000000" : skin === "tamagotchi" ? Qt.tint(baseFace, "#402f6f9f") : baseFace
+    readonly property color line: serp ? Qt.tint(Serp.base, Qt.alpha(Serp.text, 0.14)) : Theme.mephisto && !hell ? "#6a4a45" : Theme.relic && !hell ? Theme.relicGold : skin === "notch" ? "transparent" : hell ? Theme.hellEdge : Theme.edge
+    readonly property color inkColor: serp ? Serp.text : hell ? "#ff4d4d" : Theme.text
+    readonly property color textInk: serp ? Serp.text : Theme.text
+    readonly property color textInkDim: serp ? Serp.subtext0 : Theme.textDim
+
+    SerpBackdrop {
+        id: serpBackdrop
+        screenName: win.modelData.name
+        active: win.serp && Serp.glassOn
+    }
 
     // the top edge over the hidden pill (dodging): the pointer there brings the Halo back
     Item {
@@ -1024,7 +1035,7 @@ PanelWindow {
         // closed: the widgets' hard pixel shadow down-right (the notch hangs from the edge: none);
         // open, the window has its own. The Relic's plaque sits flat, as the reference's bar does
         PxPill {
-            visible: win.open && !win.glued && !win.earsRest && !win.expanded && !win.relicPlaque && !win.mephistoPlaque && Config.appearance.shadows
+            visible: win.open && !win.glued && !win.earsRest && !win.expanded && !win.relicPlaque && !win.mephistoPlaque && !win.serp && Config.appearance.shadows
             width: pill.width
             height: pill.height
             radius: pill.radius
@@ -1046,8 +1057,37 @@ PanelWindow {
             flatTop: win.glued
             // ears at rest: the pill itself is see-through, its three pieces have their own; open:
             // the window draws it
-            color: win.earsRest || win.expanded || win.relicPlaque || win.mephistoPlaque ? "transparent" : win.face
-            edge: win.earsRest || win.expanded || win.relicPlaque || win.mephistoPlaque ? "transparent" : win.edgeColor
+            color: win.earsRest || win.expanded || win.relicPlaque || win.mephistoPlaque || win.serp ? "transparent" : win.face
+            edge: win.earsRest || win.expanded || win.relicPlaque || win.mephistoPlaque || win.serp ? "transparent" : win.edgeColor
+
+            // Serpantinum liquid-glass pill and expanded card surface
+            SGlass {
+                id: serpPillGlass
+                visible: win.serp && !win.earsRest
+                anchors.fill: parent
+                z: -1
+                backdrop: serpBackdrop
+                radius: win.expanded ? Math.min(Serp.px(24), Math.round(Serp.radius * 1.4)) : Math.min(Serp.radius, height / 2)
+                tintAmount: win.expanded ? Math.min(0.92, Serp.cfg.glassTint + 0.14) : Serp.cfg.glassTint
+                hover: hover.hovered ? 1 : 0
+                Behavior on hover {
+                    NumberAnimation {
+                        duration: Serp.normal
+                        easing.type: Easing.OutCubic
+                    }
+                }
+                cursor: Qt.point(hover.point.position.x - pill.x, hover.point.position.y - pill.y)
+                shadow: win.expanded ? 0.65 : 0.4
+                Rectangle {
+                    anchors.fill: parent
+                    radius: serpPillGlass.radius
+                    color: "transparent"
+                    border.width: 1
+                    border.color: hover.hovered || win.closing || win.dropping || (win.main && (win.main.kind === "rec" || (win.main.kind === "ring" && win.blink)))
+                        ? Qt.alpha(win.edgeColor, 0.78)
+                        : win.line
+                }
+            }
 
             // Mephisto v5 forged obsidian interior + subtle ember bottom edge for non-resting compact Halo pill
             Item {
@@ -1314,7 +1354,7 @@ PanelWindow {
             // open: a desktop widget's pixel window (as clock.sh, music.sh), the title bar ours
             PxWindow {
                 id: frame
-                visible: win.expanded
+                visible: win.expanded && !win.serp
                 anchors.fill: parent
                 hell: win.hell
                 compact: true
@@ -1406,6 +1446,79 @@ PanelWindow {
                             }
                         }
                     }
+                }
+            }
+            // Serpantinum expanded card header (replaces PxWindow chrome when Serp.on)
+            Item {
+                id: serpHeader
+                visible: win.expanded && win.serp
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                height: win.cardTop - win.u * 2
+                Row {
+                    anchors.left: parent.left
+                    anchors.leftMargin: Serp.px(14)
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: Serp.px(8)
+                    RestCat {
+                        anchors.verticalCenter: parent.verticalCenter
+                        pixel: Math.max(1, win.u / 2)
+                        petable: true
+                    }
+                    SText {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: win.headName
+                        size: Serp.px(13)
+                        bold: true
+                        color: Serp.text
+                    }
+                }
+                Row {
+                    visible: !win.menu && !win.dropping && win.pages.length > 1
+                    anchors.right: parent.right
+                    anchors.rightMargin: Serp.px(14)
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: Serp.px(5)
+                    Repeater {
+                        model: win.pages.length
+                        Item {
+                            id: serpDot
+                            required property int index
+                            readonly property bool active: serpDot.index === win.page
+                            width: active ? Serp.px(16) : Serp.px(8)
+                            height: Serp.px(12)
+                            Behavior on width {
+                                NumberAnimation {
+                                    duration: Serp.quick
+                                    easing.type: Easing.OutCubic
+                                }
+                            }
+                            Rectangle {
+                                anchors.centerIn: parent
+                                width: serpDot.active ? Serp.px(14) : Serp.px(6)
+                                height: Serp.px(6)
+                                radius: height / 2
+                                color: serpDot.active || (win.pages[serpDot.index] === "events" && win.eventsNew) || serpDotHover.hovered ? win.accent : Serp.surface2
+                            }
+                            HoverHandler {
+                                id: serpDotHover
+                                cursorShape: Qt.PointingHandCursor
+                            }
+                            TapHandler {
+                                onTapped: win.page = serpDot.index
+                            }
+                        }
+                    }
+                }
+                Rectangle {
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.leftMargin: Serp.px(12)
+                    anchors.rightMargin: Serp.px(12)
+                    anchors.bottom: parent.bottom
+                    height: 1
+                    color: Qt.alpha(Serp.text, 0.08)
                 }
             }
 
@@ -1554,7 +1667,7 @@ PanelWindow {
                             height: restRow.height - win.u * 2
                             // the widgets' hard shadow under each piece
                             PxPill {
-                                visible: Config.appearance.shadows
+                                visible: Config.appearance.shadows && !win.serp
                                 x: win.u * 2
                                 y: win.u * 2
                                 width: parent.width
@@ -1562,9 +1675,18 @@ PanelWindow {
                                 color: Qt.alpha(Theme.shadow, Theme.shadowAlpha)
                             }
                             PxPill {
+                                visible: !win.serp
                                 anchors.fill: parent
                                 color: parent.index === 1 ? "#000000" : win.face
                                 edge: parent.index === 1 ? "transparent" : win.edgeColor
+                            }
+                            Rectangle {
+                                visible: win.serp
+                                anchors.fill: parent
+                                radius: Math.min(Serp.radius, height / 2)
+                                color: parent.index === 1 ? Serp.mantle : Serp.ground
+                                border.width: 1
+                                border.color: win.line
                             }
                         }
                     }
@@ -1885,8 +2007,9 @@ PanelWindow {
         visible: win.closing && win.expanded
         z: 5
         x: hit.x + pill.x + win.px(10)
-        y: hit.y + pill.y + pill.height - win.u * 4
-        height: win.u * 2
+        y: hit.y + pill.y + pill.height - (win.serp ? 8 : win.u * 4)
+        height: win.serp ? 3 : win.u * 2
+        radius: win.serp ? 2 : 0
         color: win.accent
         property real rest: 1
         width: Math.round((pill.width - win.px(20)) * rest / win.u) * win.u
@@ -2003,10 +2126,18 @@ PanelWindow {
             PxPill {
                 id: bubble
                 required property var modelData
-                width: win.px(14)
-                height: win.px(14)
-                color: win.face
-                edge: win.line
+                width: win.serp ? Serp.barHeight : win.px(14)
+                height: win.serp ? Serp.barHeight : win.px(14)
+                color: win.serp ? "transparent" : win.face
+                edge: win.serp ? "transparent" : win.line
+                Rectangle {
+                    visible: win.serp
+                    anchors.fill: parent
+                    radius: width / 2
+                    color: Serp.ground
+                    border.width: 1
+                    border.color: win.line
+                }
                 Glyph {
                     anchors.centerIn: parent
                     item: bubble.modelData
@@ -2484,9 +2615,16 @@ PanelWindow {
             anchors.verticalCenter: parent.verticalCenter
         }
         PxIcon {
-            visible: rb.what !== "clock" && rb.what !== "music"
+            visible: !win.serp && rb.what !== "clock" && rb.what !== "music"
             anchors.verticalCenter: parent.verticalCenter
             name: rb.what === "weather" ? (Forecast.ok ? Forecast.icon(Forecast.now.code, Forecast.now.day) : "sun") : "monitor"
+        }
+        MacIcon {
+            visible: win.serp && rb.what !== "clock" && rb.what !== "music"
+            anchors.verticalCenter: parent.verticalCenter
+            name: rb.what === "weather" ? (Forecast.ok ? SerpIcons.weather(Forecast.now) : "sun") : "monitor"
+            size: Serp.px(14)
+            color: rb.what === "weather" ? Serp.accent : Serp.subtext0
         }
         // the Relic's resting clock keeps the reference's little gilded cross before the time
         Item {
@@ -2512,6 +2650,10 @@ PanelWindow {
             anchors.verticalCenter: parent.verticalCenter
             width: Math.min(implicitWidth, Math.max(0, rb.maxW - (rb.what !== "clock" ? win.u * 12 : 0)))
             elide: Text.ElideRight
+            font.family: win.serp ? Serp.font : Theme.fontBody
+            font.pixelSize: win.serp ? Serp.px(12) : Theme.sizeBody
+            font.weight: win.serp ? Font.Medium : Font.Normal
+            color: win.serp ? Serp.text : Theme.text
             text: rb.what === "clock" ? Qt.formatTime(new Date(win.now), "hh:mm") : rb.what === "weather" ? (Forecast.ok ? Forecast.deg(Forecast.now.temp) : "") : rb.what === "screen" ? Wellbeing.fmt(Wellbeing.todaySeconds) : ""
         }
     }

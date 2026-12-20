@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Window
 import Quickshell
 import qs.config
+import qs.modules.serp
 import qs.services
 import qs.widgets
 
@@ -26,11 +27,22 @@ Item {
     Loader {
         id: look
         anchors.fill: parent
-        sourceComponent: root.lockScope.look === "2004" ? save
+        sourceComponent: Serp.on ? serp
+            : root.lockScope.look === "2004" ? save
             : root.lockScope.look === "gothic" ? gothic
             : root.lockScope.look === "sanctuary" ? sanctuary
             : root.lockScope.look === "broadcast" ? broadcast
             : mephisto
+    }
+    Component {
+        id: serp
+        SerpLock {
+            screenName: root.screenName
+            primary: root.primary
+            lockScope: root.lockScope
+            now: clock.date
+            preview: root.preview
+        }
     }
     Component {
         id: mephisto

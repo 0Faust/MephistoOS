@@ -24,7 +24,8 @@ Item {
     readonly property var names: ({
             "classic": [I18n.t("Классика MephistoOS", "MephistoOS classic"), I18n.t("пиксельные окна Win98", "Win98 pixel windows")],
             "relic": [I18n.t("Реликвия", "Relic / Sanctum"), I18n.t("кармин, золото и старый пергамент", "crimson, gilding and parchment")],
-            "mephisto": [I18n.t("Мефисто", "Mephisto"), I18n.t("обсидиан, ковка, пергамент и пламя", "obsidian, forged iron, parchment & flame")]
+            "mephisto": [I18n.t("Мефисто", "Mephisto"), I18n.t("обсидиан, ковка, пергамент и пламя", "obsidian, forged iron, parchment & flame")],
+            "serp": [I18n.t("Serpantinum", "Serpantinum"), I18n.t("острова, жидкое стекло и док (из AngelOS)", "floating islands, liquid glass & dock (from AngelOS)")]
         })
     implicitWidth: Theme.u * 92
     implicitHeight: pic.height + caption.implicitHeight + hint.implicitHeight + Theme.u * 12
@@ -54,6 +55,57 @@ Item {
         width: parent.width - Theme.u * 8
         height: Math.round(width * 0.62)
         clip: true
+        // serp: Serpantinum floating islands & liquid-glass dock preview
+        Rectangle {
+            visible: root.skin === "serp"
+            anchors.fill: parent
+            radius: 10
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: "#141824" }
+                GradientStop { position: 1.0; color: "#1e2638" }
+            }
+            // top floating islands
+            Row {
+                anchors.top: parent.top
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.margins: 8
+                spacing: 6
+                Rectangle {
+                    width: 48; height: 14; radius: 7
+                    color: Qt.rgba(0.16, 0.20, 0.29, 0.90)
+                    border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.14)
+                    Row {
+                        anchors.centerIn: parent; spacing: 3
+                        Rectangle { width: 12; height: 5; radius: 2.5; color: "#89b4fa" }
+                        Rectangle { width: 5; height: 5; radius: 2.5; color: Qt.rgba(1, 1, 1, 0.5) }
+                        Rectangle { width: 5; height: 5; radius: 2.5; color: Qt.rgba(1, 1, 1, 0.25) }
+                    }
+                }
+                Item { width: Math.max(1, parent.width - 108); height: 1 }
+                Rectangle {
+                    width: 42; height: 14; radius: 7
+                    color: Qt.rgba(0.16, 0.20, 0.29, 0.90)
+                    border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.14)
+                }
+            }
+            // bottom floating dock
+            Rectangle {
+                anchors.bottom: parent.bottom
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottomMargin: 8
+                width: 84; height: 18; radius: 9
+                color: Qt.rgba(0.16, 0.20, 0.29, 0.90)
+                border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.16)
+                Row {
+                    anchors.centerIn: parent; spacing: 5
+                    Rectangle { width: 10; height: 10; radius: 3; color: "#89b4fa" }
+                    Rectangle { width: 10; height: 10; radius: 3; color: "#a6e3a1" }
+                    Rectangle { width: 10; height: 10; radius: 3; color: "#f9e2af" }
+                    Rectangle { width: 10; height: 10; radius: 3; color: "#cba6f7" }
+                }
+            }
+        }
         // mephisto: forged iron frame + horned Mephistopheles mask
         Item {
             visible: root.skin === "mephisto"

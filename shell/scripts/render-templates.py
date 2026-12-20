@@ -148,19 +148,19 @@ def main():
                     p = dict(p, **pal[key])
                     p["gtkSuffix"] = "-dark" if p.get("mode") == "dark" else ""
             changed = True
-            if e.get("template"):
-                src = Path(e["_base"]) / (e.get("variants") or {}).get(p.get("skin") or "", e["template"])
+            if e.get("template") or e.get("target"):
                 dst = Path(os.path.expanduser(e["target"]))
-                dst.parent.mkdir(parents=True, exist_ok=True)
-                out = render(src.read_text(), p)
-                changed = not dst.exists() or dst.read_text() != out
-                if changed:
-                    if dst.suffix == ".kdl" and NIRI in dst.resolve().parents:
-                        # Never touch ~/.config/niri from MephistoOS; sync colors to Umbriel instead.
-                        changed = write_umbriel_colors(p)
-                        if changed:
-                            print("updated umbriel-desktop.toml [colors.border]")
-                    else:
+                if dst.suffix == ".kdl" and NIRI in dst.resolve().parents:
+                    # Never touch ~/.config/niri from MephistoOS; sync colors to Umbriel instead.
+                    changed = write_umbriel_colors(p)
+                    if changed:
+                        print("updated umbriel-desktop.toml [colors.border]")
+                elif e.get("template"):
+                    src = Path(e["_base"]) / (e.get("variants") or {}).get(p.get("skin") or "", e["template"])
+                    dst.parent.mkdir(parents=True, exist_ok=True)
+                    out = render(src.read_text(), p)
+                    changed = not dst.exists() or dst.read_text() != out
+                    if changed:
                         tmp = dst.with_suffix(dst.suffix + ".angelos-tmp")
                         tmp.write_text(out)
                         tmp.replace(dst)

@@ -20,15 +20,16 @@ import qs.config
 Singleton {
     id: root
 
-    // Plugin Studio's check loads a draft in every approved look: "" (the real one) | "classic" | "relic"
+    // Plugin Studio's check loads a draft in every approved look: "" (the real one) | "classic" | "relic" | "serp"
     property string force: ""
-    readonly property string skinName: ["classic", "relic"].includes(force) ? force : (Config.settingsUi.skin === "relic" ? "relic" : "classic")
+    readonly property string skinName: ["classic", "relic", "serp"].includes(force) ? force : (["relic", "serp"].includes(Config.settingsUi.skin) ? Config.settingsUi.skin : "classic")
 
     // ---- which look ----
     readonly property bool hell: Theme.hell
     // legacy flags kept for plugins written for the removed Golden Gate look
     readonly property bool mac: false
-    readonly property bool pixel: !mac
+    readonly property bool serp: skinName === "serp"
+    readonly property bool pixel: !mac && !serp
     readonly property string name: hell ? "hell" : skinName
     readonly property bool macWidgets: false
     // what the shared controls read (Theme.settingsSkinFor): hosts put it on plugin content

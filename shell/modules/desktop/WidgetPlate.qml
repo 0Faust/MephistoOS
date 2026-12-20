@@ -22,15 +22,26 @@ Item {
     property bool closable: false
     property string title: ""
     property string icon: "heart"
-    readonly property int padding: bare ? Theme.u * 2 : Theme.u * 5
+    readonly property bool serpCard: Serp.on && !root.hell
+    readonly property int padding: serpCard ? Serp.px(16) : bare ? Theme.u * 2 : Theme.u * 5
     readonly property alias bodyItem: inner
     readonly property alias dragArea: drag
     readonly property int tabHeight: tab.height
     signal closeClicked
 
+    // Serpantinum frosted glass card backing for desktop widgets
+    Rectangle {
+        visible: root.serpCard && root.fill
+        anchors.fill: parent
+        radius: Math.min(Serp.px(24), Math.round(Serp.radius * 1.4))
+        color: Serp.cardFill
+        border.width: 1
+        border.color: Qt.tint(Serp.base, Qt.alpha(Serp.text, 0.12))
+    }
+
     PxBox {
         id: plate
-        visible: !root.bare
+        visible: !root.bare && !root.serpCard
         anchors.fill: parent
         hell: root.hell
         flat: true
@@ -58,11 +69,11 @@ Item {
     ShaderEffectSource {
         id: ink
         visible: false
-        sourceItem: root.bare && root.fill ? inner : null
+        sourceItem: root.bare && root.fill && !root.serpCard ? inner : null
         live: true
     }
     MultiEffect {
-        visible: root.bare && root.fill
+        visible: root.bare && root.fill && !root.serpCard
         x: inner.x + Theme.u
         y: inner.y + Theme.u
         z: -1

@@ -11,6 +11,7 @@ import qs.modules.background
 import qs.modules.alttab
 import qs.modules.mission
 import qs.modules.bar
+import qs.modules.serp
 import qs.modules.workspace
 import qs.modules.island
 import qs.modules.halo
@@ -56,12 +57,22 @@ ShellRoot {
     }
 
     Background {}
-    Bar {}
+    Loader {
+        active: !Serp.on
+        sourceComponent: Bar {}
+    }
+    LazyLoader {
+        active: Serp.on
+        SerpWindows {}
+    }
     AltTabHost {}
     MissionControl {}
     Ipc {}
     NotificationPopups {}
-    Osd {}
+    Loader {
+        active: !Serp.on
+        sourceComponent: Osd {}
+    }
     Lock {}
     DemoBanner {}
     IslandProbe {}
@@ -86,11 +97,11 @@ ShellRoot {
         target: Niri
         function onStateChanged() {
             const theme = Niri.state ? Niri.state.theme : "";
-            if (theme !== "classic" && theme !== "relic" && theme !== "mephisto")
+            if (theme !== "classic" && theme !== "relic" && theme !== "mephisto" && theme !== "serp")
                 return;
             if (root._lastAdapterTheme === "") {
                 const skin = Config.settingsUi.skin;
-                if (skin === "classic" || skin === "relic" || skin === "mephisto") {
+                if (skin === "classic" || skin === "relic" || skin === "mephisto" || skin === "serp") {
                     root._lastAdapterTheme = skin;
                     if (skin !== theme)
                         Niri.setTheme(skin);
@@ -110,7 +121,7 @@ ShellRoot {
         target: Config.settingsUi
         function onSkinChanged() {
             const skin = Config.settingsUi.skin;
-            if (skin !== "classic" && skin !== "relic" && skin !== "mephisto")
+            if (skin !== "classic" && skin !== "relic" && skin !== "mephisto" && skin !== "serp")
                 return;
             if (skin === root._lastAdapterTheme)
                 return;
