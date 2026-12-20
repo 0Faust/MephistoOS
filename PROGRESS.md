@@ -132,4 +132,10 @@ fish ~/MephistoOS/session/run.fish --headless --stage3-check ~/mephisto-stage3-c
 - **Быстрый замер живой сессии MephistoOS (`mephisto-bench-quick`, 5 с прогрев / 30,2 с, 29 отсчётов):** медиана PSS **602 970 KiB (588,8 MiB, −48,7% к `angelos2`)** — `umbriel` 64,6 MiB, `adapter` 15,4 MiB, `quickshell` 508,9 MiB; CPU в простое **1,49% ядра (−4,62 п.п. к `angelos2`)**.
 - **Решено:** встроенная игра AngelOS, награды и дневник намеренно исключены из MephistoOS (подробности в `.planning/2026-12-18-mephistoos-full-parity-audit/findings.md`).
 - **Проверено вручную:** приватность через PipeWire и портал работает (`mephisto privacy on/off`, `MephistoOS-portals.conf`; см. `PARITY.md`).
-- **Ожидают проверки на хосте:** полный 300-секундный замер + плавность кадров `mpv`, проверка HDR и VRR на физическом выходе (**не проверено**).
+- **Полный 300-секундный замер на хосте (`mephisto-bench-300`, 30 с прогрев / 300,3 с, 295 отсчётов, активные окна Firefox/YouTube + Antigravity + kitty):**
+  - PSS медиана: **670 916 KiB (655,2 MiB, −42,9% к `angelos2`)** — `umbriel` 97,3 MiB, `adapter` 15,7 MiB, `quickshell` 543,1 MiB.
+  - CPU: **9,78% ядра** (`+3,67 п.п.` к `angelos2`), из них `umbriel` **8,23%**, `quickshell` **1,46%**, `adapter` **0,10%** (не чистый простой: композитинг активных окон/видео при `Direct scanout: inactive`).
+- **HDR/VRR на физическом выходе `eDP-1` (`Chimei Innolux 0x1521`, 1920×1080 @ 144,003 Hz, 8-bit):**
+  - `umbriel color`: `HDR mode on, requested yes, active no`, безопасный fallback в SDR `XR24` (`gamma22`, `203 cd/m2`), причина: **`display does not advertise PQ`** (матрица не заявляет HDR в EDID).
+  - Поддержка `mpv` (плавность кадров) и HDR/VRR на внешнем совместимом мониторе — **не проверено**.
+- **Поддержка и чистота репо (`f57f284`, `76e2483`):** полировка 144 Hz spring + фикс `updateSpring()` в `HaloWindow.qml`, удаление orphan-страниц `Achievements.qml` / `Stars.qml`, добавление `shell/tests/qml-singleton-cycles.py` и развязка циклов `Laptop <-> Power` и `Audio <-> MonoAudio` (**0 циклов среди 181 синглтона**, подключено в CI), полная очистка `shellcheck-legacy.txt`.
