@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import qs.config
+import qs.modules.serp
 import qs.services
 import qs.widgets
 import "ShotMarks.js" as Marks
@@ -1589,5 +1590,10 @@ Item {
                 }
             }
         }
+    }
+
+    SerpShotFrame {
+        win: frame
+        icon: "scissors"
     }
 }

@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import qs.config
+import qs.modules.serp
 import qs.services
 import qs.widgets
 
@@ -212,7 +213,7 @@ Scope {
                         item: !panelWin.open && phoneLoader.item ? phoneLoader.item.plugBox : null
                     }
                 }
-                BackgroundEffect.blurRegion: Config.appearance.blur && panelWin.shown && !Sidebar.phone ? blurRegion : null
+                BackgroundEffect.blurRegion: Config.appearance.blur && !Serp.on && panelWin.shown && !Sidebar.phone ? blurRegion : null
                 Region {
                     id: blurRegion
                     item: panelLoader.item
@@ -245,9 +246,24 @@ Scope {
                 // built while the panel is shown only: closed, the sidebar holds no panel at all
                 Loader {
                     id: panelLoader
+                    anchors.fill: parent
                     active: panelWin.shown && !Sidebar.phone
                     focus: true
-                    sourceComponent: SidebarPanel {
+                    sourceComponent: Serp.on ? serpSidebarComp : classicSidebarComp
+                }
+                Component {
+                    id: serpSidebarComp
+                    SerpSidebarPanel {
+                        anchors.fill: parent
+                        host: panelWin
+                        edge: scope.edge
+                        screenName: scope.modelData.name
+                        toggles: SidebarToggles.list
+                    }
+                }
+                Component {
+                    id: classicSidebarComp
+                    SidebarPanel {
                         visible: !Sidebar.phone
                         focus: !Sidebar.phone
                         height: Math.min(implicitHeight, panelWin.height - Theme.u * 8)

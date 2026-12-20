@@ -133,9 +133,13 @@ def main():
     say("ready")
     while True:
         now = time.monotonic()
-        if now - last_scan > 3:
+        scan_every = 30.0 if denied else (15.0 if not devices else 3.0)
+        if now - last_scan > scan_every:
             rescan()
             last_scan = now
+        if not devices:
+            time.sleep(10.0 if denied else 3.0)
+            continue
         for key, _ in selector.select(timeout=1.0):
             device = key.fileobj
             try:

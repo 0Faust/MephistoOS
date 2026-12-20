@@ -260,4 +260,10 @@ def main():
 
 
 if __name__ == "__main__":
+    try:  # die with the shell so restarts never leak orphan gesture watchers
+        import ctypes
+        import signal
+        ctypes.CDLL(None).prctl(1, signal.SIGTERM)  # PR_SET_PDEATHSIG
+    except Exception:
+        pass
     sys.exit(main())
