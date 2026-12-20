@@ -3,7 +3,7 @@ import qs.config
 import qs.services
 
 // The themes a plugin draws, as a small badge
-// (Plugins.themesOf: manifest "themes", a registry entry's "themes"; none declared — Pixel).
+// (Plugins.themesOf: manifest "themes", a registry entry's "themes"; none declared — Classic).
 // In the accent when it fits the look in use, red when it doesn't: a square outlined tag.
 Item {
     id: root

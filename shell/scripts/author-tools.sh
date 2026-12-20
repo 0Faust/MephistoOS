@@ -17,10 +17,10 @@ set -u
 REPO="${MEPHISTO_AUTHOR_REPO:-MixaDoDs/AngelOS-Dotfiles-Admin}"
 BRANCH="${MEPHISTO_AUTHOR_BRANCH:-admin}"
 PUBLIC="https://github.com/MixaDoDs/AngelOS-Dotfiles"
-PREFIX=".config/quickshell/angelos/owner/"
-SHELL_DIR="${MEPHISTO_SHELL_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/angelos}"
+PREFIX="${MEPHISTO_CONFIG_DIR:-$HOME/.config/mephistoos}/owner"
+SHELL_DIR="${MEPHISTO_SHELL_DIR:-${MEPHISTO_CONFIG_DIR:-$HOME/.config/mephistoos}}"
 OWNER="$SHELL_DIR/owner"
-MARKER="${XDG_CONFIG_HOME:-$HOME/.config}/angelos/owner"
+MARKER="${MEPHISTO_CONFIG_DIR:-$HOME/.config/mephistoos}/owner"
 
 login() { gh api user --jq .login 2>/dev/null; }
 

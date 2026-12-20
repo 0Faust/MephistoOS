@@ -22,9 +22,9 @@ PAUSE=0; [[ "${1:-}" == --pause ]] && PAUSE=1
 # folder, frame rate, sound, codec — one line each
 mapfile -t CAP < <(python3 - <<'PY' 2>/dev/null
 import json, os
-base = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
+base = os.environ.get("MEPHISTO_CONFIG_DIR") or os.path.expanduser("~/.config/mephistoos")
 try:
-    c = json.load(open(os.path.join(base, "angelos/settings.json"))).get("capture") or {}
+    c = json.load(open(os.path.join(base, "settings.json"))).get("capture") or {}
 except Exception:
     c = {}
 print(os.path.expanduser(c.get("recordDir") or "~/Videos"))

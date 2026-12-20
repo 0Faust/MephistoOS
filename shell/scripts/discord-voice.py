@@ -42,8 +42,8 @@ ORIGIN = "https://streamkit.discord.com"
 TOKEN_URL = "https://streamkit.discord.com/overlay/token"
 PORTS = range(6463, 6473)
 HOME = Path.home()
-TOKEN_FILE = Path(os.environ.get("XDG_STATE_HOME", HOME / ".local/state")) / "angelos/discord-rpc.json"
-AVATARS = Path(os.environ.get("XDG_CACHE_HOME", HOME / ".cache")) / "angelos/discord-avatars"
+TOKEN_FILE = Path(os.environ.get("MEPHISTO_STATE_DIR") or (HOME / ".local/state/mephistoos")) / "discord-rpc.json"
+AVATARS = Path(os.environ.get("MEPHISTO_CACHE_DIR") or (HOME / ".cache/mephistoos")) / "discord-avatars"
 # arRPC (Vesktop, Equibop, Legcord…) answers READY with this stand-in user and has no voice RPC:
 # no AUTHORIZE ever comes back, so the widget says «rpc-only» instead of waiting for it
 ARRPC_USER = "1045800378228281345"

@@ -7,6 +7,7 @@ The settings file is copied into a new timestamped backup folder before any chan
 Only entries whose command points at .../claude-companion/hooks/pulse.py are touched.
 """
 import json
+import os
 import shutil
 import sys
 import time
@@ -49,7 +50,8 @@ def strip(data):
 
 
 def backup():
-    dst = Path.home() / ".local/state/angelos/backups" / (time.strftime("%Y%m%d-%H%M%S") + "-claude-settings")
+    dst = (Path(os.environ.get("MEPHISTO_STATE_DIR") or (Path.home() / ".local/state/mephistoos"))
+           / "backups" / (time.strftime("%Y%m%d-%H%M%S") + "-claude-settings"))
     n = 1
     while dst.exists():
         n += 1

@@ -160,7 +160,7 @@ class AuroraSession:
 
     # ---- as it was ----
     def state_dir(self):
-        return Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "angelos/devices"
+        return Path(os.environ.get("MEPHISTO_STATE_DIR") or (Path.home() / ".local/state/mephistoos")) / "devices"
 
     def find_backup(self):
         try:

@@ -30,6 +30,8 @@ bash install-one-command.sh --skip-packages --dry-run
 
 Прямой `./install.sh --dry-run` проверяет зависимости и TOML-конфиг после установки системных пакетов.
 
+`session/umbriel-desktop.toml` — шаблон конфига Umbriel в репозитории. При первом запуске (и в `install.sh`) он копируется в `~/.config/mephistoos/umbriel-desktop.toml`; настройки из интерфейса (мониторы, цвета, эффекты) меняют уже пользовательскую копию, а шаблон остаётся чистым. Чтобы сбросить настройки к шаблону, удалите `~/.config/mephistoos/umbriel-desktop.toml` (сессия создаст его заново).
+
 Вложенная тестовая сессия (без выхода из текущего сеанса):
 
 ```fish
@@ -64,4 +66,5 @@ python3 ~/MephistoOS/probes/mephisto_baseline.py --out ~/mephisto-bench --warmup
 
 - Матрица паритета: [PARITY.md](PARITY.md)
 - Журнал этапов: [PROGRESS.md](PROGRESS.md)
+- Плагины и Theme API: [docs/PLUGINS.md](docs/PLUGINS.md)
 - Лицензия и атрибуции: [LICENSE](LICENSE) · [CREDITS.md](CREDITS.md) · [THIRD-PARTY.md](THIRD-PARTY.md)

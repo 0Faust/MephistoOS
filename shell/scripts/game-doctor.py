@@ -33,7 +33,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 HOME = Path.home()
 CACHE = Path(os.environ.get("XDG_CACHE_HOME") or HOME / ".cache")
-STATE = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state") / "angelos"
+STATE = Path(os.environ.get("MEPHISTO_STATE_DIR") or (HOME / ".local/state/mephistoos"))
 LIST = HERE.parent / "data/gaming-packages.txt"
 GE_API = "https://api.github.com/repos/GloriousEggroll/proton-ge-custom/releases/latest"
 # Steam's own tools in the library: not games

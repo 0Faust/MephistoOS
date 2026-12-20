@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from pathlib import Path
 import sys
 
@@ -18,7 +19,6 @@ import toml_txn  # noqa: E402
 
 RUNTIME_DIR = Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp")
 TOKEN_FILE = RUNTIME_DIR / "mephistoos-outputs.pending-confirm"
-DESKTOP_TOML = REPO / "session/umbriel-desktop.toml"
 RUNTIME_TOML = RUNTIME_DIR / "mephistoos-umbriel.toml"
 
 
@@ -128,10 +128,10 @@ def change_outputs(cmd: str, payload: dict) -> dict:
                 with toml_txn.locked(target):
                     toml_txn.restore_backup(target, backup)
                     toml_txn.reload_compositor(toml_txn.DEFAULT_UMBRIEL, target)
-            elif payload.get("persist") and target != DESKTOP_TOML:
+            elif payload.get("persist"):
                 if not isinstance(outputs, dict) or not outputs:
                     raise ValueError("No confirmed outputs provided")
-                result = write_outputs(DESKTOP_TOML, outputs)
+                result = write_outputs(toml_txn.desktop_toml_path(), outputs)
                 if not result["ok"]:
                     return result
             return toml_txn.confirm_change(TOKEN_FILE, pending)
@@ -142,7 +142,7 @@ def change_outputs(cmd: str, payload: dict) -> dict:
         if pending:
             return {"ok": False, "error": "A monitor preview is awaiting confirmation"}
         if cmd == "save":
-            return write_outputs(DESKTOP_TOML, outputs)
+            return write_outputs(toml_txn.desktop_toml_path(), outputs)
         if not target.is_file():
             return {"ok": False, "error": "Live Umbriel session configuration is unavailable"}
         return write_outputs(target, outputs, timeout=15.0)

@@ -38,7 +38,31 @@ def _default_umbriel() -> Path:
 
 DEFAULT_UMBRIEL = _default_umbriel()
 LOCAL_LIB = Path.home() / "mephisto-build-deps/wlroots020/usr/lib"
+REPO_ROOT = Path(__file__).resolve().parents[1]
 MAX_BACKUPS = 20
+
+
+def desktop_toml_path() -> Path:
+    """Active Umbriel config in MEPHISTO_CONFIG_DIR, seeded once from the repo copy."""
+    config_dir = Path(os.environ.get("MEPHISTO_CONFIG_DIR") or (Path.home() / ".config" / "mephistoos"))
+    target = config_dir / "umbriel-desktop.toml"
+    source = REPO_ROOT / "session" / "umbriel-desktop.toml"
+    if target.exists() or not source.is_file():
+        return target
+    target.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(dir=target.parent, prefix=f".{target.name}.", suffix=".seed")
+    tmp = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "wb") as out, source.open("rb") as src:
+            shutil.copyfileobj(src, out)
+        shutil.copymode(source, tmp)
+        try:
+            os.link(tmp, target)  # atomic: never overwrite a copy another process just created
+        except FileExistsError:
+            pass
+    finally:
+        tmp.unlink(missing_ok=True)
+    return target
 
 
 def state_backups_dir() -> Path:

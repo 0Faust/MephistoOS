@@ -6,7 +6,7 @@
   "description": "Пиксельная статистика на рабочем столе: загрузка CPU, память, аптайм и сердечко на панели. Виджеты, сервис и страница настроек.",
   "icon": "heart",
   "enabledByDefault": false,
-  "themes": ["pixel", "mac"],
+  "themes": ["classic", "relic"],
   "main": "Main.qml",
   "desktopTitle": "stats",
   "desktopWidget": "DesktopWidget.qml",

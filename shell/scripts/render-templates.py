@@ -45,7 +45,9 @@ BACKUPS = Path(os.environ.get("MEPHISTO_STATE_DIR") or (Path.home() / ".local/st
 def write_umbriel_colors(pal):
     """Sync active theme border colors into MephistoOS umbriel-desktop.toml ([colors.border])."""
     repo = SHELL.parent
-    target = repo / "session" / "umbriel-desktop.toml"
+    sys.path.insert(0, str(repo / "adapter"))
+    import toml_txn
+    target = toml_txn.desktop_toml_path()
     if not target.exists():
         return False
     focused = pal.get("accent") or ""
@@ -57,8 +59,6 @@ def write_umbriel_colors(pal):
         updates["unfocused"] = unfocused
     if not updates:
         return False
-    sys.path.insert(0, str(repo / "adapter"))
-    import toml_txn
     old = target.read_text(encoding="utf-8")
     new = toml_txn.upsert_section_keys(old, "colors.border", updates)
     if "focused" in updates:

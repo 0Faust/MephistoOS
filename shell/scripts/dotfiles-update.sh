@@ -437,7 +437,7 @@ if [[ -f "$PWD/shell/scripts/qml-check.sh" && -S "${XDG_RUNTIME_DIR:-/run/user/$
 fi
 
 trap - ERR
-# Keep at most the 2 newest *.bak.<stamp> backup sets in ~/.config/quickshell/mephistoos
+# Keep at most the 2 newest *.bak.<stamp> backup sets in the old ~/.config/quickshell/angelos layout
 mapfile -t _bak_stamps < <(find "$CONF/quickshell/angelos" -type f -name '*.bak.[0-9]*' 2>/dev/null | sed -n 's/.*\.bak\.\([0-9][0-9]*-[0-9][0-9]*\).*/\1/p' | sort -u -r)
 if ((${#_bak_stamps[@]} > 2)); then
   for _old_stamp in "${_bak_stamps[@]:2}"; do

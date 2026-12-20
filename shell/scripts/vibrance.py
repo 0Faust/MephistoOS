@@ -33,7 +33,7 @@ PIN = ("v1.3.0", "nvibrant-1.3.0-py3-none-manylinux_2_17_x86_64.whl",
 REPO = "Tremeschin/nVibrant"
 MAIN_SHA = "2117557edb14a11e9e9506193b896aacc446a12ab2cfd00dd3d9ec221e131d28"   # nvibrant/main.cpp at PIN, for build()
 HOME = Path.home()
-DIR = Path(os.environ.get("XDG_DATA_HOME", HOME / ".local/share")) / "angelos/nvibrant"
+DIR = Path(os.environ.get("MEPHISTO_DATA_DIR") or (HOME / ".local/share/mephistoos")) / "nvibrant"
 
 
 def driver():

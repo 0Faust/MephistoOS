@@ -207,7 +207,7 @@ def scan():
         bt = json.loads(run(["python3", str(HERE / "backups-tidy.py"), "--json"], timeout=60).stdout or "{}")
     except ValueError:
         bt = {}
-    item("backups", "Бэкапы MephistoOS → архив", "MephistoOS backups → archive", "старые бэкапы настроек сжимаются в ~/angelos-archive (ничего не теряется)", "old settings backups are packed into ~/angelos-archive (nothing is lost)", int(bt.get("bytes") or 0))
+    item("backups", "Бэкапы MephistoOS → архив", "MephistoOS backups → archive", "старые бэкапы настроек сжимаются в ~/mephistoos-archive (ничего не теряется)", "old settings backups are packed into ~/mephistoos-archive (nothing is lost)", int(bt.get("bytes") or 0))
     trash = trash_old()
     item("trash", "Корзина: старше 30 дней", "Trash: older than 30 days", "файлы, удалённые больше месяца назад", "files deleted more than a month ago", sum(s for _, s, _ in trash), default=False)
     pc = pacman_cache()

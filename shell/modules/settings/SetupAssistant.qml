@@ -748,14 +748,14 @@ Item {
         }
     }
 
-    // the look: classic pixel MephistoOS, Relic or Mephisto
+    // the look: classic pixel MephistoOS or Relic
     Component {
         id: from
         Column {
             spacing: Theme.u * 4
             Choices {
                 width: parent.width
-                n: 3
+                n: 2
                 Choice {
                     width: parent.cardWidth
                     label: I18n.t("Пиксельный MephistoOS", "The pixel MephistoOS")
@@ -777,18 +777,6 @@ Item {
                     PxIcon {
                         anchors.horizontalCenter: parent.horizontalCenter
                         name: "sparkle"
-                        pixel: Theme.u * 4
-                    }
-                }
-                Choice {
-                    width: parent.cardWidth
-                    label: "Mephisto"
-                    hint: I18n.t("тёмный огненный скин", "dark fiery skin")
-                    checked: Config.settingsUi.skin === "mephisto"
-                    onPicked: root.pickSkin("mephisto")
-                    PxIcon {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        name: "skull"
                         pixel: Theme.u * 4
                     }
                 }

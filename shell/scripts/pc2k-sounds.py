@@ -14,7 +14,6 @@ in ~/.local/share/mephistoos/sounds/pc2k wins, and an event the pack has no file
 one. Levelled like the other packs: peaks about -6 dBFS, the RMS capped per event.
 Everything is seeded: the same files every time.
 """
-import importlib.util
 import json
 import shutil
 import subprocess
@@ -23,11 +22,10 @@ from pathlib import Path
 
 import numpy as np
 
+import soundlib as mac
+
 HERE = Path(__file__).resolve().parent
 SRC = HERE.parent / "data/sounds/pc2k/src"
-_spec = importlib.util.spec_from_file_location("mac_sounds", HERE / "mac-sounds.py")
-mac = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(mac)
 RATE, t_axis, env, fade, place, noise = mac.RATE, mac.t_axis, mac.env, mac.fade, mac.place, mac.noise
 onepole, band, lowpass, resonator, room, level, master = mac.onepole, mac.band, mac.lowpass, mac.resonator, mac.room, mac.level, mac.master
 PACK_VERSION = "1"

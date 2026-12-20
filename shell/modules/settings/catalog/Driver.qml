@@ -452,7 +452,7 @@ CatPage {
             compact: true
             icon: "folder"
             text: I18n.t("Папка", "The folder")
-            onClicked: Quickshell.execDetached(["sh", "-c", 'd="${XDG_CONFIG_HOME:-$HOME/.config}/angelos/devices"; mkdir -p "$d" && exec gio open "$d"'])
+            onClicked: Quickshell.execDetached(["sh", "-c", 'd="${MEPHISTO_CONFIG_DIR:-$HOME/.config/mephistoos}/devices"; mkdir -p "$d" && exec gio open "$d"'])
             CatButton {
                 compact: true
                 icon: "document"

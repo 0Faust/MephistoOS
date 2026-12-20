@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "fix/**"]
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Python syntax
+        run: python3 -m py_compile adapter/*.py shell/scripts/*.py shell/tests/*.py
+      - name: Ruff (undefined names)
+        run: |
+          python3 -m pip install --quiet ruff
+          ruff check --select E9,F63,F7,F82 adapter shell/scripts shell/tests
+      - name: Bash syntax
+        run: |
+          find . -path ./.git -prune -o -name '*.sh' -print0 | xargs -0 -n1 bash -n
+      - name: JavaScript syntax (node)
+        run: |
+          command -v node >/dev/null || exit 0
+          find shell -name '*.js' -not -path '*/tests/*' -print0 | xargs -0 -n1 -I{} node --check "{}"
+      - name: Unit tests
+        run: python3 -m unittest discover -s shell/tests -p 'test_*.py' -v
+      - name: Screenshot keys check
+        run: python3 shell/tests/keys/test_capture_keys.py shell
+      - name: Static checks
+        env:
+          MEPHISTO_STATIC_NO_SHELLCHECK: "1"
+        run: bash shell/scripts/static-checks.sh shell
+      - name: Self-test entrypoint
+        run: bash shell/scripts/test-ui.sh shell

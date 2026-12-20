@@ -34,7 +34,7 @@ BASES = ("pixora", "pixora-dark")
 BODY, SHADE = "E3C896", "AB947A"
 SHADES = ("A48875", "A48675", "9E7C71")   # the few in-between pixels of some folders
 CONTEXTS = ("places",)
-STRATA_ICONS = ICONS.parent / "angelos/strata-icons"
+STRATA_ICONS = Path(os.environ.get("MEPHISTO_DATA_DIR") or (HOME / ".local/share/mephistoos")) / "strata-icons"
 # Strata's icon (its folder in the binary / name) → Pixora's: files, places, drives; its buttons stay
 STRATA = {
     "actions/strata-folder": "places/folder", "actions/strata-folder-open": "places/folder",

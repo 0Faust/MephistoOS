@@ -9,9 +9,9 @@
 # MEPHISTO_LANG (ru | en).
 set -uo pipefail
 SHELL_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-CONF_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/angelos"
-RUN_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/angelos"
-UNIT="${MEPHISTO_UNIT:-angelos.service}"
+CONF_DIR="${MEPHISTO_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/mephistoos}"
+RUN_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/mephistoos"
+UNIT="${MEPHISTO_UNIT:-mephistoos.service}"
 ANGELOS="$SHELL_DIR/bin/mephisto"
 
 # the language of the shell (settings.json), of the system when it was never picked

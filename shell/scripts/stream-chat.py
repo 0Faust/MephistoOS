@@ -14,7 +14,7 @@ newbie = their first message ever (in none of the earlier sessions).
 
 A viewer picks their cat's colour by writing «!pink», «!розовый», «!#ff66cc» (or «!цвет …»,
 «!color …»; «!сброс» / «!reset» gives back the one from the nick): kept for good in
-$XDG_STATE_HOME/angelos/chat-colors.json, sent as "color" with each of their messages; such a
+$MEPHISTO_STATE_DIR/chat-colors.json, sent as "color" with each of their messages; such a
 message does not count in the race. Whenever the race changes, a line for the desktop widget:
 
   {"race": {"session": "2026-10-20_1006", "writers": 36, "top": [["@nick", 70, "#ff66cc", true], …]}}

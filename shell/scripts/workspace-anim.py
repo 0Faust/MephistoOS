@@ -16,7 +16,7 @@ REPO = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(REPO / "adapter"))
 import toml_txn  # noqa: E402
 
-TARGET = REPO / "session" / "umbriel-desktop.toml"
+TARGET = toml_txn.desktop_toml_path()
 PRESETS = {
     "soft": (380, "ease-out-cubic"),
     "dash": (460, "ease-out-quint"),

@@ -6,7 +6,7 @@
   "description": "Новый плагин MephistoOS",
   "icon": "heart",
   "enabledByDefault": true,
-  "themes": ["pixel", "mac"],
+  "themes": ["classic", "relic"],
   "menu": [
     { "label": "__NAME__: привет", "icon": "heart", "exec": "notify-send MephistoOS 'привет из плагина ♡'" }
   ],

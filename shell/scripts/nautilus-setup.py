@@ -32,7 +32,7 @@ import time
 
 SHELL = Path(__file__).resolve().parents[1]
 DATA = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
-CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+CONFIG = Path(os.environ.get("MEPHISTO_CONFIG_DIR") or (Path.home() / ".config/mephistoos"))
 EXTENSIONS = DATA / "nautilus-python/extensions"
 BACKUPS = Path(os.environ.get("MEPHISTO_STATE_DIR") or (Path.home() / ".local/state/mephistoos")) / "backups"
 OURS = ("mephistoos_open_terminal.py", "mephistoos_mediafix.py", "mephistoos_share.py")
@@ -162,7 +162,7 @@ def remove():
 
 def terminal():
     try:
-        name = (json.loads((CONFIG / "angelos/settings.json").read_text()).get("system") or {}).get("terminal") or ""
+        name = (json.loads((CONFIG / "settings.json").read_text()).get("system") or {}).get("terminal") or ""
     except (OSError, ValueError, AttributeError):
         name = ""
     search = os.environ.get("PATH", "") + os.pathsep + str(Path.home() / ".local/bin")
@@ -176,7 +176,7 @@ def terminal():
 def mediafix_dir():
     """Settings → Screenshots and recording → the DaVinci folder; "" = mediafix's own ~/Videos/MediaFix"""
     try:
-        return (json.loads((CONFIG / "angelos/settings.json").read_text()).get("capture") or {}).get("mediafixDir") or ""
+        return (json.loads((CONFIG / "settings.json").read_text()).get("capture") or {}).get("mediafixDir") or ""
     except (OSError, ValueError, AttributeError):
         return ""
 

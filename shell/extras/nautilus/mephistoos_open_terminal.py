@@ -12,7 +12,7 @@ from urllib.parse import unquote
 
 from gi.repository import GObject, Nautilus
 
-SETTINGS = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "angelos/settings.json")
+SETTINGS = os.path.join(os.environ.get("MEPHISTO_CONFIG_DIR") or os.path.expanduser("~/.config/mephistoos"), "settings.json")
 
 
 def terminal():

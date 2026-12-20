@@ -27,7 +27,7 @@ export GIT_TERMINAL_PROMPT=0        # never wait for a login prompt in a shell-d
 UPSTREAM_NAME="${MEPHISTO_UPSTREAM_REMOTE:-upstream}"
 UPSTREAM_URL="${MEPHISTO_UPSTREAM_URL:-https://github.com/MixaDoDs/AngelOS-Dotfiles.git}"
 FORK_URL="${MEPHISTO_FORK_URL:-https://github.com/0Faust/MephistoOS.git}"
-HELPER="${MEPHISTO_UPSTREAM_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/angelos/upstream-dotfiles}"
+HELPER="${MEPHISTO_UPSTREAM_DIR:-${MEPHISTO_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mephistoos}/upstream-dotfiles}"
 MARKER_NAME="angelos-upstream-synced"
 # the paths the fork's history no longer has (the cleanup): a commit of upstream that touches only
 # these has nothing for us and is skipped instead of stopping the sync
@@ -243,7 +243,7 @@ if ((applied == 0)); then
 fi
 
 # the repo's own checks: a fork that installs itself must still parse
-CHECK="$REPO/.config/quickshell/mephistoos/scripts/qml-check.sh"
+CHECK="$REPO/shell/scripts/qml-check.sh"
 if [[ -f "$CHECK" ]]; then
   if bash "$CHECK" >"$TMP/check.log" 2>&1; then
     QRES="$(tail -n 1 "$TMP/check.log" | sed 's/^qml-check: //' || true)"
@@ -255,7 +255,7 @@ if [[ -f "$CHECK" ]]; then
 fi
 
 if command -v python3 >/dev/null 2>&1; then
-  mapfile -t PY_FILES < <(find "$REPO/.config/quickshell/mephistoos/scripts" -maxdepth 1 -type f -name '*.py' 2>/dev/null)
+  mapfile -t PY_FILES < <(find "$REPO/shell/scripts" -maxdepth 1 -type f -name '*.py' 2>/dev/null)
   if ((${#PY_FILES[@]})); then
     if python3 -m py_compile "${PY_FILES[@]}" >"$TMP/py.log" 2>&1; then
       say "py_compile: ok (${#PY_FILES[@]} scripts)"

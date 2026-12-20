@@ -11,7 +11,6 @@ Synthesised here, nothing recorded or copied: original works of MephistoOS, CC0 
                                     into dir (default: data/sounds/classic), prints JSON
 Seeded: the same files every time.
 """
-import importlib.util
 import json
 import shutil
 import subprocess
@@ -20,10 +19,9 @@ from pathlib import Path
 
 import numpy as np
 
+import soundlib as mac
+
 HERE = Path(__file__).resolve().parent
-_spec = importlib.util.spec_from_file_location("mac_sounds", HERE / "mac-sounds.py")
-mac = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(mac)
 RATE, t_axis, place, noise, onepole, band, room, level, master = (
     mac.RATE, mac.t_axis, mac.place, mac.noise, mac.onepole, mac.band, mac.room, mac.level, mac.master)
 

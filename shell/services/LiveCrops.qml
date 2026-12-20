@@ -2,7 +2,6 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import qs.config
 
 Singleton {
@@ -22,17 +21,11 @@ Singleton {
         id: cardsModel
     }
 
-    Process {
-        command: ["niri", "window-crop", "--help"]
-        running: true
-        onExited: code => root.supported = code === 0
-    }
-
-    Process {
-        // The CLI in PATH can be newer than the running compositor during an update.
-        command: ["niri", "msg", "action", "set-live-crop", "--namespace", "angelos-live-crop-probe", "--window-id", "0"]
-        running: Niri.available && Niri.ready
-        onExited: code => root.interactiveSupported = code === 0
+    // MephistoOS runs on Umbriel, which has no niri window-crop CLI. Keep the
+    // service quiet instead of probing a missing binary on every start.
+    Component.onCompleted: {
+        supported = false;
+        interactiveSupported = false;
     }
 
     function permitted(windowId, screen) {

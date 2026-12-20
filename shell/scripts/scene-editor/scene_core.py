@@ -4,11 +4,11 @@
 A picture's scene is <name>.scene.json next to it (scripts/live-wall.py reads it: the layers
 painted by hand, which effects are off, where the rare events happen, rings). Both the editor
 window (scene-editor.py) and Claude's MCP server (scene-mcp.py) change it only through here:
-every save keeps the old one in $XDG_STATE_HOME/angelos/scene-history/, is written to the
+every save keeps the old one in $MEPHISTO_STATE_DIR/scene-history/, is written to the
 change log (who: "editor" | "claude") and tells the running shell to look at the picture again.
 
 Requests to Claude ("Отдать Claude" in the editor: a note and the regions it is about) live in
-$XDG_STATE_HOME/angelos/scene-requests.json; Claude reads them over MCP and answers there.
+$MEPHISTO_STATE_DIR/scene-requests.json; Claude reads them over MCP and answers there.
 """
 import base64
 import hashlib
@@ -27,8 +27,8 @@ from PIL import Image, ImageDraw
 Image.MAX_IMAGE_PIXELS = None
 HERE = Path(__file__).resolve().parent
 SHELL = HERE.parents[1]
-STATE = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "angelos"
-CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "angelos/scene-editor"
+STATE = Path(os.environ.get("MEPHISTO_STATE_DIR") or (Path.home() / ".local/state/mephistoos"))
+CACHE = Path(os.environ.get("MEPHISTO_CACHE_DIR") or (Path.home() / ".cache/mephistoos")) / "scene-editor"
 HISTORY = STATE / "scene-history"
 LOG = STATE / "scene-log.jsonl"
 REQUESTS = STATE / "scene-requests.json"
@@ -65,7 +65,7 @@ _memo = {}
 
 # ---- pictures ----
 
-USER_SCENES = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "angelos/scenes"
+USER_SCENES = Path(os.environ.get("MEPHISTO_DATA_DIR") or (Path.home() / ".local/share/mephistoos")) / "scenes"
 
 
 def user_scene_file(pic):

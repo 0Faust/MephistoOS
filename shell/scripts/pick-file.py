@@ -7,7 +7,7 @@ usage: pick-file.py [OPTIONS] TITLE [FILTER_NAME PATTERN...]
   --multi          several files at once: one path per line
   --start DIR      open in DIR (else the folder of the last pick, see --remember)
   --remember KEY   the folder of the last pick is remembered per KEY ("default" without it)
-                   in $XDG_STATE_HOME/angelos/pick-dirs.json: the next chooser opens there,
+                   in $XDG_STATE_HOME/mephistoos/pick-dirs.json: the next chooser opens there,
                    not in ~ every time (the release wallpapers' six files from one folder)
 
 Prints the chosen file's path. Exit 1: cancelled. Exit 2: no file chooser at all (why on stderr).

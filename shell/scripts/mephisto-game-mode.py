@@ -31,7 +31,7 @@ GAME_FLAG = FLAG_DIR / "game"
 PREV_PROFILE = FLAG_DIR / "prev_profile"
 STATE_DIR = RUNTIME / "mephistoos-game-mode"
 STATE_FILE = STATE_DIR / "state"
-TARGET_TOML = REPO / "session" / "umbriel-desktop.toml"
+TARGET_TOML = toml_txn.desktop_toml_path()
 
 
 def read_settings() -> dict:

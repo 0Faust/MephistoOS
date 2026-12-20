@@ -21,7 +21,7 @@ SNAPSHOT = (HERE / 'discord-voice-snapshot.js').read_text()
 def port():
     value = os.environ.get('MEPHISTO_DISCORD_CDP_PORT')
     if not value:
-        paths = [Path(os.environ.get('XDG_CONFIG_HOME', Path.home() / '.config')) / 'angelos/discord-voice.json']
+        paths = [Path(os.environ.get('MEPHISTO_CONFIG_DIR') or (Path.home() / '.config/mephistoos')) / 'discord-voice.json']
         if os.environ.get('XDG_RUNTIME_DIR'):
             paths.insert(0, Path(os.environ['XDG_RUNTIME_DIR']) / 'angelos-discord-voice.json')
         for path in paths:

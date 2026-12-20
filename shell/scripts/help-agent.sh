@@ -17,7 +17,7 @@
 set -Eeuo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SETTINGS="${XDG_CONFIG_HOME:-$HOME/.config}/angelos/settings.json"
+SETTINGS="${MEPHISTO_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/mephistoos}/settings.json"
 setting() { # section key → the value in settings.json, or nothing
   python3 - "$SETTINGS" "$1" "$2" <<'PY' 2>/dev/null || true
 import json, sys
@@ -123,14 +123,14 @@ if ((WHICH)); then
   exit 1
 fi
 
-BASE="${XDG_STATE_HOME:-$HOME/.local/state}/angelos/help"
+BASE="${MEPHISTO_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/mephistoos}/help"
 DIR="$BASE/$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$DIR/context"
 ls -1dt "$BASE"/*/ 2>/dev/null | tail -n +6 | xargs -r rm -rf --
 say 'Gathering the logs…' 'Собираю журналы…'
 c() { local f="$DIR/context/$1"; shift; timeout 20 "$@" >"$f" 2>&1 || true; }
 c system-journal.txt journalctl -b -p warning -n 300 --no-pager
-c angelos-journal.txt journalctl --user -u angelos.service -b -n 300 --no-pager
+c shell-log.txt sh -c 'tail -n 300 "${MEPHISTO_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/mephistoos}/shell.log" 2>/dev/null || journalctl --user -u mephistoos.service -b -n 300 --no-pager'
 c pacman-log.txt tail -n 200 /var/log/pacman.log
 c games.json python3 "$HERE/game-doctor.py" scan
 c hardware.txt sh -c 'uname -srm; grep -h PRETTY_NAME /etc/os-release; echo; lspci -nnk 2>/dev/null | grep -A3 -E "VGA|3D|Display"; echo;
@@ -148,7 +148,7 @@ cat >"$DIR/AGENTS.md" <<EOF
 # You are the MephistoOS helper
 
 The user pressed «Позвать помощника» in MephistoOS (Settings → Maintenance) because something broke.
-MephistoOS is a desktop for the niri compositor on Arch Linux / CachyOS: a Quickshell (QML) shell.
+MephistoOS is a desktop for the Umbriel compositor on Arch Linux / CachyOS: a Quickshell (QML) shell.
 
 ## How to talk
 - Speak $(_ English Russian), in plain words, short. No jargon without a word of explanation.
@@ -156,7 +156,7 @@ MephistoOS is a desktop for the niri compositor on Arch Linux / CachyOS: a Quick
 
 ## What is already gathered (read it before asking)
 - context/system-journal.txt: this boot's warnings and errors (journalctl -b -p warning)
-- context/angelos-journal.txt: the shell's log (journalctl --user -u angelos.service)
+- context/shell-log.txt: the shell's log (~/.local/state/mephistoos/shell.log or the user journal)
 - context/pacman-log.txt: the last package transactions (a fresh update is a usual cause)
 - context/games.json: the games doctor (Steam, Proton, the 32-bit drivers, Vulkan, snapshots)
 - context/hardware.txt: kernel, video card and driver, disks, memory
@@ -180,18 +180,18 @@ MephistoOS is a desktop for the niri compositor on Arch Linux / CachyOS: a Quick
    what keeps a mod loader (BepInEx, CET, RED4ext, UE4SS, ReShade…) on — add to such lines, never
    drop parts of them; mod files are moved aside, not deleted. Asked to turn a mod on: help with
    its loader, the override and its config.
-8. MephistoOS's own code (~/.config/quickshell/mephistoos, ~/.local/bin) comes with its updates: don't edit
-   it. A bug there: tell the user and offer an issue text for https://github.com/MixaDoDs/AngelOS-Dotfiles/issues
+8. MephistoOS's own code (its repository checkout, usually ~/MephistoOS, and ~/.local/bin) comes with its
+   updates: don't edit it. A bug there: tell the user and offer an issue text for https://github.com/0Faust/MephistoOS/issues
 9. At the end: what you changed, and how to undo it.
 10. Keep progress.md here up to date as you go: the cause found, each change made and how to undo it.
    If your limit runs out, another helper reads it and goes on from there.
 
 ## MephistoOS, where things are
 - settings: ~/.config/mephistoos/settings.json (the shell writes it; change it through Settings when you can)
-- restart the shell: \`angelos restart\`; its log: \`journalctl --user -u angelos.service -b\`
-- niri: ~/.config/niri/config.kdl (+ cfg/*.kdl); check with \`niri validate\`
+- restart the shell: \`mephisto restart\`; its log: ~/.local/state/mephistoos/shell.log
+- compositor: ~/.config/mephistoos/umbriel-desktop.toml (seeded from session/umbriel-desktop.toml); check with \`umbriel config validate -c ~/.config/mephistoos/umbriel-desktop.toml\`
 - updates of MephistoOS: Settings → Updates; the system: \`sudo pacman -Syu\`
-- games: \`python3 ~/.config/quickshell/mephistoos/scripts/game-doctor.py scan | reset-prefix ID | clear-shaders ID|all | ge-proton\`
+- games: \`python3 $HERE/game-doctor.py scan | reset-prefix ID | clear-shaders ID|all | ge-proton\`
   (a prefix reset moves it aside, never deletes). A game's Proton and launch options are the user's pick in Steam.
 EOF
 ln -sf AGENTS.md "$DIR/CLAUDE.md"

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Primary output status helper for MephistoOS (Umbriel).
 
-Never touches ~/.config/niri; reads output names from session/umbriel-desktop.toml.
+Never touches ~/.config/niri; reads output names from ~/.config/mephistoos/umbriel-desktop.toml.
 """
 from __future__ import annotations
 
@@ -11,7 +11,10 @@ import tomllib
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent.parent
-TARGET = REPO / "session" / "umbriel-desktop.toml"
+sys.path.insert(0, str(REPO / "adapter"))
+import toml_txn  # noqa: E402
+
+TARGET = toml_txn.desktop_toml_path()
 
 
 def main(argv: list[str]) -> int:

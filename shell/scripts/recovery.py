@@ -29,21 +29,22 @@ import time
 from pathlib import Path
 
 HOME = Path.home()
-CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config")
-STATE = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state")
-CACHE = Path(os.environ.get("XDG_CACHE_HOME") or HOME / ".cache")
+XDG_CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config")
+CONFIG = Path(os.environ.get("MEPHISTO_CONFIG_DIR") or (HOME / ".config/mephistoos"))
+STATE = Path(os.environ.get("MEPHISTO_STATE_DIR") or (HOME / ".local/state/mephistoos"))
+CACHE = Path(os.environ.get("MEPHISTO_CACHE_DIR") or (HOME / ".cache/mephistoos"))
 REPO = "angelos-save"
 KEEP = [
-    CONFIG / "angelos/settings.json",
-    CONFIG / "angelos/save.json",
-    CONFIG / "angelos/plugins",
-    STATE / "angelos/heaven-stars.json",
-    STATE / "angelos/lock-stream.json",
-    STATE / "angelos/novel.json",
-    CONFIG / "niri/cfg/keybinds-common.kdl",
-    CONFIG / "niri/cfg/keybinds-pixel.kdl",
-    CONFIG / "niri/cfg/keybinds-macos.kdl",
-    CONFIG / "niri/cfg/keybinds-desktop10.kdl",
+    CONFIG / "settings.json",
+    CONFIG / "save.json",
+    CONFIG / "plugins",
+    STATE / "heaven-stars.json",
+    STATE / "lock-stream.json",
+    STATE / "novel.json",
+    XDG_CONFIG / "niri/cfg/keybinds-common.kdl",
+    XDG_CONFIG / "niri/cfg/keybinds-pixel.kdl",
+    XDG_CONFIG / "niri/cfg/keybinds-macos.kdl",
+    XDG_CONFIG / "niri/cfg/keybinds-desktop10.kdl",
 ]
 SHELL = Path(__file__).resolve().parents[1]
 
@@ -96,7 +97,7 @@ def digest():
 
 def snapshot():
     """what is there now, before a restore replaces it"""
-    dst = STATE / "angelos/backups" / time.strftime("recovery-%Y%m%d-%H%M%S")
+    dst = STATE / "backups" / time.strftime("recovery-%Y%m%d-%H%M%S")
     dst.mkdir(parents=True, exist_ok=True)
     with open(dst / "before.tar.gz", "wb") as f:
         pack(f)
@@ -138,7 +139,7 @@ def git(repo_dir, *args):
 
 
 def clone(login):
-    d = CACHE / "angelos/recovery-repo"
+    d = CACHE / "recovery-repo"
     url = f"https://github.com/{login}/{REPO}.git"
     if (d / ".git").exists():
         git(d, "remote", "set-url", "origin", url)

@@ -17,10 +17,10 @@ from pathlib import Path
 import shlex
 import sys
 
-CONFIG = Path(os.environ.get('XDG_CONFIG_HOME', Path.home() / '.config')) / 'angelos/discord-voice.json'
+CONFIG = Path(os.environ.get('MEPHISTO_CONFIG_DIR') or (Path.home() / '.config/mephistoos')) / 'discord-voice.json'
 DATA = Path(os.environ.get('XDG_DATA_HOME', Path.home() / '.local/share'))
 APPS = DATA / 'applications'
-SELF = DATA / 'angelos/discord-voice/launcher.py'
+SELF = Path(os.environ.get('MEPHISTO_DATA_DIR') or (Path.home() / '.local/share/mephistoos')) / 'discord-voice/launcher.py'
 MARK = 'X-MephistoOS-DiscordVoice=true'
 FLAGS = CONFIG.parent.parent / 'vesktop-flags.conf'
 FLAGS_BEGIN = '# BEGIN MephistoOS Discord voice'

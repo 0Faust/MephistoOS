@@ -52,7 +52,7 @@ GROUP = "224.0.0.167"
 PORT = 53317
 API = "/api/localsend/v2"
 HOME = os.path.expanduser("~")
-STATE = os.path.join(os.environ.get("XDG_DATA_HOME") or os.path.join(HOME, ".local/share"), "angelos/quickshare")
+STATE = os.path.join(os.environ.get("MEPHISTO_DATA_DIR") or os.path.join(HOME, ".local/share/mephistoos"), "quickshare")
 CHUNK = 256 * 1024
 
 out_lock = threading.Lock()

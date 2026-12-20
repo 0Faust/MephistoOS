@@ -6,6 +6,6 @@
   "description": {"ru": "Неофициальная интеграция rbw в password manager MephistoOS.", "en": "Unofficial rbw integration for the MephistoOS password manager."},
   "icon": "lock",
   "enabledByDefault": true,
-  "themes": ["pixel", "mac"],
+  "themes": ["classic", "relic"],
   "vault": {"entry": "vault.py", "id": "rbw", "packageManager": "pacman", "package": "rbw", "docs": "https://github.com/doy/rbw"}
 }

@@ -17,9 +17,9 @@ set -Eeuo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 LIST="$HERE/../data/gaming-packages.txt"
-STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/angelos"
+STATE_DIR="${MEPHISTO_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/mephistoos}"
 MARK="$STATE_DIR/gaming"
-ENV_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/environment.d/90-angelos-games.conf"
+ENV_FILE="${MEPHISTO_CONFIG_DIR:-$HOME/.config/mephistoos}/environment.d/90-mephistoos-games.conf"
 case "${MEPHISTO_LANG:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}" in ru*) RU=1 ;; *) RU=0 ;; esac
 _() { if ((RU)); then printf '%s' "$2"; else printf '%s' "$1"; fi; }
 say() { printf '\033[1;35m»\033[0m %s\n' "$(_ "$1" "$2")"; }

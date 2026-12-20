@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""List or edit Umbriel keybindings in session/umbriel-desktop.toml (Settings → Shortcuts).
+"""List or edit Umbriel keybindings in ~/.config/mephistoos/umbriel-desktop.toml (Settings → Shortcuts).
 
   keybinds.py                   -> JSON {"file", "profile", "theme", "binds": [...], "sections": [...]}
       bind: {"id", "line", "key", "action", "title", "props", "section", "editable"}
@@ -21,7 +21,7 @@ REPO = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(REPO / "adapter"))
 import toml_txn  # noqa: E402
 
-TARGET = REPO / "session" / "umbriel-desktop.toml"
+TARGET = toml_txn.desktop_toml_path()
 SECTION_RE = re.compile(r"^\s*#\s*[─—-]{2,}\s*(.+?)\s*[─—-]{2,}\s*$")
 HEADER_RE = re.compile(r"^\s*\[([^\[\]]+)\]\s*(?:#.*)?$")
 BIND_LINE_RE = re.compile(r"""^\s*(?:"([^"]+)"|'([^']+)'|([A-Za-z0-9_-]+))\s*=\s*(.+?)\s*$""")

@@ -7,6 +7,6 @@
   "icon": "package",
   "core": true,
   "enabledByDefault": true,
-  "themes": ["pixel", "mac"],
+  "themes": ["classic", "relic"],
   "launcher": "Launcher.qml"
 }

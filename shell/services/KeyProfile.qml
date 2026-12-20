@@ -3,27 +3,21 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import qs.config
 
-// Every theme has its own niri keys (scripts/keyprofile.py): the pixel theme MephistoOS's own,
-// Golden Gate the Mac ones (⌘Q ⌘H ⌘M ⌘Tab …, tiling on Super+Alt), both the common file.
-// The profile follows the theme — Settings, the setup wizard, `angelos skin`, the debug
-// panel all just set Config.settingsUi.skin — in one step: the selector cfg/keybinds.kdl is
-// validated with niri and swapped by a rename, rolled back if niri refuses it, so there is
-// never a moment with half of one theme's keys and half of the other's. "Mac keys" off
-// (Config.mac.keys, offered, never imposed) keeps Golden Gate on the pixel profile.
-// Leaving Golden Gate also brings back what only it can hold away: minimized and hidden
-// windows come to the desktop in front (services/Minimize).
+// MephistoOS runs on Umbriel: shortcuts are configured in ~/.config/mephistoos/umbriel-desktop.toml and
+// passed to the compositor by session/mephistoos-session.sh. Older builds tried to swap niri
+// key profiles from QML (scripts/keyprofile.py), but the niri templates are gone and that
+// script failed on every start. Keep the small read-only API the UI uses.
 Singleton {
     id: root
 
-    readonly property bool live: Config.ready && !Config.readOnly && !Shell.dev && Quickshell.env("MEPHISTO_TEST") !== "1"
-    readonly property string want: profileFor(Config.settingsUi.skin)
-    property string profile: ""             // the one in front (keyprofile.py status)
+    readonly property bool live: false
+    readonly property string want: "pixel"
+    property string profile: "pixel"
     property string error: ""
     property string pendingSkin: ""
-    readonly property bool busy: switcher.running || pendingSkin !== ""
+    readonly property bool busy: false
 
     function profileFor(skin) {
         return "pixel";
@@ -32,83 +26,15 @@ Singleton {
     function refuse(reason) {
         error = reason;
         console.warn("MephistoOS keys:", reason);
-        Quickshell.execDetached(["notify-send", "-a", "MephistoOS", "-i", "dialog-warning",
-            I18n.t("Профиль горячих клавиш не переключился", "The shortcut profile did not switch"), reason.slice(-300)]);
     }
 
     function selectSkin(skin) {
-        if (busy)
-            return I18n.t("Профиль ещё переключается", "The profile is still switching");
         const next = ["classic", "relic", "mephisto"].includes(skin) ? skin : "classic";
-        if (next === Config.settingsUi.skin && profile === profileFor(next))
-            return "ok";
-        pendingSkin = next;
-        apply(profileFor(next));
-        return "pending";
+        Config.settingsUi.skin = next;
+        Config.settingsUi.skinChosen = true;
+        return "ok";
     }
 
-    function sync() {
-        if (profile !== want)
-            apply(want);
-    }
-
-    function apply(p) {
-        if (!live)
-            return;
-        if (switcher.running) {
-            _again = true;
-            return;
-        }
-        error = "";
-        switcher.command = ["python3", Quickshell.shellDir + "/scripts/keyprofile.py", "apply", p || want];
-        switcher.running = true;
-    }
-    property bool _again: false
-    // a quick back-and-forth of the theme settles on the last one; at start Config.ready turns
-    // true a moment before the file's values are in
-    Timer {
-        id: settle
-        interval: 150
-        onTriggered: root.sync()
-    }
-    onWantChanged: if (live)
-        settle.restart()
-    onLiveChanged: if (live)
-        startSettle.restart()
-    Timer {
-        id: startSettle
-        interval: 1000
-        onTriggered: root.sync()
-    }
-
-    Process {
-        id: switcher
-        stdout: StdioCollector {
-            id: out
-        }
-        onExited: code => {
-            const skin = root.pendingSkin;
-            root.pendingSkin = "";
-            try {
-                const r = JSON.parse(out.text);
-                root.profile = r.profile || "";
-                if (r.error) {
-                    root.refuse(r.error);
-                } else {
-                    if (skin) {
-                        Config.settingsUi.skin = skin;
-                        Config.settingsUi.skinChosen = true;
-                    }
-                    if (r.changed)
-                        Keybinds.refresh();
-                }
-            } catch (e) {
-                root.refuse(String(e));
-            }
-            if (root._again) {
-                root._again = false;
-                root.sync();
-            }
-        }
-    }
+    function sync() {}
+    function apply(p) {}
 }

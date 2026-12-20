@@ -15,7 +15,7 @@ REPO = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(REPO / "adapter"))
 import toml_txn  # noqa: E402
 
-TARGET = REPO / "session" / "umbriel-desktop.toml"
+TARGET = toml_txn.desktop_toml_path()
 
 # Map niri-style touchpad flag/value names used by Settings UI to Umbriel TOML keys.
 TP_FLAG_MAP = {

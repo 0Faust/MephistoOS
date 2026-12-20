@@ -22,8 +22,8 @@ import time
 import cairo
 
 CELL = 3
-CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "angelos/settings.json"
-PALETTE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "angelos/palette.json"
+CONFIG = Path(os.environ.get("MEPHISTO_CONFIG_DIR") or (Path.home() / ".config/mephistoos")) / "settings.json"
+PALETTE = Path(os.environ.get("MEPHISTO_CACHE_DIR") or (Path.home() / ".cache/mephistoos")) / "palette.json"
 NGO = {"accent": "#ff5cad", "accent2": "#b36bff", "accent3": "#4fe3ff", "title1": "#ff4fa3",
        "title2": "#7b4dff", "desk": "#1a0f24", "face": "#241432", "hi": "#ffd1e8", "lo": "#5b1a8f",
        "edge": "#07030b", "text": "#ffe1f1", "danger": "#ff2e7e", "yellow": "#ffe066"}

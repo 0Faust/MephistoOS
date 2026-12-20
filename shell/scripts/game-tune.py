@@ -45,8 +45,8 @@ from gametune_gpu import gpu_series  # noqa: E402
 
 SHELL = Path(__file__).resolve().parent.parent
 HOME = Path.home()
-CACHE = Path(os.environ.get("XDG_CACHE_HOME") or HOME / ".cache") / "angelos/game-tune"
-STATE = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state") / "angelos/game-tune"
+CACHE = Path(os.environ.get("MEPHISTO_CACHE_DIR") or (HOME / ".cache/mephistoos")) / "game-tune"
+STATE = Path(os.environ.get("MEPHISTO_STATE_DIR") or (HOME / ".local/state/mephistoos")) / "game-tune"
 DIGEST = SHELL / "data/protondb-digest.json.gz"
 PROFILES = SHELL / "data/game-profiles.json"
 AWACY = "https://raw.githubusercontent.com/AreWeAntiCheatYet/AreWeAntiCheatYet/HEAD/games.json"
@@ -1099,7 +1099,7 @@ SWITCH_SCRIPT = """#!/bin/sh
 # chosen for it (STATE/switch/<appid>, else …/default) with what MephistoOS adds to its start
 # (STATE/run/<appid>.env: VAR=value a line; …/<appid>.args: the game's flags, a line each)
 id="${SteamAppId:-${STEAM_COMPAT_APP_ID:-0}}"
-st="${XDG_STATE_HOME:-$HOME/.local/state}/angelos/game-tune"
+st="${MEPHISTO_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/mephistoos}/game-tune"
 dir="$(cat "$st/switch/$id" 2>/dev/null)"
 [ -n "$dir" ] && [ -x "$dir/proton" ] || dir="$(cat "$st/switch/default" 2>/dev/null)"
 [ -n "$dir" ] && [ -x "$dir/proton" ] || { echo "angelos-proton: no Proton chosen for $id" >&2; exit 1; }

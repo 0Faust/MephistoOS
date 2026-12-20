@@ -31,10 +31,9 @@ import qs.config
 // setting off — each when it
 // happens, told by Niri.desksThrown). Quiet in stream mode (StreamMode.quiet), but for the throw:
 // it is part of the show on stream (owner's call 27.10).
-// The Golden Gate skin has a pack of its own (macEvents, below): original Mac-like sounds in
-// data/sounds/macos (scripts/mac-sounds.py), yours of the same name in
-// ~/.local/share/mephistoos/sounds/macos first; its own switch, volume and volume "pop" switch
-// (Config.mac.sounds / soundVolume / volumeSound, Settings → Sound in Golden Gate).
+// The removed Golden Gate skin's pack (macEvents, below) is kept for saved settings: sounds in
+// data/sounds/macos, yours of the same name in ~/.local/share/mephistoos/sounds/macos first;
+// its own switch, volume and volume "pop" switch (Config.mac.sounds / soundVolume / volumeSound).
 // Settings → System sounds (SfxPage) tunes each one (Config.y2k.soundTweaks,
 // {event: {on, vol, sound, vary}}): on/off, its own volume, another event's sound
 // ("notify"), a classic one ("classic:icq", data/sounds/classic by scripts/classic-sounds.py, yours

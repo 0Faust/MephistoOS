@@ -13,7 +13,7 @@ REPO = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(REPO / "adapter"))
 import toml_txn  # noqa: E402
 
-TARGET = REPO / "session" / "umbriel-desktop.toml"
+TARGET = toml_txn.desktop_toml_path()
 DEFAULTS = {"passes": 3, "offset": 3.0, "noise": 0.018, "saturation": 1.0}
 LIMITS = {"passes": (0, 8), "offset": (0.5, 10.0), "noise": (0.0, 1.0), "saturation": (0.0, 2.0)}
 

@@ -17,7 +17,7 @@ owner/debug) is marked "owner": true — the search leaves it out for everyone e
 One about hardware (`visible: Laptop.has("lid")`) is marked "needs": "lid", its rows too —
 the search leaves it out on a machine without it (a desktop: no lid, no laptop keys).
 
-The result is kept in $XDG_CACHE_HOME/angelos/settings-index.json with the size and time of
+The result is kept in $XDG_CACHE_HOME/mephistoos/settings-index.json with the size and time of
 every page file (and of this script): Settings opening asks again each time, and while no page
 changed the answer comes from there instead of reading ~50 QML files anew.
 """
@@ -172,7 +172,7 @@ def main():
     files = []
     for d in dirs:
         files += [d] if d.is_file() else sorted(d.glob("*.qml"))
-    cache = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "angelos" / "settings-index.json"
+    cache = Path(os.environ.get("MEPHISTO_CACHE_DIR") or (Path.home() / ".cache/mephistoos")) / "settings-index.json"
     sig = signature(files)
     try:
         kept = json.loads(cache.read_text())

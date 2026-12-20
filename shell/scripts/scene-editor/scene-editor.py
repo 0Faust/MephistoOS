@@ -31,6 +31,7 @@ from urllib.parse import parse_qs, quote, urlparse
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
+SHELL = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 import scene_core as sc  # noqa: E402
 
