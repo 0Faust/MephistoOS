@@ -65,6 +65,11 @@ Singleton {
             "hint": I18n.t("показания в рамке Y2K-окна ", "the readings in a Y2K window frame, ") + I18n.exe("MephistoOS")
         },
         {
+            "id": "panels",
+            "name": I18n.t("Панели", "Panels"),
+            "hint": I18n.t("крупная эмблема слева и три панели в рамках справа: система, железо с ценой сетапа и что сейчас", "the big emblem on the left and three framed panels on the right: system, hardware with your gear priced, and live")
+        },
+        {
             "id": "mini",
             "name": I18n.t("Мини", "Mini"),
             "hint": I18n.t("без картинки: восемь строк и цена сетапа, для маленьких терминалов", "no picture: eight lines and the price of your gear, for small terminals")
@@ -109,6 +114,7 @@ Singleton {
             "dim": Theme.hex(Theme.textDim),
             "pink": Theme.hex(Theme.mix(Theme.accent, "#ffffff", 0.35)),
             "lilac": Theme.hex(Theme.mix(Theme.accent2, "#ffffff", 0.35)),
+            "text": Theme.hex(Theme.text),
             "windowTitle": I18n.exe("MephistoOS"),     // the window style's title: MephistoOS.exe / .sh / .bin
             "lang": I18n.english ? "en" : "ru"      // the words in the pictures (the receipt, her lines)
         })

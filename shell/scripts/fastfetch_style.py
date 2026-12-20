@@ -23,6 +23,7 @@ gear with its price (scripts/gear.py): that's what people giggle at, never leave
            printed onto it (each paper line leaves the cursor at its margin), ИТОГО at the end
   stream   the emblem on a LIVE webcam, the readings as the chat, the gear as superchats
   window   the emblem and the readings in a Y2K window frame
+  panels   the big emblem and the readings in framed boxes: System, Hardware (the gear priced), Live
   mini     no picture: eight lines
 
 In hell (scripts/terminal-hell.py, --hell): the same style in the circle — its sigil instead
@@ -32,6 +33,7 @@ demon, the receipt turns into a contract for the soul. The words follow "lang" (
 in --colors (or in --hell).
 """
 import argparse
+import base64
 import json
 import os
 from pathlib import Path
@@ -73,7 +75,8 @@ end
 MARK = "// MephistoOS fastfetch style:"
 # the config the dotfiles shipped before the styles: ours to replace
 SHIPPED = "NEEDY GIRL OVERDOSE: KAngel's winged heart"
-STYLES = ("compact", "angel", "helper", "receipt", "passport", "scroll", "bios", "stream", "window", "mini")
+STYLES = ("compact", "angel", "helper", "receipt", "passport", "scroll", "bios", "stream", "window", "panels", "mini")
+PANELS_HEIGHT = 30      # the lines the panels style's boxes take (scripts/fastfetch_panels.py)
 # the styles printed on a sheet the logo draws (paper_picture): fastfetch writes onto it
 PAPERS = ("receipt", "scroll", "bios")
 GEAR = "python3 " + str(HERE / "gear.py")
@@ -352,6 +355,11 @@ def picture(style, emblem_rows, emblem_pal, colors, hell, emblem=""):
     if style == "mini" or style in PAPERS:
         return None
     accent, title = colors.get("accent", "#ff6fb0"), colors.get("accent2", "#c9b6ff")
+    if style == "panels":
+        # the emblem at twice the size; config() centres it on the boxes' height
+        pal = (hell or {}).get("palette") or emblem_pal
+        art, w = half_blocks(scaled(emblem_rows, 2), pal)
+        return logo_text(art, w, [])[:3] + ({"layers": [], "texts": []},)
     lang = colors.get("lang") or (hell or {}).get("lang") or "ru"
     if style == "helper":
         who = "demon" if hell else "angel"
@@ -506,6 +514,18 @@ def modules(style, colors, hell):
         # (fastfetch prints the blank key " " as a space when keys have a width)
         fmt = side + "{#%s}{word:%d}{#}{name}  {#%s}{price}" % (sgr(accent, True), keyw - 1, sgr(gold, True))
         return [{"type": "command", "key": " ", "text": gear(fmt, nth=i, lang=lang)} for i in range(SLOTS)]
+
+    if style == "panels":
+        # the picture is the logo; the boxes are one command that pads every line itself
+        def b64(value):
+            return base64.b64encode(json.dumps(value, ensure_ascii=False).encode()).decode()
+        args = [sys.executable, str(HERE / "fastfetch_panels.py"), "--colors-b64", b64(dict(colors, lang=lang))]
+        if hell:
+            slim = {k: hell.get(k) for k in ("keys", "title", "dim", "palette", "circleWord", "roman", "name", "lang") if hell.get(k) is not None}
+            args += ["--hell-b64", b64(slim)]
+        # fastfetch keeps a multi-line command result beside the picture only on its first
+        # line, so each of the screen's lines is a one-line command of its own
+        return [{"type": "command", "key": " ", "text": shlex.join(args + ["--line", str(i)])} for i in range(PANELS_HEIGHT)]
 
     if style == "mini":
         head = "{#%s}%s MephistoOS{#} {#%s}·{#} {user-name}@{host-name}" % (sgr(accent, True), "⛧" if hell else "♡", sgr(dim))
@@ -742,9 +762,11 @@ def config(style, colors, logo, hell=None):
     if logo:
         path, w, h = logo
         # (the window's frame is a gap of its own: two columns, so a circle's long keys still fit 80)
-        pad = {"top": 1 if style not in ("window", "stream") + PAPERS else 0, "left": 1, "right": 2 if style == "window" else 3}
+        pad = {"top": 1 if style not in ("window", "stream", "panels") + PAPERS else 0, "left": 1, "right": 2 if style in ("window", "panels") else 3}
         if style in PAPERS:
             pad["right"] = 0        # the text goes onto the paper (the logo puts the cursor there)
+        if style == "panels":
+            pad["top"] = max(0, (PANELS_HEIGHT - h) // 2 + 2)   # the emblem centred on the boxes
         cfg["logo"] = {"type": "file-raw", "source": str(path), "width": w, "height": h, "padding": pad}
     else:
         cfg["logo"] = {"type": "none"}
@@ -785,7 +807,7 @@ def render_all(style, colors, emblem_rows, emblem_pal, logo_path, hell=None, emb
         cfg = config(style, colors, (logo_path, pic[1], pic[2]) if pic else None, hell)
     head = "%s %s\n// Written by MephistoOS (Settings → System → fastfetch). Pick \"own\" there and this file\n// is yours again (the one you had first is config.before-angelos.jsonc).\n" % (MARK, style)
     spec = None
-    if pic and seconds > 0:
+    if pic and seconds > 0 and (pic[3]["layers"] or pic[3]["texts"]):
         pad = cfg["logo"].get("padding", {})
         top, left = pad.get("top", 0), pad.get("left", 0)
         moving = pic[3]
