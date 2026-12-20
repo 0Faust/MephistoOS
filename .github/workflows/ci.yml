@@ -16,6 +16,10 @@ jobs:
           python-version: "3.12"
       - name: Python syntax
         run: python3 -m py_compile adapter/*.py shell/scripts/*.py shell/tests/*.py
+      - name: Ruff (undefined names)
+        run: |
+          python3 -m pip install --quiet ruff
+          ruff check --select E9,F63,F7,F82 adapter shell/scripts shell/tests
       - name: Bash syntax
         run: |
           find . -path ./.git -prune -o -name '*.sh' -print0 | xargs -0 -n1 bash -n

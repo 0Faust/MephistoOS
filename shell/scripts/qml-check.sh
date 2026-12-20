@@ -22,7 +22,7 @@
 # removed `style`, and all four parts of the UI self-test failed to load). Their errors don't stop a
 # restart (exit 3): the shell itself is fine.
 set -u
-SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+SCRIPT_DIR="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
 SRC="${1:-$SCRIPT_DIR/..}"
 [ -d "$SRC" ] || { echo "qml-check: shell directory not found: $SRC" >&2; exit 2; }
 [ -f "$SRC/shell.qml" ] || { echo "qml-check: no shell.qml in $SRC" >&2; exit 2; }
