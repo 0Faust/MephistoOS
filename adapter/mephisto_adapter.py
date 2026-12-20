@@ -36,7 +36,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-EVENTS = ["windows", "workspaces", "outputs", "theme", "keyboard_layout"]
+EVENTS = ["windows", "workspaces", "outputs", "theme", "keyboard_layout", "submap", "screencast"]
 THEMES = ("classic", "relic", "mephisto", "serp")
 DEFAULT_THEME = "classic"
 STATE_VERSION = 1
@@ -173,6 +173,14 @@ ALLOWED_ACTIONS = {
     "zoom-in",
     "zoom-out",
     "zoom-reset",
+    "submap",
+    "window-set-region",
+    "screencast-clear",
+    "screencast-follow-output",
+    "screencast-follow-stop",
+    "screencast-follow-window",
+    "screencast-set-output",
+    "screencast-set-window",
     "effect-border-set",
     "effect-border-cycle",
     "effect-border-reset",
@@ -264,6 +272,8 @@ class Adapter:
         self.outputs: list[Any] = []
         self.compositor_theme: dict[str, Any] | None = None
         self.keyboard_layouts: dict[str, Any] | None = None
+        self.submap: str = ""
+        self.screencast: dict[str, Any] | None = None
         self.connected = False
         self.started_at = time.time()
         self.updated_at = self.started_at
@@ -318,10 +328,21 @@ class Adapter:
             "serp": ("#89B4FAFF", "#313244FF", "#1E1E2EFF"),
         }
         focused, unfocused, outer = colors.get(self.theme, colors["classic"])
+        tab_colors = {
+            "classic": ("#B3779FFF", "#17141FFF", "#262230FF", "#C4B9CEFF"),
+            "relic": ("#E5B34BFF", "#1C090EFF", "#2B060DFF", "#E5C9A8FF"),
+            "mephisto": ("#F4742AFF", "#0C0606FF", "#181113FF", "#F2E8DEFF"),
+            "serp": ("#89B4FAFF", "#1E1E2EFF", "#1E1E2EFF", "#CDD6F4FF"),
+        }
+        tab_active, tab_active_text, tab_bg, tab_text = tab_colors.get(self.theme, tab_colors["classic"])
         for key, value in (
             ("colors.border.focused", focused),
             ("colors.border.unfocused", unfocused),
             ("colors.border.outer", outer),
+            ("colors.tab_bar.active", tab_active),
+            ("colors.tab_bar.active_text", tab_active_text),
+            ("colors.tab_bar.background", tab_bg),
+            ("colors.tab_bar.text", tab_text),
         ):
             try:
                 await self._request({"cmd": "config-set", "args": [key, f'"{value}"']})
@@ -343,6 +364,8 @@ class Adapter:
             "theme": self.theme,
             "compositor_theme": self.compositor_theme,
             "keyboard_layouts": self.keyboard_layouts,
+            "submap": self.submap,
+            "screencast": self.screencast,
             "focused_window": focused,
             "active_workspace": active,
             "windows": self.windows,
@@ -437,6 +460,16 @@ class Adapter:
             self.compositor_theme = data
         elif event == "keyboard_layout" and isinstance(data, dict):
             self.keyboard_layouts = data
+        elif event == "submap":
+            if isinstance(data, str):
+                self.submap = "" if data in ("", "default", "reset") else data
+            elif isinstance(data, dict):
+                name = str(data.get("name") or data.get("submap") or "")
+                self.submap = "" if name in ("", "default", "reset") else name
+            else:
+                self.submap = ""
+        elif event == "screencast":
+            self.screencast = data if isinstance(data, dict) else None
         else:
             return
         self._mark_dirty()
@@ -593,6 +626,27 @@ class Adapter:
             pad = message.get("scratchpad")
             if isinstance(pad, str) and pad.strip():
                 request["scratchpad"] = pad.strip()
+        elif action == "submap":
+            name = str(message.get("name", "reset")).strip() or "reset"
+            request["args"] = [name]
+        elif action == "window-set-region":
+            region = str(message.get("region", "")).strip()
+            if region not in ("left", "right", "top", "bottom", "top_left", "top_right", "bottom_left", "bottom_right"):
+                raise ValueError(f"unknown region: {region}")
+            request["args"] = [region]
+        elif action == "screencast-set-window":
+            window_id = message.get("window")
+            if window_id not in (None, ""):
+                wid = str(window_id)
+                if not self._known_window(wid):
+                    raise ValueError(f"unknown window: {wid}")
+                request["args"] = [wid]
+        elif action == "screencast-set-output":
+            output = message.get("output")
+            if isinstance(output, str) and output.strip():
+                request["args"] = [output.strip()]
+        elif action in ("screencast-clear", "screencast-follow-output", "screencast-follow-stop", "screencast-follow-window"):
+            pass
         elif action == "layout-toggle-split":
             pass
         elif action in ("spawn", "spawn-floating"):
@@ -736,6 +790,53 @@ class Adapter:
                 await self._send(writer, {"type": "error", "request": action, "error": str(error)})
                 return
             await self._send(writer, {"type": "ack", "request": action})
+        elif kind == "config-set":
+            key = str(message.get("key", "")).strip()
+            value = str(message.get("value", "")).strip()
+            if not key or not value:
+                await self._send(writer, {"type": "error", "request": "config-set", "error": "key and value required"})
+                return
+            try:
+                await self._request({"cmd": "config-set", "args": [key, value]})
+            except (TimeoutError, ValueError, RuntimeError, OSError) as error:
+                await self._send(writer, {"type": "error", "request": "config-set", "error": str(error)})
+                return
+            await self._send(writer, {"type": "ack", "request": "config-set", "key": key})
+        elif kind == "config-unset":
+            key = str(message.get("key", "")).strip()
+            if not key:
+                await self._send(writer, {"type": "error", "request": "config-unset", "error": "key required"})
+                return
+            try:
+                await self._request({"cmd": "config-unset", "args": [key]})
+            except (TimeoutError, ValueError, RuntimeError, OSError) as error:
+                await self._send(writer, {"type": "error", "request": "config-unset", "error": str(error)})
+                return
+            await self._send(writer, {"type": "ack", "request": "config-unset", "key": key})
+        elif kind == "output-create":
+            name = str(message.get("name", "")).strip()
+            mode = str(message.get("mode", "")).strip()
+            if not name:
+                await self._send(writer, {"type": "error", "request": "output-create", "error": "name required"})
+                return
+            args = [name, mode] if mode else [name]
+            try:
+                await self._request({"cmd": "output-create", "args": args})
+            except (TimeoutError, ValueError, RuntimeError, OSError) as error:
+                await self._send(writer, {"type": "error", "request": "output-create", "error": str(error)})
+                return
+            await self._send(writer, {"type": "ack", "request": "output-create", "name": name})
+        elif kind == "output-destroy":
+            name = str(message.get("name", "")).strip()
+            if not name:
+                await self._send(writer, {"type": "error", "request": "output-destroy", "error": "name required"})
+                return
+            try:
+                await self._request({"cmd": "output-destroy", "args": [name]})
+            except (TimeoutError, ValueError, RuntimeError, OSError) as error:
+                await self._send(writer, {"type": "error", "request": "output-destroy", "error": str(error)})
+                return
+            await self._send(writer, {"type": "ack", "request": "output-destroy", "name": name})
         else:
             await self._send(writer, {"type": "error", "error": f"unknown message type: {kind}"})
 

@@ -121,8 +121,27 @@ natural_scroll = true
 "Mod+Alt+V" = { action = "window-focus-switch-floating", repeat = false }
 "Mod+Alt+Space" = { action = "workspace-set-layout toggle scrolling dwindle master stacking", repeat = false }
 "Mod+Ctrl+Shift+M" = { action = "workspace-set-layout toggle scrolling dwindle master stacking", repeat = false }
-"Mod+Grave" = { action = "scratchpad-toggle", repeat = false }
-"Mod+Shift+Grave" = { action = "window-toggle-scratchpad", repeat = false }
+"Mod+Grave" = { action = "scratchpad-toggle main", repeat = false }
+"Mod+Shift+Grave" = { action = "window-toggle-scratchpad main", repeat = false }
+"Mod+Alt+Grave" = { action = "scratchpad-toggle terminal", repeat = false }
+"Mod+Ctrl+Equal" = "zoom-in"
+"Mod+Ctrl+Minus" = "zoom-out"
+"Mod+Ctrl+0" = "zoom-reset"
+"Mod+Alt+M" = { action = "submap resize", repeat = false }
+
+# ─── Resize Submap (Mod+Alt+M → arrows/hjkl resize, Esc/Enter exit) ───
+"h" = { action = "window-modify-primary-extent -0.04", submap = "resize" }
+"l" = { action = "window-modify-primary-extent +0.04", submap = "resize" }
+"k" = { action = "window-modify-secondary-extent -0.04", submap = "resize" }
+"j" = { action = "window-modify-secondary-extent +0.04", submap = "resize" }
+"Left" = { action = "window-modify-primary-extent -0.04", submap = "resize" }
+"Right" = { action = "window-modify-primary-extent +0.04", submap = "resize" }
+"Up" = { action = "window-modify-secondary-extent -0.04", submap = "resize" }
+"Down" = { action = "window-modify-secondary-extent +0.04", submap = "resize" }
+"c" = { action = "window-center", submap = "resize", repeat = false }
+"f" = { action = "window-toggle-floating", submap = "resize", repeat = false }
+"Escape" = { action = "submap reset", submap = "resize", repeat = false }
+"Return" = { action = "submap reset", submap = "resize", repeat = false }
 
 # ─── Workspaces 1..9 & Previous ───
 "Mod+O" = { action = "workspace-focus-last", repeat = false }
@@ -209,6 +228,22 @@ kind = "animation"
 shader = "shaders/mephisto_win_out/shader.glsl"
 palette = true
 
+[effects.preset.mephisto_border]
+kind = "border"
+shader = "shaders/mephisto_border/shader.glsl"
+palette = true
+padding = 16
+speed = 1.0
+
+[effects.preset.mephisto_border.light]
+spread = 32
+intensity = 0.9
+threshold = 0.45
+
+[effects.preset.mephisto_crt]
+kind = "screen"
+shader = "shaders/mephisto_crt/shader.glsl"
+
 [output.eDP-1]
 mode = "1920x1080@144"
 
@@ -262,3 +297,23 @@ dim = 0.35
 
 [overview]
 background_blur = false
+
+[appearance.tab_bar]
+visible = true
+hide_when_single = true
+height = 24
+position = "top"
+style = "titles"
+
+[[scratchpad]]
+name = "main"
+sticky = false
+modal = true
+proportional_size = true
+
+[[scratchpad]]
+name = "terminal"
+spawn_when_empty = "kitty --single-instance"
+sticky = true
+modal = false
+proportional_size = true

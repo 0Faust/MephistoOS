@@ -57,6 +57,8 @@ Singleton {
     property var keyboardLayouts: []
     property int currentLayout: 0
     property bool overviewOpen: false
+    property string submap: ""
+    property var screencast: null
 
     readonly property string focusedOutput: {
         const ws = allWorkspaces.find(w => w.is_focused) || workspaces.find(w => w.is_focused);
@@ -223,6 +225,9 @@ Singleton {
             }
         }
 
+        submap = typeof message.submap === "string" ? message.submap : "";
+        screencast = message.screencast && typeof message.screencast === "object" ? message.screencast : null;
+
         ready = true;
         if (first)
             windowsReset();
@@ -250,6 +255,43 @@ Singleton {
         if (theme !== "classic" && theme !== "relic" && theme !== "mephisto" && theme !== "serp")
             return;
         _send({ "type": "theme-set", "theme": theme });
+    }
+
+    // ---- Umbriel 1.1.0 native capabilities ----
+    function setSubmap(name) {
+        _action("submap", { "name": name || "reset" });
+    }
+    function zoomIn() { _action("zoom-in"); }
+    function zoomOut() { _action("zoom-out"); }
+    function zoomReset() { _action("zoom-reset"); }
+    function toggleTabbed() { _action("column-toggle-tabbed"); }
+    function toggleTabBar() { _action("column-toggle-tab-bar"); }
+    function screencastSetWindow(id) {
+        const raw = id !== undefined && id !== null ? _origId[id] : "";
+        _action("screencast-set-window", raw ? { "window": raw } : {});
+    }
+    function screencastSetOutput(name) {
+        _action("screencast-set-output", name ? { "output": name } : {});
+    }
+    function screencastFollowWindow() { _action("screencast-follow-window"); }
+    function screencastFollowOutput() { _action("screencast-follow-output"); }
+    function screencastFollowStop() { _action("screencast-follow-stop"); }
+    function screencastClear() { _action("screencast-clear"); }
+    function effectBorderSet(name) { _action("effect-border-set", { "name": name }); }
+    function effectBorderReset() { _action("effect-border-reset"); }
+    function effectScreenSet(name) { _action("effect-screen-set", { "name": name }); }
+    function effectScreenReset() { _action("effect-screen-reset"); }
+    function umbrielConfigSet(key, value) {
+        _send({ "type": "config-set", "key": String(key), "value": String(value) });
+    }
+    function umbrielConfigUnset(key) {
+        _send({ "type": "config-unset", "key": String(key) });
+    }
+    function createVirtualOutput(name, mode) {
+        _send({ "type": "output-create", "name": String(name), "mode": String(mode || "") });
+    }
+    function destroyVirtualOutput(name) {
+        _send({ "type": "output-destroy", "name": String(name) });
     }
 
     property var _warnedActions: ({})

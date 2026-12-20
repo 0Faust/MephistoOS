@@ -1549,6 +1549,148 @@ CatPage {
             }
         }
     }
+    CatGroup {
+        name: "umbriel-native"
+        title: I18n.t("Umbriel 1.1 · GPU-эффекты и возможности", "Umbriel 1.1 · GPU Effects & Native Tools")
+        icon: "sparkle"
+        CatCustom {
+            label: I18n.t("GPU-шейдер рамки окна", "GPU window border shader")
+            hint: I18n.t("Аппаратный шейдер UmbrielFX для активного окна (мгновенно, без перезапуска)", "Hardware UmbrielFX shader on the focused window border (live, zero reload)")
+            CatBox {
+                Flow {
+                    width: parent.width
+                    spacing: Theme.u * 2
+                    PxButton {
+                        compact: true
+                        text: I18n.t("Стандартная", "Default")
+                        onClicked: Niri.effectBorderReset()
+                    }
+                    PxButton {
+                        compact: true
+                        icon: "sparkle"
+                        text: I18n.t("Mephisto Glow", "Mephisto Glow")
+                        onClicked: Niri.effectBorderSet("mephisto_border")
+                    }
+                }
+            }
+        }
+        CatCustom {
+            label: I18n.t("GPU-шейдер экрана", "GPU screen shader")
+            hint: I18n.t("Пост-обработка всего экрана на GPU (0% CPU)", "Full-screen GPU post-processing (0% CPU)")
+            CatBox {
+                Flow {
+                    width: parent.width
+                    spacing: Theme.u * 2
+                    PxButton {
+                        compact: true
+                        text: I18n.t("Выкл", "Off")
+                        onClicked: Niri.effectScreenReset()
+                    }
+                    PxButton {
+                        compact: true
+                        icon: "monitor"
+                        text: I18n.t("Ретро CRT", "Retro CRT")
+                        onClicked: Niri.effectScreenSet("mephisto_crt")
+                    }
+                }
+            }
+        }
+        CatCustom {
+            label: I18n.t("Умные скратчпады, вкладки и режим размера", "Smart scratchpads, tabs & resize mode")
+            hint: I18n.t("Mod+Alt+~ терминал · Mod+~ общий · Mod+W вкладки · Mod+Alt+M режим размера · Mod+Ctrl+=/−/0 GPU-зум", "Mod+Alt+~ terminal · Mod+~ main · Mod+W tabs · Mod+Alt+M resize mode · Mod+Ctrl+=/−/0 GPU zoom")
+            CatBox {
+                Flow {
+                    width: parent.width
+                    spacing: Theme.u * 2
+                    PxButton {
+                        compact: true
+                        text: I18n.t("Терминал (~)", "Terminal (~)")
+                        onClicked: Niri.toggleScratchpad("terminal")
+                    }
+                    PxButton {
+                        compact: true
+                        text: I18n.t("Вкладки (Mod+W)", "Tabs (Mod+W)")
+                        onClicked: Niri.toggleTabbed()
+                    }
+                    PxButton {
+                        compact: true
+                        text: I18n.t("Режим размера", "Resize mode")
+                        onClicked: Niri.setSubmap("resize")
+                    }
+                    PxButton {
+                        compact: true
+                        text: "Zoom +"
+                        onClicked: Niri.zoomIn()
+                    }
+                    PxButton {
+                        compact: true
+                        text: "Zoom −"
+                        onClicked: Niri.zoomOut()
+                    }
+                    PxButton {
+                        compact: true
+                        text: "100%"
+                        onClicked: Niri.zoomReset()
+                    }
+                }
+            }
+        }
+        CatCustom {
+            label: I18n.t("Динамический Screencast", "Dynamic screencast")
+            hint: I18n.t("Переключает транслируемое окно или экран на лету без перезапуска OBS/Discord", "Switches the shared window or output on the fly without restarting OBS/Discord")
+            CatBox {
+                Flow {
+                    width: parent.width
+                    spacing: Theme.u * 2
+                    PxButton {
+                        compact: true
+                        text: I18n.t("Следовать за окном", "Follow window")
+                        onClicked: Niri.screencastFollowWindow()
+                    }
+                    PxButton {
+                        compact: true
+                        text: I18n.t("Следовать за экраном", "Follow output")
+                        onClicked: Niri.screencastFollowOutput()
+                    }
+                    PxButton {
+                        compact: true
+                        text: I18n.t("Закрепить цель", "Lock target")
+                        onClicked: Niri.screencastFollowStop()
+                    }
+                    PxButton {
+                        compact: true
+                        text: I18n.t("Пауза / очистить", "Pause / clear")
+                        onClicked: Niri.screencastClear()
+                    }
+                }
+            }
+        }
+        CatCustom {
+            label: I18n.t("Виртуальный монитор и Global Shortcuts", "Virtual output & Global Shortcuts")
+            hint: I18n.t("Виртуальный экран 1920×1080@60 (для Sunshine/Moonlight/OBS) и редактор глобальных хоткеев Wayland", "Virtual 1920×1080@60 display (for Sunshine/Moonlight/OBS) and Wayland Global Shortcuts editor")
+            CatBox {
+                Flow {
+                    width: parent.width
+                    spacing: Theme.u * 2
+                    PxButton {
+                        compact: true
+                        text: I18n.t("Создать VIRTUAL-1", "Create VIRTUAL-1")
+                        onClicked: Niri.createVirtualOutput("VIRTUAL-1", "1920x1080@60")
+                    }
+                    PxButton {
+                        compact: true
+                        text: I18n.t("Удалить VIRTUAL-1", "Destroy VIRTUAL-1")
+                        onClicked: Niri.destroyVirtualOutput("VIRTUAL-1")
+                    }
+                    PxButton {
+                        compact: true
+                        text: I18n.t("Global Shortcuts…", "Global Shortcuts…")
+                        onClicked: Quickshell.execDetached(["umbriel", "global-shortcuts-configure"])
+                    }
+                }
+            }
+        }
+    }
     CatNote {
         text: WindowConfig.log
         dim: true

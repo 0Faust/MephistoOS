@@ -73,6 +73,10 @@ ShellRoot {
         active: !Serp.on
         sourceComponent: Osd {}
     }
+    LazyLoader {
+        active: Niri.submap !== "" || !!(Niri.screencast && (Niri.screencast.active || Niri.screencast.target || Niri.screencast.state === "active"))
+        UmbrielHud {}
+    }
     Lock {}
     DemoBanner {}
     IslandProbe {}
