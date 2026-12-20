@@ -19,7 +19,7 @@ import time
 import tomllib
 
 CODEX = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
-CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "angelos/codex-scan.json"
+CACHE = Path(os.environ.get("MEPHISTO_CACHE_DIR") or (Path.home() / ".cache/mephistoos")) / "codex-scan.json"
 DAYS = 8
 LIVE_WINDOW = 30 * 60
 KEEP = ("\"token_count\"", "\"session_meta\"", "\"turn_context\"", "\"task_started\"", "\"task_complete\"")

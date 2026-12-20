@@ -17,8 +17,8 @@ import shutil
 import subprocess
 from pathlib import Path
 
-STATE = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "angelos" / "logs"
-UNITS = ["angelos.service", "niri.service", "mem-janitor.service"]
+STATE = Path(os.environ.get("MEPHISTO_STATE_DIR") or (Path.home() / ".local/state/mephistoos")) / "logs"
+UNITS = ["mephistoos.service", "niri.service", "mem-janitor.service"]
 
 
 def day_log(day):

@@ -3,7 +3,7 @@
 
   fonts.py list             -> JSON catalog with installed state
   fonts.py install <id>     -> download, verify SHA-256, install into
-                               ~/.local/share/fonts/angelos/<id>/, fc-cache
+                               ~/.local/share/fonts/mephistoos/<id>/, fc-cache
   fonts.py remove <id>      -> delete a font installed by this script
 
 Downloads come only from the pinned HTTPS URLs below and must match their
@@ -22,7 +22,7 @@ import tempfile
 import urllib.request
 import zipfile
 
-FONT_DIR = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share")) / "fonts/angelos"
+FONT_DIR = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share")) / "fonts/mephistoos"
 MAX_DOWNLOAD = 8 * 1024 * 1024
 GF = "https://raw.githubusercontent.com/google/fonts/main/ofl/"
 

@@ -45,19 +45,21 @@ DATA = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share")
 STRATA = CONFIG / "strata"
 ACTIONS = STRATA / "actions"
 SETTINGS = STRATA / "settings.toml"
+MEPHISTO_CONFIG = Path(os.environ.get("MEPHISTO_CONFIG_DIR") or (CONFIG / "mephistoos"))
+MEPHISTO_DATA = Path(os.environ.get("MEPHISTO_DATA_DIR") or (DATA / "mephistoos"))
 STATE = Path(os.environ.get("MEPHISTO_STATE_DIR") or (HOME / ".local/state/mephistoos"))
 BEFORE = STATE / "strata-before.json"
 BACKUPS = STATE / "backups"
 DESKTOP = "io.github.lgse.Strata.desktop"
-ENVD = CONFIG / "environment.d/angelos-strata-icons.conf"
-OVERLAY = ":".join(f"/io/github/lgse/Strata/icons/{res}={DATA}/angelos/strata-icons/{own}"
+ENVD = CONFIG / "environment.d/mephistoos-strata-icons.conf"
+OVERLAY = ":".join(f"/io/github/lgse/Strata/icons/{res}={MEPHISTO_DATA}/strata-icons/{own}"
                    for res, own in (("scalable/actions", "actions"), ("catppuccin", "catppuccin")))
 VIDEO = ["mp4", "mkv", "mov", "avi", "mxf", "webm", "ts", "mts", "m2ts", "flv", "wmv", "mpg", "mpeg", "m4v", "3gp"]
 
 
 def ru():
     try:
-        lang = (json.loads((CONFIG / "angelos/settings.json").read_text()).get("appearance") or {}).get("language")
+        lang = (json.loads((MEPHISTO_CONFIG / "settings.json").read_text()).get("appearance") or {}).get("language")
     except (OSError, ValueError, AttributeError):
         lang = None
     return (lang or os.environ.get("LANG", "ru")).startswith("ru")
@@ -344,7 +346,7 @@ def terminal_argv(term, folder):
 
 def terminal(path):
     try:
-        name = (json.loads((CONFIG / "angelos/settings.json").read_text()).get("system") or {}).get("terminal") or ""
+        name = (json.loads((MEPHISTO_CONFIG / "settings.json").read_text()).get("system") or {}).get("terminal") or ""
     except (OSError, ValueError, AttributeError):
         name = ""
     search = os.environ.get("PATH", "") + os.pathsep + str(HOME / ".local/bin")

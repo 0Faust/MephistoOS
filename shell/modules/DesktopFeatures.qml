@@ -125,7 +125,7 @@ Scope {
     Component.onCompleted: {
         ThemeExport.signature; // wake the template exporter
         PaletteGenerator.auto; // follow wallpaper colours from startup
-        Fonts.files; // register fonts installed into ~/.local/share/fonts/angelos
+        Fonts.files; // register fonts installed into ~/.local/share/fonts/mephistoos
         Outputs.monitorFile; // monitors nobody picked a mode for: their full refresh rate, not niri's 60 Hz
         WorkspaceAnim.current; // control socket for `angelos ws`
         Sounds.ready; // Y2K sound pack (generated on first use)

@@ -218,8 +218,8 @@ class Recovery:
             shutil.rmtree(old)
 
     def language(self):
-        config = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
-        language = os.environ.get("MEPHISTO_LANG") or read(config / "angelos/settings.json").get(
+        config = Path(os.environ.get("MEPHISTO_CONFIG_DIR") or (Path.home() / ".config/mephistoos"))
+        language = os.environ.get("MEPHISTO_LANG") or read(config / "settings.json").get(
             "appearance", {}
         ).get("language")
         if language in {"ru", "en"}:
@@ -304,11 +304,11 @@ def journal(invocation, unit):
 
 def main():
     source = Path(__file__).resolve().parents[1]
-    runtime = Path(os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")) / "angelos"
-    state = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local/state")) / "angelos/qs-recovery"
+    runtime = Path(os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")) / "mephistoos"
+    state = Path(os.environ.get("MEPHISTO_STATE_DIR") or (Path.home() / ".local/state/mephistoos")) / "qs-recovery"
     rec = Recovery(source, runtime / "qs-recovery", state)
     invocation = os.environ.get("INVOCATION_ID", "")
-    unit = os.environ.get("MEPHISTO_UNIT", "angelos.service")
+    unit = os.environ.get("MEPHISTO_UNIT", "mephistoos.service")
     command, *args = sys.argv[1:]
     if command == "begin":
         selected = rec.begin(invocation)

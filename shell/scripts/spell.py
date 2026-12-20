@@ -35,7 +35,7 @@ from pathlib import Path
 RU = os.environ.get("MEPHISTO_LANG", "ru") != "en"
 HERE = Path(__file__).resolve().parent
 CATALOG = HERE.parent / "data" / "spell-langs.json"
-USER_DIR = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "angelos" / "spell"
+USER_DIR = Path(os.environ.get("MEPHISTO_DATA_DIR") or (Path.home() / ".local/share/mephistoos")) / "spell"
 WORDS = Path(os.environ.get("MEPHISTO_CONFIG_DIR") or (Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "mephistoos")) / "spell-words.txt"
 SYSTEM_DIRS = [Path(p) for p in os.environ.get("MEPHISTO_SPELL_SYSTEM", "/usr/share/hunspell:/usr/share/myspell/dicts").split(":") if p]
 CODE_RE = re.compile(r"[A-Za-z]{2,3}(?:[-_][A-Za-z0-9]{2,8})*\Z")

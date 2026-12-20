@@ -135,7 +135,7 @@ class EqBridge:
         flatpak = Path.home() / ".var/app/com.github.wwmm.easyeffects"
         native = Path.home() / ".local/share/easyeffects"
         # kept across reboots: PipeWire remembers that the app plays into EasyEffects too
-        state_home = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state")
+        state_home = Path(os.environ.get("MEPHISTO_STATE_DIR") or (Path.home() / ".local/state/mephistoos"))
         self.socket_path = Path(socket_path or self.discover_socket(
             os.environ.get("XDG_RUNTIME_DIR", "/tmp"), flatpak.exists()))
         self.preset_dir = Path(preset_dir or (
@@ -145,7 +145,7 @@ class EqBridge:
             flatpak / "config/easyeffects/db/easyeffectsrc"
             if flatpak.exists() else Path.home() / ".config/easyeffects/db/easyeffectsrc"
         ))
-        self.route_state_path = Path(route_state_path or state_home / "angelos/eq-route.json")
+        self.route_state_path = Path(route_state_path or state_home / "eq-route.json")
         self.command_runner = command_runner or subprocess.run
 
     def _run(self, *args):

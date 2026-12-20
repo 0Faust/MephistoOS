@@ -44,7 +44,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE.parent / "data/premium-gear.json"
-MINE = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "angelos/gear.json"
+MINE = Path(os.environ.get("MEPHISTO_CONFIG_DIR") or (Path.home() / ".config/mephistoos")) / "gear.json"
 KINDS = ["keyboard", "mouse", "mic", "xlr", "headphones", "other"]
 HID, AUDIO = "03", "01"
 

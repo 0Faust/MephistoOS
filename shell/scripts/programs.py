@@ -49,7 +49,7 @@ DATA_DIRS = [DATA_HOME] + [Path(d) for d in (os.environ.get("XDG_DATA_DIRS") or 
 LANG = (os.environ.get("MEPHISTO_LANG") or os.environ.get("LANG") or "en")[:2].lower()
 RU = LANG == "ru"
 CACHE = Path("/var/cache/pacman/pkg")
-STATE_DIR = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state") / "angelos"
+STATE_DIR = Path(os.environ.get("MEPHISTO_STATE_DIR") or (HOME / ".local/state/mephistoos"))
 REMOVED = STATE_DIR / "removed-packages.txt"
 BLOAT = HERE.parent / "data/bloat.json"
 
@@ -430,9 +430,9 @@ def cleanup(what):
 # ── «Лишнее»: what came along and MephistoOS never calls (data/bloat.json) ──────────
 
 def settings():
-    base = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config")
+    base = Path(os.environ.get("MEPHISTO_CONFIG_DIR") or (HOME / ".config/mephistoos"))
     try:
-        return json.loads((base / "angelos/settings.json").read_text())
+        return json.loads((base / "settings.json").read_text())
     except (OSError, ValueError):
         return {}
 

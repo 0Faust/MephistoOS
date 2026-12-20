@@ -551,15 +551,15 @@ def extras_of(hints, w, h):
 
 def hints_of(path):
     """The scene of the picture (and its mtime) or ({}, 0): the user's own from the scene editor
-    ($XDG_DATA_HOME/angelos/scenes/<name>.<hash>.scene.json, for pictures it can't write next to),
+    ($MEPHISTO_DATA_DIR/scenes/<name>.<hash>.scene.json, for pictures it can't write next to),
     else the one next to the picture (<name>.scene.json: the author's, or the user's)."""
     p = Path(path)
-    data = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
+    data = Path(os.environ.get("MEPHISTO_DATA_DIR") or (Path.home() / ".local/share/mephistoos"))
     try:
         tag = hashlib.sha1(str(p.resolve()).encode()).hexdigest()[:10]
     except OSError:
         tag = ""
-    for f in ([data / "angelos/scenes" / f"{p.stem}.{tag}.scene.json"] if tag else []) + [p.with_name(p.stem + ".scene.json")]:
+    for f in ([data / "scenes" / f"{p.stem}.{tag}.scene.json"] if tag else []) + [p.with_name(p.stem + ".scene.json")]:
         try:
             return json.loads(f.read_text()), int(f.stat().st_mtime)
         except (OSError, ValueError):

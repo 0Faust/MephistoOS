@@ -8,7 +8,7 @@ import qs.config
 
 // Pixel font catalog (scripts/fonts.py) and fonts picked for the UI.
 // Fonts installed while the shell runs are unknown to Qt's font database,
-// so every file from ~/.local/share/fonts/angelos is also loaded explicitly.
+// so every file from ~/.local/share/fonts/mephistoos is also loaded explicitly.
 Singleton {
     id: root
 

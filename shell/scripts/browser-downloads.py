@@ -26,10 +26,10 @@ from pathlib import Path
 
 HOME = Path(os.environ.get("HOME") or Path.home())
 CONF = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config")
-DATA = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share")
+DATA = Path(os.environ.get("MEPHISTO_DATA_DIR") or (HOME / ".local/share/mephistoos"))
 SHELL = Path(__file__).resolve().parent.parent
 SRC = SHELL / "data/browser-downloads"
-EXT = DATA / "angelos/browser-downloads"           # the copy the browsers load (stable path)
+EXT = DATA / "browser-downloads"           # the copy the browsers load (stable path)
 HOST = SHELL / "scripts/browser-downloads-host.py"
 NAME = "org.angelos.downloads"
 CHROME_ID = "mblodkbgkjnmhkbecpmfgjannflbgncc"      # from the manifest's "key"
