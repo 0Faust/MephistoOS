@@ -81,6 +81,7 @@ def main():
 
     selector = selectors.DefaultSelector()
     devices = {}
+    ignored = set()
     denied = False
     last_scan = 0.0
 
@@ -103,7 +104,7 @@ def main():
         blocked = 0
         for path in evdev.list_devices():
             seen.add(path)
-            if path in devices:
+            if path in devices or path in ignored:
                 continue
             try:
                 device = evdev.InputDevice(path)
@@ -114,9 +115,11 @@ def main():
                 continue
             if not is_candidate(device):
                 device.close()
+                ignored.add(path)
                 continue
             devices[path] = device
             selector.register(device, selectors.EVENT_READ)
+        ignored.intersection_update(seen)
         for path in list(devices):
             if path not in seen:
                 drop(path)
@@ -133,14 +136,14 @@ def main():
     say("ready")
     while True:
         now = time.monotonic()
-        scan_every = 30.0 if denied else (15.0 if not devices else 3.0)
+        scan_every = 30.0 if denied else (15.0 if not devices else 10.0)
         if now - last_scan > scan_every:
             rescan()
             last_scan = now
         if not devices:
             time.sleep(10.0 if denied else 3.0)
             continue
-        for key, _ in selector.select(timeout=1.0):
+        for key, _ in selector.select(timeout=5.0):
             device = key.fileobj
             try:
                 events = list(device.read())
