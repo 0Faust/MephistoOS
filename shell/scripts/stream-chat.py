@@ -503,11 +503,13 @@ def da_listen(token, give, log=lambda s: print(s, file=sys.stderr, flush=True)):
             ws = Socket(DA_HOST, "/socket.io/?EIO=3&transport=websocket")
             every = 25
 
-            def ping():
-                while pinging[0]:
-                    time.sleep(every)
+            def ping(sock, flag, interval):
+                while flag[0]:
+                    time.sleep(interval)
+                    if not flag[0]:
+                        return
                     try:
-                        ws.send("2")
+                        sock.send("2")
                     except OSError:
                         return
             while True:
@@ -517,7 +519,7 @@ def da_listen(token, give, log=lambda s: print(s, file=sys.stderr, flush=True)):
                         every = max(5, json.loads(p[1:]).get("pingInterval", 25000) / 1000)
                     except ValueError:
                         pass
-                    threading.Thread(target=ping, daemon=True).start()
+                    threading.Thread(target=ping, args=(ws, pinging, every), daemon=True).start()
                 elif p == "40":
                     ws.send('42' + json.dumps(["add-user", {"token": token}]))
                     log("donationalerts: connected")
@@ -592,14 +594,16 @@ def dx_listen(widget, give, log=lambda s: print(s, file=sys.stderr, flush=True))
             ws = Socket("donatex.gg", "/api/donations-hub?id=" + quote(token), "https://donatex.gg")
             ws.send('{"protocol":"json","version":1}' + RS)
 
-            def ping():
-                while pinging[0]:
+            def ping(sock, flag):
+                while flag[0]:
                     time.sleep(15)
+                    if not flag[0]:
+                        return
                     try:
-                        ws.send('{"type":6}' + RS)
+                        sock.send('{"type":6}' + RS)
                     except OSError:
                         return
-            threading.Thread(target=ping, daemon=True).start()
+            threading.Thread(target=ping, args=(ws, pinging), daemon=True).start()
             joined = False
             while True:
                 for rec in ws.recv().split(RS):

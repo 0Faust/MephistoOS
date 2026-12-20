@@ -1,6 +1,7 @@
 __pycache__/
 *.pyc
 graphify-out/
+.planning/
 *.bak.*
 *.lock
 *.pending-confirm

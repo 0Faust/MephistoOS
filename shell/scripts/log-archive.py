@@ -24,7 +24,7 @@ UNITS = ["mephistoos.service", "niri.service", "mem-janitor.service"]
 def day_log(day):
     since, until = day.isoformat() + " 00:00:00", (day + datetime.timedelta(days=1)).isoformat() + " 00:00:00"
     r = subprocess.run(["journalctl", "--no-pager", "-q", "-o", "short-iso", "--since", since, "--until", until, "--user"]
-                       + sum((["-u", u] for u in UNITS), []), capture_output=True, text=True, timeout=120)
+                       + [arg for u in UNITS for arg in ("-u", u)], capture_output=True, text=True, timeout=120)
     return r.stdout if r.stdout.strip() else ""
 
 

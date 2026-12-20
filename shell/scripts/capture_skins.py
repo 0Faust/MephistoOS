@@ -18,6 +18,7 @@ import os
 import random
 import time
 from pathlib import Path
+from typing import ClassVar
 
 import cairo
 
@@ -105,7 +106,7 @@ class Skin:
                     cr.fill()
 
     # symbols pixel fonts lack are drawn as pixel icons
-    ICONS = {
+    ICONS: ClassVar[dict[str, list[str]]] = {
         "♡": HEART,
         "✧": SPARKLE,
         "✕": ["#...#", ".#.#.", "..#..", ".#.#.", "#...#"],

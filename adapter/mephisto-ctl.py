@@ -75,7 +75,7 @@ def main() -> int:
     sub = parser.add_subparsers(dest="command", required=True)
 
     sub.add_parser("state", help="print the current adapter snapshot")
-    ping = sub.add_parser("ping", help="check that the adapter is alive")
+    sub.add_parser("ping", help="check that the adapter is alive")
     theme = sub.add_parser("theme", help="set the shell theme")
     theme.add_argument("name", choices=("classic", "relic", "mephisto", "serp"))
     sub.add_parser("theme-toggle", help="cycle classic -> relic -> mephisto -> serp")

@@ -268,7 +268,7 @@ for kind, n in QUOTA.items():
                        "map": f"night/shards/{i}.png", "size": [int(A.shape[1]), int(A.shape[0])],
                        "lands": round(1.9 + float(np.hypot(x - FIRE[0], y - FIRE[1] + 27)) / 200
                                       + 0.6 * float(rng.uniform(0, 1)), 1), "cools": round(float(rng.uniform(900, 2600))),
-                       "gone": round(float(rng.uniform(9000, 57000))), "lean": -1 if kind != "seat" else -1,
+                       "gone": round(float(rng.uniform(9000, 57000))), "lean": -1,
                        "day": cols["day"], "night": cols["night"]})
         got += 1
     print(kind, got, "of", n)

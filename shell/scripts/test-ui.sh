@@ -33,9 +33,24 @@ else
   printf '%s\n' "$out" | tail -30 | sed 's/^/      /'
 fi
 
-# 3. optional offscreen QML UI harness
+# 3. offscreen QML/JS smoke harness (no compositor required)
 if [[ -f "$DIR/tests/ui/Driver.qml" ]]; then
-  echo "  – tests/ui/Driver.qml is present, but the offscreen harness is not part of this script; run it with quickshell offscreen"
+  if command -v qml6 >/dev/null 2>&1; then
+    if out=$(QT_QPA_PLATFORM=offscreen timeout 30 qml6 "$DIR/tests/ui/Driver.qml" 2>&1); then
+      summary=$(printf '%s\n' "$out" | grep -o 'UI_SMOKE_DONE .*' | tail -1)
+      if [[ -n "$summary" ]]; then
+        ok "offscreen QML smoke tests: ${summary#UI_SMOKE_DONE }"
+      else
+        bad "offscreen QML smoke tests did not report completion:"
+        printf '%s\n' "$out" | tail -20 | sed 's/^/      /'
+      fi
+    else
+      bad "offscreen QML smoke tests failed:"
+      printf '%s\n' "$out" | tail -20 | sed 's/^/      /'
+    fi
+  else
+    echo "  – offscreen QML smoke tests skipped (qml6 not installed)"
+  fi
 else
   echo "  – offscreen QML UI harness (tests/ui/Driver.qml) is not in this checkout — skipped"
 fi
