@@ -66,6 +66,45 @@ class PureEdits(unittest.TestCase):
         self.assertEqual(toml_txn.upsert_section_keys("[a]\nx = 1\n", "b", {"k": None}), "[a]\nx = 1\n")
 
 
+class DesktopTomlPath(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.old_env = {k: os.environ.get(k) for k in ("MEPHISTO_CONFIG_DIR", "HOME")}
+
+    def tearDown(self):
+        for k, v in self.old_env.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+        self.tmp.cleanup()
+
+    def test_seeds_missing_user_config_from_repo_template(self):
+        os.environ["MEPHISTO_CONFIG_DIR"] = str(self.root / "cfg")
+        target = toml_txn.desktop_toml_path()
+        self.assertEqual(target, self.root / "cfg/umbriel-desktop.toml")
+        template = REPO / "session/umbriel-desktop.toml"
+        self.assertEqual(target.read_text(encoding="utf-8"), template.read_text(encoding="utf-8"))
+        self.assertEqual(stat.S_IMODE(target.stat().st_mode), stat.S_IMODE(template.stat().st_mode))
+
+    def test_existing_user_config_is_kept(self):
+        cfg = self.root / "cfg"
+        cfg.mkdir()
+        target = cfg / "umbriel-desktop.toml"
+        target.write_text("[user]\ncustom = true\n", encoding="utf-8")
+        os.environ["MEPHISTO_CONFIG_DIR"] = str(cfg)
+        self.assertEqual(toml_txn.desktop_toml_path(), target)
+        self.assertEqual(target.read_text(encoding="utf-8"), "[user]\ncustom = true\n")
+
+    def test_defaults_to_home_config_mephistoos(self):
+        os.environ.pop("MEPHISTO_CONFIG_DIR", None)
+        os.environ["HOME"] = str(self.root / "home")
+        target = toml_txn.desktop_toml_path()
+        self.assertEqual(target, self.root / "home/.config/mephistoos/umbriel-desktop.toml")
+        self.assertTrue(target.is_file())
+
+
 class Transaction(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

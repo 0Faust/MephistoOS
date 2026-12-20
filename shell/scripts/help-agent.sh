@@ -189,7 +189,7 @@ MephistoOS is a desktop for the Umbriel compositor on Arch Linux / CachyOS: a Qu
 ## MephistoOS, where things are
 - settings: ~/.config/mephistoos/settings.json (the shell writes it; change it through Settings when you can)
 - restart the shell: \`mephisto restart\`; its log: ~/.local/state/mephistoos/shell.log
-- compositor: session/umbriel-desktop.toml; check with \`umbriel config validate -c session/umbriel-desktop.toml\`
+- compositor: ~/.config/mephistoos/umbriel-desktop.toml (seeded from session/umbriel-desktop.toml); check with \`umbriel config validate -c ~/.config/mephistoos/umbriel-desktop.toml\`
 - updates of MephistoOS: Settings → Updates; the system: \`sudo pacman -Syu\`
 - games: \`python3 $HERE/game-doctor.py scan | reset-prefix ID | clear-shaders ID|all | ge-proton\`
   (a prefix reset moves it aside, never deletes). A game's Proton and launch options are the user's pick in Steam.

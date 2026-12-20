@@ -95,7 +95,7 @@ def check_umbriel() -> dict:
         return {"ok": False, "level": "fail", "detail": "Umbriel compositor not running"}
     toml = RUNTIME_DIR / "mephistoos-umbriel.toml"
     if not toml.is_file():
-        toml = REPO_ROOT / "session/umbriel-desktop.toml"
+        toml = CONFIG_DIR / "umbriel-desktop.toml"
     umbriel = shutil.which("umbriel")
     if not umbriel:
         for candidate in sorted(HOME.glob("umbriel-*/build/umbriel"), reverse=True):

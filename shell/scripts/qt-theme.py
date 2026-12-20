@@ -496,7 +496,10 @@ ENV_RE = re.compile(r'^(\s*)QT_QPA_PLATFORMTHEME\s+"([^"]*)"(.*)$', re.M)
 
 
 def _umbriel_toml():
-    return Path(__file__).resolve().parent.parent.parent / "session" / "umbriel-desktop.toml"
+    repo = Path(__file__).resolve().parent.parent.parent
+    sys.path.insert(0, str(repo / "adapter"))
+    import toml_txn
+    return toml_txn.desktop_toml_path()
 
 
 def _read_umbriel_theme_env():

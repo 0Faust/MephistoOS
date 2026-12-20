@@ -152,7 +152,7 @@ Singleton {
     // angel-niri (our fork, Niri.nativeMinimize): square windows get pixel staircase corners —
     // two steps of one 2 px art pixel, the corner the GTK and Qt themes draw (templates/niri.kdl).
     // Not in Golden Gate, whose windows round like a Mac's
-    // Umbriel window look settings are written to session/umbriel-desktop.toml (window-config.py).
+    // Umbriel window look settings are written to ~/.config/mephistoos/umbriel-desktop.toml (window-config.py).
     property bool _lookPending: false
     Timer {
         id: lookTimer

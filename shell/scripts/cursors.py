@@ -878,11 +878,11 @@ def set_ini(path, pairs):
 def niri_cursor(theme, size):
     """Update Umbriel's [input.cursor] in umbriel-desktop.toml transactionally."""
     repo = SHELL.parent
-    target = repo / "session" / "umbriel-desktop.toml"
-    if not target.exists():
-        return
     sys.path.insert(0, str(repo / "adapter"))
     import toml_txn
+    target = toml_txn.desktop_toml_path()
+    if not target.exists():
+        return
     old = target.read_text(encoding="utf-8")
     new = toml_txn.upsert_section_keys(old, "input.cursor", {"theme": str(theme), "size": int(size)})
     if new == old:
@@ -1008,7 +1008,9 @@ def apply(theme, size, flatpak=True):
 
 def status():
     out = {}
-    target = SHELL.parent / "session" / "umbriel-desktop.toml"
+    sys.path.insert(0, str(SHELL.parent / "adapter"))
+    import toml_txn
+    target = toml_txn.desktop_toml_path()
     if target.is_file():
         try:
             cur = (tomllib.loads(target.read_text(encoding="utf-8")).get("input") or {}).get("cursor") or {}

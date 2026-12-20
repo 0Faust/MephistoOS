@@ -5,7 +5,7 @@ import QtQuick
 import Quickshell
 import qs.config
 
-// MephistoOS runs on Umbriel: shortcuts are configured in session/umbriel-desktop.toml and
+// MephistoOS runs on Umbriel: shortcuts are configured in ~/.config/mephistoos/umbriel-desktop.toml and
 // passed to the compositor by session/mephistoos-session.sh. Older builds tried to swap niri
 // key profiles from QML (scripts/keyprofile.py), but the niri templates are gone and that
 // script failed on every start. Keep the small read-only API the UI uses.

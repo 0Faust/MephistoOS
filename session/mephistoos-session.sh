@@ -50,6 +50,9 @@ unset NIRI_SOCKET
 mkdir -p "$MEPHISTO_CONFIG_DIR" "$MEPHISTO_STATE_DIR" "$MEPHISTO_CACHE_DIR"
 LOG_DIR="$MEPHISTO_STATE_DIR"
 
+# Seed ~/.config/mephistoos/umbriel-desktop.toml from the repo template once.
+CONFIG_TOML="$(MEPHISTO_CONFIG_DIR="$MEPHISTO_CONFIG_DIR" python3 -c 'import sys; sys.path.insert(0, sys.argv[1]); import toml_txn; print(toml_txn.desktop_toml_path())' "$REPO/adapter")"
+
 # Route PipeWire ScreenCast/Screenshot to Umbriel's portal for this session only.
 # Note: xdg-desktop-portal lowercases XDG_CURRENT_DESKTOP when looking up <desktop>-portals.conf.
 PORTAL_DIR="$HOME/.config/xdg-desktop-portal"
@@ -99,7 +102,7 @@ PRIVACY_JSON="$MEPHISTO_CONFIG_DIR/privacy.json"
 if [[ ! -f "$PRIVACY_JSON" && -f "$HOME/.config/angelos/privacy.json" ]]; then
     PRIVACY_JSON="$HOME/.config/angelos/privacy.json"
 fi
-PRIVATE_APPS="$(python3 "$REPO/session/preview_policy.py" --when-enabled "$PRIVACY_JSON" "$REPO/session/umbriel-desktop.toml" "$RUNTIME_TOML")"
+PRIVATE_APPS="$(python3 "$REPO/session/preview_policy.py" --when-enabled "$PRIVACY_JSON" "$CONFIG_TOML" "$RUNTIME_TOML")"
 export MEPHISTO_PRIVATE_APPS="$PRIVATE_APPS"
 
 COMPOSITOR_PID=""

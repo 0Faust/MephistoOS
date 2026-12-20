@@ -42,15 +42,21 @@ umbriel_run() {
     env LD_LIBRARY_PATH="$ld" "$UMBRIEL" "$@"
 }
 
+desktop_toml() {
+    MEPHISTO_CONFIG_DIR="$MEPHISTO_CONFIG_DIR" python3 -c 'import sys; sys.path.insert(0, sys.argv[1]); import toml_txn; print(toml_txn.desktop_toml_path())' "$REPO/adapter"
+}
+
 reload_umbriel() {
     local runtime_toml="$RUNTIME_DIR/mephistoos-umbriel.toml"
+    local config_toml
+    config_toml="$(desktop_toml)"
     local privacy_json="$MEPHISTO_CONFIG_DIR/privacy.json"
     if [[ ! -f "$privacy_json" && -f "$HOME/.config/angelos/privacy.json" ]]; then
         privacy_json="$HOME/.config/angelos/privacy.json"
     fi
     local tmp_toml="$RUNTIME_DIR/.mephistoos-umbriel.tmp.toml"
     local private_apps
-    private_apps="$(python3 "$REPO/session/preview_policy.py" --when-enabled "$privacy_json" "$REPO/session/umbriel-desktop.toml" "$tmp_toml")"
+    private_apps="$(python3 "$REPO/session/preview_policy.py" --when-enabled "$privacy_json" "$config_toml" "$tmp_toml")"
     if umbriel_run config validate -c "$tmp_toml" >/dev/null 2>&1; then
         mv -f "$tmp_toml" "$runtime_toml"
         export MEPHISTO_PRIVATE_APPS="$private_apps"
@@ -111,7 +117,9 @@ restart_shell() {
         privacy_json="$HOME/.config/angelos/privacy.json"
     fi
     local tmp_toml="$RUNTIME_DIR/.mephistoos-priv.tmp.toml"
-    MEPHISTO_PRIVATE_APPS="$(python3 "$REPO/session/preview_policy.py" --when-enabled "$privacy_json" "$REPO/session/umbriel-desktop.toml" "$tmp_toml" 2>/dev/null || echo "[]")"
+    local config_toml
+    config_toml="$(desktop_toml)"
+    MEPHISTO_PRIVATE_APPS="$(python3 "$REPO/session/preview_policy.py" --when-enabled "$privacy_json" "$config_toml" "$tmp_toml" 2>/dev/null || echo "[]")"
     rm -f "$tmp_toml"
     export MEPHISTO_PRIVATE_APPS
 

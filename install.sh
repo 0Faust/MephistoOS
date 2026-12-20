@@ -96,13 +96,17 @@ if [[ "${#missing_optional[@]}" -gt 0 ]]; then
     echo "WARNING: optional tools missing (some features will not work): ${missing_optional[*]}" >&2
 fi
 
-# 2. Validate Umbriel desktop TOML before touching anything
+# 2. Validate Umbriel desktop TOML before touching anything.
+# Existing user config wins; an unseeded install validates the repo template it will copy.
+ACTIVE_TOML="$CONFIG_DIR/umbriel-desktop.toml"
+TOML_TO_VALIDATE="$ACTIVE_TOML"
+[[ -f "$TOML_TO_VALIDATE" ]] || TOML_TO_VALIDATE="$REPO/session/umbriel-desktop.toml"
 if [[ -n "$UMBRIEL_LIB" ]]; then
     ld="$UMBRIEL_LIB"
     [[ -n "${LD_LIBRARY_PATH:-}" ]] && ld="$UMBRIEL_LIB:$LD_LIBRARY_PATH"
-    env LD_LIBRARY_PATH="$ld" "$UMBRIEL" config validate -c "$REPO/session/umbriel-desktop.toml"
+    env LD_LIBRARY_PATH="$ld" "$UMBRIEL" config validate -c "$TOML_TO_VALIDATE"
 else
-    "$UMBRIEL" config validate -c "$REPO/session/umbriel-desktop.toml"
+    "$UMBRIEL" config validate -c "$TOML_TO_VALIDATE"
 fi
 
 if [[ "$DRY_RUN" -eq 1 ]]; then
@@ -112,11 +116,13 @@ if [[ "$DRY_RUN" -eq 1 ]]; then
     echo "[dry-run] Would create the built-in wallpaper if $HOME/Pictures/MephistoOS has no wallpaper"
     echo "[dry-run] Would install and apply the Mephisto-Pixel cursor"
     echo "[dry-run] Would ensure $CONFIG_DIR and sync built-in plugins"
+    echo "[dry-run] Would seed $ACTIVE_TOML from session/umbriel-desktop.toml if missing"
     exit 0
 fi
 
 # 3. Install user CLI and MephistoOS-only portal config (never affects niri/AngelOS)
 mkdir -p "$HOME/.local/bin" "$CONFIG_DIR/plugins" "$CONFIG_DIR/backups" "$HOME/.config/xdg-desktop-portal"
+MEPHISTO_CONFIG_DIR="$CONFIG_DIR" python3 -c 'import sys; sys.path.insert(0, sys.argv[1]); import toml_txn; toml_txn.desktop_toml_path()' "$REPO/adapter"
 ln -sf "$REPO/shell/bin/mephisto" "$HOME/.local/bin/mephisto"
 if [[ ! -f "$HOME/.config/xdg-desktop-portal/mephistoos-portals.conf" ]]; then
     cat >"$HOME/.config/xdg-desktop-portal/mephistoos-portals.conf" <<'EOF'

@@ -10,7 +10,7 @@ import qs.config
 Singleton {
     id: root
 
-    readonly property string file: Quickshell.shellDir + "/../session/umbriel-desktop.toml"
+    readonly property string file: Config.dir + "/umbriel-desktop.toml"
     property var state: ({})
     property string log: ""
     readonly property bool loaded: !!state.loaded

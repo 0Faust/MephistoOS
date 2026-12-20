@@ -18,7 +18,7 @@ sys.path.insert(0, str(REPO / "adapter"))
 import toml_txn  # noqa: E402
 import keybinds as shortcuts  # noqa: E402
 
-TARGET = REPO / "session" / "umbriel-desktop.toml"
+TARGET = toml_txn.desktop_toml_path()
 IPC_ACTION = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos '
 BINDINGS = {
     "streamAngel": {"Mod+Alt+A": IPC_ACTION + "streamer view"},
