@@ -4,6 +4,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Services.UPower
 import qs.config
 
 // What laptop hardware there is (scripts/laptop.py probe): the battery's sysfs extras UPower
@@ -207,7 +208,8 @@ Singleton {
     // logind suspends on its own (HandleLidSwitch=suspend, not when docked): left to it while
     // that is what is asked; anything else and MephistoOS holds the lid's inhibitor and acts itself
     property bool lidClosed: false
-    readonly property string lidAction: Power.discharging || !Power.hasBattery ? Config.power.lidAction : Config.power.lidActionAc
+    readonly property var _upDev: UPower.displayDevice
+    readonly property string lidAction: (!(!!_upDev && _upDev.ready && _upDev.isLaptopBattery && _upDev.isPresent) || UPower.onBattery) ? Config.power.lidAction : Config.power.lidActionAc
     readonly property bool lidOurs: Config.ready && hasLid && (Config.power.lidAction !== "suspend" || Config.power.lidActionAc !== "suspend")
     // a second screen: the lid does nothing (niri turns the panel off by itself). Counted from
     // niri's connected outputs, the panel switched off included (Quickshell's screens lose it)

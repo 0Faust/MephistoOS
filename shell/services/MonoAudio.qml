@@ -18,10 +18,10 @@ Singleton {
 
     readonly property string twinName: "angelos_mono"
     readonly property bool on: Config.audio.mono
-    readonly property PwNode twin: Audio.nodes.find(n => n.name === twinName) || null
+    readonly property PwNode twin: Pipewire.nodes.values.find(n => n.name === twinName) || null
     // the device under the twin: its loopback's target (pipewire-pulse keeps no props of ours)
     readonly property string master: {
-        const out = Audio.nodes.find(n => n.name === "output." + twinName);
+        const out = Pipewire.nodes.values.find(n => n.name === "output." + twinName);
         return out && out.properties ? String(out.properties["target.object"] || "") : "";
     }
     property bool restored: false
@@ -86,6 +86,6 @@ Singleton {
         }
     }
 
-    readonly property var watched: [on, Pipewire.ready, Config.ready, Pipewire.defaultAudioSink, Audio.sinks.length, twin, master]
+    readonly property var watched: [on, Pipewire.ready, Config.ready, Pipewire.defaultAudioSink, Pipewire.nodes.values.length, twin, master]
     onWatchedChanged: Qt.callLater(sync)
 }

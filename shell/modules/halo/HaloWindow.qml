@@ -407,11 +407,13 @@ PanelWindow {
     readonly property real cardBoxH: eventsPage ? Math.min(pageH, Math.max(px(24), pagesLoader.item ? pagesLoader.item.eventsH : 0)) : pageH
     property real pageScroll: 0
     readonly property real pageContentH: pagesLoader.item ? pagesLoader.item.contentH : 0
-    // the pages exist while the pointer is on the pill or the card is open, and 45 s after
+    // the pages exist while the pointer is on the pill or the card is open, and 5 min after
+    // (45 s rebuilt them for most openings: the card opened empty and the content popped in
+    // in the middle of the spring)
     Linger {
         id: pagesKeep
         when: win.expanded || hover.hovered || win.dropping
-        ms: 45000
+        ms: 300000
     }
     readonly property real pageMax: Math.max(0, pageContentH - pageView.height)
     onPageMaxChanged: pageScroll = Math.min(pageScroll, pageMax)
@@ -673,6 +675,17 @@ PanelWindow {
     }
     property real h: wantH
     property real r: wantR
+    // the closed pill's hover swell (u*4 × u*2 px) is a small change: at the opening's 420 ms
+    // spring it crawled by a pixel every few frames on a 144 Hz screen (the pill seemed stuck,
+    // then twitched). A short ease takes it up at once; larger changes keep the spring.
+    property int springMs: steps ? 300 : 420
+    function updateSpring() {
+        const small = !expanded && Math.abs(wantW - w) <= u * 5 && Math.abs(wantH - h) <= u * 3;
+        springMs = small ? 140 : (steps ? 300 : 420);
+    }
+    onWantWChanged: updateSpring()
+    onWantHChanged: updateSpring()
+    onStepsChanged: updateSpring()
     Behavior on w {
         Spring {}
     }
@@ -683,14 +696,18 @@ PanelWindow {
         Spring {}
     }
     component Spring: NumberAnimation {
-        duration: Motion.ms(win.steps ? 300 : 420)
-        easing.type: win.steps ? Easing.OutQuad : Easing.OutBack
+        duration: Motion.ms(win.springMs)
+        easing.type: win.springMs <= 140 ? Easing.OutQuad : (win.steps ? Easing.OutQuad : Easing.OutBack)
         easing.overshoot: 1.25
     }
     // Settings → Halo → Animation «Steps»: on the way the size snaps to a coarse grid (a few
     // jumps, as an 8-bit sprite grows), the last frame lands exact
     readonly property bool steps: Config.halo.anim === "steps"
     function stepped(v, to, cell) {
+        // cell 0: the spring keeps its sub-pixel steps (a 144 Hz screen saw a 1–2 px grid as
+        // holds and jumps at the slow end of the spring); steps snaps to the art grid
+        if (cell <= 0)
+            return Math.abs(v - to) < 0.5 ? to : v;
         return Math.abs(v - to) < 0.5 ? Math.round(to) : Math.round(v / cell) * cell;
     }
 
@@ -781,13 +798,14 @@ PanelWindow {
     // on the top row of pixels) and a little wider than the pill (or the ring at rest)
     Item {
         id: hit
-        visible: win.shown
-        // the Relic's reliquary stays solid: its face is the theme's own, not the desk's (a dim
-        // one read as a see-through bar over the window under it)
-        opacity: win.night && !Theme.relic && !Theme.mephisto && !win.expanded && !win.main ? 0.7 : 1
+        // dodging (a window at the top): the peek fades the pill in, it does not pop under the
+        // pointer; the Relic's reliquary stays solid (a dim one read as a see-through bar over
+        // the window under it)
+        opacity: win.shown ? (win.night && !Theme.relic && !Theme.mephisto && !win.expanded && !win.main ? 0.7 : 1) : 0
+        visible: opacity > 0
         Behavior on opacity {
             NumberAnimation {
-                duration: Motion.ms(600)
+                duration: Motion.ms(win.shown ? 160 : 120)
             }
         }
         width: (win.open ? pill.width : ring.width) + win.slack * 2
@@ -819,7 +837,9 @@ PanelWindow {
         }
         Timer {
             id: opener
-            interval: Math.max(0, Config.halo.hoverMs)
+            // the pointer called the dodged pill back at the top edge (the peek): it is already
+            // there on purpose, no hover wait (it read as a freeze before the card grew)
+            interval: Math.max(0, win.peeking ? Math.min(Config.halo.hoverMs, 80) : Config.halo.hoverMs)
             onTriggered: win.expanded = true
         }
         TapHandler {
@@ -1016,9 +1036,10 @@ PanelWindow {
             id: pill
             visible: win.open
             // the spring in whole art pixels: the window draws when the edge moves a pixel, not each
-            // frame of a 200 Hz screen (03.11)
-            width: win.stepped(win.w, win.wantW, win.steps ? win.px(8) : win.u)
-            height: win.stepped(win.h, win.wantH, win.steps ? win.px(4) : win.u)
+            // frame of a 200 Hz screen (03.11). The hover swell uses one physical pixel: a lift of
+            // u*4 × u*2 px cannot move on a coarse grid, it only jumped once after the spring.
+            width: win.stepped(win.w, win.wantW, win.steps ? (win.expanded ? win.u : 1) : 0)
+            height: win.stepped(win.h, win.wantH, win.steps ? (win.expanded ? win.u : 1) : 0)
             radius: win.r
             x: win.slack
             y: win.pillY
@@ -1639,12 +1660,16 @@ PanelWindow {
                     readonly property string settingsSkin: "classic"
                     // the window's body: under its title bar, inside its bevels and padding
                     width: win.cardW - win.u * 14
-                    x: Math.round((parent.width - width) / 2 / win.u) * win.u
+                    // the spring moves the card smoothly; steps keeps the art-pixel grid
+                    x: win.steps ? Math.round((parent.width - width) / 2 / win.u) * win.u : (parent.width - width) / 2
                     y: win.cardTop
                     implicitHeight: win.cardBoxH
                     opacity: win.expanded ? 1 : 0
                     visible: opacity > 0
+                    // solid at once when it opens: a fading body showed the window behind it
+                    // through the growing card; only the closing fades
                     Behavior on opacity {
+                        enabled: !win.expanded
                         NumberAnimation {
                             duration: Motion.ms(Theme.normal)
                         }
