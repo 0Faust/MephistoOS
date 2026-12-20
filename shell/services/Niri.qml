@@ -60,6 +60,14 @@ Singleton {
     property string submap: ""
     property var screencast: null
 
+    // Umbriel's screencast event holds {serial, kind, ...}; kind is one of window,
+    // output, follow_window, follow_output, follow_stop, clear. Only clear means
+    // no dynamic target is set.
+    readonly property bool screencastControlled: {
+        const kind = screencast && typeof screencast === "object" ? screencast.kind : "";
+        return typeof kind === "string" && kind !== "" && kind !== "clear";
+    }
+
     readonly property string focusedOutput: {
         const ws = allWorkspaces.find(w => w.is_focused) || workspaces.find(w => w.is_focused);
         return ws ? ws.output : "";

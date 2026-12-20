@@ -74,7 +74,7 @@ ShellRoot {
         sourceComponent: Osd {}
     }
     LazyLoader {
-        active: Niri.submap !== "" || !!(Niri.screencast && (Niri.screencast.active || Niri.screencast.target || Niri.screencast.state === "active"))
+        active: Niri.submap !== "" || Niri.screencastControlled
         UmbrielHud {}
     }
     Lock {}

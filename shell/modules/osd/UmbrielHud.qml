@@ -13,7 +13,23 @@ Scope {
     id: root
 
     readonly property bool hasSubmap: Niri.submap !== ""
-    readonly property bool hasCast: !!(Niri.screencast && (Niri.screencast.active || Niri.screencast.target || Niri.screencast.state === "active"))
+    readonly property bool hasCast: Niri.screencastControlled
+    readonly property string castLabel: {
+        const sc = Niri.screencast;
+        if (!sc || typeof sc !== "object")
+            return "";
+        if (sc.kind === "window")
+            return I18n.t("окно", "window");
+        if (sc.kind === "output")
+            return sc.output || I18n.t("экран", "output");
+        if (sc.kind === "follow_window")
+            return I18n.t("за окном", "following window");
+        if (sc.kind === "follow_output")
+            return I18n.t("за экраном", "following output");
+        if (sc.kind === "follow_stop")
+            return I18n.t("пауза", "paused");
+        return "";
+    }
 
     Variants {
         model: Quickshell.screens
@@ -117,7 +133,7 @@ Scope {
                         }
                         PxText {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: I18n.t("ТРАНСЛЯЦИЯ", "CAST")
+                            text: I18n.t("ТРАНСЛЯЦИЯ", "CAST") + (root.castLabel ? " · " + root.castLabel : "")
                             font.bold: true
                             color: Theme.danger
                         }
