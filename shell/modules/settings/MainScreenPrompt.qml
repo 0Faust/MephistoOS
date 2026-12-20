@@ -16,10 +16,12 @@ PanelWindow {
     id: win
 
     readonly property bool wanted: Config.setup.complete && !Config.system.primaryAsked && !Shell.dev && !Quickshell.env("MEPHISTO_TEST")
+    // VIRTUAL-1 (Settings → Windows) is not a real monitor: never ask about it or offer it
+    readonly property var realScreens: Quickshell.screens.filter(s => !s.name.startsWith("VIRTUAL-"))
     property bool due: false
     // never on a streamed screen
     screen: Shell.mainScreenFor("") || Shell.focusedScreen
-    visible: due && Quickshell.screens.length > 1 && !Shell.setupLocked && !Shell.locked && !Updates.askRestart
+    visible: due && realScreens.length > 1 && !Shell.setupLocked && !Shell.locked && !Updates.askRestart
     anchors {
         top: true
         bottom: true
@@ -39,11 +41,11 @@ PanelWindow {
         interval: 20000
         onTriggered: {
             const picked = Config.system.primaryScreen || "";
-            if (picked !== "" && Quickshell.screens.some(s => s.name === picked)) {
+            if (picked !== "" && win.realScreens.some(s => s.name === picked)) {
                 // picked before this question existed: the login only has to hear it
                 Outputs.setPrimary(picked);
                 Config.system.primaryAsked = true;
-            } else if (Quickshell.screens.length > 1) {
+            } else if (win.realScreens.length > 1) {
                 win.due = true;
             }
         }
@@ -95,7 +97,7 @@ PanelWindow {
                 width: parent.width
                 spacing: Theme.u * 3
                 Repeater {
-                    model: Quickshell.screens
+                    model: win.realScreens
                     PxButton {
                         required property var modelData
                         icon: "star"
