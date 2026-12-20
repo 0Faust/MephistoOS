@@ -31,6 +31,8 @@ jobs:
         run: python3 -m unittest discover -s shell/tests -p 'test_*.py' -v
       - name: Screenshot keys check
         run: python3 shell/tests/keys/test_capture_keys.py shell
+      - name: QML singleton cycles
+        run: python3 shell/tests/qml-singleton-cycles.py shell
       - name: Static checks
         env:
           MEPHISTO_STATIC_NO_SHELLCHECK: "1"

@@ -126,7 +126,7 @@ fi
 BASE="${MEPHISTO_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/mephistoos}/help"
 DIR="$BASE/$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$DIR/context"
-ls -1dt "$BASE"/*/ 2>/dev/null | tail -n +6 | xargs -r rm -rf --
+find "$BASE" -mindepth 1 -maxdepth 1 -type d -printf '%T@ %p\n' 2>/dev/null | sort -rn | tail -n +6 | cut -d' ' -f2- | xargs -r rm -rf --
 say 'Gathering the logs…' 'Собираю журналы…'
 c() { local f="$DIR/context/$1"; shift; timeout 20 "$@" >"$f" 2>&1 || true; }
 c system-journal.txt journalctl -b -p warning -n 300 --no-pager
@@ -196,6 +196,7 @@ MephistoOS is a desktop for the Umbriel compositor on Arch Linux / CachyOS: a Qu
 EOF
 ln -sf AGENTS.md "$DIR/CLAUDE.md"
 # opencode lets the agent edit and run by itself unless told: ask for each
+# shellcheck disable=SC2016
 printf '{"$schema": "https://opencode.ai/config.json", "permission": {"edit": "ask", "bash": "ask", "webfetch": "ask"}}\n' >"$DIR/opencode.json"
 
 PROMPT="$(_ 'Read AGENTS.md and the files in context/, then help me' 'Прочитай AGENTS.md и файлы в context/, потом помоги мне'): ${TASK:-$(_ 'ask me what happened' 'спроси меня, что случилось')}"

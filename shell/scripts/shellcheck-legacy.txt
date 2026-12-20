@@ -1,13 +1,2 @@
 # Shell scripts that still carry shellcheck findings (older than the check itself).
 # A new script must pass instead; delete a line once its script is fixed.
-extras/minimize-hook/install.sh
-scripts/cachyos-repos.sh
-scripts/help-agent.sh
-tests/author/run.sh
-tests/downloads/run.sh
-tests/island/run.sh
-tests/keys/run.sh
-tests/quickshare/run.sh
-tests/rescue/run.sh
-tests/shelf/run.sh
-tests/videograb/run.sh

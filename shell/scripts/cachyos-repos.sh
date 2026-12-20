@@ -17,6 +17,7 @@ set -Eeuo pipefail
 
 CONF="${PACMAN_CONF:-/etc/pacman.conf}"
 KEY=F3B607488DB35A47   # CachyOS <admin@cachyos.org>, as CachyOS's own script signs it locally
+# shellcheck disable=SC2016
 SERVER='https://mirror.cachyos.org/repo/$arch/$repo'
 
 has_cachyos() { grep -Eq '^\[cachyos(-[a-z0-9-]+)?\][[:space:]]*$' "$CONF"; }
