@@ -42,11 +42,35 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 MAX_BACKUPS = 20
 
 
+def sync_shaders(config_dir: Path) -> None:
+    """Keep the config-relative shader files next to the active user config.
+
+    umbriel-desktop.toml refers to shaders as "shaders/<name>/shader.glsl", relative to the
+    config file's directory. The template lives in session/ next to session/shaders, but the
+    active copy lives in ~/.config/mephistoos, so the shaders must be copied there too.
+    """
+    source = REPO_ROOT / "session" / "shaders"
+    if not source.is_dir():
+        return
+    target = config_dir / "shaders"
+    for item in source.rglob("*"):
+        if not item.is_file():
+            continue
+        dest = target / item.relative_to(source)
+        try:
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            if not dest.is_file() or dest.stat().st_size != item.stat().st_size or dest.read_bytes() != item.read_bytes():
+                shutil.copy2(item, dest)
+        except OSError:
+            pass
+
+
 def desktop_toml_path() -> Path:
     """Active Umbriel config in MEPHISTO_CONFIG_DIR, seeded once from the repo copy."""
     config_dir = Path(os.environ.get("MEPHISTO_CONFIG_DIR") or (Path.home() / ".config" / "mephistoos"))
     target = config_dir / "umbriel-desktop.toml"
     source = REPO_ROOT / "session" / "umbriel-desktop.toml"
+    sync_shaders(config_dir)
     if target.exists() or not source.is_file():
         return target
     target.parent.mkdir(parents=True, exist_ok=True)

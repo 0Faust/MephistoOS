@@ -98,6 +98,11 @@ fi
 
 # 2. Validate Umbriel desktop TOML before touching anything.
 # Existing user config wins; an unseeded install validates the repo template it will copy.
+# Shaders are referenced relative to the config file, so keep them next to the active copy.
+if [[ "$DRY_RUN" -eq 0 && -d "$REPO/session/shaders" ]]; then
+    mkdir -p "$CONFIG_DIR/shaders"
+    cp -R "$REPO/session/shaders/." "$CONFIG_DIR/shaders/"
+fi
 ACTIVE_TOML="$CONFIG_DIR/umbriel-desktop.toml"
 TOML_TO_VALIDATE="$ACTIVE_TOML"
 [[ -f "$TOML_TO_VALIDATE" ]] || TOML_TO_VALIDATE="$REPO/session/umbriel-desktop.toml"
