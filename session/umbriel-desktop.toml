@@ -130,19 +130,22 @@ natural_scroll = true
 "Mod+Alt+M" = { action = "submap resize", repeat = false }
 
 # ─── Resize Submap (Mod+Alt+M → arrows/hjkl resize, Esc/Enter exit) ───
-"h" = { action = "window-modify-primary-extent -0.04", submap = "resize" }
-"l" = { action = "window-modify-primary-extent +0.04", submap = "resize" }
-"k" = { action = "window-modify-secondary-extent -0.04", submap = "resize" }
-"j" = { action = "window-modify-secondary-extent +0.04", submap = "resize" }
-"Left" = { action = "window-modify-primary-extent -0.04", submap = "resize" }
-"Right" = { action = "window-modify-primary-extent +0.04", submap = "resize" }
-"Up" = { action = "window-modify-secondary-extent -0.04", submap = "resize" }
-"Down" = { action = "window-modify-secondary-extent +0.04", submap = "resize" }
-"c" = { action = "window-center", submap = "resize", repeat = false }
-"f" = { action = "window-toggle-floating", submap = "resize", repeat = false }
-"Escape" = { action = "submap reset", submap = "resize", allow_when_inhibited = true, repeat = false }
-"Return" = { action = "submap reset", submap = "resize", allow_when_inhibited = true, repeat = false }
-"q" = { action = "submap reset", submap = "resize", allow_when_inhibited = true, repeat = false }
+# Keys active inside a submap need the `submap[name],` chord prefix. The
+# `submap = "..."` field is NOT a selector: it is a post-action transition.
+"submap[resize],h" = { action = "window-modify-primary-extent -0.04" }
+"submap[resize],l" = { action = "window-modify-primary-extent +0.04" }
+"submap[resize],k" = { action = "window-modify-secondary-extent -0.04" }
+"submap[resize],j" = { action = "window-modify-secondary-extent +0.04" }
+"submap[resize],Left" = { action = "window-modify-primary-extent -0.04" }
+"submap[resize],Right" = { action = "window-modify-primary-extent +0.04" }
+"submap[resize],Up" = { action = "window-modify-secondary-extent -0.04" }
+"submap[resize],Down" = { action = "window-modify-secondary-extent +0.04" }
+"submap[resize],c" = { action = "window-center", repeat = false }
+"submap[resize],f" = { action = "window-toggle-floating", repeat = false }
+"submap[resize],Escape" = { action = "submap reset", allow_when_inhibited = true, repeat = false }
+"submap[resize],Return" = { action = "submap reset", allow_when_inhibited = true, repeat = false }
+"submap[resize],q" = { action = "submap reset", allow_when_inhibited = true, repeat = false }
+"submap[resize],Mod+Alt+M" = { action = "submap reset", repeat = false }
 
 # ─── Workspaces 1..9 & Previous ───
 "Mod+O" = { action = "workspace-focus-last", repeat = false }

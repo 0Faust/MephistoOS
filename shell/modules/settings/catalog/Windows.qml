@@ -1615,7 +1615,7 @@ CatPage {
                     PxButton {
                         compact: true
                         text: I18n.t("Режим размера", "Resize mode")
-                        onClicked: Niri.setSubmap("resize")
+                        onClicked: Niri.setSubmap(Niri.submap === "resize" ? "reset" : "resize")
                     }
                     PxButton {
                         compact: true
