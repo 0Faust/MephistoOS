@@ -39,7 +39,8 @@ import gi
 gi.require_version("Gdk", "3.0")
 gi.require_version("Gtk", "3.0")
 gi.require_version("GtkLayerShell", "0.1")
-from gi.repository import Gdk, GLib, Gtk, GtkLayerShell  # noqa: E402
+from gi.repository import Gdk, GLib, Gtk, GtkLayerShell
+
 
 def load_capture_settings():
     """MephistoOS Settings → System → Screenshots and recording (settings.json "capture")."""
@@ -261,7 +262,7 @@ def step_rope(rope: Rope, dt: float):
 class ScreenOverlay(Gtk.Window):
     """One output-sized interactive layer."""
 
-    def __init__(self, app: "ScreenshotApp", monitor: Gdk.Monitor, geo):
+    def __init__(self, app: ScreenshotApp, monitor: Gdk.Monitor, geo):
         super().__init__()
         self.app = app
         self.monitor = monitor

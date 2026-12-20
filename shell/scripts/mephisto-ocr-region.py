@@ -14,7 +14,7 @@ import gi
 gi.require_version("Gdk", "3.0")
 gi.require_version("Gtk", "3.0")
 gi.require_version("GtkLayerShell", "0.1")
-from gi.repository import Gdk, GLib, Gtk, GtkLayerShell  # noqa: E402
+from gi.repository import Gdk, GLib, Gtk, GtkLayerShell
 
 DIM = 0.35
 MIN_SIZE = 4
@@ -38,7 +38,7 @@ STONE_DARK2 = (0.36, 0.36, 0.36)
 MORTAR = (0.22, 0.22, 0.22)
 HALO_COLOR = (0.12, 0.12, 0.12, 1.0)
 
-STONE_PATTERN: "cairo.SurfacePattern | None" = None  # built in main() once cairo is ready
+STONE_PATTERN: cairo.SurfacePattern | None = None  # built in main() once cairo is ready
 
 
 def _make_block(seed: int) -> cairo.ImageSurface:
@@ -93,7 +93,7 @@ def make_stone_pattern() -> cairo.SurfacePattern:
 class ScreenOverlay(Gtk.Window):
     """One output-sized interactive layer."""
 
-    def __init__(self, app: "OcrApp", monitor: Gdk.Monitor, geo):
+    def __init__(self, app: OcrApp, monitor: Gdk.Monitor, geo):
         super().__init__()
         self.app = app
         self.monitor = monitor

@@ -8,14 +8,13 @@ import configparser
 import json
 import math
 import os
-from pathlib import Path
 import shutil
-import shlex
 import socket
 import subprocess
 import sys
 import tempfile
 import time
+from pathlib import Path
 
 FREQUENCIES = (31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000)
 PRESETS = {
@@ -487,7 +486,7 @@ class EqBridge:
             return data.decode("utf-8").strip()
 
     def get(self, property_name, channel=None):
-        prefix = f"get_property:output:equalizer:0:"
+        prefix = "get_property:output:equalizer:0:"
         value = self.request(prefix + (channel + ":" if channel else "") + property_name, True)
         if value.startswith("error_") or value == "":
             raise ValueError(value or "EasyEffects не ответил")

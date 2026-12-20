@@ -8,10 +8,8 @@ import re
 import subprocess
 import sys
 
-from PIL import Image, ImageOps
-
 from capture_save import copy, encode
-
+from PIL import Image, ImageOps
 
 # UIs abbreviate email addresses after the first domain label. OCR can omit the
 # ellipsis entirely, so accept a joined local@label but keep bare @mentions out.

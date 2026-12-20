@@ -163,10 +163,7 @@ def main():
                             say("tap")
                         if held:
                             say("up")
-                elif event.type == ecodes.EV_KEY and event.value == 1:
-                    if detector.other():
-                        say("spoil")
-                elif event.type == ecodes.EV_REL and event.code in (ecodes.REL_WHEEL, ecodes.REL_HWHEEL):
+                elif event.type == ecodes.EV_KEY and event.value == 1 or event.type == ecodes.EV_REL and event.code in (ecodes.REL_WHEEL, ecodes.REL_HWHEEL):
                     if detector.other():
                         say("spoil")
 

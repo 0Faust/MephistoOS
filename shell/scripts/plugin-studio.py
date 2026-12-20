@@ -10,7 +10,6 @@ import fcntl
 import hashlib
 import json
 import os
-from pathlib import Path, PurePosixPath
 import re
 import shutil
 import stat
@@ -21,6 +20,7 @@ import time
 import urllib.error
 import urllib.request
 import uuid
+from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
 MAX_BYTES = 512 * 1024
@@ -334,12 +334,12 @@ def api_reference():
         doc, decls = qml_api(f, 25)
         parts.append(f"- {f.stem}: {doc}\n    " + "; ".join(decls))
     theme = (ROOT / "config/Theme.qml").read_text()
-    props = sorted(set(re.findall(r"^    readonly property \w+ (\w+)", theme, re.M)))
-    funcs = sorted(set(re.findall(r"^    function (\w+\([^)]*\))", theme, re.M)))
+    props = sorted(set(re.findall(r"^    readonly property \w+ (\w+)", theme, re.MULTILINE)))
+    funcs = sorted(set(re.findall(r"^    function (\w+\([^)]*\))", theme, re.MULTILINE)))
     parts.append("\n## qs.config Theme (singleton)\nproperties: " + ", ".join(p for p in props if not p.startswith("_"))
                  + "\nfunctions: " + ", ".join(funcs))
     parts.append("## qs.config I18n (singleton): I18n.t(ru, en) returns the string for the UI language; I18n.label(stringOrObject)")
-    icons = re.findall(r"^    (\w+): \[", (ROOT / "widgets/Icons.js").read_text(), re.M)
+    icons = re.findall(r"^    (\w+): \[", (ROOT / "widgets/Icons.js").read_text(), re.MULTILINE)
     parts.append("## PxIcon names (name: \"…\"): " + ", ".join(icons))
     parts.append("\n## qs.services (singletons; the most useful ones)")
     for name in ("SystemInfo", "Audio", "Niri", "Shell", "Notifs", "Plugins", "DesktopWidgets", "Lyrics", "Wifi", "Bt", "Clipboard", "Capture"):

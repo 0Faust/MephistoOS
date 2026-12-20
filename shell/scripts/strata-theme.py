@@ -81,7 +81,7 @@ def tokens(pal):
     bg = p.get("desk", rgb("#171822" if dark else "#f4eef2"))
     face, alt = p.get("face", bg), p.get("faceAlt", bg)
     accent = p.get("accent", rgb("#ff8fb8"))
-    term = lambda n, fb: p.get(f"color{n}", fb)  # noqa: E731
+    term = lambda n, fb: p.get(f"color{n}", fb)
     return {
         "background": bg, "surface": face, "muted": alt,
         "highlight": readable(mix(alt, accent, 0.35), text, bg),

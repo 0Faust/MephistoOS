@@ -12,7 +12,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "adapter"))
-import mephisto_adapter as ma  # noqa: E402
+import mephisto_adapter as ma
 
 
 class AdapterTests(unittest.TestCase):

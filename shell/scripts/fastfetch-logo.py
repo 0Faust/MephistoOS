@@ -12,9 +12,9 @@ the halo and pill). A logo.txt edited by hand afterwards is left alone.
 import argparse
 import hashlib
 import json
-from pathlib import Path
 import shutil
 import sys
+from pathlib import Path
 
 DIR = Path.home() / ".config/fastfetch"
 LOGO = DIR / "logo.txt"

@@ -16,11 +16,11 @@ Images live in ~/.local/state/mephistoos/clipboard/<sha256-prefix>.<ext> (0700 d
 import hashlib
 import json
 import os
-from pathlib import Path
 import re
 import struct
 import subprocess
 import sys
+from pathlib import Path
 
 STATE = Path(os.environ.get("MEPHISTO_STATE_DIR") or Path.home() / ".local/state/mephistoos")
 STORE = Path(os.environ.get("MEPHISTO_CLIPBOARD_DIR") or STATE / "clipboard")
@@ -200,9 +200,7 @@ def prune(keep):
         return 0
     keep = set(keep)
     for path in STORE.iterdir():
-        if NAME_RE.fullmatch(path.name) and path.stem not in keep and path.is_file() and not path.is_symlink():
-            path.unlink(missing_ok=True)
-        elif path.suffix == ".part" and path.is_file():
+        if NAME_RE.fullmatch(path.name) and path.stem not in keep and path.is_file() and not path.is_symlink() or path.suffix == ".part" and path.is_file():
             path.unlink(missing_ok=True)
     return 0
 

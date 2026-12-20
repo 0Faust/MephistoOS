@@ -54,7 +54,7 @@ import sys
 import threading
 import time
 
-LINK = re.compile(r"(https?://|www\.)\S+|\b\S+\.(com|ru|net|org|io|gg|tv|me|xyz|link|ly)(/\S*)?\b", re.I)
+LINK = re.compile(r"(https?://|www\.)\S+|\b\S+\.(com|ru|net|org|io|gg|tv|me|xyz|link|ly)(/\S*)?\b", re.IGNORECASE)
 REGULAR = 5                  # of 493 who wrote in 17 streams, 47 came to 5 or more
 TOP = 10                     # the race's table: the first ten
 # what a viewer can write after «!»: a name (English or Russian) or #rgb / #rrggbb
@@ -77,7 +77,7 @@ COLORS = {
 }
 NAMES = {n: c for c, names in COLORS.items() for n in names.split()}
 RESET = {"reset", "сброс", "default", "обычный"}
-COMMAND = re.compile(r"^!\s*(?:(?:color|цвет|colour)\s+)?(#[0-9a-f]{3}|#[0-9a-f]{6}|[a-zа-яё]+)\s*$", re.I)
+COMMAND = re.compile(r"^!\s*(?:(?:color|цвет|colour)\s+)?(#[0-9a-f]{3}|#[0-9a-f]{6}|[a-zа-яё]+)\s*$", re.IGNORECASE)
 
 
 def color_command(text):
@@ -312,11 +312,10 @@ def self_test():
     f.step()
     assert lines == [], "what was there before is not replayed: " + str(lines)
     with open(cur, "a") as fh:
-        for e in ({"event": "chat", "author": "@reg", "text": "go to https://spam.example/x now"},
+        fh.writelines(json.dumps(e) + "\n" for e in ({"event": "chat", "author": "@reg", "text": "go to https://spam.example/x now"},
                   {"event": "chat", "author": "@me", "text": "mine", "owner": True},
                   {"event": "her_chat", "author": "bot", "text": "hello"},
-                  {"event": "chat", "author": "@new", "text": "", "amount": "€5.00"}):
-            fh.write(json.dumps(e) + "\n")
+                  {"event": "chat", "author": "@new", "text": "", "amount": "€5.00"}))
         fh.write('{"event": "chat", "author": "@half"')      # not finished yet
     f.step()
     got = [json.loads(x) for x in lines]
@@ -339,8 +338,7 @@ def self_test():
     f.step()
     assert len(races) == n, "the table only when it changed"
     with open(cur, "a") as fh:
-        for t in ("!розовый", "!color #0f0", "!pink please", "!сброс", "!PINK"):
-            fh.write(json.dumps({"event": "chat", "author": "@half", "text": t}) + "\n")
+        fh.writelines(json.dumps({"event": "chat", "author": "@half", "text": t}) + "\n" for t in ("!розовый", "!color #0f0", "!pink please", "!сброс", "!PINK"))
     f.step()
     got = [json.loads(x) for x in lines[-5:]]
     assert [m.get("color") for m in got] == ["#ff7eb6", "#00ff00", "#00ff00", None, "#ff7eb6"], got

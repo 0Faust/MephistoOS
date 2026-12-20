@@ -30,10 +30,10 @@ import colorsys
 import hashlib
 import json
 import os
-from pathlib import Path
 import re
 import struct
 import sys
+from pathlib import Path
 
 TIME = {
     "day": "day", "den": "day", "день": "day", "дневной": "day", "дневные": "day", "дневная": "day",
@@ -48,8 +48,8 @@ WIDE = {"horizontal", "landscape", "wide", "ultrawide", "superwide", "uw", "го
 SEP = r"[\s_\-.,()\[\]+]"
 WORD = re.compile(r"[^\s_\-.,()\[\]+]+")
 # 21x9, 21:9, 21×9, 21-9, 21 на 9, 9x16; and 3440x1440 (a resolution)
-RATIO = re.compile(r"(?<![0-9])(\d{1,2})\s*(?:x|х|×|:|-|_|\s*на\s*)\s*(\d{1,2})(?![0-9])", re.I)
-RES = re.compile(r"(?<![0-9])(\d{3,5})\s*[x×х]\s*(\d{3,5})(?![0-9])", re.I)
+RATIO = re.compile(r"(?<![0-9])(\d{1,2})\s*(?:x|х|×|:|-|_|\s*на\s*)\s*(\d{1,2})(?![0-9])", re.IGNORECASE)
+RES = re.compile(r"(?<![0-9])(\d{3,5})\s*[x×х]\s*(\d{3,5})(?![0-9])", re.IGNORECASE)
 
 
 def size(path):

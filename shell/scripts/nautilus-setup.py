@@ -24,11 +24,11 @@ Replaced files (older copies of the same extensions) are moved into a new
 """
 import json
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import sys
 import time
+from pathlib import Path
 
 SHELL = Path(__file__).resolve().parents[1]
 DATA = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")

@@ -31,12 +31,12 @@ overlaid; a name missing there (or the whole folder, under another icon theme) i
 """
 import json
 import os
-from pathlib import Path
 import re
 import shutil
 import subprocess
 import sys
 import time
+from pathlib import Path
 
 SHELL = Path(__file__).resolve().parents[1]
 HOME = Path.home()

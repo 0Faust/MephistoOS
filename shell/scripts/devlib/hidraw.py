@@ -68,12 +68,12 @@ def find(vid, pid):
     for d in nodes:
         try:
             ue = (d / "device/uevent").read_text(errors="ignore")
-            m = re.search(r"^HID_ID=\w+:0*([0-9A-Fa-f]{4}):0*([0-9A-Fa-f]{4})\s*$", ue, re.M)
+            m = re.search(r"^HID_ID=\w+:0*([0-9A-Fa-f]{4}):0*([0-9A-Fa-f]{4})\s*$", ue, re.MULTILINE)
             if not m or (m.group(1).upper(), m.group(2).upper()) != want:
                 continue
             if not feature_only((d / "device/report_descriptor").read_bytes()):
                 continue
-            n = re.search(r"^HID_NAME=(.*)$", ue, re.M)
+            n = re.search(r"^HID_NAME=(.*)$", ue, re.MULTILINE)
             out.append({"node": str(DEVFS / d.name), "name": n.group(1).strip() if n else ""})
         except OSError:
             continue

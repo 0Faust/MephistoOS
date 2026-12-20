@@ -85,7 +85,7 @@ def base_of(name):
     """the Pixora a theme of ours stands on (its first Inherits), else the name itself"""
     if name in OURS:
         for d in theme_dirs(name):
-            m = re.search(r"^Inherits=([^,\n]+)", (d / "index.theme").read_text(), re.M)
+            m = re.search(r"^Inherits=([^,\n]+)", (d / "index.theme").read_text(), re.MULTILINE)
             if m:
                 return m.group(1).strip()
         return "pixora-dark"
@@ -97,7 +97,7 @@ def set_theme(name):
         if not ini.exists():
             continue
         text = ini.read_text()
-        new = re.sub(r"^gtk-icon-theme-name=.*$", f"gtk-icon-theme-name={name}", text, flags=re.M)
+        new = re.sub(r"^gtk-icon-theme-name=.*$", f"gtk-icon-theme-name={name}", text, flags=re.MULTILINE)
         if new == text and "gtk-icon-theme-name=" not in text:
             new = text.replace("[Settings]", f"[Settings]\ngtk-icon-theme-name={name}", 1)
         if new != text:
@@ -114,9 +114,9 @@ def hexrgb(h):
 
 
 def tint_svg(text, fill, shade):
-    text = re.sub("#" + BODY, "#" + fill, text, flags=re.I)
+    text = re.sub("#" + BODY, "#" + fill, text, flags=re.IGNORECASE)
     for c in (SHADE,) + SHADES:
-        text = re.sub("#" + c, "#" + shade, text, flags=re.I)
+        text = re.sub("#" + c, "#" + shade, text, flags=re.IGNORECASE)
     return text
 
 
@@ -138,9 +138,9 @@ def build(name, base, fill, shade):
     out = ICONS / name
     shutil.rmtree(out, ignore_errors=True)
     index = (src / "index.theme").read_text()
-    index = re.sub(r"^Name=.*$", "Name=MephistoOS folders", index, count=1, flags=re.M)
-    index = re.sub(r"^Comment=.*$", f"Comment=Pixora's folders in MephistoOS's colours (from {base})", index, count=1, flags=re.M)
-    index = re.sub(r"^Inherits=(.*)$", lambda m: f"Inherits={base},{m.group(1)}", index, count=1, flags=re.M)
+    index = re.sub(r"^Name=.*$", "Name=MephistoOS folders", index, count=1, flags=re.MULTILINE)
+    index = re.sub(r"^Comment=.*$", f"Comment=Pixora's folders in MephistoOS's colours (from {base})", index, count=1, flags=re.MULTILINE)
+    index = re.sub(r"^Inherits=(.*)$", lambda m: f"Inherits={base},{m.group(1)}", index, count=1, flags=re.MULTILINE)
     n = 0
     # pixora-dark's folders are links to pixora's: walk through them
     files = [Path(r) / f for r, _, fs in os.walk(src, followlinks=True) for f in fs]
@@ -197,7 +197,7 @@ def mac_qt(name):
     conf = CONFIG / "qt6ct/qt6ct.conf"
     if conf.exists():
         text = conf.read_text()
-        new = re.sub(r"^icon_theme=.*$", f"icon_theme={name}", text, flags=re.M)
+        new = re.sub(r"^icon_theme=.*$", f"icon_theme={name}", text, flags=re.MULTILINE)
         if new != text:
             conf.write_text(new)
 

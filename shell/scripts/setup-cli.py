@@ -7,9 +7,9 @@ a new user must not stay locked in: from a terminal or a text console (Ctrl+Alt+
 that never holds the desktop — and then asks the running shell to let go at once.
 """
 import os
-from pathlib import Path
 import subprocess
 import sys
+from pathlib import Path
 
 RU = os.environ.get("LC_ALL", os.environ.get("LC_MESSAGES", os.environ.get("LANG", ""))).startswith("ru")
 

@@ -89,7 +89,7 @@ def main(argv):
         if src.startswith("data:"):
             head, _, body = src.partition(",")
             data = base64.b64decode(body) if ";base64" in head else urllib.parse.unquote_to_bytes(body)
-        elif re.match(r"https?://", src, re.I):
+        elif re.match(r"https?://", src, re.IGNORECASE):
             own = "{0.scheme}://{0.netloc}/".format(urllib.parse.urlsplit(src))
             try:
                 data = fetch(src, referer or own)

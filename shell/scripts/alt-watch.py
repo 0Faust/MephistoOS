@@ -25,7 +25,6 @@ import glob
 import os
 import select
 import struct
-import sys
 import time
 
 KEY_TAB, KEY_LEFTALT, KEY_RIGHTALT = 15, 56, 100

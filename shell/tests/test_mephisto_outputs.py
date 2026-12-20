@@ -8,7 +8,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "adapter"))
-import mephisto_outputs as mo  # noqa: E402
+import mephisto_outputs as mo
 
 
 class OutputFormatting(unittest.TestCase):

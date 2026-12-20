@@ -4,11 +4,11 @@ import argparse
 import configparser
 import json
 import os
-from pathlib import Path
-import shutil
 import shlex
+import shutil
 import subprocess
 import tempfile
+from pathlib import Path
 
 # (command, label, runs in a terminal, app-id of its window). Terminal monitors
 # get TASKMGR_ID as their terminal's app-id, so niri can float them.

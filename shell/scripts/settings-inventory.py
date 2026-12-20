@@ -36,7 +36,7 @@ def unescape(s):
 
 
 def page_id(path):
-    name = path.stem[:-4] if path.stem.endswith("Page") else path.stem
+    name = path.stem.removesuffix("Page")
     return name[:1].lower() + name[1:]
 
 
@@ -141,12 +141,12 @@ def own_props(block):
 
 def describe(pid, text, title_hint=None):
     props = own_props(text)
-    name = re.search(r'^\s*name\s*:\s*"([^"]+)"', props, re.M)
-    title = re.search(r'^\s*title\s*:\s*(.+)$', props, re.M)
+    name = re.search(r'^\s*name\s*:\s*"([^"]+)"', props, re.MULTILINE)
+    title = re.search(r'^\s*title\s*:\s*(.+)$', props, re.MULTILINE)
     tr = PAIR.search(title.group(1)) if title else None
     rows = []
     for s, e in [b for k in ("CatToggle", "CatChoice", "CatSlider", "CatSpin", "CatField", "CatButton", "CatCustom", "SettingRow") for b in blocks(text, k)]:
-        lab = re.search(r'^\s*label\s*:\s*(.+)$', own_props(text[s:e]), re.M)
+        lab = re.search(r'^\s*label\s*:\s*(.+)$', own_props(text[s:e]), re.MULTILINE)
         p = PAIR.search(lab.group(1)) if lab else None
         rows.append(unescape(p.group(1)) if p else (lab.group(1).strip() if lab else "?"))
     writes = {f"{a}.{b}" for a, b in WRITE.findall(text)}
@@ -156,12 +156,12 @@ def describe(pid, text, title_hint=None):
     for svc, fn in set(SAVERS.findall(text)):
         writes |= service_writes(svc, fn)
     reads = {f"{a}.{b}" for a, b in READ.findall(text)} - writes
-    cond = re.search(r'^\s*(?:shown|visible|present)\s*:\s*(.+)$', props, re.M)
+    cond = re.search(r'^\s*(?:shown|visible|present)\s*:\s*(.+)$', props, re.MULTILINE)
     return {
         "page": pid,
         "name": name.group(1) if name else "",
         "title": {"ru": unescape(tr.group(1)), "en": unescape(tr.group(2))} if tr else {"ru": title_hint or (title.group(1).strip() if title else ""), "en": title_hint or ""},
-        "advanced": bool(re.search(r'^\s*advanced\s*:\s*true', props, re.M)),
+        "advanced": bool(re.search(r'^\s*advanced\s*:\s*true', props, re.MULTILINE)),
         "developer": bool(cond and "developer" in cond.group(1)),
         "owner": bool(cond and "Owner" in cond.group(1)),
         "rows": rows,

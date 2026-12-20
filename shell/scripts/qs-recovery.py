@@ -64,7 +64,7 @@ def diagnose(result, status, journal, hung):
         return "memory", ""
     if re.search(r"error while loading shared libraries|symbol lookup error|Cannot mix incompatible Qt", journal):
         return "libraries", ""
-    if re.search(r"Failed to create wl_display|could not connect to display|Failed to connect to Wayland", journal, re.I):
+    if re.search(r"Failed to create wl_display|could not connect to display|Failed to connect to Wayland", journal, re.IGNORECASE):
         return "wayland", ""
     if "Failed to load configuration" in journal:
         matches = re.findall(

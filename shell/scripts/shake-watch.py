@@ -23,7 +23,6 @@ import glob
 import os
 import select
 import struct
-import sys
 import time
 
 EV_KEY, EV_REL, EV_ABS = 1, 2, 3

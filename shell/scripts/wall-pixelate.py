@@ -259,7 +259,7 @@ def pixelate(path, screen, size, colors, dither):
     out.putpalette(flat + [0] * (768 - len(flat)))
     big = out.resize((aw * block, ah * block), Image.Resampling.NEAREST)
     x, y = (big.width - W) // 2, (big.height - H) // 2
-    return big.crop((x, y, x + W, y + H)), {"art": [aw, ah], "block": block, "colors": int(len(pal))}
+    return big.crop((x, y, x + W, y + H)), {"art": [aw, ah], "block": block, "colors": len(pal)}
 
 
 def prune(cache, key, keep=3):

@@ -26,7 +26,6 @@ import os
 import select
 import struct
 import sys
-import time
 
 EV_SYN, EV_KEY, EV_ABS = 0, 1, 3
 SYN_REPORT = 0
@@ -113,8 +112,7 @@ class Recognizer:
                     s["edge"] = ("edgeLeft", x)
                 elif x >= self.width * (1 - EDGE_ZONE):
                     s["edge"] = ("edgeRight", x)
-        if n > s["max"]:
-            s["max"] = n
+        s["max"] = max(s["max"], n)
         # the fingers land one after another: each new count measures from where it began
         if n != s["n"]:
             s["n"] = n

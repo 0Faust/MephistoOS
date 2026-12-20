@@ -60,6 +60,7 @@ def load(path):
             raise ValueError("unsupported PPM")
         return np.frombuffer(raw, np.uint8, w * h * 3, i + 1).reshape(h, w, 3)
     import io
+
     from PIL import Image
     return np.asarray(Image.open(io.BytesIO(raw)).convert("RGB"))
 

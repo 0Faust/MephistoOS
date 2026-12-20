@@ -17,7 +17,6 @@ the models), set up by `setup` on the first use.
   scene-from-photo.py make <picture> <out> <W> <H> <mode>
                                                       the pack in <out> for a W×H screen, then {"dir"}
 """
-import hashlib
 import json
 import os
 import shutil
@@ -152,7 +151,6 @@ def fill_hole(rgb, mask):
     """The background behind the subject, made up from around it (OpenCV's Telea), worked out at
     a quarter of the size: only its edges ever show."""
     import cv2
-    import numpy as np
     h, w = mask.shape
     k = 4
     small = cv2.resize(rgb, (w // k, h // k), interpolation=cv2.INTER_AREA)

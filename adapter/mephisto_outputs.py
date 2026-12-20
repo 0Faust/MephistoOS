@@ -9,13 +9,12 @@ from __future__ import annotations
 import json
 import os
 import re
-from pathlib import Path
 import sys
+from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "adapter"))
-import toml_txn  # noqa: E402
-
+import toml_txn
 
 RUNTIME_DIR = Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp")
 TOKEN_FILE = RUNTIME_DIR / "mephistoos-outputs.pending-confirm"

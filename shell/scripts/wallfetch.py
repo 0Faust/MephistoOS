@@ -25,7 +25,7 @@ import urllib.parse
 import urllib.request
 
 UA = "MephistoOS-wallpapers/1"
-IMG = re.compile(r"\.(png|jpe?g|webp|gif|bmp)$", re.I)
+IMG = re.compile(r"\.(png|jpe?g|webp|gif|bmp)$", re.IGNORECASE)
 
 
 def fetch(url, timeout=20):
@@ -107,10 +107,10 @@ def get(url, folder, name=None):
             if total and time.time() - last > 0.15:
                 last = time.time()
                 print(f"p {done / total:.3f}", flush=True)
-    if re.search(r"\.jpe?g$", dest, re.I):
+    if re.search(r"\.jpe?g$", dest, re.IGNORECASE):
         try:
             from PIL import Image
-            webp = re.sub(r"\.jpe?g$", ".webp", dest, flags=re.I)
+            webp = re.sub(r"\.jpe?g$", ".webp", dest, flags=re.IGNORECASE)
             with Image.open(part) as im:
                 im.save(webp + ".part", "WEBP", quality=92, method=4)
             os.replace(webp + ".part", webp)

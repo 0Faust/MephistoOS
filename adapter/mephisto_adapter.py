@@ -325,7 +325,7 @@ class Adapter:
         ):
             try:
                 await self._request({"cmd": "config-set", "args": [key, f'"{value}"']})
-            except (RuntimeError, OSError, asyncio.TimeoutError, ValueError) as error:
+            except (TimeoutError, RuntimeError, OSError, ValueError) as error:
                 log(f"border colour not set ({key}): {error}")
                 continue
 
@@ -370,7 +370,7 @@ class Adapter:
             try:
                 writer.write(line.encode("utf-8"))
                 await asyncio.wait_for(writer.drain(), 0.5)
-            except (ConnectionError, BrokenPipeError, asyncio.TimeoutError, OSError):
+            except (TimeoutError, ConnectionError, BrokenPipeError, OSError):
                 self.clients.discard(writer)
                 with contextlib.suppress(Exception):
                     writer.close()
@@ -404,7 +404,7 @@ class Adapter:
                     if not line:
                         break
                     self._handle_ipc_line(line)
-            except (FileNotFoundError, ConnectionError, OSError, asyncio.TimeoutError) as error:
+            except (TimeoutError, FileNotFoundError, ConnectionError, OSError) as error:
                 self._set_connected(False, f"compositor unavailable: {error}")
             except asyncio.CancelledError:
                 break
@@ -674,7 +674,7 @@ class Adapter:
                 if isinstance(reply, dict) and reply != self.keyboard_layouts:
                     self.keyboard_layouts = reply
                     self._mark_dirty()
-            except (RuntimeError, OSError, asyncio.TimeoutError, ValueError):
+            except (TimeoutError, RuntimeError, OSError, ValueError):
                 pass
             with contextlib.suppress(asyncio.TimeoutError):
                 await asyncio.wait_for(self.stop_event.wait(), 2.0)
@@ -706,7 +706,7 @@ class Adapter:
                     await self._handle_control(message, writer)
                 except (ValueError, KeyError, TypeError) as error:
                     await self._send(writer, {"type": "error", "error": str(error)})
-                except (RuntimeError, OSError, asyncio.TimeoutError) as error:
+                except (TimeoutError, RuntimeError, OSError) as error:
                     await self._send(writer, {"type": "error", "error": str(error)})
         except (ConnectionError, BrokenPipeError):
             pass
@@ -732,7 +732,7 @@ class Adapter:
             action = str(message.get("action"))
             try:
                 await self._run_action(message)
-            except (ValueError, RuntimeError, OSError, asyncio.TimeoutError) as error:
+            except (TimeoutError, ValueError, RuntimeError, OSError) as error:
                 await self._send(writer, {"type": "error", "request": action, "error": str(error)})
                 return
             await self._send(writer, {"type": "ack", "request": action})

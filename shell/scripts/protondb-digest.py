@@ -18,8 +18,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from gametune_safe import safe  # noqa: E402
-from gametune_gpu import gpu_series  # noqa: E402
+from gametune_gpu import gpu_series
+from gametune_safe import safe
 
 TOP = 4                 # launch options kept per game and video card
 MIN_SAME = 2            # an option posted once is someone's own

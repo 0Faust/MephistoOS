@@ -84,7 +84,7 @@ def score_of(name):
 
 
 REACT = re.compile(r"а{3,}|(?:ха|хa|ah|ha){2,}|(?:ах){2,}|\bору\b|охуе|ебать|ни ?ху[яй]? себе|\bвау\b|\bwow\b|\bwtf\b|"
-                   r"oh my god|holy|какого хуя|\bсмотри\b|\bвидел[иа]?\b|\bчат\b", re.I)
+                   r"oh my god|holy|какого хуя|\bсмотри\b|\bвидел[иа]?\b|\bчат\b", re.IGNORECASE)
 LAUGH = ("Laughter", "Belly laugh", "Giggle", "Snicker", "Chuckle, chortle")
 SHOUT = ("Shout", "Yell", "Screaming", "Bellow", "Battle cry")
 

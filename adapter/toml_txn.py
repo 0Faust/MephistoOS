@@ -10,17 +10,17 @@ Every GUI config write goes through:
 """
 from __future__ import annotations
 
-from contextlib import contextmanager, suppress
 import argparse
 import fcntl
 import json
 import os
-from pathlib import Path
 import shutil
 import subprocess as sp
 import sys
 import tempfile
 import time
+from contextlib import contextmanager, suppress
+from pathlib import Path
 
 
 def _default_umbriel() -> Path:

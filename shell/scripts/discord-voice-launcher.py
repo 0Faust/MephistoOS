@@ -13,9 +13,9 @@ import configparser
 import json
 import os
 import re
-from pathlib import Path
 import shlex
 import sys
+from pathlib import Path
 
 CONFIG = Path(os.environ.get('MEPHISTO_CONFIG_DIR') or (Path.home() / '.config/mephistoos')) / 'discord-voice.json'
 DATA = Path(os.environ.get('XDG_DATA_HOME', Path.home() / '.local/share'))

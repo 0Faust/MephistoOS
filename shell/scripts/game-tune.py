@@ -40,8 +40,8 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from gametune_safe import safe  # noqa: E402
-from gametune_gpu import gpu_series  # noqa: E402
+from gametune_gpu import gpu_series
+from gametune_safe import safe
 
 SHELL = Path(__file__).resolve().parent.parent
 HOME = Path.home()
@@ -57,7 +57,7 @@ DEFAULT_TOOLS = ("proton-cachyos-slr", "proton-cachyos")
 SWITCH = "angelos-proton"
 RUNTIME = "4183110"          # Steam Linux Runtime 4, what every current Proton runs in
 # not games: Steam's own runtimes and Proton builds show up as apps
-NOT_GAME = re.compile(r"^(Proton|Steam Linux Runtime|Steamworks Common|Steam Audio|SteamVR)\b", re.I)
+NOT_GAME = re.compile(r"^(Proton|Steam Linux Runtime|Steamworks Common|Steam Audio|SteamVR)\b", re.IGNORECASE)
 # what we add or leave out ourselves (the overlay is a taste, gamemode is ours to add)
 OWN_WRAPPERS = {"mangohud", "gamemoderun", "game-performance"}
 # ways round a broken start that cost frames: offered as "if it doesn't start", never by default
@@ -349,7 +349,7 @@ def hardware():
         if len(f) >= 3 and re.search(r"VGA|3D|Display", f[0]):
             m = re.search(r"\[([^\]]+)\]", f[2])
             cards.append((f[1], m.group(1) if m else f[2]))
-    rank = lambda c: 0 if "NVIDIA" in c[0] else 1 if re.search(r"AMD|ATI", c[0]) else 2  # noqa: E731
+    rank = lambda c: 0 if "NVIDIA" in c[0] else 1 if re.search(r"AMD|ATI", c[0]) else 2
     v = vendor()
     name, cls = "", {"nvidia": "gtx", "amd": "amd"}.get(v, "igpu")
     if cards:
@@ -889,7 +889,7 @@ def apply_instant(root, appid, proton, options, avail):
     return left_proton, left_options
 
 
-def apply(appid, proton, options, trusted=False):  # noqa: ARG001 — kept for the bench
+def apply(appid, proton, options, trusted=False):
     root = steam_root()
     if not root:
         return {"ok": False, "error": "no Steam"}, 1
@@ -968,8 +968,8 @@ def undo_app(appid):
 CONF_EXT = {".ini", ".cfg", ".json", ".xml", ".toml", ".yaml", ".yml", ".conf"}
 # game data that only looks like settings
 CONF_SKIP = re.compile(r"/(Content|Paks|StreamingAssets|archive|assets|data|locale|localization|lang|Movies|"
-                       r"shadercache|logs?|Temp|Microsoft|Crashes|CrashDumps|__pycache__)/", re.I)
-SECRETISH = re.compile(r"token|auth|login|account|passw|credential|secret|session|cookie|license|steam_api", re.I)
+                       r"shadercache|logs?|Temp|Microsoft|Crashes|CrashDumps|__pycache__)/", re.IGNORECASE)
+SECRETISH = re.compile(r"token|auth|login|account|passw|credential|secret|session|cookie|license|steam_api", re.IGNORECASE)
 
 
 def config_files(root, g):

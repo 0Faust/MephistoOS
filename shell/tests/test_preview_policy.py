@@ -11,7 +11,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "session"))
-import preview_policy as pp  # noqa: E402
+import preview_policy as pp
 
 
 class PreviewPolicy(unittest.TestCase):

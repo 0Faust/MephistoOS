@@ -41,7 +41,7 @@ SPECIAL = {"Enter", "Esc", "⌫", "Tab", "Del", "Ins", "Home", "End", "PgUp", "P
 
 def label(code):
     """KEY_A → A, KEY_KP7 → 7, KEY_F5 → F5, KEY_ENTER → Enter"""
-    n = code[4:] if code.startswith("KEY_") else code
+    n = code.removeprefix("KEY_")
     if n in NAMES:
         return NAMES[n]
     if n.startswith("KP") and n[2:].isdigit():
@@ -88,9 +88,7 @@ class Caster:
             self.out(json.dumps({"tap": side}))
         name = label(code)
         mods = [m for m in ORDER if m in self.held]
-        if mods and mods != ["Shift"]:
-            self.out(json.dumps({"keys": "+".join(mods + [name])}, ensure_ascii=False))
-        elif name in SPECIAL or (name.startswith("F") and name[1:].isdigit()):
+        if mods and mods != ["Shift"] or name in SPECIAL or (name.startswith("F") and name[1:].isdigit()):
             self.out(json.dumps({"keys": "+".join(mods + [name])}, ensure_ascii=False))
         elif self.text:
             # the key's own name, not the layout's letter: evdev knows no layout

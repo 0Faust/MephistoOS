@@ -105,7 +105,7 @@ def parse(path):
 
 def size_of(text):
     """pacman's "12.34 MiB" (Flatpak's "1.2 GB") in bytes"""
-    m = re.match(r"\s*([\d.]+)\s*([KMGT]?i?B|bytes)", text, re.I)
+    m = re.match(r"\s*([\d.]+)\s*([KMGT]?i?B|bytes)", text, re.IGNORECASE)
     if not m:
         return 0
     unit = {"b": 1, "bytes": 1, "kib": 1024, "mib": 1024 ** 2, "gib": 1024 ** 3, "tib": 1024 ** 4,

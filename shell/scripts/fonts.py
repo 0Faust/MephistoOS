@@ -14,13 +14,13 @@ import hashlib
 import io
 import json
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
 import urllib.request
 import zipfile
+from pathlib import Path
 
 FONT_DIR = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share")) / "fonts/mephistoos"
 MAX_DOWNLOAD = 8 * 1024 * 1024

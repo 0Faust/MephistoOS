@@ -36,7 +36,7 @@ KEEP = {"appearance.language", "wallpaper.fallback", "wallpaper.outputs", "wallp
 
 
 def page_id(path):
-    name = path.stem[:-4] if path.stem.endswith("Page") else path.stem
+    name = path.stem.removesuffix("Page")
     return name[:1].lower() + name[1:]
 
 

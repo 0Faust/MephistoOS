@@ -22,7 +22,6 @@ import os
 import subprocess
 import sys
 import threading
-import time
 import urllib.parse
 
 RUNTIME = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or "/tmp", "mephistoos", "quicklook")

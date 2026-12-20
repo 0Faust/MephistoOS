@@ -213,10 +213,10 @@ def all_dicts(res):
 
 def clean_cpu(raw):
     s = re.sub(r"\s*\((?:R|TM|tm|r)\)", "", raw or "")
-    s = re.sub(r"^(\d+)(?:st|nd|rd|th)\s+Gen\s+", "", s, flags=re.I)
+    s = re.sub(r"^(\d+)(?:st|nd|rd|th)\s+Gen\s+", "", s, flags=re.IGNORECASE)
     s = re.sub(r"\s+(?:CPU\s+)?@.*$", "", s)
-    s = re.sub(r"\s+with\s+Radeon.*$", "", s, flags=re.I)
-    s = re.sub(r"\s+\d+-Core\s+Processor.*$|\s+Processor$|\s+CPU$", "", s, flags=re.I)
+    s = re.sub(r"\s+with\s+Radeon.*$", "", s, flags=re.IGNORECASE)
+    s = re.sub(r"\s+\d+-Core\s+Processor.*$|\s+Processor$|\s+CPU$", "", s, flags=re.IGNORECASE)
     return re.sub(r"\s+", " ", s).strip()
 
 

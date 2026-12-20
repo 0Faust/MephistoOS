@@ -167,11 +167,11 @@ def patch_keys(t, extras=True):
         repl = (f'hotkey-overlay-title="{title}" ' if title else "") + '{ spawn-sh "' + CLI + " " + fn + '"; }'
         t = rx.sub(lambda m: repl, t)
     # brightness keys have no target on desktop monitors: comment them out
-    t = re.sub(r'^(\s*)(XF86MonBrightness\w+[^\n]*noctalia msg[^\n]*)$', r'\1// \2', t, flags=re.M)
+    t = re.sub(r'^(\s*)(XF86MonBrightness\w+[^\n]*noctalia msg[^\n]*)$', r'\1// \2', t, flags=re.MULTILINE)
     t = t.replace("// ─── noctalia-shell keybinds ───", "// ─── MephistoOS keybinds (were noctalia) ───")
     # the extras go into a keybinds.kdl from before the key profiles only: the profiles
     # (templates/keybinds) have these keys already, and the selector holds no binds block
-    if extras and "MephistoOS extras" not in t and re.search(r"^\s*binds\s*\{", t, re.M):
+    if extras and "MephistoOS extras" not in t and re.search(r"^\s*binds\s*\{", t, re.MULTILINE):
         t = t.rstrip()
         assert t.endswith("}")
         t = t[:-1].rstrip() + "\n" + EXTRA_BINDS + "}\n"
@@ -230,7 +230,7 @@ def one_voxtype(t):
     restarted every 5 s for as long as the session ran."""
     if not any((HOME / ".config/systemd/user").glob("*.wants/voxtype.service")):
         return t
-    return re.sub(r'^[ \t]*spawn-at-startup[ \t]+"[^"\n]*/voxtype"[ \t]+"daemon"[ \t]*\n', "", t, flags=re.M)
+    return re.sub(r'^[ \t]*spawn-at-startup[ \t]+"[^"\n]*/voxtype"[ \t]+"daemon"[ \t]*\n', "", t, flags=re.MULTILINE)
 
 
 def to_angelos(restart=True, validate=True):

@@ -201,7 +201,7 @@ def sun_times(day, lat, lon, elevation):
         return None
     h = math.degrees(math.acos(cos_h))
     noon = 720 - 4 * lon - eqt                      # minutes after UTC midnight
-    base = dt.datetime(day.year, day.month, day.day, tzinfo=dt.timezone.utc)
+    base = dt.datetime(day.year, day.month, day.day, tzinfo=dt.UTC)
     up = base + dt.timedelta(minutes=noon - 4 * h)
     down = base + dt.timedelta(minutes=noon + 4 * h)
     return up.astimezone(), down.astimezone()

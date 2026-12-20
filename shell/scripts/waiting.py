@@ -64,7 +64,7 @@ def name_of(argv):
     cmd = os.path.basename(argv[0])
     # npm as node's script: /usr/lib/node_modules/npm/bin/npm-cli.js
     cmd = cmd.rsplit(".", 1)[0] if cmd.endswith((".js", ".cjs", ".mjs")) else cmd
-    cmd = cmd[:-4] if cmd.endswith("-cli") else cmd
+    cmd = cmd.removesuffix("-cli")
     if cmd not in WAITS:
         return None
     words = WAITS[cmd]

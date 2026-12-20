@@ -8,14 +8,13 @@ Usage:
   niri-session.py delete <name>    Delete a saved session
 """
 import configparser
-from collections import Counter
 import json
-import os
 import re
 import shlex
 import subprocess
 import sys
 import time
+from collections import Counter
 from pathlib import Path
 
 STATE_DIR = Path.home() / ".local" / "state" / "mephistoos" / "niri-sessions"

@@ -25,7 +25,7 @@ import sys
 import gi
 
 gi.require_version("Gio", "2.0")
-from gi.repository import Gio, GLib  # noqa: E402
+from gi.repository import Gio, GLib
 
 KDC = "org.kde.kdeconnect"
 ROOT = "/modules/kdeconnect"
@@ -194,8 +194,8 @@ class Phone:
         try:
             for f in os.listdir(d):
                 text = open(os.path.join(d, f), errors="replace").read()
-                fn = re.search(r"^FN[^:]*:(.+)$", text, re.M)
-                for tel in re.findall(r"^TEL[^:]*:(.+)$", text, re.M):
+                fn = re.search(r"^FN[^:]*:(.+)$", text, re.MULTILINE)
+                for tel in re.findall(r"^TEL[^:]*:(.+)$", text, re.MULTILINE):
                     if fn:
                         self.contacts[re.sub(r"[^\d+]", "", tel)[-10:]] = fn.group(1).strip()
         except OSError:

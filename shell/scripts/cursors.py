@@ -27,7 +27,6 @@ import ctypes
 import io
 import json
 import os
-from pathlib import Path
 import re
 import shutil
 import struct
@@ -38,6 +37,7 @@ import tempfile
 import tomllib
 import urllib.error
 import urllib.request
+from pathlib import Path
 
 HOME = Path.home()
 SHELL = Path(__file__).resolve().parent.parent

@@ -52,7 +52,7 @@ def unescape(s):
 
 
 def page_id(path):
-    name = path.stem[:-4] if path.stem.endswith("Page") else path.stem
+    name = path.stem.removesuffix("Page")
     return name[:1].lower() + name[1:]
 
 
@@ -124,9 +124,7 @@ def index_page(path):
                 page["ru"], page["en"] = pairs[0]
             elif prop == "subtitle" and e is page:
                 page["hint"] = {"ru": pairs[0][0], "en": pairs[0][1]}
-            elif prop == "title" and cur in GROUPS and e and e["kind"] == "group" and not e["ru"]:
-                e["ru"], e["en"] = pairs[0]
-            elif prop == "label" and cur in ROWS and e and e["kind"] == "row" and not e["ru"]:
+            elif prop == "title" and cur in GROUPS and e and e["kind"] == "group" and not e["ru"] or prop == "label" and cur in ROWS and e and e["kind"] == "row" and not e["ru"]:
                 e["ru"], e["en"] = pairs[0]
             elif prop == "hint" and cur in ROWS and e and e["kind"] == "row":
                 if len(pairs) == 1 and not e["hint"]["ru"]:

@@ -7,11 +7,11 @@ The name goes into JSON and QML string literals escaped for each, never into
 a sed script or a shell command. Exit code 3: the id is taken.
 """
 import json
-from pathlib import Path
 import re
 import shutil
 import sys
 import tempfile
+from pathlib import Path
 
 
 def main():

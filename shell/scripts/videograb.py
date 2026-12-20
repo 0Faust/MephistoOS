@@ -555,7 +555,7 @@ def grab(url, audio, dest):
                 say("progress", got=r[0], total=r[1], file=str(dest / f"{(r[2] or 'video').replace('/', '_')}.{ext}"))
         err = p.stderr.read()
         if p.wait():
-            lines = [l[7:] if l.startswith("ERROR: ") else l for l in err.strip().splitlines() if l.startswith("ERROR")]
+            lines = [l.removeprefix("ERROR: ") for l in err.strip().splitlines() if l.startswith("ERROR")]
             raise Fail("yt-dlp: " + ("\n".join(lines) or (err.strip().splitlines() or ["?"])[-1]), True)
         files = [Path(got)] if got and Path(got).is_file() else sorted((f for f in tmp.iterdir() if f.is_file()), key=lambda f: f.stat().st_size)[-1:]
         if not files:

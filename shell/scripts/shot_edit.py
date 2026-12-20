@@ -64,8 +64,8 @@ def frame_spec(arg):
 
 
 def background(size, bg, pixel, block):
-    from PIL import Image, ImageFilter, ImageOps
     import numpy as np
+    from PIL import Image, ImageFilter, ImageOps
     W, H = size
     kind = bg.get("kind", "solid")
     if kind == "none":

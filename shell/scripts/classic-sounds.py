@@ -18,7 +18,6 @@ import sys
 from pathlib import Path
 
 import numpy as np
-
 import soundlib as mac
 
 HERE = Path(__file__).resolve().parent

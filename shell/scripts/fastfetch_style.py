@@ -36,13 +36,13 @@ import argparse
 import base64
 import json
 import os
-from pathlib import Path
 import re
 import shlex
 import shutil
 import subprocess
 import sys
 import tempfile
+from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -275,7 +275,7 @@ def sprite(who, frame="up", ink=None):
     in the colours AngelHelper gives her: (rows, palette); `ink` her outline (light on a dark
     terminal, dark on the passport's photo)"""
     src = (ROOT / "modules" / "y2k" / ("DemonSpriteMini.js" if who == "demon" else "AngelSpriteMini.js")).read_text()
-    rows = re.findall(r'"([^"]*)"', re.search(r"const %s = \[(.*?)\];" % frame, src, re.S).group(1))
+    rows = re.findall(r'"([^"]*)"', re.search(r"const %s = \[(.*?)\];" % frame, src, re.DOTALL).group(1))
     if who == "demon":
         pal = {"#": ink or "#1a0a14", "x": "#3a1a46", "f": "#f7d9e3", "o": "#ff3b6b", "r": "#d8203a", "w": "#7a1e46", "y": "#ffe07a"}
     else:
@@ -450,10 +450,10 @@ def short_cpu(cpuinfo="/proc/cpuinfo", limit=NAME_MAX):
     except OSError:
         pass
     s = re.sub(r"\s*\((?:R|TM|tm|r)\)", "", raw)
-    s = re.sub(r"^\d+(?:st|nd|rd|th)\s+Gen\s+", "", s, flags=re.I)
+    s = re.sub(r"^\d+(?:st|nd|rd|th)\s+Gen\s+", "", s, flags=re.IGNORECASE)
     s = re.sub(r"\s+(?:CPU\s+)?@.*$", "", s)
-    s = re.sub(r"\s+with\s+Radeon.*$", "", s, flags=re.I)
-    s = re.sub(r"\s+\d+-Core\s+Processor.*$|\s+Processor$|\s+CPU$", "", s, flags=re.I)
+    s = re.sub(r"\s+with\s+Radeon.*$", "", s, flags=re.IGNORECASE)
+    s = re.sub(r"\s+\d+-Core\s+Processor.*$|\s+Processor$|\s+CPU$", "", s, flags=re.IGNORECASE)
     # braces are fastfetch's placeholders
     s = re.sub(r"\s+", " ", s.replace("{", "(").replace("}", ")")).strip()
     if not s:

@@ -23,7 +23,6 @@ import re
 import shlex
 import shutil
 import subprocess
-import sys
 import tarfile
 import time
 from pathlib import Path
@@ -252,7 +251,7 @@ def main():
             info.mode = 0o644
             tar.addfile(info, io.BytesIO(data))
     os.chmod(archive, 0o600)
-    base = remote[:-4] if remote.endswith(".git") else remote
+    base = remote.removesuffix(".git")
     if base.startswith("git@github.com:"):
         base = "https://github.com/" + base.split(":", 1)[1]
     issue = base.rstrip("/") + "/issues/new?template=bug_report.yml"

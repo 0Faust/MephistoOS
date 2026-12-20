@@ -69,7 +69,7 @@ def usb_devices():
 
 
 def input_names():
-    return re.findall(r'^N: Name="(.*)"$', read("/proc/bus/input/devices"), re.M)
+    return re.findall(r'^N: Name="(.*)"$', read("/proc/bus/input/devices"), re.MULTILINE)
 
 
 def sound_cards():
@@ -92,7 +92,7 @@ def things():
 def detect(threshold):
     data = json.loads(DATA.read_text())
     # catalog-only entries (no usb, no match: XLR mics, headphones…) are never detected
-    entries = [dict(e, rx=re.compile(e["match"], re.I)) for e in data["devices"] if e.get("match")]
+    entries = [dict(e, rx=re.compile(e["match"], re.IGNORECASE)) for e in data["devices"] if e.get("match")]
     found = {}
     for label, vp, kinds in things():
         # an exact USB id first, else the first pattern in file order (specific ones come first)

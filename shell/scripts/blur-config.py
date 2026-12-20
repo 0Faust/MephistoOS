@@ -11,7 +11,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(REPO / "adapter"))
-import toml_txn  # noqa: E402
+import toml_txn
 
 TARGET = toml_txn.desktop_toml_path()
 DEFAULTS = {"passes": 3, "offset": 3.0, "noise": 0.018, "saturation": 1.0}

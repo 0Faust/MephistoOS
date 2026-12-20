@@ -24,7 +24,6 @@ import os
 import select
 import socket
 import struct
-import sys
 import time
 
 CONFIGS = [

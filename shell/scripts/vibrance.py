@@ -132,7 +132,7 @@ def connected():
     return out
 
 
-PORT_RE = re.compile(r"\((\d+),\s*(\w+)\s*\).*•\s*(Success|None|Fail\w*)", re.I)
+PORT_RE = re.compile(r"\((\d+),\s*(\w+)\s*\).*•\s*(Success|None|Fail\w*)", re.IGNORECASE)
 
 
 def run(binary, values):

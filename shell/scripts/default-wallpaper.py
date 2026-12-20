@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Create a built-in MephistoOS fallback wallpaper with Python's standard library."""
 import math
-from pathlib import Path
 import struct
 import sys
+from pathlib import Path
 
 
 def main():

@@ -18,7 +18,6 @@ import glob
 import os
 import selectors
 import struct
-import sys
 import time
 
 SYSFS = "/sys/class/leds/*::capslock/brightness"

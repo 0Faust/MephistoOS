@@ -21,16 +21,16 @@ fastfetch through this when it greets a new terminal.
 import json
 import math
 import os
-from pathlib import Path
 import random
 import select
 import signal
 import sys
 import time
+from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import fastfetch_style as fs  # noqa: E402
+import fastfetch_style as fs
 
 FPS = 15
 WHITE = "#ffffff"
@@ -124,7 +124,7 @@ class Layer:
         name = self.frame_name(t)
         keys = self.keys[name]
         g = self.paint(name)
-        filled = lambda c: c not in (None, bg)  # noqa: E731
+        filled = lambda c: c not in (None, bg)
         tick = int(t * 10)
         for y in range(self.h):
             for x in range(self.w):

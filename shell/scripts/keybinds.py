@@ -19,13 +19,13 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(REPO / "adapter"))
-import toml_txn  # noqa: E402
+import toml_txn
 
 TARGET = toml_txn.desktop_toml_path()
 SECTION_RE = re.compile(r"^\s*#\s*[─—-]{2,}\s*(.+?)\s*[─—-]{2,}\s*$")
 HEADER_RE = re.compile(r"^\s*\[([^\[\]]+)\]\s*(?:#.*)?$")
 BIND_LINE_RE = re.compile(r"""^\s*(?:"([^"]+)"|'([^']+)'|([A-Za-z0-9_-]+))\s*=\s*(.+?)\s*$""")
-KEY_OK = re.compile(r"^(?:(?:Mod|Super|Win|Ctrl|Control|Shift|Alt)\+)*[A-Za-z0-9_]+$", re.I)
+KEY_OK = re.compile(r"^(?:(?:Mod|Super|Win|Ctrl|Control|Shift|Alt)\+)*[A-Za-z0-9_]+$", re.IGNORECASE)
 MY_SECTION = "# ─── MephistoOS: мои хоткеи (Настройки → Горячие клавиши) ───"
 MODS = {"mod": "mod", "super": "mod", "win": "mod", "ctrl": "ctrl", "control": "ctrl", "shift": "shift", "alt": "alt"}
 

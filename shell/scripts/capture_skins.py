@@ -15,9 +15,9 @@ is on. Pure cairo; everything snaps to a 3 px art pixel.
 """
 import json
 import os
-from pathlib import Path
 import random
 import time
+from pathlib import Path
 
 import cairo
 

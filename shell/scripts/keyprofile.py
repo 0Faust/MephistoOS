@@ -35,11 +35,9 @@ the repository (changed, moved, removed), a key the repository adds comes in unl
 user's file binds it or the user removed it, every change of the user's stays. Workspace keys
 routed through MephistoOS or not (workspace-anim.py) count the same and keep the user's way.
 """
-from contextlib import ExitStack
 import fcntl
 import json
 import os
-from pathlib import Path
 import re
 import shutil
 import socket
@@ -47,6 +45,8 @@ import subprocess
 import sys
 import tempfile
 import time
+from contextlib import ExitStack
+from pathlib import Path
 
 HOME = Path.home()
 NIRI = HOME / ".config/niri"
@@ -285,7 +285,7 @@ def merge(base, ours, new):
     B, O, N = keyed
     lines, (start, _), _, _ = parsed[1]
     nlines = parsed[2][0]
-    sig = lambda b: _sig(wa, b)  # noqa: E731
+    sig = lambda b: _sig(wa, b)
     replace, drop, after = {}, set(), {}
     for k, b in O.items():
         if k in B and sig(b) == sig(B[k]):          # as it came: follows the repository

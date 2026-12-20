@@ -37,7 +37,7 @@ STATE = Path(os.environ.get("MEPHISTO_STATE_DIR") or (HOME / ".local/state/mephi
 LIST = HERE.parent / "data/gaming-packages.txt"
 GE_API = "https://api.github.com/repos/GloriousEggroll/proton-ge-custom/releases/latest"
 # Steam's own tools in the library: not games
-TOOL_NAME = re.compile(r"^(Proton|Steam Linux Runtime|Steamworks Common|SteamVR)", re.I)
+TOOL_NAME = re.compile(r"^(Proton|Steam Linux Runtime|Steamworks Common|SteamVR)", re.IGNORECASE)
 GPU = {"0x10de": ("NVIDIA", "lib32-nvidia-utils"), "0x1002": ("AMD", "lib32-vulkan-radeon"),
        "0x8086": ("Intel", "lib32-vulkan-intel")}
 
@@ -193,7 +193,7 @@ def scan():
         conf = Path("/etc/pacman.conf").read_text(errors="replace")
     except OSError:
         conf = ""
-    if re.search(r"^\[multilib\]\s*$", conf, re.M):
+    if re.search(r"^\[multilib\]\s*$", conf, re.MULTILINE):
         checks.append(check("multilib", "ok", "Репозиторий multilib подключён", "The multilib repository is on"))
     else:
         checks.append(check("multilib", "bad", "Нет репозитория multilib: Steam и 32-битные драйверы не поставятся",
@@ -214,7 +214,7 @@ def scan():
     if shutil.which("vulkaninfo"):
         out = run(["vulkaninfo", "--summary"], timeout=15)
         devs = sorted(set(re.findall(r"deviceName\s*=\s*(.+)", out.stdout)))
-        real = [d for d in devs if not re.search(r"llvmpipe|lavapipe", d, re.I)]
+        real = [d for d in devs if not re.search(r"llvmpipe|lavapipe", d, re.IGNORECASE)]
         if real:
             checks.append(check("vulkan", "ok", "Vulkan работает: " + ", ".join(real), "Vulkan works: " + ", ".join(real)))
         elif devs:

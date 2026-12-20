@@ -23,7 +23,6 @@ a whole sentence of square waves at chime level was deafening.
 The pack's version goes into <dir>/.version; the shell regenerates older packs.
 """
 import json
-import math
 import os
 import shutil
 import subprocess

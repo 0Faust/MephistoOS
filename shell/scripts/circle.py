@@ -33,7 +33,6 @@ import struct
 import subprocess
 import sys
 import tempfile
-import urllib.parse
 import zlib
 
 HOME = os.path.expanduser("~")
@@ -229,7 +228,7 @@ def unrule(m, length=40, thin=3):
 
 
 class Seg:
-    __slots__ = ("x0", "y0", "x1", "y1", "h", "multi", "words", "line", "block")
+    __slots__ = ("block", "h", "line", "multi", "words", "x0", "x1", "y0", "y1")
 
     def __init__(self, x0, y0, x1, y1, h, multi=False):
         self.x0, self.y0, self.x1, self.y1, self.h, self.multi = x0, y0, x1, y1, h, multi
@@ -441,7 +440,7 @@ def merge_segments(segs):
 
 
 class Line:
-    __slots__ = ("segs", "x0", "y0", "x1", "y1", "h")
+    __slots__ = ("h", "segs", "x0", "x1", "y0", "y1")
 
     def __init__(self, segs):
         self.segs = sorted(segs, key=lambda s: s.x0)
@@ -478,7 +477,7 @@ def make_lines(segs, join=3.0):
 
 
 class Block:
-    __slots__ = ("lines", "x0", "y0", "x1", "y1")
+    __slots__ = ("lines", "x0", "x1", "y0", "y1")
 
     def __init__(self, lines):
         self.lines = lines
@@ -681,6 +680,7 @@ def read_segments(page, segs, langs, env, zoom=0, tmp=None, target=TARGET):
     are TARGET px and read. Fills seg.words with (x, y, w, h, text, conf, line_no) in page
     pixels."""
     import bisect
+
     from PIL import Image
     H, W = page.shape
     jobs = []
@@ -843,7 +843,7 @@ def reread(page, segs, langs, env, tmp, target, floor):
 
 # ---- cleaning what was read
 
-LINKISH = re.compile(r"^(https?:|www\.)|\w\.[a-z]{2,}(/|$)", re.I)
+LINKISH = re.compile(r"^(https?:|www\.)|\w\.[a-z]{2,}(/|$)", re.IGNORECASE)
 ONE_LETTER = set("вискуояаВИСКУОЯАaAI&+-=*/|<>{}()[]$#%@!?:;.,\"'—–→←~^")
 # Latin and Cyrillic letters that look the same: a word read in the wrong alphabet
 LAT2CYR = dict(zip("ABCEHKMOPTXYaceopxyb", "АВСЕНКМОРТХУасеорхуь"))

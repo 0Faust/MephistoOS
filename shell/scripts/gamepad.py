@@ -13,10 +13,10 @@ stdin (JSON lines):
 """
 import json
 import os
-from pathlib import Path
 import selectors
 import sys
 import time
+from pathlib import Path
 
 import evdev
 from evdev import ecodes

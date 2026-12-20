@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Report detected GPUs and fresh Intel load without waking discrete GPUs."""
 import json
-from pathlib import Path
 import time
+from pathlib import Path
 
 
 def _read_int(path: Path) -> int | None:

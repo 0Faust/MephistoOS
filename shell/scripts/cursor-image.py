@@ -8,10 +8,10 @@ icon folders, takes its largest image and writes it as a straight-alpha PNG.
 Python standard library only.
 """
 import json
-from pathlib import Path
 import struct
 import sys
 import zlib
+from pathlib import Path
 
 DIRS = [Path.home() / ".local/share/icons", Path.home() / ".icons", Path("/usr/share/icons"), Path("/usr/share/pixmaps")]
 NAMES = ["left_ptr", "default", "arrow", "top_left_arrow"]

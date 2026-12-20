@@ -188,7 +188,7 @@ def rode(player, mix, positions):
             return None, 0.0
         a = (em - em.mean()) / em.std()
         best, best_k = 0.0, None
-        for k in range(0, 2 * search + 1):
+        for k in range(2 * search + 1):
             seg = ew[k:k + lspan]
             sd = seg.std()
             if len(seg) < lspan or sd <= 0:

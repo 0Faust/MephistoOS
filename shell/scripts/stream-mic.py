@@ -47,9 +47,9 @@ AUDIO_IN = ("pulse_input_capture", "pipewire_audio_input_capture", "pipewire-aud
             "sndio_input_capture", "oss_input_capture")
 
 GOOD = re.compile(r"mic|микро|мик\b|voice|голос|vocal|вокал|\brec\b|запис|headset|гарнитур|fader1(?!\d)|"
-                  r"microphone|yeti|shure|fifine|hyperx|blue|rode.?(nt|pod|wireless)|volt|focusrite|scarlett|xlr", re.I)
+                  r"microphone|yeti|shure|fifine|hyperx|blue|rode.?(nt|pod|wireless)|volt|focusrite|scarlett|xlr", re.IGNORECASE)
 BAD = re.compile(r"monitor|desktop|system|звук рабоч|stream|стрим|chat|чат|discord|game|игр|music|музык|"
-                 r"spotify|browser|браузер|vfader|mix\b|микс|output|sink|loopback|easyeffects_sink|liv\b", re.I)
+                 r"spotify|browser|браузер|vfader|mix\b|микс|output|sink|loopback|easyeffects_sink|liv\b", re.IGNORECASE)
 
 
 _out = threading.Lock()

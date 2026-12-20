@@ -35,9 +35,9 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from devlib import emulator, hidraw, registry           # noqa: E402
-from devlib.mouse import AuroraSession                 # noqa: E402
-from devlib.session import DeviceError                 # noqa: E402
+from devlib import emulator, hidraw, registry
+from devlib.mouse import AuroraSession
+from devlib.session import DeviceError
 
 FAKE = os.environ.get("MEPHISTO_DEVICES_FAKE", "")
 SESSIONS = {"lamzu-aurora": AuroraSession}

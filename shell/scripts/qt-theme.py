@@ -492,7 +492,7 @@ def write_conf(cp):
     return False
 
 
-ENV_RE = re.compile(r'^(\s*)QT_QPA_PLATFORMTHEME\s+"([^"]*)"(.*)$', re.M)
+ENV_RE = re.compile(r'^(\s*)QT_QPA_PLATFORMTHEME\s+"([^"]*)"(.*)$', re.MULTILINE)
 
 
 def _umbriel_toml():

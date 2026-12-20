@@ -69,12 +69,12 @@ picked; an app the author adds to it later is offered by `pending` / `sync` (Set
 and the shell's start). Nothing is ever removed. Without the file (systems from before it) the
 pick is the catalog's apps that are installed.
 """
+import hashlib
+import importlib.util
 import json
 import os
 import pwd
 import re
-import hashlib
-import importlib.util
 import shutil
 import subprocess
 import sys

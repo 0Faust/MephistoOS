@@ -33,7 +33,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 SHELL = HERE.parents[1]
 sys.path.insert(0, str(HERE))
-import scene_core as sc  # noqa: E402
+import scene_core as sc
 
 last_ping = time.time()
 POKES = ["glint", "pebble", "gust", "eye", "rings"]

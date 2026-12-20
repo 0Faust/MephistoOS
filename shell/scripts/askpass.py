@@ -25,7 +25,7 @@ import sys
 import gi
 
 gi.require_version("Gcr", "4")
-from gi.repository import Gcr, Gio, GLib  # noqa: E402
+from gi.repository import Gcr, Gio, GLib
 
 PROMPTER_XML = """<node><interface name="org.gnome.keyring.internal.Prompter">
 <method name="BeginPrompting"><arg type="o" name="callback" direction="in"/></method>
