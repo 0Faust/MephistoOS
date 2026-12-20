@@ -38,6 +38,7 @@ export MEPHISTO_SHELL="$REPO/shell"
 export MEPHISTO_CONFIG_DIR="$HOME/.config/mephistoos"
 export MEPHISTO_STATE_DIR="$HOME/.local/state/mephistoos"
 export MEPHISTO_CACHE_DIR="$HOME/.cache/mephistoos"
+export MEPHISTO_DATA_DIR="$HOME/.local/share/mephistoos"
 
 export XDG_SESSION_TYPE="wayland"
 export XDG_CURRENT_DESKTOP="MephistoOS"
