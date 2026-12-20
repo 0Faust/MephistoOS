@@ -15,9 +15,11 @@ import qs.widgets
 PanelWindow {
     id: win
 
-    readonly property bool wanted: Config.setup.complete && !Config.system.primaryAsked && !Shell.dev && !Quickshell.env("MEPHISTO_TEST")
     // VIRTUAL-1 (Settings → Windows) is not a real monitor: never ask about it or offer it
     readonly property var realScreens: Quickshell.screens.filter(s => !s.name.startsWith("VIRTUAL-"))
+    // a saved virtual main screen is not an answer: forget it and ask again
+    readonly property bool virtualPicked: Config.system.primaryScreen.startsWith("VIRTUAL-")
+    readonly property bool wanted: Config.setup.complete && !Shell.dev && !Quickshell.env("MEPHISTO_TEST") && (!Config.system.primaryAsked || virtualPicked)
     property bool due: false
     // never on a streamed screen
     screen: Shell.mainScreenFor("") || Shell.focusedScreen
@@ -40,6 +42,11 @@ PanelWindow {
         running: win.wanted && !win.due
         interval: 20000
         onTriggered: {
+            if (win.virtualPicked) {
+                // primaryAsked first: the timer keeps running (wanted stays true)
+                Config.system.primaryAsked = false;
+                Config.system.primaryScreen = "";
+            }
             const picked = Config.system.primaryScreen || "";
             if (picked !== "" && win.realScreens.some(s => s.name === picked)) {
                 // picked before this question existed: the login only has to hear it

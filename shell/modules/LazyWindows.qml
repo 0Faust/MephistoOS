@@ -248,7 +248,8 @@ Scope {
         UpdatePrompt {}
     }
     LazyLoader {
-        active: Quickshell.screens.length > 1 && Config.setup.complete && !Config.system.primaryAsked && !Shell.dev
+        active: Config.setup.complete && !Shell.dev && (Config.system.primaryScreen.startsWith("VIRTUAL-")
+            || (Quickshell.screens.length > 1 && !Config.system.primaryAsked))
         MainScreenPrompt {}
     }
     LazyLoader {
