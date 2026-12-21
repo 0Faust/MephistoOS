@@ -93,7 +93,7 @@ Item {
                 onPinned: popup.close()
                 onOpenEditor: {
                     popup.close();
-                    TyperNotes.openEditor();
+                    Quickshell.execDetached(["qs", "-p", Quickshell.env("MEPHISTO_SHELL") || Quickshell.shellDir, "ipc", "call", "typer-notes", "open"]);
                 }
             }
         }

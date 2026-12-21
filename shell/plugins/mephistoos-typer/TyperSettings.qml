@@ -28,7 +28,7 @@ Column {
         }
         SettingRow {
             label: "Полный текстовый редактор"
-            PxButton { text: "Открыть Typer"; onClicked: TyperNotes.openEditor() }
+            PxButton { text: "Открыть Typer"; onClicked: Quickshell.execDetached(["qs", "-p", Quickshell.env("MEPHISTO_SHELL") || Quickshell.shellDir, "ipc", "call", "typer-notes", "open"]) }
         }
     }
 }
