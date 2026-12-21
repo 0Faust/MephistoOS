@@ -1555,7 +1555,7 @@ CatPage {
         icon: "sparkle"
         CatCustom {
             label: I18n.t("Подсветка рамки активного окна", "Active window border glow")
-            hint: I18n.t("Применяется сразу ко всем окнам на GPU (0% CPU · Mod+Alt+F8 — переключение)", "Applies globally to all windows on GPU (0% CPU · Mod+Alt+F8 to cycle)")
+            hint: I18n.t("Светится рамка активных окон (браузер, терминал, редактор — видно после клика по окну · Mod+Alt+F8)", "Glows around focused app windows (browser, terminal, editor — visible when an app window is focused · Mod+Alt+F8)")
             CatBox {
                 Flow {
                     width: parent.width
