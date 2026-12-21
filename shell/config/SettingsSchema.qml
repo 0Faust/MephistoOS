@@ -1080,6 +1080,9 @@ JsonAdapter {
         property real dimUnfocused: 0.35       // 0.0 .. 0.6
         property bool hideCursorTyping: false
         property int sdrWhite: 203             // 80 .. 500 nits
+        property bool autoNight: false         // auto-enable GPU mephisto_night on schedule
+        property int autoNightStart: 21        // start hour (0..23)
+        property int autoNightEnd: 7           // end hour (0..23)
     }
 
     // what the right-click menus hold besides the desktop's (services/DeskMenu)

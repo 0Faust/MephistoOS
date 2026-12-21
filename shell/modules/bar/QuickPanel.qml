@@ -207,6 +207,15 @@ BarPopup {
                     text: "CRT"
                     onClicked: Niri.effectScreenSet("mephisto_crt")
                 }
+                PxButton {
+                    compact: true
+                    checked: Config.umbriel.autoNight
+                    text: I18n.t("Авто-ночь", "Auto")
+                    onClicked: {
+                        Config.umbriel.autoNight = !Config.umbriel.autoNight;
+                        Niri.syncAutoNight();
+                    }
+                }
             }
         }
 

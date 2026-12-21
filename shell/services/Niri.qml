@@ -310,6 +310,36 @@ Singleton {
     property bool activeHideCursorTyping: false
     property int activeSdrWhite: 203
     property bool _umbrielRestored: false
+    property bool _autoNightApplied: false
+
+    function _inNightWindow(hour, startH, endH) {
+        if (startH === endH)
+            return false;
+        return startH > endH ? (hour >= startH || hour < endH) : (hour >= startH && hour < endH);
+    }
+    function syncAutoNight() {
+        if (!ready || !Config.ready || !Config.umbriel)
+            return;
+        const u = Config.umbriel;
+        if (!u.autoNight) {
+            if (_autoNightApplied) {
+                _autoNightApplied = false;
+                if (activeScreenEffect === "mephisto_night")
+                    effectScreenReset(true);
+            }
+            return;
+        }
+        const h = nightClock.hours;
+        const want = _inNightWindow(h, u.autoNightStart, u.autoNightEnd);
+        if (want && activeScreenEffect === "") {
+            _autoNightApplied = true;
+            effectScreenSet("mephisto_night", true);
+        } else if (!want && _autoNightApplied) {
+            _autoNightApplied = false;
+            if (activeScreenEffect === "mephisto_night")
+                effectScreenReset(true);
+        }
+    }
 
     function _restoreUmbrielPrefs() {
         if (_umbrielRestored || !ready || !Config.ready || !Config.umbriel)
@@ -328,6 +358,7 @@ Singleton {
             setCursorHideWhenTyping(true, true);
         if (u.sdrWhite && u.sdrWhite !== 203)
             setSdrWhite(u.sdrWhite, "", true);
+        syncAutoNight();
     }
 
     function setSubmap(name) {
@@ -944,5 +975,12 @@ Singleton {
     function _setWorkspaces(list) {
         allWorkspaces = list;
         workspaces = list.filter(w => !isHidden(w) && w.idx !== 0);
+    }
+
+    SystemClock {
+        id: nightClock
+        enabled: Config.ready && Config.umbriel.autoNight
+        precision: SystemClock.Minutes
+        onHoursChanged: root.syncAutoNight()
     }
 }

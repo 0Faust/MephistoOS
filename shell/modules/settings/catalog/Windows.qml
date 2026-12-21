@@ -1618,6 +1618,60 @@ CatPage {
             }
         }
         CatCustom {
+            label: I18n.t("Авто-расписание Ночного света (GPU)", "Auto GPU Night Light schedule")
+            hint: Config.umbriel.autoNight
+                ? I18n.t("Включено: GPU Ночной свет активируется сам с ", "Enabled: GPU Night Light activates from ") + Config.umbriel.autoNightStart + ":00" + I18n.t(" до ", " to ") + Config.umbriel.autoNightEnd + ":00"
+                : I18n.t("Выключено: фильтр экрана переключается только вручную", "Disabled: screen filter is controlled manually")
+            CatBox {
+                Flow {
+                    width: parent.width
+                    spacing: Theme.u * 2
+                    PxButton {
+                        compact: true
+                        checked: Config.umbriel.autoNight
+                        text: Config.umbriel.autoNight ? I18n.t("Расписание: Вкл", "Schedule: On") : I18n.t("Расписание: Выкл", "Schedule: Off")
+                        onClicked: {
+                            Config.umbriel.autoNight = !Config.umbriel.autoNight;
+                            Niri.syncAutoNight();
+                        }
+                    }
+                    PxButton {
+                        visible: Config.umbriel.autoNight
+                        compact: true
+                        checked: Config.umbriel.autoNightStart === 20
+                        text: "20:00–07:00"
+                        onClicked: {
+                            Config.umbriel.autoNightStart = 20;
+                            Config.umbriel.autoNightEnd = 7;
+                            Niri.syncAutoNight();
+                        }
+                    }
+                    PxButton {
+                        visible: Config.umbriel.autoNight
+                        compact: true
+                        checked: Config.umbriel.autoNightStart === 21
+                        text: "21:00–07:00"
+                        onClicked: {
+                            Config.umbriel.autoNightStart = 21;
+                            Config.umbriel.autoNightEnd = 7;
+                            Niri.syncAutoNight();
+                        }
+                    }
+                    PxButton {
+                        visible: Config.umbriel.autoNight
+                        compact: true
+                        checked: Config.umbriel.autoNightStart === 22
+                        text: "22:00–08:00"
+                        onClicked: {
+                            Config.umbriel.autoNightStart = 22;
+                            Config.umbriel.autoNightEnd = 8;
+                            Niri.syncAutoNight();
+                        }
+                    }
+                }
+            }
+        }
+        CatCustom {
             label: I18n.t("Уровень белого (SDR)", "SDR white brightness")
             hint: I18n.t("Аппаратная настройка яркости белого для HDR/SDR-дисплеев", "Hardware SDR reference white level in nits")
             CatBox {
