@@ -353,7 +353,7 @@ enabled = true
 style = "fade"
 effect = "mephisto_win_out"
 duration_ms = 260
-curve = "ease-out-cubic"
+curve = "ease-in-out-sine"
 
 [input.focus]
 follows_mouse = "sloppy"
