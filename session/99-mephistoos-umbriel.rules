@@ -1,0 +1,5 @@
+# Keep the Umbriel Wayland compositor at high interactive priority instead of inheriting
+# sddm's nice +16 / ionice idle (which causes micro-stutters at 144Hz under load).
+# Install to /etc/ananicy.d/99-mephistoos-umbriel.rules and reload ananicy-cpp.
+{ "name": "umbriel", "type": "LowLatency_RT", "nice": -12, "ioclass": "best-effort", "ionice": 0 }
+{ "name": "mephisto_adapter.py", "type": "LowLatency_RT", "nice": -5 }

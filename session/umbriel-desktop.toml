@@ -220,6 +220,7 @@ outer = "#1A1720FF"
 
 [effects]
 in_capture = true
+max_fps = 60
 
 [effects.preset.mephisto_burn]
 kind = "animation"
@@ -289,7 +290,7 @@ passes = 2
 radius = 6
 
 [[layer_rule]]
-match.namespace = ["mephistoos-bar", "mephistoos-halo", "mephistoos-desktop"]
+match.namespace = ["mephistoos-bar", "mephistoos-halo"]
 blur = true
 blur_ignore_alpha = 0.05
 

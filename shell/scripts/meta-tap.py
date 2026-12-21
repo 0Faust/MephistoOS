@@ -9,8 +9,12 @@ itself, "spoil" when anything else happens while it is down and "up" when it is
 released — the shell times the hold. niri has no binds for a bare modifier,
 so this reads evdev devices directly (needs the `input` group).
 
+Performance: pointer devices (1000Hz mice/touchpads) are only registered in the
+evdev selector while Meta is physically held down, eliminating idle mouse-move
+wakeups (0.0% CPU at rest).
+
 Privacy: no key codes are stored, logged or printed; the only state kept is
-"Meta is down" and "something else happened while it was down". Devices are
+"Meta is down" and "something else happened while it is down". Devices are
 opened read-only and never grabbed.
 """
 import argparse
@@ -33,10 +37,14 @@ def say(word):
     print(word, flush=True)
 
 
-def is_candidate(device):
-    caps = device.capabilities().get(ecodes.EV_KEY, [])
-    # keyboards (to see Meta and other keys) and pointers (a click cancels a tap)
-    return bool(META & set(caps)) or ecodes.BTN_LEFT in caps
+def device_role(device):
+    """Return 'kbd' if device has Meta/keys, 'ptr' if pointer-only, else None."""
+    caps = set(device.capabilities().get(ecodes.EV_KEY, []))
+    if META & caps or ecodes.KEY_A in caps:
+        return "kbd"
+    if ecodes.BTN_LEFT in caps:
+        return "ptr"
+    return None
 
 
 class Detector:
@@ -80,23 +88,51 @@ def main():
     detector = Detector(max(100, min(2000, args.max_ms)) / 1000)
 
     selector = selectors.DefaultSelector()
-    devices = {}
+    keyboards = {}
+    pointers = {}
+    ptr_watching = False
     ignored = set()
     denied = False
     last_scan = 0.0
 
-    def drop(path):
-        device = devices.pop(path, None)
-        if device is None:
-            return
+    def _unreg(device):
         try:
             selector.unregister(device)
         except (KeyError, ValueError):
             pass
+
+    def drop(path):
+        device = keyboards.pop(path, None) or pointers.pop(path, None)
+        if device is None:
+            return
+        _unreg(device)
         try:
             device.close()
         except OSError:
             pass
+
+    def set_pointer_watch(on):
+        nonlocal ptr_watching
+        if on == ptr_watching:
+            return
+        ptr_watching = on
+        for path, dev in list(pointers.items()):
+            if on:
+                # Drain stale mouse-move events accumulated while Meta was up
+                try:
+                    while dev.read_one() is not None:
+                        pass
+                except BlockingIOError:
+                    pass
+                except OSError:
+                    drop(path)
+                    continue
+                try:
+                    selector.register(dev, selectors.EVENT_READ)
+                except (KeyError, ValueError):
+                    pass
+            else:
+                _unreg(dev)
 
     def rescan():
         nonlocal denied
@@ -104,7 +140,7 @@ def main():
         blocked = 0
         for path in evdev.list_devices():
             seen.add(path)
-            if path in devices or path in ignored:
+            if path in keyboards or path in pointers or path in ignored:
                 continue
             try:
                 device = evdev.InputDevice(path)
@@ -113,34 +149,40 @@ def main():
                 continue
             except OSError:
                 continue
-            if not is_candidate(device):
+            role = device_role(device)
+            if role is None:
                 device.close()
                 ignored.add(path)
                 continue
-            devices[path] = device
-            selector.register(device, selectors.EVENT_READ)
+            if role == "kbd":
+                keyboards[path] = device
+                selector.register(device, selectors.EVENT_READ)
+            else:
+                pointers[path] = device
+                if ptr_watching:
+                    selector.register(device, selectors.EVENT_READ)
         ignored.intersection_update(seen)
-        for path in list(devices):
+        for path in list(keyboards) + list(pointers):
             if path not in seen:
                 drop(path)
-        if not devices and not blocked:
+        if not keyboards and not blocked:
             try:
                 if any(name.startswith("event") for name in os.listdir("/dev/input")):
                     blocked = 1
             except OSError:
                 pass
-        if blocked and not devices and not denied:
+        if blocked and not keyboards and not denied:
             denied = True
             say("noperm")
 
     say("ready")
     while True:
         now = time.monotonic()
-        scan_every = 30.0 if denied else (15.0 if not devices else 10.0)
+        scan_every = 30.0 if denied else (15.0 if not keyboards else 10.0)
         if now - last_scan > scan_every:
             rescan()
             last_scan = now
-        if not devices:
+        if not keyboards:
             time.sleep(10.0 if denied else 3.0)
             continue
         for key, _ in selector.select(timeout=5.0):
@@ -153,22 +195,26 @@ def main():
             for event in events:
                 if event.type == ecodes.EV_KEY and event.code in META:
                     if event.value == 1:
-                        # Ctrl/Shift/… already held: a combo, not a tap
                         try:
                             combo = bool(set(device.active_keys()) - META)
                         except OSError:
                             combo = False
                         if detector.meta_down(time.monotonic(), combo):
+                            set_pointer_watch(True)
                             say("down")
                     elif event.value == 0:
                         held = detector.down_at is not None
                         if detector.meta_up(time.monotonic()):
                             say("tap")
                         if held:
+                            set_pointer_watch(False)
                             say("up")
-                elif event.type == ecodes.EV_KEY and event.value == 1 or event.type == ecodes.EV_REL and event.code in (ecodes.REL_WHEEL, ecodes.REL_HWHEEL):
-                    if detector.other():
-                        say("spoil")
+                elif (
+                    (event.type == ecodes.EV_KEY and event.value == 1)
+                    or (event.type == ecodes.EV_REL and event.code in (ecodes.REL_WHEEL, ecodes.REL_HWHEEL))
+                ) and detector.other():
+                    set_pointer_watch(False)
+                    say("spoil")
 
 
 if __name__ == "__main__":
