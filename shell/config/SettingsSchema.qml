@@ -1072,6 +1072,16 @@ JsonAdapter {
         property int maxOutputTokens: 32000
     }
 
+    // Persisted Umbriel 1.1 runtime effects & compositor tuning (restored on shell connect)
+    property JsonObject umbriel: JsonObject {
+        property string borderEffect: ""       // "" | mephisto_border | mephisto_border_pulse
+        property string screenEffect: ""       // "" | mephisto_night | mephisto_cinema | mephisto_crt
+        property string blurPreset: "standard" // off | soft | standard | strong
+        property real dimUnfocused: 0.35       // 0.0 .. 0.6
+        property bool hideCursorTyping: false
+        property int sdrWhite: 203             // 80 .. 500 nits
+    }
+
     // what the right-click menus hold besides the desktop's (services/DeskMenu)
     property JsonObject menus: JsonObject {
         // panel | task | widget → {quick: [ids], items: [ids]}; missing = DeskMenu.defaults

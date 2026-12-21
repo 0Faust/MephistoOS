@@ -270,8 +270,10 @@ Singleton {
         }
 
         ready = true;
-        if (first)
+        if (first) {
             windowsReset();
+            _restoreUmbrielPrefs();
+        }
         for (const ws of activatedNow)
             workspaceActivated(ws, !!ws.is_focused);
     }
@@ -298,14 +300,34 @@ Singleton {
         _send({ "type": "theme-set", "theme": theme });
     }
 
-    // ---- Umbriel 1.1.0 native capabilities ----
+    // ---- Umbriel 1.1.0 native capabilities (persisted in Config.umbriel) ----
     property string activeBorderEffect: ""
     property string activeScreenEffect: ""
-    property int activeBlurRadius: 6
+    property int activeBlurRadius: 5
     property string activeBlurPreset: "standard"
     property real activeDimUnfocused: 0.35
     property bool activeHideCursorTyping: false
     property int activeSdrWhite: 203
+    property bool _umbrielRestored: false
+
+    function _restoreUmbrielPrefs() {
+        if (_umbrielRestored || !ready || !Config.ready || !Config.umbriel)
+            return;
+        _umbrielRestored = true;
+        const u = Config.umbriel;
+        if (u.borderEffect)
+            effectBorderSet(u.borderEffect, true);
+        if (u.screenEffect)
+            effectScreenSet(u.screenEffect, true);
+        if (u.blurPreset && u.blurPreset !== "standard")
+            setBlurPreset(u.blurPreset, true);
+        if (Math.abs(u.dimUnfocused - 0.35) > 0.01)
+            setDimUnfocused(u.dimUnfocused, true);
+        if (u.hideCursorTyping)
+            setCursorHideWhenTyping(true, true);
+        if (u.sdrWhite && u.sdrWhite !== 203)
+            setSdrWhite(u.sdrWhite, "", true);
+    }
 
     function setSubmap(name) {
         _action("submap", { "name": name || "reset" });
@@ -326,9 +348,11 @@ Singleton {
     function screencastFollowOutput() { _action("screencast-follow-output"); }
     function screencastFollowStop() { _action("screencast-follow-stop"); }
     function screencastClear() { _action("screencast-clear"); }
-    function effectBorderSet(name) {
+    function effectBorderSet(name, skipSave) {
         const preset = String(name || "");
         activeBorderEffect = preset;
+        if (!skipSave && Config.ready && Config.umbriel)
+            Config.umbriel.borderEffect = preset;
         if (preset)
             umbrielConfigSet("effects.border", JSON.stringify(preset));
         else
@@ -336,14 +360,18 @@ Singleton {
         _action("effect-border-reset");
     }
     function effectBorderCycle(pool) { _action("effect-border-cycle", pool ? { "pool": String(pool) } : {}); }
-    function effectBorderReset() {
+    function effectBorderReset(skipSave) {
         activeBorderEffect = "";
+        if (!skipSave && Config.ready && Config.umbriel)
+            Config.umbriel.borderEffect = "";
         umbrielConfigUnset("effects.border");
         _action("effect-border-reset");
     }
-    function effectScreenSet(name) {
+    function effectScreenSet(name, skipSave) {
         const preset = String(name || "");
         activeScreenEffect = preset;
+        if (!skipSave && Config.ready && Config.umbriel)
+            Config.umbriel.screenEffect = preset;
         if (preset)
             umbrielConfigSet("effects.screen", JSON.stringify(preset));
         else
@@ -351,14 +379,18 @@ Singleton {
         _action("effect-screen-reset");
     }
     function effectScreenCycle(pool) { _action("effect-screen-cycle", pool ? { "pool": String(pool) } : {}); }
-    function effectScreenReset() {
+    function effectScreenReset(skipSave) {
         activeScreenEffect = "";
+        if (!skipSave && Config.ready && Config.umbriel)
+            Config.umbriel.screenEffect = "";
         umbrielConfigUnset("effects.screen");
         _action("effect-screen-reset");
     }
-    function setSdrWhite(nits, output) {
+    function setSdrWhite(nits, output, skipSave) {
         const val = Math.max(80, Math.min(500, Math.round(Number(nits) || 203)));
         activeSdrWhite = val;
+        if (!skipSave && Config.ready && Config.umbriel)
+            Config.umbriel.sdrWhite = val;
         const payload = { "nits": val };
         if (output)
             payload.output = String(output);
@@ -376,33 +408,39 @@ Singleton {
         for (const out of list)
             umbrielConfigSet("output." + out + ".vrr", JSON.stringify(val));
     }
-    function setDimUnfocused(value) {
+    function setDimUnfocused(value, skipSave) {
         const clamped = Math.max(0, Math.min(0.6, Number(value) || 0));
         activeDimUnfocused = clamped;
+        if (!skipSave && Config.ready && Config.umbriel)
+            Config.umbriel.dimUnfocused = clamped;
         umbrielConfigSet("animation.dim_unfocused.dim", clamped.toFixed(2));
     }
-    function setBlurPreset(level) {
+    function setBlurPreset(level, skipSave) {
         const key = String(level || "standard");
         activeBlurPreset = key;
+        if (!skipSave && Config.ready && Config.umbriel)
+            Config.umbriel.blurPreset = key;
         if (key === "off") {
             activeBlurRadius = 0;
             umbrielConfigSet("appearance.blur.enabled", "false");
             return;
         }
-        const cfg = key === "soft" ? { p: 1, r: 3 } : key === "strong" ? { p: 4, r: 12 } : { p: 2, r: 6 };
+        const cfg = key === "soft" ? { p: 1, r: 3 } : key === "strong" ? { p: 4, r: 12 } : { p: 2, r: 5 };
         activeBlurRadius = cfg.r;
         umbrielConfigSet("appearance.blur.enabled", "true");
         umbrielConfigSet("appearance.blur.passes", String(cfg.p));
         umbrielConfigSet("appearance.blur.radius", String(cfg.r));
     }
     function setBlurRadius(radius) {
-        const r = Math.max(1, Math.min(20, Math.round(Number(radius) || 6)));
+        const r = Math.max(1, Math.min(20, Math.round(Number(radius) || 5)));
         activeBlurRadius = r;
         umbrielConfigSet("appearance.blur.enabled", "true");
         umbrielConfigSet("appearance.blur.radius", String(r));
     }
-    function setCursorHideWhenTyping(enabled) {
+    function setCursorHideWhenTyping(enabled, skipSave) {
         activeHideCursorTyping = !!enabled;
+        if (!skipSave && Config.ready && Config.umbriel)
+            Config.umbriel.hideCursorTyping = activeHideCursorTyping;
         umbrielConfigSet("input.cursor.hide_when_typing", enabled ? "true" : "false");
     }
     function umbrielConfigSet(key, value) {
@@ -414,11 +452,19 @@ Singleton {
     function resetRuntimeConfig() {
         activeBorderEffect = "";
         activeScreenEffect = "";
-        activeBlurRadius = 6;
+        activeBlurRadius = 5;
         activeBlurPreset = "standard";
         activeDimUnfocused = 0.35;
         activeHideCursorTyping = false;
         activeSdrWhite = 203;
+        if (Config.ready && Config.umbriel) {
+            Config.umbriel.borderEffect = "";
+            Config.umbriel.screenEffect = "";
+            Config.umbriel.blurPreset = "standard";
+            Config.umbriel.dimUnfocused = 0.35;
+            Config.umbriel.hideCursorTyping = false;
+            Config.umbriel.sdrWhite = 203;
+        }
         umbrielConfigUnset("--all");
         _action("effect-border-reset");
         _action("effect-screen-reset");

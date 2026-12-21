@@ -202,6 +202,8 @@ Loader {
             return batteryC;
         case "peripherals":
             return peripheralsC;
+        case "quick":
+            return quickC;
         case "clock":
             return clockC;
         default:
@@ -353,6 +355,12 @@ Loader {
     Component {
         id: peripheralsC
         PeripheralsButton {
+            above: root.bar.above
+        }
+    }
+    Component {
+        id: quickC
+        QuickButton {
             above: root.bar.above
         }
     }

@@ -26,7 +26,7 @@ Singleton {
     readonly property var defaults: ({
             "left": ["start", "workspaces", "tasks"],
             "center": ["runner", "lyrics"],
-            "right": ["aiGroup", "media", "tray", "layout", "wired", "wifi", "bluetooth", "battery", "peripherals", "eq", "winmode", "awake", "volume", "bell", "clock", "showdesk"]
+            "right": ["aiGroup", "media", "tray", "layout", "wired", "wifi", "bluetooth", "battery", "peripherals", "eq", "winmode", "awake", "volume", "bell", "quick", "clock", "showdesk"]
         })
     readonly property var meta: ({
             "start": {
@@ -130,6 +130,11 @@ Singleton {
                 "label": I18n.t("Заряд беспроводных", "Wireless charge"),
                 "icon": "ampoule",
                 "before": "volume"
+            },
+            "quick": {
+                "label": I18n.t("Быстрые настройки", "Quick Settings"),
+                "icon": "sparkle",
+                "before": "clock"
             },
             "clock": {
                 "label": I18n.t("Часы", "Clock"),
