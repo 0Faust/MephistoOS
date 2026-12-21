@@ -150,8 +150,7 @@ def catalog():
                 or not isinstance(entry.get("name"), str) or not entry["name"].strip()
                 or not isinstance(source, str) or urllib.parse.urlsplit(source).scheme != "https"):
             continue
-        if entry.get("sha256") is not None and (
-                not isinstance(entry["sha256"], str) or not re.fullmatch(r"[a-fA-F0-9]{64}", entry["sha256"])):
+        if not isinstance(entry.get("sha256"), str) or not re.fullmatch(r"[a-fA-F0-9]{64}", entry["sha256"]):
             continue
         safe = dict(entry)
         for field in ("tags", "dependencies", "permissions", "screenshots"):
@@ -214,7 +213,9 @@ def install(plugin_id, version, home=None, existing_version=None):
     if entry["version"] != version:
         raise ValueError("Registry changed; refresh the catalog before installing")
     data = _download(entry["source"], MAX_ARCHIVE, 60)
-    if entry.get("sha256") and hashlib.sha256(data).hexdigest().lower() != entry["sha256"].lower():
+    if not entry.get("sha256"):
+        raise ValueError("Registry entry is missing a verified SHA-256 digest")
+    if hashlib.sha256(data).hexdigest().lower() != entry["sha256"].lower():
         raise ValueError("Release SHA-256 does not match the reviewed registry digest")
     return _place(data, plugin_id, version, home, existing_version)
 
@@ -326,7 +327,7 @@ def github_latest(url):
 
 def _peek(data):
     """the id and version an archive's manifest says (checked again when it is placed)"""
-    with tempfile.TemporaryDirectory(prefix="angelos-peek-") as temp:
+    with tempfile.TemporaryDirectory(prefix="angelos-peek-"):
         manifests = []
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
             for name in archive.namelist():

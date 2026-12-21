@@ -16,7 +16,7 @@ Everything in this repository not listed here is © 2026 MixaDoDs under the MIT 
 | Claude Companion plugin (a port) | `shell/plugins/claude-companion/` | MIT (below) | [lowcache/noctalia-claude-plugin](https://github.com/lowcache/noctalia-claude-plugin) |
 | Serpantinum theme & liquid-glass shader (ported via pc-kit) | `shell/modules/serp/` | GNU AGPL v3 | [ilyamiro/serpantinum](https://github.com/ilyamiro/serpantinum) — see [`CREDITS.md`](CREDITS.md) |
 
-The SIL OFL 1.1 text with every font's copyright line: [`LICENSES/OFL-1.1.txt`](LICENSES/OFL-1.1.txt).
+The SIL OFL 1.1 text with every font's copyright line: [`shell/fonts/OFL-1.1.txt`](shell/fonts/OFL-1.1.txt).
 
 ## Ideas, no code taken
 
@@ -94,7 +94,7 @@ SOFTWARE.
 ```
 
 pixelarticons' MIT notice and the HackerNoon credit are in
-[`ICON-CREDITS.md`](.config/quickshell/angelos/docs/ICON-CREDITS.md).
+[`CREDITS.md`](CREDITS.md).
 
 ### Lucide — ISC (and Feather — MIT, for the icons derived from it)
 

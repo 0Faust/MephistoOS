@@ -2,7 +2,11 @@
 
 MephistoOS — самостоятельный проект рабочего стола на базе [Umbriel](https://github.com/noctalia-dev/umbriel) и Quickshell. В нём повторно используются и переработаны отдельные функции из [AngelOS-Dotfiles](https://github.com/0Faust/AngelOS-Dotfiles) и их upstream [MixaDoDs/AngelOS-Dotfiles](https://github.com/MixaDoDs/AngelOS-Dotfiles); авторство и лицензии указаны в [CREDITS.md](CREDITS.md) и [THIRD-PARTY.md](THIRD-PARTY.md).
 
-Утверждённые темы — **`classic`** и **`relic`** (1:1). Исключённые темы (`Golden Gate`, `Serp`, `Desktop 10`, `Win10`, `Windose`, `Stream`, `Control Center`) удалены; профиль с удалённым скином автоматически переходит на `classic`.
+Доступные темы оформления: **`classic`**, **`relic`**, **`mephisto`** и **`serp`** (Serpantinum). Исключённые устаревшие темы (`Golden Gate`, `Desktop 10`, `Win10`, `Windose`, `Stream`, `Control Center`) удалены; профиль с удалённым скином автоматически переходит на `classic`.
+
+> **Совместимость и лицензии:** проверено на **Umbriel `>= 1.1.0`** и **Quickshell (Qt 6.10–6.12)**. Основной код репозитория распространяется под [MIT](LICENSE), а модуль темы `Serpantinum` (`shell/modules/serp/`) — под **GNU AGPL-3.0** (подробности в [THIRD-PARTY.md](THIRD-PARTY.md)).
+>
+> **Безопасность группы `input`:** добавление пользователя в группу `input` (нужно для одиночного нажатия `Win` и Caps Lock LED) даёт всем процессам пользователя право чтения `/dev/input/event*`. Вступайте в неё осознанно; без неё оболочка продолжает работать через обычные хоткеи Umbriel.
 
 ## Архитектура
 
@@ -44,6 +48,8 @@ fish ~/MephistoOS/session/run.fish
 
 - `mephisto restart` — перезапустить только Quickshell (окна и Umbriel сохраняются)
 - `mephisto reload` — провалидировать и перечитать конфиг Umbriel + перезапустить Quickshell
+- `mephisto doctor` — диагностика оболочки, адаптера, версии Umbriel, сервисов и логов
+- `mephisto backup [create|list|restore <архив>]` — полный бэкап/восстановление настроек и шейдеров
 - `mephisto privacy on|off|toggle|status` — приватность трансляции (`block_capture`)
 - `mephisto log` — живой лог `~/.local/state/mephistoos/shell.log`
 

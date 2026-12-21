@@ -105,11 +105,16 @@ restart_adapter() {
 
 restart_shell() {
     mkdir -p "$LOG_DIR" "$MEPHISTO_CONFIG_DIR" "$MEPHISTO_CACHE_DIR"
-    # Refresh built-in plugins so cleaned plugins stay in sync.
+    # Seed missing built-in plugins without overwriting user edits or updated plugin copies.
     if [[ -d "$SHELL_DIR/plugins" ]]; then
         mkdir -p "$MEPHISTO_CONFIG_DIR/plugins"
         rm -rf "$MEPHISTO_CONFIG_DIR/plugins/mac-eq" "$MEPHISTO_CONFIG_DIR/plugins/skin-morph"
-        cp -R "$SHELL_DIR/plugins/." "$MEPHISTO_CONFIG_DIR/plugins/" 2>/dev/null || true
+        local _pdir _pname
+        for _pdir in "$SHELL_DIR/plugins"/*; do
+            [[ -d "$_pdir" ]] || continue
+            _pname="$(basename "$_pdir")"
+            [[ -e "$MEPHISTO_CONFIG_DIR/plugins/$_pname" ]] || cp -R "$_pdir" "$MEPHISTO_CONFIG_DIR/plugins/$_pname" 2>/dev/null || true
+        done
     fi
 
     # Refresh MEPHISTO_PRIVATE_APPS from current privacy.json.
@@ -188,6 +193,7 @@ Tools:
   ipc <function> [args]   Call the shell IPC handler
   ipc-target <target> <function> [args]  Call another shell handler
   report [args]           Collect diagnostics
+  doctor                  Check shell, adapter, Umbriel, services, and logs
   backup [create|list|restore <file>]  Backup/restore MephistoOS config & shaders
   setup [skip]            Finish or skip first-run setup
   help                    Show this help
@@ -254,6 +260,9 @@ case "$cmd" in
         ;;
     report)
         exec python3 "$REPO/shell/scripts/report.py" "$@"
+        ;;
+    doctor)
+        exec python3 "$REPO/shell/scripts/doctor.py" "$@"
         ;;
     backup)
         if [[ "$#" -eq 0 ]]; then

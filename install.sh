@@ -254,7 +254,11 @@ fi
 
 # 5. Sync cleaned built-in plugins
 rm -rf "$CONFIG_DIR/plugins/mac-eq" "$CONFIG_DIR/plugins/skin-morph"
-cp -R "$REPO/shell/plugins/." "$CONFIG_DIR/plugins/"
+for _pdir in "$REPO/shell/plugins"/*; do
+    [[ -d "$_pdir" ]] || continue
+    _pname="$(basename "$_pdir")"
+    [[ -e "$CONFIG_DIR/plugins/$_pname" ]] || cp -R "$_pdir" "$CONFIG_DIR/plugins/$_pname"
+done
 
 if [[ "$NO_SESSION" -eq 0 ]]; then
     echo ""

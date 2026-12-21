@@ -93,7 +93,11 @@ fi
 if [[ -d "$REPO/shell/plugins" ]]; then
     mkdir -p "$MEPHISTO_CONFIG_DIR/plugins"
     rm -rf "$MEPHISTO_CONFIG_DIR/plugins/mac-eq" "$MEPHISTO_CONFIG_DIR/plugins/skin-morph"
-    cp -R "$REPO/shell/plugins/." "$MEPHISTO_CONFIG_DIR/plugins/" 2>/dev/null || true
+    for _pdir in "$REPO/shell/plugins"/*; do
+        [[ -d "$_pdir" ]] || continue
+        _pname="$(basename "$_pdir")"
+        [[ -e "$MEPHISTO_CONFIG_DIR/plugins/$_pname" ]] || cp -R "$_pdir" "$MEPHISTO_CONFIG_DIR/plugins/$_pname" 2>/dev/null || true
+    done
 fi
 
 # Generate runtime Umbriel config with privacy block_capture rules.
@@ -190,7 +194,15 @@ fi
 
 export MEPHISTO_ADAPTER_DIR="$RUNTIME_DIR/mephistoos-adapter"
 export MEPHISTO_ADAPTER_SOCKET="$MEPHISTO_ADAPTER_DIR/control.sock"
-python3 "$REPO/adapter/mephisto_adapter.py" >"$LOG_DIR/adapter.log" 2>&1 &
+
+# Supervise adapter: auto-restart on unexpected crash while compositor stays alive.
+(
+    while kill -0 "$COMPOSITOR_PID" 2>/dev/null; do
+        python3 "$REPO/adapter/mephisto_adapter.py" >>"$LOG_DIR/adapter.log" 2>&1 || true
+        kill -0 "$COMPOSITOR_PID" 2>/dev/null || break
+        sleep 1
+    done
+) &
 ADAPTER_PID="$!"
 
 for _ in $(seq 1 50); do
@@ -215,7 +227,19 @@ if [[ -f /usr/share/glvnd/egl_vendor.d/50_mesa.json && -f /usr/share/glvnd/egl_v
         QS_ENV+=(VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/intel_icd.json)
     fi
 fi
-env "${QS_ENV[@]}" qs -p "$REPO/shell" >"$LOG_DIR/shell.log" 2>&1 &
+
+# Supervise Quickshell: auto-restart on unexpected crash (skip if another qs took over via `mephisto restart`).
+(
+    while kill -0 "$COMPOSITOR_PID" 2>/dev/null; do
+        env "${QS_ENV[@]}" qs -p "$REPO/shell" >"$LOG_DIR/shell.log" 2>&1 || true
+        kill -0 "$COMPOSITOR_PID" 2>/dev/null || break
+        sleep 1
+        # If `mephisto restart` spawned a replacement qs, wait while it is alive.
+        while pgrep -f "qs -p $REPO/shell" >/dev/null 2>&1 && kill -0 "$COMPOSITOR_PID" 2>/dev/null; do
+            sleep 2
+        done
+    done
+) &
 SHELL_PID="$!"
 
 # Keep session alive as long as the compositor is running.

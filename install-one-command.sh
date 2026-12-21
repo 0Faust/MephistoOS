@@ -8,9 +8,11 @@ DRY_RUN=0
 SKIP_PACKAGES=0
 # The default keeps the current display manager: SDDM is only enabled with --enable-sddm.
 INSTALL_ARGS=(--keep-display-manager)
-PACKAGES=(git python python-pillow python-numpy quickshell qt6-multimedia qt6-webengine umbriel
+PACKAGES=(git python python-pillow python-numpy python-evdev python-gobject python-cairo
+    quickshell qt6-multimedia qt6-webengine umbriel
     xdg-desktop-portal xdg-desktop-portal-umbriel
-    xdg-desktop-portal-gtk pipewire wireplumber pipewire-pulse brightnessctl sddm foot
+    xdg-desktop-portal-gtk pipewire wireplumber pipewire-pulse brightnessctl upower
+    power-profiles-daemon playerctl sddm foot
     kitty nautilus firefox grim slurp wl-clipboard wtype util-linux wf-recorder ffmpeg tesseract
     tesseract-data-eng tesseract-data-rus flatpak polkit xdg-utils xdg-user-dirs
     fontconfig noto-fonts noto-fonts-cjk noto-fonts-emoji ttf-dejavu gtk3 gtk4
@@ -74,6 +76,7 @@ if [[ "$SKIP_PACKAGES" -eq 0 ]]; then
         if [[ -t 0 ]]; then
             sudo pacman -Syu --needed "${PACKAGES[@]}"
         elif { : </dev/tty; } 2>/dev/null; then
+            # shellcheck disable=SC2024
             sudo pacman -Syu --needed "${PACKAGES[@]}" </dev/tty
         else
             echo "pacman needs an interactive terminal. Download this script and run it locally." >&2
