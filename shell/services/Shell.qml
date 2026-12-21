@@ -381,7 +381,29 @@ Singleton {
     // what only animates (live wallpaper, spectrum, flames) pauses on every screen, and Motion goes "off".
     property bool gaming: false
     property bool _autoGameActive: false
-    onGamingChanged: Motion.gaming = gaming
+    property string _savedScreenEffect: ""
+    property real _savedDimUnfocused: 0.35
+    onGamingChanged: {
+        Motion.gaming = gaming;
+        if (!Niri.ready)
+            return;
+        if (gaming) {
+            _savedScreenEffect = Niri.activeScreenEffect;
+            _savedDimUnfocused = Niri.activeDimUnfocused;
+            Niri.setOutputTearing("", true);
+            Niri.setOutputVrr("", "fullscreen");
+            Niri.setDimUnfocused(0.0);
+            if (_savedScreenEffect)
+                Niri.effectScreenReset();
+        } else {
+            Niri.setOutputTearing("", false);
+            Niri.setOutputVrr("", "disabled");
+            Niri.setDimUnfocused(_savedDimUnfocused);
+            if (_savedScreenEffect)
+                Niri.effectScreenSet(_savedScreenEffect);
+            _savedScreenEffect = "";
+        }
+    }
     FileView {
         path: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/mephistoos-game-mode/state"
         printErrors: false

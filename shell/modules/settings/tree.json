@@ -777,7 +777,9 @@
             "windows/layout",
             "windows/window-widths",
             "windows/window-decorations",
-            "windows/umbriel-native",
+            "windows/umbriel-effects",
+            "windows/umbriel-tuning",
+            "windows/umbriel-tools",
             "windows/@"
           ],
           "more": [

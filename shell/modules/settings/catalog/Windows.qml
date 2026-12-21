@@ -1550,179 +1550,215 @@ CatPage {
         }
     }
     CatGroup {
-        name: "umbriel-native"
-        title: I18n.t("Umbriel 1.1 · GPU-эффекты и возможности", "Umbriel 1.1 · GPU Effects & Native Tools")
+        name: "umbriel-effects"
+        title: I18n.t("Эффекты экрана и рамок (GPU)", "Screen & Border GPU Effects")
         icon: "sparkle"
         CatCustom {
-            label: I18n.t("GPU-шейдер рамки окна", "GPU window border shader")
-            hint: I18n.t("Аппаратный шейдер UmbrielFX для активного окна (мгновенно, Mod+Alt+F8 — цикл)", "Hardware UmbrielFX shader on the focused window border (live, Mod+Alt+F8 to cycle)")
+            label: I18n.t("Подсветка рамки активного окна", "Active window border glow")
+            hint: I18n.t("Применяется сразу ко всем окнам на GPU (0% CPU · Mod+Alt+F8 — переключение)", "Applies globally to all windows on GPU (0% CPU · Mod+Alt+F8 to cycle)")
             CatBox {
                 Flow {
                     width: parent.width
                     spacing: Theme.u * 2
                     PxButton {
                         compact: true
-                        text: I18n.t("Стандартная", "Default")
+                        checked: Niri.activeBorderEffect === ""
+                        text: I18n.t("Обычная", "Default")
                         onClicked: Niri.effectBorderReset()
                     }
                     PxButton {
                         compact: true
                         icon: "sparkle"
-                        text: I18n.t("Mephisto Glow", "Mephisto Glow")
+                        checked: Niri.activeBorderEffect === "mephisto_border"
+                        text: I18n.t("Свечение (Glow)", "Mephisto Glow")
                         onClicked: Niri.effectBorderSet("mephisto_border")
                     }
                     PxButton {
                         compact: true
-                        text: I18n.t("Пульс", "Pulse")
+                        checked: Niri.activeBorderEffect === "mephisto_border_pulse"
+                        text: I18n.t("Спокойный пульс", "Calm Pulse")
                         onClicked: Niri.effectBorderSet("mephisto_border_pulse")
-                    }
-                    PxButton {
-                        compact: true
-                        text: I18n.t("Цикл", "Cycle")
-                        onClicked: Niri.effectBorderCycle("border_fx")
                     }
                 }
             }
         }
         CatCustom {
-            label: I18n.t("GPU-шейдер экрана", "GPU screen shader")
-            hint: I18n.t("Пост-обработка всего экрана на GPU (0% CPU · Mod+Alt+F9 — цикл)", "Full-screen GPU post-processing (0% CPU · Mod+Alt+F9 to cycle)")
+            label: I18n.t("Цветовой фильтр экрана", "Screen color filter (GPU)")
+            hint: I18n.t("Ночной тёплый свет, кино-виньетка или ретро CRT на видеокарте (Mod+Alt+F9 — цикл)", "Hardware GPU Night Light, Cinema vignette, or Retro CRT (Mod+Alt+F9 to cycle)")
             CatBox {
                 Flow {
                     width: parent.width
                     spacing: Theme.u * 2
                     PxButton {
                         compact: true
+                        checked: Niri.activeScreenEffect === ""
                         text: I18n.t("Выкл", "Off")
                         onClicked: Niri.effectScreenReset()
                     }
                     PxButton {
                         compact: true
+                        checked: Niri.activeScreenEffect === "mephisto_night"
                         text: I18n.t("Ночной свет", "Night Light")
                         onClicked: Niri.effectScreenSet("mephisto_night")
                     }
                     PxButton {
                         compact: true
+                        checked: Niri.activeScreenEffect === "mephisto_cinema"
                         text: I18n.t("Кино", "Cinema")
                         onClicked: Niri.effectScreenSet("mephisto_cinema")
                     }
                     PxButton {
                         compact: true
                         icon: "monitor"
+                        checked: Niri.activeScreenEffect === "mephisto_crt"
                         text: I18n.t("Ретро CRT", "Retro CRT")
                         onClicked: Niri.effectScreenSet("mephisto_crt")
-                    }
-                    PxButton {
-                        compact: true
-                        text: I18n.t("Цикл", "Cycle")
-                        onClicked: Niri.effectScreenCycle("screen_fx")
                     }
                 }
             }
         }
         CatCustom {
-            label: I18n.t("Игровой режим и дисплей", "Gaming & display (live)")
-            hint: I18n.t("Низкая задержка (Tearing), VRR (Adaptive Sync) и уровень SDR-белого на активном мониторе", "Low-latency tearing, VRR (Adaptive Sync), and live SDR white level on the focused output")
+            label: I18n.t("Уровень белого (SDR)", "SDR white brightness")
+            hint: I18n.t("Аппаратная настройка яркости белого для HDR/SDR-дисплеев", "Hardware SDR reference white level in nits")
             CatBox {
                 Flow {
                     width: parent.width
                     spacing: Theme.u * 2
                     PxButton {
                         compact: true
-                        text: I18n.t("Tearing: Вкл", "Tearing: On")
-                        onClicked: Niri.setOutputTearing("", true)
-                    }
-                    PxButton {
-                        compact: true
-                        text: I18n.t("Tearing: Выкл", "Tearing: Off")
-                        onClicked: Niri.setOutputTearing("", false)
-                    }
-                    PxButton {
-                        compact: true
-                        text: I18n.t("VRR: Полноэкранный", "VRR: Fullscreen")
-                        onClicked: Niri.setOutputVrr("", "fullscreen")
-                    }
-                    PxButton {
-                        compact: true
-                        text: I18n.t("VRR: Всегда", "VRR: Always")
-                        onClicked: Niri.setOutputVrr("", "always")
-                    }
-                    PxButton {
-                        compact: true
-                        text: I18n.t("VRR: Выкл", "VRR: Off")
-                        onClicked: Niri.setOutputVrr("", "disabled")
-                    }
-                    PxButton {
-                        compact: true
-                        text: "SDR 150"
+                        checked: Niri.activeSdrWhite === 150
+                        text: I18n.t("150 нит (мягкий)", "150 nits (soft)")
                         onClicked: Niri.setSdrWhite(150)
                     }
                     PxButton {
                         compact: true
-                        text: "SDR 203"
+                        checked: Niri.activeSdrWhite === 203
+                        text: I18n.t("203 нит (стандарт)", "203 nits (default)")
                         onClicked: Niri.setSdrWhite(203)
                     }
                     PxButton {
                         compact: true
-                        text: "SDR 280"
+                        checked: Niri.activeSdrWhite === 280
+                        text: I18n.t("280 нит (яркий)", "280 nits (bright)")
                         onClicked: Niri.setSdrWhite(280)
                     }
                 }
             }
         }
+    }
+    CatGroup {
+        name: "umbriel-tuning"
+        title: I18n.t("Вид окон и курсор (на лету)", "Live Window & Cursor Tuning")
+        icon: "window"
         CatCustom {
-            label: I18n.t("Живой тюнинг композитора", "Live compositor tuning")
-            hint: I18n.t("Применяется мгновенно через umbriel config set до перезапуска сессии", "Applied immediately via umbriel config set until session restart")
+            label: I18n.t("Затемнение неактивных окон", "Unfocused window dimming")
+            hint: I18n.t("Помогает сфокусироваться на текущем окне (применяется сразу)", "Helps focus on the active window (applied instantly)")
             CatBox {
                 Flow {
                     width: parent.width
                     spacing: Theme.u * 2
                     PxButton {
                         compact: true
-                        text: I18n.t("Затемнение: 0%", "Dim: 0%")
+                        checked: Niri.activeDimUnfocused < 0.05
+                        text: I18n.t("Выкл (0%)", "Off (0%)")
                         onClicked: Niri.setDimUnfocused(0.0)
                     }
                     PxButton {
                         compact: true
-                        text: I18n.t("Затемнение: 18%", "Dim: 18%")
+                        checked: Niri.activeDimUnfocused >= 0.05 && Niri.activeDimUnfocused < 0.25
+                        text: I18n.t("Мягкое (18%)", "Soft (18%)")
                         onClicked: Niri.setDimUnfocused(0.18)
                     }
                     PxButton {
                         compact: true
-                        text: I18n.t("Затемнение: 35%", "Dim: 35%")
+                        checked: Niri.activeDimUnfocused >= 0.25
+                        text: I18n.t("Сильное (35%)", "Strong (35%)")
                         onClicked: Niri.setDimUnfocused(0.35)
-                    }
-                    PxButton {
-                        compact: true
-                        text: I18n.t("Blur: 3", "Blur: 3")
-                        onClicked: Niri.setBlurRadius(3)
-                    }
-                    PxButton {
-                        compact: true
-                        text: I18n.t("Blur: 5", "Blur: 5")
-                        onClicked: Niri.setBlurRadius(5)
-                    }
-                    PxButton {
-                        compact: true
-                        text: I18n.t("Blur: 10", "Blur: 10")
-                        onClicked: Niri.setBlurRadius(10)
-                    }
-                    PxButton {
-                        compact: true
-                        text: I18n.t("Скрывать курсор при печати", "Hide cursor on type")
-                        onClicked: Niri.setCursorHideWhenTyping(true)
-                    }
-                    PxButton {
-                        compact: true
-                        text: I18n.t("Сбросить тюнинг", "Reset overrides")
-                        onClicked: Niri.resetRuntimeConfig()
                     }
                 }
             }
         }
         CatCustom {
-            label: I18n.t("Умные скратчпады, вкладки и режим размера", "Smart scratchpads, tabs & resize mode")
-            hint: I18n.t("Mod+Alt+~ терминал · Mod+~ общий · Mod+W вкладки · Mod+Alt+M режим размера · Mod+Ctrl+=/−/0 GPU-зум", "Mod+Alt+~ terminal · Mod+~ main · Mod+W tabs · Mod+Alt+M resize mode · Mod+Ctrl+=/−/0 GPU zoom")
+            label: I18n.t("Размытие фона под окнами", "Backdrop blur strength")
+            hint: I18n.t("Интенсивность аппаратного размытия полупрозрачных окон и панелей", "Hardware GPU blur radius behind translucent windows and bars")
+            CatBox {
+                Flow {
+                    width: parent.width
+                    spacing: Theme.u * 2
+                    PxButton {
+                        compact: true
+                        checked: Niri.activeBlurRadius <= 3
+                        text: I18n.t("Мягкое", "Soft")
+                        onClicked: Niri.setBlurRadius(3)
+                    }
+                    PxButton {
+                        compact: true
+                        checked: Niri.activeBlurRadius > 3 && Niri.activeBlurRadius <= 7
+                        text: I18n.t("Стандарт", "Standard")
+                        onClicked: Niri.setBlurRadius(5)
+                    }
+                    PxButton {
+                        compact: true
+                        checked: Niri.activeBlurRadius > 7
+                        text: I18n.t("Сильное", "Strong")
+                        onClicked: Niri.setBlurRadius(10)
+                    }
+                }
+            }
+        }
+        CatCustom {
+            label: I18n.t("Курсор при наборе текста", "Cursor while typing")
+            hint: I18n.t("Автоматически прячет курсор, пока ты печатаешь, и возвращает при движении мыши", "Hides the mouse cursor while typing and restores it on pointer movement")
+            CatBox {
+                Flow {
+                    width: parent.width
+                    spacing: Theme.u * 2
+                    PxButton {
+                        compact: true
+                        checked: !Niri.activeHideCursorTyping
+                        text: I18n.t("Всегда виден", "Always visible")
+                        onClicked: Niri.setCursorHideWhenTyping(false)
+                    }
+                    PxButton {
+                        compact: true
+                        checked: Niri.activeHideCursorTyping
+                        text: I18n.t("Скрывать при печати", "Hide while typing")
+                        onClicked: Niri.setCursorHideWhenTyping(true)
+                    }
+                    PxButton {
+                        compact: true
+                        text: I18n.t("Сбросить всё", "Reset all")
+                        onClicked: Niri.resetRuntimeConfig()
+                    }
+                }
+            }
+        }
+    }
+    CatGroup {
+        name: "umbriel-tools"
+        title: I18n.t("Скратчпады, стримы и игровой режим", "Scratchpads, Streams & Auto Gaming")
+        icon: "monitor"
+        CatCustom {
+            label: I18n.t("Автоматический игровой режим", "Automatic Gaming Mode")
+            hint: Shell.gaming
+                ? I18n.t("Сейчас активен: включены низкая задержка (Tearing), VRR и пауза лишних эффектов", "Currently active: low-latency tearing, fullscreen VRR, and paused overlays")
+                : I18n.t("Включается сам при запуске игр (Steam, Proton, Wine, нативные): активирует Tearing, VRR и снимает затемнение", "Turns on automatically when games launch (Steam, Proton, Wine, native): enables tearing, fullscreen VRR, and removes dimming")
+            CatBox {
+                Flow {
+                    width: parent.width
+                    spacing: Theme.u * 2
+                    PxButton {
+                        compact: true
+                        checked: Config.gaming.autoMode
+                        text: Config.gaming.autoMode ? I18n.t("Авто-режим: Вкл", "Auto Gaming: On") : I18n.t("Авто-режим: Выкл", "Auto Gaming: Off")
+                        onClicked: Config.gaming.autoMode = !Config.gaming.autoMode
+                    }
+                }
+            }
+        }
+        CatCustom {
+            label: I18n.t("Быстрые окна, вкладки и лупа", "Quick scratchpads, tabs & GPU zoom")
+            hint: I18n.t("Mod+Alt+~ терминал · Mod+W вкладки · Mod+Alt+M размер окна · Mod+Ctrl+=/−/0 лупа", "Mod+Alt+~ terminal · Mod+W tabs · Mod+Alt+M resize mode · Mod+Ctrl+=/−/0 GPU zoom")
             CatBox {
                 Flow {
                     width: parent.width
@@ -1739,17 +1775,18 @@ CatPage {
                     }
                     PxButton {
                         compact: true
+                        checked: Niri.submap === "resize"
                         text: I18n.t("Режим размера", "Resize mode")
                         onClicked: Niri.setSubmap(Niri.submap === "resize" ? "reset" : "resize")
                     }
                     PxButton {
                         compact: true
-                        text: "Zoom +"
+                        text: I18n.t("Лупа +", "Zoom +")
                         onClicked: Niri.zoomIn()
                     }
                     PxButton {
                         compact: true
-                        text: "Zoom −"
+                        text: I18n.t("Лупа −", "Zoom −")
                         onClicked: Niri.zoomOut()
                     }
                     PxButton {
@@ -1761,38 +1798,38 @@ CatPage {
             }
         }
         CatCustom {
-            label: I18n.t("Динамический Screencast", "Dynamic screencast")
-            hint: I18n.t("Переключает транслируемое окно или экран на лету без перезапуска OBS/Discord", "Switches the shared window or output on the fly without restarting OBS/Discord")
+            label: I18n.t("Захват экрана (OBS / Discord)", "Live screencast target (OBS / Discord)")
+            hint: I18n.t("Меняет транслируемое окно или монитор на лету без перезапуска стрима", "Switches the captured window or output on the fly without restarting OBS/Discord")
             CatBox {
                 Flow {
                     width: parent.width
                     spacing: Theme.u * 2
                     PxButton {
                         compact: true
-                        text: I18n.t("Следовать за окном", "Follow window")
+                        text: I18n.t("За активным окном", "Follow window")
                         onClicked: Niri.screencastFollowWindow()
                     }
                     PxButton {
                         compact: true
-                        text: I18n.t("Следовать за экраном", "Follow output")
+                        text: I18n.t("За экраном", "Follow output")
                         onClicked: Niri.screencastFollowOutput()
                     }
                     PxButton {
                         compact: true
-                        text: I18n.t("Закрепить цель", "Lock target")
+                        text: I18n.t("Закрепить", "Lock target")
                         onClicked: Niri.screencastFollowStop()
                     }
                     PxButton {
                         compact: true
-                        text: I18n.t("Пауза / очистить", "Pause / clear")
+                        text: I18n.t("Пауза", "Pause")
                         onClicked: Niri.screencastClear()
                     }
                 }
             }
         }
         CatCustom {
-            label: I18n.t("Виртуальный монитор и Global Shortcuts", "Virtual output & Global Shortcuts")
-            hint: I18n.t("Виртуальный экран 1920×1080@60 (для Sunshine/Moonlight/OBS) и редактор глобальных хоткеев Wayland", "Virtual 1920×1080@60 display (for Sunshine/Moonlight/OBS) and Wayland Global Shortcuts editor")
+            label: I18n.t("Виртуальный монитор и хоткеи", "Virtual display & Wayland hotkeys")
+            hint: I18n.t("Виртуальный экран 1920×1080@60 (для Sunshine/Moonlight/OBS) и редактор глобальных клавиш", "Virtual 1920×1080@60 display (Sunshine/Moonlight/OBS) and Wayland Global Shortcuts editor")
             CatBox {
                 Flow {
                     width: parent.width
@@ -1809,7 +1846,7 @@ CatPage {
                     }
                     PxButton {
                         compact: true
-                        text: I18n.t("Global Shortcuts…", "Global Shortcuts…")
+                        text: I18n.t("Глобальные хоткеи…", "Global Shortcuts…")
                         onClicked: Quickshell.execDetached(["umbriel", "global-shortcuts-configure"])
                     }
                 }
