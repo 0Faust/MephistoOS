@@ -51,6 +51,7 @@ Singleton {
     property alias dotfiles: adapter.dotfiles
     property alias system: adapter.system
     property alias developer: adapter.developer
+    property alias umbriel: adapter.umbriel
     property alias settingsUi: adapter.settingsUi
     property alias desktop10Appearance: adapter.desktop10Appearance
     property alias desktop10Wall: adapter.desktop10Wall
