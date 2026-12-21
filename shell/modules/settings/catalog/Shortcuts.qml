@@ -20,6 +20,43 @@ CatPage {
     property int editing: -1               // bind id whose combination is being recorded
     property string globalShortcutsRaw: ""
     property string globalShortcutsStatus: ""
+    property string gsSelectedApp: "discord"
+    property bool gsCustomApp: false
+    property string gsSelectedAction: "push_to_talk"
+    property bool gsCustomAction: false
+    readonly property var gsAppPresets: [
+        { id: "discord", label: "Discord", actions: [
+            { id: "push_to_talk", label: I18n.t("Рация (Push-to-Talk)", "Push-to-Talk") },
+            { id: "toggle_mute", label: I18n.t("Вкл/выкл микрофон", "Toggle mic mute") },
+            { id: "toggle_deafen", label: I18n.t("Вкл/выкл звук", "Toggle deafen") }
+        ] },
+        { id: "vesktop", label: "Vesktop", actions: [
+            { id: "push_to_talk", label: I18n.t("Рация (Push-to-Talk)", "Push-to-Talk") },
+            { id: "toggle_mute", label: I18n.t("Вкл/выкл микрофон", "Toggle mic mute") },
+            { id: "toggle_deafen", label: I18n.t("Вкл/выкл звук", "Toggle deafen") }
+        ] },
+        { id: "com.obsproject.Studio", label: "OBS Studio", actions: [
+            { id: "toggle_recording", label: I18n.t("Старт / стоп записи", "Start / stop recording") },
+            { id: "toggle_streaming", label: I18n.t("Старт / стоп стрима", "Start / stop stream") },
+            { id: "save_replay", label: I18n.t("Сохранить повтор", "Save replay buffer") },
+            { id: "pause_recording", label: I18n.t("Пауза записи", "Pause recording") }
+        ] },
+        { id: "info.mumble.Mumble", label: "Mumble", actions: [
+            { id: "push_to_talk", label: I18n.t("Рация (Push-to-Talk)", "Push-to-Talk") },
+            { id: "toggle_mute", label: I18n.t("Вкл/выкл микрофон", "Toggle mic mute") }
+        ] }
+    ]
+    readonly property var gsActiveActions: {
+        for (const app of gsAppPresets) {
+            if (app.id === gsSelectedApp)
+                return app.actions;
+        }
+        return [
+            { id: "push_to_talk", label: I18n.t("Рация (Push-to-Talk)", "Push-to-Talk") },
+            { id: "toggle_mute", label: I18n.t("Вкл/выкл микрофон", "Toggle mic mute") },
+            { id: "toggle_recording", label: I18n.t("Старт / стоп записи", "Start / stop recording") }
+        ];
+    }
     readonly property var shown: {
         const f = filter.trim().toLowerCase();
         return Keybinds.binds.filter(b => {
@@ -309,65 +346,87 @@ CatPage {
             title: I18n.t("Глобальные хоткеи приложений (Wayland)", "App Global Shortcuts (Wayland)")
             icon: "keyboard"
             CatCustom {
-                label: I18n.t("Добавить или изменить глобальный хоткей", "Add or edit an app global shortcut")
-                hint: I18n.t("Для программ, которым нужны клавиши в фоне (Discord Push-to-Talk, мьют, OBS запись). Запиши сочетание и нажми «Назначить».", "For apps that need background hotkeys (Discord Push-to-Talk, mic mute, OBS recording). Record a combo and click Assign.")
+                label: I18n.t("Назначить клавишу для приложения в фоне", "Assign a background hotkey for an app")
+                hint: I18n.t("Работает даже в играх и при свёрнутом окне: выбери программу, действие и нажми нужное сочетание.", "Works even in games or when minimized: pick an app, an action, and record the key combo.")
                 CatBox {
                     Column {
                         width: parent.width
                         spacing: Theme.u * 3
-                        Flow {
-                            width: parent.width
-                            spacing: Theme.u * 2
-                            PxButton {
-                                compact: true
-                                text: "Discord"
-                                checked: gsApp.text === "discord"
-                                onClicked: gsApp.text = "discord"
-                            }
-                            PxButton {
-                                compact: true
-                                text: "Vesktop"
-                                checked: gsApp.text === "vesktop"
-                                onClicked: gsApp.text = "vesktop"
-                            }
-                            PxButton {
-                                compact: true
-                                text: "OBS Studio"
-                                checked: gsApp.text === "com.obsproject.Studio"
-                                onClicked: gsApp.text = "com.obsproject.Studio"
-                            }
-                            PxButton {
-                                compact: true
-                                text: "Push-to-Talk"
-                                checked: gsId.text === "push_to_talk"
-                                onClicked: gsId.text = "push_to_talk"
-                            }
-                            PxButton {
-                                compact: true
-                                text: I18n.t("Мьют", "Mute")
-                                checked: gsId.text === "toggle_mute"
-                                onClicked: gsId.text = "toggle_mute"
-                            }
-                            PxButton {
-                                compact: true
-                                text: I18n.t("Запись", "Record")
-                                checked: gsId.text === "toggle_recording"
-                                onClicked: gsId.text = "toggle_recording"
-                            }
+                        PxText {
+                            text: I18n.t("1. Приложение", "1. Application")
+                            kind: "tiny"
+                            dim: true
                         }
                         Flow {
                             width: parent.width
                             spacing: Theme.u * 2
-                            PxField {
-                                id: gsApp
-                                width: Theme.u * 76
-                                placeholder: I18n.t("Приложение (app_id, напр. discord)", "App ID (e.g. discord)")
+                            Repeater {
+                                model: page.gsAppPresets.length
+                                PxButton {
+                                    required property int index
+                                    compact: true
+                                    text: page.gsAppPresets[index].label
+                                    checked: !page.gsCustomApp && page.gsSelectedApp === page.gsAppPresets[index].id
+                                    onClicked: {
+                                        const item = page.gsAppPresets[index];
+                                        page.gsCustomApp = false;
+                                        page.gsSelectedApp = item.id;
+                                        page.gsCustomAction = false;
+                                        page.gsSelectedAction = item.actions[0].id;
+                                    }
+                                }
                             }
-                            PxField {
-                                id: gsId
-                                width: Theme.u * 68
-                                placeholder: I18n.t("ID действия (напр. push_to_talk)", "Action ID (e.g. push_to_talk)")
+                            PxButton {
+                                compact: true
+                                text: I18n.t("Другое…", "Other…")
+                                checked: page.gsCustomApp
+                                onClicked: page.gsCustomApp = true
                             }
+                        }
+                        PxField {
+                            id: gsApp
+                            visible: page.gsCustomApp
+                            width: Math.min(parent.width, Theme.u * 90)
+                            placeholder: I18n.t("ID приложения (например: teamspeak)", "App ID (e.g. teamspeak)")
+                        }
+                        PxText {
+                            text: I18n.t("2. Действие", "2. Action")
+                            kind: "tiny"
+                            dim: true
+                        }
+                        Flow {
+                            width: parent.width
+                            spacing: Theme.u * 2
+                            Repeater {
+                                model: page.gsActiveActions.length
+                                PxButton {
+                                    required property int index
+                                    compact: true
+                                    text: page.gsActiveActions[index].label
+                                    checked: !page.gsCustomAction && page.gsSelectedAction === page.gsActiveActions[index].id
+                                    onClicked: {
+                                        page.gsCustomAction = false;
+                                        page.gsSelectedAction = page.gsActiveActions[index].id;
+                                    }
+                                }
+                            }
+                            PxButton {
+                                compact: true
+                                text: I18n.t("Своё…", "Custom…")
+                                checked: page.gsCustomAction
+                                onClicked: page.gsCustomAction = true
+                            }
+                        }
+                        PxField {
+                            id: gsId
+                            visible: page.gsCustomAction
+                            width: Math.min(parent.width, Theme.u * 90)
+                            placeholder: I18n.t("ID действия (например: toggle_mic)", "Action ID (e.g. toggle_mic)")
+                        }
+                        PxText {
+                            text: I18n.t("3. Сочетание клавиш", "3. Key combination")
+                            kind: "tiny"
+                            dim: true
                         }
                         Recorder {
                             id: gsRec
@@ -378,8 +437,14 @@ CatPage {
                             PxButton {
                                 compact: true
                                 text: I18n.t("Назначить", "Assign")
-                                enabled: gsApp.text.trim() !== "" && gsId.text.trim() !== "" && gsRec.combo !== ""
-                                onClicked: page.applyGlobalShortcut(gsApp.text, gsId.text, gsRec.combo)
+                                enabled: (page.gsCustomApp ? gsApp.text.trim() !== "" : page.gsSelectedApp !== "")
+                                    && (page.gsCustomAction ? gsId.text.trim() !== "" : page.gsSelectedAction !== "")
+                                    && gsRec.combo !== ""
+                                onClicked: page.applyGlobalShortcut(
+                                    page.gsCustomApp ? gsApp.text : page.gsSelectedApp,
+                                    page.gsCustomAction ? gsId.text : page.gsSelectedAction,
+                                    gsRec.combo
+                                )
                             }
                             PxButton {
                                 compact: true
@@ -388,7 +453,7 @@ CatPage {
                             }
                             PxButton {
                                 compact: true
-                                text: I18n.t("Обновить список", "Refresh")
+                                text: I18n.t("Обновить", "Refresh")
                                 onClicked: page.refreshGlobalShortcuts()
                             }
                             PxButton {
