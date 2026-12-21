@@ -1,0 +1,53 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MAD2ED70CQZ4HRW54Q3YN94S",
+  "session_id": "7f6cf832-5773-4011-b395-d7fd7223d326",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-21T19:49:50.61744222Z",
+  "branch": "main",
+  "checkpoints_count": 2,
+  "files_touched": [
+    "shell/config/SettingsSchema.qml",
+    "shell/modules/bar/BarItem.qml",
+    "shell/modules/bar/QuickPanel.qml",
+    "shell/modules/bar/parts/QuickButton.qml",
+    "shell/services/BarLayout.qml",
+    "shell/services/Niri.qml"
+  ],
+  "agent": "Antigravity",
+  "model": "gemini-4-neon-medium",
+  "turn_id": "7d3cbf8cae60",
+  "checkpoint_transcript_start": 1154,
+  "transcript_lines_at_start": 1154,
+  "token_usage": {
+    "input_tokens": 43581,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 4935587,
+    "output_tokens": 12494,
+    "api_call_count": 13
+  },
+  "session_token_usage": {
+    "input_tokens": 3515630,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 105163396,
+    "output_tokens": 325846,
+    "api_call_count": 401
+  },
+  "redaction": {
+    "replacements": 26,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 26,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 48
+  }
+}
