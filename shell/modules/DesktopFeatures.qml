@@ -52,7 +52,10 @@ Scope {
         active: !DemoGuard.nested
         WifiAuthDialog {}
     }
-    SetupWizard {}
+    LazyLoader {
+        active: Shell.setupLocked || (Config.ready && !Config.setup.complete)
+        SetupWizard {}
+    }
     Installer {}
     PluginHost {}
     PrivacyCast {}
