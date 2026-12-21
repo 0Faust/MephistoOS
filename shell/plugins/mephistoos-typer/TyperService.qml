@@ -4,7 +4,8 @@ import Quickshell.Io
 import qs.services
 import "."
 
-Item {
+Scope {
+    id: root
     property var plugin
     function initialize() {
         if (plugin) {
@@ -17,7 +18,7 @@ Item {
 
     LazyLoader {
         active: TyperNotes.editorOpen
-        TyperEditor {}
+        source: Qt.resolvedUrl("TyperEditor.qml")
     }
 
     IpcHandler {
