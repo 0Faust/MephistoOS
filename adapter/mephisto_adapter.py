@@ -384,19 +384,21 @@ class Adapter:
 
     async def _publish(self) -> None:
         snapshot = self.snapshot()
-        try:
-            atomic_write(self.state_file, json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")) + "\n")
-        except OSError as error:
-            log(f"cannot write state.json: {error}")
         line = json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")) + "\n"
+        payload = line.encode("utf-8")
+        # Broadcast to live QML clients first so UI updates incur zero file-I/O latency.
         for writer in list(self.clients):
             try:
-                writer.write(line.encode("utf-8"))
+                writer.write(payload)
                 await asyncio.wait_for(writer.drain(), 0.5)
             except (TimeoutError, ConnectionError, BrokenPipeError, OSError):
                 self.clients.discard(writer)
                 with contextlib.suppress(Exception):
                     writer.close()
+        try:
+            atomic_write(self.state_file, line)
+        except OSError as error:
+            log(f"cannot write state.json: {error}")
 
     def _set_connected(self, connected: bool, detail: str | None = None) -> None:
         if connected != self.connected or detail != self._last_socket_error:

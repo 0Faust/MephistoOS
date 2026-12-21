@@ -14,7 +14,12 @@ import sys
 import time
 
 MIN_AGE = 8
-TICK = 3
+TICK = 5
+CANDIDATE_COMMS = frozenset({
+    "cargo", "make", "ninja", "cmake", "makepkg", "pacman", "paru", "yay",
+    "npm", "pnpm", "docker", "flatpak", "node", "python", "python3",
+    "sh", "bash", "sudo", "doas", "env", "nice", "ionice", "time",
+})
 
 # the command (argv[0]'s name) and the words after it that make it a wait; None: any words
 WAITS = {
@@ -89,6 +94,10 @@ def scan():
         if not pid.isdigit():
             continue
         try:
+            with open(f"/proc/{pid}/comm") as f:
+                comm = f.read().strip()
+            if comm not in CANDIDATE_COMMS:
+                continue
             with open(f"/proc/{pid}/cmdline", "rb") as f:
                 raw = f.read()
             if not raw:
