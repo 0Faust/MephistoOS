@@ -23,6 +23,58 @@ CatPage {
     readonly property var openApps: openAppIds ? openAppIds.split("\n").map(id => ({
                 "app_id": id
             })) : []
+    property string umbrielRulesJson: "[]"
+    property string ruleAppId: ""
+    property bool ruleFloating: true
+    property bool ruleBlockCapture: false
+    property bool ruleBlur: false
+    property int ruleWorkspace: 0
+    property string ruleError: ""
+    function refreshUmbrielRules() {
+        if (!rulesProc.running) {
+            rulesProc.command = ["python3", Quickshell.shellDir + "/scripts/umbriel-window-rules.py", "list"];
+            rulesProc.running = true;
+        }
+    }
+    function saveUmbrielRule() {
+        const id = ruleAppId.trim();
+        if (!id)
+            return;
+        ruleError = "";
+        const cmd = ["python3", Quickshell.shellDir + "/scripts/umbriel-window-rules.py", "upsert", id];
+        if (ruleFloating)
+            cmd.push("--floating");
+        if (ruleBlockCapture)
+            cmd.push("--block-capture");
+        if (ruleBlur)
+            cmd.push("--blur");
+        if (ruleWorkspace > 0)
+            cmd.push("--workspace", String(ruleWorkspace));
+        rulesProc.command = cmd;
+        rulesProc.running = true;
+    }
+    function deleteUmbrielRule(appId) {
+        ruleError = "";
+        rulesProc.command = ["python3", Quickshell.shellDir + "/scripts/umbriel-window-rules.py", "delete", appId];
+        rulesProc.running = true;
+    }
+    Component.onCompleted: page.refreshUmbrielRules()
+    Process {
+        id: rulesProc
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    const parsed = JSON.parse(text.trim());
+                    if (Array.isArray(parsed))
+                        page.umbrielRulesJson = JSON.stringify(parsed);
+                } catch (e) {}
+            }
+        }
+        stderr: StdioCollector {
+            onStreamFinished: if (text.trim())
+                page.ruleError = text.trim()
+        }
+    }
     property string customPreset: ""
     heading: I18n.t("Окна", "Windows")
     // angel-niri's Desktop: the columns' settings, the throw and focus-follows-mouse do nothing there
@@ -1789,6 +1841,130 @@ CatPage {
                         compact: true
                         text: I18n.t("Сбросить всё", "Reset all")
                         onClicked: Niri.resetRuntimeConfig()
+                    }
+                }
+            }
+        }
+    }
+    CatGroup {
+        name: "umbriel-rules"
+        title: I18n.t("Правила окон (Window Rules)", "Window Rules (Umbriel)")
+        icon: "window"
+        CatCustom {
+            label: I18n.t("Добавить правило для приложения", "Add rule for an app")
+            hint: I18n.t("Выбери открытое окно или впиши app_id — сохраняется в umbriel-desktop.toml с проверкой и применяется сразу", "Pick an open app or type an app_id — saved transactionally to umbriel-desktop.toml and applied live")
+            CatBox {
+                Column {
+                    width: parent.width
+                    spacing: Theme.u * 3
+                    Flow {
+                        width: parent.width
+                        spacing: Theme.u * 2
+                        Repeater {
+                            model: page.openApps.length
+                            PxButton {
+                                required property int index
+                                compact: true
+                                text: page.openApps[index].app_id
+                                checked: page.ruleAppId === page.openApps[index].app_id
+                                onClicked: page.ruleAppId = page.openApps[index].app_id
+                            }
+                        }
+                    }
+                    PxField {
+                        width: Math.min(parent.width, Theme.u * 96)
+                        text: page.ruleAppId
+                        placeholder: I18n.t("app_id приложения (напр. org.telegram.desktop)", "App ID (e.g. org.telegram.desktop)")
+                        onEdited: page.ruleAppId = text.trim()
+                    }
+                    Flow {
+                        width: parent.width
+                        spacing: Theme.u * 2
+                        PxButton {
+                            compact: true
+                            checked: page.ruleFloating
+                            text: I18n.t("Плавающее", "Floating")
+                            onClicked: page.ruleFloating = !page.ruleFloating
+                        }
+                        PxButton {
+                            compact: true
+                            checked: page.ruleBlockCapture
+                            text: I18n.t("Скрыть от записи", "Hide from capture")
+                            onClicked: page.ruleBlockCapture = !page.ruleBlockCapture
+                        }
+                        PxButton {
+                            compact: true
+                            checked: page.ruleBlur
+                            text: "Blur"
+                            onClicked: page.ruleBlur = !page.ruleBlur
+                        }
+                        PxButton {
+                            compact: true
+                            checked: page.ruleWorkspace === 0
+                            text: I18n.t("Стол: Авто", "Desk: Auto")
+                            onClicked: page.ruleWorkspace = 0
+                        }
+                        Repeater {
+                            model: 4
+                            PxButton {
+                                required property int index
+                                compact: true
+                                checked: page.ruleWorkspace === index + 1
+                                text: I18n.t("Стол ", "Desk ") + (index + 1)
+                                onClicked: page.ruleWorkspace = index + 1
+                            }
+                        }
+                    }
+                    Flow {
+                        width: parent.width
+                        spacing: Theme.u * 2
+                        PxButton {
+                            compact: true
+                            text: I18n.t("Сохранить правило", "Save rule")
+                            enabled: page.ruleAppId.trim() !== "" && (page.ruleFloating || page.ruleBlockCapture || page.ruleBlur || page.ruleWorkspace > 0)
+                            onClicked: page.saveUmbrielRule()
+                        }
+                        PxButton {
+                            compact: true
+                            text: I18n.t("Обновить", "Refresh")
+                            onClicked: page.refreshUmbrielRules()
+                        }
+                    }
+                    PxText {
+                        visible: page.ruleError !== ""
+                        text: page.ruleError
+                        kind: "tiny"
+                        color: Theme.danger
+                    }
+                    Column {
+                        width: parent.width
+                        spacing: Theme.u * 2
+                        Repeater {
+                            model: JSON.parse(page.umbrielRulesJson).length
+                            Row {
+                                required property int index
+                                readonly property var r: JSON.parse(page.umbrielRulesJson)[index]
+                                width: parent.width
+                                spacing: Theme.u * 2
+                                PxText {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: r.app_id + "  ·  "
+                                        + [
+                                            r.floating ? I18n.t("плавающее", "floating") : "",
+                                            r.block_capture ? I18n.t("приватное", "private") : "",
+                                            r.blur ? "blur" : "",
+                                            r.workspace > 0 ? I18n.t("стол ", "desk ") + r.workspace : ""
+                                        ].filter(Boolean).join(", ")
+                                    kind: "tiny"
+                                }
+                                PxButton {
+                                    compact: true
+                                    danger: true
+                                    text: I18n.t("Удалить", "Delete")
+                                    onClicked: page.deleteUmbrielRule(r.app_id)
+                                }
+                            }
+                        }
                     }
                 }
             }

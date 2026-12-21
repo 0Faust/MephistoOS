@@ -290,8 +290,55 @@ Singleton {
             return d.ok ? ["system-software-update", I18n.t("MephistoOS обновлена", "MephistoOS updated"), ""] : ["dialog-warning", I18n.t("Обновление не удалось", "The update failed"), Updates.failure];
         case "place":
             return ["view-pin", d.app + " → " + I18n.t("стол ", "desk ") + d.desk, ""];
+        case "thermal":
+            return ["dialog-warning", I18n.t("Перегрев CPU: ", "CPU hot: ") + d.temp + "°C", I18n.t("Переключи профиль питания на Баланс/Эко", "Consider switching power profile to Balanced/Eco")];
+        case "lowbat":
+            return ["battery-caution", I18n.t("Низкий заряд: ", "Low battery: ") + d.pct + "%", I18n.t("Подключи зарядку или включи Эко", "Plug in charger or switch to Eco")];
         }
         return null;
+    }
+
+    // ---- Smart thermal (>= 85°C) & low-battery (<= 15%) health alerts ----
+    property string _cpuSensorPath: ""
+    property double _lastThermalAlert: 0
+    property bool _lowBatWarned: false
+    Process {
+        id: thermalProbe
+        running: true
+        command: ["sh", "-c", "for z in /sys/class/thermal/thermal_zone*; do t=$(cat \"$z/type\" 2>/dev/null); case \"$t\" in x86_pkg_temp|Tctl|k10temp|acpitz) echo \"$z/temp\"; exit 0;; esac; done"]
+        stdout: StdioCollector {
+            onStreamFinished: root._cpuSensorPath = text.trim()
+        }
+    }
+    FileView {
+        id: cpuTempFile
+        path: root._cpuSensorPath
+        printErrors: false
+        onLoaded: {
+            const c = Math.round(parseInt(text()) / 1000);
+            const now = Date.now();
+            if (c >= 85 && now - root._lastThermalAlert > 5 * 60 * 1000) {
+                root._lastThermalAlert = now;
+                root.flashOf("thermal", { "temp": c }, 6000);
+            }
+        }
+    }
+    Timer {
+        interval: 30000
+        repeat: true
+        running: true
+        onTriggered: {
+            if (root._cpuSensorPath)
+                cpuTempFile.reload();
+            if (Power.hasBattery && Power.discharging && Power.percent > 0 && Power.percent <= 15) {
+                if (!root._lowBatWarned) {
+                    root._lowBatWarned = true;
+                    root.flashOf("lowbat", { "pct": Power.percent }, 6000);
+                }
+            } else if (!Power.discharging || Power.percent > 20) {
+                root._lowBatWarned = false;
+            }
+        }
     }
     Timer {
         id: flashOff

@@ -779,6 +779,7 @@
             "windows/window-decorations",
             "windows/umbriel-effects",
             "windows/umbriel-tuning",
+            "windows/umbriel-rules",
             "windows/umbriel-tools",
             "windows/@"
           ],

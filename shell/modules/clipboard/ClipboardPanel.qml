@@ -119,6 +119,11 @@ PanelWindow {
                 roleName: "fav"
                 value: true
                 enabled: win.kind === "fav"
+            },
+            RegExpFilter {
+                roleName: "hay"
+                enabled: win.kind === "links"
+                regExp: /https?:\/\/\S+/i
             }
         ]
     }
@@ -330,8 +335,8 @@ PanelWindow {
                     Clipboard.toggleFav(win.entryAt(win.current));
                     e.accepted = true;
                 } else if (tabKey) {
-                    const order = ["all", "text", "image", "fav"];
-                    win.kind = order[(order.indexOf(win.kind) + (back ? 3 : 1)) % 4];
+                    const order = ["all", "text", "image", "links", "fav"];
+                    win.kind = order[(order.indexOf(win.kind) + (back ? order.length - 1 : 1)) % order.length];
                     kinds.currentValue = win.kind;   // PxSegmented keeps its own value after clicks
                     win.current = 0;
                     e.accepted = true;
@@ -392,6 +397,10 @@ PanelWindow {
                 {
                     "label": I18n.t("Картинки", "Images") + " · " + Clipboard.imageCount,
                     "value": "image"
+                },
+                {
+                    "label": I18n.t("Ссылки", "Links"),
+                    "value": "links"
                 },
                 {
                     "label": "★ " + I18n.t("Избранное", "Favourites") + " · " + Clipboard.favCount,
