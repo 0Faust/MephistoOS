@@ -303,7 +303,7 @@ blur_ignore_alpha = 0.05
 enabled = true
 style = "reveal"
 effect = "mephisto_burn"
-duration_ms = 300
+duration_ms = 340
 curve = "ease-out-cubic"
 
 [animation.windows_in]
