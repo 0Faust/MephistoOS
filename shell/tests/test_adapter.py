@@ -139,6 +139,109 @@ class AdapterTests(unittest.TestCase):
                        "window-set-pinned", "session-quit"):
             self.assertIn(action, ma.ALLOWED_ACTIONS)
 
+    def test_run_action_umbriel_actions(self):
+        sent = []
+
+        async def fake_request(req, timeout=ma.IPC_TIMEOUT):
+            sent.append(req)
+            return {"ok": True}
+
+        self.adapter._request = fake_request
+        self.adapter.windows = [{"id": "w1"}]
+
+        async def run():
+            await self.adapter._run_action({"action": "submap", "name": "resize"})
+            await self.adapter._run_action({"action": "submap"})
+            await self.adapter._run_action({"action": "window-set-region", "region": "top_left"})
+            await self.adapter._run_action({"action": "screencast-set-window", "window": "w1"})
+            await self.adapter._run_action({"action": "screencast-set-output", "output": " HDMI-A-1 "})
+            await self.adapter._run_action({"action": "screencast-clear"})
+            await self.adapter._run_action({"action": "screencast-follow-window", "window": "w1"})
+            with self.assertRaises(ValueError):
+                await self.adapter._run_action({"action": "window-set-region", "region": "middle"})
+            with self.assertRaises(ValueError):
+                await self.adapter._run_action({"action": "screencast-set-window", "window": "missing"})
+
+        asyncio.run(run())
+        self.assertEqual(sent[0], {"cmd": "action", "action": "submap", "args": ["resize"]})
+        self.assertEqual(sent[1], {"cmd": "action", "action": "submap", "args": ["reset"]})
+        self.assertEqual(sent[2], {"cmd": "action", "action": "window-set-region", "args": ["top_left"]})
+        self.assertEqual(sent[3], {"cmd": "action", "action": "screencast-set-window", "args": ["w1"]})
+        self.assertEqual(sent[4], {"cmd": "action", "action": "screencast-set-output", "args": ["HDMI-A-1"]})
+        self.assertEqual(sent[5], {"cmd": "action", "action": "screencast-clear"})
+        self.assertEqual(sent[6], {"cmd": "action", "action": "screencast-follow-window"})
+
+    def test_control_config_and_output_handlers(self):
+        class FakeWriter:
+            def __init__(self):
+                self.messages = []
+
+            def write(self, data):
+                self.messages.extend(json.loads(line) for line in data.decode().splitlines())
+
+            async def drain(self):
+                pass
+
+        sent = []
+
+        async def fake_request(req, timeout=ma.IPC_TIMEOUT):
+            sent.append(req)
+            if req["args"][0] == "boom":
+                raise RuntimeError("compositor refused")
+            return {"ok": True}
+
+        self.adapter._request = fake_request
+
+        async def control(message):
+            writer = FakeWriter()
+            await self.adapter._handle_control(message, writer)
+            return writer.messages
+
+        async def run():
+            msgs = await control({"type": "config-set", "key": "appearance.gap", "value": "12"})
+            self.assertEqual(msgs, [{"type": "ack", "request": "config-set", "key": "appearance.gap"}])
+            msgs = await control({"type": "config-set", "key": "appearance.gap", "value": " "})
+            self.assertEqual(msgs[0]["type"], "error")
+            msgs = await control({"type": "config-set", "key": "boom", "value": "1"})
+            self.assertEqual(msgs, [{"type": "error", "request": "config-set", "error": "compositor refused"}])
+            msgs = await control({"type": "config-unset", "key": "appearance.gap"})
+            self.assertEqual(msgs, [{"type": "ack", "request": "config-unset", "key": "appearance.gap"}])
+            msgs = await control({"type": "output-create", "name": "VIRTUAL-1", "mode": "1920x1080"})
+            self.assertEqual(msgs, [{"type": "ack", "request": "output-create", "name": "VIRTUAL-1"}])
+            msgs = await control({"type": "output-create", "name": "VIRTUAL-2"})
+            self.assertEqual(msgs[0]["type"], "ack")
+            msgs = await control({"type": "output-create", "name": " "})
+            self.assertEqual(msgs[0]["type"], "error")
+            msgs = await control({"type": "output-destroy", "name": "VIRTUAL-1"})
+            self.assertEqual(msgs, [{"type": "ack", "request": "output-destroy", "name": "VIRTUAL-1"}])
+            msgs = await control({"type": "output-destroy"})
+            self.assertEqual(msgs[0]["type"], "error")
+            self.assertEqual(await control({"type": "nope"}), [{"type": "error", "error": "unknown message type: nope"}])
+
+        asyncio.run(run())
+        self.assertEqual(sent[0], {"cmd": "config-set", "args": ["appearance.gap", "12"]})
+        self.assertEqual(sent[1], {"cmd": "config-set", "args": ["boom", "1"]})
+        self.assertEqual(sent[2], {"cmd": "config-unset", "args": ["appearance.gap"]})
+        self.assertEqual(sent[3], {"cmd": "output-create", "args": ["VIRTUAL-1", "1920x1080"]})
+        self.assertEqual(sent[4], {"cmd": "output-create", "args": ["VIRTUAL-2"]})
+        self.assertEqual(sent[5], {"cmd": "output-destroy", "args": ["VIRTUAL-1"]})
+        self.assertEqual(len(sent), 6)
+
+    def test_submap_and_screencast_events(self):
+        async def run():
+            self.adapter._handle_ipc_line(json.dumps({"event": "submap", "data": "resize"}).encode())
+            self.assertEqual(self.adapter.submap, "resize")
+            self.adapter._handle_ipc_line(json.dumps({"event": "submap", "data": "default"}).encode())
+            self.assertEqual(self.adapter.submap, "")
+            self.adapter._handle_ipc_line(json.dumps({"event": "screencast", "data": {"kind": "window", "identifier": "w1"}}).encode())
+            snap = self.adapter.snapshot()
+            self.assertEqual(snap["screencast"], {"kind": "window", "identifier": "w1"})
+            self.adapter._handle_ipc_line(json.dumps({"event": "screencast", "data": "bad"}).encode())
+            self.assertIsNone(self.adapter.snapshot()["screencast"])
+            await asyncio.sleep(0.05)
+
+        asyncio.run(run())
+
 
 if __name__ == "__main__":
     unittest.main()

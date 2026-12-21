@@ -21,7 +21,7 @@ Item {
     // the usage ring (inline, as the pill bar)
     component SerpRing: Item {
         id: ringRoot
-    
+
         property real value: 0
         property color color: Serp.accent
         property color track: Serp.surface1
@@ -36,11 +36,11 @@ Item {
                 easing.type: Easing.OutCubic
             }
         }
-    
+
         implicitWidth: Serp.px(64)
         implicitHeight: implicitWidth
         readonly property real r: (Math.min(width, height) - lineWidth) / 2
-    
+
         Shape {
             anchors.fill: parent
             preferredRendererType: Shape.CurveRenderer
@@ -78,7 +78,7 @@ Item {
     // the pill bar (inline: loaded by URL from the desktop host, sibling files aren't types)
     component SerpPill: Rectangle {
         id: pillRoot
-    
+
         property real value: 0
         property color fill: Serp.accent
         property bool animate: true
@@ -90,7 +90,7 @@ Item {
                 easing.type: Easing.OutCubic
             }
         }
-    
+
         implicitHeight: Serp.px(8)
         radius: height / 2
         color: Serp.surface1

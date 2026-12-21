@@ -36,7 +36,7 @@ fi
 # 3. offscreen QML/JS smoke harness (no compositor required)
 if [[ -f "$DIR/tests/ui/Driver.qml" ]]; then
   if command -v qml6 >/dev/null 2>&1; then
-    if out=$(QT_QPA_PLATFORM=offscreen timeout 30 qml6 "$DIR/tests/ui/Driver.qml" 2>&1); then
+    if out=$(QT_FORCE_STDERR_LOGGING=1 QT_QPA_PLATFORM=offscreen timeout 30 qml6 "$DIR/tests/ui/Driver.qml" 2>&1); then
       summary=$(printf '%s\n' "$out" | grep -o 'UI_SMOKE_DONE .*' | tail -1)
       if [[ -n "$summary" ]]; then
         ok "offscreen QML smoke tests: ${summary#UI_SMOKE_DONE }"

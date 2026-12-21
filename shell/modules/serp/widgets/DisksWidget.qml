@@ -18,7 +18,7 @@ Item {
     // the pill bar (inline: loaded by URL from the desktop host, sibling files aren't types)
     component SerpPill: Rectangle {
         id: pillRoot
-    
+
         property real value: 0
         property color fill: Serp.accent
         property bool animate: true
@@ -30,7 +30,7 @@ Item {
                 easing.type: Easing.OutCubic
             }
         }
-    
+
         implicitHeight: Serp.px(8)
         radius: height / 2
         color: Serp.surface1
