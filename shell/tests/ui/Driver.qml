@@ -4,6 +4,7 @@ import "../../modules/capture/CropGeometry.js" as CropGeometry
 import "../../services/CalcCore.js" as CalcCore
 import "../../services/TimerCore.js" as TimerCore
 import "../../widgets/MacIcons.js" as MacIcons
+import "../../plugins/mephistoos-typer/TyperDoc.js" as TyperDoc
 
 // Offline QML/JS smoke-test driver (run via: QT_QPA_PLATFORM=offscreen qml6 tests/ui/Driver.qml).
 // Exercises pure QML/JS core modules without needing a Wayland compositor or PanelWindow backend.
@@ -59,6 +60,18 @@ QtObject {
         const parsed = TimerCore.parse("таймер 5m чай", false);
         check("TimerCore.parse(ru)", !!parsed && parsed.kind === "timer" && parsed.ms === 300000 && parsed.label === "чай", JSON.stringify(parsed));
         check("TimerCore.clock(90s)", TimerCore.clock(90000) === "1:30", TimerCore.clock(90000));
+
+        // 6. TyperDoc: Markdown formatting, outline extraction, find & replace
+        const wrapped = TyperDoc.wrapSelection("hello world", 6, 11, "**", "**", "bold");
+        check("TyperDoc.wrapSelection", wrapped.text === "hello **world**" && wrapped.selStart === 8 && wrapped.selEnd === 13, JSON.stringify(wrapped));
+        const prefixed = TyperDoc.prefixLine("line1\nline2", 8, "## ");
+        check("TyperDoc.prefixLine", prefixed.text === "line1\n## line2", JSON.stringify(prefixed));
+        const heads = TyperDoc.extractHeadings("# Title\ntext\n## Sub\n");
+        check("TyperDoc.extractHeadings", heads.length === 2 && heads[0].level === 1 && heads[1].title === "Sub", JSON.stringify(heads));
+        const hits = TyperDoc.findAll("Foo bar foo", "foo");
+        check("TyperDoc.findAll", hits.length === 2 && hits[0] === 0 && hits[1] === 8, JSON.stringify(hits));
+        const rep = TyperDoc.replaceAll("Foo bar foo", "foo", "baz");
+        check("TyperDoc.replaceAll", rep.text === "baz bar baz" && rep.count === 2, JSON.stringify(rep));
 
         console.log("UI_SMOKE_DONE passed=" + passed + " failed=" + failed);
         Qt.exit(failed === 0 ? 0 : 1);

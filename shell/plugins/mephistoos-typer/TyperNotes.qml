@@ -9,22 +9,108 @@ QtObject {
     readonly property string type: "plugin:mephistoos-typer"
     readonly property var papers: DesktopWidgets.widgets.filter(w => w.type === root.type && w.settings && w.settings.text)
     readonly property string draft: context ? String(context.get("draft", "")) : ""
-    readonly property string docTitle: context ? String(context.get("docTitle", "note")) : "note"
-    readonly property string docText: context ? String(context.get("docText", "")) : ""
+    readonly property string folder: context ? String(context.get("folder", Config.home + "/Documents/Typer")) : (Config.home + "/Documents/Typer")
+    readonly property var savedTabs: context ? context.get("tabs", []) : []
+    readonly property string activeTabId: context ? String(context.get("activeTabId", "")) : ""
     readonly property var archive: context ? context.get("paperArchive", []) : []
     property bool editorOpen: false
     property var fading: []
     property string newest: ""
     property string error: ""
-    function setDraft(text) { if (context && text !== draft) context.set("draft", text); }
-    function setDocTitle(text) { if (context && text !== docTitle) context.set("docTitle", text); }
-    function setDocText(text) { if (context && text !== docText) context.set("docText", text); }
-    function openEditor() {
-        if (context && !docText && draft)
-            setDocText(draft);
-        editorOpen = true;
+
+    function _defaultTabs() {
+        const legacyText = context ? String(context.get("docText", "")) : "";
+        const legacyTitle = context ? String(context.get("docTitle", "note.md")) : "note.md";
+        return [{
+            id: "tab-1",
+            title: legacyTitle || "note.md",
+            path: "",
+            text: legacyText || draft || "",
+            dirty: false
+        }];
     }
+
+    function tabs() {
+        return Array.isArray(savedTabs) && savedTabs.length > 0 ? savedTabs : _defaultTabs();
+    }
+
+    function activeTab() {
+        const list = tabs();
+        return list.find(t => t.id === activeTabId) || list[0];
+    }
+
+    function _saveTabs(list, activeId) {
+        if (!context)
+            return;
+        context.set("tabs", list);
+        if (activeId !== undefined)
+            context.set("activeTabId", activeId);
+    }
+
+    function newTab(title, path, text) {
+        const list = tabs().slice();
+        const id = "tab-" + Date.now().toString(36) + list.length;
+        list.push({
+            id: id,
+            title: title || ("note-" + (list.length + 1) + ".md"),
+            path: path || "",
+            text: text || "",
+            dirty: false
+        });
+        _saveTabs(list, id);
+        return id;
+    }
+
+    function openDocument(path, name, text) {
+        const list = tabs().slice();
+        const existing = list.find(t => t.path && t.path === path);
+        if (existing) {
+            _saveTabs(list, existing.id);
+            return existing.id;
+        }
+        return newTab(name || "note.md", path, text);
+    }
+
+    function selectTab(id) {
+        if (!context)
+            return;
+        context.set("activeTabId", id);
+    }
+
+    function cycleTab(delta) {
+        const list = tabs();
+        if (list.length < 2)
+            return;
+        const cur = list.findIndex(t => t.id === activeTab().id);
+        const next = (cur + delta + list.length) % list.length;
+        selectTab(list[next].id);
+    }
+
+    function closeTab(id) {
+        const list = tabs().filter(t => t.id !== id);
+        if (!list.length) {
+            const fresh = [{ id: "tab-" + Date.now().toString(36), title: "note.md", path: "", text: "", dirty: false }];
+            _saveTabs(fresh, fresh[0].id);
+            return;
+        }
+        const nextActive = activeTabId === id ? list[Math.max(0, list.length - 1)].id : activeTabId;
+        _saveTabs(list, nextActive);
+    }
+
+    function updateTab(id, patch) {
+        const list = tabs().map(t => t.id === id ? Object.assign({}, t, patch) : t);
+        _saveTabs(list);
+    }
+
+    function setFolder(path) {
+        if (context && path)
+            context.set("folder", String(path));
+    }
+
+    function setDraft(text) { if (context && text !== draft) context.set("draft", text); }
+    function openEditor() { editorOpen = true; }
     function closeEditor() { editorOpen = false; }
+
     function finishPending() {
         for (const entry of archive)
             if (entry.uid && DesktopWidgets.byUid(entry.uid)) DesktopWidgets.remove(entry.uid);
