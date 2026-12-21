@@ -126,6 +126,51 @@ BarPopup {
             }
         }
 
+        // ---- 1-Click Modes ----
+        Column {
+            width: parent.width
+            spacing: Theme.u * 2
+            PxText {
+                kind: "tiny"
+                dim: true
+                text: I18n.t("Режимы", "Modes")
+            }
+            Flow {
+                width: parent.width
+                spacing: Theme.u * 2
+                PxButton {
+                    compact: true
+                    checked: Modes.activeId === "work"
+                    text: I18n.t("Работа", "Work")
+                    onClicked: Modes.apply("work")
+                }
+                PxButton {
+                    compact: true
+                    checked: Modes.activeId === "code"
+                    text: I18n.t("Код", "Code")
+                    onClicked: Modes.apply("code")
+                }
+                PxButton {
+                    compact: true
+                    checked: Modes.activeId === "night"
+                    text: I18n.t("Ночь", "Night")
+                    onClicked: Modes.apply("night")
+                }
+                PxButton {
+                    compact: true
+                    checked: Modes.activeId === "cinema"
+                    text: I18n.t("Кино", "Cinema")
+                    onClicked: Modes.apply("cinema")
+                }
+                PxButton {
+                    compact: true
+                    checked: Modes.activeId === "stream"
+                    text: I18n.t("Стрим", "Stream")
+                    onClicked: Modes.apply("stream")
+                }
+            }
+        }
+
         // ---- Umbriel 1.1 GPU Screen Filter ----
         Column {
             width: parent.width

@@ -146,7 +146,7 @@ Singleton {
     }
     function runBind(action) {
         const a = Keybinds.args(action);
-        later.run = a[0] === "spawn-sh" ? ["sh", "-c", a[1]] : a[0] === "spawn" ? a.slice(1) : ["niri", "msg", "action"].concat(a);
+        later.run = a[0] === "spawn-sh" ? ["sh", "-c", a[1]] : a[0] === "spawn" ? a.slice(1) : ["umbriel", "msg"].concat(a);
         later.restart();
     }
     // after the search's own window is gone: a screenshot must not catch it
@@ -187,6 +187,28 @@ Singleton {
             "key": "",
             "run": () => Tour.start()
         });
+        const quickActs = [
+            { id: "fx-night", title: I18n.t("Ночной свет (GPU) · night", "Night Light (GPU) · night"), icon: "moon", key: "Mod+Alt+F9", run: () => Niri.effectScreenSet("mephisto_night") },
+            { id: "fx-cinema", title: I18n.t("Кино-фильтр экрана (GPU) · cinema", "Cinema screen filter (GPU) · cinema"), icon: "monitor", key: "Mod+Alt+F9", run: () => Niri.effectScreenSet("mephisto_cinema") },
+            { id: "fx-crt", title: I18n.t("Ретро CRT фильтр (GPU) · crt", "Retro CRT filter (GPU) · crt"), icon: "monitor", key: "Mod+Alt+F9", run: () => Niri.effectScreenSet("mephisto_crt") },
+            { id: "fx-screen-off", title: I18n.t("Выключить фильтр экрана · screen off", "Turn off screen filter · screen off"), icon: "monitor", key: "", run: () => Niri.effectScreenReset() },
+            { id: "fx-glow", title: I18n.t("Свечение рамки (Glow) · border glow", "Window border Glow · border glow"), icon: "sparkle", key: "Mod+Alt+F8", run: () => Niri.effectBorderSet("mephisto_border") },
+            { id: "fx-pulse", title: I18n.t("Спокойный пульс рамки · border pulse", "Window border Pulse · border pulse"), icon: "sparkle", key: "Mod+Alt+F8", run: () => Niri.effectBorderSet("mephisto_border_pulse") },
+            { id: "fx-border-off", title: I18n.t("Обычная рамка окон · border off", "Default window border · border off"), icon: "window", key: "", run: () => Niri.effectBorderReset() },
+            { id: "fx-blur-off", title: I18n.t("Размытие (Blur): Выкл · blur off", "Backdrop Blur: Off · blur off"), icon: "window", key: "", run: () => Niri.setBlurPreset("off") },
+            { id: "fx-blur-std", title: I18n.t("Размытие (Blur): Стандарт · blur standard", "Backdrop Blur: Standard · blur standard"), icon: "window", key: "", run: () => Niri.setBlurPreset("standard") },
+            { id: "fx-blur-max", title: I18n.t("Размытие (Blur): Сильное · blur strong", "Backdrop Blur: Strong · blur strong"), icon: "window", key: "", run: () => Niri.setBlurPreset("strong") },
+            { id: "mode-work", title: I18n.t("Режим: Работа · mode work", "Mode: Work · mode work"), icon: "monitor", key: "", run: () => Modes.apply("work") },
+            { id: "mode-code", title: I18n.t("Режим: Код (Фокус) · mode code", "Mode: Code (Focus) · mode code"), icon: "terminal", key: "", run: () => Modes.apply("code") },
+            { id: "mode-night", title: I18n.t("Режим: Ночь · mode night", "Mode: Night · mode night"), icon: "moon", key: "", run: () => Modes.apply("night") },
+            { id: "mode-cinema", title: I18n.t("Режим: Кино · mode cinema", "Mode: Cinema · mode cinema"), icon: "music", key: "", run: () => Modes.apply("cinema") },
+            { id: "mode-stream", title: I18n.t("Режим: Стрим · mode stream", "Mode: Stream · mode stream"), icon: "monitor", key: "", run: () => Modes.apply("stream") },
+            { id: "virt-on", title: I18n.t("Создать виртуальный монитор (VIRTUAL-1)", "Create virtual display (VIRTUAL-1)"), icon: "monitor", key: "", run: () => Niri.createVirtualOutput("VIRTUAL-1", "1920x1080@60") },
+            { id: "virt-off", title: I18n.t("Удалить виртуальный монитор (VIRTUAL-1)", "Destroy virtual display (VIRTUAL-1)"), icon: "monitor", key: "", run: () => Niri.destroyVirtualOutput("VIRTUAL-1") },
+            { id: "fx-reset", title: I18n.t("Сбросить все эффекты Umbriel · reset fx", "Reset all Umbriel effects · reset fx"), icon: "sparkle", key: "", run: () => Niri.resetRuntimeConfig() }
+        ];
+        for (const qa of quickActs)
+            out.push({ "id": "act:" + qa.id, "title": qa.title, "icon": qa.icon, "key": qa.key, "run": qa.run });
         const skip = ["lock", "session", "alttab", "lens"];
         for (const b of Keybinds.binds) {
             if (!b.title || skip.includes(callOf(b.action)) || Keybinds.describe(b).appId)

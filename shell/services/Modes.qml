@@ -21,10 +21,13 @@ Singleton {
             "id": "work",
             "name": I18n.t("Работа", "Work"),
             "icon": "monitor",
-            "desc": I18n.t("Баланс CPU, обычные уведомления", "Balanced CPU, normal notifications"),
+            "desc": I18n.t("Баланс CPU, обычные уведомления, чистый экран", "Balanced CPU, normal notifications, clean screen"),
             "profile": "balanced",
             "dnd": false,
             "nightlight": false,
+            "screenEffect": "",
+            "dimUnfocused": 0.18,
+            "hideCursor": false,
             "eco": "off",
             "wallpaper": "",
             "builtin": true
@@ -33,10 +36,13 @@ Singleton {
             "id": "code",
             "name": I18n.t("Код", "Code"),
             "icon": "terminal",
-            "desc": I18n.t("Баланс CPU, DND для фокуса", "Balanced CPU, DND for focus"),
+            "desc": I18n.t("Фокус: DND, мягкое затемнение, скрытие курсора при печати", "Focus: DND, soft dim, hide cursor while typing"),
             "profile": "balanced",
             "dnd": true,
             "nightlight": false,
+            "screenEffect": "",
+            "dimUnfocused": 0.18,
+            "hideCursor": true,
             "eco": "off",
             "wallpaper": "",
             "builtin": true
@@ -45,10 +51,13 @@ Singleton {
             "id": "gaming",
             "name": I18n.t("Игры", "Gaming"),
             "icon": "gamepad",
-            "desc": I18n.t("Макс CPU, без уведомлений", "Max CPU, no notifications"),
+            "desc": I18n.t("Макс CPU, без уведомлений и лишнего затемнения", "Max CPU, no notifications or extra dim"),
             "profile": "performance",
             "dnd": true,
             "nightlight": false,
+            "screenEffect": "",
+            "dimUnfocused": 0.0,
+            "hideCursor": false,
             "eco": "off",
             "wallpaper": "",
             "builtin": true
@@ -57,10 +66,13 @@ Singleton {
             "id": "night",
             "name": I18n.t("Ночь", "Night"),
             "icon": "moon",
-            "desc": I18n.t("Тихий CPU, ночной свет, DND", "Quiet CPU, night light, DND"),
+            "desc": I18n.t("Тихий CPU, GPU ночной свет, DND", "Quiet CPU, GPU Night Light, DND"),
             "profile": "power-saver",
             "dnd": true,
             "nightlight": true,
+            "screenEffect": "mephisto_night",
+            "dimUnfocused": 0.25,
+            "hideCursor": false,
             "eco": "auto",
             "wallpaper": "",
             "builtin": true
@@ -69,10 +81,29 @@ Singleton {
             "id": "cinema",
             "name": I18n.t("Кино", "Cinema"),
             "icon": "music",
-            "desc": I18n.t("Без уведомлений, спокойный режим", "No notifications, calm mode"),
+            "desc": I18n.t("GPU кино-фильтр, без уведомлений, сильный фокус", "GPU Cinema filter, DND, strong focus"),
             "profile": "balanced",
             "dnd": true,
             "nightlight": false,
+            "screenEffect": "mephisto_cinema",
+            "dimUnfocused": 0.35,
+            "hideCursor": true,
+            "eco": "off",
+            "wallpaper": "",
+            "builtin": true
+        },
+        {
+            "id": "stream",
+            "name": I18n.t("Стрим", "Stream"),
+            "icon": "broadcast",
+            "desc": I18n.t("DND, захват за активным окном, чистый экран для OBS", "DND, follow active window screencast, clean screen for OBS"),
+            "profile": "balanced",
+            "dnd": true,
+            "nightlight": false,
+            "screenEffect": "",
+            "dimUnfocused": 0.0,
+            "hideCursor": false,
+            "followWindow": true,
             "eco": "off",
             "wallpaper": "",
             "builtin": true
@@ -138,6 +169,18 @@ Singleton {
             });
             Plugins.saveSettings("nightlight", nl);
         }
+        if (m.screenEffect !== undefined) {
+            if (m.screenEffect)
+                Niri.effectScreenSet(m.screenEffect);
+            else
+                Niri.effectScreenReset();
+        }
+        if (m.dimUnfocused !== undefined)
+            Niri.setDimUnfocused(m.dimUnfocused);
+        if (m.hideCursor !== undefined)
+            Niri.setCursorHideWhenTyping(!!m.hideCursor);
+        if (m.followWindow)
+            Niri.screencastFollowWindow();
         if (m.wallpaper)
             Wallpapers.setEverywhere(m.wallpaper);
         Sounds.play("toggle");
