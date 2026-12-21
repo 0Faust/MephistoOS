@@ -1,0 +1,50 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MAC10AB3B7Q02TE3402ZKE84",
+  "session_id": "7f6cf832-5773-4011-b395-d7fd7223d326",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-21T10:05:25.894815787Z",
+  "branch": "main",
+  "checkpoints_count": 2,
+  "files_touched": [
+    "session/99-mephistoos-umbriel.rules",
+    "session/umbriel-desktop.toml",
+    "shell/scripts/meta-tap.py"
+  ],
+  "agent": "Antigravity",
+  "model": "gemini-4-neon-medium",
+  "turn_id": "205d4579140c",
+  "checkpoint_transcript_start": 961,
+  "transcript_lines_at_start": 961,
+  "token_usage": {
+    "input_tokens": 45339,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 4042700,
+    "output_tokens": 11814,
+    "api_call_count": 15
+  },
+  "session_token_usage": {
+    "input_tokens": 2551701,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 85210237,
+    "output_tokens": 277371,
+    "api_call_count": 339
+  },
+  "redaction": {
+    "replacements": 26,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 26,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 36
+  }
+}
