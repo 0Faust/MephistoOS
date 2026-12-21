@@ -1,0 +1,49 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MAC15TVR8K3ENG7QRAZZRS5Z",
+  "session_id": "7f6cf832-5773-4011-b395-d7fd7223d326",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-21T10:08:26.654683444Z",
+  "branch": "main",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "adapter/mephisto_adapter.py",
+    "shell/scripts/waiting.py"
+  ],
+  "agent": "Antigravity",
+  "model": "gemini-4-neon-medium",
+  "turn_id": "4556802cab2e",
+  "checkpoint_transcript_start": 1012,
+  "transcript_lines_at_start": 1012,
+  "token_usage": {
+    "input_tokens": 142907,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 2812738,
+    "output_tokens": 4990,
+    "api_call_count": 10
+  },
+  "session_token_usage": {
+    "input_tokens": 2694608,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 88022975,
+    "output_tokens": 282361,
+    "api_call_count": 349
+  },
+  "redaction": {
+    "replacements": 26,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 26,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 37
+  }
+}
