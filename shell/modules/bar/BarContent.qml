@@ -193,6 +193,18 @@ Item {
         // the middle (they slide there and back); the lyrics then take the room on the left
         readonly property bool centered: Config.bar.taskbarAlign === "center"
 
+        // Classic: soft translucent grouping well behind the right-side tray and clock
+        Rectangle {
+            visible: !Theme.relic && !Theme.mephisto && !Theme.zine && !root.hellInk && right.visible && right.width > 0
+            x: right.x - Theme.u * 2
+            anchors.verticalCenter: right.verticalCenter
+            width: right.width + Theme.u * 4
+            height: root.itemHeight + Theme.u
+            color: Qt.alpha(Theme.sunken, 0.42)
+            border.width: Math.max(1, Theme.u / 2)
+            border.color: Qt.alpha(Theme.text, 0.08)
+            z: -1
+        }
         // Recessed Sanctum obsidian-and-bronze system tray well behind right-side indicators
         Rectangle {
             visible: Theme.relic && !root.hellInk && right.visible && right.width > 0

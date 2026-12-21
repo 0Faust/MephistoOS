@@ -157,6 +157,14 @@ PanelWindow {
             color: Theme.relic ? Theme.relicGold : taskbarContent.pixelBar ? Theme.pixelDivider : Qt.alpha(Theme.text, Theme.dark ? 0.13 : 0.16)
         }
         Rectangle {
+            visible: !Theme.relic && !Theme.mephisto && !win.hell && !win.vertical
+            width: box.width
+            height: Theme.u
+            x: -box.inset
+            y: win.edge === "top" ? box.height - box.inset - Theme.u * 2 : Theme.u - box.inset
+            color: Qt.alpha(Theme.text, Theme.dark ? 0.07 : 0.14)
+        }
+        Rectangle {
             visible: Theme.relic && !win.hell && !win.vertical
             width: box.width
             height: Theme.u

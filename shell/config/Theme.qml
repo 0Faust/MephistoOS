@@ -176,12 +176,13 @@ Singleton {
         const floor = Qt.color(isDark ? "#12141a" : "#fffdf8");
         const ink = Qt.color(isDark ? "#fafafa" : "#202126");
         const a = isDark ? mix(seed, Qt.color("#ffffff"), 0.25) : mix(seed, Qt.color("#161820"), 0.32);
+        const faceAltCol = mix(floor, seed, 0.2);
         return {
             desk: hex(mix(floor, seed, 0.06)),
             face: hex(mix(floor, seed, 0.12)),
-            faceAlt: hex(mix(floor, seed, 0.2)),
+            faceAlt: hex(faceAltCol),
             text: hex(ink),
-            textDim: hex(mix(ink, floor, 0.3)),
+            textDim: hex(mix(ink, faceAltCol, 0.34)),
             accent: hex(a),
             accent2: hex(mix(a, ink, 0.35)),
             title1: hex(a),
@@ -625,9 +626,9 @@ Singleton {
             return legacy;
         return Object.assign({}, legacy, {
             sunken: fl.desk,
-            hi: fl.faceAlt,
+            hi: isDark ? hex(mix(Qt.color(fl.faceAlt), Qt.color(fl.text), 0.16)) : fl.faceAlt,
             lo: fl.desk,
-            edge: isNight ? fl.desk : fl.text,
+            edge: isNight ? hex(Qt.darker(Qt.color(fl.desk), 1.35)) : fl.text,
             shadow: isNight ? legacy.shadow : fl.text,
             selectText: isDark ? fl.desk : "#ffffff",
             accent3: fl.accent2,
@@ -638,6 +639,8 @@ Singleton {
     readonly property var base: mephisto ? mephistoPalette : relic ? relicPalette : baseOf(flavor, dark, night)
     readonly property color menuSurface: (relic || mephisto) ? face : mix(face, accent, dark ? 0.08 : 0.04)
     readonly property color menuHeader: (relic || mephisto) ? faceAlt : mix(faceAlt, accent, dark ? 0.16 : 0.10)
+    readonly property color classicTitle1: mix(menuHeader, accent, dark ? 0.16 : 0.10)
+    readonly property color classicTitle2: menuHeader
     readonly property color menuBorder: mephisto ? accent : relic ? relicGold : mix(faceAlt, accent, 0.32)
 
     // ---- tokens ----

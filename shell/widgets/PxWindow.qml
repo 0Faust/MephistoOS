@@ -93,6 +93,12 @@ Item {
         width: root.width - 2 * x
         height: root.titleHeight
         color: widgetFrame9Slice.visible ? "transparent" : root.hell ? (root.active ? Theme.mix(Theme.hellFaceAlt, Theme.hellRim, 0.25) : Theme.hellFace) : root.mephisto ? (root.active ? "#25191b" : "#1c1416") : root.relic ? (root.active ? (Theme.relicDark ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.22) : Theme.title1) : Theme.face) : root.active ? (root.zine ? Theme.title1 : Theme.menuHeader) : Theme.faceAlt
+        // Relic: crimson-to-obsidian (dark) or calm vellum-stone (light); Classic: subtle accent-tinted header gradient
+        gradient: (root.relic && root.active && !widgetFrame9Slice.visible)
+            ? (Theme.relicDark ? relicGrad : relicLightGrad)
+            : (!root.relic && !root.mephisto && !root.hell && !root.zine && root.active && !widgetFrame9Slice.visible)
+                ? classicGrad
+                : null
         // Forged iron top highlight & bottom seam on Mephisto title plate
         Rectangle {
             visible: root.mephisto && root.titleRow
@@ -110,8 +116,12 @@ Item {
             height: 1
             color: root.active ? Qt.alpha(Theme.accent, 0.65) : "#090607"
         }
-        // Relic: crimson-to-obsidian (dark) or calm vellum-stone (light)
-        gradient: (root.relic && root.active && !widgetFrame9Slice.visible) ? (Theme.relicDark ? relicGrad : relicLightGrad) : null
+        Gradient {
+            id: classicGrad
+            orientation: Gradient.Horizontal
+            GradientStop { position: 0; color: Theme.classicTitle1 }
+            GradientStop { position: 1; color: Theme.classicTitle2 }
+        }
         Gradient {
             id: relicGrad
             orientation: Gradient.Horizontal
@@ -266,6 +276,16 @@ Item {
                 }
             }
         }
+    }
+
+    // Classic: delicate 1u hairline separating title bar from body
+    Rectangle {
+        visible: !root.relic && !root.mephisto && !root.hell && !root.zine && root.titleRow && root.width >= Theme.u * 40
+        x: bar.x
+        y: bar.y + bar.height
+        width: bar.width
+        height: Theme.u
+        color: root.active ? Qt.alpha(Theme.accent, 0.40) : Qt.alpha(Theme.text, 0.08)
     }
 
     // Clean single gilded hairline below the title

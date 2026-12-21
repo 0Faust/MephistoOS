@@ -44,6 +44,11 @@ Item {
         visible: !Theme.relic
         color: Theme.toneOf(root.settingsSkin, "sunken")
         edgeColor: input.activeFocus ? Theme.accent : Theme.toneOf(root.settingsSkin, "edge")
+        Behavior on edgeColor {
+            ColorAnimation {
+                duration: Motion.ms(120)
+            }
+        }
     }
     BorderImage {
         visible: Theme.relic
