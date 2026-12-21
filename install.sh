@@ -64,7 +64,11 @@ if [[ "$UNINSTALL" -eq 1 ]]; then
         echo "[dry-run] rm -f $HOME/.local/bin/mephisto"
     else
         rm -f "$HOME/.local/bin/mephisto"
-        echo "Removed $HOME/.local/bin/mephisto (~/.config/mephistoos and ~/.config/angelos untouched)."
+        rm -rf "$HOME/.local/share/fonts/mephistoos" "$HOME/.local/share/icons/Mephisto-Pixel"
+        rm -f "$HOME/.config/xdg-desktop-portal/umbriel-portals.conf"
+        command -v fc-cache >/dev/null 2>&1 && fc-cache -f "$HOME/.local/share/fonts" >/dev/null 2>&1 || true
+        echo "Removed CLI, MephistoOS fonts, Mephisto-Pixel cursor, and portal config."
+        echo "(~/.config/mephistoos and ~/.config/angelos were left untouched.)"
     fi
     echo "To also remove the SDDM Wayland session entry (optional):"
     echo "  sudo rm -f /usr/share/wayland-sessions/mephistoos.desktop /usr/local/bin/mephistoos-session"

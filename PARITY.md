@@ -79,10 +79,10 @@ angel-niri добавляет нативное сворачивание и сн�
 
 ## Измерения и лицензии
 
-На хосте получен базовый замер AngelOS 1528dfb4, angel-niri fec5ec0f, eDP-1 1920×1080, 144,003 Гц, VRR выключен. После 60 с прогрева за 300 с простоя собрано 280 отсчётов. Медиана PSS — 1 174 458 KiB, средний CPU — 6,113% одного ядра. Для тестового окна mpv (стимул 60 FPS) по 2 862 интервалам представления p50/p95/p99 составили 6,944 / 6,949 / 6,950 мс. Оценка пропущенных периодов развёртки — 30. Видимых записей coredump для наблюдаемых процессов за прогон — 0. [Данные angelos2](/home/faust/mephisto-results.iV7mOK/angelos2/summary.json)
+На хосте получен базовый замер AngelOS 1528dfb4, angel-niri fec5ec0f, eDP-1 1920×1080, 144,003 Гц, VRR выключен. После 60 с прогрева за 300 с простоя собрано 280 отсчётов. Медиана PSS — 1 174 458 KiB, средний CPU — 6,113% одного ядра. Для тестового окна mpv (стимул 60 FPS) по 2 862 интервалам представления p50/p95/p99 составили 6,944 / 6,949 / 6,950 мс. Оценка пропущенных периодов развёртки — 30. Видимых записей coredump для наблюдаемых процессов за прогон — 0. [Данные angelos2]($HOME/mephisto-results.iV7mOK/angelos2/summary.json)
 
 **Замеры живой сессии MephistoOS (Umbriel `ae24886b`, eDP-1 1920×1080@144 Гц):**
-- **Финальный 300-секундный замер после оптимизаций (15 с прогрев / 300,2 с, 296 отсчётов, активный `LiveWall` 24 FPS / 553 огонька):** медиана PSS **782 503 KiB (764,2 MiB, −33,4% к `angelos2`: `umbriel` 77,8 MiB, `adapter` 14,8 MiB, `quickshell` 671,5 MiB)**; средний CPU **28,04% одного ядра** (`umbriel` 11,24%, `quickshell` 16,69%, `adapter` 0,11%); температура на выходе **`Package id 0: +47,0°C`**, вентилятор **`fan1: 0 RPM`**. [Данные mephisto-bench-final-300s](/home/faust/mephisto-bench-final-300s/summary.json) · [Замер 20 с на `ws-2` (577,8 MiB, 10,02% CPU, 99,1% idle)](/home/faust/mephisto-bench-clean/summary.json) · [Быстрый замер 30 с (588,8 MiB, 1,49% CPU)](/home/faust/mephisto-bench-quick/summary.json).
+- **Финальный 300-секундный замер после оптимизаций (15 с прогрев / 300,2 с, 296 отсчётов, активный `LiveWall` 24 FPS / 553 огонька):** медиана PSS **782 503 KiB (764,2 MiB, −33,4% к `angelos2`: `umbriel` 77,8 MiB, `adapter` 14,8 MiB, `quickshell` 671,5 MiB)**; средний CPU **28,04% одного ядра** (`umbriel` 11,24%, `quickshell` 16,69%, `adapter` 0,11%); температура на выходе **`Package id 0: +47,0°C`**, вентилятор **`fan1: 0 RPM`**. [Данные mephisto-bench-final-300s]($HOME/mephisto-bench-final-300s/summary.json) · [Замер 20 с на `ws-2` (577,8 MiB, 10,02% CPU, 99,1% idle)]($HOME/mephisto-bench-clean/summary.json) · [Быстрый замер 30 с (588,8 MiB, 1,49% CPU)]($HOME/mephisto-bench-quick/summary.json).
 - `probes/mephisto_perf.py`: подтверждён `eDP-1` 1920×1080@144,00 Гц, `scale=1.0` (встроенная матрица не заявляет аппаратные VRR/HDR — проверка HDR/VRR на внешнем мониторе остаётся **не проверено**).
 - `install.sh`: боевая пользовательская установка (`~/.local/bin/mephisto`, валидация `umbriel-desktop.toml`, синхронизация плагинов, `MephistoOS-portals.conf`, 0 предупреждений по зависимостям) и SDDM-сессия (`/usr/local/bin/mephistoos-session`, `/usr/share/wayland-sessions/mephistoos.desktop`) подтверждены; откат проверен в `--uninstall --dry-run`.
 - Плагины (`community-plugins.py`, `plugin-studio.py`): переведены на `MEPHISTO_CONFIG_DIR` / `MEPHISTO_STATE_DIR` / `MEPHISTO_CACHE_DIR`; автотест ZIP-установки (`1.0.0`) → обновления (`2.0.0`) → отката (`1.0.0`) во временном `HOME` прошёл без создания `~/.config/angelos`.
@@ -99,7 +99,7 @@ angel-niri добавляет нативное сворачивание и сн�
 
 ## Результаты на чистой сборке ae24886b
 
-Собран отдельный бинарник из чистого дерева `/home/faust/umbriel-ae24886b` (git `ae24886b`, `build/umbriel`, версия `umbriel 1.0.0 (v1.0.0-45-gae24886b16f5)`). Синтетический и мышиный прогоны завершились с кодом 2: все проверяемые условия выполнены, не подтверждён только прямой снимок защищённого окна. [Синтетика](/home/faust/mephisto-results-ae24886b.wuEpsv/synthetic/summary.json) · [мышь](/home/faust/mephisto-results-ae24886b.LM9HU1/pointer/summary.json)
+Собран отдельный бинарник из чистого дерева `$HOME/umbriel-ae24886b` (git `ae24886b`, `build/umbriel`, версия `umbriel 1.0.0 (v1.0.0-45-gae24886b16f5)`). Синтетический и мышиный прогоны завершились с кодом 2: все проверяемые условия выполнены, не подтверждён только прямой снимок защищённого окна. [Синтетика]($HOME/mephisto-results-ae24886b.wuEpsv/synthetic/summary.json) · [мышь]($HOME/mephisto-results-ae24886b.LM9HU1/pointer/summary.json)
 
 | Проба | Наблюдение на чистой сборке |
 |---|---|
@@ -130,7 +130,7 @@ fish session/run.fish
 
 ## Предварительные результаты старого Umbriel
 
-Учитываются только [umbriel2](/home/faust/mephisto-results.iV7mOK/umbriel2/summary.json), [pointer2](/home/faust/mephisto-results.iV7mOK/pointer2/summary.json) и [pointer3](/home/faust/mephisto-results.iV7mOK/pointer3/summary.json). Все три использовали старую dirty-сборку; это история до чистого прогона, а не текущий статус.
+Учитываются только [umbriel2]($HOME/mephisto-results.iV7mOK/umbriel2/summary.json), [pointer2]($HOME/mephisto-results.iV7mOK/pointer2/summary.json) и [pointer3]($HOME/mephisto-results.iV7mOK/pointer3/summary.json). Все три использовали старую dirty-сборку; это история до чистого прогона, а не текущий статус.
 
 | Проба | Наблюдение на dirty-сборке |
 |---|---|

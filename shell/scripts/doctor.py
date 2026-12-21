@@ -278,6 +278,17 @@ def check_repo() -> dict:
     }
 
 
+def check_system_env() -> dict:
+    rc_u, ver = run(["umbriel", "--version"])
+    ver_str = ver.splitlines()[0].strip() if rc_u == 0 and ver else "umbriel ?"
+    rc_g, groups = run(["id", "-Gn"])
+    in_input = "input" in groups.split() if rc_g == 0 else False
+    portal_ok = Path("/usr/share/xdg-desktop-portal/portals/umbriel.portal").exists()
+    parts = [ver_str, "portal=ok" if portal_ok else "portal=missing", "input-group=yes" if in_input else "input-group=no (Win-tap disabled)"]
+    level = "ok" if (rc_u == 0 and portal_ok) else "warn"
+    return {"ok": level == "ok", "level": level, "detail": " · ".join(parts)}
+
+
 def check_full_static() -> list[tuple[str, dict]]:
     results: list[tuple[str, dict]] = []
 
@@ -332,6 +343,7 @@ def main() -> int:
     checks = [
         ("shell", check_qs()),
         ("version", check_versions()),
+        ("env", check_system_env()),
         ("umbriel", check_umbriel()),
         ("adapter", check_adapter()),
         ("power", check_power()),
