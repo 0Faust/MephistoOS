@@ -487,7 +487,7 @@ class Adapter:
                 raise RuntimeError("compositor closed the request connection")
             reply = json.loads(line.decode("utf-8"))
             if not isinstance(reply, dict):
-                raise RuntimeError("malformed compositor reply")
+                raise TypeError("malformed compositor reply")
             if "err" in reply:
                 raise RuntimeError(str(reply["err"]))
             if "ok" not in reply:
@@ -627,27 +627,25 @@ class Adapter:
             if isinstance(pad, str) and pad.strip():
                 request["scratchpad"] = pad.strip()
         elif action == "submap":
-            name = str(message.get("name", "reset")).strip() or "reset"
-            request["args"] = [name]
+            name = str(message.get("name") or message.get("submap") or "reset").strip() or "reset"
+            request["submap"] = name
         elif action == "window-set-region":
             region = str(message.get("region", "")).strip()
             if region not in ("left", "right", "top", "bottom", "top_left", "top_right", "bottom_left", "bottom_right"):
                 raise ValueError(f"unknown region: {region}")
-            request["args"] = [region]
+            request["region"] = region
         elif action == "screencast-set-window":
             window_id = message.get("window")
             if window_id not in (None, ""):
                 wid = str(window_id)
                 if not self._known_window(wid):
                     raise ValueError(f"unknown window: {wid}")
-                request["args"] = [wid]
+                request["window"] = wid
         elif action == "screencast-set-output":
             output = message.get("output")
             if isinstance(output, str) and output.strip():
-                request["args"] = [output.strip()]
-        elif action in ("screencast-clear", "screencast-follow-output", "screencast-follow-stop", "screencast-follow-window"):
-            pass
-        elif action == "layout-toggle-split":
+                request["output"] = output.strip()
+        elif action in ("screencast-clear", "screencast-follow-output", "screencast-follow-stop", "screencast-follow-window", "layout-toggle-split"):
             pass
         elif action in ("spawn", "spawn-floating"):
             command = message.get("command")
@@ -659,7 +657,7 @@ class Adapter:
             if output is not None:
                 if not isinstance(output, str) or not output.strip():
                     raise ValueError(f"{action} needs a valid output name")
-                request["args"] = [output.strip()]
+                request["output"] = output.strip()
         elif action == "output-sdr-white":
             nits = message.get("nits")
             try:
@@ -668,16 +666,14 @@ class Adapter:
                 raise ValueError("output-sdr-white needs nits")
             if value <= 0:
                 raise ValueError("output-sdr-white nits must be positive")
-            args = [str(value)]
+            request["nits"] = value
             output = message.get("output")
             if output is not None:
                 if not isinstance(output, str) or not output.strip():
                     raise ValueError("output-sdr-white needs a valid output name")
-                args += ["--output", output.strip()]
-            request["args"] = args
+                request["output"] = output.strip()
         elif action.startswith("effect-"):
-            args: list[str] = []
-            name = message.get("name")
+            name = message.get("name") or message.get("effect")
             pool = message.get("pool")
             window_id = message.get("window")
             output = message.get("output")
@@ -693,27 +689,17 @@ class Adapter:
             if action.endswith("-set"):
                 if not isinstance(name, str) or not name.strip():
                     raise ValueError(f"{action} needs name")
-                args.append(name.strip())
-            elif action.endswith("-cycle"):
-                if isinstance(pool, str) and pool.strip():
-                    args.append(pool.strip())
-            if action.startswith(("effect-border-", "effect-window-")):
-                if action.endswith(("-reset", "-toggle")) and window_id:
-                    args.append(window_id)
-                elif window_id:
-                    args += ["--window", window_id]
+                request["effect"] = name.strip()
+            elif action.endswith("-cycle") and isinstance(pool, str) and pool.strip():
+                request["pool"] = pool.strip()
+            if action.startswith(("effect-border-", "effect-window-")) and window_id:
+                request["window"] = window_id
             if action.startswith("effect-screen-") and output:
-                if action.endswith("-set") or action.endswith("-cycle"):
-                    args += ["--output", output]
-                elif action.endswith(("-reset", "-toggle")):
-                    args.append(output)
-            if args:
-                request["args"] = args
+                request["output"] = output
         elif action == "window-restore-minimized":
             pass
-        elif action == "session-quit":
-            if bool(message.get("skip_confirmation")):
-                request["skip_confirmation"] = True
+        elif action == "session-quit" and bool(message.get("skip_confirmation")):
+            request["skip_confirmation"] = True
 
         reply = await self._request(request)
         detail = f" window={request['window']}" if "window" in request else ""
@@ -756,7 +742,7 @@ class Adapter:
                 try:
                     message = json.loads(line.decode("utf-8"))
                     if not isinstance(message, dict):
-                        raise ValueError("object expected")
+                        raise TypeError("object expected")
                     await self._handle_control(message, writer)
                 except (ValueError, KeyError, TypeError) as error:
                     await self._send(writer, {"type": "error", "error": str(error)})

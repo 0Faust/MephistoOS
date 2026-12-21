@@ -157,19 +157,27 @@ class AdapterTests(unittest.TestCase):
             await self.adapter._run_action({"action": "screencast-set-output", "output": " HDMI-A-1 "})
             await self.adapter._run_action({"action": "screencast-clear"})
             await self.adapter._run_action({"action": "screencast-follow-window", "window": "w1"})
+            await self.adapter._run_action({"action": "effect-screen-set", "name": "mephisto_night"})
+            await self.adapter._run_action({"action": "effect-screen-cycle", "pool": "screen_fx"})
+            await self.adapter._run_action({"action": "effect-border-set", "name": "mephisto_border", "window": "w1"})
+            await self.adapter._run_action({"action": "output-sdr-white", "nits": 203, "output": "eDP-1"})
             with self.assertRaises(ValueError):
                 await self.adapter._run_action({"action": "window-set-region", "region": "middle"})
             with self.assertRaises(ValueError):
                 await self.adapter._run_action({"action": "screencast-set-window", "window": "missing"})
 
         asyncio.run(run())
-        self.assertEqual(sent[0], {"cmd": "action", "action": "submap", "args": ["resize"]})
-        self.assertEqual(sent[1], {"cmd": "action", "action": "submap", "args": ["reset"]})
-        self.assertEqual(sent[2], {"cmd": "action", "action": "window-set-region", "args": ["top_left"]})
-        self.assertEqual(sent[3], {"cmd": "action", "action": "screencast-set-window", "args": ["w1"]})
-        self.assertEqual(sent[4], {"cmd": "action", "action": "screencast-set-output", "args": ["HDMI-A-1"]})
+        self.assertEqual(sent[0], {"cmd": "action", "action": "submap", "submap": "resize"})
+        self.assertEqual(sent[1], {"cmd": "action", "action": "submap", "submap": "reset"})
+        self.assertEqual(sent[2], {"cmd": "action", "action": "window-set-region", "region": "top_left"})
+        self.assertEqual(sent[3], {"cmd": "action", "action": "screencast-set-window", "window": "w1"})
+        self.assertEqual(sent[4], {"cmd": "action", "action": "screencast-set-output", "output": "HDMI-A-1"})
         self.assertEqual(sent[5], {"cmd": "action", "action": "screencast-clear"})
         self.assertEqual(sent[6], {"cmd": "action", "action": "screencast-follow-window"})
+        self.assertEqual(sent[7], {"cmd": "action", "action": "effect-screen-set", "effect": "mephisto_night"})
+        self.assertEqual(sent[8], {"cmd": "action", "action": "effect-screen-cycle", "pool": "screen_fx"})
+        self.assertEqual(sent[9], {"cmd": "action", "action": "effect-border-set", "effect": "mephisto_border", "window": "w1"})
+        self.assertEqual(sent[10], {"cmd": "action", "action": "output-sdr-white", "nits": 203, "output": "eDP-1"})
 
     def test_control_config_and_output_handlers(self):
         class FakeWriter:

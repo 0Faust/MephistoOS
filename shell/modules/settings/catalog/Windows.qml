@@ -1639,13 +1639,13 @@ CatPage {
                     }
                     PxButton {
                         compact: true
-                        text: I18n.t("VRR: По запросу", "VRR: On-demand")
-                        onClicked: Niri.setOutputVrr("", "on_demand")
+                        text: I18n.t("VRR: Полноэкранный", "VRR: Fullscreen")
+                        onClicked: Niri.setOutputVrr("", "fullscreen")
                     }
                     PxButton {
                         compact: true
-                        text: I18n.t("VRR: Вкл", "VRR: On")
-                        onClicked: Niri.setOutputVrr("", "enabled")
+                        text: I18n.t("VRR: Всегда", "VRR: Always")
+                        onClicked: Niri.setOutputVrr("", "always")
                     }
                     PxButton {
                         compact: true

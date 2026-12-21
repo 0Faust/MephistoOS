@@ -304,8 +304,10 @@ Singleton {
     }
     function setOutputVrr(output, mode) {
         const out = String(output || focusedOutput || "");
+        const allowed = { "disabled": true, "always": true, "fullscreen": true, "fullscreen_any": true };
+        const val = allowed[mode] ? mode : "disabled";
         if (out)
-            umbrielConfigSet("output." + out + ".vrr", String(mode || "disabled"));
+            umbrielConfigSet("output." + out + ".vrr", JSON.stringify(val));
     }
     function setDimUnfocused(value) {
         const clamped = Math.max(0, Math.min(0.6, Number(value) || 0));
