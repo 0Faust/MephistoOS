@@ -24,7 +24,7 @@
     {
       "label": "Открыть Typer",
       "icon": "note",
-      "exec": "mephistoos-typer"
+      "exec": "mephisto ipc-target typer-notes open"
     },
     {
       "label": "Быстрая заметка",

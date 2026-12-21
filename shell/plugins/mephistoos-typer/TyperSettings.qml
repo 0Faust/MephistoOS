@@ -28,7 +28,7 @@ Column {
         }
         SettingRow {
             label: "Полный текстовый редактор"
-            PxButton { text: "Открыть Typer"; onClicked: Quickshell.execDetached(["mephistoos-typer"]) }
+            PxButton { text: "Открыть Typer"; onClicked: TyperNotes.openEditor() }
         }
     }
 }

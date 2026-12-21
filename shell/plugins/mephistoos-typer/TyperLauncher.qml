@@ -15,6 +15,6 @@ QtObject {
         ];
     }
     function activate(id) {
-        Quickshell.execDetached(id === "note" ? ["qs", "-p", Quickshell.env("MEPHISTO_SHELL") || Quickshell.shellDir, "ipc", "call", "typer-notes", "compose"] : ["mephistoos-typer"]);
+        Quickshell.execDetached(["qs", "-p", Quickshell.env("MEPHISTO_SHELL") || Quickshell.shellDir, "ipc", "call", "typer-notes", id === "note" ? "compose" : "open"]);
     }
 }

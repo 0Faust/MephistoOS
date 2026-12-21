@@ -9,11 +9,22 @@ QtObject {
     readonly property string type: "plugin:mephistoos-typer"
     readonly property var papers: DesktopWidgets.widgets.filter(w => w.type === root.type && w.settings && w.settings.text)
     readonly property string draft: context ? String(context.get("draft", "")) : ""
+    readonly property string docTitle: context ? String(context.get("docTitle", "note")) : "note"
+    readonly property string docText: context ? String(context.get("docText", "")) : ""
     readonly property var archive: context ? context.get("paperArchive", []) : []
+    property bool editorOpen: false
     property var fading: []
     property string newest: ""
     property string error: ""
     function setDraft(text) { if (context && text !== draft) context.set("draft", text); }
+    function setDocTitle(text) { if (context && text !== docTitle) context.set("docTitle", text); }
+    function setDocText(text) { if (context && text !== docText) context.set("docText", text); }
+    function openEditor() {
+        if (context && !docText && draft)
+            setDocText(draft);
+        editorOpen = true;
+    }
+    function closeEditor() { editorOpen = false; }
     function finishPending() {
         for (const entry of archive)
             if (entry.uid && DesktopWidgets.byUid(entry.uid)) DesktopWidgets.remove(entry.uid);
