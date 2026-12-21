@@ -126,21 +126,40 @@ restart_shell() {
 
     # Stop only the MephistoOS Quickshell instance and its Circle overlay child (never touch Umbriel or user windows).
     qs -p "$SHELL_DIR" kill >/dev/null 2>&1 || true
-    local pid cmd
+    local pid cmdline
     for pid in $(pgrep -x qs 2>/dev/null || true); do
-        mapfile -d '' -t cmd < "/proc/$pid/cmdline" 2>/dev/null || continue
-        if [[ "${cmd[0]:-}" == "qs" && "${cmd[1]:-}" == "-p" && "${cmd[2]:-}" == "$SHELL_DIR" ]]; then
+        mapfile -d '' -t cmdline < "/proc/$pid/cmdline" 2>/dev/null || continue
+        if [[ "${cmdline[0]:-}" == "qs" && "${cmdline[1]:-}" == "-p" && "${cmdline[2]:-}" == "$SHELL_DIR" ]]; then
             kill "$pid" 2>/dev/null || true
         fi
     done
     pkill -f "^$RUNTIME_DIR/mephistoos/circle-root" 2>/dev/null || true
     sleep 0.25
 
+    # On hybrid iGPU + NVIDIA systems where Umbriel composites on Mesa iGPU, pin Quickshell
+    # to Mesa EGL + threaded OpenGL render loop for zero-copy same-GPU frames (no PCIe stall).
+    local -a qs_env=(
+        QT_QPA_PLATFORM=wayland
+        QT_WAYLAND_DISABLE_WINDOWDECORATION=1
+        QSG_RHI_BACKEND=opengl
+        QSG_RENDER_LOOP=threaded
+    )
+    if [[ -f /usr/share/glvnd/egl_vendor.d/50_mesa.json && -f /usr/share/glvnd/egl_vendor.d/10_nvidia.json && -e /dev/dri/renderD128 && -e /dev/dri/renderD129 ]]; then
+        qs_env+=(
+            __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json
+            __GLX_VENDOR_LIBRARY_NAME=mesa
+            CUDA_VISIBLE_DEVICES=
+        )
+        if [[ -f /usr/share/vulkan/icd.d/intel_icd.json ]]; then
+            qs_env+=(VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/intel_icd.json)
+        fi
+    fi
+
     if command -v setsid >/dev/null 2>&1; then
-        setsid -f env QT_QPA_PLATFORM=wayland QT_WAYLAND_DISABLE_WINDOWDECORATION=1 \
+        setsid -f env "${qs_env[@]}" \
             qs -p "$SHELL_DIR" >"$LOG_DIR/shell.log" 2>&1 </dev/null
     else
-        nohup env QT_QPA_PLATFORM=wayland QT_WAYLAND_DISABLE_WINDOWDECORATION=1 \
+        nohup env "${qs_env[@]}" \
             qs -p "$SHELL_DIR" >"$LOG_DIR/shell.log" 2>&1 </dev/null &
     fi
     echo "mephisto: shell restarted (log: $LOG_DIR/shell.log)"

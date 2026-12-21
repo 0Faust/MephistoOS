@@ -99,6 +99,11 @@ Singleton {
     property var _wsOrig: ({})
     property int _nextWsId: 0
     property var _activeWsByOutput: ({})
+    property string _outputsSig: ""
+    property string _wsSig: ""
+    property string _windowsSig: ""
+    property string _layoutsSig: ""
+    property string _screencastSig: ""
 
     function _alias(raw) {
         const key = String(raw);
@@ -193,37 +198,57 @@ Singleton {
         state = message;
         connected = message.connected === true;
 
-        outputs = Array.isArray(message.outputs) ? message.outputs : [];
-        const workspaceList = Array.isArray(message.workspaces) ? message.workspaces : [];
-        allWorkspaces = workspaceList.map(_mapWorkspace);
-        workspaces = allWorkspaces.filter(w => !isHidden(w) && w.idx !== 0);
-        const activatedNow = [];
-        const nextActive = {};
-        for (const ws of workspaces) {
-            if (ws.is_active) {
-                nextActive[ws.output] = ws.id;
-                if (!first && _activeWsByOutput[ws.output] !== undefined && _activeWsByOutput[ws.output] !== ws.id)
-                    activatedNow.push(ws);
-            }
+        const nextOutputs = Array.isArray(message.outputs) ? message.outputs : [];
+        const outSig = JSON.stringify(nextOutputs);
+        if (first || outSig !== _outputsSig) {
+            _outputsSig = outSig;
+            outputs = nextOutputs;
         }
-        _activeWsByOutput = nextActive;
+
+        const workspaceList = Array.isArray(message.workspaces) ? message.workspaces : [];
+        const wsSig = JSON.stringify(workspaceList);
+        const activatedNow = [];
+        if (first || wsSig !== _wsSig) {
+            _wsSig = wsSig;
+            allWorkspaces = workspaceList.map(_mapWorkspace);
+            workspaces = allWorkspaces.filter(w => !isHidden(w) && w.idx !== 0);
+            const nextActive = {};
+            for (const ws of workspaces) {
+                if (ws.is_active) {
+                    nextActive[ws.output] = ws.id;
+                    if (!first && _activeWsByOutput[ws.output] !== undefined && _activeWsByOutput[ws.output] !== ws.id)
+                        activatedNow.push(ws);
+                }
+            }
+            _activeWsByOutput = nextActive;
+        }
 
         const windowList = Array.isArray(message.windows) ? message.windows : [];
-        const mapped = windowList.map(_mapWindow);
-        const focused = mapped.find(w => w.is_focused);
-        if (!focused && focusedWindowId >= 0) {
-            focusLostId = focusedWindowId;
-            focusLostAt = Date.now();
+        const winSig = JSON.stringify(windowList);
+        if (first || winSig !== _windowsSig) {
+            _windowsSig = winSig;
+            const mapped = windowList.map(_mapWindow);
+            const focused = mapped.find(w => w.is_focused);
+            if (!focused && focusedWindowId >= 0) {
+                focusLostId = focusedWindowId;
+                focusLostAt = Date.now();
+            }
+            windows = mapped;
+            focusedWindowId = focused ? focused.id : -1;
+            taskWindows = mapped;
         }
-        windows = mapped;
-        focusedWindowId = focused ? focused.id : -1;
-        taskWindows = mapped;
 
         const layouts = message.keyboard_layouts;
         if (layouts && Array.isArray(layouts.names)) {
-            keyboardLayouts = layouts.names;
-            currentLayout = layouts.current_index || 0;
-        } else {
+            const laySig = layouts.names.join("\0");
+            if (first || laySig !== _layoutsSig) {
+                _layoutsSig = laySig;
+                keyboardLayouts = layouts.names;
+            }
+            const nextIdx = layouts.current_index || 0;
+            if (currentLayout !== nextIdx)
+                currentLayout = nextIdx;
+        } else if (first) {
             const codes = (Quickshell.env("MEPHISTO_KEYBOARD_LAYOUTS") || "").split(",");
             if (codes.length > 0 && codes[0] !== "") {
                 const names = { ru: "Russian", us: "English (US)", ua: "Ukrainian", by: "Belarusian",
@@ -233,8 +258,16 @@ Singleton {
             }
         }
 
-        submap = typeof message.submap === "string" ? message.submap : "";
-        screencast = message.screencast && typeof message.screencast === "object" ? message.screencast : null;
+        const nextSubmap = typeof message.submap === "string" ? message.submap : "";
+        if (submap !== nextSubmap)
+            submap = nextSubmap;
+
+        const nextCast = message.screencast && typeof message.screencast === "object" ? message.screencast : null;
+        const castSig = JSON.stringify(nextCast);
+        if (first || castSig !== _screencastSig) {
+            _screencastSig = castSig;
+            screencast = nextCast;
+        }
 
         ready = true;
         if (first)

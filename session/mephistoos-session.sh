@@ -199,7 +199,23 @@ for _ in $(seq 1 50); do
     sleep 0.1
 done
 
-env QML_DISABLE_DISK_CACHE=1 qs -p "$REPO/shell" >"$LOG_DIR/shell.log" 2>&1 &
+QS_ENV=(
+    QT_QPA_PLATFORM=wayland
+    QT_WAYLAND_DISABLE_WINDOWDECORATION=1
+    QSG_RHI_BACKEND=opengl
+    QSG_RENDER_LOOP=threaded
+)
+if [[ -f /usr/share/glvnd/egl_vendor.d/50_mesa.json && -f /usr/share/glvnd/egl_vendor.d/10_nvidia.json && -e /dev/dri/renderD128 && -e /dev/dri/renderD129 ]]; then
+    QS_ENV+=(
+        __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json
+        __GLX_VENDOR_LIBRARY_NAME=mesa
+        CUDA_VISIBLE_DEVICES=
+    )
+    if [[ -f /usr/share/vulkan/icd.d/intel_icd.json ]]; then
+        QS_ENV+=(VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/intel_icd.json)
+    fi
+fi
+env "${QS_ENV[@]}" qs -p "$REPO/shell" >"$LOG_DIR/shell.log" 2>&1 &
 SHELL_PID="$!"
 
 # Keep session alive as long as the compositor is running.
