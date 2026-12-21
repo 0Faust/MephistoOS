@@ -24,7 +24,14 @@ Scope {
     IpcHandler {
         target: "typer-notes"
         function open(): string { TyperNotes.openEditor(); return "ok"; }
-        function compose(): string { return PopupManager.showPanel("typer-note", Niri.focusedOutput) ? "ok" : "not available"; }
+        function toggle(): string {
+            if (TyperNotes.editorOpen)
+                TyperNotes.closeEditor();
+            else
+                TyperNotes.openEditor();
+            return TyperNotes.editorOpen ? "open" : "closed";
+        }
+        function compose(): string { TyperNotes.openEditor(); return "ok"; }
         function pin(text: string): string { return TyperNotes.pin(text, Niri.focusedOutput) || TyperNotes.error || "empty"; }
         function restore(): string { return TyperNotes.restore() || "empty"; }
         function state(): string {

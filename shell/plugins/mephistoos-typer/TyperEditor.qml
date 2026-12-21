@@ -95,6 +95,13 @@ FloatingWindow {
                         onClicked: root.monoFont = !root.monoFont
                     }
                     PxButton {
+                        visible: TyperNotes.archive.length > 0
+                        compact: true
+                        text: I18n.t("Вернуть", "Restore")
+                        enabled: TyperNotes.fading.length === 0
+                        onClicked: TyperNotes.restore()
+                    }
+                    PxButton {
                         compact: true
                         icon: "note"
                         text: I18n.t("На стол", "Pin")
