@@ -1,0 +1,50 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MAC1H41965E03PV1QJCY80ME",
+  "session_id": "7f6cf832-5773-4011-b395-d7fd7223d326",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-21T10:14:36.476613963Z",
+  "branch": "main",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "session/shaders/mephisto_win_in/shader.glsl",
+    "session/shaders/mephisto_win_out/shader.glsl",
+    "session/umbriel-desktop.toml"
+  ],
+  "agent": "Antigravity",
+  "model": "gemini-4-neon-medium",
+  "turn_id": "f900eda1f2e7",
+  "checkpoint_transcript_start": 1064,
+  "transcript_lines_at_start": 1064,
+  "token_usage": {
+    "input_tokens": 12681,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 1273917,
+    "output_tokens": 4614,
+    "api_call_count": 4
+  },
+  "session_token_usage": {
+    "input_tokens": 3050310,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 92343781,
+    "output_tokens": 292301,
+    "api_call_count": 364
+  },
+  "redaction": {
+    "replacements": 26,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 26,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 41
+  }
+}
