@@ -659,6 +659,21 @@ Singleton {
             e.MALLOC_CONF = _pre("MALLOC_CONF");
         e.MEPHISTO_PRE_MALLOC_CONF = null;
         e.MEPHISTO_SETTINGS_WARM = null;
+        // Quickshell pins itself to Mesa iGPU on hybrid Optimus laptops for zero-copy
+        // compositing; never leak those overrides to user apps, Steam, or games.
+        const gpuPinned = Quickshell.env("MEPHISTO_GPU_PIN") === "1"
+            || Quickshell.env("__EGL_VENDOR_LIBRARY_FILENAMES") === "/usr/share/glvnd/egl_vendor.d/50_mesa.json"
+            || Quickshell.env("VK_ICD_FILENAMES") === "/usr/share/vulkan/icd.d/intel_icd.json";
+        if (gpuPinned) {
+            e.__EGL_VENDOR_LIBRARY_FILENAMES = null;
+            e.__GLX_VENDOR_LIBRARY_NAME = null;
+            e.CUDA_VISIBLE_DEVICES = null;
+            e.VK_ICD_FILENAMES = null;
+            if (e.QSG_RHI_BACKEND === undefined)
+                e.QSG_RHI_BACKEND = null;
+            e.QSG_RENDER_LOOP = null;
+        }
+        e.MEPHISTO_GPU_PIN = null;
         // Qt apps in MephistoOS's look (Settings → Appearance → Qt apps): qt6ct from now on,
         // not only after the next login (bin/mephisto keeps the shell itself on gtk3)
         // off: what the session had — but never a GTK platform theme (GTK menus and dialogs in Qt

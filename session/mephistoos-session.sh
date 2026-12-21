@@ -219,6 +219,7 @@ QS_ENV=(
 )
 if [[ -f /usr/share/glvnd/egl_vendor.d/50_mesa.json && -f /usr/share/glvnd/egl_vendor.d/10_nvidia.json && -e /dev/dri/renderD128 && -e /dev/dri/renderD129 ]]; then
     QS_ENV+=(
+        MEPHISTO_GPU_PIN=1
         __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json
         __GLX_VENDOR_LIBRARY_NAME=mesa
         CUDA_VISIBLE_DEVICES=
