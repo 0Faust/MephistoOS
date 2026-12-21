@@ -4,6 +4,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.config
 
 // MephistoOS: Niri facade backed by the Umbriel adapter.
 //
