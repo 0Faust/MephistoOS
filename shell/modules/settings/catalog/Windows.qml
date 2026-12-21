@@ -1555,7 +1555,7 @@ CatPage {
         icon: "sparkle"
         CatCustom {
             label: I18n.t("GPU-шейдер рамки окна", "GPU window border shader")
-            hint: I18n.t("Аппаратный шейдер UmbrielFX для активного окна (мгновенно, без перезапуска)", "Hardware UmbrielFX shader on the focused window border (live, zero reload)")
+            hint: I18n.t("Аппаратный шейдер UmbrielFX для активного окна (мгновенно, Mod+Alt+F8 — цикл)", "Hardware UmbrielFX shader on the focused window border (live, Mod+Alt+F8 to cycle)")
             CatBox {
                 Flow {
                     width: parent.width
@@ -1571,12 +1571,22 @@ CatPage {
                         text: I18n.t("Mephisto Glow", "Mephisto Glow")
                         onClicked: Niri.effectBorderSet("mephisto_border")
                     }
+                    PxButton {
+                        compact: true
+                        text: I18n.t("Пульс", "Pulse")
+                        onClicked: Niri.effectBorderSet("mephisto_border_pulse")
+                    }
+                    PxButton {
+                        compact: true
+                        text: I18n.t("Цикл", "Cycle")
+                        onClicked: Niri.effectBorderCycle("border_fx")
+                    }
                 }
             }
         }
         CatCustom {
             label: I18n.t("GPU-шейдер экрана", "GPU screen shader")
-            hint: I18n.t("Пост-обработка всего экрана на GPU (0% CPU)", "Full-screen GPU post-processing (0% CPU)")
+            hint: I18n.t("Пост-обработка всего экрана на GPU (0% CPU · Mod+Alt+F9 — цикл)", "Full-screen GPU post-processing (0% CPU · Mod+Alt+F9 to cycle)")
             CatBox {
                 Flow {
                     width: parent.width
@@ -1588,9 +1598,124 @@ CatPage {
                     }
                     PxButton {
                         compact: true
+                        text: I18n.t("Ночной свет", "Night Light")
+                        onClicked: Niri.effectScreenSet("mephisto_night")
+                    }
+                    PxButton {
+                        compact: true
+                        text: I18n.t("Кино", "Cinema")
+                        onClicked: Niri.effectScreenSet("mephisto_cinema")
+                    }
+                    PxButton {
+                        compact: true
                         icon: "monitor"
                         text: I18n.t("Ретро CRT", "Retro CRT")
                         onClicked: Niri.effectScreenSet("mephisto_crt")
+                    }
+                    PxButton {
+                        compact: true
+                        text: I18n.t("Цикл", "Cycle")
+                        onClicked: Niri.effectScreenCycle("screen_fx")
+                    }
+                }
+            }
+        }
+        CatCustom {
+            label: I18n.t("Игровой режим и дисплей", "Gaming & display (live)")
+            hint: I18n.t("Низкая задержка (Tearing), VRR (Adaptive Sync) и уровень SDR-белого на активном мониторе", "Low-latency tearing, VRR (Adaptive Sync), and live SDR white level on the focused output")
+            CatBox {
+                Flow {
+                    width: parent.width
+                    spacing: Theme.u * 2
+                    PxButton {
+                        compact: true
+                        text: I18n.t("Tearing: Вкл", "Tearing: On")
+                        onClicked: Niri.setOutputTearing("", true)
+                    }
+                    PxButton {
+                        compact: true
+                        text: I18n.t("Tearing: Выкл", "Tearing: Off")
+                        onClicked: Niri.setOutputTearing("", false)
+                    }
+                    PxButton {
+                        compact: true
+                        text: I18n.t("VRR: По запросу", "VRR: On-demand")
+                        onClicked: Niri.setOutputVrr("", "on_demand")
+                    }
+                    PxButton {
+                        compact: true
+                        text: I18n.t("VRR: Вкл", "VRR: On")
+                        onClicked: Niri.setOutputVrr("", "enabled")
+                    }
+                    PxButton {
+                        compact: true
+                        text: I18n.t("VRR: Выкл", "VRR: Off")
+                        onClicked: Niri.setOutputVrr("", "disabled")
+                    }
+                    PxButton {
+                        compact: true
+                        text: "SDR 150"
+                        onClicked: Niri.setSdrWhite(150)
+                    }
+                    PxButton {
+                        compact: true
+                        text: "SDR 203"
+                        onClicked: Niri.setSdrWhite(203)
+                    }
+                    PxButton {
+                        compact: true
+                        text: "SDR 280"
+                        onClicked: Niri.setSdrWhite(280)
+                    }
+                }
+            }
+        }
+        CatCustom {
+            label: I18n.t("Живой тюнинг композитора", "Live compositor tuning")
+            hint: I18n.t("Применяется мгновенно через umbriel config set до перезапуска сессии", "Applied immediately via umbriel config set until session restart")
+            CatBox {
+                Flow {
+                    width: parent.width
+                    spacing: Theme.u * 2
+                    PxButton {
+                        compact: true
+                        text: I18n.t("Затемнение: 0%", "Dim: 0%")
+                        onClicked: Niri.setDimUnfocused(0.0)
+                    }
+                    PxButton {
+                        compact: true
+                        text: I18n.t("Затемнение: 18%", "Dim: 18%")
+                        onClicked: Niri.setDimUnfocused(0.18)
+                    }
+                    PxButton {
+                        compact: true
+                        text: I18n.t("Затемнение: 35%", "Dim: 35%")
+                        onClicked: Niri.setDimUnfocused(0.35)
+                    }
+                    PxButton {
+                        compact: true
+                        text: I18n.t("Blur: 3", "Blur: 3")
+                        onClicked: Niri.setBlurRadius(3)
+                    }
+                    PxButton {
+                        compact: true
+                        text: I18n.t("Blur: 5", "Blur: 5")
+                        onClicked: Niri.setBlurRadius(5)
+                    }
+                    PxButton {
+                        compact: true
+                        text: I18n.t("Blur: 10", "Blur: 10")
+                        onClicked: Niri.setBlurRadius(10)
+                    }
+                    PxButton {
+                        compact: true
+                        text: I18n.t("Скрывать курсор при печати", "Hide cursor on type")
+                        onClicked: Niri.setCursorHideWhenTyping(true)
+                    }
+                    PxButton {
+                        compact: true
+                        text: I18n.t("Сбросить тюнинг", "Reset overrides")
+                        onClicked: Niri.resetRuntimeConfig()
                     }
                 }
             }

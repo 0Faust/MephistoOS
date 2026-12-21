@@ -190,6 +190,10 @@ natural_scroll = true
 "XF86MonBrightnessUp" = "spawn brightnessctl set 5%+"
 "XF86MonBrightnessDown" = "spawn brightnessctl set 5%-"
 
+# ─── UmbrielFX GPU Effect Pools ───
+"Mod+Alt+F8" = { action = "effect-border-cycle border_fx", repeat = false }
+"Mod+Alt+F9" = { action = "effect-screen-cycle screen_fx", repeat = false }
+
 # ─── MephistoOS: мои хоткеи (Настройки → Горячие клавиши) ───
 "Mod+X" = { action = "spawn gtk-launch helium", repeat = false }
 "Mod+Alt+A" = { action = "spawn qs -p \"$MEPHISTO_SHELL\" ipc call mephistoos streamer view", repeat = false }
@@ -244,9 +248,32 @@ spread = 32
 intensity = 0.9
 threshold = 0.45
 
+[effects.preset.mephisto_border_pulse]
+kind = "border"
+shader = "shaders/mephisto_border_pulse/shader.glsl"
+palette = true
+padding = 12
+speed = 1.0
+
 [effects.preset.mephisto_crt]
 kind = "screen"
 shader = "shaders/mephisto_crt/shader.glsl"
+
+[effects.preset.mephisto_night]
+kind = "screen"
+shader = "shaders/mephisto_night/shader.glsl"
+
+[effects.preset.mephisto_cinema]
+kind = "screen"
+shader = "shaders/mephisto_cinema/shader.glsl"
+
+[effects.pool.screen_fx]
+kind = "screen"
+choose = ["mephisto_night", "mephisto_cinema", "mephisto_crt"]
+
+[effects.pool.border_fx]
+kind = "border"
+choose = ["mephisto_border", "mephisto_border_pulse"]
 
 [output.eDP-1]
 mode = "1920x1080@144"

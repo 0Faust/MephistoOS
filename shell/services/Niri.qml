@@ -286,14 +286,46 @@ Singleton {
     function screencastFollowStop() { _action("screencast-follow-stop"); }
     function screencastClear() { _action("screencast-clear"); }
     function effectBorderSet(name) { _action("effect-border-set", { "name": name }); }
+    function effectBorderCycle(pool) { _action("effect-border-cycle", pool ? { "pool": String(pool) } : {}); }
     function effectBorderReset() { _action("effect-border-reset"); }
     function effectScreenSet(name) { _action("effect-screen-set", { "name": name }); }
+    function effectScreenCycle(pool) { _action("effect-screen-cycle", pool ? { "pool": String(pool) } : {}); }
     function effectScreenReset() { _action("effect-screen-reset"); }
+    function setSdrWhite(nits, output) {
+        const payload = { "nits": Math.round(Number(nits) || 203) };
+        if (output)
+            payload.output = String(output);
+        _action("output-sdr-white", payload);
+    }
+    function setOutputTearing(output, enabled) {
+        const out = String(output || focusedOutput || "");
+        if (out)
+            umbrielConfigSet("output." + out + ".tearing", enabled ? "true" : "false");
+    }
+    function setOutputVrr(output, mode) {
+        const out = String(output || focusedOutput || "");
+        if (out)
+            umbrielConfigSet("output." + out + ".vrr", String(mode || "disabled"));
+    }
+    function setDimUnfocused(value) {
+        const clamped = Math.max(0, Math.min(0.6, Number(value) || 0));
+        umbrielConfigSet("animation.dim_unfocused.dim", clamped.toFixed(2));
+    }
+    function setBlurRadius(radius) {
+        const r = Math.max(1, Math.min(20, Math.round(Number(radius) || 5)));
+        umbrielConfigSet("appearance.blur.radius", String(r));
+    }
+    function setCursorHideWhenTyping(enabled) {
+        umbrielConfigSet("input.cursor.hide_when_typing", enabled ? "true" : "false");
+    }
     function umbrielConfigSet(key, value) {
         _send({ "type": "config-set", "key": String(key), "value": String(value) });
     }
     function umbrielConfigUnset(key) {
         _send({ "type": "config-unset", "key": String(key) });
+    }
+    function resetRuntimeConfig() {
+        umbrielConfigUnset("--all");
     }
     function createVirtualOutput(name, mode) {
         _send({ "type": "output-create", "name": String(name), "mode": String(mode || "") });
