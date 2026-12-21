@@ -1,0 +1,52 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MAD4JSW8G3GHX7SAVRDEG6D4",
+  "session_id": "7f6cf832-5773-4011-b395-d7fd7223d326",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-21T20:27:12.939155789Z",
+  "branch": "main",
+  "checkpoints_count": 2,
+  "files_touched": [
+    "shell/modules/clipboard/ClipboardPanel.qml",
+    "shell/modules/settings/catalog/Windows.qml",
+    "shell/modules/settings/tree.json",
+    "shell/scripts/umbriel-window-rules.py",
+    "shell/services/Halo.qml"
+  ],
+  "agent": "Antigravity",
+  "model": "gemini-4-neon-medium",
+  "turn_id": "8a8c4d7a20f0",
+  "checkpoint_transcript_start": 1273,
+  "transcript_lines_at_start": 1273,
+  "token_usage": {
+    "input_tokens": 33462,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 4007137,
+    "output_tokens": 9602,
+    "api_call_count": 9
+  },
+  "session_token_usage": {
+    "input_tokens": 3616232,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 119133443,
+    "output_tokens": 351253,
+    "api_call_count": 434
+  },
+  "redaction": {
+    "replacements": 26,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 26,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 50
+  }
+}
