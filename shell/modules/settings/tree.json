@@ -344,11 +344,11 @@
           "hintEn": "every shortcut, and your own",
           "blocks": [
             "shortcuts/keysheet",
+            "shortcuts/new-shortcut",
+            "shortcuts/global-shortcuts",
             "shortcuts/all-shortcuts"
           ],
-          "more": [
-            "shortcuts/new-shortcut"
-          ],
+          "more": [],
           "links": [
             "keyboard"
           ]

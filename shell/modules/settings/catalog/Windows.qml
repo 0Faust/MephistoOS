@@ -1834,8 +1834,8 @@ CatPage {
             }
         }
         CatCustom {
-            label: I18n.t("Виртуальный монитор и хоткеи", "Virtual display & Wayland hotkeys")
-            hint: I18n.t("Виртуальный экран 1920×1080@60 (для Sunshine/Moonlight/OBS) и редактор глобальных клавиш", "Virtual 1920×1080@60 display (Sunshine/Moonlight/OBS) and Wayland Global Shortcuts editor")
+            label: I18n.t("Виртуальный монитор", "Virtual display")
+            hint: I18n.t("Виртуальный экран 1920×1080@60 (для Sunshine/Moonlight/OBS)", "Virtual 1920×1080@60 display (Sunshine/Moonlight/OBS)")
             CatBox {
                 Flow {
                     width: parent.width
@@ -1849,11 +1849,6 @@ CatPage {
                         compact: true
                         text: I18n.t("Удалить VIRTUAL-1", "Destroy VIRTUAL-1")
                         onClicked: Niri.destroyVirtualOutput("VIRTUAL-1")
-                    }
-                    PxButton {
-                        compact: true
-                        text: I18n.t("Глобальные хоткеи…", "Global Shortcuts…")
-                        onClicked: Quickshell.execDetached(["umbriel", "global-shortcuts-configure"])
                     }
                 }
             }

@@ -3,6 +3,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import qs.config
 import qs.services
 import qs.widgets
@@ -15,9 +16,10 @@ CatPage {
     heading: I18n.t("Горячие клавиши", "Shortcuts")
     subtitle: (Keybinds.profile ? I18n.t("Профиль: Umbriel — ", "Profile: Umbriel — ") + String(Keybinds.file).split("/").pop() + I18n.t(". Изменения сохраняются в конфиг Umbriel с бэкапом. ", ". Changes are saved to the Umbriel config with a backup. ") : "")
         + I18n.t("Нажми на сочетание, чтобы поменять его. Ниже — все клавиши, включая те, что заняты самой MephistoOS (Alt+Tab, миссия, лупа).", "Click a shortcut to change it. Below are all keys, including the ones MephistoOS itself takes (Alt+Tab, Mission, the lens).")
-    Component.onCompleted: Keybinds.refresh()
     property string filter: ""
     property int editing: -1               // bind id whose combination is being recorded
+    property string globalShortcutsRaw: ""
+    property string globalShortcutsStatus: ""
     readonly property var shown: {
         const f = filter.trim().toLowerCase();
         return Keybinds.binds.filter(b => {
@@ -26,6 +28,41 @@ CatPage {
             const d = Keybinds.describe(b);
             return (b.key + " " + Keybinds.pretty(b.key) + " " + d.label + " " + d.detail + " " + b.title + " " + b.section).toLowerCase().includes(f);
         });
+    }
+    Component.onCompleted: {
+        Keybinds.refresh();
+        page.refreshGlobalShortcuts();
+    }
+    function refreshGlobalShortcuts() {
+        if (!gsListProc.running)
+            gsListProc.running = true;
+    }
+    function applyGlobalShortcut(app, id, chord) {
+        const a = String(app || "").trim();
+        const i = String(id || "").trim();
+        const c = String(chord || "").trim();
+        if (!a || !i || !c) {
+            globalShortcutsStatus = I18n.t("Укажи приложение, действие и сочетание клавиш", "Specify app, action ID, and key combo");
+            return;
+        }
+        globalShortcutsStatus = I18n.t("Открываю подтверждение Umbriel…", "Opening Umbriel approval…");
+        Quickshell.execDetached(["umbriel", "global-shortcuts-edit", a, i, c]);
+    }
+    function revokeGlobalShortcuts(target) {
+        globalShortcutsStatus = "";
+        gsRevokeProc.command = ["umbriel", "global-shortcuts-revoke", target];
+        gsRevokeProc.running = true;
+    }
+    Process {
+        id: gsListProc
+        command: ["umbriel", "global-shortcuts"]
+        stdout: StdioCollector {
+            onStreamFinished: page.globalShortcutsRaw = text.trim()
+        }
+    }
+    Process {
+        id: gsRevokeProc
+        onExited: page.refreshGlobalShortcuts()
     }
     // modifier buttons + "press a key" field; emits the combination
     component Recorder: Row {
@@ -267,6 +304,117 @@ CatPage {
             }
         }
     }
+        CatGroup {
+            name: "global-shortcuts"
+            title: I18n.t("Глобальные хоткеи приложений (Wayland)", "App Global Shortcuts (Wayland)")
+            icon: "keyboard"
+            CatCustom {
+                label: I18n.t("Добавить или изменить глобальный хоткей", "Add or edit an app global shortcut")
+                hint: I18n.t("Для программ, которым нужны клавиши в фоне (Discord Push-to-Talk, мьют, OBS запись). Запиши сочетание и нажми «Назначить».", "For apps that need background hotkeys (Discord Push-to-Talk, mic mute, OBS recording). Record a combo and click Assign.")
+                CatBox {
+                    Column {
+                        width: parent.width
+                        spacing: Theme.u * 3
+                        Flow {
+                            width: parent.width
+                            spacing: Theme.u * 2
+                            PxButton {
+                                compact: true
+                                text: "Discord"
+                                checked: gsApp.text === "discord"
+                                onClicked: gsApp.text = "discord"
+                            }
+                            PxButton {
+                                compact: true
+                                text: "Vesktop"
+                                checked: gsApp.text === "vesktop"
+                                onClicked: gsApp.text = "vesktop"
+                            }
+                            PxButton {
+                                compact: true
+                                text: "OBS Studio"
+                                checked: gsApp.text === "com.obsproject.Studio"
+                                onClicked: gsApp.text = "com.obsproject.Studio"
+                            }
+                            PxButton {
+                                compact: true
+                                text: "Push-to-Talk"
+                                checked: gsId.text === "push_to_talk"
+                                onClicked: gsId.text = "push_to_talk"
+                            }
+                            PxButton {
+                                compact: true
+                                text: I18n.t("Мьют", "Mute")
+                                checked: gsId.text === "toggle_mute"
+                                onClicked: gsId.text = "toggle_mute"
+                            }
+                            PxButton {
+                                compact: true
+                                text: I18n.t("Запись", "Record")
+                                checked: gsId.text === "toggle_recording"
+                                onClicked: gsId.text = "toggle_recording"
+                            }
+                        }
+                        Flow {
+                            width: parent.width
+                            spacing: Theme.u * 2
+                            PxField {
+                                id: gsApp
+                                width: Theme.u * 76
+                                placeholder: I18n.t("Приложение (app_id, напр. discord)", "App ID (e.g. discord)")
+                            }
+                            PxField {
+                                id: gsId
+                                width: Theme.u * 68
+                                placeholder: I18n.t("ID действия (напр. push_to_talk)", "Action ID (e.g. push_to_talk)")
+                            }
+                        }
+                        Recorder {
+                            id: gsRec
+                        }
+                        Flow {
+                            width: parent.width
+                            spacing: Theme.u * 2
+                            PxButton {
+                                compact: true
+                                text: I18n.t("Назначить", "Assign")
+                                enabled: gsApp.text.trim() !== "" && gsId.text.trim() !== "" && gsRec.combo !== ""
+                                onClicked: page.applyGlobalShortcut(gsApp.text, gsId.text, gsRec.combo)
+                            }
+                            PxButton {
+                                compact: true
+                                text: I18n.t("Редактор Umbriel…", "Umbriel Editor…")
+                                onClicked: Quickshell.execDetached(["umbriel", "global-shortcuts-configure"])
+                            }
+                            PxButton {
+                                compact: true
+                                text: I18n.t("Обновить список", "Refresh")
+                                onClicked: page.refreshGlobalShortcuts()
+                            }
+                            PxButton {
+                                compact: true
+                                danger: true
+                                text: I18n.t("Отозвать все", "Revoke all")
+                                onClicked: page.revokeGlobalShortcuts("all")
+                            }
+                        }
+                        PxText {
+                            visible: page.globalShortcutsStatus !== ""
+                            text: page.globalShortcutsStatus
+                            kind: "tiny"
+                            color: Theme.accent
+                        }
+                        PxText {
+                            width: parent.width
+                            text: page.globalShortcutsRaw !== "" ? page.globalShortcutsRaw : I18n.t("Пока нет одобренных глобальных хоткеев приложений.", "No approved app global shortcuts yet.")
+                            kind: "tiny"
+                            dim: true
+                            wrapMode: Text.Wrap
+                        }
+                    }
+                }
+            }
+        }
     CatGroup {
         name: "all-shortcuts"
         title: I18n.t("Все сочетания", "All shortcuts") + " (" + Keybinds.binds.length + ")"
