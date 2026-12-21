@@ -1,16 +1,16 @@
 binds {
-    // Профиль биндов пиксельной темы angelOS — исходные бинды angelOS (репозиторий,
+    // Профиль биндов пиксельной темы MephistoOS — исходные бинды MephistoOS (репозиторий,
     // .config/niri/cfg/keybinds.kdl). Общие для обеих тем клавиши — в keybinds-common.kdl.
 
     // https://github.com/YaLTeR/niri/wiki/Configuration:-Key-Bindings
 
     // ─── Applications ───
     Mod+T                          repeat=false hotkey-overlay-title="Терминал" { spawn "kitty" "--single-instance"; }
-    Mod+B                               repeat=false hotkey-overlay-title="Браузер" { spawn-sh "exec ~/.config/quickshell/angelos/bin/angelos browser"; }
+    Mod+B                               repeat=false hotkey-overlay-title="Браузер" { spawn-sh "python3 \"$MEPHISTO_SHELL/scripts/default-apps.py\" open-browser"; }
 
-    // ─── angelOS ───
-    Mod+Space                    repeat=false allow-inhibiting=false hotkey-overlay-title="angelOS: программы" { spawn-sh "exec ~/.config/quickshell/angelos/bin/angelos open launcher"; }
-    Mod+ALT+L                           repeat=false hotkey-overlay-title="angelOS: блокировка" { spawn-sh "angelos ipc call angelos lock"; }
+    // ─── MephistoOS ───
+    Mod+Space                    repeat=false allow-inhibiting=false hotkey-overlay-title="MephistoOS: программы" { spawn-sh "qs -p \"$MEPHISTO_SHELL\" ipc call mephistoos launcher"; }
+    Mod+ALT+L                           repeat=false hotkey-overlay-title="MephistoOS: блокировка" { spawn-sh "qs -p \"$MEPHISTO_SHELL\" ipc call mephistoos lock"; }
 
     // Please set the text editor of your choice.
     // Mod+Shift+E                               hotkey-overlay-title="Текстовый редактор" { spawn "zed"; }
@@ -57,8 +57,8 @@ binds {
     Mod+Ctrl+R                          { reset-window-height; }
 
     // ─── Workspace Switching ───
-    Mod+WheelScrollDown                 cooldown-ms=150 { spawn-sh "exec ~/.config/quickshell/angelos/bin/angelos ws wheel-down"; }
-    Mod+WheelScrollUp                   cooldown-ms=150 { spawn-sh "exec ~/.config/quickshell/angelos/bin/angelos ws wheel-up"; }
+    Mod+WheelScrollDown                 cooldown-ms=150 { spawn-sh "qs -p \"$MEPHISTO_SHELL\" ipc call mephistoos ws down"; }
+    Mod+WheelScrollUp                   cooldown-ms=150 { spawn-sh "qs -p \"$MEPHISTO_SHELL\" ipc call mephistoos ws up"; }
 
     // the clean desk above desk 1 (angel-niri set-desk-zero; a window put there makes it desk 1)
     Mod+0                               hotkey-overlay-title="Чистый стол сверху" { focus-workspace 0; }
@@ -98,13 +98,13 @@ binds {
     Mod+Shift+Space                     hotkey-overlay-title="Окно поверх / в ряд" { toggle-window-floating; }
     Mod+F                               { fullscreen-window; }
     Mod+Shift+F                         { maximize-column; }
-    Mod+W                               repeat=false hotkey-overlay-title="angelOS: Mission Control — все окна и столы" { spawn-sh "exec ~/.config/quickshell/angelos/bin/angelos open mission"; }
+    Mod+W                               repeat=false hotkey-overlay-title="MephistoOS: Mission Control — все окна и столы" { spawn-sh "qs -p \"$MEPHISTO_SHELL\" ipc call mephistoos mission"; }
     Mod+Shift+W                         { toggle-column-tabbed-display; }
     Mod+M                               { maximize-window-to-edges; }
-    Mod+Z                               repeat=false hotkey-overlay-title="Свернуть окно" { spawn-sh "angelos ipc call angelos minimize"; }
+    Mod+Z                               repeat=false hotkey-overlay-title="Свернуть окно" { spawn-sh "qs -p \"$MEPHISTO_SHELL\" ipc call mephistoos minimize"; }
 
     // ─── Screenshots (Win+Shift+S style) ───
-    Mod+Alt+I                           repeat=false hotkey-overlay-title="angelOS: мини-браузер — спрятать / вернуть" { spawn-sh "exec ~/.config/quickshell/angelos/bin/angelos islandToggle"; }
+    Mod+Alt+I                           repeat=false hotkey-overlay-title="MephistoOS: мини-браузер — спрятать / вернуть" { spawn-sh "qs -p \"$MEPHISTO_SHELL\" ipc call mephistoos islandToggle"; }
 
     // Use this when a fullscreen app blocks your keybinds.
     // It disables any active keyboard shortcut inhibitor, restoring control.

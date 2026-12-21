@@ -173,9 +173,6 @@ class ScriptsAndPaths(unittest.TestCase):
             ("shell/extras/discord-shield/README.md", "mephistoos"),
             ("shell/scripts/switch.py", "themes/angelos"),
             ("shell/scripts/author-tools.sh", "shell/scripts/author-tools.sh"),
-            # Group 4 (not migrated, exempt via allowed_lines):
-            ("shell/templates/keybinds/keybinds-common.kdl", "quickshell/angelos/bin/angelos"),
-            ("shell/templates/keybinds/keybinds-pixel.kdl", "quickshell/angelos/bin/angelos"),
         }
         patterns = (
             re.compile(r"quickshell/angelos(?=[/'\"\s)]|$)"),
