@@ -268,7 +268,8 @@ Singleton {
     // ---- Umbriel 1.1.0 native capabilities ----
     property string activeBorderEffect: ""
     property string activeScreenEffect: ""
-    property int activeBlurRadius: 5
+    property int activeBlurRadius: 6
+    property string activeBlurPreset: "standard"
     property real activeDimUnfocused: 0.35
     property bool activeHideCursorTyping: false
     property int activeSdrWhite: 203
@@ -347,9 +348,24 @@ Singleton {
         activeDimUnfocused = clamped;
         umbrielConfigSet("animation.dim_unfocused.dim", clamped.toFixed(2));
     }
+    function setBlurPreset(level) {
+        const key = String(level || "standard");
+        activeBlurPreset = key;
+        if (key === "off") {
+            activeBlurRadius = 0;
+            umbrielConfigSet("appearance.blur.enabled", "false");
+            return;
+        }
+        const cfg = key === "soft" ? { p: 1, r: 3 } : key === "strong" ? { p: 4, r: 12 } : { p: 2, r: 6 };
+        activeBlurRadius = cfg.r;
+        umbrielConfigSet("appearance.blur.enabled", "true");
+        umbrielConfigSet("appearance.blur.passes", String(cfg.p));
+        umbrielConfigSet("appearance.blur.radius", String(cfg.r));
+    }
     function setBlurRadius(radius) {
-        const r = Math.max(1, Math.min(20, Math.round(Number(radius) || 5)));
+        const r = Math.max(1, Math.min(20, Math.round(Number(radius) || 6)));
         activeBlurRadius = r;
+        umbrielConfigSet("appearance.blur.enabled", "true");
         umbrielConfigSet("appearance.blur.radius", String(r));
     }
     function setCursorHideWhenTyping(enabled) {
@@ -365,7 +381,8 @@ Singleton {
     function resetRuntimeConfig() {
         activeBorderEffect = "";
         activeScreenEffect = "";
-        activeBlurRadius = 5;
+        activeBlurRadius = 6;
+        activeBlurPreset = "standard";
         activeDimUnfocused = 0.35;
         activeHideCursorTyping = false;
         activeSdrWhite = 203;

@@ -286,7 +286,17 @@ enabled = true
 optimized = true
 client_requests = false
 passes = 2
-radius = 5
+radius = 6
+
+[[layer_rule]]
+match.namespace = ["mephistoos-bar", "mephistoos-halo", "mephistoos-desktop"]
+blur = true
+blur_ignore_alpha = 0.05
+
+[[window_rule]]
+match.app_id = ["org.quickshell", "foot", "kitty"]
+blur = true
+blur_ignore_alpha = 0.05
 
 [animation.workspaces]
 enabled = true

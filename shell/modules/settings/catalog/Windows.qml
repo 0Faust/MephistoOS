@@ -1680,28 +1680,34 @@ CatPage {
         }
         CatCustom {
             label: I18n.t("Размытие фона под окнами", "Backdrop blur strength")
-            hint: I18n.t("Интенсивность аппаратного размытия полупрозрачных окон и панелей", "Hardware GPU blur radius behind translucent windows and bars")
+            hint: I18n.t("Аппаратное размытие под полупрозрачными панелями, терминалами и окном Настроек", "Hardware GPU blur behind translucent bars, terminals, and Settings")
             CatBox {
                 Flow {
                     width: parent.width
                     spacing: Theme.u * 2
                     PxButton {
                         compact: true
-                        checked: Niri.activeBlurRadius <= 3
+                        checked: Niri.activeBlurPreset === "off"
+                        text: I18n.t("Выкл", "Off")
+                        onClicked: Niri.setBlurPreset("off")
+                    }
+                    PxButton {
+                        compact: true
+                        checked: Niri.activeBlurPreset === "soft"
                         text: I18n.t("Мягкое", "Soft")
-                        onClicked: Niri.setBlurRadius(3)
+                        onClicked: Niri.setBlurPreset("soft")
                     }
                     PxButton {
                         compact: true
-                        checked: Niri.activeBlurRadius > 3 && Niri.activeBlurRadius <= 7
+                        checked: Niri.activeBlurPreset === "standard"
                         text: I18n.t("Стандарт", "Standard")
-                        onClicked: Niri.setBlurRadius(5)
+                        onClicked: Niri.setBlurPreset("standard")
                     }
                     PxButton {
                         compact: true
-                        checked: Niri.activeBlurRadius > 7
+                        checked: Niri.activeBlurPreset === "strong"
                         text: I18n.t("Сильное", "Strong")
-                        onClicked: Niri.setBlurRadius(10)
+                        onClicked: Niri.setBlurPreset("strong")
                     }
                 }
             }
