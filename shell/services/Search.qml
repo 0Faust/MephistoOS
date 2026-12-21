@@ -205,6 +205,11 @@ Singleton {
             { id: "mode-stream", title: I18n.t("Режим: Стрим · mode stream", "Mode: Stream · mode stream"), icon: "monitor", key: "", run: () => Modes.apply("stream") },
             { id: "virt-on", title: I18n.t("Создать виртуальный монитор (VIRTUAL-1)", "Create virtual display (VIRTUAL-1)"), icon: "monitor", key: "", run: () => Niri.createVirtualOutput("VIRTUAL-1", "1920x1080@60") },
             { id: "virt-off", title: I18n.t("Удалить виртуальный монитор (VIRTUAL-1)", "Destroy virtual display (VIRTUAL-1)"), icon: "monitor", key: "", run: () => Niri.destroyVirtualOutput("VIRTUAL-1") },
+            { id: "focus-25", title: I18n.t("Фокус-таймер 25/5 (Помодоро + DND) · pomodoro", "Focus Timer 25/5 (Pomodoro + DND) · pomodoro"), icon: "clock", key: "", run: () => Timers.startFocus(25, 5) },
+            { id: "focus-50", title: I18n.t("Фокус-таймер 50/10 (Помодоро + DND) · pomodoro", "Focus Timer 50/10 (Pomodoro + DND) · pomodoro"), icon: "clock", key: "", run: () => Timers.startFocus(50, 10) },
+            { id: "focus-stop", title: I18n.t("Остановить фокус-таймер · stop pomodoro", "Stop focus timer · stop pomodoro"), icon: "clock", key: "", run: () => Timers.stopFocus() },
+            { id: "layouts-hub", title: I18n.t("Наборы окон (сохранить / восстановить) · layouts", "Workspace Layouts (save / restore) · layouts"), icon: "window", key: "Mod+Ctrl+S", run: () => ProjectsHub.show() },
+            { id: "backup-now", title: I18n.t("Создать бэкап настроек MephistoOS · backup", "Create MephistoOS config backup · backup"), icon: "save", key: "", run: () => Quickshell.execDetached(["python3", Quickshell.shellDir + "/scripts/mephisto-backup.py", "create"]) },
             { id: "fx-reset", title: I18n.t("Сбросить все эффекты Umbriel · reset fx", "Reset all Umbriel effects · reset fx"), icon: "sparkle", key: "", run: () => Niri.resetRuntimeConfig() }
         ];
         for (const qa of quickActs)

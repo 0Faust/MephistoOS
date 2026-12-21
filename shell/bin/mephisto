@@ -188,6 +188,7 @@ Tools:
   ipc <function> [args]   Call the shell IPC handler
   ipc-target <target> <function> [args]  Call another shell handler
   report [args]           Collect diagnostics
+  backup [create|list|restore <file>]  Backup/restore MephistoOS config & shaders
   setup [skip]            Finish or skip first-run setup
   help                    Show this help
 EOF
@@ -253,6 +254,12 @@ case "$cmd" in
         ;;
     report)
         exec python3 "$REPO/shell/scripts/report.py" "$@"
+        ;;
+    backup)
+        if [[ "$#" -eq 0 ]]; then
+            exec python3 "$REPO/shell/scripts/mephisto-backup.py" create
+        fi
+        exec python3 "$REPO/shell/scripts/mephisto-backup.py" "$@"
         ;;
     setup)
         exec python3 "$REPO/shell/scripts/setup-cli.py" "$@"

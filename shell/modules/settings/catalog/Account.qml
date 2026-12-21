@@ -1,6 +1,8 @@
 // The settings once in AccountPage.qml (converted 23.10.2026 into the catalog, modules/settings/kit);
 // from now on this file is where these settings live.
 import QtQuick
+import Quickshell
+import Quickshell.Io
 import qs.config
 import qs.services
 import qs.widgets
@@ -12,6 +14,50 @@ import qs.modules.settings.kit
 CatPage {
     id: page
     property bool sureRecoveryRestore: false
+    property string localBackupsJson: "[]"
+    property string localBackupMsg: ""
+    function refreshLocalBackups() {
+        if (!backupListProc.running)
+            backupListProc.running = true;
+    }
+    function runLocalBackup(args) {
+        localBackupMsg = "";
+        backupRunProc.command = ["python3", Quickshell.shellDir + "/scripts/mephisto-backup.py"].concat(args);
+        backupRunProc.running = true;
+    }
+    Component.onCompleted: page.refreshLocalBackups()
+    Process {
+        id: backupListProc
+        command: ["python3", Quickshell.shellDir + "/scripts/mephisto-backup.py", "list"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    const parsed = JSON.parse(text.trim());
+                    if (Array.isArray(parsed))
+                        page.localBackupsJson = JSON.stringify(parsed);
+                } catch (e) {}
+            }
+        }
+    }
+    Process {
+        id: backupRunProc
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    const res = JSON.parse(text.trim());
+                    if (res.name)
+                        page.localBackupMsg = I18n.t("Создан архив: ", "Backup created: ") + res.name;
+                    else if (res.restored)
+                        page.localBackupMsg = I18n.t("Восстановлено из: ", "Restored from: ") + res.restored;
+                } catch (e) {}
+                page.refreshLocalBackups();
+            }
+        }
+        stderr: StdioCollector {
+            onStreamFinished: if (text.trim())
+                page.localBackupMsg = "✕ " + text.trim()
+        }
+    }
     Timer {
         id: recoveryRestoreConfirm
         interval: 5000
@@ -328,6 +374,68 @@ CatPage {
                 enabled: Recovery.busy === ""
                 text: I18n.t("Из файла…", "From a file…")
                 onClicked: Recovery.pickImport()
+            }
+        }
+        CatCustom {
+            label: I18n.t("Локальный архив (Umbriel + настройки + шейдеры)", "Local snapshot (Umbriel + settings + shaders)")
+            hint: I18n.t("Полный снимок в ~/.local/state/mephistoos/archives (или команда `mephisto backup`). Перед восстановлением автоматически делается страховочная копия.", "Full archive in ~/.local/state/mephistoos/archives (or `mephisto backup`). Restoring automatically takes a safety snapshot first.")
+            CatBox {
+                Column {
+                    width: parent.width
+                    spacing: Theme.u * 3
+                    Flow {
+                        width: parent.width
+                        spacing: Theme.u * 2
+                        PxButton {
+                            compact: true
+                            icon: "save"
+                            text: I18n.t("Создать бэкап", "Create backup")
+                            enabled: !backupRunProc.running
+                            onClicked: page.runLocalBackup(["create"])
+                        }
+                        PxButton {
+                            compact: true
+                            icon: "folder"
+                            text: I18n.t("Открыть папку", "Open folder")
+                            onClicked: Shell.openPath(Config.stateDir + "/archives")
+                        }
+                        PxButton {
+                            compact: true
+                            text: I18n.t("Обновить", "Refresh")
+                            onClicked: page.refreshLocalBackups()
+                        }
+                    }
+                    PxText {
+                        visible: page.localBackupMsg !== ""
+                        text: page.localBackupMsg
+                        kind: "tiny"
+                        color: page.localBackupMsg.startsWith("✕") ? Theme.danger : Theme.accent
+                    }
+                    Column {
+                        width: parent.width
+                        spacing: Theme.u * 2
+                        Repeater {
+                            model: Math.min(5, JSON.parse(page.localBackupsJson).length)
+                            Row {
+                                required property int index
+                                readonly property var b: JSON.parse(page.localBackupsJson)[index]
+                                width: parent.width
+                                spacing: Theme.u * 2
+                                PxText {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: b.mtime + "  ·  " + b.name + " (" + b.size_kb + " KB)"
+                                    kind: "tiny"
+                                }
+                                PxButton {
+                                    compact: true
+                                    text: I18n.t("Восстановить", "Restore")
+                                    enabled: !backupRunProc.running
+                                    onClicked: page.runLocalBackup(["restore", b.name])
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
         CatNote {

@@ -126,6 +126,48 @@ BarPopup {
             }
         }
 
+        // ---- Focus Pomodoro (integrated with Halo + auto DND) ----
+        Column {
+            width: parent.width
+            spacing: Theme.u * 2
+            PxText {
+                kind: "tiny"
+                dim: true
+                text: Timers.focusActive ? I18n.t("Фокус-сессия активна (в Halo)", "Focus session active (in Halo)") : I18n.t("Фокус-таймер (Помодоро + Тишина)", "Focus Timer (Pomodoro + DND)")
+            }
+            Flow {
+                width: parent.width
+                spacing: Theme.u * 2
+                PxButton {
+                    compact: true
+                    checked: Timers.focusActive
+                    text: "25 / 5"
+                    onClicked: Timers.startFocus(25, 5)
+                }
+                PxButton {
+                    compact: true
+                    text: "50 / 10"
+                    onClicked: Timers.startFocus(50, 10)
+                }
+                PxButton {
+                    visible: Timers.focusActive
+                    compact: true
+                    danger: true
+                    text: I18n.t("Стоп", "Stop")
+                    onClicked: Timers.stopFocus()
+                }
+                PxButton {
+                    compact: true
+                    icon: "window"
+                    text: I18n.t("Наборы окон…", "Layouts…")
+                    onClicked: {
+                        root.close();
+                        ProjectsHub.show();
+                    }
+                }
+            }
+        }
+
         // ---- 1-Click Modes ----
         Column {
             width: parent.width

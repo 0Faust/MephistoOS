@@ -15,7 +15,7 @@ Singleton {
     property bool open: false
     property var layouts: []
     property string statusMsg: ""
-    readonly property string _script: Quickshell.shellDir + "/scripts/niri-session.py"
+    readonly property string _script: Quickshell.shellDir + "/scripts/umbriel-layouts.py"
 
     function toggle() {
         if (open)

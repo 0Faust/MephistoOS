@@ -60,6 +60,33 @@ Singleton {
         return it.end ? I18n.t("закончится в ", "ends at ") + Qt.formatTime(new Date(it.end), "hh:mm:ss") : I18n.t("пауза, осталось ", "paused, left ") + clock(it.left);
     }
 
+    readonly property bool focusActive: items.some(it => it.kind === "pomodoro" && it.end > 0)
+    property bool _focusSetDnd: false
+    function startFocus(workMin, restMin) {
+        const w = Math.max(1, Number(workMin) || 25);
+        const r = Math.max(1, Number(restMin) || 5);
+        stopFocus();
+        if (!Config.notifications.dnd) {
+            Config.notifications.dnd = true;
+            _focusSetDnd = true;
+        }
+        add({
+            "kind": "pomodoro",
+            "work": w,
+            "rest": r,
+            "label": I18n.t("Фокус", "Focus")
+        });
+    }
+    function stopFocus() {
+        const had = items.some(it => it.kind === "pomodoro");
+        if (had)
+            items = items.filter(it => it.kind !== "pomodoro");
+        if (_focusSetDnd) {
+            Config.notifications.dnd = false;
+            _focusSetDnd = false;
+        }
+    }
+
     function add(spec) {
         if (!spec)
             return;
