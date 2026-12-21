@@ -32,7 +32,7 @@ PALETTE = Path(os.environ.get("MEPHISTO_CACHE_DIR") or (HOME / ".cache/mephistoo
 NIRI = HOME / ".config/niri"
 FILES = [
     NIRI / "config.kdl", NIRI / "cfg/autostart.kdl", NIRI / "cfg/keybinds.kdl", NIRI / "cfg/rules.kdl",
-    # the themes' key profiles (scripts/keyprofile.py; keybinds.kdl only picks one of them)
+    # legacy niri key profile files are still backed up before patching
     NIRI / "cfg/keybinds-common.kdl", NIRI / "cfg/keybinds-pixel.kdl", NIRI / "cfg/keybinds-macos.kdl",
     NIRI / "cfg/keybinds-desktop10.kdl",
     HOME / ".config/kitty/kitty.conf", HOME / ".config/foot/foot.ini",
@@ -169,8 +169,8 @@ def patch_keys(t, extras=True):
     # brightness keys have no target on desktop monitors: comment them out
     t = re.sub(r'^(\s*)(XF86MonBrightness\w+[^\n]*noctalia msg[^\n]*)$', r'\1// \2', t, flags=re.MULTILINE)
     t = t.replace("// ─── noctalia-shell keybinds ───", "// ─── MephistoOS keybinds (were noctalia) ───")
-    # the extras go into a keybinds.kdl from before the key profiles only: the profiles
-    # (templates/keybinds) have these keys already, and the selector holds no binds block
+    # the extras go into a keybinds.kdl from before the key profiles only: the old
+    # profiles have these keys already, and the selector holds no binds block
     if extras and "MephistoOS extras" not in t and re.search(r"^\s*binds\s*\{", t, re.MULTILINE):
         t = t.rstrip()
         assert t.endswith("}")

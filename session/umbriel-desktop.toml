@@ -19,7 +19,7 @@ natural_scroll = true
 "Mod+Tab" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos mission', repeat = false }
 "F9" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos mission', repeat = false }
 
-# ─── Applications (AngelOS pixel profile + user binds) ───
+# ─── Applications ───
 "Mod+Return" = { action = "spawn foot", repeat = false }
 "Mod+KP_Enter" = { action = "spawn foot", repeat = false }
 "Mod+T" = { action = "spawn kitty --single-instance", repeat = false }
@@ -27,7 +27,7 @@ natural_scroll = true
 "Mod+Z" = { action = "spawn gtk-launch firefox", repeat = false }
 "Mod+A" = { action = "spawn gtk-launch steam", repeat = false }
 
-# ─── MephistoOS / AngelOS Shell Overlays ───
+# ─── MephistoOS shell overlays ───
 "Mod+Space" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos launcher', repeat = false }
 "Mod+S" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos settings appearance', repeat = false }
 "Mod+Shift+Return" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos settings wallpaper', repeat = false }
@@ -52,7 +52,7 @@ natural_scroll = true
 "Mod+Alt+Minus" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos lens out', repeat = false }
 "Mod+Alt+0" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos lens close', repeat = false }
 
-# ─── Screenshots (AngelOS Circle overlay / region / screen / window) ───
+# ─── Screenshots (region / screen / window) ───
 "Print" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos capture', repeat = false }
 "Mod+Shift+S" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos capture', repeat = false }
 "Mod+Shift+R" = { action = 'spawn "$MEPHISTO_SHELL/scripts/mephisto-record-region.sh"', repeat = false }
@@ -177,7 +177,7 @@ natural_scroll = true
 "Mod+Ctrl+8" = "column-move-to-workspace --index 8"
 "Mod+Ctrl+9" = "column-move-to-workspace --index 9"
 
-# ─── Media, Volume (via AngelOS OSD) & Brightness ───
+# ─── Media, Volume (via MephistoOS OSD) & Brightness ───
 "XF86AudioRaiseVolume" = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos volumeUp'
 "XF86AudioLowerVolume" = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos volumeDown'
 "XF86AudioMute" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos mute', repeat = false }

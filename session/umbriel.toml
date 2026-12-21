@@ -19,7 +19,7 @@ track_layout = "global"
 "F8" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos switchWindow manual-next', repeat = false }
 "Shift+F8" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos switchWindow manual-prev', repeat = false }
 "F9" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos mission', repeat = false }
-# Shortcuts from the active AngelOS pixel profile. Mod is Alt in a nested window.
+# Shortcuts of the MephistoOS desktop profile. Mod is Alt in a nested window.
 "Mod+Return" = { action = "spawn foot", repeat = false }
 "Mod+KP_Enter" = { action = "spawn foot", repeat = false }
 "Mod+T" = { action = "spawn kitty", repeat = false }
@@ -73,7 +73,7 @@ accent_primary = "#fb407f"
 accent_secondary = "#7b4fc9"
 
 [appearance]
-# AngelOS draws a thin focus ring, 4 px corners and no shadow.
+# MephistoOS draws a thin focus ring, 4 px corners and no shadow.
 border_width = 2
 outer_border_width = 0
 corner_radius = 4

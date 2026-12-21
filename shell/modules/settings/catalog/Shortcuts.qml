@@ -8,14 +8,13 @@ import qs.services
 import qs.widgets
 import qs.modules.settings.kit
 
-// Settings → Shortcuts: the niri key bindings of the theme in front (its key profile,
-// services/KeyProfile), changeable in place, plus new shortcuts for apps, MephistoOS / niri
-// actions or any command. The other theme's profile is never touched from here.
+// Settings → Shortcuts: the Umbriel key bindings (umbriel-desktop.toml, services/Keybinds),
+// changeable in place, plus new shortcuts for apps, MephistoOS / Umbriel actions or any command.
 CatPage {
     id: page
     heading: I18n.t("Горячие клавиши", "Shortcuts")
-    subtitle: (Keybinds.profile ? I18n.t("Профиль темы: ", "Theme profile: ") + (Keybinds.profile === "macos" ? I18n.t("macOS (Golden Gate)", "macOS (Golden Gate)") : I18n.t("пиксельная тема", "the pixel theme")) + " — " + String(Keybinds.file).split("/").pop() + I18n.t(". Изменения здесь меняют только эту тему; у другой темы свой профиль. ", ". Changes here touch this theme only; the other theme has its own profile. ") : "")
-        + I18n.t("Нажми на сочетание, чтобы поменять его — сохраняется с бэкапом. Внизу — общие клавиши и те, что заняты самой MephistoOS (Alt+Tab, лупа).", "Click a shortcut to change it; it is saved with a backup. Below: the shared keys and the ones MephistoOS itself takes (Alt+Tab, the lens).")
+    subtitle: (Keybinds.profile ? I18n.t("Профиль: Umbriel — ", "Profile: Umbriel — ") + String(Keybinds.file).split("/").pop() + I18n.t(". Изменения сохраняются в конфиг Umbriel с бэкапом. ", ". Changes are saved to the Umbriel config with a backup. ") : "")
+        + I18n.t("Нажми на сочетание, чтобы поменять его. Ниже — все клавиши, включая те, что заняты самой MephistoOS (Alt+Tab, миссия, лупа).", "Click a shortcut to change it. Below are all keys, including the ones MephistoOS itself takes (Alt+Tab, Mission, the lens).")
     Component.onCompleted: Keybinds.refresh()
     property string filter: ""
     property int editing: -1               // bind id whose combination is being recorded
@@ -133,7 +132,7 @@ CatPage {
         icon: "keyboard"
         CatToggle {
             label: I18n.t("Шпаргалка при удержании Win", "Shortcut sheet while Win is held")
-            hint: I18n.t("Зажми Win и подожди — все сочетания текущей темы, отпустишь — исчезнут. Win+/ открывает шпаргалку с поиском.", "Hold Win for a moment: every shortcut of the theme, gone when you let go. Win+/ opens it with a search.")
+            hint: I18n.t("Зажми Win и подожди — все сочетания Umbriel, отпустишь — исчезнут. Win+/ открывает шпаргалку с поиском.", "Hold Win for a moment: every Umbriel shortcut, gone when you let go. Win+/ opens it with a search.")
             checked: Config.bar.keySheetHold
             onToggled: c => Config.bar.keySheetHold = c
         }
@@ -197,7 +196,7 @@ CatPage {
         CatChoice {
             present: addGroup.kind === "action"
             label: I18n.t("Системный вызов", "System call")
-            hint: I18n.t("действия MephistoOS (лаунчер, «Пуск», буфер, блокировка…) и окон", "MephistoOS's actions (launcher, Start, clipboard, lock…) and the windows'")
+            hint: I18n.t("действия MephistoOS (лаунчер, «Пуск», буфер, блокировка…) и Umbriel", "MephistoOS's actions (launcher, Start, clipboard, lock…) and Umbriel")
             combo: true
             model: Keybinds.catalog.map((c, i) => ({
                         "label": c.label,
@@ -401,9 +400,8 @@ CatPage {
                                     PxText {
                                         width: parent.width
                                         visible: entry.info.detail !== entry.info.label || !!entry.modelData.file
-                                        // the binds MephistoOS writes into its own files (Keybinds: cfg/angelos-windows.kdl,
-                                        // angelos.kdl) change on their pages, named in the section
-                                        text: entry.info.detail + (entry.modelData.editable ? "" : entry.modelData.file === "keybinds-common.kdl" ? I18n.t("  · общий для обеих тем", "  · shared by both themes") : entry.modelData.file ? I18n.t("  · пишет MephistoOS (", "  · written by MephistoOS (") + entry.modelData.file + ")" : I18n.t("  · правится только в файле", "  · edit it in the file"))
+                                        // binds written by MephistoOS itself change on their own pages, named in the section
+                                        text: entry.info.detail + (entry.modelData.editable ? "" : entry.modelData.file ? I18n.t("  · пишет MephistoOS (", "  · written by MephistoOS (") + entry.modelData.file + ")" : I18n.t("  · правится только в файле", "  · edit it in the file"))
                                         kind: "tiny"
                                         dim: true
                                         elide: Text.ElideMiddle

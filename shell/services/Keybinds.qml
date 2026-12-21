@@ -5,13 +5,13 @@ import Quickshell
 import Quickshell.Io
 import qs.config
 
-// niri key bindings for Settings → Shortcuts: read and edited through
-// scripts/keybinds.py — the key profile of the theme in front (cfg/keybinds-pixel.kdl or
-// cfg/keybinds-macos.kdl, services/KeyProfile), validated, backed up, rolled back.
+// Umbriel key bindings for Settings → Shortcuts: read and edited through
+// scripts/keybinds.py — ~/.config/mephistoos/umbriel-desktop.toml, validated and backed up
+// by adapter/toml_txn.py.
 Singleton {
     id: root
 
-    property string profile: ""             // pixel | macos ("" — a config from before profiles)
+    property string profile: ""             // umbriel
     property string theme: ""               // its name in words
     property string file: ""
     property var binds: []
@@ -30,7 +30,7 @@ Singleton {
         if (writer.running)
             return;
         if (Shell.dev && Quickshell.env("HOME") === "/home/" + (Quickshell.env("USER") || "")) {
-            log = I18n.t("В dev-режиме конфиг niri не изменяется", "Dev mode does not modify niri");
+            log = I18n.t("В dev-режиме конфиг Umbriel не изменяется", "Dev mode does not modify the Umbriel config");
             failed = true;
             return;
         }
@@ -55,11 +55,10 @@ Singleton {
     }
     function bindFor(key, exceptId) {
         const k = normKey(key);
-        // the common file's keys are read before the profile: binding one here replaces it for
-        // this theme, it is no clash
+        // another bind already owns this combination
         return binds.find(b => b.id !== exceptId && b.after !== false && normKey(b.key) === k) || null;
     }
-    // evdev key codes (Wayland scan code − 8) → niri/xkb key names, US layout, so
+    // evdev key codes (Wayland scan code − 8) → xkb key names, US layout, so
     // the combination is the same whatever layout is active while recording
     readonly property var scanNames: ({
             "1": "Escape", "2": "1", "3": "2", "4": "3", "5": "4", "6": "5", "7": "6", "8": "7", "9": "8", "10": "9", "11": "0",
@@ -119,82 +118,82 @@ Singleton {
     }
 
     // ---- what an action does, in words ----
-    readonly property var niriNames: ({
+    readonly property var umbrielNames: ({
             "window-close": I18n.t("Закрыть окно", "Close window"),
             "window-toggle-fullscreen": I18n.t("Окно во весь экран", "Fullscreen window"),
-            "window-toggle-floating": I18n.t("Плавающее / в сетке", "Toggle floating"),
             "window-toggle-maximize": I18n.t("Развернуть колонку", "Maximize column"),
             "window-toggle-maximize-to-edges": I18n.t("Развернуть окно до краёв", "Maximize window to edges"),
-            "overview-toggle": I18n.t("Обзор", "Overview"),
-            "column-center": I18n.t("Центрировать колонку", "Center column"),
-            "column-toggle-tabbed": I18n.t("Вкладки колонки", "Toggle tabbed column"),
-            "window-cycle-primary-extent": I18n.t("Переключить ширину колонки", "Cycle column width"),
-            "workspace-focus-previous": I18n.t("Прошлый рабочий стол", "Previous workspace"),
-            "workspace-set-layout": I18n.t("Раскладка окон (scrolling/dwindle/master/stacking)", "Workspace layout (scrolling/dwindle/master/stacking)"),
-            "scratchpad-toggle": I18n.t("Показать/скрыть scratchpad", "Toggle scratchpad"),
+            "window-toggle-floating": I18n.t("Плавающее / в сетке", "Toggle floating"),
+            "window-toggle-windowed-fullscreen": I18n.t("Окно в окне на весь экран", "Windowed fullscreen"),
+            "window-toggle-pinned": I18n.t("Закрепить окно", "Toggle pinned"),
+            "window-center": I18n.t("Окно в центр", "Center window"),
+            "window-focus-left": I18n.t("Фокус: окно слева", "Focus window left"),
+            "window-focus-right": I18n.t("Фокус: окно справа", "Focus window right"),
+            "window-focus-up": I18n.t("Фокус: окно выше", "Focus window up"),
+            "window-focus-down": I18n.t("Фокус: окно ниже", "Focus window down"),
+            "window-focus-next": I18n.t("Фокус: следующее окно", "Focus next window"),
+            "window-focus-previous": I18n.t("Фокус: предыдущее окно", "Focus previous window"),
+            "window-focus-last": I18n.t("Фокус: прошлое окно", "Focus last window"),
+            "window-focus-switch-floating": I18n.t("Фокус: плавающие ↔ сетка", "Focus floating ↔ tiling"),
+            "window-move-left": I18n.t("Окно влево", "Move window left"),
+            "window-move-right": I18n.t("Окно вправо", "Move window right"),
+            "window-move-up": I18n.t("Окно выше", "Move window up"),
+            "window-move-down": I18n.t("Окно ниже", "Move window down"),
+            "window-move-to-workspace": I18n.t("Окно на стол", "Window to workspace"),
+            "window-swap-left": I18n.t("Поменять окно местами влево", "Swap window left"),
+            "window-swap-right": I18n.t("Поменять окно местами вправо", "Swap window right"),
+            "window-swap-up": I18n.t("Поменять окно местами выше", "Swap window up"),
+            "window-swap-down": I18n.t("Поменять окно местами ниже", "Swap window down"),
+            "window-swap-next": I18n.t("Поменять окно со следующим", "Swap with next window"),
+            "window-swap-previous": I18n.t("Поменять окно с предыдущим", "Swap with previous window"),
+            "window-consume-left": I18n.t("Забрать окно в колонку слева", "Consume window left"),
+            "window-consume-or-expel-left": I18n.t("Окно в колонку слева / из неё", "Consume/expel window left"),
+            "window-consume-or-expel-right": I18n.t("Окно в колонку справа / из неё", "Consume/expel window right"),
+            "window-cycle-primary-extent": I18n.t("Следующая ширина колонки", "Next column width"),
+            "window-cycle-primary-extent-back": I18n.t("Предыдущая ширина колонки", "Previous column width"),
+            "window-cycle-secondary-extent": I18n.t("Следующая высота окна", "Next window height"),
+            "window-cycle-secondary-extent-back": I18n.t("Предыдущая высота окна", "Previous window height"),
+            "window-modify-primary-extent": I18n.t("Изменить ширину окна", "Resize window width"),
+            "window-modify-secondary-extent": I18n.t("Изменить высоту окна", "Resize window height"),
             "window-toggle-scratchpad": I18n.t("Окно в scratchpad", "Send window to scratchpad"),
+            "column-center": I18n.t("Центрировать колонку", "Center column"),
+            "column-focus-first": I18n.t("Фокус: первая колонка", "Focus first column"),
+            "column-focus-last": I18n.t("Фокус: последняя колонка", "Focus last column"),
+            "column-move-left": I18n.t("Колонку влево", "Move column left"),
+            "column-move-right": I18n.t("Колонку вправо", "Move column right"),
+            "column-move-to-first": I18n.t("Колонку в начало", "Move column to first"),
+            "column-move-to-last": I18n.t("Колонку в конец", "Move column to last"),
+            "column-move-to-workspace": I18n.t("Колонку на стол", "Column to workspace"),
+            "column-move-to-output-left": I18n.t("Колонку на монитор слева", "Column to monitor left"),
+            "column-move-to-output-right": I18n.t("Колонку на монитор справа", "Column to monitor right"),
+            "column-move-to-output-up": I18n.t("Колонку на монитор выше", "Column to monitor up"),
+            "column-move-to-output-down": I18n.t("Колонку на монитор ниже", "Column to monitor down"),
+            "column-toggle-tabbed": I18n.t("Вкладки колонки", "Toggle tabbed column"),
+            "column-toggle-tab-bar": I18n.t("Показать / скрыть вкладки колонки", "Toggle column tab bar"),
+            "output-focus-left": I18n.t("Фокус: монитор слева", "Focus monitor left"),
+            "output-focus-right": I18n.t("Фокус: монитор справа", "Focus monitor right"),
+            "output-focus-up": I18n.t("Фокус: монитор выше", "Focus monitor up"),
+            "output-focus-down": I18n.t("Фокус: монитор ниже", "Focus monitor down"),
+            "output-toggle": I18n.t("Включить / выключить монитор", "Toggle output"),
+            "workspace-switch": I18n.t("Рабочий стол", "Workspace"),
+            "workspace-focus-last": I18n.t("Прошлый рабочий стол", "Previous workspace"),
+            "workspace-next": I18n.t("Следующий рабочий стол", "Next workspace"),
+            "workspace-previous": I18n.t("Предыдущий рабочий стол", "Previous workspace"),
+            "workspace-set-layout": I18n.t("Раскладка окон (scrolling/dwindle/master/stacking)", "Workspace layout (scrolling/dwindle/master/stacking)"),
+            "workspace-toggle-show-desktop": I18n.t("Показать рабочий стол", "Show desktop"),
+            "layout-toggle-split": I18n.t("Разделить / объединить окно", "Toggle split"),
+            "overview-toggle": I18n.t("Обзор", "Overview"),
+            "scratchpad-toggle": I18n.t("Показать/скрыть scratchpad", "Toggle scratchpad"),
             "shortcuts-inhibit-toggle": I18n.t("Вернуть хоткеи у игры/окна", "Toggle shortcut inhibit"),
             "session-quit": I18n.t("Выйти из сессии", "Quit session"),
-            "close-window": I18n.t("Закрыть окно", "Close window"),
-            "fullscreen-window": I18n.t("Окно во весь экран", "Fullscreen window"),
-            "toggle-window-floating": I18n.t("Плавающее / в сетке", "Toggle floating"),
-            "switch-focus-between-floating-and-tiling": I18n.t("Фокус: плавающие ↔ сетка", "Focus floating ↔ tiling"),
-            "maximize-column": I18n.t("Развернуть колонку", "Maximize column"),
-            "maximize-window-to-edges": I18n.t("Развернуть окно до краёв", "Maximize window to edges"),
-            "toggle-overview": I18n.t("Обзор", "Overview"),
-            "show-hotkey-overlay": I18n.t("Шпаргалка по хоткеям", "Hotkey overlay"),
-            "screenshot": I18n.t("Скриншот (niri)", "Screenshot (niri)"),
-            "screenshot-screen": I18n.t("Скриншот экрана", "Screenshot screen"),
-            "screenshot-window": I18n.t("Скриншот окна", "Screenshot window"),
-            "power-off-monitors": I18n.t("Выключить мониторы", "Power off monitors"),
-            "quit": I18n.t("Выйти из niri", "Quit niri"),
-            "toggle-keyboard-shortcuts-inhibit": I18n.t("Вернуть хоткеи у игры/окна", "Toggle shortcut inhibit"),
-            "focus-column-left": I18n.t("Фокус: колонка слева", "Focus column left"),
-            "focus-column-right": I18n.t("Фокус: колонка справа", "Focus column right"),
-            "focus-window-up": I18n.t("Фокус: окно выше", "Focus window up"),
-            "focus-window-down": I18n.t("Фокус: окно ниже", "Focus window down"),
-            "move-column-left": I18n.t("Колонку влево", "Move column left"),
-            "move-column-right": I18n.t("Колонку вправо", "Move column right"),
-            "move-window-up": I18n.t("Окно выше", "Move window up"),
-            "move-window-down": I18n.t("Окно ниже", "Move window down"),
-            "focus-column-first": I18n.t("Фокус: первая колонка", "Focus first column"),
-            "focus-column-last": I18n.t("Фокус: последняя колонка", "Focus last column"),
-            "move-column-to-first": I18n.t("Колонку в начало", "Move column to first"),
-            "move-column-to-last": I18n.t("Колонку в конец", "Move column to last"),
-            "focus-monitor-left": I18n.t("Фокус: монитор слева", "Focus monitor left"),
-            "focus-monitor-right": I18n.t("Фокус: монитор справа", "Focus monitor right"),
-            "focus-monitor-up": I18n.t("Фокус: монитор выше", "Focus monitor up"),
-            "focus-monitor-down": I18n.t("Фокус: монитор ниже", "Focus monitor down"),
-            "move-column-to-monitor-left": I18n.t("Колонку на монитор слева", "Column to monitor left"),
-            "move-column-to-monitor-right": I18n.t("Колонку на монитор справа", "Column to monitor right"),
-            "move-column-to-monitor-up": I18n.t("Колонку на монитор выше", "Column to monitor up"),
-            "move-column-to-monitor-down": I18n.t("Колонку на монитор ниже", "Column to monitor down"),
-            "consume-or-expel-window-left": I18n.t("Окно в колонку слева / из неё", "Consume/expel window left"),
-            "consume-or-expel-window-right": I18n.t("Окно в колонку справа / из неё", "Consume/expel window right"),
-            "consume-window-into-column": I18n.t("Забрать окно в колонку", "Consume window into column"),
-            "expel-window-from-column": I18n.t("Вынуть окно из колонки", "Expel window from column"),
-            "switch-preset-column-width": I18n.t("Следующая ширина колонки", "Next column width"),
-            "switch-preset-column-width-back": I18n.t("Предыдущая ширина колонки", "Previous column width"),
-            "switch-preset-window-height": I18n.t("Следующая высота окна", "Next window height"),
-            "reset-window-height": I18n.t("Сбросить высоту окна", "Reset window height"),
-            "focus-workspace-down": I18n.t("Стол ниже", "Workspace down"),
-            "focus-workspace-up": I18n.t("Стол выше", "Workspace up"),
-            "focus-workspace-previous": I18n.t("Предыдущий стол", "Previous workspace"),
-            "move-column-to-workspace-down": I18n.t("Колонку на стол ниже", "Column to workspace down"),
-            "move-column-to-workspace-up": I18n.t("Колонку на стол выше", "Column to workspace up"),
-            "focus-workspace": I18n.t("Стол", "Workspace"),
-            "move-column-to-workspace": I18n.t("Колонку на стол", "Column to workspace"),
-            "move-window-to-workspace": I18n.t("Окно на стол", "Window to workspace"),
-            "expand-column-to-available-width": I18n.t("Растянуть колонку на свободное место", "Expand column"),
-            "center-column": I18n.t("Колонку в центр", "Center column"),
-            "center-visible-columns": I18n.t("Видимые колонки в центр", "Center visible columns"),
-            "set-column-width": I18n.t("Ширина колонки", "Column width"),
-            "set-window-height": I18n.t("Высота окна", "Window height"),
-            "toggle-column-tabbed-display": I18n.t("Колонка вкладками", "Tabbed column"),
-            "switch-layout": I18n.t("Раскладка клавиатуры", "Keyboard layout")
+            "zoom-in": I18n.t("Приблизить", "Zoom in"),
+            "zoom-out": I18n.t("Отдалить", "Zoom out"),
+            "zoom-reset": I18n.t("Сбросить масштаб", "Reset zoom"),
+            "submap": I18n.t("Режим клавиш", "Key submap"),
+            "spawn": I18n.t("Запустить команду", "Run command")
         })
     // MephistoOS actions that can be put on a key (label, ipc call, icon)
-    readonly property var angelosActions: [
+    readonly property var mephistoActions: [
         {
             "id": "launcher",
             "label": I18n.t("Программы (лаунчер)", "Apps (launcher)"),
@@ -208,6 +207,24 @@ Singleton {
             "icon": "pill"
         },
         {
+            "id": "mission",
+            "label": I18n.t("Обзор окон (Mission Control)", "Mission Control"),
+            "call": "mission",
+            "icon": "window"
+        },
+        {
+            "id": "switchWindowNext",
+            "label": I18n.t("Следующее окно (Alt+Tab)", "Next window (Alt+Tab)"),
+            "call": "switchWindow next",
+            "icon": "window"
+        },
+        {
+            "id": "switchWindowPrev",
+            "label": I18n.t("Предыдущее окно", "Previous window"),
+            "call": "switchWindow prev",
+            "icon": "window"
+        },
+        {
             "id": "settings",
             "label": I18n.t("Настройки MephistoOS", "MephistoOS settings"),
             "call": "settings appearance",
@@ -217,6 +234,12 @@ Singleton {
             "id": "shortcuts",
             "label": I18n.t("Настройки: горячие клавиши", "Settings: shortcuts"),
             "call": "settings shortcuts",
+            "icon": "keyboard"
+        },
+        {
+            "id": "keysheet",
+            "label": I18n.t("Шпаргалка клавиш", "Shortcut sheet"),
+            "call": "keysheet",
             "icon": "keyboard"
         },
         {
@@ -250,6 +273,18 @@ Singleton {
             "icon": "image"
         },
         {
+            "id": "wallpicker",
+            "label": I18n.t("Выбор обоев", "Wallpaper picker"),
+            "call": "wallpicker",
+            "icon": "image"
+        },
+        {
+            "id": "skinpicker",
+            "label": I18n.t("Смена скина", "Skin picker"),
+            "call": "skinpicker",
+            "icon": "palette"
+        },
+        {
             "id": "theme",
             "label": I18n.t("Светлая / тёмная тема", "Light / dark theme"),
             "call": "theme toggle",
@@ -258,7 +293,7 @@ Singleton {
         {
             "id": "lyrics",
             "label": I18n.t("Лирика вкл/выкл", "Lyrics on/off"),
-            "call": "lyrics",
+            "call": "showLyrics",
             "icon": "mic"
         },
         {
@@ -266,6 +301,72 @@ Singleton {
             "label": I18n.t("Сайдбар", "Sidebar"),
             "call": "sidebar",
             "icon": "layers"
+        },
+        {
+            "id": "island",
+            "label": I18n.t("Остров вкл/выкл", "Island on/off"),
+            "call": "islandToggle",
+            "icon": "layers"
+        },
+        {
+            "id": "showDesktop",
+            "label": I18n.t("Показать рабочий стол", "Show desktop"),
+            "call": "showDesktop",
+            "icon": "screen"
+        },
+        {
+            "id": "keycast",
+            "label": I18n.t("Показ нажатых клавиш", "Show pressed keys"),
+            "call": "keycast",
+            "icon": "keyboard"
+        },
+        {
+            "id": "pickColor",
+            "label": I18n.t("Пипетка (цвет с экрана)", "Eyedropper (pick a colour)"),
+            "call": "pickColor",
+            "icon": "palette"
+        },
+        {
+            "id": "clip",
+            "label": I18n.t("Клип последних секунд", "Clip the last seconds"),
+            "call": "clip",
+            "icon": "video"
+        },
+        {
+            "id": "capture",
+            "label": I18n.t("Скриншот", "Screenshot"),
+            "call": "capture",
+            "icon": "camera"
+        },
+        {
+            "id": "shotScreen",
+            "label": I18n.t("Скриншот экрана", "Screenshot screen"),
+            "call": "shotScreen",
+            "icon": "camera"
+        },
+        {
+            "id": "shotWindow",
+            "label": I18n.t("Скриншот окна", "Screenshot window"),
+            "call": "shotWindow",
+            "icon": "camera"
+        },
+        {
+            "id": "lensIn",
+            "label": I18n.t("Лупа: приблизить", "Lens: zoom in"),
+            "call": "lens in",
+            "icon": "search"
+        },
+        {
+            "id": "lensOut",
+            "label": I18n.t("Лупа: отдалить", "Lens: zoom out"),
+            "call": "lens out",
+            "icon": "search"
+        },
+        {
+            "id": "lensClose",
+            "label": I18n.t("Лупа: закрыть", "Lens: close"),
+            "call": "lens close",
+            "icon": "search"
         },
         {
             "id": "mediaToggle",
@@ -310,6 +411,12 @@ Singleton {
             "icon": "micMute"
         },
         {
+            "id": "streamerView",
+            "label": I18n.t("Стример: окно для OBS / на экране", "Streamer: OBS window / on screen"),
+            "call": "streamer view",
+            "icon": "user"
+        },
+        {
             "id": "taskmgr",
             "label": I18n.t("Диспетчер задач", "Task Manager"),
             "call": "taskManager",
@@ -317,13 +424,13 @@ Singleton {
         }
     ]
     // Umbriel actions offered when adding a shortcut
-    readonly property var niriActions: ["window-close", "window-toggle-fullscreen", "window-toggle-maximize", "window-toggle-maximize-to-edges", "window-toggle-floating", "overview-toggle", "column-center", "column-toggle-tabbed", "window-cycle-primary-extent", "workspace-focus-previous", "workspace-set-layout", "scratchpad-toggle", "window-toggle-scratchpad", "shortcuts-inhibit-toggle"]
-    readonly property var catalog: angelosActions.map(a => ({
+    readonly property var umbrielActions: ["window-close", "window-toggle-fullscreen", "window-toggle-maximize", "window-toggle-maximize-to-edges", "window-toggle-floating", "window-center", "window-focus-switch-floating", "overview-toggle", "column-center", "column-toggle-tabbed", "window-cycle-primary-extent", "window-cycle-primary-extent-back", "window-cycle-secondary-extent", "workspace-focus-last", "workspace-set-layout", "scratchpad-toggle", "window-toggle-scratchpad", "shortcuts-inhibit-toggle", "window-consume-or-expel-left", "window-consume-or-expel-right", "zoom-in", "zoom-out", "zoom-reset", "session-quit"]
+    readonly property var catalog: mephistoActions.map(a => ({
                 "label": "MephistoOS · " + a.label,
                 "action": "spawn " + ipc + a.call,
                 "icon": a.icon
-            })).concat(niriActions.map(n => ({
-                "label": "Umbriel · " + (niriNames[n] || n),
+            })).concat(umbrielActions.map(n => ({
+                "label": "Umbriel · " + (umbrielNames[n] || n),
                 "action": n,
                 "icon": "window"
             })))
@@ -350,12 +457,12 @@ Singleton {
         const name = a[0] || "";
         if (name === "spawn-sh" || name === "spawn") {
             const cmd = name === "spawn-sh" ? a[1] || "" : a.slice(1).join(" ");
-            const m = cmd.match(/(?:(?:qs\s+-p\s+\S+|qs\s+-c\s+angelos|angelos|mephisto)\s+ipc\s+call\s+angelos|angelos)\s+(\S+)(.*)$/);
+            const m = cmd.match(/(?:^|\s)ipc\s+call\s+mephistoos\s+(\S+)(.*)$/);
             if (m) {
                 const call = (m[1] + m[2]).trim();
-                const known = angelosActions.find(x => x.call === call || x.call.split(" ")[0] === m[1] && !x.call.includes(" "));
+                const known = mephistoActions.find(x => x.call === call || x.call === call + ' ""' || (!x.call.includes(" ") && x.call === m[1]));
                 return {
-                    "label": known ? known.label : (b.title || call).replace(/^(?:MephistoOS|MephistoOS):\s*/, ""),
+                    "label": known ? known.label : (b.title || call).replace(/^MephistoOS:\s*/, ""),
                     "detail": "MephistoOS · " + call,
                     "icon": known ? known.icon : "heart",
                     "appId": ""
@@ -369,7 +476,7 @@ Singleton {
                 "appId": app ? app.id : (name === "spawn" ? String(a[1] || "").split("/").pop() : "")
             };
         }
-        const base = niriNames[name];
+        const base = umbrielNames[name];
         return {
             "label": base ? base + (a.length > 1 ? " " + a.slice(1).join(" ") : "") : b.title || b.action,
             "detail": b.action,

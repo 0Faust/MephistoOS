@@ -12,8 +12,8 @@ reinstall. gh holds the login; MephistoOS keeps no token.
 
 What is kept (paths under $HOME): the settings (~/.config/mephistoos/settings.json), the game's save
 (save.json: the story, the achievements), heaven's stars, the login rewards, the novel's place,
-the plugins you installed (~/.config/mephistoos/plugins) and your keyboard shortcuts (niri's key
-profiles). Not kept: the clipboard, notifications, the owner's marker, anything machine-only.
+the plugins you installed (~/.config/mephistoos/plugins) and your keyboard shortcuts
+(~/.config/mephistoos/umbriel-desktop.toml). Not kept: the clipboard, notifications, the owner's marker, anything machine-only.
 A restore first copies what is there now into ~/.local/state/mephistoos/backups/recovery-<time>/,
 then (--restart) restarts the shell so it reads the restored files.
 """
@@ -40,6 +40,10 @@ KEEP = [
     STATE / "heaven-stars.json",
     STATE / "lock-stream.json",
     STATE / "novel.json",
+    CONFIG / "umbriel-desktop.toml",
+]
+# old saves carried the niri key profiles; still accepted when restoring
+LEGACY = [
     XDG_CONFIG / "niri/cfg/keybinds-common.kdl",
     XDG_CONFIG / "niri/cfg/keybinds-pixel.kdl",
     XDG_CONFIG / "niri/cfg/keybinds-macos.kdl",
@@ -105,7 +109,7 @@ def snapshot():
 
 def unpack(path_or_obj):
     """restore a pack into $HOME; only the kept paths, nothing outside them"""
-    allowed = [rel(p) for p in KEEP]
+    allowed = [rel(p) for p in KEEP + LEGACY]
     with tarfile.open(path_or_obj, mode="r:gz") if isinstance(path_or_obj, (str, Path)) else \
             tarfile.open(fileobj=path_or_obj, mode="r:gz") as tar:
         names = tar.getnames()
