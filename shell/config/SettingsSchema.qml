@@ -9,6 +9,7 @@ JsonAdapter {
         property bool highContrast: false   // Accessibility → Contrast: stronger text and edges (config/Theme.qml)
         property bool mephistoAnim: true    // Mephisto skin: subtle frame-by-frame lava crack & ember cycles
         property string customAccent: "#b3262e"
+        property string customAccent2: ""   // optional second-cluster accent from OKLCH wallpaper extraction
         property string motion: "full"      // how much moves: full | calm (no flashes, shaking, sudden loud sounds) | off (no animations: the shell, niri, hell) — config/Motion
         property string iconStyle: "mephisto" // the shell's icons: mephisto (our own; old "angelos" is read as it) | pixelarticons | hackernoon — widgets/IconSets.js (D3)
         property string folders: "theme"     // Pixora's folders (scripts/folder-tint.py): pixora (as drawn) | theme (the accent) | pink | lavender | mint | sky | gold

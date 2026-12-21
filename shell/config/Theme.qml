@@ -175,16 +175,31 @@ Singleton {
         }
         const floor = Qt.color(isDark ? "#12141a" : "#fffdf8");
         const ink = Qt.color(isDark ? "#fafafa" : "#202126");
-        const a = isDark ? mix(seed, Qt.color("#ffffff"), 0.25) : mix(seed, Qt.color("#161820"), 0.32);
+        const faceCol = mix(floor, seed, 0.12);
         const faceAltCol = mix(floor, seed, 0.2);
+        // WCAG 2.1 contrast guarantee: lift foreground toward ink until ratio >= minRatio
+        const ensureContrast = (fg, bg, minRatio) => {
+            let col = Qt.color(fg);
+            const target = Qt.color(isDark ? "#ffffff" : "#000000");
+            for (let i = 0; i < 14 && _mephistoContrast(col, bg) < minRatio; i++)
+                col = mix(col, target, 0.14);
+            return col;
+        };
+        const a = ensureContrast(isDark ? mix(seed, Qt.color("#ffffff"), 0.25) : mix(seed, Qt.color("#161820"), 0.32), faceCol, 4.5);
+        const rawAccent2 = !root.hell && /^#[0-9a-f]{6}$/i.test(Config.appearance.customAccent2 || "")
+            ? Qt.color(Config.appearance.customAccent2)
+            : mix(a, ink, 0.35);
+        const a2 = ensureContrast(rawAccent2, faceCol, 4.5);
+        const textCol = ensureContrast(ink, faceCol, 7.0);
+        const textDimCol = ensureContrast(mix(ink, faceAltCol, 0.34), faceCol, 4.5);
         return {
             desk: hex(mix(floor, seed, 0.06)),
-            face: hex(mix(floor, seed, 0.12)),
+            face: hex(faceCol),
             faceAlt: hex(faceAltCol),
-            text: hex(ink),
-            textDim: hex(mix(ink, faceAltCol, 0.34)),
+            text: hex(textCol),
+            textDim: hex(textDimCol),
             accent: hex(a),
-            accent2: hex(mix(a, ink, 0.35)),
+            accent2: hex(a2),
             title1: hex(a),
             title2: hex(a)
         };

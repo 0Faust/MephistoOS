@@ -107,7 +107,11 @@ Singleton {
         const base = still === Wallpapers.display(path) ? path : still;
         const key = rect ? base + "#" + rect.join(",") : base;
         if (cache[key]) {
-            apply(cache[key], switchFlavor);
+            const cached = cache[key];
+            if (typeof cached === "string")
+                apply(cached, switchFlavor, "");
+            else
+                apply(cached.accent || "", switchFlavor, cached.accent2 || "");
             return;
         }
         if (busy) {
@@ -268,7 +272,7 @@ Singleton {
         }
     }
     // heaven's accent only: hell's picture recolours nothing (hell wears its circle's colours)
-    function apply(accent, switchFlavor) {
+    function apply(accent, switchFlavor, accent2) {
         // Golden Gate keeps its own; the pixel theme's only when it asked
         if (macAuto && Config.mac.wallpaperAccent !== accent)
             Config.mac.wallpaperAccent = accent;
@@ -276,6 +280,9 @@ Singleton {
             return;
         if (!Wallpapers.hellOn && Config.appearance.customAccent !== accent)
             Config.appearance.customAccent = accent;
+        const next2 = accent2 || "";
+        if (!Wallpapers.hellOn && Config.appearance.customAccent2 !== next2)
+            Config.appearance.customAccent2 = next2;
         if (switchFlavor)
             Config.appearance.flavor = "wallpaper";
     }
@@ -288,8 +295,9 @@ Singleton {
                     const result = JSON.parse(text);
                     if (!/^#[0-9a-f]{6}$/i.test(result.accent))
                         throw "Invalid color";
-                    root.remember(root._running, result.accent);
-                    root.apply(result.accent, root._switch);
+                    const accent2 = /^#[0-9a-f]{6}$/i.test(result.accent2 || "") ? result.accent2 : "";
+                    root.remember(root._running, accent2 ? { accent: result.accent, accent2: accent2 } : result.accent);
+                    root.apply(result.accent, root._switch, accent2);
                 } catch (e) {
                     if (!root.error)
                         root.error = String(e);
