@@ -1,0 +1,42 @@
+~ master*
+❯ sudo ./plymouth/install.sh.
+[sudo] пароль для faust: 
+sudo: ./plymouth/install.sh.: команда не найдена
+
+~ master*
+❯
+
+---
+
+Выполни автоматическую установку и подключение MCP-сервера Pixelorama-MCP к моему окружению Antigravity. Действуй строго по шагам:
+
+1. Проверь наличие git, node и npm.
+2. Перейди в директорию ~/.local/share/ (создай её, если отсутствует) и склонируй туда репозиторий:
+   git clone https://github.com/abidoo22/Pixelorama-MCP.git
+3. Перейди в ~/.local/share/Pixelorama-MCP/mcp-server, установи зависимости (npm install) и собери проект (npm run build).
+4. Получи абсолютный путь к собранному файлу dist/index.js (через realpath).
+5. Найди мой глобальный файл конфигурации MCP для Antigravity (~/.gemini/config/mcp_config.json или ~/.gemini/antigravity/mcp_config.json — проверь, какой существует, или создай ~/.gemini/config/mcp_config.json).
+6. Аккуратно добавь в объект "mcpServers" этого JSON-файла (не удаляя существующие серверы) следующую конфигурацию, подставив реальный абсолютный путь из шага 4:
+   "pixelorama": {
+     "command": "node",
+     "args": [
+       "--max-old-space-size=4096",
+       "/ПОЛНЫЙ/ПУТЬ/ДО/dist/index.js"
+     ]
+   }
+7. Скопируй файл плагина ~/.local/share/Pixelorama-MCP/pixelorama-plugin/PixMcpBridge.pck в папку ~/Downloads/PixMcpBridge.pck, чтобы мне было удобно подключить его в самой программе.
+8. Проверь, установлена ли в системе программа pixelorama (через which pixelorama или flatpak list). Если не установлена — подскажи точную команду установки для моей ОС.
+
+После завершения выведи краткий отчет и напомни мне, что нужно вручную один раз подключить файл ~/Downloads/PixMcpBridge.pck в настройках Pixelorama (Edit -> Preferences -> Extensions -> Add Extension) и нажать Refresh в меню MCP Servers в Antigravity.
+
+---
+
+теперь ты можешь работать с ним ?
+
+---
+
+давай сделаем новую тему но за основу возмем классическую и переработаем в пиксельном стиле , референсы делай через нано банано а потом переделывай в пиксели через pixelogram , мне понравилась стилистика проекта который я тебе скинул но хочу чтобы он больше подходил под мою оболочку , без сердечек и т.д. ,
+
+---
+
+выглядит прикольно но адаптируй на панели задач внешний вид переключения рабочих столов , мне нравиться изначальный который стоит
