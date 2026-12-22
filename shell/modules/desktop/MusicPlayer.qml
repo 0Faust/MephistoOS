@@ -49,7 +49,7 @@ Item {
     PxText {
         visible: !root.p || !Lyrics.title
         anchors.centerIn: parent
-        text: Theme.hell ? I18n.t("тишина", "silence") : I18n.t("ничего не играет ♡", "nothing is playing ♡")
+        text: Theme.hell ? I18n.t("тишина", "silence") : I18n.t("ничего не играет", "nothing is playing")
         color: Theme.hell ? Theme.hellTextDim : Theme.textDim
     }
 

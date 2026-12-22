@@ -442,7 +442,7 @@ Item {
             icon: host.info ? host.info.icon : "heart"
             compact: true
             cozy: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine
-            cornerStep: cozy ? Theme.u : 0
+            cornerStep: cozy ? Theme.u * 2 : 0
             decor: false
             bodyColor: host.overFace ? "transparent" : Theme.panel
             shadow: Config.appearance.shadows && !host.overFace

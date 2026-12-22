@@ -318,7 +318,7 @@ Item {
                     }
                     PxBox {
                         width: Math.max(Theme.u * 32, parent.width - Theme.u * 26 - Theme.u * 40 - parent.spacing * 2)
-                        height: Theme.u * 7
+                        height: Theme.u * 8
                         anchors.verticalCenter: parent.verticalCenter
                         flat: true
                         outline: true
@@ -337,13 +337,13 @@ Item {
                                     readonly property bool lit: index < Math.round(r.modelData.v * 14)
                                     width: parent ? (parent.width - 13 * parent.spacing) / 14 : 0
                                     height: parent ? parent.height : 0
-                                    color: !lit ? Theme.mix(Theme.sunken, Theme.face, 0.35) : Theme.mix(Theme.accent, Theme.accent2, index / 13)
+                                    color: !lit ? Theme.mix(Theme.sunken, Theme.face, 0.25) : Theme.mix(Theme.accent, Theme.accent2, index / 13)
                                     Rectangle {
                                         visible: parent.lit
                                         width: parent.width
                                         height: Math.max(1, Theme.u / 2)
                                         color: "#ffffff"
-                                        opacity: 0.3
+                                        opacity: 0.35
                                     }
                                 }
                             }

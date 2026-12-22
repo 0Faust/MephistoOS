@@ -68,27 +68,30 @@ Item {
         shadow: root.shadow
         shadowColor: root.hell ? Qt.alpha(Theme.shadow, Theme.shadowAlpha) : Theme.popShadow
     }
-    // Cozy stepped-corner Classic desktop widgets: full 4-sided inner bevel rim + soft vertical pixel weave (wallpaper-adaptive)
+    // Cozy stepped-corner Classic desktop widgets: soft inner stepped bevel rim + smooth matte depth gradient (wallpaper-adaptive)
     PxBox {
         visible: root.cozy && root.cornerStep > 0 && frame.visible && root.width > Theme.u * 12
-        anchors.fill: parent
-        anchors.margins: Theme.u
-        cornerStep: root.cornerStep
+        cornerStep: Math.max(Theme.u, root.cornerStep - Math.max(1, Theme.u / 2))
         outline: true
         flat: true
         color: Qt.rgba(0, 0, 0, 0)
-        edgeColor: Theme.mix(Theme.hi, Theme.accent, root.active ? 0.28 : 0.12)
+        edgeColor: Qt.alpha(Theme.mix(Theme.hi, Theme.accent, root.active ? 0.28 : 0.1), 0.52)
+        anchors {
+            fill: parent
+            margins: Theme.u
+        }
     }
-    Image {
+    Rectangle {
         visible: root.cozy && frame.visible && root.bodyColor.a > 0 && root.width >= 48 && root.height >= 40
-        anchors.fill: parent
-        anchors.margins: Theme.u * 2
-        source: visible ? Qt.resolvedUrl("../assets/classic/widget_weave.png") : ""
-        sourceSize: Qt.size(32, 32)
-        fillMode: Image.Tile
-        opacity: 0.14
-        smooth: false
-        mipmap: false
+        anchors {
+            fill: parent
+            margins: Theme.u * 3
+        }
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: Qt.alpha(Theme.hi, 0.07) }
+            GradientStop { position: 0.45; color: Qt.rgba(0, 0, 0, 0) }
+            GradientStop { position: 1.0; color: Qt.alpha(Theme.edge, 0.18) }
+        }
     }
     MephistoFrame {
         id: mephistoFrame
@@ -111,15 +114,15 @@ Item {
 
     Rectangle {
         id: bar
-        x: root.mephisto ? root.mephistoInset : root.cozy ? Theme.u * 2 : frame.inset + Theme.u * (root.gilded ? 4 : 1) + (widgetFrame9Slice.visible ? Theme.u * (root.gilded ? 4 : 3) : 0)
+        x: root.mephisto ? root.mephistoInset : root.cozy ? Theme.u * 3 : frame.inset + Theme.u * (root.gilded ? 4 : 1) + (widgetFrame9Slice.visible ? Theme.u * (root.gilded ? 4 : 3) : 0)
         y: root.mephisto ? root.mephistoInset : root.cozy ? Theme.u * 2 : frame.inset + Theme.u * (root.gilded ? 4 : 1) + (widgetFrame9Slice.visible ? Theme.u * (root.gilded ? 3 : 2) : 0)
         width: root.width - 2 * x
         height: root.titleHeight
-        color: widgetFrame9Slice.visible ? Qt.rgba(0, 0, 0, 0) : root.hell ? (root.active ? Theme.mix(Theme.hellFaceAlt, Theme.hellRim, 0.25) : Theme.hellFace) : root.mephisto ? (root.active ? "#25191b" : "#1c1416") : root.relic ? (root.active ? (Theme.relicDark ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.22) : Theme.title1) : Theme.face) : root.cozy ? Theme.mix(Theme.faceAlt, Theme.accent, root.active ? 0.14 : 0.04) : root.active ? (root.zine ? Theme.title1 : Theme.menuHeader) : Theme.faceAlt
+        color: widgetFrame9Slice.visible ? Qt.rgba(0, 0, 0, 0) : root.hell ? (root.active ? Theme.mix(Theme.hellFaceAlt, Theme.hellRim, 0.25) : Theme.hellFace) : root.mephisto ? (root.active ? "#25191b" : "#1c1416") : root.relic ? (root.active ? (Theme.relicDark ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.22) : Theme.title1) : Theme.face) : root.cozy ? Theme.mix(Theme.faceAlt, Theme.accent, root.active ? 0.18 : 0.06) : root.active ? (root.zine ? Theme.title1 : Theme.menuHeader) : Theme.faceAlt
         // Relic: crimson-to-obsidian (dark) or calm vellum-stone (light); Classic: subtle accent-tinted header gradient
         gradient: (root.relic && root.active && !widgetFrame9Slice.visible)
             ? (Theme.relicDark ? relicGrad : relicLightGrad)
-            : (!root.relic && !root.mephisto && !root.hell && !root.zine && root.active && !widgetFrame9Slice.visible)
+            : (!root.relic && !root.mephisto && !root.hell && !root.zine && !root.cozy && root.active && !widgetFrame9Slice.visible)
                 ? classicGrad
                 : null
         // Crisp 1u top accent highlight on active Classic windows (wallpaper-adaptive)
@@ -195,7 +198,9 @@ Item {
             spacing: Theme.u * 3
 
             PxIcon {
+                visible: !root.cozy
                 name: root.icon
+                pixel: root.compact ? Math.max(1, Theme.u - 1) : Theme.u
                 anchors.verticalCenter: parent.verticalCenter
                 ink: root.hell ? Theme.hellEdge : root.relic ? (Theme.relicDark ? "#090407" : Theme.edge) : Theme.edge
                 fill: root.hell ? Theme.hellTextDim : root.relic ? Theme.relicGold : "#ffffff"
@@ -246,6 +251,31 @@ Item {
                     light: root.relic ? "#faecc8" : Theme.accent3
                     ink: root.relic ? "#090407" : Theme.edge
                     anchors.verticalCenter: parent.verticalCenter
+                }
+            }
+
+            // Cozy widget decorative classic .exe titlebar pips (_, □, ×) when window buttons are off
+            Row {
+                visible: root.cozy && root.titleRow && !root.closable && !root.minimizable && !root.maximizable
+                spacing: Math.max(2, Theme.u)
+                anchors.verticalCenter: parent.verticalCenter
+                Repeater {
+                    model: ["minimize", "maximize", "close"]
+                    PxBox {
+                        required property string modelData
+                        width: Math.max(12, root.titleHeight - Theme.u * 4)
+                        height: width
+                        flat: true
+                        outline: true
+                        edgeColor: Theme.edge
+                        color: Theme.mix(Theme.face, Theme.hi, 0.14)
+                        PxIcon {
+                            anchors.centerIn: parent
+                            name: parent.modelData
+                            pixel: Math.max(1, Math.floor(Theme.u * 0.5))
+                            ink: Theme.textDim
+                        }
+                    }
                 }
             }
 
