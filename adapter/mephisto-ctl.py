@@ -130,6 +130,28 @@ def main() -> int:
                 return 2
         elif args.name == "session-quit" and args.value in ("skip", "skip-confirmation"):
             message["skip_confirmation"] = True
+        elif args.name == "submap":
+            message["name"] = args.value
+        elif args.name == "window-set-region":
+            message["region"] = args.value
+        elif args.name.startswith("effect-") and args.name.endswith("-set"):
+            message["name"] = args.value
+        elif args.name.startswith("effect-") and args.name.endswith("-cycle"):
+            message["pool"] = args.value
+        elif args.name == "output-sdr-white":
+            try:
+                message["nits"] = int(args.value)
+            except ValueError:
+                print("output-sdr-white needs numeric nits", file=sys.stderr)
+                return 2
+        elif args.name == "column-focus-tab":
+            try:
+                message["index"] = int(args.value)
+            except ValueError:
+                print("column-focus-tab needs numeric index", file=sys.stderr)
+                return 2
+        elif args.name in ("screencast-set-output", "output-toggle", "output-enable", "output-disable", "dpms-off", "dpms-on"):
+            message["output"] = args.value
         else:
             message["value"] = args.value
     if args.layout is not None:
