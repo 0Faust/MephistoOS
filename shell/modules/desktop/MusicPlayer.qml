@@ -16,9 +16,24 @@ Item {
     property real pos: 0
     readonly property bool playing: !!p && p.isPlaying
     readonly property bool live: visible && !Shell.hiddenScreen(screenName)
+    property int eqTick: 0
 
-    implicitWidth: Theme.u * 150
-    implicitHeight: Theme.u * 44
+    function fmtTime(sec) {
+        const s = Math.max(0, Math.floor(Number(sec) || 0));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return m + ":" + (r < 10 ? "0" : "") + r;
+    }
+
+    implicitWidth: Theme.u * 156
+    implicitHeight: Theme.u * 48
+
+    Timer {
+        interval: 220
+        running: root.visible && root.playing && root.live && !Motion.still && !Theme.hell
+        repeat: true
+        onTriggered: root.eqTick = (root.eqTick + 1) % 64
+    }
 
     Timer {
         interval: 1000
@@ -138,33 +153,8 @@ Item {
                 color: Theme.hell ? Theme.hellTextDim : Theme.textDim
                 elide: Text.ElideRight
             }
-            PxBox {
-                width: parent.width
-                height: Theme.u * 5
-                sunken: true
-                hell: Theme.hell
-                color: Theme.hell ? Theme.hellSunken : Theme.sunken
-                Rectangle {
-                    height: parent.height
-                    width: root.p && root.p.length > 0 ? parent.width * Math.min(1, root.pos / root.p.length) : 0
-                    color: Theme.hell ? Theme.hellBlood : Theme.relic ? Theme.relicCrimson : Theme.accent
-                    gradient: !Theme.hell && !Theme.relic ? musicGrad : null
-                    Gradient {
-                        id: musicGrad
-                        orientation: Gradient.Horizontal
-                        GradientStop { position: 0.0; color: Theme.accent }
-                        GradientStop { position: 1.0; color: Theme.accent2 }
-                    }
-                    Rectangle {
-                        visible: !Theme.hell && parent.width >= Theme.u
-                        x: parent.width - Theme.u
-                        width: Theme.u
-                        height: parent.height
-                        color: Theme.relic ? Theme.relicGold : Theme.mix(Theme.accent2, "#ffffff", 0.5)
-                    }
-                }
-            }
             Row {
+                width: parent.width
                 spacing: Theme.u * 2
                 PxButton {
                     compact: true
@@ -186,6 +176,82 @@ Item {
                     icon: "next"
                     iconPixel: Math.max(1, Theme.u - 1)
                     onClicked: root.p.next()
+                }
+                Item {
+                    width: Math.max(0, parent.width - Theme.u * 66)
+                    height: 1
+                }
+                // Compact live 6-bar mini pixel equalizer (wallpaper-adaptive accent -> accent2)
+                Row {
+                    visible: !Theme.hell
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: Math.max(1, Theme.u)
+                    height: Theme.u * 10
+                    Repeater {
+                        model: 6
+                        Item {
+                            id: eqBar
+                            required property int index
+                            readonly property int level: root.playing
+                                ? 2 + Math.floor(Math.abs(Math.sin(root.eqTick * 0.45 + index * 1.15) * 4.5 + Math.cos(root.eqTick * 0.28 - index * 0.8) * 1.5))
+                                : 1
+                            readonly property int segs: Math.max(1, Math.min(5, level))
+                            width: Theme.u * 2
+                            height: parent.height
+                            Column {
+                                anchors.bottom: parent.bottom
+                                spacing: 1
+                                Repeater {
+                                    model: eqBar.segs
+                                    Rectangle {
+                                        required property int index
+                                        width: eqBar.width
+                                        height: Math.max(2, Theme.u)
+                                        color: Theme.mix(Theme.accent2, Theme.accent, index / 4)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            Row {
+                width: parent.width
+                spacing: Theme.u * 3
+                PxBox {
+                    width: parent.width - (timeLbl.visible ? timeLbl.implicitWidth + parent.spacing : 0)
+                    anchors.verticalCenter: parent.verticalCenter
+                    height: Theme.u * 4
+                    sunken: true
+                    hell: Theme.hell
+                    color: Theme.hell ? Theme.hellSunken : Theme.sunken
+                    Rectangle {
+                        height: parent.height
+                        width: root.p && root.p.length > 0 ? parent.width * Math.min(1, root.pos / root.p.length) : 0
+                        color: Theme.hell ? Theme.hellBlood : Theme.relic ? Theme.relicCrimson : Theme.accent
+                        gradient: !Theme.hell && !Theme.relic ? musicGrad : null
+                        Gradient {
+                            id: musicGrad
+                            orientation: Gradient.Horizontal
+                            GradientStop { position: 0.0; color: Theme.accent }
+                            GradientStop { position: 1.0; color: Theme.accent2 }
+                        }
+                        Rectangle {
+                            visible: !Theme.hell && parent.width >= Theme.u
+                            x: parent.width - Theme.u
+                            width: Theme.u
+                            height: parent.height
+                            color: Theme.relic ? Theme.relicGold : Theme.mix(Theme.accent2, "#ffffff", 0.55)
+                        }
+                    }
+                }
+                PxText {
+                    id: timeLbl
+                    visible: !Theme.hell && !!root.p && root.p.length > 0
+                    anchors.verticalCenter: parent.verticalCenter
+                    kind: "tiny"
+                    dim: true
+                    text: root.fmtTime(root.pos) + " / " + root.fmtTime(root.p ? root.p.length : 0)
                 }
             }
         }

@@ -51,13 +51,28 @@ Item {
     // (Components, not inline `component`s: those can't see this file's ids)
     Component {
         id: timeText
-        PxText {
-            text: I18n.time(clock.date, root.seconds)
-            font.family: Theme.fontTitle
-            font.pixelSize: root.timePx
-            color: Theme.relic ? Theme.relicInk : Theme.dark ? Theme.text : Theme.edge
-            style: Theme.relic && !Theme.relicDark ? Text.Normal : Text.Outline
-            styleColor: Theme.relic ? "#5a1420" : Qt.alpha(Theme.accent, 0.6)
+        Item {
+            implicitWidth: mainTime.implicitWidth
+            implicitHeight: mainTime.implicitHeight
+            // Crisp 1u pixel drop shadow in Classic (razor-sharp like the mockup, no fuzzy outline)
+            PxText {
+                visible: !Theme.relic && !Theme.hell && Theme.dark
+                x: Theme.u
+                y: Theme.u
+                text: mainTime.text
+                font.family: mainTime.font.family
+                font.pixelSize: mainTime.font.pixelSize
+                color: Theme.edge
+            }
+            PxText {
+                id: mainTime
+                text: I18n.time(clock.date, root.seconds)
+                font.family: Theme.fontTitle
+                font.pixelSize: root.timePx
+                color: Theme.relic ? Theme.relicInk : Theme.dark ? Theme.text : Theme.edge
+                style: Theme.relic && !Theme.relicDark ? Text.Normal : (!Theme.relic && !Theme.hell && Theme.dark) ? Text.Normal : Text.Outline
+                styleColor: Theme.relic ? "#5a1420" : Qt.alpha(Theme.accent, 0.6)
+            }
         }
     }
     Item {
@@ -125,6 +140,7 @@ Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     spacing: Theme.u * 3
                     PxIcon {
+                        visible: Theme.relic
                         anchors.verticalCenter: parent.verticalCenter
                         name: Theme.relic ? "sparkle" : "heart"
                         ink: Theme.relic ? "#090407" : (Theme.dark ? Theme.text : Theme.edge)
@@ -180,6 +196,7 @@ Item {
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: Theme.u * 3
                 PxIcon {
+                    visible: Theme.relic
                     anchors.verticalCenter: parent.verticalCenter
                     name: Theme.relic ? "sparkle" : "heart"
                     ink: Theme.relic ? "#090407" : (Theme.dark ? Theme.text : Theme.edge)

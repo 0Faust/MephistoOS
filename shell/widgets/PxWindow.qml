@@ -31,6 +31,7 @@ Item {
     property bool maximizable: false
     property bool translucent: true
     property bool compact: false
+    property bool cozy: false
     property int cornerStep: 0
     property bool decor: true
     property bool titleRow: true           // false: the bar is bare, the host draws its own (the Halo)
@@ -66,6 +67,34 @@ Item {
         loColor: root.hell ? Theme.hellLo : Theme.lo
         shadow: root.shadow
         shadowColor: root.hell ? Qt.alpha(Theme.shadow, Theme.shadowAlpha) : Theme.popShadow
+    }
+    // Cozy stepped-corner Classic desktop widgets: soft inner top rim + subtle pixel weave texture (wallpaper-adaptive)
+    Rectangle {
+        visible: root.cozy && root.cornerStep > 0 && frame.visible && root.width > Theme.u * 12
+        x: root.cornerStep * 2
+        y: Theme.u
+        width: Math.max(0, root.width - root.cornerStep * 4)
+        height: Theme.u
+        color: Theme.mix(Theme.hi, Theme.accent, root.active ? 0.22 : 0.08)
+    }
+    Rectangle {
+        visible: root.cozy && root.cornerStep > 0 && frame.visible && root.width > Theme.u * 12
+        x: root.cornerStep * 2
+        y: root.height - Theme.u * 2
+        width: Math.max(0, root.width - root.cornerStep * 4)
+        height: Theme.u
+        color: Theme.lo
+    }
+    Image {
+        visible: root.cozy && frame.visible && root.bodyColor.a > 0 && root.width >= 48 && root.height >= 40
+        anchors.fill: parent
+        anchors.margins: Theme.u * 2
+        source: visible ? Qt.resolvedUrl("../assets/classic/widget_weave.png") : ""
+        sourceSize: Qt.size(32, 32)
+        fillMode: Image.Tile
+        opacity: 0.06
+        smooth: false
+        mipmap: false
     }
     MephistoFrame {
         id: mephistoFrame
@@ -103,12 +132,23 @@ Item {
         Rectangle {
             visible: !root.relic && !root.mephisto && !root.hell && !root.zine && root.active && root.titleRow && !widgetFrame9Slice.visible
             height: Math.max(1, Theme.u / 2)
-            color: Theme.accent
-            opacity: 0.85
+            color: root.cozy ? Theme.mix(Theme.hi, Theme.accent, 0.45) : Theme.accent
+            opacity: root.cozy ? 0.9 : 0.85
             anchors {
                 left: parent.left
                 right: parent.right
                 top: parent.top
+            }
+        }
+        // Cozy widget titlebar recessed bottom seam
+        Rectangle {
+            visible: root.cozy && root.titleRow && !widgetFrame9Slice.visible
+            height: Math.max(1, Theme.u / 2)
+            color: Theme.edge
+            anchors {
+                left: parent.left
+                right: parent.right
+                bottom: parent.bottom
             }
         }
         // Forged iron top highlight & bottom seam on Mephisto title plate
