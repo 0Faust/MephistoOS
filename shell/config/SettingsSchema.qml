@@ -775,7 +775,6 @@ JsonAdapter {
         property int mouseRate: 0           // motion reports a second in games: 0 = the mouse as it is | 1000 | 2000 | 4000
         property string mouseDevice: ""     // a part of the mouse's /dev/input/by-id name ("" = the first USB mouse)
         property bool tuneNotes: true       // a new Steam game gets its note: Proton and launch options (services/GameTune)
-        property int backgroundFps: 30      // not supported by Umbriel yet: would cap the other screens' redraw rate in games (0 = as they are)
         property bool tearing: true         // a fullscreen game's frames may tear instead of waiting for vblank (Shell.gaming → output tearing)
         property bool pointerLock: true     // the pointer stays in game windows (Umbriel confine_pointer window rule; mephisto-game-mode.py)
         property bool gpuClocks: true       // NVIDIA: the graphics clock kept up while a game runs (mephisto-game-mode.py → scripts/gpu-clocks-setup.sh's helper)

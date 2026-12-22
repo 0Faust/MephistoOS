@@ -14,7 +14,6 @@ While a game runs (or esports is on), also applies the game settings and puts th
   - gaming.scx: scx_loader switches the running scheduler to gaming mode (or starts scx_lavd)
   - gaming.pointerLock: an Umbriel window rule with confine_pointer for the game windows
   - game-stretch.py for a 4:3 CS2 window on XWayland
-  (gaming.backgroundFps has no Umbriel counterpart yet.)
 
   mephisto-game-mode.py --focus-watch   keeps Config.system.focusBoost running: the focused window's
                                         processes run a few nice steps higher, back when focus leaves.

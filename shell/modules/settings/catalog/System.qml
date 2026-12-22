@@ -376,25 +376,12 @@ CatPage {
     }
     // the game boost (mephisto-game-mode.py): the game may tear (Shell.gaming), the pointer
     // stays in game windows (Umbriel confine_pointer rule), the NVIDIA clock and scx_loader
-    // switch for the game; background frame cap is not supported by Umbriel yet
+    // switch for the game
     CatGroup {
         name: "games-background"
         title: I18n.t("Во время игры", "While a game runs")
         icon: "gamepad"
         present: Niri.nativeMinimize || ScreenTune.nvidia
-        CatChoice {
-            present: Niri.nativeMinimize
-            label: I18n.t("Фон во время игры", "The rest while gaming")
-            hint: I18n.t("Пока идёт игра, другие экраны рисуются реже — видеокарта остаётся игре.", "While a game runs, other screens draw less often, leaving the GPU to the game.")
-            model: [
-                {"label": I18n.t("как есть", "as is"), "value": 0},
-                {"label": "30", "value": 30},
-                {"label": "60", "value": 60},
-                {"label": "120", "value": 120}
-            ]
-            currentValue: Config.gaming.backgroundFps
-            onActivated: v => Config.gaming.backgroundFps = v
-        }
         CatToggle {
             present: Niri.nativeMinimize
             label: I18n.t("Разрыв кадра", "Tearing")
