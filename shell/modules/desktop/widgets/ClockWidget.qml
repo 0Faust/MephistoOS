@@ -39,7 +39,7 @@ Item {
     // "понедельник, 5 октября" ("d MMMM" keeps the month's genitive in Russian)
     readonly property string dateText: locale.toString(clock.date, I18n.english ? "dddd, MMMM d" : "dddd, d MMMM")
     readonly property string shortDate: locale.toString(clock.date, I18n.english ? "ddd, MMM d" : "ddd, d MMM")
-    readonly property int timePx: Theme.fontPx(size === "s" ? 32 : size === "l" ? 76 : 54, Theme.fontTitle)
+    readonly property int timePx: Theme.fontPx(size === "s" ? 32 : size === "l" ? (Theme.relic ? 76 : 62) : 54, Theme.fontTitle)
 
     SystemClock {
         id: clock
@@ -182,32 +182,96 @@ Item {
             }
         }
 
-        // L: big time, the date, the weather in words
+        // L: balanced 2-column cozy layout in Classic (matching approved mockup), stacked in Relic
         Column {
             id: lCol
             visible: root.size === "l"
             spacing: Theme.u * 3
+
+            // Classic cozy L: big crisp time + date on left, 16-bit weather icon + temp on right, subtle footer below
+            Row {
+                visible: !Theme.relic
+                anchors.horizontalCenter: parent.horizontalCenter
+                spacing: Theme.u * 8
+                Column {
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: Theme.u * 2
+                    Loader {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        sourceComponent: timeText
+                    }
+                    PxText {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: root.dateText
+                        kind: "title"
+                        dim: true
+                        color: Theme.textDim
+                    }
+                }
+                Column {
+                    visible: root.weatherOn
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: Theme.u * 2
+                    PxWeather {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        code: root.wxCode
+                        day: root.wxDay
+                        pixel: Theme.u * 2
+                        artPx: Math.max(1, Math.round(52 * Theme.u / 2))
+                        ink: Theme.dark ? Theme.text : Theme.edge
+                        fill: Theme.accent
+                        light: "#ffffff"
+                        fill2: Theme.accent2
+                        fill3: Theme.accent3
+                        body: Theme.dark ? Theme.faceAlt : Theme.sunken
+                    }
+                    PxText {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: Forecast.deg(root.wx.temp)
+                        kind: "title"
+                        font.bold: true
+                        color: Theme.text
+                    }
+                }
+            }
+            Rectangle {
+                visible: !Theme.relic && root.weatherOn
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: Math.max(Theme.u * 136, lFooter.implicitWidth)
+                height: Math.max(1, Theme.u / 2)
+                color: Qt.alpha(Theme.text, 0.16)
+            }
+            PxText {
+                id: lFooter
+                visible: !Theme.relic && root.weatherOn
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: Forecast.words(root.wx.code) + " · " + I18n.t("ветер ", "wind ") + Math.round(root.wx.wind || 0) + I18n.t(" м/с", " m/s") + " · ↑" + Forecast.deg(root.wx.max) + " ↓" + Forecast.deg(root.wx.min)
+                kind: "tiny"
+                dim: true
+            }
+
+            // Relic L: centered time, date with sparkle, bronze/gold rule, and full weather row
             Loader {
                 id: lTime
+                visible: Theme.relic
                 anchors.horizontalCenter: parent.horizontalCenter
                 sourceComponent: timeText
             }
             Row {
+                visible: Theme.relic
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: Theme.u * 3
                 PxIcon {
-                    visible: Theme.relic
                     anchors.verticalCenter: parent.verticalCenter
-                    name: Theme.relic ? "sparkle" : "heart"
-                    ink: Theme.relic ? "#090407" : (Theme.dark ? Theme.text : Theme.edge)
-                    fill: Theme.relic ? Theme.relicGold : Theme.accent
-                    light: Theme.relic ? "#faecc8" : "#ffffff"
+                    name: "sparkle"
+                    ink: "#090407"
+                    fill: Theme.relicGold
+                    light: "#faecc8"
                 }
                 PxText {
                     text: root.dateText
                     kind: "title"
-                    dim: !Theme.relic
-                    color: Theme.relic ? Theme.relicInkDim : Theme.textDim
+                    color: Theme.relicInkDim
                 }
             }
             // clean crisp pixel rule in Relic (no crooked cross PNG)
@@ -230,21 +294,8 @@ Item {
                     color: Theme.relicGold
                 }
             }
-            Row {
-                visible: !Theme.relic && root.weatherWanted
-                anchors.horizontalCenter: parent.horizontalCenter
-                spacing: Theme.u * 2
-                Repeater {
-                    model: Math.max(4, Math.floor(lTime.width / (Theme.u * 4)))
-                    Rectangle {
-                        width: Theme.u * 2
-                        height: Theme.u
-                        color: Qt.alpha(Theme.text, 0.25)
-                    }
-                }
-            }
             Item {
-                visible: root.weatherWanted
+                visible: Theme.relic && root.weatherWanted
                 anchors.horizontalCenter: parent.horizontalCenter
                 implicitWidth: Math.max(Theme.u * 140, weatherRow.implicitWidth)
                 implicitHeight: Math.max(Theme.u * 26, weatherRow.implicitHeight)
@@ -259,12 +310,12 @@ Item {
                         day: root.wxDay
                         pixel: Theme.u * 3
                         artPx: Math.max(1, Math.round(76 * Theme.u / 2))
-                        ink: Theme.relic ? "#090407" : (Theme.dark ? Theme.text : Theme.edge)
-                        fill: Theme.relic ? "#e5c9a8" : Theme.accent
-                        light: Theme.relic ? "#e5c9a8" : "#ffffff"
-                        fill2: Theme.relic ? Theme.relicGold : Theme.accent2
-                        fill3: Theme.relic ? "#e5b34b" : Theme.accent3
-                        body: Theme.relic ? "#9e7b56" : (Theme.dark ? Theme.faceAlt : Theme.sunken)
+                        ink: "#090407"
+                        fill: "#e5c9a8"
+                        light: "#e5c9a8"
+                        fill2: Theme.relicGold
+                        fill3: "#e5b34b"
+                        body: "#9e7b56"
                     }
                     Column {
                         anchors.verticalCenter: parent.verticalCenter
@@ -273,7 +324,7 @@ Item {
                             text: Forecast.deg(root.wx.temp) + "  " + Forecast.words(root.wx.code)
                             kind: "title"
                             font.bold: true
-                            color: Theme.relic ? Theme.relicInk : Theme.text
+                            color: Theme.relicInk
                         }
                         PxText {
                             text: I18n.t("ощущается ", "feels like ") + Forecast.deg(root.wx.feels) + " · " + I18n.t("ветер ", "wind ") + Math.round(root.wx.wind || 0) + I18n.t(" м/с", " m/s")

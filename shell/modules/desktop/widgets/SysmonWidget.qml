@@ -248,6 +248,7 @@ Item {
     ]
     readonly property string labelFont: Theme.hell ? Theme.fontHellText : Theme.fontBody
     readonly property int labelPx: Theme.hell ? Theme.hellTextPx(Theme.fs) : Theme.sizeBody
+    readonly property bool cozyCompact: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine
     function labelOf(r) {
         // hell: the reading's plain name first, the circle's word after it (HellLook.label)
         return Theme.hell ? HellLook.label(r.id, r.k) : r.k;
@@ -288,7 +289,7 @@ Item {
         id: col
         visible: root.size !== "s"
         width: parent.width
-        spacing: Theme.u * 3
+        spacing: root.cozyCompact ? Theme.u * 2 : Theme.u * 3
 
         Repeater {
             model: root.readings.length
@@ -298,7 +299,70 @@ Item {
                 readonly property var modelData: root.readings[index]
                 width: col.width
                 spacing: Theme.u
+                // Classic cozy mockup: compact single-line horizontal row (LABEL | chunky segmented bar | VALUE)
                 Row {
+                    visible: root.cozyCompact
+                    width: parent.width
+                    spacing: Theme.u * 3
+                    PxText {
+                        width: Theme.u * 26
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: r.modelData.id === "gpu2" ? "iGPU" : r.modelData.k
+                        color: Theme.text
+                        elide: Text.ElideRight
+                        font {
+                            bold: true
+                            family: root.labelFont
+                            pixelSize: root.labelPx
+                        }
+                    }
+                    PxBox {
+                        width: Math.max(Theme.u * 32, parent.width - Theme.u * 26 - Theme.u * 40 - parent.spacing * 2)
+                        height: Theme.u * 7
+                        anchors.verticalCenter: parent.verticalCenter
+                        flat: true
+                        outline: true
+                        edgeColor: Theme.edge
+                        color: Theme.sunken
+                        Row {
+                            spacing: Math.max(1, Theme.u / 2)
+                            anchors {
+                                fill: parent
+                                margins: Math.max(1, Theme.u / 2)
+                            }
+                            Repeater {
+                                model: 14
+                                Rectangle {
+                                    required property int index
+                                    readonly property bool lit: index < Math.round(r.modelData.v * 14)
+                                    width: parent ? (parent.width - 13 * parent.spacing) / 14 : 0
+                                    height: parent ? parent.height : 0
+                                    color: !lit ? Theme.mix(Theme.sunken, Theme.face, 0.35) : Theme.mix(Theme.accent, Theme.accent2, index / 13)
+                                    Rectangle {
+                                        visible: parent.lit
+                                        width: parent.width
+                                        height: Math.max(1, Theme.u / 2)
+                                        color: "#ffffff"
+                                        opacity: 0.3
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    PxText {
+                        width: Theme.u * 40
+                        anchors.verticalCenter: parent.verticalCenter
+                        horizontalAlignment: Text.AlignRight
+                        text: r.modelData.t
+                        font.family: root.labelFont
+                        font.pixelSize: root.labelPx
+                        color: Theme.text
+                        elide: Text.ElideLeft
+                    }
+                }
+                // Non-cozy skins (Hell, Relic, Mephisto, Zine): stacked label + full-width meter
+                Row {
+                    visible: !root.cozyCompact
                     width: parent.width
                     PxText {
                         width: parent.width / 2
@@ -320,6 +384,7 @@ Item {
                     }
                 }
                 PxBox {
+                    visible: !root.cozyCompact
                     width: parent.width
                     height: Theme.u * 7
                     sunken: true
@@ -337,7 +402,7 @@ Item {
                                 width: parent ? (parent.width - 15 * parent.spacing) / 16 : 0
                                 height: parent ? parent.height : 0
                                 opacity: lit || Theme.relic || !Theme.hell ? 1 : 0
-                                // hell: dried blood along the meter; classic: wallpaper-adaptive accent -> accent2 over subtle empty slots
+                                // hell: dried blood along the meter; relic: crimson -> gold; others: accent -> accent2
                                 color: !lit ? (Theme.relic ? (Theme.relicDark ? "#261016" : Qt.alpha(Theme.lo, 0.55)) : !Theme.hell ? Theme.mix(Theme.sunken, Theme.face, 0.42) : Theme.sunken) : Theme.relic ? Theme.mix(Theme.relicCrimson, Theme.relicGold, index / 15) : !Theme.hell ? Theme.mix(Theme.accent, Theme.accent2, index / 15) : index === Math.round(r.modelData.v * 16) - 1 && r.modelData.v > 0.8 ? Theme.hellAccent : Theme.hellBlood
                                 Rectangle {
                                     visible: (Theme.relic || !Theme.hell) && parent.lit
@@ -350,10 +415,10 @@ Item {
                         }
                     }
                 }
-                // L: the last minute, a column every 2 s, the newest on the right
+                // L: the last minute, a column every 2 s, the newest on the right (kept for non-cozy skins)
                 Item {
                     id: hist
-                    visible: root.size === "l" && !!r.modelData.hist
+                    visible: !root.cozyCompact && root.size === "l" && !!r.modelData.hist
                     readonly property var values: r.modelData.hist === "gpu" ? root.gpuHist : root.cpuHist
                     readonly property real colW: (width - (root.histLen - 1) * Math.max(1, Theme.u / 2)) / root.histLen
                     width: parent.width

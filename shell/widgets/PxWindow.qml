@@ -68,22 +68,16 @@ Item {
         shadow: root.shadow
         shadowColor: root.hell ? Qt.alpha(Theme.shadow, Theme.shadowAlpha) : Theme.popShadow
     }
-    // Cozy stepped-corner Classic desktop widgets: soft inner top rim + subtle pixel weave texture (wallpaper-adaptive)
-    Rectangle {
+    // Cozy stepped-corner Classic desktop widgets: full 4-sided inner bevel rim + soft vertical pixel weave (wallpaper-adaptive)
+    PxBox {
         visible: root.cozy && root.cornerStep > 0 && frame.visible && root.width > Theme.u * 12
-        x: root.cornerStep * 2
-        y: Theme.u
-        width: Math.max(0, root.width - root.cornerStep * 4)
-        height: Theme.u
-        color: Theme.mix(Theme.hi, Theme.accent, root.active ? 0.22 : 0.08)
-    }
-    Rectangle {
-        visible: root.cozy && root.cornerStep > 0 && frame.visible && root.width > Theme.u * 12
-        x: root.cornerStep * 2
-        y: root.height - Theme.u * 2
-        width: Math.max(0, root.width - root.cornerStep * 4)
-        height: Theme.u
-        color: Theme.lo
+        anchors.fill: parent
+        anchors.margins: Theme.u
+        cornerStep: root.cornerStep
+        outline: true
+        flat: true
+        color: Qt.rgba(0, 0, 0, 0)
+        edgeColor: Theme.mix(Theme.hi, Theme.accent, root.active ? 0.28 : 0.12)
     }
     Image {
         visible: root.cozy && frame.visible && root.bodyColor.a > 0 && root.width >= 48 && root.height >= 40
@@ -92,7 +86,7 @@ Item {
         source: visible ? Qt.resolvedUrl("../assets/classic/widget_weave.png") : ""
         sourceSize: Qt.size(32, 32)
         fillMode: Image.Tile
-        opacity: 0.06
+        opacity: 0.14
         smooth: false
         mipmap: false
     }
@@ -117,11 +111,11 @@ Item {
 
     Rectangle {
         id: bar
-        x: root.mephisto ? root.mephistoInset : frame.inset + Theme.u * (root.gilded ? 4 : 1) + (widgetFrame9Slice.visible ? Theme.u * (root.gilded ? 4 : 3) : 0)
-        y: root.mephisto ? root.mephistoInset : frame.inset + Theme.u * (root.gilded ? 4 : 1) + (widgetFrame9Slice.visible ? Theme.u * (root.gilded ? 3 : 2) : 0)
+        x: root.mephisto ? root.mephistoInset : root.cozy ? Theme.u * 2 : frame.inset + Theme.u * (root.gilded ? 4 : 1) + (widgetFrame9Slice.visible ? Theme.u * (root.gilded ? 4 : 3) : 0)
+        y: root.mephisto ? root.mephistoInset : root.cozy ? Theme.u * 2 : frame.inset + Theme.u * (root.gilded ? 4 : 1) + (widgetFrame9Slice.visible ? Theme.u * (root.gilded ? 3 : 2) : 0)
         width: root.width - 2 * x
         height: root.titleHeight
-        color: widgetFrame9Slice.visible ? Qt.rgba(0, 0, 0, 0) : root.hell ? (root.active ? Theme.mix(Theme.hellFaceAlt, Theme.hellRim, 0.25) : Theme.hellFace) : root.mephisto ? (root.active ? "#25191b" : "#1c1416") : root.relic ? (root.active ? (Theme.relicDark ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.22) : Theme.title1) : Theme.face) : root.active ? (root.zine ? Theme.title1 : Theme.menuHeader) : Theme.faceAlt
+        color: widgetFrame9Slice.visible ? Qt.rgba(0, 0, 0, 0) : root.hell ? (root.active ? Theme.mix(Theme.hellFaceAlt, Theme.hellRim, 0.25) : Theme.hellFace) : root.mephisto ? (root.active ? "#25191b" : "#1c1416") : root.relic ? (root.active ? (Theme.relicDark ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.22) : Theme.title1) : Theme.face) : root.cozy ? Theme.mix(Theme.faceAlt, Theme.accent, root.active ? 0.14 : 0.04) : root.active ? (root.zine ? Theme.title1 : Theme.menuHeader) : Theme.faceAlt
         // Relic: crimson-to-obsidian (dark) or calm vellum-stone (light); Classic: subtle accent-tinted header gradient
         gradient: (root.relic && root.active && !widgetFrame9Slice.visible)
             ? (Theme.relicDark ? relicGrad : relicLightGrad)
