@@ -29,7 +29,18 @@ jobs:
       - name: JavaScript syntax (node)
         run: |
           command -v node >/dev/null || exit 0
-          find shell -name '*.js' -not -path '*/tests/*' -print0 | xargs -0 -n1 -I{} node --check "{}"
+          # QML-JS files start with `.pragma library`; it is a QML directive, not Node syntax.
+          tmpd="$(mktemp -d)"
+          trap 'rm -rf "$tmpd"' EXIT
+          fail=0
+          while IFS= read -r -d '' f; do
+            sed '/^[[:space:]]*\.pragma[[:space:]]/d' "$f" > "$tmpd/check.js"
+            if ! node --check "$tmpd/check.js"; then
+              echo "JavaScript syntax error in $f"
+              fail=1
+            fi
+          done < <(find shell -name '*.js' -not -path '*/tests/*' -print0)
+          exit "$fail"
       - name: Unit tests
         run: python3 -m unittest discover -s shell/tests -p 'test_*.py' -v
       - name: Screenshot keys check
