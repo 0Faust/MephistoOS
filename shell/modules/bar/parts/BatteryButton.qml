@@ -21,6 +21,7 @@ PxButton {
     property bool above: true
     readonly property bool hell: Theme.realm === "hell"
     readonly property bool mephistoHearts: Theme.mephisto && !hell && !barInk
+    readonly property bool cozyBattery: !mephistoHearts && !hell && !Theme.relic && !barInk && !Theme.zine
     readonly property bool mephistoAnim: mephistoHearts && Config.appearance.mephistoAnim !== false && !Motion.still
     readonly property real mephistoPs: Theme.artScaleV5(Screen.devicePixelRatio)
     readonly property int mephistoHeartW: Math.round(28 * mephistoPs)
@@ -37,7 +38,7 @@ PxButton {
     icon: ""
     text: ""
     checked: pop.visible
-    implicitWidth: (mephistoHearts ? mephistoRow.width : hearts.width) + (pct.visible ? pct.implicitWidth + Theme.u * 2 : 0) + (!mephistoHearts && bolt.visible ? bolt.width + Theme.u * 2 : 0) + (mephistoHearts && mephistoRune.visible ? mephistoRune.width + Theme.u : 0) + (!mephistoHearts && saverIco.visible ? saverIco.width + Theme.u * 2 : 0) + (hpad >= 0 ? hpad : Theme.u * 6)
+    implicitWidth: (mephistoHearts ? mephistoRow.width : cozyBattery ? cozyBatt.width : hearts.width) + (pct.visible ? pct.implicitWidth + Theme.u * 2 : 0) + (!mephistoHearts && bolt.visible ? bolt.width + Theme.u * 2 : 0) + (mephistoHearts && mephistoRune.visible ? mephistoRune.width + Theme.u : 0) + (!mephistoHearts && saverIco.visible ? saverIco.width + Theme.u * 2 : 0) + (hpad >= 0 ? hpad : Theme.u * 6)
     onClicked: pop.toggle()
     onMiddleClicked: if (Power.profilesAvailable)
         Power.setProfile(root.saver ? "balanced" : "power-saver")
@@ -113,9 +114,53 @@ PxButton {
                 mipmap: false
             }
         }
+        // Classic Cozy: sleek 5-cell pixel battery icon (wallpaper-adaptive, zero hearts)
+        Item {
+            id: cozyBatt
+            visible: root.cozyBattery
+            width: Theme.u * 15
+            height: Theme.u * 8
+            anchors.verticalCenter: parent.verticalCenter
+            opacity: root.blink ? blinker.value : 1
+            // Outer pixel battery shell
+            Rectangle {
+                x: 0
+                y: 0
+                width: parent.width - Theme.u
+                height: parent.height
+                color: Theme.sunken
+                border.width: Math.max(1, Theme.u / 2)
+                border.color: root.low ? Theme.danger : Theme.mix(Theme.text, Theme.accent, 0.35)
+                Row {
+                    spacing: 1
+                    anchors {
+                        fill: parent
+                        margins: Theme.u
+                    }
+                    Repeater {
+                        model: 5
+                        Rectangle {
+                            required property int index
+                            readonly property bool lit: index < Math.round((Power.percent / 100) * 5)
+                            width: parent ? Math.max(1, (parent.width - 4) / 5) : 0
+                            height: parent ? parent.height : 0
+                            color: !lit ? Theme.mix(Theme.sunken, Theme.face, 0.25) : root.low ? Theme.danger : Theme.mix(Theme.accent, Theme.accent2, index / 4)
+                        }
+                    }
+                }
+            }
+            // Battery positive terminal nub
+            Rectangle {
+                x: parent.width - Theme.u
+                width: Theme.u
+                height: Theme.u * 4
+                anchors.verticalCenter: parent.verticalCenter
+                color: root.low ? Theme.danger : Theme.mix(Theme.text, Theme.accent, 0.35)
+            }
+        }
         PxHearts {
             id: hearts
-            visible: !root.mephistoHearts
+            visible: !root.mephistoHearts && !root.cozyBattery
             anchors.verticalCenter: parent.verticalCenter
             count: 5
             pixel: Math.max(1, Theme.u - 1)
@@ -280,8 +325,42 @@ PxButton {
                             }
                         }
                     }
+                    // Classic Cozy: crisp 10-segment pixel battery meter in popup (no hearts)
+                    Rectangle {
+                        visible: root.cozyBattery
+                        width: Theme.u * 72
+                        height: Theme.u * 9
+                        anchors.verticalCenter: parent.verticalCenter
+                        color: Theme.edge
+                        border.width: 1
+                        border.color: Theme.edge
+                        Row {
+                            spacing: 1
+                            anchors {
+                                fill: parent
+                                margins: 1
+                            }
+                            Repeater {
+                                model: 10
+                                Rectangle {
+                                    required property int index
+                                    readonly property bool lit: index < Math.round((Power.percent / 100) * 10)
+                                    width: parent ? (parent.width - 9) / 10 : 0
+                                    height: parent ? parent.height : 0
+                                    color: !lit ? Theme.mix(Theme.sunken, Theme.face, 0.22) : root.low ? Theme.danger : Theme.mix(Theme.accent, Theme.accent2, index / 9)
+                                    Rectangle {
+                                        visible: parent.lit
+                                        width: parent.width
+                                        height: 1
+                                        color: "#ffffff"
+                                        opacity: 0.35
+                                    }
+                                }
+                            }
+                        }
+                    }
                     PxHearts {
-                        visible: !root.mephistoHearts
+                        visible: !root.mephistoHearts && !root.cozyBattery
                         anchors.verticalCenter: parent.verticalCenter
                         count: 10
                         pixel: Theme.u

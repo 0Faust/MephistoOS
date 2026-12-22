@@ -170,10 +170,26 @@ PxBox {
         const it = col.children[current];
         colView.contentY = Math.max(0, Math.min(colView.contentHeight - colView.height, it.y < colView.contentY ? it.y : it.y + it.height > colView.contentY + colView.height ? it.y + it.height - colView.height : colView.contentY));
     }
-    color: Qt.alpha(Theme.menuSurface, prefs.alpha)
-    edgeColor: Theme.relic ? Theme.edge : Theme.menuBorder
+    readonly property bool cozyLook: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine
+    color: cozyLook ? Qt.alpha(Theme.panel, prefs.alpha) : Qt.alpha(Theme.menuSurface, prefs.alpha)
+    edgeColor: Theme.relic ? Theme.edge : cozyLook ? Theme.edge : Theme.menuBorder
+    cornerStep: cozyLook ? Theme.u * 2 : 0
     flat: true
     shadow: Config.appearance.shadows && prefs.shadow
+
+    // Cozy stepped inner bevel rim + matte vertical depth (keeps original Start menu layout intact!)
+    PxBox {
+        visible: root.cozyLook
+        cornerStep: Theme.u
+        outline: true
+        flat: true
+        color: Qt.rgba(0, 0, 0, 0)
+        edgeColor: Qt.alpha(Theme.mix(Theme.hi, Theme.accent, 0.25), 0.5)
+        anchors {
+            fill: parent
+            margins: Theme.u
+        }
+    }
 
     Rectangle {
         id: brand

@@ -82,12 +82,15 @@ PopupWindow {
 
     PxWindow {
         id: win
+        readonly property bool cozyLook: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine
         visible: !root.flatChrome
         width: root.contentWidth
         height: root.implicitHeight - Theme.u * 3
         title: Theme.relic ? root.plainTitle : root.title
         icon: root.icon
         compact: true
+        cozy: cozyLook
+        cornerStep: cozyLook ? Theme.u * 2 : 0
         onCloseClicked: PopupManager.close(root)
         focus: !root.flatChrome
         Keys.onEscapePressed: PopupManager.close(root)
