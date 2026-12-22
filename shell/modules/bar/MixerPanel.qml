@@ -30,11 +30,11 @@ BarPopup {
             flat: true
             outline: true
             edgeColor: Theme.edge
-            color: Theme.mix(Theme.sunken, Theme.face, 0.28)
+            color: Theme.mix(Theme.sunken, "#000000", 0.36)
             Rectangle {
                 color: Qt.rgba(0, 0, 0, 0)
                 border.width: 1
-                border.color: Qt.alpha(Theme.hi, 0.14)
+                border.color: Qt.alpha(Theme.text, 0.20)
                 anchors {
                     fill: parent
                     margins: 1
@@ -96,11 +96,11 @@ BarPopup {
             flat: true
             outline: true
             edgeColor: Theme.edge
-            color: Theme.mix(Theme.sunken, Theme.face, 0.28)
+            color: Theme.mix(Theme.sunken, "#000000", 0.36)
             Rectangle {
                 color: Qt.rgba(0, 0, 0, 0)
                 border.width: 1
-                border.color: Qt.alpha(Theme.hi, 0.14)
+                border.color: Qt.alpha(Theme.text, 0.20)
                 anchors {
                     fill: parent
                     margins: 1

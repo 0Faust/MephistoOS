@@ -133,7 +133,7 @@ Item {
         // the light theme: a raised button stands on a one-pixel ink shadow, a pressed one sits on the paper
         shadow: Theme.zine && !root.hell && !root.flat && !root.compact && !root.down
         shadowSize: Theme.u
-        color: root.down && root.downColor.a > 0 && !root.hell && !root.accent && !root.danger ? root.downColor : root.cozy ? (root.danger && mouse.containsMouse ? Theme.danger : root.cozyLit ? root.tint : root.cozyFramedActive ? Theme.mix(Theme.faceAlt, root.tint, 0.22) : mouse.containsMouse ? Theme.mix(Theme.faceAlt, root.tint, 0.16) : Theme.mix(Theme.face, Theme.sunken, 0.25)) : root.hell ? (root.accent ? (mouse.containsMouse ? Qt.lighter(Theme.hellBlood, 1.15) : Theme.hellBlood) : root.checked ? Theme.mix(Theme.hellFace, Theme.hellBlood, 0.45) : mouse.containsMouse ? Theme.mix(Theme.hellFace, Theme.hellEmber, 0.2) : Theme.hellFace) : root.mephisto ? (root.danger && mouse.containsMouse ? Theme.danger : root.accent ? (mouse.containsMouse ? "#752519" : "#5c1d15") : root.checked ? "#3b1713" : mouse.containsMouse ? "#2b1b1c" : "#1e1517") : root.accent ? (root.relic ? Theme.relicCrimson : mouse.containsMouse ? Qt.lighter(root.tint, 1.08) : root.tint) : root.danger && mouse.containsMouse ? Theme.danger : root.relic ? (root.checked ? (Theme.relicDark ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.45) : Theme.mix(Theme.face, Theme.relicCrimson, 0.16)) : mouse.containsMouse ? Theme.mix(Theme.faceAlt, Theme.relicGold, Theme.relicDark ? 0.12 : 0.10) : Theme.face) : root.checked ? Theme.mix(Theme.face, root.tint, Theme.dark ? 0.4 : 0.3) : mouse.containsMouse ? Theme.mix(Theme.face, root.tint, 0.12) : Theme.face
+        color: root.down && root.downColor.a > 0 && !root.hell && !root.accent && !root.danger ? root.downColor : root.cozy ? (root.danger && mouse.containsMouse ? Theme.danger : root.cozyLit ? root.tint : root.cozyFramedActive ? Theme.mix(Theme.faceAlt, root.tint, 0.26) : mouse.containsMouse ? Theme.mix(Theme.faceAlt, root.tint, 0.22) : Theme.mix(Theme.faceAlt, Theme.hi, 0.22)) : root.hell ? (root.accent ? (mouse.containsMouse ? Qt.lighter(Theme.hellBlood, 1.15) : Theme.hellBlood) : root.checked ? Theme.mix(Theme.hellFace, Theme.hellBlood, 0.45) : mouse.containsMouse ? Theme.mix(Theme.hellFace, Theme.hellEmber, 0.2) : Theme.hellFace) : root.mephisto ? (root.danger && mouse.containsMouse ? Theme.danger : root.accent ? (mouse.containsMouse ? "#752519" : "#5c1d15") : root.checked ? "#3b1713" : mouse.containsMouse ? "#2b1b1c" : "#1e1517") : root.accent ? (root.relic ? Theme.relicCrimson : mouse.containsMouse ? Qt.lighter(root.tint, 1.08) : root.tint) : root.danger && mouse.containsMouse ? Theme.danger : root.relic ? (root.checked ? (Theme.relicDark ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.45) : Theme.mix(Theme.face, Theme.relicCrimson, 0.16)) : mouse.containsMouse ? Theme.mix(Theme.faceAlt, Theme.relicGold, Theme.relicDark ? 0.12 : 0.10) : Theme.face) : root.checked ? Theme.mix(Theme.face, root.tint, Theme.dark ? 0.4 : 0.3) : mouse.containsMouse ? Theme.mix(Theme.face, root.tint, 0.12) : Theme.face
         Behavior on color {
             ColorAnimation {
                 duration: Motion.ms(110)
@@ -152,12 +152,12 @@ Item {
                 GradientStop { position: 1.0; color: Theme.accent2 }
             }
         }
-        // Cozy subtle 4-sided inner bevel rim on idle/hover/framed-active buttons (matches Sheets 1-3!)
+        // Cozy crisp 4-sided inner bevel rim on idle/hover/framed-active buttons (clearly visible on dark slate!)
         Rectangle {
             visible: root.cozy && !root.cozyLit && !mouse.pressed
             color: Qt.rgba(0, 0, 0, 0)
             border.width: 1
-            border.color: root.cozyFramedActive ? Qt.alpha(root.tint, 0.72) : Qt.alpha(Theme.hi, mouse.containsMouse ? 0.44 : 0.26)
+            border.color: root.cozyFramedActive ? Qt.alpha(root.tint, 0.85) : mouse.containsMouse ? Qt.alpha(Theme.mix(Theme.text, root.tint, 0.5), 0.52) : Qt.alpha(Theme.text, 0.22)
             anchors {
                 fill: parent
                 margins: 1
@@ -167,8 +167,8 @@ Item {
         Rectangle {
             visible: root.cozy && !mouse.pressed
             height: 1
-            color: root.cozyLit ? "#ffffff" : Theme.hi
-            opacity: root.cozyLit ? 0.42 : (mouse.containsMouse ? 0.45 : 0.24)
+            color: "#ffffff"
+            opacity: root.cozyLit ? 0.45 : (mouse.containsMouse ? 0.34 : 0.20)
             anchors {
                 left: parent.left
                 right: parent.right

@@ -105,12 +105,12 @@ BarPopup {
             flat: true
             outline: true
             edgeColor: Theme.relic ? Theme.relicBronze : Theme.edge
-            color: Theme.relic ? Theme.desk : Theme.mix(Theme.sunken, Theme.face, 0.24)
+            color: Theme.relic ? Theme.desk : Theme.mix(Theme.sunken, "#000000", 0.36)
             Rectangle {
                 visible: !Theme.relic
                 color: Qt.rgba(0, 0, 0, 0)
                 border.width: 1
-                border.color: Qt.alpha(Theme.hi, 0.14)
+                border.color: Qt.alpha(Theme.text, 0.20)
                 anchors {
                     fill: parent
                     margins: 1
@@ -249,13 +249,13 @@ BarPopup {
             flat: true
             outline: !Theme.relic
             edgeColor: Theme.edge
-            color: Theme.relic ? Qt.alpha(Theme.sunken, 0.72) : Theme.mix(Theme.sunken, Theme.face, 0.24)
+            color: Theme.relic ? Qt.alpha(Theme.sunken, 0.72) : Theme.mix(Theme.sunken, "#000000", 0.36)
 
             Rectangle {
                 visible: !Theme.relic
                 color: Qt.rgba(0, 0, 0, 0)
                 border.width: 1
-                border.color: Qt.alpha(Theme.hi, 0.14)
+                border.color: Qt.alpha(Theme.text, 0.20)
                 anchors {
                     fill: parent
                     margins: 1

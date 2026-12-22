@@ -205,7 +205,7 @@ PxBox {
 
     width: Math.round(prefs.unit * 250 * sizeFactor)
     height: chrome + bodyH
-    color: Theme.mephisto ? Qt.rgba(0, 0, 0, 0) : cozyLook ? Qt.alpha(Theme.panel, Math.max(0.92, prefs.alpha)) : Qt.alpha(Theme.relic ? Theme.desk : Theme.menuSurface, prefs.alpha)
+    color: Theme.mephisto ? Qt.rgba(0, 0, 0, 0) : cozyLook ? Qt.alpha(Theme.mix(Theme.face, Theme.hi, 0.26), Math.max(0.95, prefs.alpha)) : Qt.alpha(Theme.relic ? Theme.desk : Theme.menuSurface, prefs.alpha)
     outline: !Theme.mephisto
     cornerStep: cozyLook ? Theme.u * 2 : 0
     edgeColor: cozyLook || Theme.relic ? Theme.edge : Theme.menuBorder
@@ -213,14 +213,14 @@ PxBox {
     flat: true
     shadow: Config.appearance.shadows && prefs.shadow
 
-    // Cozy stepped-corner Classic Start Menu: 4-sided inner bevel rim + soft matte vertical depth
+    // Cozy stepped-corner Classic Start Menu: crisp 4-sided inner bevel rim + soft matte vertical depth
     PxBox {
         visible: root.cozyLook
         cornerStep: Theme.u
         outline: true
         flat: true
         color: Qt.rgba(0, 0, 0, 0)
-        edgeColor: Qt.alpha(Theme.mix(Theme.hi, Theme.accent, 0.28), 0.52)
+        edgeColor: Qt.alpha(Theme.mix(Theme.hi, Theme.text, 0.32), 0.58)
         z: -1
         anchors {
             fill: parent
@@ -367,6 +367,7 @@ PxBox {
         Item {
             width: parent.width
             height: root.headH
+            z: 2
             PxText {
                 id: head
                 text: (Theme.relic ? "✦ " : "") + (root.query ? (root.results.length ? I18n.t("Лучшие совпадения", "Best matches") : I18n.t("Ничего не нашлось", "Nothing found")) : root.showAll ? I18n.t("Все приложения", "All apps") : I18n.t("Закреплённые", "Pinned"))
@@ -483,12 +484,12 @@ PxBox {
                 flat: true
                 outline: true
                 edgeColor: Theme.edge
-                color: Theme.sunken
+                color: Theme.mix(Theme.sunken, "#000000", 0.38)
                 z: -1
                 Rectangle {
                     color: Qt.rgba(0, 0, 0, 0)
                     border.width: 1
-                    border.color: Qt.alpha(Theme.hi, 0.30)
+                    border.color: Qt.alpha(Theme.text, 0.20)
                     anchors {
                         fill: parent
                         margins: 1
@@ -527,12 +528,12 @@ PxBox {
                     flat: true
                     outline: true
                     edgeColor: Theme.edge
-                    color: Theme.sunken
+                    color: Theme.mix(Theme.sunken, "#000000", 0.38)
                     z: -1
                     Rectangle {
                         color: Qt.rgba(0, 0, 0, 0)
                         border.width: 1
-                        border.color: Qt.alpha(Theme.hi, 0.30)
+                        border.color: Qt.alpha(Theme.text, 0.20)
                         anchors {
                             fill: parent
                             margins: 1
@@ -676,7 +677,7 @@ PxBox {
         x: root.cozyLook ? Theme.u * 2 : 0
         width: root.cozyLook ? parent.width - Theme.u * 4 : parent.width
         height: root.footerH
-        color: Theme.mephisto ? "#1a1214" : Theme.relic ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.22) : root.cozyLook ? Theme.mix(Theme.sunken, Theme.face, 0.32) : Qt.alpha(Theme.menuHeader, 0.55)
+        color: Theme.mephisto ? "#1a1214" : Theme.relic ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.22) : root.cozyLook ? Theme.mix(Theme.sunken, "#000000", 0.36) : Qt.alpha(Theme.menuHeader, 0.55)
         anchors {
             bottom: parent.bottom
             bottomMargin: root.cozyLook ? Theme.u * 2 : 0
@@ -691,7 +692,7 @@ PxBox {
             y: root.iu
             width: parent.width
             height: 1
-            color: Qt.alpha(Theme.hi, 0.16)
+            color: Qt.alpha(Theme.text, 0.20)
         }
         StartUser {
             visible: root.prefs.user
