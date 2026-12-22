@@ -28,9 +28,10 @@ Row {
                 hollow: true
             }
             Item {
-                width: Math.round(parent.width * (cell.part >= 1 ? 1 : cell.part > 0 ? 0.5 : 0))
+                visible: cell.part > 0
+                width: Math.round(parent.width * (cell.part >= 1 ? 1 : 0.5))
                 height: parent.height
-                clip: cell.part > 0 && cell.part < 1
+                clip: cell.part < 1
                 PxIcon {
                     name: root.icon
                     pixel: root.pixel
