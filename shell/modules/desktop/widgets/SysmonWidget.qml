@@ -73,7 +73,7 @@ Item {
     onCpuTempPathChanged: if (cpuTempPath)
         temp.reload()
 
-    implicitWidth: size === "s" ? sGrid.implicitWidth : Theme.u * (size === "l" ? 150 : 130)
+    implicitWidth: size === "s" ? sGrid.implicitWidth : Theme.u * (size === "l" ? 156 : (cozyCompact ? 148 : 130))
     implicitHeight: size === "s" ? sGrid.implicitHeight : col.implicitHeight
 
     function human(bps) {
@@ -89,7 +89,7 @@ Item {
         repeat: true
         triggeredOnStart: true
         onTriggered: {
-            if (root.size === "l") {
+            if (root.size === "l" || (root.cozyCompact && root.size === "m")) {
                 root.cpuHist = root.pushHist(root.cpuHist, root.cpu);
                 root.gpuHist = root.pushHist(root.gpuHist, root.gpu);
             }
@@ -284,31 +284,199 @@ Item {
         }
     }
 
-    // M and L: the meters (L: the last minute under CPU and GPU, the busiest programs at the end)
+    // M and L: Option B cozy instrument panel in Classic, classic/hell meters in other skins
     Column {
         id: col
         visible: root.size !== "s"
         width: parent.width
-        spacing: root.cozyCompact ? Theme.u * 2 : Theme.u * 3
+        spacing: root.cozyCompact ? Theme.u * 3 : Theme.u * 3
 
-        Repeater {
-            model: root.readings.length
-            Column {
-                id: r
-                required property int index
-                readonly property var modelData: root.readings[index]
-                width: col.width
-                spacing: Theme.u
-                // Classic cozy mockup: compact single-line horizontal row (LABEL | chunky segmented bar | VALUE)
+        // ---- Classic Cozy Option B: Twin CPU/GPU mini-cards with stepped sparklines + continuous load bars ----
+        Row {
+            visible: root.cozyCompact
+            width: parent.width
+            spacing: Theme.u * 3
+
+            Repeater {
+                model: 2
+                PxBox {
+                    id: miniCard
+                    required property int index
+                    readonly property bool isGpu: index === 1
+                    readonly property real pct: Math.max(0, Math.min(1, isGpu ? Math.max(0, root.gpu) : root.cpu))
+                    readonly property real tempVal: isGpu ? root.gpuTemp : root.cpuTemp
+                    readonly property color c1: isGpu ? Theme.accent2 : Theme.accent
+                    readonly property color c2: isGpu ? Theme.mix(Theme.accent2, Theme.accent, 0.35) : Theme.mix(Theme.accent, Theme.accent2, 0.35)
+                    readonly property string statStr: (isGpu && root.gpu < 0 ? "—" : Math.round(pct * 100) + "%") + (tempVal > 0 ? " · " + Math.round(tempVal) + "°" : "")
+                    width: (col.width - Theme.u * 3) / 2
+                    height: Theme.u * 38
+                    flat: true
+                    outline: true
+                    edgeColor: Theme.edge
+                    color: Theme.mix(Theme.sunken, Theme.face, 0.32)
+
+                    // Soft 1px inner top highlight
+                    Rectangle {
+                        height: 1
+                        color: Qt.alpha(Theme.hi, 0.18)
+                        anchors {
+                            left: parent.left
+                            right: parent.right
+                            top: parent.top
+                        }
+                    }
+
+                    Column {
+                        spacing: Theme.u * 2
+                        anchors {
+                            fill: parent
+                            margins: Theme.u * 3
+                        }
+
+                        // Card header: CPU   18% · 46°
+                        Item {
+                            width: parent.width
+                            height: Math.max(cardTitle.implicitHeight, cardVal.implicitHeight)
+                            PxText {
+                                id: cardTitle
+                                anchors.left: parent.left
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: miniCard.isGpu ? "GPU" : "CPU"
+                                color: Theme.textDim
+                                font {
+                                    bold: true
+                                    family: root.labelFont
+                                    pixelSize: root.labelPx
+                                }
+                            }
+                            PxText {
+                                id: cardVal
+                                anchors.right: parent.right
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: miniCard.statStr
+                                color: Theme.text
+                                font {
+                                    bold: true
+                                    family: root.labelFont
+                                    pixelSize: root.labelPx
+                                }
+                            }
+                        }
+
+                        // Stepped pixel sparkline plot
+                        Item {
+                            id: sparkPlot
+                            readonly property int slots: 20
+                            readonly property real colW: width / slots
+                            readonly property int ptCount: miniCard.isGpu ? root.gpuHist.length : root.cpuHist.length
+                            width: parent.width
+                            height: Theme.u * 16
+
+                            // Subtle horizontal baseline
+                            Rectangle {
+                                height: 1
+                                color: Qt.alpha(Theme.text, 0.12)
+                                anchors {
+                                    left: parent.left
+                                    right: parent.right
+                                    bottom: parent.bottom
+                                }
+                            }
+
+                            Repeater {
+                                model: sparkPlot.ptCount
+                                Item {
+                                    id: barPt
+                                    required property int index
+                                    readonly property real v: Math.max(0, Math.min(1, (miniCard.isGpu ? root.gpuHist[index] : root.cpuHist[index]) || 0))
+                                    readonly property int h: Math.max(Theme.u, Math.round(v * (sparkPlot.height - Theme.u) / Theme.u) * Theme.u)
+                                    x: Math.round(sparkPlot.width - (sparkPlot.ptCount - index) * sparkPlot.colW)
+                                    y: sparkPlot.height - h
+                                    width: Math.max(Theme.u, Math.ceil(sparkPlot.colW))
+                                    height: h
+
+                                    Rectangle {
+                                        anchors.fill: parent
+                                        color: Qt.alpha(miniCard.c1, 0.28)
+                                    }
+                                    Rectangle {
+                                        width: parent.width
+                                        height: Theme.u
+                                        color: miniCard.c1
+                                    }
+                                }
+                            }
+                        }
+
+                        // Continuous smooth load bar (no cells)
+                        Rectangle {
+                            width: parent.width
+                            height: Theme.u * 4
+                            color: Theme.sunken
+                            border.width: 1
+                            border.color: Theme.edge
+
+                            Rectangle {
+                                id: cardFill
+                                x: 1
+                                y: 1
+                                height: parent.height - 2
+                                width: Math.round((parent.width - 2) * (miniCard.pct > 0 ? Math.max(0.03, miniCard.pct) : 0))
+                                color: miniCard.c1
+                                gradient: Gradient {
+                                    orientation: Gradient.Horizontal
+                                    GradientStop { position: 0.0; color: miniCard.c1 }
+                                    GradientStop { position: 1.0; color: miniCard.c2 }
+                                }
+                                Behavior on width {
+                                    NumberAnimation {
+                                        duration: Motion.ms(260)
+                                        easing.type: Easing.OutCubic
+                                    }
+                                }
+                                Rectangle {
+                                    visible: parent.width > 0
+                                    width: parent.width
+                                    height: 1
+                                    color: "#ffffff"
+                                    opacity: 0.35
+                                }
+                                Rectangle {
+                                    visible: parent.width >= Theme.u
+                                    x: parent.width - Theme.u
+                                    width: Theme.u
+                                    height: parent.height
+                                    color: "#ffffff"
+                                    opacity: 0.45
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // ---- Classic Cozy Option B: Compact continuous bars for iGPU (if any), RAM, VRAM ----
+        Column {
+            visible: root.cozyCompact
+            width: parent.width
+            spacing: Theme.u * 2
+            Repeater {
+                model: root.showIntelGpu ? 3 : 2
                 Row {
-                    visible: root.cozyCompact
+                    id: memRow
+                    required property int index
+                    readonly property string rowId: root.showIntelGpu ? (index === 0 ? "gpu2" : index === 1 ? "ram" : "vram") : (index === 0 ? "ram" : "vram")
+                    readonly property string rowLabel: rowId === "gpu2" ? "iGPU" : rowId === "ram" ? "RAM" : "VRAM"
+                    readonly property real pct: Math.max(0, Math.min(1, rowId === "gpu2" ? Math.max(0, root.intelGpu) : rowId === "ram" ? root.ram : root.vramOf()))
+                    readonly property string valText: rowId === "gpu2" ? (root.intelGpu < 0 ? "—" : Math.round(root.intelGpu * 100) + "%") : rowId === "ram" ? root.ramText : (root.vramText || "—")
                     width: parent.width
                     spacing: Theme.u * 3
                     PxText {
-                        width: Theme.u * 26
+                        width: Theme.u * 24
                         anchors.verticalCenter: parent.verticalCenter
-                        text: r.modelData.id === "gpu2" ? "iGPU" : r.modelData.k
-                        color: Theme.text
+                        text: memRow.rowLabel
+                        color: Theme.textDim
                         elide: Text.ElideRight
                         font {
                             bold: true
@@ -316,53 +484,112 @@ Item {
                             pixelSize: root.labelPx
                         }
                     }
-                    PxBox {
-                        width: Math.max(Theme.u * 32, parent.width - Theme.u * 26 - Theme.u * 40 - parent.spacing * 2)
-                        height: Theme.u * 8
+                    Rectangle {
+                        width: Math.max(Theme.u * 32, parent.width - Theme.u * 24 - Theme.u * 44 - parent.spacing * 2)
+                        height: Theme.u * 5
                         anchors.verticalCenter: parent.verticalCenter
-                        flat: true
-                        outline: true
-                        edgeColor: Theme.edge
                         color: Theme.sunken
-                        Row {
-                            spacing: Math.max(1, Theme.u / 2)
-                            anchors {
-                                fill: parent
-                                margins: Math.max(1, Theme.u / 2)
+                        border.width: 1
+                        border.color: Theme.edge
+
+                        Rectangle {
+                            x: 1
+                            y: 1
+                            height: parent.height - 2
+                            width: Math.round((parent.width - 2) * (memRow.pct > 0 ? Math.max(0.02, memRow.pct) : 0))
+                            color: memRow.rowId === "vram" ? Theme.accent3 : Theme.accent2
+                            gradient: Gradient {
+                                orientation: Gradient.Horizontal
+                                GradientStop { position: 0.0; color: memRow.rowId === "vram" ? Theme.accent3 : Theme.accent2 }
+                                GradientStop { position: 1.0; color: Theme.accent }
                             }
-                            Repeater {
-                                model: 14
-                                Rectangle {
-                                    required property int index
-                                    readonly property bool lit: index < Math.round(r.modelData.v * 14)
-                                    width: parent ? (parent.width - 13 * parent.spacing) / 14 : 0
-                                    height: parent ? parent.height : 0
-                                    color: !lit ? Theme.mix(Theme.sunken, Theme.face, 0.25) : Theme.mix(Theme.accent, Theme.accent2, index / 13)
-                                    Rectangle {
-                                        visible: parent.lit
-                                        width: parent.width
-                                        height: Math.max(1, Theme.u / 2)
-                                        color: "#ffffff"
-                                        opacity: 0.35
-                                    }
+                            Behavior on width {
+                                NumberAnimation {
+                                    duration: Motion.ms(260)
+                                    easing.type: Easing.OutCubic
                                 }
+                            }
+                            Rectangle {
+                                visible: parent.width > 0
+                                width: parent.width
+                                height: 1
+                                color: "#ffffff"
+                                opacity: 0.35
+                            }
+                            Rectangle {
+                                visible: parent.width >= Theme.u
+                                x: parent.width - Theme.u
+                                width: Theme.u
+                                height: parent.height
+                                color: "#ffffff"
+                                opacity: 0.45
                             }
                         }
                     }
                     PxText {
-                        width: Theme.u * 40
+                        width: Theme.u * 44
                         anchors.verticalCenter: parent.verticalCenter
                         horizontalAlignment: Text.AlignRight
-                        text: r.modelData.t
+                        text: memRow.valText
                         font.family: root.labelFont
                         font.pixelSize: root.labelPx
                         color: Theme.text
                         elide: Text.ElideLeft
                     }
                 }
-                // Non-cozy skins (Hell, Relic, Mephisto, Zine): stacked label + full-width meter
+            }
+        }
+
+        // ---- Classic Cozy Option B: Recessed NET strip ----
+        PxBox {
+            visible: root.cozyCompact
+            width: parent.width
+            height: Theme.u * 12
+            flat: true
+            outline: true
+            edgeColor: Theme.edge
+            color: Theme.mix(Theme.sunken, Theme.face, 0.24)
+            Row {
+                spacing: Theme.u * 5
+                anchors {
+                    left: parent.left
+                    leftMargin: Theme.u * 3
+                    verticalCenter: parent.verticalCenter
+                }
+                PxText {
+                    text: "NET"
+                    color: Theme.textDim
+                    font {
+                        bold: true
+                        family: root.labelFont
+                        pixelSize: root.labelPx
+                    }
+                }
+                PxText {
+                    text: "↓ " + root.human(root.rx)
+                    font.family: root.labelFont
+                    font.pixelSize: root.labelPx
+                    color: Theme.accent
+                }
+                PxText {
+                    text: "↑ " + root.human(root.tx)
+                    font.family: root.labelFont
+                    font.pixelSize: root.labelPx
+                    color: Theme.accent2
+                }
+            }
+        }
+
+        // ---- Non-cozy skins (Hell, Relic, Mephisto, Zine): stacked label + full-width meter ----
+        Repeater {
+            model: root.cozyCompact ? 0 : root.readings.length
+            Column {
+                id: r
+                required property int index
+                readonly property var modelData: root.readings[index]
+                width: col.width
+                spacing: Theme.u
                 Row {
-                    visible: !root.cozyCompact
                     width: parent.width
                     PxText {
                         width: parent.width / 2
@@ -384,7 +611,6 @@ Item {
                     }
                 }
                 PxBox {
-                    visible: !root.cozyCompact
                     width: parent.width
                     height: Theme.u * 7
                     sunken: true
@@ -418,7 +644,7 @@ Item {
                 // L: the last minute, a column every 2 s, the newest on the right (kept for non-cozy skins)
                 Item {
                     id: hist
-                    visible: !root.cozyCompact && root.size === "l" && !!r.modelData.hist
+                    visible: root.size === "l" && !!r.modelData.hist
                     readonly property var values: r.modelData.hist === "gpu" ? root.gpuHist : root.cpuHist
                     readonly property real colW: (width - (root.histLen - 1) * Math.max(1, Theme.u / 2)) / root.histLen
                     width: parent.width
@@ -440,6 +666,7 @@ Item {
             }
         }
         Row {
+            visible: !root.cozyCompact
             spacing: Theme.u * 6
             PxText {
                 text: "↓ " + root.human(root.rx)
@@ -454,12 +681,19 @@ Item {
                 color: Theme.hell ? Theme.hellTextDim : Theme.accent2
             }
         }
-        // L: the three busiest programs
+        // L: divider + section header
         Rectangle {
-            visible: root.size === "l"
+            visible: root.size === "l" && !root.cozyCompact
             width: parent.width
             height: Math.max(1, Theme.u / 2)
             color: Theme.hell ? Theme.hellRim : Qt.alpha(Theme.text, 0.2)
+        }
+        PxText {
+            visible: root.size === "l" && root.cozyCompact
+            text: I18n.t("ПРОЦЕССЫ", "TOP PROCESSES")
+            kind: "tiny"
+            color: Theme.textDim
+            font.bold: true
         }
         // L: fixed-height slot for the top 5 busiest programs so height never jumps on startup
         Item {
@@ -472,26 +706,61 @@ Item {
                 spacing: Theme.u
                 Repeater {
                     model: root.size === "l" ? root.busiest : []
-                    Row {
+                    Item {
                         id: proc
                         required property var modelData
                         required property int index
+                        readonly property bool topRow: root.cozyCompact && proc.index === 0
                         width: procsCol.width
-                        PxText {
-                            width: parent.width * 0.7
-                            text: (proc.index + 1) + ". " + proc.modelData.name
-                            elide: Text.ElideRight
-                            font.family: root.labelFont
-                            font.pixelSize: root.labelPx
-                            color: Theme.hell ? Theme.hellText : Theme.text
+                        height: procRow.implicitHeight + (topRow ? Theme.u * 2 : 0)
+
+                        // Option B: soft accent highlight on the #1 busiest process
+                        Rectangle {
+                            visible: proc.topRow
+                            anchors.fill: parent
+                            color: Qt.alpha(Theme.accent, 0.22)
+                            Rectangle {
+                                width: Theme.u
+                                color: Theme.accent
+                                anchors {
+                                    left: parent.left
+                                    top: parent.top
+                                    bottom: parent.bottom
+                                }
+                            }
                         }
-                        PxText {
-                            width: parent.width * 0.3
-                            horizontalAlignment: Text.AlignRight
-                            text: (proc.modelData.cpu >= 10 ? Math.round(proc.modelData.cpu) : proc.modelData.cpu.toFixed(1)) + "%"
-                            font.family: root.labelFont
-                            font.pixelSize: root.labelPx
-                            color: Theme.hell ? Theme.hellTextDim : Theme.textDim
+
+                        Row {
+                            id: procRow
+                            anchors {
+                                left: parent.left
+                                right: parent.right
+                                verticalCenter: parent.verticalCenter
+                                leftMargin: proc.topRow ? Theme.u * 3 : 0
+                                rightMargin: proc.topRow ? Theme.u * 2 : 0
+                            }
+                            PxText {
+                                width: parent.width * 0.72
+                                text: (proc.index + 1) + ". " + proc.modelData.name
+                                elide: Text.ElideRight
+                                color: Theme.hell ? Theme.hellText : Theme.text
+                                font {
+                                    bold: proc.topRow
+                                    family: root.labelFont
+                                    pixelSize: root.labelPx
+                                }
+                            }
+                            PxText {
+                                width: parent.width * 0.28
+                                horizontalAlignment: Text.AlignRight
+                                text: (proc.modelData.cpu >= 10 ? Math.round(proc.modelData.cpu) : proc.modelData.cpu.toFixed(1)) + "%"
+                                color: proc.topRow ? Theme.text : Theme.hell ? Theme.hellTextDim : Theme.textDim
+                                font {
+                                    bold: proc.topRow
+                                    family: root.labelFont
+                                    pixelSize: root.labelPx
+                                }
+                            }
                         }
                     }
                 }
