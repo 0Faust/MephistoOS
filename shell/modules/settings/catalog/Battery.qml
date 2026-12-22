@@ -65,15 +65,15 @@ CatPage {
             hint: I18n.t("пиксельная ампула энергии в цветах обоев или классические сердечки", "pixel energy vial in wallpaper colours or classic hearts")
             model: [
                 {
-                    "label": I18n.t("Ампула энергии", "Energy vial"),
-                    "value": "vial"
-                },
-                {
                     "label": I18n.t("Сердечки", "Hearts"),
                     "value": "hearts"
+                },
+                {
+                    "label": I18n.t("Ампула энергии", "Energy vial"),
+                    "value": "vial"
                 }
             ]
-            currentValue: Config.power.batteryStyle || "vial"
+            currentValue: Config.power.batteryStyle || "hearts"
             onActivated: v => Config.power.batteryStyle = v
         }
         CatToggle {

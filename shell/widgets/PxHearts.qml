@@ -12,7 +12,7 @@ Item {
     property int pixel: Theme.u
     property color fill: Theme.accent
     property string icon: "heart"
-    readonly property bool vial: icon === "heart" && (Config.power.batteryStyle || "vial") === "vial"
+    readonly property bool vial: icon === "heart" && (Config.power.batteryStyle || "hearts") === "vial"
     readonly property bool gem: icon === "heart" && !Theme.relic && !Theme.mephisto && !Theme.hell && !Serp.on
     readonly property var gemFull: GemHeart.fullPalette(Theme.hex(root.fill))
     readonly property int u: Math.max(1, Theme.u)
