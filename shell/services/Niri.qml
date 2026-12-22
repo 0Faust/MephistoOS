@@ -908,8 +908,44 @@ Singleton {
     function toggleFloating(id) {
         _action("window-toggle-floating", id !== undefined && id >= 0 ? { "window": _raw(id) } : {});
     }
+    // direction toward another output by their layout rectangles (Umbriel moves windows
+    // between outputs only by direction; there is no "move to named output" action)
+    function _outputDirection(fromName, toName) {
+        const from = outputs.find(o => o.name === fromName);
+        const to = outputs.find(o => o.name === toName);
+        if (!from || !to)
+            return "";
+        const rect = o => {
+            const p = o.position || {}, s = o.logical_size || {};
+            const x = Number(p.x) || 0, y = Number(p.y) || 0;
+            const w = Number(s.width) || 0, h = Number(s.height) || 0;
+            return { "cx": x + w / 2, "cy": y + h / 2, "w": w || 1, "h": h || 1 };
+        };
+        const a = rect(from), b = rect(to);
+        const dx = b.cx - a.cx, dy = b.cy - a.cy;
+        if (Math.abs(dx) < 1 && Math.abs(dy) < 1)
+            return "";
+        if (Math.abs(dx) / ((a.w + b.w) / 2) >= Math.abs(dy) / ((a.h + b.h) / 2))
+            return dx < 0 ? "left" : "right";
+        return dy < 0 ? "up" : "down";
+    }
     function moveWindowToMonitor(id, output) {
-        _action("window-move-to-output-next", id !== undefined && id >= 0 ? { "window": _raw(id) } : {});
+        if (id === undefined || id === null || id < 0)
+            return;
+        const extra = { "window": _raw(id) };
+        const target = String(output || "");
+        const w = windows.find(x => x.id === id);
+        const from = (w && w.output) || focusedOutput || "";
+        if (target && from) {
+            if (target === from)
+                return;
+            const dir = _outputDirection(from, target);
+            if (dir) {
+                _action("window-move-to-output-" + dir, extra);
+                return;
+            }
+        }
+        _action("window-move-to-output-next", extra);
     }
     function setWorkspaceLayout(mode) {
         _action("workspace-set-layout", { "layout": String(mode || "toggle") });
