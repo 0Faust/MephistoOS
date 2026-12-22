@@ -73,21 +73,21 @@ Item {
 
     Image {
         id: mephistoToggleImg
-        visible: Theme.mephisto && !root.flatChrome && !root.p5
+        visible: (Theme.mephisto || Theme.nocturne) && !root.flatChrome && !root.p5
         anchors.verticalCenter: parent.verticalCenter
         readonly property real ps: Theme.artScaleV5(Screen.devicePixelRatio)
-        width: Theme.snapPx(44 * ps, Screen.devicePixelRatio)
-        height: Theme.snapPx(20 * ps, Screen.devicePixelRatio)
-        source: visible ? Qt.resolvedUrl(root.shown ? "../assets/mephisto/toggle_on.png" : "../assets/mephisto/toggle_off.png") : ""
+        width: Theme.snapPx((Theme.nocturne ? 42 : 44) * ps, Screen.devicePixelRatio)
+        height: Theme.snapPx((Theme.nocturne ? 21 : 20) * ps, Screen.devicePixelRatio)
+        source: visible ? Qt.resolvedUrl((Theme.nocturne ? "../assets/nocturne/" : "../assets/mephisto/") + (root.shown ? "toggle_on.png" : "toggle_off.png")) : ""
         smooth: false
         mipmap: false
     }
 
     PxBox {
         id: track
-        visible: !Theme.mephisto && !root.flatChrome && !root.p5
-        width: root.flatChrome ? Theme.fit(22) : root.p5 ? p5Row.implicitWidth : Theme.mephisto ? mephistoToggleImg.width : Theme.u * 26
-        height: root.flatChrome ? Theme.fit(11) : root.p5 ? p5Row.implicitHeight : Theme.mephisto ? mephistoToggleImg.height : Theme.u * 13
+        visible: !Theme.mephisto && !Theme.nocturne && !root.flatChrome && !root.p5
+        width: root.flatChrome ? Theme.fit(22) : root.p5 ? p5Row.implicitWidth : (Theme.mephisto || Theme.nocturne) ? mephistoToggleImg.width : Theme.u * 26
+        height: root.flatChrome ? Theme.fit(11) : root.p5 ? p5Row.implicitHeight : (Theme.mephisto || Theme.nocturne) ? mephistoToggleImg.height : Theme.u * 13
         anchors.verticalCenter: parent.verticalCenter
         sunken: true
         prominent: Theme.relic && root.shown

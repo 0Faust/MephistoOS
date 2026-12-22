@@ -37,6 +37,7 @@ Item {
     readonly property bool p5: settingsSkin === "p5" && !root.barInk && !root.hell
     readonly property bool relic: Theme.relic && !root.hell && !p5 && !root.barInk
     readonly property bool mephisto: Theme.mephisto && !root.hell && !p5 && !root.barInk
+    readonly property bool nocturne: Theme.nocturne && !root.hell && !p5 && !root.barInk
     readonly property bool pixelClassic: settingsSkin === "classic" || settingsSkin === "relic"
     property int iconPixel: Theme.u
     property bool middleButton: false      // also report middle clicks (task buttons close windows with them)
@@ -116,9 +117,24 @@ Item {
         verticalTileMode: BorderImage.Stretch
         smooth: false
     }
+    // Nocturne pixel-art 9-slice buttons (drawn in Pixelorama)
+    BorderImage {
+        anchors.fill: parent
+        visible: root.nocturne && !root.flatChrome && !root.barInk && !root.bare && root.pixelClassic && (!root.flat || mouse.containsMouse || root.checked)
+        source: visible ? Qt.resolvedUrl("../assets/nocturne/" + (root.accent || root.checked || root.down ? "btn_active.png" : mouse.containsMouse ? "btn_hover.png" : "btn_idle.png")) : ""
+        horizontalTileMode: BorderImage.Stretch
+        verticalTileMode: BorderImage.Stretch
+        smooth: false
+        border {
+            left: 5
+            top: 5
+            right: 5
+            bottom: 5
+        }
+    }
     PxBox {
         anchors.fill: parent
-        visible: !root.mephisto && !root.flatChrome && !root.barInk && !root.bare && root.pixelClassic && (!root.flat || mouse.containsMouse || root.checked)
+        visible: !root.mephisto && !root.nocturne && !root.flatChrome && !root.barInk && !root.bare && root.pixelClassic && (!root.flat || mouse.containsMouse || root.checked)
         sunken: root.down
         prominent: root.accent || (!root.quietChecked && root.checked) || mouse.containsMouse
         hell: root.hell

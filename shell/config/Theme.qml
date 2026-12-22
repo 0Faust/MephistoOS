@@ -25,7 +25,7 @@ Singleton {
     // in a day look that is dark
     readonly property string appearanceMode: Config.appearance.mode
     readonly property bool night: appearanceMode === "dark" || (appearanceMode === "auto" && autoDark)
-    readonly property bool dark: (relic || mephisto) ? true : night || (!!dayLook && dayLook.dark === true)
+    readonly property bool dark: (relic || mephisto || nocturne) ? true : night || (!!dayLook && dayLook.dark === true)
 
     // ---- the day looks (Config.appearance.dayLook): the interface by day ----
     // Each is a whole palette, the scheme's own accent aside. "scheme" = the colour scheme's
@@ -153,7 +153,7 @@ Singleton {
         })
     readonly property string dayLookId: Config.appearance.dayLook in dayLooks ? Config.appearance.dayLook : "dusk"
     // the look on now: null at night, in Relic/Mephisto and for "scheme"
-    readonly property var dayLook: night || relic || mephisto || dayLookId === "scheme" ? null : dayLooks[dayLookId]
+    readonly property var dayLook: night || relic || mephisto || nocturne || dayLookId === "scheme" ? null : dayLooks[dayLookId]
 
     function generated(isDark) {
         // the accent "from the wallpaper" is heaven's only: hell wears hell's own, one for every
@@ -505,6 +505,8 @@ Singleton {
     }
     // the chosen flavour's colours in either mode, whichever is on now (the wizard's previews)
     function paletteFor(isDark) {
+        if (nocturne)
+            return nocturnePalette;
         if (mephisto)
             return mephistoFor(isDark);
         if (relic)
@@ -633,6 +635,16 @@ Singleton {
         });
     }
     readonly property var mephistoPalette: mephistoFor(night)
+    readonly property bool nocturne: Config.nocturneSkin && realm !== "hell"
+    readonly property var nocturnePalette: ({
+        desk: "#120d11", face: "#1c1419", faceAlt: "#2a1e24", sunken: "#140e12",
+        text: "#efe4d8", textDim: "#9f8c8e", titleText: "#f4eae0",
+        hi: "#7a595c", lo: "#120c10", edge: "#0b070a", shadow: "#060406",
+        accent: "#c94555", accent2: "#e8b66c", accent3: "#9e3242", accent4: "#f5d08a",
+        title1: "#33232b", title2: "#241920", danger: "#e04856", ok: "#a8c074",
+        selectText: "#fff6ee",
+        ansi: ["#140e12", "#c94555", "#a8c074", "#e8b66c", "#8f6a82", "#c45a78", "#7db5ad", "#efe4d8", "#6e5a5e", "#e86572", "#bfd68b", "#f5d08a", "#b08aa2", "#e07a98", "#9cd0c8", "#fff6ee"]
+    })
     // a palette with its own paper (a named scheme, a day look) over the legacy roles: what it
     // doesn't say — the outline, the shadow, the 16 colours — comes from what it does
     function baseOf(fl, isDark, isNight) {
@@ -651,12 +663,12 @@ Singleton {
             ansi: [fl.desk, "#e36b78", "#8eaf73", "#d8b56b", fl.accent2, fl.accent, "#72b7b0", fl.text, fl.textDim, "#f58b98", "#aacf93", "#efd18b", fl.accent2, fl.accent, "#92d7d0", fl.text]
         }, fl);
     }
-    readonly property var base: mephisto ? mephistoPalette : relic ? relicPalette : baseOf(flavor, dark, night)
-    readonly property color menuSurface: (relic || mephisto) ? face : mix(face, accent, dark ? 0.08 : 0.04)
-    readonly property color menuHeader: (relic || mephisto) ? faceAlt : mix(faceAlt, accent, dark ? 0.16 : 0.10)
+    readonly property var base: nocturne ? nocturnePalette : mephisto ? mephistoPalette : relic ? relicPalette : baseOf(flavor, dark, night)
+    readonly property color menuSurface: (relic || mephisto || nocturne) ? face : mix(face, accent, dark ? 0.08 : 0.04)
+    readonly property color menuHeader: (relic || mephisto || nocturne) ? faceAlt : mix(faceAlt, accent, dark ? 0.16 : 0.10)
     readonly property color classicTitle1: mix(menuHeader, accent, dark ? 0.16 : 0.10)
     readonly property color classicTitle2: menuHeader
-    readonly property color menuBorder: mephisto ? accent : relic ? relicGold : mix(faceAlt, accent, 0.32)
+    readonly property color menuBorder: nocturne ? hi : mephisto ? accent : relic ? relicGold : mix(faceAlt, accent, 0.32)
 
     // ---- tokens ----
     readonly property color desk: base.desk
@@ -668,24 +680,24 @@ Singleton {
     readonly property color text: highContrast ? mix(base.text, dark ? "#ffffff" : "#000000", 0.6) : base.text
     readonly property color textDim: highContrast ? mix(base.textDim, text, 0.7) : base.textDim
     // on a window's title plate by day (PxWindow): the text colour if it reads there
-    readonly property color titleText: (relic || mephisto) ? base.titleText : zine ? inkOn(title1) : base.text
+    readonly property color titleText: (relic || mephisto || nocturne) ? base.titleText : zine ? inkOn(title1) : base.text
     readonly property color hi: base.hi
     readonly property color lo: highContrast ? mix(base.lo, dark ? "#ffffff" : "#000000", 0.35) : base.lo
     readonly property color edge: highContrast ? mix(base.edge, dark ? "#ffffff" : "#000000", 0.35) : base.edge
-    readonly property color accent: (relic || mephisto) ? base.accent : flavor.accent
-    readonly property color accent2: (relic || mephisto) ? base.accent2 : flavor.accent2
+    readonly property color accent: (relic || mephisto || nocturne) ? base.accent : flavor.accent
+    readonly property color accent2: (relic || mephisto || nocturne) ? base.accent2 : flavor.accent2
     readonly property color accent3: base.accent3
     readonly property color accent4: base.accent4
-    readonly property color title1: (relic || mephisto) ? base.title1 : flavor.title1
-    readonly property color title2: (relic || mephisto) ? base.title2 : flavor.title2
+    readonly property color title1: (relic || mephisto || nocturne) ? base.title1 : flavor.title1
+    readonly property color title2: (relic || mephisto || nocturne) ? base.title2 : flavor.title2
     readonly property color danger: base.danger
     readonly property color ok: base.ok
     readonly property color select: accent
     // the zine's spot colour may be a light one: ink on it then, white on a deep one
-    readonly property color selectText: (relic || mephisto) ? base.selectText : zine ? (luminance(accent) > 0.3 ? "#17141f" : "#ffffff") : base.selectText
+    readonly property color selectText: (relic || mephisto || nocturne) ? base.selectText : zine ? (luminance(accent) > 0.3 ? "#17141f" : "#ffffff") : base.selectText
     readonly property color shadow: base.shadow
     // by day the interface is a zine: flat boxes (widgets/PxBox), an outline, a solid shadow
-    readonly property bool zine: !night && !relic && !mephisto
+    readonly property bool zine: !night && !relic && !mephisto && !nocturne
     readonly property real shadowAlpha: zine ? (dayLook && dayLook.shadowAlpha || 1) : dark ? 0.55 : 0.35
     // the system icon theme changed under a running shell (ThemeExport counts it): image://icon/
     // urls don't name the theme, so the image cache kept handing out the old icons until a
@@ -697,7 +709,7 @@ Singleton {
         return p && iconRev && !p.includes("?") ? p + "?fallback=angelos-rev-" + iconRev : p;
     }
     // Relic and Mephisto always use crisp pixel glyphs; other skins keep the user's choice.
-    readonly property string iconStyle: (relic || mephisto) ? "mephisto" : (Config.appearance.iconStyle === "angelos" ? "mephisto" : Config.appearance.iconStyle || "mephisto")
+    readonly property string iconStyle: (relic || mephisto || nocturne) ? "mephisto" : (Config.appearance.iconStyle === "angelos" ? "mephisto" : Config.appearance.iconStyle || "mephisto")
     // the shell's own windows and menus (PxWindow, MenuLook)
     readonly property color popShadow: Qt.alpha(shadow, shadowAlpha)
     readonly property var ansi: base.ansi

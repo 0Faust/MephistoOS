@@ -14,6 +14,7 @@ Item {
     readonly property bool p5: settingsSkin === "p5"
     readonly property bool relic: Theme.relic && !hell && !p5
     readonly property bool mephisto: Theme.mephisto && !hell && !p5
+    readonly property bool nocturne: Theme.nocturne && !hell && !p5
     property color color: hell ? Theme.hellFace : p5 ? Theme.p5Paper2 : Theme.face
     property int bevel: Theme.u
     property bool sunken: false
@@ -62,7 +63,7 @@ Item {
     }
     // Classic / Hell Win98 bevel: raised (hi top/left, lo bottom/right) or sunken (reversed)
     Item {
-        visible: !root.relic && !root.mephisto && !root.flat && root.cornerStep === 0 && root.bevel > 0 && root.width > (root.ob + root.bevel) * 2 && root.height > (root.ob + root.bevel) * 2
+        visible: !root.relic && !root.mephisto && !root.nocturne && !root.flat && root.cornerStep === 0 && root.bevel > 0 && root.width > (root.ob + root.bevel) * 2 && root.height > (root.ob + root.bevel) * 2
         anchors.fill: parent
         anchors.margins: root.ob
         Rectangle {
@@ -237,6 +238,22 @@ Item {
         horizontalTileMode: BorderImage.Stretch
         verticalTileMode: BorderImage.Stretch
         smooth: false
+    }
+
+    // Nocturne pixel-art 9-slice plates (drawn in Pixelorama)
+    BorderImage {
+        visible: root.nocturne && root.outline && !root.flat && root.width >= 16 && root.height >= 16 && root.color.a > 0
+        anchors.fill: parent
+        source: visible ? Qt.resolvedUrl("../assets/nocturne/" + (root.sunken ? "card_sunken.png" : "panel_card.png")) : ""
+        horizontalTileMode: BorderImage.Stretch
+        verticalTileMode: BorderImage.Stretch
+        smooth: false
+        border {
+            left: 6
+            top: 6
+            right: 6
+            bottom: 6
+        }
     }
 
     Item {

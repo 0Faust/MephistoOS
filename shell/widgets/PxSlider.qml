@@ -81,25 +81,25 @@ Item {
         anchors.right: valueLabel.visible ? valueLabel.left : parent.right
         anchors.rightMargin: valueLabel.visible ? Theme.u * 4 : 0
         anchors.verticalCenter: parent.verticalCenter
-        height: root.flatChrome ? 4 : Theme.mephisto ? 12 : Theme.u * 6
+        height: root.flatChrome ? 4 : (Theme.mephisto || Theme.nocturne) ? 12 : Theme.u * 6
         flat: root.flatChrome || root.p5 || Theme.zine
         outline: !root.flatChrome
         sunken: true
-        color: root.flatChrome ? Theme.edge : Theme.mephisto ? "#0a0607" : Theme.toneOf(root.settingsSkin, "sunken")
-        edgeColor: Theme.mephisto ? "#3d2a28" : Theme.toneOf(root.settingsSkin, "edge")
+        color: root.flatChrome ? Theme.edge : Theme.mephisto ? "#0a0607" : Theme.nocturne ? "#0e090c" : Theme.toneOf(root.settingsSkin, "sunken")
+        edgeColor: Theme.mephisto ? "#3d2a28" : Theme.nocturne ? "#4a3338" : Theme.toneOf(root.settingsSkin, "edge")
 
         Rectangle {
             x: 0
             y: 0
             height: parent.height - track.inset * 2
-            width: Math.max(0, (Theme.mephisto ? mephistoThumbImg.x + mephistoThumbImg.width / 2 : thumb.x + thumb.width / 2) - track.inset)
-            color: Theme.mephisto ? "#240e0e" : Theme.relic ? Theme.relicCrimson : root.fill
+            width: Math.max(0, ((Theme.mephisto || Theme.nocturne) ? mephistoThumbImg.x + mephistoThumbImg.width / 2 : thumb.x + thumb.width / 2) - track.inset)
+            color: Theme.mephisto ? "#240e0e" : Theme.nocturne ? "#9e2c3e" : Theme.relic ? Theme.relicCrimson : root.fill
             clip: true
             Image {
-                visible: Theme.mephisto && parent.width > 0
+                visible: (Theme.mephisto || Theme.nocturne) && parent.width > 0
                 anchors.fill: parent
-                source: visible ? Qt.resolvedUrl("../assets/mephisto/lava_fill.png") : ""
-                fillMode: Image.TileHorizontally
+                source: visible ? Qt.resolvedUrl(Theme.nocturne ? "../assets/nocturne/slider_fill.png" : "../assets/mephisto/lava_fill.png") : ""
+                fillMode: Theme.nocturne ? Image.Stretch : Image.TileHorizontally
                 smooth: false
                 mipmap: false
             }
@@ -122,7 +122,7 @@ Item {
 
     PxBox {
         id: thumb
-        visible: !Theme.mephisto
+        visible: !Theme.mephisto && !Theme.nocturne
         width: root.flatChrome ? Theme.fit(5) : Theme.u * 9
         height: root.flatChrome ? Theme.fit(10) : Theme.u * 12
         flat: root.flatChrome || root.p5 || Theme.zine
@@ -141,13 +141,13 @@ Item {
     }
     Image {
         id: mephistoThumbImg
-        visible: Theme.mephisto
+        visible: Theme.mephisto || Theme.nocturne
         readonly property real ps: Theme.artScaleV5(Screen.devicePixelRatio)
-        width: Theme.snapPx(20 * ps, Screen.devicePixelRatio)
-        height: Theme.snapPx(20 * ps, Screen.devicePixelRatio)
+        width: Theme.snapPx((Theme.nocturne ? 18 : 20) * ps, Screen.devicePixelRatio)
+        height: Theme.snapPx((Theme.nocturne ? 18 : 20) * ps, Screen.devicePixelRatio)
         anchors.verticalCenter: track.verticalCenter
         x: Theme.snapPx(track.x + root.frac * (track.width - width), Screen.devicePixelRatio)
-        source: visible ? Qt.resolvedUrl("../assets/mephisto/slider_thumb.png") : ""
+        source: visible ? Qt.resolvedUrl(Theme.nocturne ? "../assets/nocturne/slider_thumb.png" : "../assets/mephisto/slider_thumb.png") : ""
         smooth: false
         mipmap: false
     }

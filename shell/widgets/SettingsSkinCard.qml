@@ -23,6 +23,7 @@ Item {
 
     readonly property var names: ({
             "classic": [I18n.t("Классика MephistoOS", "MephistoOS classic"), I18n.t("пиксельные окна Win98", "Win98 pixel windows")],
+            "nocturne": [I18n.t("Ноктюрн", "Nocturne"), I18n.t("пиксельная классика, бронза, кармин и янтарь", "pixel classic, bronze, crimson & amber")],
             "relic": [I18n.t("Реликвия", "Relic / Sanctum"), I18n.t("кармин, золото и старый пергамент", "crimson, gilding and parchment")],
             "mephisto": [I18n.t("Мефисто", "Mephisto"), I18n.t("обсидиан, ковка, пергамент и пламя", "obsidian, forged iron, parchment & flame")],
             "serp": [I18n.t("Serpantinum", "Serpantinum"), I18n.t("острова, жидкое стекло и док (из AngelOS)", "floating islands, liquid glass & dock (from AngelOS)")]
@@ -174,6 +175,74 @@ Item {
                 }
             }
         }
+        // nocturne: obsidian-plum pixel bevels, crimson-amber bars & diamond slider
+        Rectangle {
+            visible: root.skin === "nocturne"
+            anchors.fill: parent
+            color: "#140e12"
+            border.width: Math.max(1, Theme.u)
+            border.color: "#7a595c"
+            Rectangle {
+                width: parent.width - 2
+                x: 1
+                y: 1
+                height: parent.height * 0.22
+                color: "#2a1e24"
+                Rectangle {
+                    width: 6
+                    height: 6
+                    color: "#e8b66c"
+                    anchors {
+                        left: parent.left
+                        leftMargin: 6
+                        verticalCenter: parent.verticalCenter
+                    }
+                }
+            }
+            Row {
+                y: parent.height * 0.34
+                spacing: 4
+                anchors {
+                    left: parent.left
+                    right: parent.right
+                    margins: 8
+                }
+                Repeater {
+                    model: 3
+                    Rectangle {
+                        required property int index
+                        width: Math.floor((pic.width - 24) / 3)
+                        height: pic.height * 0.24
+                        color: index === 2 ? "#9e3242" : "#241920"
+                        border.width: 1
+                        border.color: index === 2 ? "#e8b66c" : "#6c4e52"
+                    }
+                }
+            }
+            Rectangle {
+                y: parent.height * 0.72
+                height: 6
+                color: "#0b070a"
+                border.width: 1
+                border.color: "#4a3338"
+                anchors {
+                    left: parent.left
+                    right: parent.right
+                    margins: 8
+                }
+                Rectangle {
+                    x: 1
+                    y: 1
+                    width: parent.width * 0.68
+                    height: 4
+                    gradient: Gradient {
+                        orientation: Gradient.Horizontal
+                        GradientStop { position: 0.0; color: "#c94555" }
+                        GradientStop { position: 1.0; color: "#e8b66c" }
+                    }
+                }
+            }
+        }
         Rectangle {
             visible: root.skin === "classic"
             anchors.fill: parent
@@ -211,7 +280,7 @@ Item {
         width: parent.width - Theme.u * 6
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.Wrap
-        text: (root.checked ? "♡ " : "") + (root.names[root.skin] || [root.skin])[0]
+        text: (root.checked ? (Theme.nocturne ? "✦ " : "♡ ") : "") + (root.names[root.skin] || [root.skin])[0]
         font.bold: true
     }
     PxText {
