@@ -146,28 +146,53 @@ PxButton {
                     width: parent.width
                     spacing: Theme.u * 3
 
-                    Row {
+                    // Framed cozy header card
+                    PxBox {
                         width: parent.width
-                        spacing: Theme.u * 3
-                        PxToggle {
-                            anchors.verticalCenter: parent.verticalCenter
-                            checked: Wifi.enabled
-                            onToggled: c => Wifi.setEnabled(c)
-                        }
-                        Column {
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: parent.width - Theme.u * 40
-                            PxText {
-                                width: parent.width
-                                elide: Text.ElideRight
-                                font.bold: true
-                                text: !Wifi.hardwareEnabled ? I18n.t("выключен кнопкой / в BIOS", "switched off in hardware") : !Wifi.enabled ? I18n.t("Wi-Fi выключен", "Wi-Fi is off") : Wifi.connected ? Wifi.connected.name : I18n.t("не подключено", "not connected")
+                        height: wifiHdr.implicitHeight + Theme.u * 6
+                        flat: true
+                        outline: true
+                        edgeColor: Theme.edge
+                        color: Theme.mix(Theme.sunken, Theme.face, 0.28)
+                        Rectangle {
+                            color: Qt.rgba(0, 0, 0, 0)
+                            border.width: 1
+                            border.color: Qt.alpha(Theme.hi, 0.14)
+                            anchors {
+                                fill: parent
+                                margins: 1
                             }
-                            PxText {
-                                visible: Wifi.enabled && !!Wifi.connected
-                                text: Wifi.connectivityText + " · " + Math.round(Wifi.strength * 100) + "%"
-                                kind: "tiny"
-                                dim: true
+                        }
+                        Row {
+                            id: wifiHdr
+                            spacing: Theme.u * 3
+                            anchors {
+                                left: parent.left
+                                right: parent.right
+                                verticalCenter: parent.verticalCenter
+                                leftMargin: Theme.u * 3
+                                rightMargin: Theme.u * 3
+                            }
+                            PxToggle {
+                                anchors.verticalCenter: parent.verticalCenter
+                                checked: Wifi.enabled
+                                onToggled: c => Wifi.setEnabled(c)
+                            }
+                            Column {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: parent.width - Theme.u * 36
+                                PxText {
+                                    width: parent.width
+                                    elide: Text.ElideRight
+                                    font.bold: true
+                                    text: !Wifi.hardwareEnabled ? I18n.t("выключен кнопкой / в BIOS", "switched off in hardware") : !Wifi.enabled ? I18n.t("Wi-Fi выключен", "Wi-Fi is off") : Wifi.connected ? Wifi.connected.name : I18n.t("не подключено", "not connected")
+                                }
+                                PxText {
+                                    visible: Wifi.enabled && !!Wifi.connected
+                                    text: Wifi.connectivityText + " · " + Math.round(Wifi.strength * 100) + "%"
+                                    kind: "tiny"
+                                    color: Theme.accent
+                                }
                             }
                         }
                     }
@@ -186,9 +211,11 @@ PxButton {
                             id: net
                             required property string ssid
                             readonly property var entry: panel.netMap[net.ssid] || null
+                            readonly property bool isConn: !!entry && entry.connected
                             width: col.width
                             flat: true
-                            checked: !!entry && entry.connected
+                            quietChecked: true
+                            checked: isConn
                             onClicked: {
                                 if (!entry || entry.connected)
                                     return;
@@ -203,16 +230,25 @@ PxButton {
                                 anchors.verticalCenter: parent.verticalCenter
                                 x: Theme.u * 3
                                 spacing: Theme.u * 3
+                                // Glowing active connection dot (matching approved reference)
+                                Rectangle {
+                                    width: Theme.u * 3
+                                    height: Theme.u * 3
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    color: net.isConn ? Theme.accent : Qt.rgba(0, 0, 0, 0)
+                                    border.width: 1
+                                    border.color: net.isConn ? Theme.edge : Theme.textDim
+                                }
                                 PxIcon {
                                     anchors.verticalCenter: parent.verticalCenter
                                     name: net.entry ? ["wifi1", "wifi1", "wifi2", "wifi", "wifi"][Wifi.bars(net.entry.signalStrength)] : "wifi1"
                                 }
                                 PxText {
                                     anchors.verticalCenter: parent.verticalCenter
-                                    width: col.width - Theme.u * 58
+                                    width: col.width - Theme.u * 64
                                     elide: Text.ElideRight
                                     text: (net.entry ? net.entry.name : net.ssid) + (net.entry && Wifi.pending === net.entry.name ? I18n.t("  · подключаю…", "  · connecting…") : "")
-                                    font.bold: !!net.entry && net.entry.connected
+                                    font.bold: net.isConn
                                 }
                                 PxIcon {
                                     visible: !!net.entry && Wifi.secured(net.entry)
@@ -223,7 +259,7 @@ PxButton {
                             }
                             // the connected one: disconnect
                             PxButton {
-                                visible: !!net.entry && net.entry.connected
+                                visible: net.isConn
                                 anchors.right: parent.right
                                 anchors.rightMargin: Theme.u * 2
                                 anchors.verticalCenter: parent.verticalCenter
@@ -239,6 +275,7 @@ PxButton {
                         dim: true
                     }
                     PxButton {
+                        width: parent.width
                         compact: true
                         icon: "gear"
                         text: I18n.t("Настройки сети", "Network settings")

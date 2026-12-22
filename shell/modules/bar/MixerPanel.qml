@@ -13,120 +13,184 @@ BarPopup {
 
     title: I18n.exe(I18n.t("звук", "audio"))
     icon: "speaker"
-    contentWidth: Theme.u * 170
-    contentHeight: Theme.u * 214
+    contentWidth: Theme.u * 176
+    contentHeight: Theme.u * 236
 
     readonly property int rowH: Theme.u * 12
 
     Column {
         id: col
         width: parent.width
-        spacing: Theme.u * 5
+        spacing: Theme.u * 4
 
-        PxText {
-            kind: "title"
-            text: I18n.t("Выход", "Output")
-        }
-        PxCombo {
+        // Framed cozy Output card
+        PxBox {
             width: parent.width
-            model: Audio.sinks.map(n => ({
-                        "label": Audio.nodeName(n),
-                        "value": n.id
-                    }))
-            currentValue: Audio.sink ? Audio.sink.id : -1
-            onActivated: v => Audio.setDefaultSink(Audio.sinks.find(n => n.id === v))
-        }
-        Row {
-            width: parent.width
-            height: root.rowH
-            spacing: Theme.u * 3
-            PxButton {
-                compact: true
-                anchors.verticalCenter: parent.verticalCenter
-                icon: Audio.muted ? "speakerMute" : "speaker"
-                onClicked: Audio.toggleMute()
+            height: outCol.implicitHeight + Theme.u * 6
+            flat: true
+            outline: true
+            edgeColor: Theme.edge
+            color: Theme.mix(Theme.sunken, Theme.face, 0.28)
+            Rectangle {
+                color: Qt.rgba(0, 0, 0, 0)
+                border.width: 1
+                border.color: Qt.alpha(Theme.hi, 0.14)
+                anchors {
+                    fill: parent
+                    margins: 1
+                }
             }
-            PxSlider {
-                width: parent.width - Theme.u * 20
-                anchors.verticalCenter: parent.verticalCenter
-                from: 0
-                to: 1.5
-                value: Audio.volume
-                valueScale: 100
-                suffix: "%"
-                onMoved: v => Audio.setVolume(v)
-            }
-        }
-        PxText {
-            kind: "title"
-            text: I18n.t("Микрофон", "Microphone")
-        }
-        // always there (greyed out with one microphone): a combo that comes and goes moved everything under it
-        PxCombo {
-            width: parent.width
-            enabled: Audio.sources.length > 1
-            model: Audio.sources.map(n => ({
-                        "label": Audio.nodeName(n),
-                        "value": n.id
-                    }))
-            currentValue: Audio.source ? Audio.source.id : -1
-            onActivated: v => Audio.setDefaultSource(Audio.sources.find(n => n.id === v))
-        }
-        Row {
-            width: parent.width
-            height: root.rowH
-            spacing: Theme.u * 3
-            PxButton {
-                compact: true
-                anchors.verticalCenter: parent.verticalCenter
-                icon: Audio.micMuted ? "micMute" : "mic"
-                onClicked: Audio.toggleMic()
-            }
-            PxSlider {
-                width: parent.width - Theme.u * 20
-                anchors.verticalCenter: parent.verticalCenter
-                from: 0
-                to: 1.5
-                value: Audio.micVolume
-                valueScale: 100
-                suffix: "%"
-                onMoved: v => {
-                    if (Audio.source && Audio.source.audio)
-                        Audio.source.audio.volume = v;
+            Column {
+                id: outCol
+                spacing: Theme.u * 3
+                anchors {
+                    left: parent.left
+                    right: parent.right
+                    top: parent.top
+                    margins: Theme.u * 3
+                }
+                PxText {
+                    kind: "tiny"
+                    color: Theme.textDim
+                    font.bold: true
+                    text: I18n.t("ВЫХОД", "OUTPUT")
+                }
+                PxCombo {
+                    width: parent.width
+                    model: Audio.sinks.map(n => ({
+                                "label": Audio.nodeName(n),
+                                "value": n.id
+                            }))
+                    currentValue: Audio.sink ? Audio.sink.id : -1
+                    onActivated: v => Audio.setDefaultSink(Audio.sinks.find(n => n.id === v))
+                }
+                Row {
+                    width: parent.width
+                    height: root.rowH
+                    spacing: Theme.u * 3
+                    PxButton {
+                        compact: true
+                        anchors.verticalCenter: parent.verticalCenter
+                        icon: Audio.muted ? "speakerMute" : "speaker"
+                        checked: Audio.muted
+                        onClicked: Audio.toggleMute()
+                    }
+                    PxSlider {
+                        width: parent.width - Theme.u * 20
+                        anchors.verticalCenter: parent.verticalCenter
+                        from: 0
+                        to: 1.5
+                        value: Audio.volume
+                        valueScale: 100
+                        suffix: "%"
+                        onMoved: v => Audio.setVolume(v)
+                    }
                 }
             }
         }
-        // live input level: talk and watch it move (only measured while this is open)
-        Row {
+
+        // Framed cozy Microphone card
+        PxBox {
             width: parent.width
-            height: root.rowH
-            spacing: Theme.u * 3
-            PxIcon {
-                name: micLevel.clipping ? "warn" : "mic"
-                anchors.verticalCenter: parent.verticalCenter
-                opacity: Audio.micMuted ? 0.4 : 1
+            height: micCol.implicitHeight + Theme.u * 6
+            flat: true
+            outline: true
+            edgeColor: Theme.edge
+            color: Theme.mix(Theme.sunken, Theme.face, 0.28)
+            Rectangle {
+                color: Qt.rgba(0, 0, 0, 0)
+                border.width: 1
+                border.color: Qt.alpha(Theme.hi, 0.14)
+                anchors {
+                    fill: parent
+                    margins: 1
+                }
             }
-            PxLevelMeter {
-                id: micLevel
-                width: parent.width - Theme.u * 34
-                anchors.verticalCenter: parent.verticalCenter
-                node: Audio.source
-                active: root.visible
-                opacity: Audio.micMuted ? 0.4 : 1
-            }
-            PxText {
-                width: Theme.u * 20
-                anchors.verticalCenter: parent.verticalCenter
-                horizontalAlignment: Text.AlignRight
-                kind: "tiny"
-                dim: !micLevel.clipping
-                color: micLevel.clipping ? Theme.danger : Theme.textDim
-                text: Audio.micMuted ? I18n.t("выкл", "muted") : micLevel.db > -90 ? Math.round(micLevel.db) + " dB" : "—"
+            Column {
+                id: micCol
+                spacing: Theme.u * 3
+                anchors {
+                    left: parent.left
+                    right: parent.right
+                    top: parent.top
+                    margins: Theme.u * 3
+                }
+                PxText {
+                    kind: "tiny"
+                    color: Theme.textDim
+                    font.bold: true
+                    text: I18n.t("МИКРОФОН", "MICROPHONE")
+                }
+                PxCombo {
+                    width: parent.width
+                    enabled: Audio.sources.length > 1
+                    model: Audio.sources.map(n => ({
+                                "label": Audio.nodeName(n),
+                                "value": n.id
+                            }))
+                    currentValue: Audio.source ? Audio.source.id : -1
+                    onActivated: v => Audio.setDefaultSource(Audio.sources.find(n => n.id === v))
+                }
+                Row {
+                    width: parent.width
+                    height: root.rowH
+                    spacing: Theme.u * 3
+                    PxButton {
+                        compact: true
+                        anchors.verticalCenter: parent.verticalCenter
+                        icon: Audio.micMuted ? "micMute" : "mic"
+                        checked: Audio.micMuted
+                        onClicked: Audio.toggleMic()
+                    }
+                    PxSlider {
+                        width: parent.width - Theme.u * 20
+                        anchors.verticalCenter: parent.verticalCenter
+                        from: 0
+                        to: 1.5
+                        value: Audio.micVolume
+                        valueScale: 100
+                        suffix: "%"
+                        onMoved: v => {
+                            if (Audio.source && Audio.source.audio)
+                                Audio.source.audio.volume = v;
+                        }
+                    }
+                }
+                // live input level: talk and watch it move (only measured while this is open)
+                Row {
+                    width: parent.width
+                    height: root.rowH
+                    spacing: Theme.u * 3
+                    PxIcon {
+                        name: micLevel.clipping ? "warn" : "mic"
+                        anchors.verticalCenter: parent.verticalCenter
+                        opacity: Audio.micMuted ? 0.4 : 1
+                    }
+                    PxLevelMeter {
+                        id: micLevel
+                        width: parent.width - Theme.u * 34
+                        anchors.verticalCenter: parent.verticalCenter
+                        node: Audio.source
+                        active: root.visible
+                        opacity: Audio.micMuted ? 0.4 : 1
+                    }
+                    PxText {
+                        width: Theme.u * 20
+                        anchors.verticalCenter: parent.verticalCenter
+                        horizontalAlignment: Text.AlignRight
+                        kind: "tiny"
+                        dim: !micLevel.clipping
+                        color: micLevel.clipping ? Theme.danger : Theme.textDim
+                        text: Audio.micMuted ? I18n.t("выкл", "muted") : micLevel.db > -90 ? Math.round(micLevel.db) + " dB" : "—"
+                    }
+                }
             }
         }
         PxText {
-            kind: "title"
-            text: I18n.t("Приложения", "Applications") + (Audio.appStreams.length ? "  " + Audio.appStreams.length : "")
+            kind: "tiny"
+            color: Theme.textDim
+            font.bold: true
+            text: I18n.t("ПРИЛОЖЕНИЯ", "APPLICATIONS") + (Audio.appStreams.length ? "  ·  " + Audio.appStreams.length : "")
         }
     }
 

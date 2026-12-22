@@ -86,21 +86,46 @@ PxButton {
                     width: parent.width
                     spacing: Theme.u * 3
 
-                    Row {
+                    // Framed cozy header card
+                    PxBox {
                         width: parent.width
-                        spacing: Theme.u * 3
-                        PxToggle {
-                            anchors.verticalCenter: parent.verticalCenter
-                            enabled: Bt.available
-                            checked: Bt.enabled
-                            onToggled: c => Bt.setEnabled(c)
+                        height: btHdr.implicitHeight + Theme.u * 6
+                        flat: true
+                        outline: true
+                        edgeColor: Theme.edge
+                        color: Theme.mix(Theme.sunken, Theme.face, 0.28)
+                        Rectangle {
+                            color: Qt.rgba(0, 0, 0, 0)
+                            border.width: 1
+                            border.color: Qt.alpha(Theme.hi, 0.14)
+                            anchors {
+                                fill: parent
+                                margins: 1
+                            }
                         }
-                        PxText {
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: parent.width - Theme.u * 40
-                            elide: Text.ElideRight
-                            font.bold: true
-                            text: !Bt.available ? I18n.t("нет адаптера или службы bluetooth", "no adapter or bluetooth service") : !Bt.enabled ? I18n.t("Bluetooth выключен", "Bluetooth is off") : Bt.connectedDevices.length ? I18n.t("подключено: ", "connected: ") + Bt.connectedDevices.length : I18n.t("ничего не подключено", "nothing connected")
+                        Row {
+                            id: btHdr
+                            spacing: Theme.u * 3
+                            anchors {
+                                left: parent.left
+                                right: parent.right
+                                verticalCenter: parent.verticalCenter
+                                leftMargin: Theme.u * 3
+                                rightMargin: Theme.u * 3
+                            }
+                            PxToggle {
+                                anchors.verticalCenter: parent.verticalCenter
+                                enabled: Bt.available
+                                checked: Bt.enabled
+                                onToggled: c => Bt.setEnabled(c)
+                            }
+                            PxText {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: parent.width - Theme.u * 36
+                                elide: Text.ElideRight
+                                font.bold: true
+                                text: !Bt.available ? I18n.t("нет адаптера или службы bluetooth", "no adapter or bluetooth service") : !Bt.enabled ? I18n.t("Bluetooth выключен", "Bluetooth is off") : Bt.connectedDevices.length ? I18n.t("подключено: ", "connected: ") + Bt.connectedDevices.length : I18n.t("ничего не подключено", "nothing connected")
+                            }
                         }
                     }
                     PxText {
@@ -177,19 +202,28 @@ PxButton {
                             required property var modelData
                             width: col.width
                             flat: true
+                            quietChecked: true
                             checked: modelData.connected
                             onClicked: Bt.toggleConnect(dev.modelData)
                             Row {
                                 anchors.verticalCenter: parent.verticalCenter
                                 x: Theme.u * 3
                                 spacing: Theme.u * 3
+                                Rectangle {
+                                    width: Theme.u * 3
+                                    height: Theme.u * 3
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    color: dev.modelData.connected ? Theme.accent : Qt.rgba(0, 0, 0, 0)
+                                    border.width: 1
+                                    border.color: dev.modelData.connected ? Theme.edge : Theme.textDim
+                                }
                                 PxIcon {
                                     anchors.verticalCenter: parent.verticalCenter
                                     name: Bt.iconFor(dev.modelData)
                                 }
                                 PxText {
                                     anchors.verticalCenter: parent.verticalCenter
-                                    width: col.width - Theme.u * 26
+                                    width: col.width - Theme.u * 32
                                     elide: Text.ElideRight
                                     font.bold: dev.modelData.connected
                                     text: (dev.modelData.name || dev.modelData.deviceName || dev.modelData.address) + (dev.modelData.connected ? (dev.modelData.batteryAvailable ? "  · " + Math.round(dev.modelData.battery * 100) + "%" : "") : dev.modelData.state === BluetoothDeviceState.Connecting ? I18n.t("  · подключаю…", "  · connecting…") : "")
@@ -238,6 +272,7 @@ PxButton {
                         }
                     }
                     PxButton {
+                        width: parent.width
                         compact: true
                         icon: "gear"
                         text: I18n.t("Настройки Bluetooth", "Bluetooth settings")

@@ -50,35 +50,61 @@ PxButton {
                 id: col
                 width: parent.width
                 spacing: Theme.u * 3
-                Row {
-                    spacing: Theme.u * 4
-                    PxIcon {
-                        anchors.verticalCenter: parent.verticalCenter
-                        name: "ethernet"
-                        pixel: Theme.u * 2
-                        opacity: root.up ? 1 : 0.5
+                PxBox {
+                    width: parent.width
+                    height: ethRow.implicitHeight + Theme.u * 6
+                    flat: true
+                    outline: true
+                    edgeColor: Theme.edge
+                    color: Theme.mix(Theme.sunken, Theme.face, 0.28)
+                    Rectangle {
+                        color: Qt.rgba(0, 0, 0, 0)
+                        border.width: 1
+                        border.color: Qt.alpha(Theme.hi, 0.14)
+                        anchors {
+                            fill: parent
+                            margins: 1
+                        }
                     }
-                    Column {
-                        anchors.verticalCenter: parent.verticalCenter
-                        PxText {
-                            font.bold: true
-                            text: !root.dev ? I18n.t("нет сетевой карты", "no wired adapter") : !root.linked ? I18n.t("кабель не подключён", "cable unplugged") : root.up ? I18n.t("подключено", "connected") : I18n.t("кабель есть, соединения нет", "cable in, not connected")
+                    Row {
+                        id: ethRow
+                        spacing: Theme.u * 4
+                        anchors {
+                            left: parent.left
+                            right: parent.right
+                            verticalCenter: parent.verticalCenter
+                            leftMargin: Theme.u * 3
+                            rightMargin: Theme.u * 3
                         }
-                        PxText {
-                            visible: root.up
-                            text: Wifi.connectivityText
-                            kind: "tiny"
-                            color: Wifi.online ? Theme.textDim : Theme.danger
+                        PxIcon {
+                            anchors.verticalCenter: parent.verticalCenter
+                            name: "ethernet"
+                            pixel: Theme.u * 2
+                            opacity: root.up ? 1 : 0.5
                         }
-                        PxText {
-                            visible: !!root.dev
-                            text: root.dev ? root.dev.name || "" : ""
-                            kind: "tiny"
-                            dim: true
+                        Column {
+                            anchors.verticalCenter: parent.verticalCenter
+                            PxText {
+                                font.bold: true
+                                text: !root.dev ? I18n.t("нет сетевой карты", "no wired adapter") : !root.linked ? I18n.t("кабель не подключён", "cable unplugged") : root.up ? I18n.t("подключено", "connected") : I18n.t("кабель есть, соединения нет", "cable in, not connected")
+                            }
+                            PxText {
+                                visible: root.up
+                                text: Wifi.connectivityText
+                                kind: "tiny"
+                                color: Wifi.online ? Theme.accent : Theme.danger
+                            }
+                            PxText {
+                                visible: !!root.dev
+                                text: root.dev ? root.dev.name || "" : ""
+                                kind: "tiny"
+                                dim: true
+                            }
                         }
                     }
                 }
                 PxButton {
+                    width: parent.width
                     compact: true
                     icon: "gear"
                     text: I18n.t("Настройки сети", "Network settings")

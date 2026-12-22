@@ -99,57 +99,93 @@ BarPopup {
             }
         }
 
-        Grid {
-            id: grid
-            height: implicitHeight
-            columns: 7
+        PxBox {
             width: parent.width
-            readonly property int cell: Math.floor(width / 7)
-            Repeater {
-                model: [I18n.t("пн", "Mon"), I18n.t("вт", "Tue"), I18n.t("ср", "Wed"), I18n.t("чт", "Thu"), I18n.t("пт", "Fri"), I18n.t("сб", "Sat"), I18n.t("вс", "Sun")]
-                PxText {
-                    required property string modelData
-                    required property int index
-                    width: grid.cell
-                    horizontalAlignment: Text.AlignHCenter
-                    text: modelData
-                    dim: !(Theme.relic && index >= 5)
-                    color: Theme.relic && index >= 5 ? Theme.relicCrimson : Theme.textDim
+            height: grid.implicitHeight + Theme.u * 6
+            flat: true
+            outline: true
+            edgeColor: Theme.relic ? Theme.relicBronze : Theme.edge
+            color: Theme.relic ? Theme.desk : Theme.mix(Theme.sunken, Theme.face, 0.24)
+            Rectangle {
+                visible: !Theme.relic
+                color: Qt.rgba(0, 0, 0, 0)
+                border.width: 1
+                border.color: Qt.alpha(Theme.hi, 0.14)
+                anchors {
+                    fill: parent
+                    margins: 1
                 }
             }
-            Repeater {
-                model: root.days
-                Item {
-                    id: day
-                    required property int modelData
-                    readonly property var now: new Date()
-                    readonly property bool today: modelData === now.getDate() && root.month.getMonth() === now.getMonth() && root.month.getFullYear() === now.getFullYear()
-                    width: grid.cell
-                    height: Theme.u * 11
-                    Rectangle {
-                        visible: Theme.relic && day.today
-                        anchors.centerIn: parent
-                        width: Theme.u * 11
-                        height: Theme.u * 9
-                        color: Theme.relicCrimson
-                        border.width: Theme.u
-                        border.color: Theme.relicGold
-                    }
-                    Rectangle {
-                        visible: !Theme.relic && day.today
-                        anchors.centerIn: parent
-                        width: Theme.u * 11
-                        height: Theme.u * 9
-                        color: Theme.accent
-                        border.width: Theme.u
-                        border.color: Theme.edge
-                    }
+            Grid {
+                id: grid
+                height: implicitHeight
+                columns: 7
+                readonly property int cell: Math.floor(width / 7)
+                anchors {
+                    left: parent.left
+                    right: parent.right
+                    top: parent.top
+                    margins: Theme.u * 3
+                }
+                Repeater {
+                    model: [I18n.t("пн", "Mon"), I18n.t("вт", "Tue"), I18n.t("ср", "Wed"), I18n.t("чт", "Thu"), I18n.t("пт", "Fri"), I18n.t("сб", "Sat"), I18n.t("вс", "Sun")]
                     PxText {
-                        anchors.centerIn: parent
-                        visible: day.modelData > 0
-                        text: day.modelData
-                        color: day.today ? (Theme.relic ? "#f4e6cf" : "#ffffff") : Theme.text
-                        font.bold: day.today
+                        required property string modelData
+                        required property int index
+                        width: grid.cell
+                        horizontalAlignment: Text.AlignHCenter
+                        text: modelData
+                        dim: !(Theme.relic && index >= 5)
+                        color: Theme.relic && index >= 5 ? Theme.relicCrimson : Theme.textDim
+                    }
+                }
+                Repeater {
+                    model: root.days
+                    Item {
+                        id: day
+                        required property int modelData
+                        readonly property var now: new Date()
+                        readonly property bool today: modelData === now.getDate() && root.month.getMonth() === now.getMonth() && root.month.getFullYear() === now.getFullYear()
+                        width: grid.cell
+                        height: Theme.u * 11
+                        Rectangle {
+                            visible: Theme.relic && day.today
+                            anchors.centerIn: parent
+                            width: Theme.u * 11
+                            height: Theme.u * 9
+                            color: Theme.relicCrimson
+                            border.width: Theme.u
+                            border.color: Theme.relicGold
+                        }
+                        Rectangle {
+                            visible: !Theme.relic && day.today
+                            anchors.centerIn: parent
+                            width: Theme.u * 11
+                            height: Theme.u * 9
+                            color: Theme.accent
+                            border.width: 1
+                            border.color: Theme.edge
+                            gradient: Gradient {
+                                orientation: Gradient.Horizontal
+                                GradientStop { position: 0.0; color: Theme.accent }
+                                GradientStop { position: 1.0; color: Theme.accent2 }
+                            }
+                            Rectangle {
+                                x: 1
+                                y: 1
+                                width: parent.width - 2
+                                height: 1
+                                color: "#ffffff"
+                                opacity: 0.35
+                            }
+                        }
+                        PxText {
+                            anchors.centerIn: parent
+                            visible: day.modelData > 0
+                            text: day.modelData
+                            color: day.today ? (Theme.relic ? "#f4e6cf" : Theme.selectText) : Theme.text
+                            font.bold: day.today
+                        }
                     }
                 }
             }

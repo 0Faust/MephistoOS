@@ -29,6 +29,8 @@ PxButton {
     readonly property int mephistoRuneW: Math.round(12 * mephistoPs)
     readonly property int mephistoRuneH: Math.round(26 * mephistoPs)
     property int mephistoTick: 0
+    property int energyTick: 0
+    readonly property bool energyAnim: cozyBattery && (Power.charging || root.low) && !Motion.still
     readonly property bool low: Power.discharging && Power.percent <= Config.power.lowAt
     readonly property bool blink: Power.discharging && Power.percent <= Config.power.veryLowAt && !Motion.calm
     readonly property bool saver: Power.profilesAvailable && Power.profile === "power-saver"
@@ -114,23 +116,53 @@ PxButton {
                 mipmap: false
             }
         }
-        // Classic Cozy: sleek 5-cell pixel battery icon (wallpaper-adaptive, zero hearts)
+        // Classic Cozy Option 1: Energy Core Capsule (stepped steel end-caps, glass chamber, 4 glowing cells + charging energy surge)
         Item {
             id: cozyBatt
             visible: root.cozyBattery
-            width: Theme.u * 15
-            height: Theme.u * 8
+            width: Theme.u * 19
+            height: Theme.u * 9
             anchors.verticalCenter: parent.verticalCenter
             opacity: root.blink ? blinker.value : 1
-            // Outer pixel battery shell
+
+            // Left outer stepped metallic terminal cap
             Rectangle {
                 x: 0
+                width: Theme.u
+                height: parent.height - Theme.u * 2
+                anchors.verticalCenter: parent.verticalCenter
+                color: Theme.mix(Theme.hi, Theme.face, 0.35)
+                border.width: 1
+                border.color: Theme.edge
+            }
+            // Left inner metallic collar
+            Rectangle {
+                x: Theme.u
                 y: 0
-                width: parent.width - Theme.u
+                width: Theme.u * 2
                 height: parent.height
+                color: Theme.mix(Theme.hi, Theme.face, 0.45)
+                border.width: 1
+                border.color: Theme.edge
+                Rectangle {
+                    x: 1
+                    y: 1
+                    width: parent.width - 2
+                    height: 1
+                    color: "#ffffff"
+                    opacity: 0.45
+                }
+            }
+            // Center recessed glass chamber + 4 glowing energy cells
+            Rectangle {
+                x: Theme.u * 3 - 1
+                y: 1
+                width: parent.width - Theme.u * 6 + 2
+                height: parent.height - 2
                 color: Theme.sunken
-                border.width: Math.max(1, Theme.u / 2)
-                border.color: root.low ? Theme.danger : Theme.mix(Theme.text, Theme.accent, 0.35)
+                border.width: 1
+                border.color: Theme.edge
+
                 Row {
                     spacing: 1
                     anchors {
@@ -138,24 +170,80 @@ PxButton {
                         margins: Theme.u
                     }
                     Repeater {
-                        model: 5
+                        model: 4
                         Rectangle {
+                            id: eCell
                             required property int index
-                            readonly property bool lit: index < Math.round((Power.percent / 100) * 5)
-                            width: parent ? Math.max(1, (parent.width - 4) / 5) : 0
+                            readonly property real cellFill: Math.max(0, Math.min(1, (Power.percent / 100) * 4 - index))
+                            readonly property bool lit: cellFill > 0.12
+                            readonly property bool surge: Power.charging && root.energyAnim && (root.energyTick % 6 === index)
+                            readonly property bool warnPulse: root.low && root.energyAnim && (root.energyTick % 2 === 0)
+                            width: parent ? Math.max(1, (parent.width - 3) / 4) : 0
                             height: parent ? parent.height : 0
-                            color: !lit ? Theme.mix(Theme.sunken, Theme.face, 0.25) : root.low ? Theme.danger : Theme.mix(Theme.accent, Theme.accent2, index / 4)
+                            color: surge ? "#ffffff" : !lit ? Theme.mix(Theme.sunken, Theme.face, 0.24) : root.low ? (warnPulse ? Qt.lighter(Theme.danger, 1.25) : Theme.danger) : Theme.mix(Theme.accent, Theme.accent2, index / 3)
+                            Behavior on color {
+                                ColorAnimation {
+                                    duration: Motion.ms(140)
+                                }
+                            }
+                            Rectangle {
+                                visible: eCell.lit || eCell.surge
+                                width: parent.width
+                                height: 1
+                                color: "#ffffff"
+                                opacity: eCell.surge ? 0.9 : 0.48
+                            }
                         }
                     }
                 }
+                // Subtle glass specular top reflection across the chamber
+                Rectangle {
+                    x: 1
+                    y: 1
+                    width: parent.width - 2
+                    height: 1
+                    color: "#ffffff"
+                    opacity: 0.22
+                }
+                // Centered electric charging bolt overlay when charging
+                PxIcon {
+                    visible: Power.charging
+                    anchors.centerIn: parent
+                    name: "bolt"
+                    pixel: Math.max(1, Math.floor(Theme.u * 0.5))
+                    ink: Theme.edge
+                    fill: "#ffffff"
+                    fill3: Theme.accent2
+                    opacity: root.energyAnim && (root.energyTick % 6 < 4) ? 1.0 : 0.72
+                }
             }
-            // Battery positive terminal nub
+            // Right inner metallic collar
+            Rectangle {
+                x: parent.width - Theme.u * 3
+                y: 0
+                width: Theme.u * 2
+                height: parent.height
+                color: Theme.mix(Theme.hi, Theme.face, 0.45)
+                border.width: 1
+                border.color: Theme.edge
+                Rectangle {
+                    x: 1
+                    y: 1
+                    width: parent.width - 2
+                    height: 1
+                    color: "#ffffff"
+                    opacity: 0.45
+                }
+            }
+            // Right outer stepped metallic terminal cap
             Rectangle {
                 x: parent.width - Theme.u
                 width: Theme.u
-                height: Theme.u * 4
+                height: parent.height - Theme.u * 2
                 anchors.verticalCenter: parent.verticalCenter
-                color: root.low ? Theme.danger : Theme.mix(Theme.text, Theme.accent, 0.35)
+                color: Theme.mix(Theme.hi, Theme.face, 0.35)
+                border.width: 1
+                border.color: Theme.edge
             }
         }
         PxHearts {
@@ -172,7 +260,7 @@ PxButton {
         }
         PxIcon {
             id: bolt
-            visible: !root.mephistoHearts && (Power.charging || Power.holding)
+            visible: !root.mephistoHearts && !root.cozyBattery && (Power.charging || Power.holding)
             anchors.verticalCenter: parent.verticalCenter
             name: "bolt"
             pixel: Math.max(1, Theme.u - 1)
@@ -202,6 +290,13 @@ PxButton {
         repeat: true
         running: root.mephistoAnim && root.visible
         onTriggered: root.mephistoTick = (root.mephistoTick + 1) % 28
+    }
+    // Cozy Energy Core Capsule animation driver (charging wave + low pulse, 0% idle CPU when discharging normally)
+    Timer {
+        interval: Power.charging ? 180 : 420
+        repeat: true
+        running: root.energyAnim && root.visible
+        onTriggered: root.energyTick = (root.energyTick + 1) % 24
     }
     // the hearts beat while charging, blink when it is very low (calm motion: neither)
     QtObject {
@@ -325,38 +420,94 @@ PxButton {
                             }
                         }
                     }
-                    // Classic Cozy: crisp 10-segment pixel battery meter in popup (no hearts)
-                    Rectangle {
+                    // Classic Cozy Option 1: Large Energy Core Capsule in battery popup (8 glowing cells + surge)
+                    Item {
                         visible: root.cozyBattery
-                        width: Theme.u * 72
-                        height: Theme.u * 9
+                        width: Theme.u * 82
+                        height: Theme.u * 14
                         anchors.verticalCenter: parent.verticalCenter
-                        color: Theme.edge
-                        border.width: 1
-                        border.color: Theme.edge
-                        Row {
-                            spacing: 1
-                            anchors {
-                                fill: parent
-                                margins: 1
-                            }
-                            Repeater {
-                                model: 10
-                                Rectangle {
-                                    required property int index
-                                    readonly property bool lit: index < Math.round((Power.percent / 100) * 10)
-                                    width: parent ? (parent.width - 9) / 10 : 0
-                                    height: parent ? parent.height : 0
-                                    color: !lit ? Theme.mix(Theme.sunken, Theme.face, 0.22) : root.low ? Theme.danger : Theme.mix(Theme.accent, Theme.accent2, index / 9)
+                        // Left stepped metallic end-cap + collar
+                        Rectangle {
+                            x: 0
+                            width: Theme.u * 2
+                            height: parent.height - Theme.u * 4
+                            anchors.verticalCenter: parent.verticalCenter
+                            color: Theme.mix(Theme.hi, Theme.face, 0.35)
+                            border.width: 1
+                            border.color: Theme.edge
+                        }
+                        Rectangle {
+                            x: Theme.u * 2
+                            y: 0
+                            width: Theme.u * 3
+                            height: parent.height
+                            color: Theme.mix(Theme.hi, Theme.face, 0.45)
+                            border.width: 1
+                            border.color: Theme.edge
+                        }
+                        // Glass energy chamber
+                        Rectangle {
+                            x: Theme.u * 5 - 1
+                            y: Theme.u
+                            width: parent.width - Theme.u * 10 + 2
+                            height: parent.height - Theme.u * 2
+                            color: Theme.sunken
+                            border.width: 1
+                            border.color: Theme.edge
+                            Row {
+                                spacing: 2
+                                anchors {
+                                    fill: parent
+                                    margins: Theme.u
+                                }
+                                Repeater {
+                                    model: 8
                                     Rectangle {
-                                        visible: parent.lit
-                                        width: parent.width
-                                        height: 1
-                                        color: "#ffffff"
-                                        opacity: 0.35
+                                        id: popCell
+                                        required property int index
+                                        readonly property bool lit: index < Math.round((Power.percent / 100) * 8)
+                                        readonly property bool surge: Power.charging && root.energyAnim && (root.energyTick % 10 === index)
+                                        width: parent ? Math.max(2, (parent.width - 14) / 8) : 0
+                                        height: parent ? parent.height : 0
+                                        color: surge ? "#ffffff" : !lit ? Theme.mix(Theme.sunken, Theme.face, 0.22) : root.low ? Theme.danger : Theme.mix(Theme.accent, Theme.accent2, index / 7)
+                                        Rectangle {
+                                            visible: popCell.lit || popCell.surge
+                                            width: parent.width
+                                            height: 2
+                                            color: "#ffffff"
+                                            opacity: popCell.surge ? 0.9 : 0.4
+                                        }
                                     }
                                 }
                             }
+                            PxIcon {
+                                visible: Power.charging
+                                anchors.centerIn: parent
+                                name: "bolt"
+                                pixel: Theme.u
+                                ink: Theme.edge
+                                fill: "#ffffff"
+                                fill3: Theme.accent2
+                            }
+                        }
+                        // Right metallic collar + stepped end-cap
+                        Rectangle {
+                            x: parent.width - Theme.u * 5
+                            y: 0
+                            width: Theme.u * 3
+                            height: parent.height
+                            color: Theme.mix(Theme.hi, Theme.face, 0.45)
+                            border.width: 1
+                            border.color: Theme.edge
+                        }
+                        Rectangle {
+                            x: parent.width - Theme.u * 2
+                            width: Theme.u * 2
+                            height: parent.height - Theme.u * 4
+                            anchors.verticalCenter: parent.verticalCenter
+                            color: Theme.mix(Theme.hi, Theme.face, 0.35)
+                            border.width: 1
+                            border.color: Theme.edge
                         }
                     }
                     PxHearts {
