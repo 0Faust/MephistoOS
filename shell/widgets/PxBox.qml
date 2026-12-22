@@ -15,8 +15,7 @@ Item {
     readonly property bool relic: Theme.relic && !hell && !p5
     readonly property bool mephisto: Theme.mephisto && !hell && !p5
     readonly property bool nocturne: Theme.nocturne && !hell && !p5
-    readonly property bool nocturnePlate: nocturne && outline && !flat && width >= 24 && height >= 24 && color.a > 0
-    readonly property bool nocturneOrnate: nocturnePlate && !sunken && width >= 64 && height >= 64
+    readonly property int effectiveCornerStep: cornerStep > 0 ? cornerStep : (nocturne && outline && !flat && width >= Theme.u * 10 && height >= Theme.u * 10 ? Theme.u : 0)
     property color color: hell ? Theme.hellFace : p5 ? Theme.p5Paper2 : Theme.face
     property int bevel: Theme.u
     property bool sunken: false
@@ -58,14 +57,14 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        visible: !root.relic && !root.nocturnePlate && root.cornerStep === 0
+        visible: !root.relic && root.effectiveCornerStep === 0
         color: root.color
         border.width: root.ob
         border.color: root.edgeColor
     }
     // Classic / Hell Win98 bevel: raised (hi top/left, lo bottom/right) or sunken (reversed)
     Item {
-        visible: !root.relic && !root.mephisto && !root.nocturne && !root.flat && root.cornerStep === 0 && root.bevel > 0 && root.width > (root.ob + root.bevel) * 2 && root.height > (root.ob + root.bevel) * 2
+        visible: !root.relic && !root.mephisto && !root.flat && root.effectiveCornerStep === 0 && root.bevel > 0 && root.width > (root.ob + root.bevel) * 2 && root.height > (root.ob + root.bevel) * 2
         anchors.fill: parent
         anchors.margins: root.ob
         Rectangle {
@@ -98,7 +97,7 @@ Item {
         }
     }
     Loader {
-        active: !root.relic && root.cornerStep > 0
+        active: !root.relic && root.effectiveCornerStep > 0
         anchors.fill: parent
         sourceComponent: Shape {
             ShapePath {
@@ -109,7 +108,7 @@ Item {
 
                 PathPolyline {
                     path: {
-                        const step = root.cornerStep;
+                        const step = root.effectiveCornerStep;
                         const edge = root.ob / 2;
                         const w = root.width - 2 * edge;
                         const h = root.height - 2 * edge;
@@ -242,29 +241,31 @@ Item {
         smooth: false
     }
 
-    // Nocturne pixel-art 9-slice plates (Nano Banana + Pixelorama ornate gilded bronze frame & gothic damask)
-    BorderImage {
-        visible: root.nocturnePlate
-        anchors.fill: parent
-        source: visible ? Qt.resolvedUrl("../assets/nocturne/" + (root.nocturneOrnate ? "panel_card.png" : "card_sunken.png")) : ""
-        horizontalTileMode: BorderImage.Stretch
-        verticalTileMode: BorderImage.Stretch
-        smooth: false
-        border {
-            left: root.nocturneOrnate ? 20 : 12
-            top: root.nocturneOrnate ? 20 : 12
-            right: root.nocturneOrnate ? 20 : 12
-            bottom: root.nocturneOrnate ? 20 : 12
-        }
+    // Nocturne wallpaper-adaptive pixel bevel highlights + subtle monochrome pixel weave
+    Rectangle {
+        visible: root.nocturne && root.effectiveCornerStep > 0 && root.width > Theme.u * 12 && root.height > Theme.u * 10
+        x: root.effectiveCornerStep * 2
+        y: root.ob
+        width: Math.max(0, root.width - root.effectiveCornerStep * 4)
+        height: Theme.u
+        color: root.sunken ? root.loColor : Theme.mix(root.hiColor, Theme.accent, root.prominent ? 0.35 : 0.12)
+    }
+    Rectangle {
+        visible: root.nocturne && root.effectiveCornerStep > 0 && root.width > Theme.u * 12 && root.height > Theme.u * 10
+        x: root.effectiveCornerStep * 2
+        y: root.height - root.ob - Theme.u
+        width: Math.max(0, root.width - root.effectiveCornerStep * 4)
+        height: Theme.u
+        color: root.sunken ? root.hiColor : root.loColor
     }
     Image {
-        visible: root.nocturnePlate && !root.sunken && root.width >= 40 && root.height >= 40
+        visible: root.nocturne && !root.sunken && root.color.a > 0 && root.width >= 48 && root.height >= 40
         anchors.fill: parent
-        anchors.margins: root.nocturneOrnate ? 9 : 6
-        source: visible ? Qt.resolvedUrl("../assets/nocturne/panel_stripe.png") : ""
-        sourceSize: Qt.size(128, 128)
+        anchors.margins: root.effectiveCornerStep + root.ob
+        source: visible ? Qt.resolvedUrl("../assets/nocturne/dither_tile.png") : ""
+        sourceSize: Qt.size(32, 32)
         fillMode: Image.Tile
-        opacity: 0.72
+        opacity: Theme.dark ? 0.07 : 0.05
         smooth: false
         mipmap: false
     }

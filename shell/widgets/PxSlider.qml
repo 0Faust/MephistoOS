@@ -81,14 +81,14 @@ Item {
         anchors.right: valueLabel.visible ? valueLabel.left : parent.right
         anchors.rightMargin: valueLabel.visible ? Theme.u * 4 : 0
         anchors.verticalCenter: parent.verticalCenter
-        height: root.flatChrome ? 4 : Theme.nocturne ? 16 : Theme.mephisto ? 12 : Theme.u * 6
+        height: root.flatChrome ? 4 : Theme.nocturne ? Theme.u * 7 : Theme.mephisto ? 12 : Theme.u * 6
         flat: root.flatChrome || root.p5 || Theme.zine
         outline: !root.flatChrome
         sunken: true
-        color: root.flatChrome ? Theme.edge : Theme.mephisto ? "#0a0607" : Theme.nocturne ? "#0e090c" : Theme.toneOf(root.settingsSkin, "sunken")
-        edgeColor: Theme.mephisto ? "#3d2a28" : Theme.nocturne ? "#4a3338" : Theme.toneOf(root.settingsSkin, "edge")
+        color: root.flatChrome ? Theme.edge : Theme.mephisto ? "#0a0607" : Theme.toneOf(root.settingsSkin, "sunken")
+        edgeColor: Theme.mephisto ? "#3d2a28" : Theme.toneOf(root.settingsSkin, "edge")
 
-        // Nocturne: discrete glowing crimson -> lantern-amber pixel pips (pinxie-inspired, dark palette)
+        // Nocturne: discrete wallpaper-adaptive pixel pips (Theme.accent -> Theme.accent2)
         Row {
             id: nocturnePips
             visible: Theme.nocturne
@@ -105,13 +105,13 @@ Item {
                     readonly property real ratio: nocturnePips.count > 1 ? index / (nocturnePips.count - 1) : 0
                     width: Math.max(3, Math.floor((nocturnePips.width - (nocturnePips.count - 1) * nocturnePips.spacing) / nocturnePips.count))
                     height: nocturnePips.height
-                    color: lit ? Theme.mix("#c94555", "#e8b66c", ratio) : "#241920"
+                    color: lit ? Theme.mix(Theme.accent, Theme.accent2, ratio) : Theme.mix(Theme.sunken, Theme.face, 0.45)
                     Rectangle {
                         visible: parent.lit
                         width: parent.width
                         height: 1
-                        color: "#fff2cc"
-                        opacity: 0.45
+                        color: "#ffffff"
+                        opacity: 0.35
                     }
                 }
             }
@@ -169,15 +169,26 @@ Item {
             ink: Theme.relic ? Theme.relicGold : Theme.edge
         }
     }
+    // Nocturne: crisp wallpaper-adaptive vertical pixel handle bar (pinxie-style, zero hearts)
+    Rectangle {
+        visible: Theme.nocturne
+        width: Theme.u * 3
+        height: Theme.u * 9
+        anchors.verticalCenter: track.verticalCenter
+        x: Math.round(track.x + root.frac * (track.width - width))
+        color: mouse.containsMouse || mouse.pressed ? Theme.accent2 : Theme.text
+        border.width: Math.max(1, Theme.u / 2)
+        border.color: Theme.edge
+    }
     Image {
         id: mephistoThumbImg
-        visible: Theme.mephisto || Theme.nocturne
+        visible: Theme.mephisto
         readonly property real ps: Theme.artScaleV5(Screen.devicePixelRatio)
-        width: Theme.snapPx((Theme.nocturne ? 18 : 20) * ps, Screen.devicePixelRatio)
-        height: Theme.snapPx((Theme.nocturne ? 18 : 20) * ps, Screen.devicePixelRatio)
+        width: Theme.snapPx(20 * ps, Screen.devicePixelRatio)
+        height: Theme.snapPx(20 * ps, Screen.devicePixelRatio)
         anchors.verticalCenter: track.verticalCenter
         x: Theme.snapPx(track.x + root.frac * (track.width - width), Screen.devicePixelRatio)
-        source: visible ? Qt.resolvedUrl(Theme.nocturne ? "../assets/nocturne/slider_thumb.png" : "../assets/mephisto/slider_thumb.png") : ""
+        source: visible ? Qt.resolvedUrl("../assets/mephisto/slider_thumb.png") : ""
         smooth: false
         mipmap: false
     }

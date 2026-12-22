@@ -53,9 +53,9 @@ Item {
             text: I18n.time(clock.date, root.seconds)
             font.family: Theme.fontTitle
             font.pixelSize: root.timePx
-            color: Theme.nocturne ? "#f7e8d0" : Theme.relic ? Theme.relicInk : Theme.dark ? Theme.text : Theme.edge
+            color: Theme.nocturne ? Theme.text : Theme.relic ? Theme.relicInk : Theme.dark ? Theme.text : Theme.edge
             style: Theme.relic && !Theme.relicDark ? Text.Normal : Text.Outline
-            styleColor: Theme.nocturne ? "#090609" : Theme.relic ? "#5a1420" : Qt.alpha(Theme.accent, 0.6)
+            styleColor: Theme.nocturne ? Theme.edge : Theme.relic ? "#5a1420" : Qt.alpha(Theme.accent, 0.6)
         }
     }
     Item {

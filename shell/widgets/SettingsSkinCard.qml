@@ -23,7 +23,7 @@ Item {
 
     readonly property var names: ({
             "classic": [I18n.t("Классика MephistoOS", "MephistoOS classic"), I18n.t("пиксельные окна Win98", "Win98 pixel windows")],
-            "nocturne": [I18n.t("Ноктюрн", "Nocturne"), I18n.t("пиксельная классика, бронза, кармин и янтарь", "pixel classic, bronze, crimson & amber")],
+            "nocturne": [I18n.t("Ноктюрн", "Nocturne"), I18n.t("пиксельные углы, кристаллы и адаптация под обои", "stepped pixel corners, crystals & wallpaper colors")],
             "relic": [I18n.t("Реликвия", "Relic / Sanctum"), I18n.t("кармин, золото и старый пергамент", "crimson, gilding and parchment")],
             "mephisto": [I18n.t("Мефисто", "Mephisto"), I18n.t("обсидиан, ковка, пергамент и пламя", "obsidian, forged iron, parchment & flame")],
             "serp": [I18n.t("Serpantinum", "Serpantinum"), I18n.t("острова, жидкое стекло и док (из AngelOS)", "floating islands, liquid glass & dock (from AngelOS)")]

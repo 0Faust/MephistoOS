@@ -118,28 +118,13 @@ Item {
         verticalTileMode: BorderImage.Stretch
         smooth: false
     }
-    // Nocturne pixel-art 9-slice buttons with stepped chamfered corners (drawn in Pixelorama)
-    BorderImage {
-        anchors.fill: parent
-        visible: root.nocturne && !root.flatChrome && !root.barInk && !root.bare && root.pixelClassic && (!root.flat || mouse.containsMouse || root.checked)
-        source: visible ? Qt.resolvedUrl("../assets/nocturne/" + (root.accent || root.checked || root.down ? (root.nocturneTile === "amber" ? "tile_amber.png" : root.nocturneTile === "sage" ? "tile_sage.png" : root.nocturneTile === "plum" ? "tile_plum.png" : "btn_active.png") : mouse.containsMouse ? "btn_hover.png" : "btn_idle.png")) : ""
-        horizontalTileMode: BorderImage.Stretch
-        verticalTileMode: BorderImage.Stretch
-        smooth: false
-        border {
-            left: 10
-            top: 10
-            right: 10
-            bottom: 10
-        }
-    }
     PxBox {
         anchors.fill: parent
-        visible: !root.mephisto && !root.nocturne && !root.flatChrome && !root.barInk && !root.bare && root.pixelClassic && (!root.flat || mouse.containsMouse || root.checked)
+        visible: !root.mephisto && !root.flatChrome && !root.barInk && !root.bare && root.pixelClassic && (!root.flat || mouse.containsMouse || root.checked)
         sunken: root.down
         prominent: root.accent || (!root.quietChecked && root.checked) || mouse.containsMouse
         hell: root.hell
-        edgeColor: root.hell ? Theme.hellEdge : root.mephisto && (root.accent || mouse.containsMouse || root.checked) ? Theme.accent : root.relic && (root.accent || mouse.containsMouse || root.checked) ? Theme.relicGold : Theme.edge
+        edgeColor: root.hell ? Theme.hellEdge : root.nocturne && (root.accent || root.checked || mouse.containsMouse) ? Theme.mix(Theme.edge, Theme.accent, 0.55) : root.mephisto && (root.accent || mouse.containsMouse || root.checked) ? Theme.accent : root.relic && (root.accent || mouse.containsMouse || root.checked) ? Theme.relicGold : Theme.edge
         hiColor: root.hell ? Theme.hellHi : root.mephisto ? (root.accent || root.checked ? "#f59e36" : mouse.containsMouse ? "#d45324" : "#5c403c") : root.relic && (root.accent || root.checked) ? (Theme.relicDark ? "#b8842e" : Theme.hi) : root.relic && mouse.containsMouse ? Theme.relicGold : (mouse.containsMouse || root.checked) ? Theme.mix(Theme.hi, root.tint, 0.28) : Theme.hi
         loColor: root.hell ? Theme.hellLo : root.relic && (root.accent || root.checked) ? (Theme.relicDark ? "#3b0912" : Theme.lo) : Theme.lo
         // the light theme: a raised button stands on a one-pixel ink shadow, a pressed one sits on the paper
@@ -209,7 +194,7 @@ Item {
             text: root.text
             kind: root.kind
             anchors.verticalCenter: parent.verticalCenter
-            color: root.barInk ? (root.checked ? Theme.hellAccent : Theme.hellText) : root.hell ? Theme.hellText : root.p5 ? (root.checked || root.danger ? Theme.p5Paper : Theme.p5Black) : root.nocturne && (root.checked || root.down) && (root.nocturneTile === "amber" || root.nocturneTile === "sage") ? "#120c10" : !root.pixelClassic ? (root.danger ? "#ffffff" : root.accent || root.checked ? Theme.selectText : Theme.text) : root.mephisto && (root.accent || root.checked) ? "#fff2e2" : root.accent ? Theme.selectText : root.danger && mouse.containsMouse ? "#ffffff" : Theme.text
+            color: root.barInk ? (root.checked ? Theme.hellAccent : Theme.hellText) : root.hell ? Theme.hellText : root.p5 ? (root.checked || root.danger ? Theme.p5Paper : Theme.p5Black) : !root.pixelClassic ? (root.danger ? "#ffffff" : root.accent || root.checked ? Theme.selectText : Theme.text) : root.mephisto && (root.accent || root.checked) ? "#fff2e2" : root.accent ? Theme.selectText : root.danger && mouse.containsMouse ? "#ffffff" : Theme.text
             font.bold: root.checked || root.p5
         }
     }
