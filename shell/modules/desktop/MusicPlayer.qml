@@ -52,11 +52,11 @@ Item {
                 visible: !Theme.hell
                 sunken: true
                 color: Theme.sunken
-                edgeColor: Theme.relic ? Theme.relicGold : Theme.edge
+                edgeColor: Theme.relic ? Theme.relicGold : Theme.mix(Theme.edge, Theme.accent, 0.55)
             }
             Image {
-                // heaven: the whole box; hell: the record's label in the middle
-                readonly property int side: Theme.hell ? vinyl.labelPx * 2 : Theme.relic ? parent.width - Theme.u * 4 : parent.width
+                // heaven: crisp 1u accent-framed cover; hell: the record's label in the middle
+                readonly property int side: Theme.hell ? vinyl.labelPx * 2 : Theme.relic ? parent.width - Theme.u * 4 : parent.width - Theme.u * 2
                 anchors.centerIn: parent
                 width: side
                 height: side
@@ -140,7 +140,7 @@ Item {
             }
             PxBox {
                 width: parent.width
-                height: Theme.u * 4
+                height: Theme.u * 5
                 sunken: true
                 hell: Theme.hell
                 color: Theme.hell ? Theme.hellSunken : Theme.sunken
@@ -148,12 +148,19 @@ Item {
                     height: parent.height
                     width: root.p && root.p.length > 0 ? parent.width * Math.min(1, root.pos / root.p.length) : 0
                     color: Theme.hell ? Theme.hellBlood : Theme.relic ? Theme.relicCrimson : Theme.accent
+                    gradient: !Theme.hell && !Theme.relic ? musicGrad : null
+                    Gradient {
+                        id: musicGrad
+                        orientation: Gradient.Horizontal
+                        GradientStop { position: 0.0; color: Theme.accent }
+                        GradientStop { position: 1.0; color: Theme.accent2 }
+                    }
                     Rectangle {
-                        visible: Theme.relic && parent.width >= Theme.u
+                        visible: !Theme.hell && parent.width >= Theme.u
                         x: parent.width - Theme.u
                         width: Theme.u
                         height: parent.height
-                        color: Theme.relicGold
+                        color: Theme.relic ? Theme.relicGold : Theme.mix(Theme.accent2, "#ffffff", 0.5)
                     }
                 }
             }

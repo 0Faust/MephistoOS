@@ -376,6 +376,27 @@ Item {
             }
         }
 
+        // Crisp pixel hover glint sweep across the Classic Start capsule (no clip needed)
+        Rectangle {
+            id: capGlint
+            visible: !cap.hell && !cap.mephisto && !Motion.still && glintAnim.running
+            width: cap.u * 3
+            height: Math.max(0, cap.height - cap.u * 4)
+            y: cap.u * 2
+            x: cap.u * 2
+            color: "#ffffff"
+            opacity: 0.24
+            NumberAnimation {
+                id: glintAnim
+                target: capGlint
+                property: "x"
+                from: cap.u * 2
+                to: Math.max(cap.u * 2, cap.width - cap.u * 6)
+                duration: 320
+                easing.type: Easing.OutCubic
+            }
+        }
+
         MouseArea {
             id: mouse
             enabled: root.capsule
@@ -384,6 +405,8 @@ Item {
             // right clicks are taken (and dropped) as on the classic button
             acceptedButtons: Qt.LeftButton | Qt.RightButton
             cursorShape: Qt.PointingHandCursor
+            onEntered: if (!Motion.still)
+                glintAnim.restart()
             onClicked: e => {
                 if (e.button === Qt.LeftButton)
                     Shell.toggleStart(root.screenName);

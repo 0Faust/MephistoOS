@@ -321,7 +321,7 @@ Item {
                 }
                 PxBox {
                     width: parent.width
-                    height: Theme.u * 6
+                    height: Theme.u * 7
                     sunken: true
                     hell: Theme.hell
                     edgeColor: Theme.relic ? Theme.relicBronze : Theme.edge
@@ -336,15 +336,15 @@ Item {
                                 readonly property bool lit: index < Math.round(r.modelData.v * 16)
                                 width: parent ? (parent.width - 15 * parent.spacing) / 16 : 0
                                 height: parent ? parent.height : 0
-                                opacity: lit || Theme.relic ? 1 : 0
-                                // hell: dried blood along the meter; past 80 % its last block is the one accent
-                                color: !lit ? (Theme.relic ? (Theme.relicDark ? "#261016" : Qt.alpha(Theme.lo, 0.55)) : Theme.sunken) : Theme.relic ? Theme.mix(Theme.relicCrimson, Theme.relicGold, index / 15) : !Theme.hell ? r.modelData.c : index === Math.round(r.modelData.v * 16) - 1 && r.modelData.v > 0.8 ? Theme.hellAccent : Theme.hellBlood
+                                opacity: lit || Theme.relic || !Theme.hell ? 1 : 0
+                                // hell: dried blood along the meter; classic: wallpaper-adaptive accent -> accent2 over subtle empty slots
+                                color: !lit ? (Theme.relic ? (Theme.relicDark ? "#261016" : Qt.alpha(Theme.lo, 0.55)) : !Theme.hell ? Theme.mix(Theme.sunken, Theme.face, 0.42) : Theme.sunken) : Theme.relic ? Theme.mix(Theme.relicCrimson, Theme.relicGold, index / 15) : !Theme.hell ? Theme.mix(Theme.accent, Theme.accent2, index / 15) : index === Math.round(r.modelData.v * 16) - 1 && r.modelData.v > 0.8 ? Theme.hellAccent : Theme.hellBlood
                                 Rectangle {
-                                    visible: Theme.relic && parent.lit
+                                    visible: (Theme.relic || !Theme.hell) && parent.lit
                                     width: parent.width
                                     height: Math.max(1, Theme.u / 2)
-                                    color: "#faecc8"
-                                    opacity: 0.45
+                                    color: Theme.relic ? "#faecc8" : "#ffffff"
+                                    opacity: Theme.relic ? 0.45 : 0.28
                                 }
                             }
                         }

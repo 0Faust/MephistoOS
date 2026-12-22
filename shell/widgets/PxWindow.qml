@@ -99,6 +99,18 @@ Item {
             : (!root.relic && !root.mephisto && !root.hell && !root.zine && root.active && !widgetFrame9Slice.visible)
                 ? classicGrad
                 : null
+        // Crisp 1u top accent highlight on active Classic windows (wallpaper-adaptive)
+        Rectangle {
+            visible: !root.relic && !root.mephisto && !root.hell && !root.zine && root.active && root.titleRow && !widgetFrame9Slice.visible
+            height: Math.max(1, Theme.u / 2)
+            color: Theme.accent
+            opacity: 0.85
+            anchors {
+                left: parent.left
+                right: parent.right
+                top: parent.top
+            }
+        }
         // Forged iron top highlight & bottom seam on Mephisto title plate
         Rectangle {
             visible: root.mephisto && root.titleRow
