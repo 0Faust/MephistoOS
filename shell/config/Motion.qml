@@ -10,8 +10,8 @@ import Quickshell.Io
 //   calm   accessibility: no flashes, no screen shaking, no sudden loud sounds (what the game's
 //          "calm mode" was); the rest moves gently
 //   off    no animations at all, an optimisation mode: the shell's (transitions, menus,
-//          wallpapers, the workspace and window effects), niri's own (niri-game-mode keeps
-//          `animations { off }` while this is on, as it does for a fullscreen window) and hell's
+//          wallpapers, the workspace and window effects), Umbriel's own (mephisto-game-mode sets
+//          `[animation] enabled = false` while this is on, and while a game runs) and hell's
 //          (the circle's splash, the quake, the glass, the flames, the weather). Heaven ⇄ hell
 //          switches at once. Only the angel and the demon keep breathing: blink, wings, tail.
 // The separate animation choices (menus, hearts, wallpaper transition…) stay for fine tuning;
@@ -21,7 +21,7 @@ Singleton {
 
     readonly property var levels: ["full", "calm", "off"]
     // the laptop's eco mode (services/Power sets it): `off` for as long as it lasts, the setting
-    // itself untouched; so is a game (niri-game-mode's state, the esports profile too)
+    // itself untouched; so is a game (mephisto-game-mode's state, the esports profile too)
     property bool eco: false
     property bool gaming: false // services/Shell sets it
     readonly property string chosen: levels.includes(Config.appearance.motion) ? Config.appearance.motion : "full"

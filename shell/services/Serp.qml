@@ -261,8 +261,8 @@ Singleton {
     readonly property color hover: Qt.alpha(text, 0.08)
     readonly property color selected: Qt.alpha(accent, 0.2)
     readonly property color line: Qt.alpha(text, 0.08)
-    readonly property bool blurOn: cfg.blur && Config.appearance.blur && !glassOn   // the liquid glass replaces niri's blur
-    // liquid glass: on, not in hell, not while a game runs (niri-game-mode turns effects off)
+    readonly property bool blurOn: cfg.blur && Config.appearance.blur && !glassOn   // the liquid glass replaces Umbriel's blur
+    // liquid glass: on, not in hell (blur is off while a game runs: mephisto-game-mode)
     readonly property bool glassOn: on && cfg.glass && !hell
     // a plate that stays readable whatever the glass (menus over windows: the plugins' popovers)
     readonly property color solid: Qt.alpha(base, Math.max(0.9, cfg.opacity))

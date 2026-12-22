@@ -60,9 +60,9 @@ Singleton {
     }
 
     // ---- the power profile (power-profiles-daemon / tuned-ppd) ----
-    // "esports": a game all the time — niri-game-mode sees the flag and boosts as for a game
-    // (performance, niri up, Discord/Helium below, no effects; Motion goes "off" through
-    // Shell.gaming) and gives the profile back to whoever picks the next one
+    // "esports": a game all the time — mephisto-game-mode sees the flag and boosts as for a game
+    // (performance profile, animations and blur off; Motion goes "off" through Shell.gaming)
+    // and gives the profile back to whoever picks the next one
     readonly property bool profilesAvailable: SystemInfo.powerProfile !== ""
     readonly property bool esports: Config.ready && !!Config.power.esports
     readonly property string profile: esports ? "esports" : PowerProfiles.profile === PowerProfile.PowerSaver ? "power-saver" : PowerProfiles.profile === PowerProfile.Performance ? "performance" : "balanced"
@@ -213,7 +213,7 @@ Singleton {
         }
     }
 
-    // ---- the eco mode: Motion "off" + no blur and no animations in niri (niri-game-mode) ----
+    // ---- the eco mode: Motion "off" + no blur and no animations in Umbriel (mephisto-game-mode) ----
     // (Motion "off" already rests the live wallpaper: services/LiveWalls; the music spectrum's cava
     // and the Settings window kept built ahead follow `eco` themselves: MusicSpectrum, LazyWindows)
     // auto: on battery at or below ecoAt, or while the profile is power-saver (not the one eco

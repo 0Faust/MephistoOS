@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 
 // The overlay process's stand-in for config/Motion: the shell's level (CircleLink sets it). The
-// real one writes Config and runs niri-game-mode.
+// real one writes Config and runs mephisto-game-mode.
 Singleton {
     property bool calm: false
     property bool still: false

@@ -530,7 +530,7 @@ JsonAdapter {
         property string primaryScreen: ""   // the main screen (widgets, the angel, the lock…); "" = the widest
         property bool primaryAsked: false   // asked once (MainScreenPrompt) where the main screen is, or it was picked already
         property var screenTune: ({})       // Monitor → Brightness and colour: {output: {brightness 0.3–1 (gamma), saturation −1…1 (NVIDIA vibrance)}} (services/ScreenTune)
-        property bool focusBoost: true      // the focused window's processes a few nice steps up, back when the focus leaves (niri-game-mode)
+        property bool focusBoost: true      // not ported to MephistoOS/Umbriel yet: would raise the focused window's processes a few nice steps, back when focus leaves
         property string helpAgent: ""       // Maintenance → Helper: claude | codex | opencode — the agent «Call the helper» starts with (scripts/help-agent.sh: out of a limit → the next account, Claude profiles → Codex → opencode); "" = Claude
     }
 
@@ -595,7 +595,7 @@ JsonAdapter {
         property bool ecoWithSaver: true    // auto: also while the power profile is "power-saver"
         property bool acBalanced: true      // plugging in AC restores "balanced" if profile was left on "power-saver"
         property bool ecoSaverProfile: true // the eco mode switches the profile to power-saver (and back when it ends)
-        property bool esports: false        // the esports power profile: a game all the time (services/Power, niri-game-mode)
+        property bool esports: false        // the esports power profile: a game all the time (services/Power, mephisto-game-mode)
         property int chargeLimit: 100       // stop charging at this % (charge_control_end_threshold; 100 = off), set again at every login
         // idle on battery (−1 = as on mains); on mains: lock.idleMinutes, screenOffMinutes, sleepMinutes
         property int batteryLockMinutes: -1
@@ -769,7 +769,7 @@ JsonAdapter {
         property bool calm: false           // older settings: became appearance.motion "calm" (config/Motion migrates it once)
     }
 
-    // games: a fast mouse thinned while one runs (.local/bin/mouse-coalesce; niri-game-mode's flag)
+    // games: a fast mouse thinned while one runs (scripts/mouse-coalesce.py; mephisto-game-mode's state)
     property JsonObject gaming: JsonObject {
         property bool autoMode: true        // auto-enable game mode (performance profile, no animations/blur) when a game window opens
         property int mouseRate: 0           // motion reports a second in games: 0 = the mouse as it is | 1000 | 2000 | 4000

@@ -56,7 +56,7 @@ CatPage {
             group: "layout"
         }
     }
-    // a fast mouse in games (.local/bin/mouse-coalesce, while niri-game-mode sees a game)
+    // a fast mouse in games (shell/scripts/mouse-coalesce.py, while mephisto-game-mode sees a game)
     CatGroup {
         name: "games"
         title: I18n.t("Мышь в играх", "The mouse in games")

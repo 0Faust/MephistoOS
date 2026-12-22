@@ -9,8 +9,8 @@ import qs.config
 // dies, rime creeps, a drop falls; widgets/HellEdge draws it) or on the ground — the
 // circle's ambient over the wallpaper (eventTarget -2: the fog drifts, the rain falls,
 // something moves under the Styx, eyes open in the pitch; shaders/hell_backdrop.frag).
-// Nothing at all while a window covers a screen (games, video: the same moment
-// niri-game-mode turns animations off), while streaming, locked, or out of hell; limbo
+// Nothing at all while a window covers a screen (games, video), while streaming, locked,
+// or out of hell; limbo
 // and Cocytus barely stir. In between, no timer ticks.
 Singleton {
     id: root

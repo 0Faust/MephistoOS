@@ -10,7 +10,7 @@ import qs.config
 // moment, then the dark lifts on the circle's look. `atDark` runs once the screen is black
 // (the palette switches there, unseen), `then` after it has lifted.
 // Calm (Motion.calm): slower, and a soft swell instead of the blow. Motion off: no show at all. Screens with a
-// fullscreen window (games, video — when niri-game-mode turns animations off) or streamed
+// fullscreen window (games, video) or streamed
 // screens get no dark at all; with none left the switch happens at once, silently.
 // Programs go quiet meanwhile and come back slowly after it (services/AppDuck).
 // Nothing takes input: Start, the power menu, notifications, polkit and the lock (all on
