@@ -105,8 +105,8 @@ Item {
 
     Rectangle {
         id: bar
-        x: root.mephisto ? root.mephistoInset : frame.inset + Theme.u * (root.gilded ? 4 : 1) + (widgetFrame9Slice.visible ? Theme.u * (root.gilded ? 4 : 3) : 0)
-        y: root.mephisto ? root.mephistoInset : frame.inset + Theme.u * (root.gilded ? 4 : 1) + (widgetFrame9Slice.visible ? Theme.u * (root.gilded ? 3 : 2) : 0)
+        x: root.mephisto ? root.mephistoInset : root.nocturne ? 10 : frame.inset + Theme.u * (root.gilded ? 4 : 1) + (widgetFrame9Slice.visible ? Theme.u * (root.gilded ? 4 : 3) : 0)
+        y: root.mephisto ? root.mephistoInset : root.nocturne ? 10 : frame.inset + Theme.u * (root.gilded ? 4 : 1) + (widgetFrame9Slice.visible ? Theme.u * (root.gilded ? 3 : 2) : 0)
         width: root.width - 2 * x
         height: root.titleHeight
         color: widgetFrame9Slice.visible ? Qt.rgba(0, 0, 0, 0) : root.hell ? (root.active ? Theme.mix(Theme.hellFaceAlt, Theme.hellRim, 0.25) : Theme.hellFace) : root.nocturne ? (root.active ? "#33222b" : "#241820") : root.mephisto ? (root.active ? "#25191b" : "#1c1416") : root.relic ? (root.active ? (Theme.relicDark ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.22) : Theme.title1) : Theme.face) : root.active ? (root.zine ? Theme.title1 : Theme.menuHeader) : Theme.faceAlt

@@ -16,6 +16,7 @@ Item {
     readonly property bool mephisto: Theme.mephisto && !hell && !p5
     readonly property bool nocturne: Theme.nocturne && !hell && !p5
     readonly property bool nocturnePlate: nocturne && outline && !flat && width >= 24 && height >= 24 && color.a > 0
+    readonly property bool nocturneOrnate: nocturnePlate && !sunken && width >= 64 && height >= 64
     property color color: hell ? Theme.hellFace : p5 ? Theme.p5Paper2 : Theme.face
     property int bevel: Theme.u
     property bool sunken: false
@@ -241,29 +242,29 @@ Item {
         smooth: false
     }
 
-    // Nocturne pixel-art 9-slice plates with stepped chamfered corners & gold brackets (drawn in Pixelorama)
+    // Nocturne pixel-art 9-slice plates (Nano Banana + Pixelorama ornate gilded bronze frame & gothic damask)
     BorderImage {
         visible: root.nocturnePlate
         anchors.fill: parent
-        source: visible ? Qt.resolvedUrl("../assets/nocturne/" + (root.sunken ? "card_sunken.png" : "panel_card.png")) : ""
+        source: visible ? Qt.resolvedUrl("../assets/nocturne/" + (root.nocturneOrnate ? "panel_card.png" : "card_sunken.png")) : ""
         horizontalTileMode: BorderImage.Stretch
         verticalTileMode: BorderImage.Stretch
         smooth: false
         border {
-            left: root.sunken ? 12 : 14
-            top: root.sunken ? 12 : 14
-            right: root.sunken ? 12 : 14
-            bottom: root.sunken ? 12 : 14
+            left: root.nocturneOrnate ? 20 : 12
+            top: root.nocturneOrnate ? 20 : 12
+            right: root.nocturneOrnate ? 20 : 12
+            bottom: root.nocturneOrnate ? 20 : 12
         }
     }
     Image {
         visible: root.nocturnePlate && !root.sunken && root.width >= 40 && root.height >= 40
         anchors.fill: parent
-        anchors.margins: 8
+        anchors.margins: root.nocturneOrnate ? 9 : 6
         source: visible ? Qt.resolvedUrl("../assets/nocturne/panel_stripe.png") : ""
-        sourceSize: Qt.size(32, 32)
+        sourceSize: Qt.size(128, 128)
         fillMode: Image.Tile
-        opacity: 0.55
+        opacity: 0.72
         smooth: false
         mipmap: false
     }

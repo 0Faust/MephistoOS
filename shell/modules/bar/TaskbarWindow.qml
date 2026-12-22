@@ -127,14 +127,14 @@ PanelWindow {
         hell: win.hell
         outline: false
 
-        // Subtle vertical gothic-fabric pixel stripe across the Nocturne taskbar
+        // Rich 16-bit gothic damask pixel texture across the Nocturne taskbar
         Image {
             visible: Theme.nocturne && !win.hell
             anchors.fill: parent
             source: visible ? Qt.resolvedUrl("../../assets/nocturne/panel_stripe.png") : ""
-            sourceSize: Qt.size(32, 32)
+            sourceSize: Qt.size(128, 128)
             fillMode: Image.Tile
-            opacity: 0.78
+            opacity: 0.85
             smooth: false
             mipmap: false
         }
