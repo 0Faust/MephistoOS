@@ -1,0 +1,54 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MAEQ3TRAQWY5GC5HPVX34XSK",
+  "strategy": "manual-commit",
+  "branch": "main",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "shell/assets/nocturne/btn_active.png",
+    "shell/assets/nocturne/btn_hover.png",
+    "shell/assets/nocturne/btn_idle.png",
+    "shell/assets/nocturne/card_sunken.png",
+    "shell/assets/nocturne/corner_ornament.png",
+    "shell/assets/nocturne/panel_card.png",
+    "shell/assets/nocturne/panel_stripe.png",
+    "shell/assets/nocturne/tile_amber.png",
+    "shell/assets/nocturne/tile_plum.png",
+    "shell/assets/nocturne/tile_sage.png",
+    "shell/modules/bar/QuickPanel.qml",
+    "shell/modules/bar/TaskbarWindow.qml",
+    "shell/widgets/PxBox.qml",
+    "shell/widgets/PxButton.qml",
+    "shell/widgets/PxSlider.qml",
+    "shell/widgets/PxWindow.qml"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 301936,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 3230390,
+    "output_tokens": 16926,
+    "api_call_count": 13
+  },
+  "redaction": {
+    "replacements": 35,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 1,
+      "credentialed_uri": 0,
+      "entropy": 34,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
