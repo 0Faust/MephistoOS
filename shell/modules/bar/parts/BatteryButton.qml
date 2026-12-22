@@ -363,15 +363,175 @@ PxButton {
             panelId: "battery"
             anchorItem: root
             above: root.above
-            title: I18n.t("Батарея", "Battery")
+            title: I18n.exe(I18n.t("батарея", "battery"))
             icon: "battery"
-            contentWidth: Theme.u * 150
+            contentWidth: Theme.u * 158
             contentHeight: col.implicitHeight
             Column {
                 id: col
                 width: parent.width
                 spacing: Theme.u * 4
+
+                // Sheet 2 Hero Card (cozyBattery): centered 8-cell Energy Core Capsule + big % + status
+                PxBox {
+                    visible: root.cozyBattery
+                    width: parent.width
+                    height: heroCol.implicitHeight + Theme.u * 8
+                    flat: true
+                    outline: true
+                    edgeColor: Theme.edge
+                    color: Theme.mix(Theme.sunken, Theme.face, 0.24)
+                    Rectangle {
+                        color: Qt.rgba(0, 0, 0, 0)
+                        border.width: 1
+                        border.color: Qt.alpha(Theme.hi, 0.14)
+                        anchors {
+                            fill: parent
+                            margins: 1
+                        }
+                    }
+                    Column {
+                        id: heroCol
+                        spacing: Theme.u * 3
+                        anchors {
+                            left: parent.left
+                            right: parent.right
+                            verticalCenter: parent.verticalCenter
+                            leftMargin: Theme.u * 4
+                            rightMargin: Theme.u * 4
+                        }
+                        // Large 8-cell animated Energy Core Capsule centered
+                        Item {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            width: Theme.u * 96
+                            height: Theme.u * 18
+                            Rectangle {
+                                x: 0
+                                width: Theme.u * 2
+                                height: parent.height - Theme.u * 6
+                                anchors.verticalCenter: parent.verticalCenter
+                                color: Theme.mix(Theme.hi, Theme.face, 0.35)
+                                border.width: 1
+                                border.color: Theme.edge
+                            }
+                            Rectangle {
+                                x: Theme.u * 2
+                                y: 0
+                                width: Theme.u * 3
+                                height: parent.height
+                                color: Theme.mix(Theme.hi, Theme.face, 0.45)
+                                border.width: 1
+                                border.color: Theme.edge
+                                Rectangle {
+                                    x: 1
+                                    y: 1
+                                    width: parent.width - 2
+                                    height: 2
+                                    color: "#ffffff"
+                                    opacity: 0.4
+                                }
+                            }
+                            Rectangle {
+                                x: Theme.u * 5 - 1
+                                y: Theme.u
+                                width: parent.width - Theme.u * 10 + 2
+                                height: parent.height - Theme.u * 2
+                                color: Theme.sunken
+                                border.width: 1
+                                border.color: Theme.edge
+                                Row {
+                                    spacing: 2
+                                    anchors {
+                                        fill: parent
+                                        margins: Theme.u
+                                    }
+                                    Repeater {
+                                        model: 8
+                                        Rectangle {
+                                            id: heroCell
+                                            required property int index
+                                            readonly property bool lit: index < Math.round((Power.percent / 100) * 8)
+                                            readonly property bool surge: Power.charging && root.energyAnim && (root.energyTick % 10 === index)
+                                            width: parent ? Math.max(2, (parent.width - 14) / 8) : 0
+                                            height: parent ? parent.height : 0
+                                            color: surge ? "#ffffff" : !lit ? Theme.mix(Theme.sunken, Theme.face, 0.22) : root.low ? Theme.danger : Theme.mix(Theme.accent, Theme.accent2, index / 7)
+                                            Rectangle {
+                                                visible: heroCell.lit || heroCell.surge
+                                                width: parent.width
+                                                height: 2
+                                                color: "#ffffff"
+                                                opacity: heroCell.surge ? 0.9 : 0.42
+                                            }
+                                        }
+                                    }
+                                }
+                                PxIcon {
+                                    visible: Power.charging
+                                    anchors.centerIn: parent
+                                    name: "bolt"
+                                    pixel: Theme.u
+                                    ink: Theme.edge
+                                    fill: "#ffffff"
+                                    fill3: Theme.accent2
+                                }
+                            }
+                            Rectangle {
+                                x: parent.width - Theme.u * 5
+                                y: 0
+                                width: Theme.u * 3
+                                height: parent.height
+                                color: Theme.mix(Theme.hi, Theme.face, 0.45)
+                                border.width: 1
+                                border.color: Theme.edge
+                                Rectangle {
+                                    x: 1
+                                    y: 1
+                                    width: parent.width - 2
+                                    height: 2
+                                    color: "#ffffff"
+                                    opacity: 0.4
+                                }
+                            }
+                            Rectangle {
+                                x: parent.width - Theme.u * 2
+                                width: Theme.u * 2
+                                height: parent.height - Theme.u * 6
+                                anchors.verticalCenter: parent.verticalCenter
+                                color: Theme.mix(Theme.hi, Theme.face, 0.35)
+                                border.width: 1
+                                border.color: Theme.edge
+                            }
+                        }
+                        PxText {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: Power.percent + "%"
+                            kind: "big"
+                            font.bold: true
+                            color: root.low ? Theme.danger : Theme.text
+                        }
+                        PxText {
+                            width: parent.width
+                            horizontalAlignment: Text.AlignHCenter
+                            wrapMode: Text.Wrap
+                            kind: "tiny"
+                            dim: true
+                            text: Power.statusText
+                        }
+                        PxText {
+                            visible: Power.health > 0 || Power.cycles > 0
+                            width: parent.width
+                            horizontalAlignment: Text.AlignHCenter
+                            wrapMode: Text.Wrap
+                            kind: "tiny"
+                            dim: true
+                            text: [Power.health > 0 ? I18n.t("ёмкость " + Power.health + "%", "health " + Power.health + "%") : "", Power.cycles > 0 ? I18n.t(Power.cycles + " циклов", Power.cycles + " cycles") : "", Power.watts > 0.5 ? Power.watts.toFixed(1) + I18n.t(" Вт", " W") : ""].filter(s => s).join(" · ")
+                        }
+                    }
+                }
+
+                // Non-cozy skins header (Mephisto / Hell / Relic)
                 Row {
+                    visible: !root.cozyBattery
                     spacing: Theme.u * 3
                     Row {
                         visible: root.mephistoHearts
@@ -420,98 +580,8 @@ PxButton {
                             }
                         }
                     }
-                    // Classic Cozy Option 1: Large Energy Core Capsule in battery popup (8 glowing cells + surge)
-                    Item {
-                        visible: root.cozyBattery
-                        width: Theme.u * 82
-                        height: Theme.u * 14
-                        anchors.verticalCenter: parent.verticalCenter
-                        // Left stepped metallic end-cap + collar
-                        Rectangle {
-                            x: 0
-                            width: Theme.u * 2
-                            height: parent.height - Theme.u * 4
-                            anchors.verticalCenter: parent.verticalCenter
-                            color: Theme.mix(Theme.hi, Theme.face, 0.35)
-                            border.width: 1
-                            border.color: Theme.edge
-                        }
-                        Rectangle {
-                            x: Theme.u * 2
-                            y: 0
-                            width: Theme.u * 3
-                            height: parent.height
-                            color: Theme.mix(Theme.hi, Theme.face, 0.45)
-                            border.width: 1
-                            border.color: Theme.edge
-                        }
-                        // Glass energy chamber
-                        Rectangle {
-                            x: Theme.u * 5 - 1
-                            y: Theme.u
-                            width: parent.width - Theme.u * 10 + 2
-                            height: parent.height - Theme.u * 2
-                            color: Theme.sunken
-                            border.width: 1
-                            border.color: Theme.edge
-                            Row {
-                                spacing: 2
-                                anchors {
-                                    fill: parent
-                                    margins: Theme.u
-                                }
-                                Repeater {
-                                    model: 8
-                                    Rectangle {
-                                        id: popCell
-                                        required property int index
-                                        readonly property bool lit: index < Math.round((Power.percent / 100) * 8)
-                                        readonly property bool surge: Power.charging && root.energyAnim && (root.energyTick % 10 === index)
-                                        width: parent ? Math.max(2, (parent.width - 14) / 8) : 0
-                                        height: parent ? parent.height : 0
-                                        color: surge ? "#ffffff" : !lit ? Theme.mix(Theme.sunken, Theme.face, 0.22) : root.low ? Theme.danger : Theme.mix(Theme.accent, Theme.accent2, index / 7)
-                                        Rectangle {
-                                            visible: popCell.lit || popCell.surge
-                                            width: parent.width
-                                            height: 2
-                                            color: "#ffffff"
-                                            opacity: popCell.surge ? 0.9 : 0.4
-                                        }
-                                    }
-                                }
-                            }
-                            PxIcon {
-                                visible: Power.charging
-                                anchors.centerIn: parent
-                                name: "bolt"
-                                pixel: Theme.u
-                                ink: Theme.edge
-                                fill: "#ffffff"
-                                fill3: Theme.accent2
-                            }
-                        }
-                        // Right metallic collar + stepped end-cap
-                        Rectangle {
-                            x: parent.width - Theme.u * 5
-                            y: 0
-                            width: Theme.u * 3
-                            height: parent.height
-                            color: Theme.mix(Theme.hi, Theme.face, 0.45)
-                            border.width: 1
-                            border.color: Theme.edge
-                        }
-                        Rectangle {
-                            x: parent.width - Theme.u * 2
-                            width: Theme.u * 2
-                            height: parent.height - Theme.u * 4
-                            anchors.verticalCenter: parent.verticalCenter
-                            color: Theme.mix(Theme.hi, Theme.face, 0.35)
-                            border.width: 1
-                            border.color: Theme.edge
-                        }
-                    }
                     PxHearts {
-                        visible: !root.mephistoHearts && !root.cozyBattery
+                        visible: !root.mephistoHearts
                         anchors.verticalCenter: parent.verticalCenter
                         count: 10
                         pixel: Theme.u
@@ -526,102 +596,139 @@ PxButton {
                     }
                 }
                 PxText {
+                    visible: !root.cozyBattery
                     width: parent.width
                     wrapMode: Text.Wrap
                     text: Power.statusText
                 }
                 PxText {
-                    visible: Power.health > 0 || Power.cycles > 0
+                    visible: !root.cozyBattery && (Power.health > 0 || Power.cycles > 0)
                     width: parent.width
                     wrapMode: Text.Wrap
                     kind: "tiny"
                     dim: true
                     text: [Power.health > 0 ? I18n.t("ёмкость " + Power.health + " % от новой", "capacity " + Power.health + "% of new") : "", Power.cycles > 0 ? I18n.t(Power.cycles + " циклов", Power.cycles + " cycles") : "", Power.watts > 0.5 ? Power.watts.toFixed(1) + I18n.t(" Вт", " W") : ""].filter(s => s).join(" · ")
                 }
-                PxSegmented {
-                    visible: Power.profilesAvailable
+                // Sheet 2 Bottom Sunken Controls Card
+                PxBox {
                     width: parent.width
-                    model: [
-                        {
-                            "label": I18n.t("Эконом", "Saver"),
-                            "value": "power-saver"
-                        },
-                        {
-                            "label": I18n.t("Баланс", "Balanced"),
-                            "value": "balanced"
-                        },
-                        {
-                            "label": I18n.t("Макс", "Max"),
-                            "value": "performance"
+                    height: ctrlCol.implicitHeight + Theme.u * 6
+                    flat: true
+                    outline: true
+                    edgeColor: Theme.edge
+                    color: Theme.mix(Theme.sunken, Theme.face, 0.24)
+                    Rectangle {
+                        color: Qt.rgba(0, 0, 0, 0)
+                        border.width: 1
+                        border.color: Qt.alpha(Theme.hi, 0.14)
+                        anchors {
+                            fill: parent
+                            margins: 1
                         }
-                    ]
-                    currentValue: Power.profile
-                    onActivated: v => Power.setProfile(v)
-                }
-                Row {
-                    visible: root.saver
-                    width: parent.width
-                    spacing: Theme.u * 3
-                    PxText {
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: parent.width - quickBal.implicitWidth - Theme.u * 3
-                        wrapMode: Text.Wrap
-                        kind: "tiny"
-                        color: Theme.danger
-                        text: I18n.t("Эконом-режим ограничивает частоту CPU", "Power-saver throttles CPU frequency")
                     }
-                    PxButton {
-                        id: quickBal
-                        anchors.verticalCenter: parent.verticalCenter
-                        compact: true
-                        accent: true
-                        text: I18n.t("Баланс", "Balanced")
-                        onClicked: Power.setProfile("balanced")
+                    Column {
+                        id: ctrlCol
+                        spacing: Theme.u * 3
+                        anchors {
+                            left: parent.left
+                            right: parent.right
+                            top: parent.top
+                            margins: Theme.u * 3
+                        }
+                        PxText {
+                            visible: Power.profilesAvailable
+                            kind: "tiny"
+                            color: Theme.textDim
+                            font.bold: true
+                            text: I18n.t("РЕЖИМ ПИТАНИЯ", "POWER PROFILE")
+                        }
+                        PxSegmented {
+                            visible: Power.profilesAvailable
+                            width: parent.width
+                            model: [
+                                {
+                                    "label": I18n.t("Эконом", "Saver"),
+                                    "value": "power-saver"
+                                },
+                                {
+                                    "label": I18n.t("Баланс", "Balanced"),
+                                    "value": "balanced"
+                                },
+                                {
+                                    "label": I18n.t("Макс", "Max"),
+                                    "value": "performance"
+                                }
+                            ]
+                            currentValue: Power.profile
+                            onActivated: v => Power.setProfile(v)
+                        }
+                        Row {
+                            visible: root.saver
+                            width: parent.width
+                            spacing: Theme.u * 3
+                            PxText {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: parent.width - quickBal.implicitWidth - Theme.u * 3
+                                wrapMode: Text.Wrap
+                                kind: "tiny"
+                                color: Theme.danger
+                                text: I18n.t("Эконом-режим ограничивает частоту CPU", "Power-saver throttles CPU frequency")
+                            }
+                            PxButton {
+                                id: quickBal
+                                anchors.verticalCenter: parent.verticalCenter
+                                compact: true
+                                accent: true
+                                text: I18n.t("Баланс", "Balanced")
+                                onClicked: Power.setProfile("balanced")
+                            }
+                        }
+                        Row {
+                            spacing: Theme.u * 3
+                            PxIcon {
+                                anchors.verticalCenter: parent.verticalCenter
+                                name: "leaf"
+                            }
+                            PxToggle {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: I18n.t("Режим экономии", "Eco mode") + (Power.eco && Config.power.eco === "auto" ? " · " + Power.ecoWhy : "")
+                                checked: Power.eco
+                                onToggled: Power.toggleEco()
+                            }
+                        }
+                        PxToggle {
+                            visible: Power.profilesAvailable
+                            text: I18n.t("Баланс от сети", "Balanced on AC")
+                            checked: Config.power.acBalanced
+                            onToggled: c => Config.power.acBalanced = c
+                        }
+                        Row {
+                            visible: Laptop.limitSupported
+                            spacing: Theme.u * 3
+                            PxIcon {
+                                anchors.verticalCenter: parent.verticalCenter
+                                name: "bolt"
+                                pixel: Theme.u * 2
+                            }
+                            PxToggle {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: I18n.t("Заряжать до 80 %", "Charge to 80%")
+                                checked: Config.power.chargeLimit < 100
+                                onToggled: c => Config.power.chargeLimit = c ? 80 : 100
+                            }
+                        }
+                        PxText {
+                            visible: Laptop.limitStatus !== ""
+                            width: parent.width
+                            wrapMode: Text.Wrap
+                            kind: "tiny"
+                            color: Theme.danger
+                            text: Laptop.limitStatus === "nohelper" ? I18n.t("нужен помощник лимита: Настройки → Батарея", "the limit's helper is missing: Settings → Battery") : Laptop.limitStatus
+                        }
                     }
-                }
-                Row {
-                    spacing: Theme.u * 3
-                    PxIcon {
-                        anchors.verticalCenter: parent.verticalCenter
-                        name: "leaf"
-                    }
-                    PxToggle {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: I18n.t("Режим экономии", "Eco mode") + (Power.eco && Config.power.eco === "auto" ? " · " + Power.ecoWhy : "")
-                        checked: Power.eco
-                        onToggled: Power.toggleEco()
-                    }
-                }
-                PxToggle {
-                    visible: Power.profilesAvailable
-                    text: I18n.t("Баланс от сети", "Balanced on AC")
-                    checked: Config.power.acBalanced
-                    onToggled: c => Config.power.acBalanced = c
-                }
-                Row {
-                    visible: Laptop.limitSupported
-                    spacing: Theme.u * 3
-                    PxIcon {
-                        anchors.verticalCenter: parent.verticalCenter
-                        name: "bolt"
-                        pixel: Theme.u * 2
-                    }
-                    PxToggle {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: I18n.t("Заряжать до 80 %", "Charge to 80%")
-                        checked: Config.power.chargeLimit < 100
-                        onToggled: c => Config.power.chargeLimit = c ? 80 : 100
-                    }
-                }
-                PxText {
-                    visible: Laptop.limitStatus !== ""
-                    width: parent.width
-                    wrapMode: Text.Wrap
-                    kind: "tiny"
-                    color: Theme.danger
-                    text: Laptop.limitStatus === "nohelper" ? I18n.t("нужен помощник лимита: Настройки → Батарея", "the limit's helper is missing: Settings → Battery") : Laptop.limitStatus
                 }
                 PxButton {
+                    width: parent.width
                     compact: true
                     icon: "gear"
                     text: I18n.t("Настройки батареи", "Battery settings")

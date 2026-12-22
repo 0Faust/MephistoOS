@@ -246,15 +246,25 @@ BarPopup {
         PxBox {
             width: parent.width
             height: parent.height - y
-            sunken: !Theme.relic
+            flat: true
             outline: !Theme.relic
-            flat: Theme.relic
-            color: Qt.alpha(Theme.sunken, 0.72)
+            edgeColor: Theme.edge
+            color: Theme.relic ? Qt.alpha(Theme.sunken, 0.72) : Theme.mix(Theme.sunken, Theme.face, 0.24)
 
+            Rectangle {
+                visible: !Theme.relic
+                color: Qt.rgba(0, 0, 0, 0)
+                border.width: 1
+                border.color: Qt.alpha(Theme.hi, 0.14)
+                anchors {
+                    fill: parent
+                    margins: 1
+                }
+            }
             Rectangle {
                 visible: Theme.relic
                 anchors.fill: parent
-                color: "transparent"
+                color: Qt.rgba(0, 0, 0, 0)
                 border.width: Theme.u
                 border.color: Theme.relicBronze
             }

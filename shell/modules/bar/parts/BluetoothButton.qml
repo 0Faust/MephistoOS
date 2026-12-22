@@ -194,91 +194,125 @@ PxButton {
                         }
                     }
 
-                    // paired: click connects or disconnects
-                    Repeater {
-                        model: Bt.enabled ? Bt.paired : []
-                        PxButton {
-                            id: dev
-                            required property var modelData
-                            width: col.width
-                            flat: true
-                            quietChecked: true
-                            checked: modelData.connected
-                            onClicked: Bt.toggleConnect(dev.modelData)
-                            Row {
-                                anchors.verticalCenter: parent.verticalCenter
-                                x: Theme.u * 3
-                                spacing: Theme.u * 3
-                                Rectangle {
-                                    width: Theme.u * 3
-                                    height: Theme.u * 3
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    color: dev.modelData.connected ? Theme.accent : Qt.rgba(0, 0, 0, 0)
-                                    border.width: 1
-                                    border.color: dev.modelData.connected ? Theme.edge : Theme.textDim
-                                }
-                                PxIcon {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    name: Bt.iconFor(dev.modelData)
-                                }
-                                PxText {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    width: col.width - Theme.u * 32
-                                    elide: Text.ElideRight
-                                    font.bold: dev.modelData.connected
-                                    text: (dev.modelData.name || dev.modelData.deviceName || dev.modelData.address) + (dev.modelData.connected ? (dev.modelData.batteryAvailable ? "  · " + Math.round(dev.modelData.battery * 100) + "%" : "") : dev.modelData.state === BluetoothDeviceState.Connecting ? I18n.t("  · подключаю…", "  · connecting…") : "")
-                                }
+                    // Sheet 2: framed sunken dark device list card
+                    PxBox {
+                        visible: Bt.enabled
+                        width: parent.width
+                        height: Math.max(Theme.u * 18, btDevCol.implicitHeight + Theme.u * 4)
+                        flat: true
+                        outline: true
+                        edgeColor: Theme.edge
+                        color: Theme.mix(Theme.sunken, Theme.face, 0.24)
+                        Rectangle {
+                            color: Qt.rgba(0, 0, 0, 0)
+                            border.width: 1
+                            border.color: Qt.alpha(Theme.hi, 0.14)
+                            anchors {
+                                fill: parent
+                                margins: 1
                             }
                         }
-                    }
-                    PxText {
-                        visible: Bt.enabled && Bt.paired.length === 0 && !panel.looking
-                        text: I18n.t("пока ничего не сопряжено", "nothing paired yet")
-                        dim: true
+                        Column {
+                            id: btDevCol
+                            spacing: Theme.u
+                            anchors {
+                                left: parent.left
+                                right: parent.right
+                                top: parent.top
+                                margins: Theme.u * 2
+                            }
+                            // paired: click connects or disconnects
+                            Repeater {
+                                model: Bt.enabled ? Bt.paired : []
+                                PxButton {
+                                    id: dev
+                                    required property QtObject modelData
+                                    width: btDevCol.width
+                                    flat: true
+                                    quietChecked: true
+                                    checked: modelData.connected
+                                    onClicked: Bt.toggleConnect(dev.modelData)
+                                    Row {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        x: Theme.u * 3
+                                        spacing: Theme.u * 3
+                                        Rectangle {
+                                            width: Theme.u * 3
+                                            height: Theme.u * 3
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            color: dev.modelData.connected ? Theme.accent : Qt.rgba(0, 0, 0, 0)
+                                            border.width: 1
+                                            border.color: dev.modelData.connected ? Theme.edge : Theme.textDim
+                                        }
+                                        PxIcon {
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            name: Bt.iconFor(dev.modelData)
+                                        }
+                                        PxText {
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            width: btDevCol.width - Theme.u * 32
+                                            elide: Text.ElideRight
+                                            font.bold: dev.modelData.connected
+                                            text: (dev.modelData.name || dev.modelData.deviceName || dev.modelData.address) + (dev.modelData.connected ? (dev.modelData.batteryAvailable ? "  · " + Math.round(dev.modelData.battery * 100) + "%" : "") : dev.modelData.state === BluetoothDeviceState.Connecting ? I18n.t("  · подключаю…", "  · connecting…") : "")
+                                        }
+                                    }
+                                }
+                            }
+                            Repeater {
+                                model: Bt.enabled && panel.looking ? Bt.nearby.slice(0, 10) : []
+                                PxButton {
+                                    id: fresh
+                                    required property QtObject modelData
+                                    width: btDevCol.width
+                                    flat: true
+                                    onClicked: Bt.pair(fresh.modelData)
+                                    Row {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        x: Theme.u * 3
+                                        spacing: Theme.u * 3
+                                        PxIcon {
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            name: Bt.iconFor(fresh.modelData)
+                                        }
+                                        PxText {
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            width: btDevCol.width - Theme.u * 26
+                                            elide: Text.ElideRight
+                                            text: (fresh.modelData.name || fresh.modelData.deviceName) + (fresh.modelData.pairing ? I18n.t("  · сопрягаю…", "  · pairing…") : I18n.t("  · сопрячь", "  · pair"))
+                                        }
+                                    }
+                                }
+                            }
+                            PxText {
+                                visible: Bt.enabled && Bt.paired.length === 0 && !panel.looking
+                                text: I18n.t("пока ничего не сопряжено", "nothing paired yet")
+                                dim: true
+                            }
+                        }
                     }
 
-                    // new devices
-                    PxButton {
-                        visible: Bt.enabled
-                        compact: true
-                        icon: "search"
-                        checked: panel.looking
-                        text: panel.looking ? I18n.t("Ищу… (стоп)", "Looking… (stop)") : I18n.t("Найти новые", "Find new ones")
-                        onClicked: panel.looking = !panel.looking
-                    }
-                    Repeater {
-                        model: Bt.enabled && panel.looking ? Bt.nearby.slice(0, 10) : []
-                        PxButton {
-                            id: fresh
-                            required property var modelData
-                            width: col.width
-                            flat: true
-                            onClicked: Bt.pair(fresh.modelData)
-                            Row {
-                                anchors.verticalCenter: parent.verticalCenter
-                                x: Theme.u * 3
-                                spacing: Theme.u * 3
-                                PxIcon {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    name: Bt.iconFor(fresh.modelData)
-                                }
-                                PxText {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    width: col.width - Theme.u * 26
-                                    elide: Text.ElideRight
-                                    text: (fresh.modelData.name || fresh.modelData.deviceName) + (fresh.modelData.pairing ? I18n.t("  · сопрягаю…", "  · pairing…") : I18n.t("  · сопрячь", "  · pair"))
-                                }
-                            }
-                        }
-                    }
-                    PxButton {
+                    // Sheet 2: side-by-side action buttons at bottom
+                    Row {
                         width: parent.width
-                        compact: true
-                        icon: "gear"
-                        text: I18n.t("Настройки Bluetooth", "Bluetooth settings")
-                        onClicked: {
-                            panel.visible = false;
-                            Shell.openSettings("bluetooth");
+                        spacing: Theme.u * 2
+                        PxButton {
+                            visible: Bt.enabled
+                            width: Math.floor((parent.width - parent.spacing) * 0.45)
+                            compact: true
+                            icon: "search"
+                            checked: panel.looking
+                            text: panel.looking ? I18n.t("Стоп", "Stop") : I18n.t("Найти", "Scan")
+                            onClicked: panel.looking = !panel.looking
+                        }
+                        PxButton {
+                            width: Bt.enabled ? parent.width - Math.floor((parent.width - parent.spacing) * 0.45) - parent.spacing : parent.width
+                            compact: true
+                            icon: "gear"
+                            text: I18n.t("Настройки Bluetooth", "Bluetooth settings")
+                            onClicked: {
+                                PopupManager.close(panel);
+                                Shell.openSettings("bluetooth");
+                            }
                         }
                     }
                 }

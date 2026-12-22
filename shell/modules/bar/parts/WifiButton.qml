@@ -121,6 +121,16 @@ PxButton {
                 while (netList.count > names.length)
                     netList.remove(netList.count - 1);
             }
+            function joinNet(entry) {
+                if (!entry || entry.connected)
+                    return;
+                if (Wifi.needsPassword(entry)) {
+                    PopupManager.close(panel);
+                    Wifi.askPassword(entry);
+                } else {
+                    Wifi.connect(entry);
+                }
+            }
             Timer {
                 id: settle
                 interval: 400
@@ -205,74 +215,96 @@ PxButton {
                         color: Theme.danger
                     }
 
-                    Repeater {
-                        model: netList
-                        PxButton {
-                            id: net
-                            required property string ssid
-                            readonly property var entry: panel.netMap[net.ssid] || null
-                            readonly property bool isConn: !!entry && entry.connected
-                            width: col.width
-                            flat: true
-                            quietChecked: true
-                            checked: isConn
-                            onClicked: {
-                                if (!entry || entry.connected)
-                                    return;
-                                if (Wifi.needsPassword(entry)) {
-                                    panel.visible = false;
-                                    Wifi.askPassword(entry);
-                                } else {
-                                    Wifi.connect(entry);
-                                }
-                            }
-                            Row {
-                                anchors.verticalCenter: parent.verticalCenter
-                                x: Theme.u * 3
-                                spacing: Theme.u * 3
-                                // Glowing active connection dot (matching approved reference)
-                                Rectangle {
-                                    width: Theme.u * 3
-                                    height: Theme.u * 3
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    color: net.isConn ? Theme.accent : Qt.rgba(0, 0, 0, 0)
-                                    border.width: 1
-                                    border.color: net.isConn ? Theme.edge : Theme.textDim
-                                }
-                                PxIcon {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    name: net.entry ? ["wifi1", "wifi1", "wifi2", "wifi", "wifi"][Wifi.bars(net.entry.signalStrength)] : "wifi1"
-                                }
-                                PxText {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    width: col.width - Theme.u * 64
-                                    elide: Text.ElideRight
-                                    text: (net.entry ? net.entry.name : net.ssid) + (net.entry && Wifi.pending === net.entry.name ? I18n.t("  · подключаю…", "  · connecting…") : "")
-                                    font.bold: net.isConn
-                                }
-                                PxIcon {
-                                    visible: !!net.entry && Wifi.secured(net.entry)
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    name: "lock"
-                                    pixel: Math.max(1, Theme.u - 1)
-                                }
-                            }
-                            // the connected one: disconnect
-                            PxButton {
-                                visible: net.isConn
-                                anchors.right: parent.right
-                                anchors.rightMargin: Theme.u * 2
-                                anchors.verticalCenter: parent.verticalCenter
-                                compact: true
-                                icon: "close"
-                                onClicked: Wifi.disconnect(net.entry)
+                    // Sheet 2: framed sunken dark network list card
+                    PxBox {
+                        visible: Wifi.enabled
+                        width: parent.width
+                        height: Math.max(Theme.u * 18, netCol.implicitHeight + Theme.u * 4)
+                        flat: true
+                        outline: true
+                        edgeColor: Theme.edge
+                        color: Theme.mix(Theme.sunken, Theme.face, 0.24)
+                        Rectangle {
+                            color: Qt.rgba(0, 0, 0, 0)
+                            border.width: 1
+                            border.color: Qt.alpha(Theme.hi, 0.14)
+                            anchors {
+                                fill: parent
+                                margins: 1
                             }
                         }
-                    }
-                    PxText {
-                        visible: Wifi.enabled && netList.count === 0
-                        text: I18n.t("ищу сети…", "looking for networks…")
-                        dim: true
+                        Column {
+                            id: netCol
+                            spacing: Theme.u
+                            anchors {
+                                left: parent.left
+                                right: parent.right
+                                top: parent.top
+                                margins: Theme.u * 2
+                            }
+                            Repeater {
+                                model: netList
+                                PxButton {
+                                    id: net
+                                    required property string ssid
+                                    readonly property var entry: panel.netMap[net.ssid] || null
+                                    readonly property bool isConn: !!entry && entry.connected
+                                    width: netCol.width
+                                    flat: true
+                                    quietChecked: true
+                                    checked: isConn
+                                    onClicked: panel.joinNet(entry)
+                                    Row {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        x: Theme.u * 3
+                                        spacing: Theme.u * 3
+                                        // Glowing active connection dot (matching approved reference)
+                                        Rectangle {
+                                            width: Theme.u * 3
+                                            height: Theme.u * 3
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            color: net.isConn ? Theme.accent : Qt.rgba(0, 0, 0, 0)
+                                            border.width: 1
+                                            border.color: net.isConn ? Theme.edge : Theme.textDim
+                                        }
+                                        PxIcon {
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            name: net.entry ? ["wifi1", "wifi1", "wifi2", "wifi", "wifi"][Wifi.bars(net.entry.signalStrength)] : "wifi1"
+                                        }
+                                        PxText {
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            width: netCol.width - Theme.u * 64
+                                            elide: Text.ElideRight
+                                            text: (net.entry ? net.entry.name : net.ssid) + (net.entry && Wifi.pending === net.entry.name ? I18n.t("  · подключаю…", "  · connecting…") : "")
+                                            font.bold: net.isConn
+                                        }
+                                        PxIcon {
+                                            visible: !!net.entry && Wifi.secured(net.entry)
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            name: "lock"
+                                            pixel: Math.max(1, Theme.u - 1)
+                                        }
+                                    }
+                                    // the connected one: disconnect
+                                    PxButton {
+                                        visible: net.isConn
+                                        compact: true
+                                        icon: "close"
+                                        onClicked: Wifi.disconnect(net.entry)
+                                        anchors {
+                                            right: parent.right
+                                            rightMargin: Theme.u * 2
+                                            verticalCenter: parent.verticalCenter
+                                        }
+                                    }
+                                }
+                            }
+                            PxText {
+                                visible: Wifi.enabled && netList.count === 0
+                                text: I18n.t("ищу сети…", "looking for networks…")
+                                dim: true
+                            }
+                        }
                     }
                     PxButton {
                         width: parent.width

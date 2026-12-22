@@ -473,6 +473,29 @@ PxBox {
                 }
             }
 
+            // Cozy Sheet 1: framed sunken card behind Pinned apps grid
+            PxBox {
+                visible: root.cozyLook && !root.showAll && !root.searching
+                x: -Theme.u * 2
+                y: -Theme.u * 2
+                width: parent.width + Theme.u * 4
+                height: grid.height + Theme.u * 4
+                flat: true
+                outline: true
+                edgeColor: Theme.edge
+                color: Theme.mix(Theme.sunken, Theme.face, 0.24)
+                z: -1
+                Rectangle {
+                    color: Qt.rgba(0, 0, 0, 0)
+                    border.width: 1
+                    border.color: Qt.alpha(Theme.hi, 0.14)
+                    anchors {
+                        fill: parent
+                        margins: 1
+                    }
+                }
+            }
+
             // pinned grid, centred: the leftover pixels are its side padding
             GridView {
                 id: grid
@@ -488,11 +511,39 @@ PxBox {
                 delegate: Tile {}
             }
 
-            Column {
+            Item {
                 visible: root.recOn && !root.showAll && !root.searching
-                y: grid.height + root.gap
+                y: grid.height + root.gap + (root.cozyLook ? Theme.u * 3 : 0)
                 width: parent.width
-                spacing: root.gap
+                height: recCol.implicitHeight
+
+                // Cozy Sheet 1: framed sunken card behind Recommended section
+                PxBox {
+                    visible: root.cozyLook
+                    x: -Theme.u * 2
+                    y: -Theme.u * 2
+                    width: parent.width + Theme.u * 4
+                    height: parent.height + Theme.u * 4
+                    flat: true
+                    outline: true
+                    edgeColor: Theme.edge
+                    color: Theme.mix(Theme.sunken, Theme.face, 0.24)
+                    z: -1
+                    Rectangle {
+                        color: Qt.rgba(0, 0, 0, 0)
+                        border.width: 1
+                        border.color: Qt.alpha(Theme.hi, 0.14)
+                        anchors {
+                            fill: parent
+                            margins: 1
+                        }
+                    }
+                }
+
+                Column {
+                    id: recCol
+                    width: parent.width
+                    spacing: root.gap
                 Rectangle {
                     visible: Theme.relic
                     width: parent.width
@@ -548,6 +599,7 @@ PxBox {
                             }
                         }
                     }
+                }
                 }
             }
 

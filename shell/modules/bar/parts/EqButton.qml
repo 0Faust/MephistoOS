@@ -260,8 +260,29 @@ Item {
                           ? I18n.t("EQ: ", "EQ: ") + Eq.routedApp + " → " + (Eq.outputChoices.find(item => item.value === Eq.routedOutput)?.label || Eq.routedOutput)
                           : I18n.t("ВЫБЕРИ ПРИЛОЖЕНИЕ И КАНАЛ", "SELECT APP AND CHANNEL"))
                 }
+                // Sheet 3: framed sunken routing card backdrop behind APP / OUT
+                PxBox {
+                    x: -Theme.u
+                    y: Theme.u * 24
+                    width: parent.width + Theme.u * 2
+                    height: Theme.u * 40
+                    flat: true
+                    outline: true
+                    edgeColor: Theme.edge
+                    color: Theme.mix(Theme.sunken, Theme.face, 0.24)
+                    z: -1
+                    Rectangle {
+                        color: Qt.rgba(0, 0, 0, 0)
+                        border.width: 1
+                        border.color: Qt.alpha(Theme.hi, 0.14)
+                        anchors {
+                            fill: parent
+                            margins: 1
+                        }
+                    }
+                }
                 PxText {
-                    x: 0
+                    x: Theme.u * 2
                     y: Theme.u * 29
                     width: Theme.u * 20
                     height: Theme.u * 14
