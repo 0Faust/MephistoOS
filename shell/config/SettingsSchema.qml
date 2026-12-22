@@ -581,7 +581,8 @@ JsonAdapter {
 
     // laptops: the battery and what runs on it (services/Power; Settings → System → Battery, Power)
     property JsonObject power: JsonObject {
-        property bool showBattery: true     // bar: the battery as hearts (only where there is a battery)
+        property bool showBattery: true     // bar: the battery indicator (only where there is a battery)
+        property string batteryStyle: "lunar" // lunar (5 moon phases) | hearts (classic 5 hearts)
         property bool barPercent: false     // …and the percentage next to them
         property bool alerts: true          // a notification at lowAt, veryLowAt and criticalAt (once per discharge)
         property int lowAt: 20

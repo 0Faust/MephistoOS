@@ -1,7 +1,7 @@
 import QtQuick
 import qs.config
 
-// Meter made of hearts (value 0..1).
+// Battery / level meter (value 0..1): 5 wallpaper-adaptive pixel Lunar Phases (default) or classic hearts.
 Row {
     id: root
 
@@ -10,8 +10,9 @@ Row {
     property int pixel: Theme.u
     property color fill: Theme.accent
     property string icon: "heart"
+    readonly property bool lunar: icon === "heart" && (Config.power.batteryStyle || "lunar") === "lunar"
 
-    spacing: pixel
+    spacing: lunar ? Math.max(2, pixel + 1) : pixel
 
     Repeater {
         model: root.count
@@ -19,15 +20,40 @@ Row {
             id: cell
             required property int index
             readonly property real part: Math.max(0, Math.min(1, root.value * root.count - index))
-            width: empty.width
-            height: empty.height
+            readonly property string moonPhase: part >= 0.85 ? "full" : part >= 0.55 ? "gibbous" : part >= 0.30 ? "half" : part >= 0.05 ? "crescent" : "eclipse"
+            readonly property int moonPx: Math.max(15, root.pixel * 8)
+            width: root.lunar ? moonPx : empty.width
+            height: root.lunar ? moonPx : empty.height
+
+            Image {
+                id: moonImg
+                visible: false
+                width: cell.moonPx
+                height: cell.moonPx
+                source: root.lunar ? Qt.resolvedUrl("../assets/lunar/moon_" + cell.moonPhase + ".png") : ""
+                sourceSize: Qt.size(15, 15)
+                smooth: false
+                mipmap: false
+            }
+            ShaderEffect {
+                property Image source: moonImg
+                property color dark: Theme.mix(root.fill, Theme.edge, 0.72)
+                property color light: Theme.mix(root.fill, "#ffffff", Theme.dark ? 0.58 : 0.25)
+                property real levels: 5
+                visible: root.lunar && moonImg.status === Image.Ready
+                anchors.fill: parent
+                fragmentShader: Qt.resolvedUrl("../shaders/tint.frag.qsb")
+            }
+
             PxIcon {
                 id: empty
+                visible: !root.lunar
                 name: root.icon
                 pixel: root.pixel
                 hollow: true
             }
             Item {
+                visible: !root.lunar
                 width: Math.round(parent.width * (cell.part >= 1 ? 1 : cell.part > 0 ? 0.5 : 0))
                 height: parent.height
                 clip: cell.part > 0 && cell.part < 1
