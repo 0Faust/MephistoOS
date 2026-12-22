@@ -4,6 +4,7 @@ import "../../modules/capture/CropGeometry.js" as CropGeometry
 import "../../services/CalcCore.js" as CalcCore
 import "../../services/TimerCore.js" as TimerCore
 import "../../widgets/MacIcons.js" as MacIcons
+import "../../widgets/GemHeart.js" as GemHeart
 import "../../plugins/mephistoos-typer/TyperDoc.js" as TyperDoc
 
 // Offline QML/JS smoke-test driver (run via: QT_QPA_PLATFORM=offscreen qml6 tests/ui/Driver.qml).
@@ -72,6 +73,17 @@ QtObject {
         check("TyperDoc.findAll", hits.length === 2 && hits[0] === 0 && hits[1] === 8, JSON.stringify(hits));
         const rep = TyperDoc.replaceAll("Foo bar foo", "foo", "baz");
         check("TyperDoc.replaceAll", rep.text === "baz bar baz" && rep.count === 2, JSON.stringify(rep));
+
+        // 7. GemHeart: 15x14 16-bit faceted heart data and wallpaper-adaptive palettes
+        check("GemHeart.rows", GemHeart.rows.length === 14 && GemHeart.rows.every(r => r.length === 15));
+        const gemFull = GemHeart.fullPalette("#d64856");
+        check("GemHeart.fullPalette", gemFull["m"] === "#d64856" && gemFull["W"] !== gemFull["m"] && gemFull["#"] !== gemFull["m"], JSON.stringify(gemFull));
+        const gemCopper = GemHeart.fullPalette("#d9916e");
+        check("GemHeart.adaptive", gemCopper["m"] === "#d9916e" && gemCopper["W"] !== gemFull["W"] && gemCopper["D"] !== gemFull["D"], JSON.stringify(gemCopper));
+        check("GemHeart.emptyPalette", GemHeart.emptyPalette["m"] !== gemFull["m"] && GemHeart.emptyPalette["D"] !== gemFull["D"]);
+        const gemChars = [...new Set(GemHeart.rows.join("").replace(/\./g, "").split(""))];
+        const gemMissing = gemChars.filter(ch => !(ch in gemFull) || !(ch in GemHeart.emptyPalette));
+        check("GemHeart.palette chars", gemMissing.length === 0, "missing: " + gemMissing.join(", "));
 
         console.log("UI_SMOKE_DONE passed=" + passed + " failed=" + failed);
         Qt.exit(failed === 0 ? 0 : 1);

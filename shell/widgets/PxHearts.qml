@@ -1,5 +1,7 @@
 import QtQuick
 import qs.config
+import qs.services
+import "GemHeart.js" as GemHeart
 
 // Battery / level meter (value 0..1): crisp integer-pixel Alchemical Vial (default) or classic hearts.
 Item {
@@ -11,11 +13,13 @@ Item {
     property color fill: Theme.accent
     property string icon: "heart"
     readonly property bool vial: icon === "heart" && (Config.power.batteryStyle || "vial") === "vial"
+    readonly property bool gem: icon === "heart" && !Theme.relic && !Theme.mephisto && !Theme.hell && !Serp.on
+    readonly property var gemFull: GemHeart.fullPalette(Theme.hex(root.fill))
     readonly property int u: Math.max(1, Theme.u)
     readonly property real clamped: Math.max(0, Math.min(1, value))
 
-    implicitWidth: vial ? vialBox.width : heartsRow.implicitWidth
-    implicitHeight: vial ? vialBox.height : heartsRow.implicitHeight
+    implicitWidth: vial ? vialBox.width : gem ? gemRow.implicitWidth : heartsRow.implicitWidth
+    implicitHeight: vial ? vialBox.height : gem ? gemRow.implicitHeight : heartsRow.implicitHeight
 
     // Crisp integer-pixel Alchemical Energy Ampoule (zero PNG scaling blur, 100% wallpaper-adaptive)
     Item {
@@ -183,8 +187,42 @@ Item {
     }
 
     Row {
+        id: gemRow
+        visible: !root.vial && root.gem
+        spacing: root.pixel
+        anchors.verticalCenter: parent.verticalCenter
+
+        Repeater {
+            model: root.count
+            Item {
+                id: gemCell
+                required property int index
+                readonly property real part: Math.max(0, Math.min(1, root.value * root.count - index))
+                width: gemEmpty.width
+                height: gemEmpty.height
+                PxIcon {
+                    id: gemEmpty
+                    bitmap: GemHeart.rows
+                    palette: GemHeart.emptyPalette
+                    pixel: root.pixel
+                }
+                Item {
+                    width: Math.round(parent.width * (gemCell.part >= 1 ? 1 : gemCell.part > 0 ? 0.5 : 0))
+                    height: parent.height
+                    clip: gemCell.part > 0 && gemCell.part < 1
+                    PxIcon {
+                        bitmap: GemHeart.rows
+                        palette: root.gemFull
+                        pixel: root.pixel
+                    }
+                }
+            }
+        }
+    }
+
+    Row {
         id: heartsRow
-        visible: !root.vial
+        visible: !root.vial && !root.gem
         spacing: root.pixel
         anchors.verticalCenter: parent.verticalCenter
 
