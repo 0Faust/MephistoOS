@@ -432,7 +432,17 @@ Item {
                     height: root.vertical ? root.cellH : flick.height
                     barInk: root.barInk
                     flat: Theme.mephisto && !root.barInk
+                    quietChecked: !Theme.mephisto && !Theme.relic && !Theme.hell && !Theme.zine
                     checked: !!win && win.is_focused
+                    // Cozy active window indicator pip (top + bottom accent glow, matching approved taskbar reference)
+                    Rectangle {
+                        visible: !Theme.mephisto && !Theme.relic && !Theme.hell && !Theme.zine && !root.barInk && !btn.ghost && btn.checked
+                        width: root.vertical ? Theme.u : Math.max(Theme.u * 4, Math.round(btn.width * 0.45))
+                        height: root.vertical ? Math.max(Theme.u * 4, Math.round(btn.height * 0.45)) : Theme.u
+                        x: root.vertical ? 1 : Math.round((btn.width - width) / 2)
+                        y: root.vertical ? Math.round((btn.height - height) / 2) : btn.height - Theme.u
+                        color: Theme.accent
+                    }
                     // Noble forged-iron socket for Mephisto task buttons (matches Start button, no loud orange box)
                     Rectangle {
                         visible: Theme.mephisto && !root.barInk && !btn.ghost

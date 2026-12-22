@@ -26,9 +26,27 @@ Item {
     readonly property bool open: Shell.startScreen !== "" && Shell.startScreen === screenName
     readonly property bool relicLook: Theme.relic && !hellish && !barInk
     readonly property bool mephistoLook: Theme.mephisto && !hellish && !barInk
+    readonly property bool cozyStart: !hellish && !barInk && !relicLook && !mephistoLook && !Theme.zine
 
-    implicitWidth: mephistoLook ? mephistoBtn.implicitWidth : (capsule ? cap.implicitWidth : btn.implicitWidth)
-    implicitHeight: mephistoLook ? mephistoBtn.implicitHeight : btn.implicitHeight
+    implicitWidth: mephistoLook ? mephistoBtn.implicitWidth : cozyStart ? cozyBtn.implicitWidth : (capsule ? cap.implicitWidth : btn.implicitWidth)
+    implicitHeight: mephistoLook ? mephistoBtn.implicitHeight : cozyStart ? cozyBtn.implicitHeight : btn.implicitHeight
+
+    // Classic Cozy stepped-corner Start button (matches approved taskbar reference)
+    PxButton {
+        id: cozyBtn
+        visible: root.cozyStart
+        anchors.fill: parent
+        compact: root.small
+        quietChecked: true
+        checked: root.open
+        hpad: Theme.u * 5
+        icon: "sparkle"
+        iconPixel: Math.max(1, Theme.u)
+        text: root.small || Config.bar.logoText === false ? "" : (Config.bar.startLabel && Config.bar.startLabel !== "MephistoOS" && Config.bar.startLabel !== "angelOS" ? Config.bar.startLabel : I18n.t("пуск", "start"))
+        kind: root.small ? "body" : "title"
+        Accessible.name: I18n.t("Пуск", "Start")
+        onClicked: Shell.toggleStart(root.screenName)
+    }
 
     // Dedicated Mephisto v5 Start button: single unified forged-iron socket (9-slice BorderImage)
     // with 36x36 horned mask at native 1:1 pixel grid and recessed forged label.
@@ -153,7 +171,7 @@ Item {
 
     PxButton {
         id: btn
-        visible: !root.capsule && !root.mephistoLook
+        visible: !root.capsule && !root.mephistoLook && !root.cozyStart
         anchors.fill: parent
         // screen readers (widgets/A11y.js): what this icon is
         Accessible.name: I18n.t("Пуск", "Start")
@@ -226,7 +244,7 @@ Item {
     // gradients). Drawn row by row so every edge lands on the art-pixel grid.
     Item {
         id: cap
-        visible: root.capsule && !root.mephistoLook
+        visible: root.capsule && !root.mephistoLook && !root.cozyStart
         anchors.fill: parent
 
         Accessible.role: Accessible.Button
