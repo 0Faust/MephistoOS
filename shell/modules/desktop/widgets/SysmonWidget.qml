@@ -366,9 +366,10 @@ Item {
                         // Stepped pixel sparkline plot
                         Item {
                             id: sparkPlot
-                            readonly property int slots: 20
+                            readonly property int slots: root.histLen
                             readonly property real colW: width / slots
-                            readonly property int ptCount: miniCard.isGpu ? root.gpuHist.length : root.cpuHist.length
+                            readonly property int ptCount: Math.min(slots, miniCard.isGpu ? root.gpuHist.length : root.cpuHist.length)
+                            readonly property int ptOffset: Math.max(0, (miniCard.isGpu ? root.gpuHist.length : root.cpuHist.length) - ptCount)
                             width: parent.width
                             height: Theme.u * 16
 
@@ -388,11 +389,12 @@ Item {
                                 Item {
                                     id: barPt
                                     required property int index
-                                    readonly property real v: Math.max(0, Math.min(1, (miniCard.isGpu ? root.gpuHist[index] : root.cpuHist[index]) || 0))
+                                    readonly property int srcIdx: sparkPlot.ptOffset + index
+                                    readonly property real v: Math.max(0, Math.min(1, (miniCard.isGpu ? root.gpuHist[srcIdx] : root.cpuHist[srcIdx]) || 0))
                                     readonly property int h: Math.max(Theme.u, Math.round(v * (sparkPlot.height - Theme.u) / Theme.u) * Theme.u)
-                                    x: Math.round(sparkPlot.width - (sparkPlot.ptCount - index) * sparkPlot.colW)
+                                    x: Math.max(0, Math.round(sparkPlot.width - (sparkPlot.ptCount - index) * sparkPlot.colW))
                                     y: sparkPlot.height - h
-                                    width: Math.max(Theme.u, Math.ceil(sparkPlot.colW))
+                                    width: Math.min(sparkPlot.width - x, Math.max(Theme.u, Math.ceil(sparkPlot.colW)))
                                     height: h
 
                                     Rectangle {

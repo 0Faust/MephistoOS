@@ -256,6 +256,7 @@ Item {
                 Repeater {
                     model: ["minimize", "maximize", "close"]
                     PxBox {
+                        id: pip
                         required property string modelData
                         width: Math.max(12, root.titleHeight - Theme.u * 4)
                         height: width
@@ -265,7 +266,7 @@ Item {
                         color: Theme.mix(Theme.face, Theme.hi, 0.14)
                         PxIcon {
                             anchors.centerIn: parent
-                            name: parent.modelData
+                            name: pip.modelData
                             pixel: Math.max(1, Math.floor(Theme.u * 0.5))
                             ink: Theme.textDim
                         }
