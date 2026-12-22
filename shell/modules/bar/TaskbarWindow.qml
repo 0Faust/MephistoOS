@@ -127,17 +127,6 @@ PanelWindow {
         hell: win.hell
         outline: false
 
-        // Subtle wallpaper-adaptive pixel weave texture across the Nocturne taskbar
-        Image {
-            visible: Theme.nocturne && !win.hell
-            anchors.fill: parent
-            source: visible ? Qt.resolvedUrl("../../assets/nocturne/dither_tile.png") : ""
-            sourceSize: Qt.size(32, 32)
-            fillMode: Image.Tile
-            opacity: Theme.dark ? 0.07 : 0.05
-            smooth: false
-            mipmap: false
-        }
         // Subtle gothic damask texture across the Relic taskbar
         Image {
             visible: Theme.relic && !win.hell
@@ -165,7 +154,7 @@ PanelWindow {
             height: win.vertical ? box.height : Theme.u
             x: win.edge === "left" ? box.width - box.inset - Theme.u : -box.inset
             y: win.edge === "top" ? box.height - box.inset - Theme.u : -box.inset
-            color: Theme.nocturne ? Theme.mix(Theme.hi, Theme.accent, 0.35) : Theme.relic ? Theme.relicGold : taskbarContent.pixelBar ? Theme.pixelDivider : Qt.alpha(Theme.text, Theme.dark ? 0.13 : 0.16)
+            color: Theme.relic ? Theme.relicGold : taskbarContent.pixelBar ? Theme.pixelDivider : Qt.alpha(Theme.text, Theme.dark ? 0.13 : 0.16)
         }
         Rectangle {
             visible: !Theme.relic && !Theme.mephisto && !win.hell && !win.vertical

@@ -53,9 +53,9 @@ Item {
             text: I18n.time(clock.date, root.seconds)
             font.family: Theme.fontTitle
             font.pixelSize: root.timePx
-            color: Theme.nocturne ? Theme.text : Theme.relic ? Theme.relicInk : Theme.dark ? Theme.text : Theme.edge
+            color: Theme.relic ? Theme.relicInk : Theme.dark ? Theme.text : Theme.edge
             style: Theme.relic && !Theme.relicDark ? Text.Normal : Text.Outline
-            styleColor: Theme.nocturne ? Theme.edge : Theme.relic ? "#5a1420" : Qt.alpha(Theme.accent, 0.6)
+            styleColor: Theme.relic ? "#5a1420" : Qt.alpha(Theme.accent, 0.6)
         }
     }
     Item {
@@ -122,7 +122,7 @@ Item {
                     spacing: Theme.u * 3
                     PxIcon {
                         anchors.verticalCenter: parent.verticalCenter
-                        name: (Theme.relic || Theme.nocturne) ? "sparkle" : "heart"
+                        name: Theme.relic ? "sparkle" : "heart"
                         ink: Theme.relic ? "#090407" : (Theme.dark ? Theme.text : Theme.edge)
                         fill: Theme.relic ? Theme.relicGold : Theme.accent
                         light: Theme.relic ? "#faecc8" : "#ffffff"
@@ -175,7 +175,7 @@ Item {
                 spacing: Theme.u * 3
                 PxIcon {
                     anchors.verticalCenter: parent.verticalCenter
-                    name: (Theme.relic || Theme.nocturne) ? "sparkle" : "heart"
+                    name: Theme.relic ? "sparkle" : "heart"
                     ink: Theme.relic ? "#090407" : (Theme.dark ? Theme.text : Theme.edge)
                     fill: Theme.relic ? Theme.relicGold : Theme.accent
                     light: Theme.relic ? "#faecc8" : "#ffffff"

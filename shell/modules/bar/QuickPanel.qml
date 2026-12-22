@@ -56,7 +56,6 @@ BarPopup {
                 hpad: Theme.u * 3
                 icon: "moon"
                 iconPixel: root.smallIcon
-                nocturneTile: "plum"
                 checked: Config.umbriel.autoNight
                 text: I18n.t("Авто-ночь", "Auto Night")
                 onClicked: {
@@ -336,7 +335,6 @@ BarPopup {
                             height: root.btnH
                             compact: true
                             hpad: Theme.u * 2
-                            nocturneTile: "sage"
                             checked: Timers.focusAmbient === "rain"
                             text: I18n.t("Дождь", "Rain")
                             onClicked: Timers.setAmbient("rain")
@@ -346,7 +344,6 @@ BarPopup {
                             height: root.btnH
                             compact: true
                             hpad: Theme.u * 2
-                            nocturneTile: "amber"
                             checked: Timers.focusAmbient === "fire"
                             text: I18n.t("Камин", "Fire")
                             onClicked: Timers.setAmbient("fire")
@@ -356,7 +353,6 @@ BarPopup {
                             height: root.btnH
                             compact: true
                             hpad: Theme.u * 2
-                            nocturneTile: "plum"
                             checked: Timers.focusAmbient === "brown"
                             text: I18n.t("Шум", "Noise")
                             onClicked: Timers.setAmbient("brown")
@@ -672,7 +668,6 @@ BarPopup {
                 height: root.btnH
                 compact: true
                 hpad: Theme.u * 2
-                nocturneTile: "sage"
                 checked: KeyCast.on
                 text: "KeyCast"
                 onClicked: KeyCast.toggle()

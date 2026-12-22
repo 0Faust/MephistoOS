@@ -239,13 +239,12 @@ Item {
         readonly property bool hell: root.hellish || root.barInk
         readonly property bool relic: root.relicLook
         readonly property bool mephisto: root.mephistoLook
-        readonly property bool nocturne: Theme.nocturne && !hell
         // a label of the user's own (bar.startLabel, e.g. hell's "hellOS") replaces "start"
         readonly property string label: Config.bar.startLabel && Config.bar.startLabel !== "MephistoOS" && Config.bar.startLabel !== "angelOS" ? Config.bar.startLabel : I18n.t("пуск", "start")
-        readonly property color base: hell ? (down ? Theme.mix(Theme.hellFace, Theme.hellBlood, 0.45) : mouse.containsMouse ? Theme.mix(Theme.hellBlood, Theme.hellEmber, 0.2) : Theme.hellBlood) : nocturne ? (down ? Theme.accent : mouse.containsMouse ? Theme.mix(Theme.faceAlt, Theme.accent, 0.35) : Theme.faceAlt) : mephisto ? (down ? Theme.sunken : mouse.containsMouse ? Theme.hi : Theme.faceAlt) : relic ? (down ? "#6b101d" : mouse.containsMouse ? "#bd2435" : Theme.relicCrimson) : down ? Theme.mix(Theme.accent, "#000000", 0.22) : mouse.containsMouse ? Theme.mix(Theme.accent, "#ffffff", 0.12) : Theme.accent
-        readonly property color edge: hell ? Theme.hellEdge : nocturne ? Theme.edge : mephisto ? (down || mouse.containsMouse ? Theme.accent : Theme.edge) : relic ? "#090406" : Theme.edge
-        readonly property color hi: nocturne ? Theme.mix(Theme.hi, Theme.accent, down ? 0.6 : 0.25) : relic ? (mouse.containsMouse || down ? "#ffe39e" : Theme.relicGold) : Theme.mix(base, "#ffffff", 0.5)
-        readonly property color lo: nocturne ? Theme.lo : relic ? "#2b060d" : Theme.mix(base, "#000000", 0.45)
+        readonly property color base: hell ? (down ? Theme.mix(Theme.hellFace, Theme.hellBlood, 0.45) : mouse.containsMouse ? Theme.mix(Theme.hellBlood, Theme.hellEmber, 0.2) : Theme.hellBlood) : mephisto ? (down ? Theme.sunken : mouse.containsMouse ? Theme.hi : Theme.faceAlt) : relic ? (down ? "#6b101d" : mouse.containsMouse ? "#bd2435" : Theme.relicCrimson) : down ? Theme.mix(Theme.accent, "#000000", 0.22) : mouse.containsMouse ? Theme.mix(Theme.accent, "#ffffff", 0.12) : Theme.accent
+        readonly property color edge: hell ? Theme.hellEdge : mephisto ? (down || mouse.containsMouse ? Theme.accent : Theme.edge) : relic ? "#090406" : Theme.edge
+        readonly property color hi: relic ? (mouse.containsMouse || down ? "#ffe39e" : Theme.relicGold) : Theme.mix(base, "#ffffff", 0.5)
+        readonly property color lo: relic ? "#2b060d" : Theme.mix(base, "#000000", 0.45)
         readonly property int cols: Math.floor(width / u)
         readonly property int rows: Math.floor(height / u)
         // the right end's step per row: a circle squashed to 0.8 of the half-height
@@ -319,17 +318,10 @@ Item {
             y: Math.floor((cap.height - height) / 2 / cap.u) * cap.u + (cap.down ? cap.u : 0)
             spacing: cap.u * 2
             AngelLogo {
-                visible: !cap.relic && !cap.mephisto && !cap.nocturne
+                visible: !cap.relic && !cap.mephisto
                 anchors.verticalCenter: parent.verticalCenter
                 emblemOnly: true
                 hell: cap.hell
-            }
-            TintedImage {
-                visible: cap.nocturne
-                anchors.verticalCenter: parent.verticalCenter
-                size: Math.max(13, cap.u * 7)
-                source: visible ? Qt.resolvedUrl("../../../assets/nocturne/star_mask.png") : ""
-                mode: cap.down ? "mono" : "accent"
             }
             Item {
                 visible: cap.mephisto

@@ -81,44 +81,14 @@ Item {
         anchors.right: valueLabel.visible ? valueLabel.left : parent.right
         anchors.rightMargin: valueLabel.visible ? Theme.u * 4 : 0
         anchors.verticalCenter: parent.verticalCenter
-        height: root.flatChrome ? 4 : Theme.nocturne ? Theme.u * 7 : Theme.mephisto ? 12 : Theme.u * 6
+        height: root.flatChrome ? 4 : Theme.mephisto ? 12 : Theme.u * 6
         flat: root.flatChrome || root.p5 || Theme.zine
         outline: !root.flatChrome
         sunken: true
         color: root.flatChrome ? Theme.edge : Theme.mephisto ? "#0a0607" : Theme.toneOf(root.settingsSkin, "sunken")
         edgeColor: Theme.mephisto ? "#3d2a28" : Theme.toneOf(root.settingsSkin, "edge")
 
-        // Nocturne: discrete wallpaper-adaptive pixel pips (Theme.accent -> Theme.accent2)
-        Row {
-            id: nocturnePips
-            visible: Theme.nocturne
-            anchors.fill: parent
-            anchors.margins: 2
-            spacing: 2
-            readonly property int count: Math.max(8, Math.min(24, Math.floor(width / 9)))
-            readonly property int litCount: Math.round(root.frac * count)
-            Repeater {
-                model: nocturnePips.count
-                Rectangle {
-                    required property int index
-                    readonly property bool lit: index < nocturnePips.litCount
-                    readonly property real ratio: nocturnePips.count > 1 ? index / (nocturnePips.count - 1) : 0
-                    width: Math.max(3, Math.floor((nocturnePips.width - (nocturnePips.count - 1) * nocturnePips.spacing) / nocturnePips.count))
-                    height: nocturnePips.height
-                    color: lit ? Theme.mix(Theme.accent, Theme.accent2, ratio) : Theme.mix(Theme.sunken, Theme.face, 0.45)
-                    Rectangle {
-                        visible: parent.lit
-                        width: parent.width
-                        height: 1
-                        color: "#ffffff"
-                        opacity: 0.35
-                    }
-                }
-            }
-        }
-
         Rectangle {
-            visible: !Theme.nocturne
             x: 0
             y: 0
             height: parent.height - track.inset * 2
@@ -152,7 +122,7 @@ Item {
 
     PxBox {
         id: thumb
-        visible: !Theme.mephisto && !Theme.nocturne
+        visible: !Theme.mephisto
         width: root.flatChrome ? Theme.fit(5) : Theme.u * 9
         height: root.flatChrome ? Theme.fit(10) : Theme.u * 12
         flat: root.flatChrome || root.p5 || Theme.zine
@@ -168,17 +138,6 @@ Item {
             pixel: Math.max(1, Theme.u - 1)
             ink: Theme.relic ? Theme.relicGold : Theme.edge
         }
-    }
-    // Nocturne: crisp wallpaper-adaptive vertical pixel handle bar (pinxie-style, zero hearts)
-    Rectangle {
-        visible: Theme.nocturne
-        width: Theme.u * 3
-        height: Theme.u * 9
-        anchors.verticalCenter: track.verticalCenter
-        x: Math.round(track.x + root.frac * (track.width - width))
-        color: mouse.containsMouse || mouse.pressed ? Theme.accent2 : Theme.text
-        border.width: Math.max(1, Theme.u / 2)
-        border.color: Theme.edge
     }
     Image {
         id: mephistoThumbImg

@@ -14,8 +14,6 @@ Item {
     readonly property bool p5: settingsSkin === "p5"
     readonly property bool relic: Theme.relic && !hell && !p5
     readonly property bool mephisto: Theme.mephisto && !hell && !p5
-    readonly property bool nocturne: Theme.nocturne && !hell && !p5
-    readonly property int effectiveCornerStep: cornerStep > 0 ? cornerStep : (nocturne && outline && !flat && width >= Theme.u * 10 && height >= Theme.u * 10 ? Theme.u : 0)
     property color color: hell ? Theme.hellFace : p5 ? Theme.p5Paper2 : Theme.face
     property int bevel: Theme.u
     property bool sunken: false
@@ -57,14 +55,14 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        visible: !root.relic && root.effectiveCornerStep === 0
+        visible: !root.relic && root.cornerStep === 0
         color: root.color
         border.width: root.ob
         border.color: root.edgeColor
     }
     // Classic / Hell Win98 bevel: raised (hi top/left, lo bottom/right) or sunken (reversed)
     Item {
-        visible: !root.relic && !root.mephisto && !root.flat && root.effectiveCornerStep === 0 && root.bevel > 0 && root.width > (root.ob + root.bevel) * 2 && root.height > (root.ob + root.bevel) * 2
+        visible: !root.relic && !root.mephisto && !root.flat && root.cornerStep === 0 && root.bevel > 0 && root.width > (root.ob + root.bevel) * 2 && root.height > (root.ob + root.bevel) * 2
         anchors.fill: parent
         anchors.margins: root.ob
         Rectangle {
@@ -97,7 +95,7 @@ Item {
         }
     }
     Loader {
-        active: !root.relic && root.effectiveCornerStep > 0
+        active: !root.relic && root.cornerStep > 0
         anchors.fill: parent
         sourceComponent: Shape {
             ShapePath {
@@ -108,7 +106,7 @@ Item {
 
                 PathPolyline {
                     path: {
-                        const step = root.effectiveCornerStep;
+                        const step = root.cornerStep;
                         const edge = root.ob / 2;
                         const w = root.width - 2 * edge;
                         const h = root.height - 2 * edge;
@@ -239,35 +237,6 @@ Item {
         horizontalTileMode: BorderImage.Stretch
         verticalTileMode: BorderImage.Stretch
         smooth: false
-    }
-
-    // Nocturne wallpaper-adaptive pixel bevel highlights + subtle monochrome pixel weave
-    Rectangle {
-        visible: root.nocturne && root.effectiveCornerStep > 0 && root.width > Theme.u * 12 && root.height > Theme.u * 10
-        x: root.effectiveCornerStep * 2
-        y: root.ob
-        width: Math.max(0, root.width - root.effectiveCornerStep * 4)
-        height: Theme.u
-        color: root.sunken ? root.loColor : Theme.mix(root.hiColor, Theme.accent, root.prominent ? 0.35 : 0.12)
-    }
-    Rectangle {
-        visible: root.nocturne && root.effectiveCornerStep > 0 && root.width > Theme.u * 12 && root.height > Theme.u * 10
-        x: root.effectiveCornerStep * 2
-        y: root.height - root.ob - Theme.u
-        width: Math.max(0, root.width - root.effectiveCornerStep * 4)
-        height: Theme.u
-        color: root.sunken ? root.hiColor : root.loColor
-    }
-    Image {
-        visible: root.nocturne && !root.sunken && root.color.a > 0 && root.width >= 48 && root.height >= 40
-        anchors.fill: parent
-        anchors.margins: root.effectiveCornerStep + root.ob
-        source: visible ? Qt.resolvedUrl("../assets/nocturne/dither_tile.png") : ""
-        sourceSize: Qt.size(32, 32)
-        fillMode: Image.Tile
-        opacity: Theme.dark ? 0.07 : 0.05
-        smooth: false
-        mipmap: false
     }
 
     Item {

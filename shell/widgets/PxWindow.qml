@@ -14,7 +14,6 @@ Item {
     property string skin: ""
     readonly property bool relic: Theme.relic && !hell
     readonly property bool mephisto: Theme.mephisto && !hell
-    readonly property bool nocturne: Theme.nocturne && !hell
     readonly property string settingsSkin: "classic"
     // the window by day: the title a solid plate, a rule of the outline's colour under it
     readonly property bool zine: Theme.zine && !hell
@@ -93,38 +92,29 @@ Item {
         y: root.mephisto ? root.mephistoInset : frame.inset + Theme.u * (root.gilded ? 4 : 1) + (widgetFrame9Slice.visible ? Theme.u * (root.gilded ? 3 : 2) : 0)
         width: root.width - 2 * x
         height: root.titleHeight
-        color: widgetFrame9Slice.visible ? Qt.rgba(0, 0, 0, 0) : root.hell ? (root.active ? Theme.mix(Theme.hellFaceAlt, Theme.hellRim, 0.25) : Theme.hellFace) : root.nocturne ? (root.active ? Theme.menuHeader : Theme.faceAlt) : root.mephisto ? (root.active ? "#25191b" : "#1c1416") : root.relic ? (root.active ? (Theme.relicDark ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.22) : Theme.title1) : Theme.face) : root.active ? (root.zine ? Theme.title1 : Theme.menuHeader) : Theme.faceAlt
-        // Relic: crimson-to-obsidian (dark) or calm vellum-stone (light); Nocturne/Classic: wallpaper-adaptive accent header
+        color: widgetFrame9Slice.visible ? Qt.rgba(0, 0, 0, 0) : root.hell ? (root.active ? Theme.mix(Theme.hellFaceAlt, Theme.hellRim, 0.25) : Theme.hellFace) : root.mephisto ? (root.active ? "#25191b" : "#1c1416") : root.relic ? (root.active ? (Theme.relicDark ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.22) : Theme.title1) : Theme.face) : root.active ? (root.zine ? Theme.title1 : Theme.menuHeader) : Theme.faceAlt
+        // Relic: crimson-to-obsidian (dark) or calm vellum-stone (light); Classic: subtle accent-tinted header gradient
         gradient: (root.relic && root.active && !widgetFrame9Slice.visible)
             ? (Theme.relicDark ? relicGrad : relicLightGrad)
-            : (root.nocturne && root.active && !widgetFrame9Slice.visible)
-                ? nocturneGrad
-            : (!root.relic && !root.mephisto && !root.nocturne && !root.hell && !root.zine && root.active && !widgetFrame9Slice.visible)
+            : (!root.relic && !root.mephisto && !root.hell && !root.zine && root.active && !widgetFrame9Slice.visible)
                 ? classicGrad
                 : null
-        // Top highlight & bottom seam on Mephisto / Nocturne title plate
+        // Forged iron top highlight & bottom seam on Mephisto title plate
         Rectangle {
-            visible: (root.mephisto || root.nocturne) && root.titleRow
+            visible: root.mephisto && root.titleRow
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
             height: 1
-            color: root.nocturne ? Theme.mix(Theme.hi, Theme.accent, root.active ? 0.45 : 0.15) : root.active ? "#5c403c" : "#3a2928"
+            color: root.active ? "#5c403c" : "#3a2928"
         }
         Rectangle {
-            visible: (root.mephisto || root.nocturne) && root.titleRow
+            visible: root.mephisto && root.titleRow
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             height: 1
-            color: root.nocturne ? Theme.edge : root.active ? Qt.alpha(Theme.accent, 0.65) : "#090607"
-        }
-        Gradient {
-            id: nocturneGrad
-            orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: Theme.mix(Theme.faceAlt, Theme.accent, Theme.dark ? 0.28 : 0.18) }
-            GradientStop { position: 0.7; color: Theme.menuHeader }
-            GradientStop { position: 1; color: Theme.face }
+            color: root.active ? Qt.alpha(Theme.accent, 0.65) : "#090607"
         }
         Gradient {
             id: classicGrad

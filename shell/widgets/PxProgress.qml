@@ -159,7 +159,7 @@ Item {
                         required property int index
                         width: well.block
                         height: well.height
-                        color: Theme.nocturne ? Theme.mix(Theme.accent, Theme.accent2, well.blocks > 1 ? index / (well.blocks - 1) : 0) : root.fill
+                        color: root.fill
                         // the sweep: one brighter block runs over the filled part
                         Rectangle {
                             anchors.fill: parent
@@ -186,7 +186,7 @@ Item {
                         required property int index
                         width: well.block
                         height: well.height
-                        color: Theme.nocturne ? Theme.mix(Theme.accent, Theme.accent2, well.blocks > 1 ? index / (well.blocks - 1) : 0) : root.fill
+                        color: root.fill
                         opacity: 0.35 + index * 0.25
                     }
                 }

@@ -17,7 +17,6 @@ Item {
     property bool flat: false
     property bool compact: false
     property bool hell: false              // hell's palette (Theme.realm): obsidian, blood, bone text
-    property string nocturneTile: ""       // optional jewel active tile in Nocturne: "" | "amber" | "sage" | "plum"
     // the hell bar (BarItem sets it): no face of its own — a flat plate only while the pointer
     // is on it (Theme.hellBarHover) or it is open / on (hellBarActive), as tall as the bar's
     // cell; the icon is its outline in the icon colour, the accent only for a state (open, on,
@@ -38,7 +37,6 @@ Item {
     readonly property bool p5: settingsSkin === "p5" && !root.barInk && !root.hell
     readonly property bool relic: Theme.relic && !root.hell && !p5 && !root.barInk
     readonly property bool mephisto: Theme.mephisto && !root.hell && !p5 && !root.barInk
-    readonly property bool nocturne: Theme.nocturne && !root.hell && !p5 && !root.barInk
     readonly property bool pixelClassic: settingsSkin === "classic" || settingsSkin === "relic"
     property int iconPixel: Theme.u
     property bool middleButton: false      // also report middle clicks (task buttons close windows with them)
@@ -124,7 +122,7 @@ Item {
         sunken: root.down
         prominent: root.accent || (!root.quietChecked && root.checked) || mouse.containsMouse
         hell: root.hell
-        edgeColor: root.hell ? Theme.hellEdge : root.nocturne && (root.accent || root.checked || mouse.containsMouse) ? Theme.mix(Theme.edge, Theme.accent, 0.55) : root.mephisto && (root.accent || mouse.containsMouse || root.checked) ? Theme.accent : root.relic && (root.accent || mouse.containsMouse || root.checked) ? Theme.relicGold : Theme.edge
+        edgeColor: root.hell ? Theme.hellEdge : root.mephisto && (root.accent || mouse.containsMouse || root.checked) ? Theme.accent : root.relic && (root.accent || mouse.containsMouse || root.checked) ? Theme.relicGold : Theme.edge
         hiColor: root.hell ? Theme.hellHi : root.mephisto ? (root.accent || root.checked ? "#f59e36" : mouse.containsMouse ? "#d45324" : "#5c403c") : root.relic && (root.accent || root.checked) ? (Theme.relicDark ? "#b8842e" : Theme.hi) : root.relic && mouse.containsMouse ? Theme.relicGold : (mouse.containsMouse || root.checked) ? Theme.mix(Theme.hi, root.tint, 0.28) : Theme.hi
         loColor: root.hell ? Theme.hellLo : root.relic && (root.accent || root.checked) ? (Theme.relicDark ? "#3b0912" : Theme.lo) : Theme.lo
         // the light theme: a raised button stands on a one-pixel ink shadow, a pressed one sits on the paper

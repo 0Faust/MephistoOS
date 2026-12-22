@@ -633,8 +633,6 @@ Singleton {
         });
     }
     readonly property var mephistoPalette: mephistoFor(night)
-    // Nocturne: wallpaper-adaptive handcrafted pixel skin (inherits active flavor / OKLCH wallpaper palette).
-    readonly property bool nocturne: Config.nocturneSkin && realm !== "hell"
     // a palette with its own paper (a named scheme, a day look) over the legacy roles: what it
     // doesn't say — the outline, the shadow, the 16 colours — comes from what it does
     function baseOf(fl, isDark, isNight) {
@@ -687,7 +685,7 @@ Singleton {
     readonly property color selectText: (relic || mephisto) ? base.selectText : zine ? (luminance(accent) > 0.3 ? "#17141f" : "#ffffff") : base.selectText
     readonly property color shadow: base.shadow
     // by day the interface is a zine: flat boxes (widgets/PxBox), an outline, a solid shadow
-    readonly property bool zine: !night && !relic && !mephisto && !nocturne
+    readonly property bool zine: !night && !relic && !mephisto
     readonly property real shadowAlpha: zine ? (dayLook && dayLook.shadowAlpha || 1) : dark ? 0.55 : 0.35
     // the system icon theme changed under a running shell (ThemeExport counts it): image://icon/
     // urls don't name the theme, so the image cache kept handing out the old icons until a
@@ -699,7 +697,7 @@ Singleton {
         return p && iconRev && !p.includes("?") ? p + "?fallback=angelos-rev-" + iconRev : p;
     }
     // Relic and Mephisto always use crisp pixel glyphs; other skins keep the user's choice.
-    readonly property string iconStyle: (relic || mephisto || nocturne) ? "mephisto" : (Config.appearance.iconStyle === "angelos" ? "mephisto" : Config.appearance.iconStyle || "mephisto")
+    readonly property string iconStyle: (relic || mephisto) ? "mephisto" : (Config.appearance.iconStyle === "angelos" ? "mephisto" : Config.appearance.iconStyle || "mephisto")
     // the shell's own windows and menus (PxWindow, MenuLook)
     readonly property color popShadow: Qt.alpha(shadow, shadowAlpha)
     readonly property var ansi: base.ansi
