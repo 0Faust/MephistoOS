@@ -1,0 +1,57 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MAEKKWX0H809HWXNN2PBEX1H",
+  "strategy": "manual-commit",
+  "branch": "main",
+  "checkpoints_count": 2,
+  "files_touched": [
+    "adapter/mephisto_adapter.py",
+    "plymouth/generate-assets.py",
+    "plymouth/install.sh",
+    "plymouth/mephistoos/bar_bg.png",
+    "plymouth/mephistoos/bar_fill.png",
+    "plymouth/mephistoos/logo.png",
+    "plymouth/mephistoos/mephistoos.plymouth",
+    "plymouth/mephistoos/mephistoos.script",
+    "shell/modules/background/Background.qml",
+    "shell/modules/bar/QuickPanel.qml",
+    "shell/modules/lock/Lock.qml",
+    "shell/modules/lock/UnlockReveal.qml",
+    "shell/modules/settings/catalog/Lock.qml",
+    "shell/scripts/focus-ambient.py",
+    "shell/services/ScreenTime.qml",
+    "shell/services/Search.qml",
+    "shell/services/Timers.qml",
+    "shell/shaders/unlock_reveal.frag",
+    "shell/shaders/unlock_reveal.frag.qsb"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 233539,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 6155885,
+    "output_tokens": 30037,
+    "api_call_count": 43
+  },
+  "redaction": {
+    "replacements": 35,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 1,
+      "credentialed_uri": 0,
+      "entropy": 34,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}

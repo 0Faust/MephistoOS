@@ -1,0 +1,66 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MAEKKWX0H809HWXNN2PBEX1H",
+  "session_id": "7f6cf832-5773-4011-b395-d7fd7223d326",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-22T10:09:10.902974223Z",
+  "branch": "main",
+  "checkpoints_count": 2,
+  "files_touched": [
+    "adapter/mephisto_adapter.py",
+    "plymouth/generate-assets.py",
+    "plymouth/install.sh",
+    "plymouth/mephistoos/bar_bg.png",
+    "plymouth/mephistoos/bar_fill.png",
+    "plymouth/mephistoos/logo.png",
+    "plymouth/mephistoos/mephistoos.plymouth",
+    "plymouth/mephistoos/mephistoos.script",
+    "shell/modules/background/Background.qml",
+    "shell/modules/bar/QuickPanel.qml",
+    "shell/modules/lock/Lock.qml",
+    "shell/modules/lock/UnlockReveal.qml",
+    "shell/modules/settings/catalog/Lock.qml",
+    "shell/scripts/focus-ambient.py",
+    "shell/services/ScreenTime.qml",
+    "shell/services/Search.qml",
+    "shell/services/Timers.qml",
+    "shell/shaders/unlock_reveal.frag",
+    "shell/shaders/unlock_reveal.frag.qsb"
+  ],
+  "agent": "Antigravity",
+  "model": "gemini-4-neon-medium",
+  "turn_id": "d7cc14df4927",
+  "checkpoint_transcript_start": 1505,
+  "transcript_lines_at_start": 1505,
+  "token_usage": {
+    "input_tokens": 233539,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 6155885,
+    "output_tokens": 30037,
+    "api_call_count": 43
+  },
+  "session_token_usage": {
+    "input_tokens": 4618027,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 142241800,
+    "output_tokens": 425572,
+    "api_call_count": 542
+  },
+  "redaction": {
+    "replacements": 35,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 1,
+      "credentialed_uri": 0,
+      "entropy": 34,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 59
+  }
+}
