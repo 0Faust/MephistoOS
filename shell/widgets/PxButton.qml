@@ -17,6 +17,7 @@ Item {
     property bool flat: false
     property bool compact: false
     property bool hell: false              // hell's palette (Theme.realm): obsidian, blood, bone text
+    property string nocturneTile: ""       // optional jewel active tile in Nocturne: "" | "amber" | "sage" | "plum"
     // the hell bar (BarItem sets it): no face of its own — a flat plate only while the pointer
     // is on it (Theme.hellBarHover) or it is open / on (hellBarActive), as tall as the bar's
     // cell; the icon is its outline in the icon colour, the accent only for a state (open, on,
@@ -117,19 +118,19 @@ Item {
         verticalTileMode: BorderImage.Stretch
         smooth: false
     }
-    // Nocturne pixel-art 9-slice buttons (drawn in Pixelorama)
+    // Nocturne pixel-art 9-slice buttons with stepped chamfered corners (drawn in Pixelorama)
     BorderImage {
         anchors.fill: parent
         visible: root.nocturne && !root.flatChrome && !root.barInk && !root.bare && root.pixelClassic && (!root.flat || mouse.containsMouse || root.checked)
-        source: visible ? Qt.resolvedUrl("../assets/nocturne/" + (root.accent || root.checked || root.down ? "btn_active.png" : mouse.containsMouse ? "btn_hover.png" : "btn_idle.png")) : ""
+        source: visible ? Qt.resolvedUrl("../assets/nocturne/" + (root.accent || root.checked || root.down ? (root.nocturneTile === "amber" ? "tile_amber.png" : root.nocturneTile === "sage" ? "tile_sage.png" : root.nocturneTile === "plum" ? "tile_plum.png" : "btn_active.png") : mouse.containsMouse ? "btn_hover.png" : "btn_idle.png")) : ""
         horizontalTileMode: BorderImage.Stretch
         verticalTileMode: BorderImage.Stretch
         smooth: false
         border {
-            left: 5
-            top: 5
-            right: 5
-            bottom: 5
+            left: 10
+            top: 10
+            right: 10
+            bottom: 10
         }
     }
     PxBox {
@@ -208,7 +209,7 @@ Item {
             text: root.text
             kind: root.kind
             anchors.verticalCenter: parent.verticalCenter
-            color: root.barInk ? (root.checked ? Theme.hellAccent : Theme.hellText) : root.hell ? Theme.hellText : root.p5 ? (root.checked || root.danger ? Theme.p5Paper : Theme.p5Black) : !root.pixelClassic ? (root.danger ? "#ffffff" : root.accent || root.checked ? Theme.selectText : Theme.text) : root.mephisto && (root.accent || root.checked) ? "#fff2e2" : root.accent ? Theme.selectText : root.danger && mouse.containsMouse ? "#ffffff" : Theme.text
+            color: root.barInk ? (root.checked ? Theme.hellAccent : Theme.hellText) : root.hell ? Theme.hellText : root.p5 ? (root.checked || root.danger ? Theme.p5Paper : Theme.p5Black) : root.nocturne && (root.checked || root.down) && (root.nocturneTile === "amber" || root.nocturneTile === "sage") ? "#120c10" : !root.pixelClassic ? (root.danger ? "#ffffff" : root.accent || root.checked ? Theme.selectText : Theme.text) : root.mephisto && (root.accent || root.checked) ? "#fff2e2" : root.accent ? Theme.selectText : root.danger && mouse.containsMouse ? "#ffffff" : Theme.text
             font.bold: root.checked || root.p5
         }
     }

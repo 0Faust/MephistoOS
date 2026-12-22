@@ -15,6 +15,7 @@ Item {
     readonly property bool relic: Theme.relic && !hell && !p5
     readonly property bool mephisto: Theme.mephisto && !hell && !p5
     readonly property bool nocturne: Theme.nocturne && !hell && !p5
+    readonly property bool nocturnePlate: nocturne && outline && !flat && width >= 24 && height >= 24 && color.a > 0
     property color color: hell ? Theme.hellFace : p5 ? Theme.p5Paper2 : Theme.face
     property int bevel: Theme.u
     property bool sunken: false
@@ -56,7 +57,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        visible: !root.relic && root.cornerStep === 0
+        visible: !root.relic && !root.nocturnePlate && root.cornerStep === 0
         color: root.color
         border.width: root.ob
         border.color: root.edgeColor
@@ -240,20 +241,31 @@ Item {
         smooth: false
     }
 
-    // Nocturne pixel-art 9-slice plates (drawn in Pixelorama)
+    // Nocturne pixel-art 9-slice plates with stepped chamfered corners (drawn in Pixelorama)
     BorderImage {
-        visible: root.nocturne && root.outline && !root.flat && root.width >= 16 && root.height >= 16 && root.color.a > 0
+        visible: root.nocturnePlate
         anchors.fill: parent
         source: visible ? Qt.resolvedUrl("../assets/nocturne/" + (root.sunken ? "card_sunken.png" : "panel_card.png")) : ""
         horizontalTileMode: BorderImage.Stretch
         verticalTileMode: BorderImage.Stretch
         smooth: false
         border {
-            left: 6
-            top: 6
-            right: 6
-            bottom: 6
+            left: 12
+            top: 12
+            right: 12
+            bottom: 12
         }
+    }
+    Image {
+        visible: root.nocturnePlate && !root.sunken && root.width >= 40 && root.height >= 40
+        anchors.fill: parent
+        anchors.margins: 6
+        source: visible ? Qt.resolvedUrl("../assets/nocturne/panel_stripe.png") : ""
+        sourceSize: Qt.size(32, 32)
+        fillMode: Image.Tile
+        opacity: 0.72
+        smooth: false
+        mipmap: false
     }
 
     Item {

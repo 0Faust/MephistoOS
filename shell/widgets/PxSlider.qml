@@ -81,25 +81,55 @@ Item {
         anchors.right: valueLabel.visible ? valueLabel.left : parent.right
         anchors.rightMargin: valueLabel.visible ? Theme.u * 4 : 0
         anchors.verticalCenter: parent.verticalCenter
-        height: root.flatChrome ? 4 : (Theme.mephisto || Theme.nocturne) ? 12 : Theme.u * 6
+        height: root.flatChrome ? 4 : Theme.nocturne ? 16 : Theme.mephisto ? 12 : Theme.u * 6
         flat: root.flatChrome || root.p5 || Theme.zine
         outline: !root.flatChrome
         sunken: true
         color: root.flatChrome ? Theme.edge : Theme.mephisto ? "#0a0607" : Theme.nocturne ? "#0e090c" : Theme.toneOf(root.settingsSkin, "sunken")
         edgeColor: Theme.mephisto ? "#3d2a28" : Theme.nocturne ? "#4a3338" : Theme.toneOf(root.settingsSkin, "edge")
 
+        // Nocturne: discrete glowing crimson -> lantern-amber pixel pips (pinxie-inspired, dark palette)
+        Row {
+            id: nocturnePips
+            visible: Theme.nocturne
+            anchors.fill: parent
+            anchors.margins: 2
+            spacing: 2
+            readonly property int count: Math.max(8, Math.min(24, Math.floor(width / 9)))
+            readonly property int litCount: Math.round(root.frac * count)
+            Repeater {
+                model: nocturnePips.count
+                Rectangle {
+                    required property int index
+                    readonly property bool lit: index < nocturnePips.litCount
+                    readonly property real ratio: nocturnePips.count > 1 ? index / (nocturnePips.count - 1) : 0
+                    width: Math.max(3, Math.floor((nocturnePips.width - (nocturnePips.count - 1) * nocturnePips.spacing) / nocturnePips.count))
+                    height: nocturnePips.height
+                    color: lit ? Theme.mix("#c94555", "#e8b66c", ratio) : "#241920"
+                    Rectangle {
+                        visible: parent.lit
+                        width: parent.width
+                        height: 1
+                        color: "#fff2cc"
+                        opacity: 0.45
+                    }
+                }
+            }
+        }
+
         Rectangle {
+            visible: !Theme.nocturne
             x: 0
             y: 0
             height: parent.height - track.inset * 2
-            width: Math.max(0, ((Theme.mephisto || Theme.nocturne) ? mephistoThumbImg.x + mephistoThumbImg.width / 2 : thumb.x + thumb.width / 2) - track.inset)
-            color: Theme.mephisto ? "#240e0e" : Theme.nocturne ? "#9e2c3e" : Theme.relic ? Theme.relicCrimson : root.fill
+            width: Math.max(0, (Theme.mephisto ? mephistoThumbImg.x + mephistoThumbImg.width / 2 : thumb.x + thumb.width / 2) - track.inset)
+            color: Theme.mephisto ? "#240e0e" : Theme.relic ? Theme.relicCrimson : root.fill
             clip: true
             Image {
-                visible: (Theme.mephisto || Theme.nocturne) && parent.width > 0
+                visible: Theme.mephisto && parent.width > 0
                 anchors.fill: parent
-                source: visible ? Qt.resolvedUrl(Theme.nocturne ? "../assets/nocturne/slider_fill.png" : "../assets/mephisto/lava_fill.png") : ""
-                fillMode: Theme.nocturne ? Image.Stretch : Image.TileHorizontally
+                source: visible ? Qt.resolvedUrl("../assets/mephisto/lava_fill.png") : ""
+                fillMode: Image.TileHorizontally
                 smooth: false
                 mipmap: false
             }

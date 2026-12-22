@@ -127,6 +127,17 @@ PanelWindow {
         hell: win.hell
         outline: false
 
+        // Subtle vertical gothic-fabric pixel stripe across the Nocturne taskbar
+        Image {
+            visible: Theme.nocturne && !win.hell
+            anchors.fill: parent
+            source: visible ? Qt.resolvedUrl("../../assets/nocturne/panel_stripe.png") : ""
+            sourceSize: Qt.size(32, 32)
+            fillMode: Image.Tile
+            opacity: 0.78
+            smooth: false
+            mipmap: false
+        }
         // Subtle gothic damask texture across the Relic taskbar
         Image {
             visible: Theme.relic && !win.hell
@@ -154,7 +165,7 @@ PanelWindow {
             height: win.vertical ? box.height : Theme.u
             x: win.edge === "left" ? box.width - box.inset - Theme.u : -box.inset
             y: win.edge === "top" ? box.height - box.inset - Theme.u : -box.inset
-            color: Theme.relic ? Theme.relicGold : taskbarContent.pixelBar ? Theme.pixelDivider : Qt.alpha(Theme.text, Theme.dark ? 0.13 : 0.16)
+            color: Theme.nocturne ? "#8c6868" : Theme.relic ? Theme.relicGold : taskbarContent.pixelBar ? Theme.pixelDivider : Qt.alpha(Theme.text, Theme.dark ? 0.13 : 0.16)
         }
         Rectangle {
             visible: !Theme.relic && !Theme.mephisto && !win.hell && !win.vertical

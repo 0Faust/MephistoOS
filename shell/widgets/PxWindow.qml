@@ -14,6 +14,7 @@ Item {
     property string skin: ""
     readonly property bool relic: Theme.relic && !hell
     readonly property bool mephisto: Theme.mephisto && !hell
+    readonly property bool nocturne: Theme.nocturne && !hell
     readonly property string settingsSkin: "classic"
     // the window by day: the title a solid plate, a rule of the outline's colour under it
     readonly property bool zine: Theme.zine && !hell
@@ -72,6 +73,23 @@ Item {
         visible: root.mephisto
         anchors.fill: parent
         active: root.active && !root.compact
+    }
+    // Nocturne handcrafted pixel-art crest perched on the top-right window rim (drawn in Pixelorama)
+    Image {
+        visible: root.nocturne && root.decor && root.width >= 200
+        z: 12
+        width: 38
+        height: 22
+        source: visible ? Qt.resolvedUrl("../assets/nocturne/corner_ornament.png") : ""
+        sourceSize: Qt.size(38, 22)
+        smooth: false
+        mipmap: false
+        anchors {
+            top: parent.top
+            right: parent.right
+            topMargin: -10
+            rightMargin: root.closable ? 30 : 12
+        }
     }
     // Relic / Sanctum 2.0: optional custom 9-slice frame when explicitly provided
     BorderImage {
