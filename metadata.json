@@ -1,0 +1,71 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MAEQYF9RR6FVQZZ6X2R69WFD",
+  "strategy": "manual-commit",
+  "branch": "main",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "shell/assets/nocturne/btn_active.png",
+    "shell/assets/nocturne/btn_hover.png",
+    "shell/assets/nocturne/btn_idle.png",
+    "shell/assets/nocturne/card_sunken.png",
+    "shell/assets/nocturne/charge_empty.png",
+    "shell/assets/nocturne/charge_full.png",
+    "shell/assets/nocturne/corner_ornament.png",
+    "shell/assets/nocturne/crystal_mask.png",
+    "shell/assets/nocturne/dither_tile.png",
+    "shell/assets/nocturne/panel_card.png",
+    "shell/assets/nocturne/panel_stripe.png",
+    "shell/assets/nocturne/slider_fill.png",
+    "shell/assets/nocturne/slider_thumb.png",
+    "shell/assets/nocturne/star_mask.png",
+    "shell/assets/nocturne/start_sigil.png",
+    "shell/assets/nocturne/tile_amber.png",
+    "shell/assets/nocturne/tile_plum.png",
+    "shell/assets/nocturne/tile_sage.png",
+    "shell/assets/nocturne/toggle_off.png",
+    "shell/assets/nocturne/toggle_on.png",
+    "shell/config/Theme.qml",
+    "shell/modules/bar/TaskbarWindow.qml",
+    "shell/modules/bar/parts/StartButton.qml",
+    "shell/modules/desktop/widgets/ClockWidget.qml",
+    "shell/modules/desktop/widgets/SysmonWidget.qml",
+    "shell/widgets/PxBox.qml",
+    "shell/widgets/PxButton.qml",
+    "shell/widgets/PxHearts.qml",
+    "shell/widgets/PxProgress.qml",
+    "shell/widgets/PxSlider.qml",
+    "shell/widgets/PxToggle.qml",
+    "shell/widgets/PxWindow.qml",
+    "shell/widgets/SettingsSkinCard.qml"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 33433,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 2745023,
+    "output_tokens": 22726,
+    "api_call_count": 8
+  },
+  "redaction": {
+    "replacements": 35,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 1,
+      "credentialed_uri": 0,
+      "entropy": 34,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
