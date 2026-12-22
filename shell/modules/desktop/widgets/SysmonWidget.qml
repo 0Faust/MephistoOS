@@ -315,14 +315,14 @@ Item {
                     edgeColor: Theme.edge
                     color: Theme.mix(Theme.sunken, Theme.face, 0.32)
 
-                    // Soft 1px inner top highlight
+                    // Crisp 4-sided inner bevel rim inside mini-card (matching Option B reference)
                     Rectangle {
-                        height: 1
-                        color: Qt.alpha(Theme.hi, 0.18)
+                        color: Qt.rgba(0, 0, 0, 0)
+                        border.width: 1
+                        border.color: Qt.alpha(Theme.hi, 0.22)
                         anchors {
-                            left: parent.left
-                            right: parent.right
-                            top: parent.top
+                            fill: parent
+                            margins: 1
                         }
                     }
 
@@ -410,46 +410,36 @@ Item {
                             }
                         }
 
-                        // Continuous smooth load bar (no cells)
+                        // Segmented pixel load bar with crisp cell borders (Option B reference)
                         Rectangle {
                             width: parent.width
-                            height: Theme.u * 4
-                            color: Theme.sunken
+                            height: Theme.u * 5
+                            color: Theme.edge
                             border.width: 1
                             border.color: Theme.edge
 
-                            Rectangle {
-                                id: cardFill
-                                x: 1
-                                y: 1
-                                height: parent.height - 2
-                                width: Math.round((parent.width - 2) * (miniCard.pct > 0 ? Math.max(0.03, miniCard.pct) : 0))
-                                color: miniCard.c1
-                                gradient: Gradient {
-                                    orientation: Gradient.Horizontal
-                                    GradientStop { position: 0.0; color: miniCard.c1 }
-                                    GradientStop { position: 1.0; color: miniCard.c2 }
+                            Row {
+                                spacing: 1
+                                anchors {
+                                    fill: parent
+                                    margins: 1
                                 }
-                                Behavior on width {
-                                    NumberAnimation {
-                                        duration: Motion.ms(260)
-                                        easing.type: Easing.OutCubic
+                                Repeater {
+                                    model: 10
+                                    Rectangle {
+                                        required property int index
+                                        readonly property bool lit: index < Math.round(miniCard.pct * 10)
+                                        width: parent ? (parent.width - 9) / 10 : 0
+                                        height: parent ? parent.height : 0
+                                        color: !lit ? Theme.mix(Theme.sunken, Theme.face, 0.22) : Theme.mix(miniCard.c1, miniCard.c2, index / 9)
+                                        Rectangle {
+                                            visible: parent.lit
+                                            width: parent.width
+                                            height: 1
+                                            color: "#ffffff"
+                                            opacity: 0.35
+                                        }
                                     }
-                                }
-                                Rectangle {
-                                    visible: parent.width > 0
-                                    width: parent.width
-                                    height: 1
-                                    color: "#ffffff"
-                                    opacity: 0.35
-                                }
-                                Rectangle {
-                                    visible: parent.width >= Theme.u
-                                    x: parent.width - Theme.u
-                                    width: Theme.u
-                                    height: parent.height
-                                    color: "#ffffff"
-                                    opacity: 0.45
                                 }
                             }
                         }
@@ -486,45 +476,38 @@ Item {
                             pixelSize: root.labelPx
                         }
                     }
+                    // Segmented pixel bar with crisp cell borders (Option B reference)
                     Rectangle {
                         width: Math.max(Theme.u * 32, parent.width - Theme.u * 24 - Theme.u * 44 - parent.spacing * 2)
-                        height: Theme.u * 5
+                        height: Theme.u * 6
                         anchors.verticalCenter: parent.verticalCenter
-                        color: Theme.sunken
+                        color: Theme.edge
                         border.width: 1
                         border.color: Theme.edge
 
-                        Rectangle {
-                            x: 1
-                            y: 1
-                            height: parent.height - 2
-                            width: Math.round((parent.width - 2) * (memRow.pct > 0 ? Math.max(0.02, memRow.pct) : 0))
-                            color: memRow.rowId === "vram" ? Theme.accent3 : Theme.accent2
-                            gradient: Gradient {
-                                orientation: Gradient.Horizontal
-                                GradientStop { position: 0.0; color: memRow.rowId === "vram" ? Theme.accent3 : Theme.accent2 }
-                                GradientStop { position: 1.0; color: Theme.accent }
+                        Row {
+                            spacing: 1
+                            anchors {
+                                fill: parent
+                                margins: 1
                             }
-                            Behavior on width {
-                                NumberAnimation {
-                                    duration: Motion.ms(260)
-                                    easing.type: Easing.OutCubic
+                            Repeater {
+                                model: 14
+                                Rectangle {
+                                    required property int index
+                                    readonly property bool lit: index < Math.round(memRow.pct * 14)
+                                    readonly property color baseCol: memRow.rowId === "vram" ? Theme.accent3 : Theme.accent2
+                                    width: parent ? (parent.width - 13) / 14 : 0
+                                    height: parent ? parent.height : 0
+                                    color: !lit ? Theme.mix(Theme.sunken, Theme.face, 0.22) : Theme.mix(baseCol, Theme.accent, index / 13)
+                                    Rectangle {
+                                        visible: parent.lit
+                                        width: parent.width
+                                        height: 1
+                                        color: "#ffffff"
+                                        opacity: 0.35
+                                    }
                                 }
-                            }
-                            Rectangle {
-                                visible: parent.width > 0
-                                width: parent.width
-                                height: 1
-                                color: "#ffffff"
-                                opacity: 0.35
-                            }
-                            Rectangle {
-                                visible: parent.width >= Theme.u
-                                x: parent.width - Theme.u
-                                width: Theme.u
-                                height: parent.height
-                                color: "#ffffff"
-                                opacity: 0.45
                             }
                         }
                     }
@@ -542,7 +525,7 @@ Item {
             }
         }
 
-        // ---- Classic Cozy Option B: Recessed NET strip ----
+        // ---- Classic Cozy Option B: Recessed NET strip with inner rim ----
         PxBox {
             visible: root.cozyCompact
             width: parent.width
@@ -551,6 +534,15 @@ Item {
             outline: true
             edgeColor: Theme.edge
             color: Theme.mix(Theme.sunken, Theme.face, 0.24)
+            Rectangle {
+                color: Qt.rgba(0, 0, 0, 0)
+                border.width: 1
+                border.color: Qt.alpha(Theme.hi, 0.14)
+                anchors {
+                    fill: parent
+                    margins: 1
+                }
+            }
             Row {
                 spacing: Theme.u * 5
                 anchors {
