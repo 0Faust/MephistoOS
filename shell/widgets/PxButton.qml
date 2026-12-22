@@ -152,12 +152,23 @@ Item {
                 GradientStop { position: 1.0; color: Theme.accent2 }
             }
         }
-        // Cozy subtle 1px inner top highlight
+        // Cozy subtle 4-sided inner bevel rim on idle/hover/framed-active buttons (matches Sheets 1-3!)
+        Rectangle {
+            visible: root.cozy && !root.cozyLit && !mouse.pressed
+            color: Qt.rgba(0, 0, 0, 0)
+            border.width: 1
+            border.color: root.cozyFramedActive ? Qt.alpha(root.tint, 0.72) : Qt.alpha(Theme.hi, mouse.containsMouse ? 0.44 : 0.26)
+            anchors {
+                fill: parent
+                margins: 1
+            }
+        }
+        // Cozy crisp 1px inner top highlight
         Rectangle {
             visible: root.cozy && !mouse.pressed
             height: 1
             color: root.cozyLit ? "#ffffff" : Theme.hi
-            opacity: root.cozyLit ? 0.38 : (mouse.containsMouse ? 0.35 : 0.18)
+            opacity: root.cozyLit ? 0.42 : (mouse.containsMouse ? 0.45 : 0.24)
             anchors {
                 left: parent.left
                 right: parent.right

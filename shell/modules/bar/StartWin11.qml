@@ -473,22 +473,22 @@ PxBox {
                 }
             }
 
-            // Cozy Sheet 1: framed sunken card behind Pinned apps grid
+            // Cozy Sheet 1: visibly framed sunken dark card enclosing "Закреплённые" + "Все приложения >" + pinned grid
             PxBox {
                 visible: root.cozyLook && !root.showAll && !root.searching
                 x: -Theme.u * 2
-                y: -Theme.u * 2
+                y: -(root.headH + root.sectionGap + Theme.u * 2)
                 width: parent.width + Theme.u * 4
-                height: grid.height + Theme.u * 4
+                height: grid.height + root.headH + root.sectionGap + Theme.u * 4
                 flat: true
                 outline: true
                 edgeColor: Theme.edge
-                color: Theme.mix(Theme.sunken, Theme.face, 0.24)
+                color: Theme.sunken
                 z: -1
                 Rectangle {
                     color: Qt.rgba(0, 0, 0, 0)
                     border.width: 1
-                    border.color: Qt.alpha(Theme.hi, 0.14)
+                    border.color: Qt.alpha(Theme.hi, 0.30)
                     anchors {
                         fill: parent
                         margins: 1
@@ -517,7 +517,7 @@ PxBox {
                 width: parent.width
                 height: recCol.implicitHeight
 
-                // Cozy Sheet 1: framed sunken card behind Recommended section
+                // Cozy Sheet 1: visibly framed sunken dark card enclosing "Рекомендуем" + 2-column grid
                 PxBox {
                     visible: root.cozyLook
                     x: -Theme.u * 2
@@ -527,12 +527,12 @@ PxBox {
                     flat: true
                     outline: true
                     edgeColor: Theme.edge
-                    color: Theme.mix(Theme.sunken, Theme.face, 0.24)
+                    color: Theme.sunken
                     z: -1
                     Rectangle {
                         color: Qt.rgba(0, 0, 0, 0)
                         border.width: 1
-                        border.color: Qt.alpha(Theme.hi, 0.14)
+                        border.color: Qt.alpha(Theme.hi, 0.30)
                         anchors {
                             fill: parent
                             margins: 1
