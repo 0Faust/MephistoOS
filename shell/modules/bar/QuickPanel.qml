@@ -22,6 +22,8 @@ BarPopup {
     icon: "sparkle"
     contentWidth: Theme.u * 188
     contentHeight: col.implicitHeight
+    onVisibleChanged: if (visible)
+        ScreenTime.refresh()
 
     Column {
         id: col
@@ -321,6 +323,41 @@ BarPopup {
                             onClicked: Timers.stopFocus()
                         }
                     }
+
+                    Row {
+                        id: ambientRow
+                        width: parent.width
+                        spacing: root.gap
+                        readonly property real cellW: Math.floor((width - spacing * 2) / 3)
+
+                        PxButton {
+                            width: ambientRow.cellW
+                            height: root.btnH
+                            compact: true
+                            hpad: Theme.u * 2
+                            checked: Timers.focusAmbient === "rain"
+                            text: I18n.t("Дождь", "Rain")
+                            onClicked: Timers.setAmbient("rain")
+                        }
+                        PxButton {
+                            width: ambientRow.cellW
+                            height: root.btnH
+                            compact: true
+                            hpad: Theme.u * 2
+                            checked: Timers.focusAmbient === "fire"
+                            text: I18n.t("Камин", "Fire")
+                            onClicked: Timers.setAmbient("fire")
+                        }
+                        PxButton {
+                            width: ambientRow.width - ambientRow.cellW * 2 - ambientRow.spacing * 2
+                            height: root.btnH
+                            compact: true
+                            hpad: Theme.u * 2
+                            checked: Timers.focusAmbient === "brown"
+                            text: I18n.t("Шум", "Noise")
+                            onClicked: Timers.setAmbient("brown")
+                        }
+                    }
                 }
             }
         }
@@ -574,29 +611,72 @@ BarPopup {
             }
         }
 
+        // ---- ScreenTime & Tools Strip ----
+        Item {
+            visible: ScreenTime.todaySummary !== ""
+            width: parent.width
+            height: stLbl.implicitHeight
+            PxText {
+                id: stLbl
+                kind: "tiny"
+                dim: true
+                text: I18n.t("Сегодня за ПК", "Screen time")
+            }
+            PxText {
+                anchors.right: parent.right
+                kind: "tiny"
+                color: Theme.accent
+                font.bold: true
+                text: ScreenTime.todaySummary
+            }
+        }
+
         // ---- Footer ----
         Row {
             id: footerRow
             width: parent.width
             spacing: root.gap
-            readonly property real mainW: Math.floor((width - spacing) * 0.62)
+            readonly property real mainW: Math.floor((width - spacing * 3) * 0.34)
+            readonly property real sideW: Math.floor((width - spacing * 3 - mainW) / 3)
 
             PxButton {
                 width: footerRow.mainW
                 height: root.btnH
                 compact: true
+                hpad: Theme.u * 2
                 iconPixel: root.smallIcon
                 icon: "gear"
-                text: I18n.t("Настройки…", "Settings…")
+                text: I18n.t("Настройки", "Settings")
                 onClicked: {
                     PopupManager.close(root);
                     Shell.openSettings("windows");
                 }
             }
             PxButton {
-                width: footerRow.width - footerRow.mainW - footerRow.spacing
+                width: footerRow.sideW
                 height: root.btnH
                 compact: true
+                hpad: Theme.u * 2
+                text: I18n.t("Хоткеи", "Keys")
+                onClicked: {
+                    PopupManager.close(root);
+                    KeySheet.toggle();
+                }
+            }
+            PxButton {
+                width: footerRow.sideW
+                height: root.btnH
+                compact: true
+                hpad: Theme.u * 2
+                checked: KeyCast.on
+                text: "KeyCast"
+                onClicked: KeyCast.toggle()
+            }
+            PxButton {
+                width: footerRow.width - footerRow.mainW - footerRow.sideW * 2 - footerRow.spacing * 3
+                height: root.btnH
+                compact: true
+                hpad: Theme.u * 2
                 text: I18n.t("Сброс FX", "Reset FX")
                 onClicked: Niri.resetRuntimeConfig()
             }

@@ -1,7 +1,7 @@
 #version 440
 // The unlock (modules/lock/UnlockReveal): the lock screen's last picture leaves over
 // the desktop that is already back underneath — what goes away turns transparent.
-// style: 0 heart iris, 1 pixels, 2 old TV ("stream ended"), 3 heaven's gate, 4 glitch
+// style: 0 heart iris, 1 pixels, 2 old TV ("stream ended"), 3 heaven's gate, 4 glitch, 5 melt (DOOM)
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
 
@@ -111,7 +111,7 @@ void main() {
         vec4 shine = vec4(light.rgb, 1.0) * clamp(glow * 1.4, 0.0, 1.0);
         float flash = (1.0 - smoothstep(0.0, 0.22, p)) * 0.55;
         outc = door * vec4(mix(img.rgb, light.rgb, flash), 1.0) + (1.0 - door) * shine;
-    } else {
+    } else if (style < 4.5) {
         // glitch: bands jump sideways split into RGB and drop out at random
         float amt = sin(p * 3.14159265);
         float band = floor(px.y / (cs * 8.0));
@@ -127,6 +127,25 @@ void main() {
         outc = vec4(cr.r, cg.g, cb.b, 1.0) * a;
         float tint = 0.3 * amt * step(0.9, hash(vec2(band, floor(p * 20.0))));
         outc.rgb = mix(outc.rgb, accent.rgb * a, tint);
+    } else {
+        // melt (DOOM): vertical pixel columns slide down at staggered organic delays
+        float colW = cs * 4.0;
+        float col = floor(px.x / colW);
+        // smooth wave + per-column jitter so neighbors melt in organic drips
+        float wave = 0.5 + 0.5 * sin(col * 0.27 + 1.3) * cos(col * 0.11 - 0.7);
+        float jitter = hash(vec2(col, 19.3));
+        float delay = clamp(wave * 0.30 + jitter * 0.22, 0.0, 0.52);
+        float t = clamp((p - delay) / max(0.001, 1.0 - delay), 0.0, 1.0);
+        float drop = t * t * 1.12;
+        if (uv.y < drop) {
+            outc = vec4(0.0);
+        } else {
+            vec2 suv = vec2(uv.x, clamp(uv.y - drop, 0.0, 1.0));
+            outc = texture(source, suv);
+            float rimH = cs * 3.0 / max(resolution.y, 1.0);
+            float rim = step(uv.y, drop + rimH) * step(0.005, drop);
+            outc.rgb = mix(outc.rgb, mix(accent.rgb, light.rgb, 0.25), rim * 0.85);
+        }
     }
     fragColor = outc * qt_Opacity;
 }

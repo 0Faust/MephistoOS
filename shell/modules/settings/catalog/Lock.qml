@@ -95,6 +95,10 @@ CatPage {
                     "value": "pixels"
                 },
                 {
+                    "label": I18n.t("Плавление (DOOM)", "Melt (DOOM)"),
+                    "value": "melt"
+                },
+                {
                     "label": I18n.t("ТВ", "TV"),
                     "value": "crt"
                 },
@@ -103,7 +107,7 @@ CatPage {
                     "value": "none"
                 }
             ]
-            currentValue: ["auto", "pixels", "crt", "none"].includes(Config.lock.unlockFx) ? Config.lock.unlockFx : "auto"
+            currentValue: ["auto", "pixels", "melt", "crt", "none"].includes(Config.lock.unlockFx) ? Config.lock.unlockFx : "auto"
             onActivated: v => {
                 Config.lock.unlockFx = v;
                 const fx = v === "auto" ? "pixels" : v;

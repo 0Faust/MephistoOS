@@ -62,6 +62,14 @@ Singleton {
 
     readonly property bool focusActive: items.some(it => it.kind === "pomodoro" && it.end > 0)
     property bool _focusSetDnd: false
+    property string focusAmbient: "off"      // off | rain | fire | brown
+    property bool focusHideWidgets: true
+    function setAmbient(kind) {
+        const next = (kind === focusAmbient || !kind) ? "off" : kind;
+        focusAmbient = "off";
+        if (next !== "off")
+            Qt.callLater(() => { root.focusAmbient = next; });
+    }
     function startFocus(workMin, restMin) {
         const w = Math.max(1, Number(workMin) || 25);
         const r = Math.max(1, Number(restMin) || 5);
@@ -85,6 +93,8 @@ Singleton {
             Config.notifications.dnd = false;
             _focusSetDnd = false;
         }
+        if (focusAmbient !== "off")
+            focusAmbient = "off";
     }
 
     function add(spec) {
@@ -221,6 +231,11 @@ Singleton {
     Timer {
         id: wake
         onTriggered: root.check()
+    }
+    Process {
+        id: ambientProc
+        running: root.focusAmbient !== "off" && Quickshell.env("MEPHISTO_TEST") !== "1"
+        command: ["python3", Quickshell.shellDir + "/scripts/focus-ambient.py", root.focusAmbient]
     }
     Connections {
         target: Shell

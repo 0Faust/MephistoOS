@@ -266,6 +266,11 @@ class Adapter:
         self.control_socket = control_socket
         self.state_file = state_dir / "state.json"
         self.theme_file = state_dir / "theme.json"
+        self.screentime_file = Path(os.environ.get("MEPHISTO_STATE_DIR") or (Path.home() / ".local" / "state" / "mephistoos")) / "screentime.json"
+        self._st_days: dict[str, dict[str, int]] = self._load_screentime()
+        self._st_app: str = ""
+        self._st_last_ts: float = time.time()
+        self._st_last_save: float = 0.0
         self.theme = self._load_theme()
         self.windows: list[Any] = []
         self.workspaces: list[Any] = []
@@ -284,6 +289,47 @@ class Adapter:
         self._layout_task: asyncio.Task[None] | None = None
         self._server: asyncio.AbstractServer | None = None
         self._last_socket_error: str | None = None
+
+    # ------------------------------------------------------------ screentime
+    def _load_screentime(self) -> dict[str, dict[str, int]]:
+        try:
+            raw = json.loads(self.screentime_file.read_text(encoding="utf-8"))
+            days = raw.get("days") if isinstance(raw, dict) else None
+            if isinstance(days, dict):
+                return {
+                    str(day): {str(app): int(sec) for app, sec in apps.items() if isinstance(sec, (int, float)) and sec > 0}
+                    for day, apps in days.items()
+                    if isinstance(apps, dict)
+                }
+        except (FileNotFoundError, OSError, ValueError):
+            pass
+        return {}
+
+    def _tick_screentime(self, focused: Any, force_save: bool = False) -> None:
+        now = time.time()
+        dt = now - self._st_last_ts
+        self._st_last_ts = now
+        today = time.strftime("%Y-%m-%d", time.localtime(now))
+        if self._st_app and 1.0 <= dt <= 300.0:
+            day_map = self._st_days.setdefault(today, {})
+            day_map[self._st_app] = day_map.get(self._st_app, 0) + int(round(dt))
+        next_app = ""
+        if isinstance(focused, dict):
+            next_app = str(focused.get("app_id") or focused.get("class") or "").strip().lower()
+        self._st_app = next_app
+        if force_save or (now - self._st_last_save >= 30.0):
+            self._st_last_save = now
+            # Keep last 14 days to bound file size.
+            keys = sorted(self._st_days.keys())[-14:]
+            trimmed = {k: self._st_days[k] for k in keys}
+            self._st_days = trimmed
+            try:
+                atomic_write(
+                    self.screentime_file,
+                    json.dumps({"days": trimmed, "updated_at": int(now)}, ensure_ascii=False) + "\n",
+                )
+            except OSError:
+                pass
 
     # ---------------------------------------------------------------- theme
     def _load_theme(self) -> str:
@@ -384,6 +430,7 @@ class Adapter:
 
     async def _publish(self) -> None:
         snapshot = self.snapshot()
+        self._tick_screentime(snapshot.get("focused_window"))
         line = json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")) + "\n"
         payload = line.encode("utf-8")
         # Broadcast to live QML clients first so UI updates incur zero file-I/O latency.

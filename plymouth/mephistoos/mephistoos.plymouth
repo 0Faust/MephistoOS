@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=MephistoOS
+Description=Dark pixel-gothic boot splash for MephistoOS
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/mephistoos
+ScriptFile=/usr/share/plymouth/themes/mephistoos/mephistoos.script

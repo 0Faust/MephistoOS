@@ -25,7 +25,8 @@ Item {
             "pixels": 1000,
             "crt": 820,
             "gate": 1100,
-            "glitch": 700
+            "glitch": 700,
+            "melt": 950
         })[style] || 900
     property real progress: 0
 
@@ -52,7 +53,7 @@ Item {
             hideSource: true
         }
         property real progress: root.progress
-        property real style: ["heart", "pixels", "crt", "gate", "glitch"].indexOf(root.style)
+        property real style: ["heart", "pixels", "crt", "gate", "glitch", "melt"].indexOf(root.style)
         property real cell: Theme.u
         property size resolution: Qt.size(width, height)
         property point origin: root.origin

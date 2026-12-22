@@ -208,6 +208,11 @@ Singleton {
             { id: "focus-25", title: I18n.t("Фокус-таймер 25/5 (Помодоро + DND) · pomodoro", "Focus Timer 25/5 (Pomodoro + DND) · pomodoro"), icon: "clock", key: "", run: () => Timers.startFocus(25, 5) },
             { id: "focus-50", title: I18n.t("Фокус-таймер 50/10 (Помодоро + DND) · pomodoro", "Focus Timer 50/10 (Pomodoro + DND) · pomodoro"), icon: "clock", key: "", run: () => Timers.startFocus(50, 10) },
             { id: "focus-stop", title: I18n.t("Остановить фокус-таймер · stop pomodoro", "Stop focus timer · stop pomodoro"), icon: "clock", key: "", run: () => Timers.stopFocus() },
+            { id: "ambient-rain", title: I18n.t("Фокус-эмбиент: Дождь · ambient rain", "Focus Ambient: Rain · ambient rain"), icon: "music", key: "", run: () => Timers.setAmbient("rain") },
+            { id: "ambient-fire", title: I18n.t("Фокус-эмбиент: Камин · ambient fire", "Focus Ambient: Fireplace · ambient fire"), icon: "music", key: "", run: () => Timers.setAmbient("fire") },
+            { id: "ambient-brown", title: I18n.t("Фокус-эмбиент: Тёплый шум · ambient brown", "Focus Ambient: Brown noise · ambient brown"), icon: "music", key: "", run: () => Timers.setAmbient("brown") },
+            { id: "keycast-toggle", title: I18n.t("Показ нажатых клавиш (KeyCast) · keycast", "Toggle on-screen keys (KeyCast) · keycast"), icon: "keyboard", key: "Mod+Shift+K", run: () => KeyCast.toggle() },
+            { id: "keysheet-open", title: I18n.t("Шпаргалка горячих клавиш · cheatsheet", "Keyboard shortcuts cheatsheet · cheatsheet"), icon: "keyboard", key: "Mod+/", run: () => KeySheet.toggle() },
             { id: "layouts-hub", title: I18n.t("Наборы окон (сохранить / восстановить) · layouts", "Workspace Layouts (save / restore) · layouts"), icon: "window", key: "Mod+Ctrl+S", run: () => ProjectsHub.show() },
             { id: "backup-now", title: I18n.t("Создать бэкап настроек MephistoOS · backup", "Create MephistoOS config backup · backup"), icon: "save", key: "", run: () => Quickshell.execDetached(["python3", Quickshell.shellDir + "/scripts/mephisto-backup.py", "create"]) },
             { id: "fx-reset", title: I18n.t("Сбросить все эффекты Umbriel · reset fx", "Reset all Umbriel effects · reset fx"), icon: "sparkle", key: "", run: () => Niri.resetRuntimeConfig() }

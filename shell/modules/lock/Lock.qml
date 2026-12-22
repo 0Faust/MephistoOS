@@ -34,7 +34,7 @@ Scope {
         return "mephisto";
     }
     readonly property string look: lookForStyle(Config.lock.style)
-    readonly property var fxStyles: ["pixels", "crt"]
+    readonly property var fxStyles: ["pixels", "melt", "crt"]
     readonly property string fx: !Config.lock.reactions || Config.lock.unlockFx === "none" ? "none" : fxStyles.includes(Config.lock.unlockFx) ? Config.lock.unlockFx : "pixels"
 
     signal shake

@@ -113,11 +113,32 @@ Variants {
                 pixel: Theme.u
             }
 
+            // Focus Mode 2.0: softly dim the wallpaper during active Pomodoro focus.
+            Rectangle {
+                anchors.fill: parent
+                color: "#000000"
+                opacity: Timers.focusActive ? 0.34 : 0
+                visible: opacity > 0.005
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: Motion.ms(400)
+                        easing.type: Easing.InOutQuad
+                    }
+                }
+            }
+
             // the desktop widgets as you see them: pinned like the wallpaper
             Item {
                 id: faceArea
                 anchors.fill: parent
                 anchors.topMargin: Serp.on && Serp.cfg.barPosition === "top" ? Serp.barHeight + Serp.barGap + 8 : 0
+                opacity: Timers.focusActive && Timers.focusHideWidgets ? 0 : 1
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: Motion.ms(320)
+                        easing.type: Easing.InOutQuad
+                    }
+                }
                 anchors.bottomMargin: Serp.on && Serp.cfg.barPosition === "bottom" ? Serp.barHeight + Serp.barGap + 8 : 0
                 anchors.leftMargin: Serp.on && Serp.cfg.barPosition === "left" ? Serp.barHeight + Serp.barGap + 8 : 0
                 anchors.rightMargin: Serp.on && Serp.cfg.barPosition === "right" ? Serp.barHeight + Serp.barGap + 8 : 0
