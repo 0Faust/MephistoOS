@@ -21,26 +21,26 @@ Row {
             required property int index
             readonly property real part: Math.max(0, Math.min(1, root.value * root.count - index))
             readonly property string moonPhase: part >= 0.85 ? "full" : part >= 0.55 ? "gibbous" : part >= 0.30 ? "half" : part >= 0.05 ? "crescent" : "eclipse"
-            readonly property int moonPx: Math.max(15, root.pixel * 8)
+            readonly property int moonPx: Math.max(20, root.pixel * 10)
             width: root.lunar ? moonPx : empty.width
             height: root.lunar ? moonPx : empty.height
 
             Image {
                 id: moonImg
-                visible: false
+                visible: root.lunar && root.fill !== Theme.danger
                 width: cell.moonPx
                 height: cell.moonPx
                 source: root.lunar ? Qt.resolvedUrl("../assets/lunar/moon_" + cell.moonPhase + ".png") : ""
-                sourceSize: Qt.size(15, 15)
+                sourceSize: Qt.size(26, 26)
                 smooth: false
                 mipmap: false
             }
             ShaderEffect {
                 property Image source: moonImg
-                property color dark: Theme.mix(root.fill, Theme.edge, 0.72)
-                property color light: Theme.mix(root.fill, "#ffffff", Theme.dark ? 0.58 : 0.25)
+                property color dark: Theme.mix(Theme.danger, Theme.edge, 0.72)
+                property color light: Theme.mix(Theme.danger, "#ffffff", 0.45)
                 property real levels: 5
-                visible: root.lunar && moonImg.status === Image.Ready
+                visible: root.lunar && root.fill === Theme.danger && moonImg.status === Image.Ready
                 anchors.fill: parent
                 fragmentShader: Qt.resolvedUrl("../shaders/tint.frag.qsb")
             }

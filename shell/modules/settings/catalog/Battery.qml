@@ -62,7 +62,7 @@ CatPage {
         }
         CatChoice {
             label: I18n.t("Стиль индикатора", "Indicator style")
-            hint: I18n.t("адаптируется под акцентный цвет обоев", "adapts to the wallpaper accent colour")
+            hint: I18n.t("фазы луны в тёплом золотом свете или классические сердечки", "warm golden lunar phases or classic hearts")
             model: [
                 {
                     "label": I18n.t("Фазы луны", "Lunar phases"),
