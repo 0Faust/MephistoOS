@@ -83,11 +83,13 @@ Item {
                     kind: "tiny"
                     dim: true
                 }
-                PxIcon {
+                PxWeather {
                     visible: root.weatherOn
                     anchors.verticalCenter: parent.verticalCenter
-                    name: Forecast.icon(root.wx.code, root.wx.day)
+                    code: root.wx.code
+                    day: root.wx.day
                     pixel: Math.max(1, Theme.u - 1)
+                    artPx: Math.max(1, Math.round(19 * Theme.u / 2))
                     ink: Theme.relic ? "#090407" : (Theme.dark ? Theme.text : Theme.edge)
                     fill: Theme.relic ? "#e5c9a8" : Theme.accent
                     light: Theme.relic ? "#e5c9a8" : "#ffffff"
@@ -139,10 +141,12 @@ Item {
                 visible: root.weatherOn
                 spacing: Theme.u * 2
                 topPadding: Theme.u * 2
-                PxIcon {
+                PxWeather {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    name: Forecast.icon(root.wx.code, root.wx.day)
+                    code: root.wx.code
+                    day: root.wx.day
                     pixel: Theme.u * 2
+                    artPx: Math.max(1, Math.round(38 * Theme.u / 2))
                     ink: Theme.relic ? "#090407" : (Theme.dark ? Theme.text : Theme.edge)
                     fill: Theme.relic ? "#e5c9a8" : Theme.accent
                     light: Theme.relic ? "#e5c9a8" : "#ffffff"
@@ -230,10 +234,12 @@ Item {
                     visible: root.weatherOn
                     anchors.centerIn: parent
                     spacing: Theme.u * 5
-                    PxIcon {
+                    PxWeather {
                         anchors.verticalCenter: parent.verticalCenter
-                        name: Forecast.icon(root.wx.code, root.wx.day)
+                        code: root.wx.code
+                        day: root.wx.day
                         pixel: Theme.u * 3
+                        artPx: Math.max(1, Math.round(76 * Theme.u / 2))
                         ink: Theme.relic ? "#090407" : (Theme.dark ? Theme.text : Theme.edge)
                         fill: Theme.relic ? "#e5c9a8" : Theme.accent
                         light: Theme.relic ? "#e5c9a8" : "#ffffff"
