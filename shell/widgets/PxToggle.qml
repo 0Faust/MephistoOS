@@ -85,14 +85,41 @@ Item {
 
     PxBox {
         id: track
+        readonly property bool cozy: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !root.flatChrome && !root.p5
         visible: !Theme.mephisto && !root.flatChrome && !root.p5
-        width: root.flatChrome ? Theme.fit(22) : root.p5 ? p5Row.implicitWidth : Theme.mephisto ? mephistoToggleImg.width : Theme.u * 26
-        height: root.flatChrome ? Theme.fit(11) : root.p5 ? p5Row.implicitHeight : Theme.mephisto ? mephistoToggleImg.height : Theme.u * 13
+        width: root.flatChrome ? Theme.fit(22) : root.p5 ? p5Row.implicitWidth : Theme.mephisto ? mephistoToggleImg.width : cozy ? Theme.u * 20 : Theme.u * 26
+        height: root.flatChrome ? Theme.fit(11) : root.p5 ? p5Row.implicitHeight : Theme.mephisto ? mephistoToggleImg.height : cozy ? Theme.u * 10 : Theme.u * 13
         anchors.verticalCenter: parent.verticalCenter
-        sunken: true
+        sunken: !cozy
+        flat: cozy
+        cornerStep: cozy ? Theme.u : 0
         prominent: Theme.relic && root.shown
-        color: root.shown ? (Theme.relic ? Theme.mix(Theme.sunken, Theme.relicCrimson, 0.65) : Theme.mix(Theme.sunken, Theme.accent, 0.55)) : Theme.sunken
+        color: cozy ? (root.shown ? Theme.accent : Theme.mix(Theme.sunken, "#000000", 0.36)) : root.shown ? (Theme.relic ? Theme.mix(Theme.sunken, Theme.relicCrimson, 0.65) : Theme.mix(Theme.sunken, Theme.accent, 0.55)) : Theme.sunken
         edgeColor: Theme.relic && root.shown ? Theme.relicGold : Theme.edge
+
+        // Cozy Sheet 2: glowing accent -> accent2 track fill when ON + crisp inner rim when OFF
+        Rectangle {
+            visible: track.cozy && root.shown
+            anchors {
+                fill: parent
+                margins: 1
+            }
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0.0; color: Theme.accent }
+                GradientStop { position: 1.0; color: Theme.accent2 }
+            }
+        }
+        Rectangle {
+            visible: track.cozy && !root.shown
+            color: Qt.rgba(0, 0, 0, 0)
+            border.width: 1
+            border.color: Qt.alpha(Theme.text, 0.22)
+            anchors {
+                fill: parent
+                margins: 1
+            }
+        }
 
         // Sanctum 2-state seal indicators (I / O)
         PxText {
@@ -118,12 +145,13 @@ Item {
 
         PxBox {
             id: knob
-            width: parent.height
+            width: track.cozy ? parent.height - Theme.u * 2 : parent.height
             height: width
-            y: 0
-            x: root.shown ? parent.width - width : 0
+            y: track.cozy ? Theme.u : 0
+            x: track.cozy ? (root.shown ? parent.width - width - Theme.u : Theme.u) : (root.shown ? parent.width - width : 0)
+            flat: track.cozy
             prominent: Theme.relic && root.shown
-            color: root.shown ? (Theme.relic ? Theme.relicCrimson : Theme.accent) : Theme.face
+            color: track.cozy ? (root.shown ? "#ffffff" : Theme.mix(Theme.text, Theme.faceAlt, 0.45)) : root.shown ? (Theme.relic ? Theme.relicCrimson : Theme.accent) : Theme.face
             edgeColor: Theme.relic && root.shown ? Theme.relicGold : Theme.edge
             Behavior on x {
                 NumberAnimation {
@@ -132,6 +160,7 @@ Item {
                 }
             }
             Rectangle {
+                visible: !track.cozy
                 anchors.centerIn: parent
                 width: Theme.u * 2
                 height: Theme.u * 2

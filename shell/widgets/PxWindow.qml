@@ -248,9 +248,9 @@ Item {
                 }
             }
 
-            // Cozy widget decorative classic .exe titlebar pips (_, □, ×) when window buttons are off
+            // Cozy classic .exe titlebar pips (_, □, ×) matching Sheets 2 & 3 (× closes when closable)
             Row {
-                visible: root.cozy && root.titleRow && !root.closable && !root.minimizable && !root.maximizable
+                visible: root.cozy && root.titleRow
                 spacing: Math.max(2, Theme.u)
                 anchors.verticalCenter: parent.verticalCenter
                 Repeater {
@@ -258,24 +258,33 @@ Item {
                     PxBox {
                         id: pip
                         required property string modelData
+                        readonly property bool isClose: modelData === "close" && root.closable
                         width: Math.max(12, root.titleHeight - Theme.u * 4)
                         height: width
                         flat: true
                         outline: true
                         edgeColor: Theme.edge
-                        color: Theme.mix(Theme.face, Theme.hi, 0.14)
+                        color: isClose && pipMouse.containsMouse ? Theme.danger : Theme.mix(Theme.faceAlt, Theme.hi, 0.28)
                         PxIcon {
                             anchors.centerIn: parent
                             name: pip.modelData
                             pixel: Math.max(1, Math.floor(Theme.u * 0.5))
-                            ink: Theme.textDim
+                            ink: pip.isClose && pipMouse.containsMouse ? "#ffffff" : Theme.text
+                        }
+                        MouseArea {
+                            id: pipMouse
+                            enabled: pip.isClose
+                            anchors.fill: parent
+                            hoverEnabled: pip.isClose
+                            cursorShape: pip.isClose ? Qt.PointingHandCursor : Qt.ArrowCursor
+                            onClicked: root.closeClicked()
                         }
                     }
                 }
             }
 
             Repeater {
-                model: [
+                model: root.cozy ? [] : [
                     {
                         id: "min",
                         icon: "minimize",

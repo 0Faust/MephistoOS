@@ -40,13 +40,27 @@ Item {
     }
 
     PxBox {
+        id: fieldBox
+        readonly property bool cozy: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !root.p5
         anchors.fill: parent
         visible: !Theme.relic
-        color: Theme.toneOf(root.settingsSkin, "sunken")
+        flat: cozy
+        cornerStep: cozy ? Theme.u : 0
+        color: cozy ? Theme.mix(Theme.sunken, "#000000", 0.36) : Theme.toneOf(root.settingsSkin, "sunken")
         edgeColor: input.activeFocus ? Theme.accent : Theme.toneOf(root.settingsSkin, "edge")
         Behavior on edgeColor {
             ColorAnimation {
                 duration: Motion.ms(120)
+            }
+        }
+        Rectangle {
+            visible: fieldBox.cozy
+            color: Qt.rgba(0, 0, 0, 0)
+            border.width: 1
+            border.color: input.activeFocus ? Qt.alpha(Theme.accent, 0.75) : Qt.alpha(Theme.text, 0.22)
+            anchors {
+                fill: parent
+                margins: 1
             }
         }
     }

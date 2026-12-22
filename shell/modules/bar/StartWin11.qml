@@ -372,9 +372,10 @@ PxBox {
             height: root.cardPad
         }
 
-        // the heading and "All apps ›": one height (the taller of the two) in every view
+        // the heading and "All apps ›": cleanly padded inside Card 1
         Item {
-            width: parent.width
+            x: root.cozyLook ? root.cardPad : 0
+            width: parent.width - (root.cozyLook ? root.cardPad * 2 : 0)
             height: root.headH
             z: 2
             PxText {
@@ -552,7 +553,8 @@ PxBox {
 
                 Column {
                     id: recCol
-                    width: parent.width
+                    x: root.cozyLook ? root.cardPad : 0
+                    width: parent.width - (root.cozyLook ? root.cardPad * 2 : 0)
                     spacing: root.gap
                 Rectangle {
                     visible: Theme.relic
