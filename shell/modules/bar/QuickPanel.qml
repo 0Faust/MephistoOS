@@ -70,7 +70,7 @@ BarPopup {
                 iconPixel: root.smallIcon
                 text: I18n.t("Наборы", "Layouts")
                 onClicked: {
-                    root.close();
+                    PopupManager.close(root);
                     ProjectsHub.show();
                 }
             }
@@ -107,7 +107,7 @@ BarPopup {
                         PxText {
                             anchors.right: parent.right
                             kind: "tiny"
-                            color: Audio.muted ? Theme.dim : Theme.accent
+                            color: Audio.muted ? Theme.textDim : Theme.accent
                             font.bold: true
                             text: Audio.muted ? I18n.t("Выкл", "Muted") : Math.round(Audio.volume * 100) + "%"
                         }
@@ -281,7 +281,7 @@ BarPopup {
                         PxText {
                             anchors.right: parent.right
                             kind: "tiny"
-                            color: Timers.focusActive ? Theme.accent : Theme.dim
+                            color: Timers.focusActive ? Theme.accent : Theme.textDim
                             font.bold: Timers.focusActive
                             text: Timers.focusActive
                                 ? I18n.t("активен в Halo", "active in Halo")
@@ -589,7 +589,7 @@ BarPopup {
                 icon: "gear"
                 text: I18n.t("Настройки…", "Settings…")
                 onClicked: {
-                    root.close();
+                    PopupManager.close(root);
                     Shell.openSettings("windows");
                 }
             }
