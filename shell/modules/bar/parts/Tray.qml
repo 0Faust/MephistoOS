@@ -55,52 +55,77 @@ PxButton {
             icon: "layers"
             contentWidth: Math.max(Theme.u * 80, root.columns * (root.cellSize + root.cellGap) - root.cellGap + Theme.u * 19)
             contentHeight: Math.min(Theme.u * 130, Math.max(Theme.u * 26, root.gridHeight + Theme.u * 4))
-            Flickable {
-                id: viewport
+            PxBox {
                 anchors.fill: parent
-                contentWidth: width
-                clip: true
-                boundsBehavior: Flickable.StopAtBounds
-                contentHeight: root.gridHeight + Theme.u * 2
-                Grid {
-                    id: grid
-                    width: parent.width
-                    columns: root.columns
-                    spacing: root.cellGap
-                    Repeater {
-                        model: root.loose
-                        PxButton {
-                            id: cell
-                            required property var modelData
-                            width: root.cellSize
-                            height: width
-                            flat: true
-                            TintedImage {
-                                anchors.centerIn: parent
-                                size: root.iconSize
-                                // a name the icon theme lacks: ours, not the checkerboard
-                                source: StdIcon.safe(cell.modelData.icon, "application-x-executable")
-                                fallback: StdIcon.safe("", "application-x-executable")
-                                mode: cell.hovered ? "off" : Config.bar.trayTint
-                            }
-                            MouseArea {
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: m => {
-                                    if (m.button === Qt.MiddleButton)
-                                        cell.modelData.secondaryActivate();
-                                    else if (m.button === Qt.RightButton || cell.modelData.onlyMenu) {
-                                        menu.handle = cell.modelData.hasMenu ? cell.modelData.menu : null;
-                                        menu.tray = cell.modelData;
-                                        menu.toggle();
-                                    } else {
-                                        cell.modelData.activate();
-                                        popup.visible = false;
+                flat: true
+                outline: true
+                edgeColor: Theme.edge
+                color: Theme.mix(Theme.sunken, Theme.face, 0.24)
+                Rectangle {
+                    color: Qt.rgba(0, 0, 0, 0)
+                    border.width: 1
+                    border.color: Qt.alpha(Theme.hi, 0.14)
+                    anchors {
+                        fill: parent
+                        margins: 1
+                    }
+                }
+                Flickable {
+                    id: viewport
+                    contentWidth: width
+                    clip: contentHeight > height
+                    boundsBehavior: Flickable.StopAtBounds
+                    contentHeight: root.gridHeight + Theme.u * 2
+                    anchors {
+                        fill: parent
+                        margins: Theme.u * 2
+                    }
+                    Grid {
+                        id: grid
+                        width: parent.width
+                        columns: root.columns
+                        spacing: root.cellGap
+                        Repeater {
+                            model: root.loose.length
+                            PxButton {
+                                id: cell
+                                required property int index
+                                readonly property QtObject entry: root.loose[index]
+                                width: root.cellSize
+                                height: width
+                                flat: true
+                                TintedImage {
+                                    anchors.centerIn: parent
+                                    size: root.iconSize
+                                    // a name the icon theme lacks: ours, not the checkerboard
+                                    source: StdIcon.safe(cell.entry ? cell.entry.icon : "", "application-x-executable")
+                                    fallback: StdIcon.safe("", "application-x-executable")
+                                    mode: cell.hovered ? "off" : Config.bar.trayTint
+                                }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: m => {
+                                        if (!cell.entry)
+                                            return;
+                                        if (m.button === Qt.MiddleButton)
+                                            cell.entry.secondaryActivate();
+                                        else if (m.button === Qt.RightButton || cell.entry.onlyMenu) {
+                                            menu.handle = cell.entry.hasMenu ? cell.entry.menu : null;
+                                            menu.tray = cell.entry;
+                                            menu.toggle();
+                                        } else {
+                                            cell.entry.activate();
+                                            PopupManager.close(popup);
+                                        }
+                                    }
+                                    onWheel: w => {
+                                        if (cell.entry)
+                                            cell.entry.scroll(w.angleDelta.y, false);
                                     }
                                 }
-                                onWheel: w => cell.modelData.scroll(w.angleDelta.y, false)
                             }
                         }
                     }

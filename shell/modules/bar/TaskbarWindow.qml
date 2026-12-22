@@ -147,22 +147,22 @@ PanelWindow {
         }
 
         Rectangle {
-            // a thin see-through line on the side facing the desktop, like Windows 11's: it
-            // parts the wallpaper from the bar without standing out (the text colour, faint)
+            // Crisp dark outer seam facing the desktop (matching approved taskbar reference)
             visible: !win.hell && !Theme.mephisto
             width: win.vertical ? Theme.u : box.width
             height: win.vertical ? box.height : Theme.u
             x: win.edge === "left" ? box.width - box.inset - Theme.u : -box.inset
             y: win.edge === "top" ? box.height - box.inset - Theme.u : -box.inset
-            color: Theme.relic ? Theme.relicGold : taskbarContent.pixelBar ? Theme.pixelDivider : Qt.alpha(Theme.text, Theme.dark ? 0.13 : 0.16)
+            color: Theme.relic ? Theme.relicGold : !Theme.zine ? Theme.edge : taskbarContent.pixelBar ? Theme.pixelDivider : Qt.alpha(Theme.text, Theme.dark ? 0.13 : 0.16)
         }
         Rectangle {
+            // Soft wallpaper-adaptive inner highlight rim along the taskbar edge
             visible: !Theme.relic && !Theme.mephisto && !win.hell && !win.vertical
             width: box.width
             height: Theme.u
             x: -box.inset
             y: win.edge === "top" ? box.height - box.inset - Theme.u * 2 : Theme.u - box.inset
-            color: Qt.alpha(Theme.text, Theme.dark ? 0.07 : 0.14)
+            color: !Theme.zine ? Qt.alpha(Theme.mix(Theme.hi, Theme.accent, 0.3), 0.55) : Qt.alpha(Theme.text, Theme.dark ? 0.07 : 0.14)
         }
         Rectangle {
             visible: Theme.relic && !win.hell && !win.vertical

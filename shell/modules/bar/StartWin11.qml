@@ -68,6 +68,7 @@ PxBox {
     // switching views never makes the menu jump, a long list scrolls inside
     readonly property int bodyH: rows * cellH + recPart
     readonly property color accentColor: prefs.accentColor
+    readonly property bool cozyLook: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine
 
     MephistoFrame {
         visible: Theme.mephisto
@@ -204,12 +205,41 @@ PxBox {
 
     width: Math.round(prefs.unit * 250 * sizeFactor)
     height: chrome + bodyH
-    color: Theme.mephisto ? "transparent" : Qt.alpha(Theme.relic ? Theme.desk : Theme.menuSurface, prefs.alpha)
+    color: Theme.mephisto ? Qt.rgba(0, 0, 0, 0) : cozyLook ? Qt.alpha(Theme.panel, Math.max(0.92, prefs.alpha)) : Qt.alpha(Theme.relic ? Theme.desk : Theme.menuSurface, prefs.alpha)
     outline: !Theme.mephisto
-    edgeColor: Theme.relic ? Theme.edge : Theme.menuBorder
+    cornerStep: cozyLook ? Theme.u * 2 : 0
+    edgeColor: cozyLook || Theme.relic ? Theme.edge : Theme.menuBorder
     prominent: Theme.relic
     flat: true
     shadow: Config.appearance.shadows && prefs.shadow
+
+    // Cozy stepped-corner Classic Start Menu: 4-sided inner bevel rim + soft matte vertical depth
+    PxBox {
+        visible: root.cozyLook
+        cornerStep: Theme.u
+        outline: true
+        flat: true
+        color: Qt.rgba(0, 0, 0, 0)
+        edgeColor: Qt.alpha(Theme.mix(Theme.hi, Theme.accent, 0.28), 0.52)
+        z: -1
+        anchors {
+            fill: parent
+            margins: Theme.u
+        }
+    }
+    Rectangle {
+        visible: root.cozyLook
+        z: -1
+        anchors {
+            fill: parent
+            margins: Theme.u * 2
+        }
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: Qt.alpha(Theme.hi, 0.07) }
+            GradientStop { position: 0.45; color: Qt.rgba(0, 0, 0, 0) }
+            GradientStop { position: 1.0; color: Qt.alpha(Theme.edge, 0.16) }
+        }
+    }
 
     // Relic: subtle gothic damask background inside the Start Menu
     Image {
@@ -591,14 +621,25 @@ PxBox {
     Rectangle {
         id: footer
         visible: root.footerH > 0
-        anchors.bottom: parent.bottom
-        width: parent.width
+        x: root.cozyLook ? Theme.u * 2 : 0
+        width: root.cozyLook ? parent.width - Theme.u * 4 : parent.width
         height: root.footerH
-        color: Theme.mephisto ? "#1a1214" : Theme.relic ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.22) : Qt.alpha(Theme.menuHeader, 0.55)
+        color: Theme.mephisto ? "#1a1214" : Theme.relic ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.22) : root.cozyLook ? Theme.mix(Theme.sunken, Theme.face, 0.32) : Qt.alpha(Theme.menuHeader, 0.55)
+        anchors {
+            bottom: parent.bottom
+            bottomMargin: root.cozyLook ? Theme.u * 2 : 0
+        }
         Rectangle {
             width: parent.width
             height: root.iu
-            color: Theme.mephisto ? "#6a3424" : Theme.relic ? Theme.relicGold : Theme.menuBorder
+            color: Theme.mephisto ? "#6a3424" : Theme.relic ? Theme.relicGold : root.cozyLook ? Theme.edge : Theme.menuBorder
+        }
+        Rectangle {
+            visible: root.cozyLook
+            y: root.iu
+            width: parent.width
+            height: 1
+            color: Qt.alpha(Theme.hi, 0.16)
         }
         StartUser {
             visible: root.prefs.user

@@ -77,18 +77,29 @@ PxButton {
                     }
                 }
 
-                Rectangle {
+                PxBox {
                     width: parent.width
-                    height: 1
-                    color: Theme.edge
-                    opacity: 0.45
-                }
-
-                PxScroll {
-                    id: scroll
-                    width: parent.width
-                    height: Math.max(Theme.u * 60, parent.height - tabBar.height - Theme.u * 7)
-                    contentHeight: panelLoader.item ? panelLoader.item.implicitHeight : Theme.u * 40
+                    height: Math.max(Theme.u * 60, parent.height - tabBar.height - Theme.u * 6)
+                    flat: true
+                    outline: true
+                    edgeColor: Theme.edge
+                    color: Theme.mix(Theme.sunken, Theme.face, 0.24)
+                    Rectangle {
+                        color: Qt.rgba(0, 0, 0, 0)
+                        border.width: 1
+                        border.color: Qt.alpha(Theme.hi, 0.14)
+                        anchors {
+                            fill: parent
+                            margins: 1
+                        }
+                    }
+                    PxScroll {
+                        id: scroll
+                        contentHeight: panelLoader.item ? panelLoader.item.implicitHeight : Theme.u * 40
+                        anchors {
+                            fill: parent
+                            margins: Theme.u * 3
+                        }
 
                     Loader {
                         id: panelLoader
@@ -129,6 +140,7 @@ PxButton {
                                 item.width = Qt.binding(() => scroll.width);
                             }
                         }
+                    }
                     }
                 }
             }

@@ -186,6 +186,7 @@ Item {
     PxBox {
         id: frame
         readonly property bool isMephistoScroll: Theme.mephisto && !list.t.hellBox
+        readonly property bool cozyMenu: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !list.t.hellBox
         readonly property int scrollPadX: isMephistoScroll ? Math.round(11 * Theme.artScaleV5(Screen.devicePixelRatio)) : 0
         readonly property int scrollPadY: isMephistoScroll ? Math.round(18 * Theme.artScaleV5(Screen.devicePixelRatio)) : 0
         readonly property real natural: Math.max(list.minWidth, titleNeed, quickRow.visible ? quickRow.implicitWidth + Theme.u * 4 : 0, ...rowCol.children.map(list.need), ...headCol.children.map(list.need), ...footCol.children.map(list.need))
@@ -196,15 +197,30 @@ Item {
         // everything but the rows: what a limited height leaves them
         readonly property real chrome: (plainText.visible ? plainText.height : 0) + (quickRow.visible ? quickRow.height + quickLine.height : 0) + headCol.height + footCol.height + inset * 2 + scrollPadY * 2
         hell: list.t.hellBox
-        color: isMephistoScroll ? "transparent" : list.t.face
+        color: isMephistoScroll ? Qt.rgba(0, 0, 0, 0) : cozyMenu ? Theme.panel : list.t.face
         outline: isMephistoScroll ? false : list.t.outline
-        flat: isMephistoScroll ? true : list.t.flat
+        cornerStep: cozyMenu ? Theme.u * 2 : 0
+        flat: isMephistoScroll || cozyMenu ? true : list.t.flat
         hiColor: list.t.hi
         loColor: list.t.lo
-        edgeColor: list.t.edge
+        edgeColor: cozyMenu ? Theme.edge : list.t.edge
         shadow: Config.appearance.shadows && list.t.shadow && !isMephistoScroll
         shadowColor: list.t.shadowColor
         shadowSize: Theme.u * list.t.shadowU
+
+        PxBox {
+            visible: frame.cozyMenu
+            cornerStep: Theme.u
+            outline: true
+            flat: true
+            color: Qt.rgba(0, 0, 0, 0)
+            edgeColor: Qt.alpha(Theme.mix(Theme.hi, Theme.accent, 0.25), 0.48)
+            z: -1
+            anchors {
+                fill: parent
+                margins: Theme.u
+            }
+        }
 
         MephistoScrollMenu {
             visible: frame.isMephistoScroll

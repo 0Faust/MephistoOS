@@ -41,7 +41,7 @@ Row {
         PxIcon {
             visible: pic.status !== Image.Ready
             anchors.centerIn: parent
-            name: "heart"
+            name: "sparkle"
             fill: "#ffffff"
             pixel: Math.max(1, Math.round(root.size / (Theme.u * 13)) * Theme.u)
         }
