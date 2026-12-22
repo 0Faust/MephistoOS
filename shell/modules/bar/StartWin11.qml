@@ -52,7 +52,7 @@ PxBox {
     readonly property int recH: px(17)
     readonly property int recGap: px(2)
     readonly property int recRows: Math.ceil(recommended.length / 2)
-    readonly property int recPart: recOn ? gap + Math.ceil(recHead.implicitHeight) + gap + recRows * recH + (recRows - 1) * recGap : 0
+    readonly property int recPart: recOn ? gap + (cozyLook ? px(8) : 0) + Math.ceil(recHead.implicitHeight) + gap + recRows * recH + (recRows - 1) * recGap : 0
     readonly property int headH: Math.ceil(Math.max(head.implicitHeight, allBtn.implicitHeight))
     readonly property int footerH: prefs.user || prefs.power ? px(20) : 0
     // what is not the body: the menu's height = this + bodyH
@@ -205,7 +205,7 @@ PxBox {
 
     width: Math.round(prefs.unit * 250 * sizeFactor)
     height: chrome + bodyH
-    color: Theme.mephisto ? Qt.rgba(0, 0, 0, 0) : cozyLook ? Qt.alpha(Theme.mix(Theme.face, Theme.hi, 0.26), Math.max(0.95, prefs.alpha)) : Qt.alpha(Theme.relic ? Theme.desk : Theme.menuSurface, prefs.alpha)
+    color: Theme.mephisto ? Qt.rgba(0, 0, 0, 0) : cozyLook ? Qt.alpha(Theme.mix(Theme.face, Theme.hi, 0.42), 0.97) : Qt.alpha(Theme.relic ? Theme.desk : Theme.menuSurface, prefs.alpha)
     outline: !Theme.mephisto
     cornerStep: cozyLook ? Theme.u * 2 : 0
     edgeColor: cozyLook || Theme.relic ? Theme.edge : Theme.menuBorder
@@ -220,7 +220,7 @@ PxBox {
         outline: true
         flat: true
         color: Qt.rgba(0, 0, 0, 0)
-        edgeColor: Qt.alpha(Theme.mix(Theme.hi, Theme.text, 0.32), 0.58)
+        edgeColor: Qt.alpha(Theme.text, 0.28)
         z: -1
         anchors {
             fill: parent
@@ -514,7 +514,7 @@ PxBox {
 
             Item {
                 visible: root.recOn && !root.showAll && !root.searching
-                y: grid.height + root.gap + (root.cozyLook ? Theme.u * 3 : 0)
+                y: grid.height + root.gap + (root.cozyLook ? root.px(8) : 0)
                 width: parent.width
                 height: recCol.implicitHeight
 
@@ -533,7 +533,7 @@ PxBox {
                     Rectangle {
                         color: Qt.rgba(0, 0, 0, 0)
                         border.width: 1
-                        border.color: Qt.alpha(Theme.text, 0.20)
+                        border.color: Qt.alpha(Theme.text, 0.24)
                         anchors {
                             fill: parent
                             margins: 1
@@ -702,10 +702,10 @@ PxBox {
             frameColor: root.accentColor
             onOpened: root.closeRequested()
         }
-        // the buttons (the user's, Settings → Start buttons): equal cells, right-aligned on the
-        // inset, vertically centred
+        // the buttons (the user's, Settings → Start buttons): horizontal labeled pills in Cozy Sheet 1
         StartButtonRow {
             visible: root.prefs.power
+            horizontalLabel: root.cozyLook
             unit: root.prefs.unit
             iu: root.iu
             x: parent.width - (root.pad - root.inset) - width

@@ -22,7 +22,8 @@ PxButton {
     Accessible.description: I18n.t("свёрнутых значков: ", "folded icons: ") + BarLayout.moreCount
 
     compact: true
-    flat: true
+    flat: Theme.hell || Theme.relic || Theme.mephisto || Theme.zine
+    quietChecked: true
     // the folded ones stand after the key: closed, the arrow points that way; open, back at the key
     icon: vertical ? (BarLayout.moreOpen ? "arrowUp" : "arrowDown") : (BarLayout.moreOpen ? "arrowLeft" : "arrowRight")
     iconSource: Theme.mephisto && !barInk && !vertical ? Qt.resolvedUrl("../../../assets/mephisto/tray/" + (BarLayout.moreOpen ? "more_left.png" : "more_right.png")) : ""

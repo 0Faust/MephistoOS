@@ -1006,6 +1006,8 @@ Singleton {
 
     function mix(a, b, t) {
         // accepts colors or "#rrggbb" strings
+        if (a === undefined || a === null || b === undefined || b === null)
+            return Qt.rgba(0, 0, 0, 0);
         a = typeof a === "string" ? Qt.color(a) : a;
         b = typeof b === "string" ? Qt.color(b) : b;
         return Qt.rgba(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, a.a + (b.a - a.a) * t);

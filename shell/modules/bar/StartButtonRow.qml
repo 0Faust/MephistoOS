@@ -18,6 +18,7 @@ Item {
 
     property var ids: Config.bar.startButtons
     property bool labelled: false           // the label under each icon (wider, taller cells)
+    property bool horizontalLabel: false    // Sheet 1: compact horizontal pill [icon label]
     property bool live: true
     property real unit: Theme.u             // a length unit: cells and gaps are whole pixels of it
     property int iu: Theme.u                // the icons' art pixel, a whole number
@@ -61,16 +62,17 @@ Item {
 
     Row {
         id: row
-        spacing: root.gap
+        spacing: root.horizontalLabel ? root.px(3) : root.gap
         Repeater {
             model: root.items
             StartButtonCell {
                 required property var modelData
                 button: modelData
                 labelled: root.labelled
+                horizontalLabel: root.horizontalLabel
                 unit: root.unit
                 iu: root.iu
-                width: root.cellWidth
+                width: root.horizontalLabel ? implicitWidth : root.cellWidth
                 height: root.cellHeight
                 onClicked: root.run(modelData)
             }

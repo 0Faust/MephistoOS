@@ -15,7 +15,8 @@ PxButton {
 
     property var button: ({})               // {id, icon, label, accent, run}
     property bool labelled: false
-    property bool tip: !labelled            // the label on hover
+    property bool horizontalLabel: false    // Sheet 1: compact horizontal pill [icon label] in StartWin11 footer
+    property bool tip: !labelled && !horizontalLabel            // the label on hover
     property real unit: Theme.u
     property int iu: Theme.u
     function px(n) {
@@ -25,12 +26,36 @@ PxButton {
     readonly property color ink: settingsSkin !== "classic" ? (accent || checked ? Theme.selectText : Theme.text) : accent ? Theme.selectText : (Theme.dark ? Theme.text : Theme.edge)
     readonly property color textInk: accent || (checked && settingsSkin !== "classic") ? Theme.selectText : Theme.text
 
-    width: px(15)
+    width: horizontalLabel ? hRow.implicitWidth + px(8) : px(15)
     height: px(15)
     accent: !!button.accent
     Accessible.name: button.label || ""
 
+    Row {
+        id: hRow
+        visible: root.horizontalLabel
+        spacing: root.px(3)
+        anchors {
+            centerIn: parent
+            horizontalCenterOffset: root.pressed ? root.iu : 0
+            verticalCenterOffset: root.pressed ? root.iu : 0
+        }
+        PxIcon {
+            anchors.verticalCenter: parent.verticalCenter
+            name: root.button.icon || "sparkle"
+            pixel: Math.max(1, root.iu - 1)
+            ink: root.ink
+        }
+        PxText {
+            anchors.verticalCenter: parent.verticalCenter
+            kind: "tiny"
+            text: root.button.label || ""
+            color: root.textInk
+        }
+    }
+
     Column {
+        visible: !root.horizontalLabel
         x: Math.floor((root.width - width) / 2) + (root.down ? root.iu : 0)
         y: Math.floor((root.height - height) / 2) + (root.down ? root.iu : 0)
         spacing: root.px(2)
