@@ -26,8 +26,10 @@ PxButton {
     readonly property color ink: settingsSkin !== "classic" ? (accent || checked ? Theme.selectText : Theme.text) : accent ? Theme.selectText : (Theme.dark ? Theme.text : Theme.edge)
     readonly property color textInk: accent || (checked && settingsSkin !== "classic") ? Theme.selectText : Theme.text
 
-    width: horizontalLabel ? hRow.implicitWidth + px(8) : px(15)
-    height: px(15)
+    implicitWidth: horizontalLabel ? hRow.implicitWidth + px(6) : px(15)
+    implicitHeight: px(15)
+    width: implicitWidth
+    height: implicitHeight
     accent: !!button.accent
     Accessible.name: button.label || ""
 

@@ -206,22 +206,16 @@ Item {
                 : !root.pixelClassic ? (root.accent || root.checked ? Theme.selectText : Theme.text)
                 : root.mephisto && (root.accent || root.checked) ? "#fff2e2"
                 : root.cozyLit ? Theme.selectText
-                : root.cozy && root.flat && root.compact ? Theme.mix(Theme.text, root.tint, 0.32)
                 : root.accent ? Theme.selectText
                 : Theme.dark ? Theme.text : Theme.edge
             bad: root.barInk ? Theme.hellAccent : Theme.danger
-            // the hell bar: the outline only, fills dropped; cozy tray icons: soft wallpaper-tinted unified look
+            // the hell bar: the outline only, fills dropped (one weight for every icon)
             palette: root.barInk ? ({
                     "o": "none",
                     "x": "none",
                     "y": "none",
                     "w": "none",
                     "f": "none"
-                }) : root.cozy && root.flat && root.compact ? ({
-                    "w": String(Theme.mix(Theme.text, root.tint, 0.28)),
-                    "o": String(root.tint),
-                    "x": String(Theme.accent2),
-                    "f": String(Theme.mix(Theme.faceAlt, root.tint, 0.35))
                 }) : ({})
         }
         Image {

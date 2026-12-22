@@ -52,11 +52,13 @@ PxBox {
     readonly property int recH: px(17)
     readonly property int recGap: px(2)
     readonly property int recRows: Math.ceil(recommended.length / 2)
-    readonly property int recPart: recOn ? gap + (cozyLook ? px(8) : 0) + Math.ceil(recHead.implicitHeight) + gap + recRows * recH + (recRows - 1) * recGap : 0
+    // Cozy Sheet 1: clean padded cards for Pinned & Recommended (no negative-y hacks!)
+    readonly property int cardPad: cozyLook ? px(4) : 0
+    readonly property int recPart: recOn ? sectionGap + cardPad * 2 + Math.ceil(recHead.implicitHeight) + gap + recRows * recH + (recRows - 1) * recGap : 0
     readonly property int headH: Math.ceil(Math.max(head.implicitHeight, allBtn.implicitHeight))
     readonly property int footerH: prefs.user || prefs.power ? px(20) : 0
     // what is not the body: the menu's height = this + bodyH
-    readonly property int chrome: pad + (prefs.search ? Math.ceil(field.implicitHeight) + sectionGap : 0) + headH + sectionGap + pad + (footerH > 0 ? footerH + inset : 0)
+    readonly property int chrome: pad + (prefs.search ? Math.ceil(field.implicitHeight) + sectionGap + cardPad : 0) + cardPad * 2 + headH + sectionGap + pad + (footerH > 0 ? footerH + inset : 0)
     // the pinned rows that fit in the room (big fonts, a big art pixel, a small screen): the
     // menu gives up rows rather than run off the screen
     readonly property int fitRows: room > 0 ? Math.floor((room - chrome - recPart) / cellH) : 6
@@ -363,6 +365,13 @@ PxBox {
             onKeyPressed: e => root.nav(e)
         }
 
+        // Spacer so Card 1's top padding never touches the search bar
+        Item {
+            visible: root.cozyLook && root.prefs.search
+            width: 1
+            height: root.cardPad
+        }
+
         // the heading and "All apps ›": one height (the taller of the two) in every view
         Item {
             width: parent.width
@@ -474,13 +483,13 @@ PxBox {
                 }
             }
 
-            // Cozy Sheet 1: visibly framed sunken dark card enclosing "Закреплённые" + "Все приложения >" + pinned grid
+            // Cozy Sheet 1: visibly framed sunken dark card cleanly enclosing pinned grid (zero overlap!)
             PxBox {
                 visible: root.cozyLook && !root.showAll && !root.searching
-                x: -Theme.u * 2
-                y: -(root.headH + root.sectionGap + Theme.u * 2)
-                width: parent.width + Theme.u * 4
-                height: grid.height + root.headH + root.sectionGap + Theme.u * 4
+                x: -root.cardPad
+                y: -(root.headH + root.sectionGap + root.cardPad)
+                width: parent.width + root.cardPad * 2
+                height: grid.height + root.headH + root.sectionGap + root.cardPad * 2
                 flat: true
                 outline: true
                 edgeColor: Theme.edge
@@ -489,7 +498,7 @@ PxBox {
                 Rectangle {
                     color: Qt.rgba(0, 0, 0, 0)
                     border.width: 1
-                    border.color: Qt.alpha(Theme.text, 0.20)
+                    border.color: Qt.alpha(Theme.text, 0.22)
                     anchors {
                         fill: parent
                         margins: 1
@@ -514,17 +523,17 @@ PxBox {
 
             Item {
                 visible: root.recOn && !root.showAll && !root.searching
-                y: grid.height + root.gap + (root.cozyLook ? root.px(8) : 0)
+                y: grid.height + root.sectionGap + root.cardPad * 2
                 width: parent.width
                 height: recCol.implicitHeight
 
-                // Cozy Sheet 1: visibly framed sunken dark card enclosing "Рекомендуем" + 2-column grid
+                // Cozy Sheet 1: visibly framed sunken dark card cleanly enclosing "Рекомендуем" + 2-column grid
                 PxBox {
                     visible: root.cozyLook
-                    x: -Theme.u * 2
-                    y: -Theme.u * 2
-                    width: parent.width + Theme.u * 4
-                    height: parent.height + Theme.u * 4
+                    x: -root.cardPad
+                    y: -root.cardPad
+                    width: parent.width + root.cardPad * 2
+                    height: parent.height + root.cardPad * 2
                     flat: true
                     outline: true
                     edgeColor: Theme.edge
@@ -533,7 +542,7 @@ PxBox {
                     Rectangle {
                         color: Qt.rgba(0, 0, 0, 0)
                         border.width: 1
-                        border.color: Qt.alpha(Theme.text, 0.24)
+                        border.color: Qt.alpha(Theme.text, 0.22)
                         anchors {
                             fill: parent
                             margins: 1
