@@ -74,9 +74,9 @@ Item {
         anchors.fill: parent
         active: root.active && !root.compact
     }
-    // Nocturne handcrafted pixel-art crest perched on the top-right window rim (drawn in Pixelorama)
+    // Nocturne handcrafted pixel-art crest inside the titlebar (never clipped by widget bounds)
     Image {
-        visible: root.nocturne && root.decor && root.width >= 200
+        visible: root.nocturne && root.decor && root.titleRow && root.width >= 180
         z: 12
         width: 38
         height: 22
@@ -85,10 +85,9 @@ Item {
         smooth: false
         mipmap: false
         anchors {
-            top: parent.top
-            right: parent.right
-            topMargin: -10
-            rightMargin: root.closable ? 30 : 12
+            verticalCenter: bar.verticalCenter
+            right: bar.right
+            rightMargin: root.closable ? 28 : 8
         }
     }
     // Relic / Sanctum 2.0: optional custom 9-slice frame when explicitly provided
@@ -110,29 +109,38 @@ Item {
         y: root.mephisto ? root.mephistoInset : frame.inset + Theme.u * (root.gilded ? 4 : 1) + (widgetFrame9Slice.visible ? Theme.u * (root.gilded ? 3 : 2) : 0)
         width: root.width - 2 * x
         height: root.titleHeight
-        color: widgetFrame9Slice.visible ? "transparent" : root.hell ? (root.active ? Theme.mix(Theme.hellFaceAlt, Theme.hellRim, 0.25) : Theme.hellFace) : root.mephisto ? (root.active ? "#25191b" : "#1c1416") : root.relic ? (root.active ? (Theme.relicDark ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.22) : Theme.title1) : Theme.face) : root.active ? (root.zine ? Theme.title1 : Theme.menuHeader) : Theme.faceAlt
-        // Relic: crimson-to-obsidian (dark) or calm vellum-stone (light); Classic: subtle accent-tinted header gradient
+        color: widgetFrame9Slice.visible ? Qt.rgba(0, 0, 0, 0) : root.hell ? (root.active ? Theme.mix(Theme.hellFaceAlt, Theme.hellRim, 0.25) : Theme.hellFace) : root.nocturne ? (root.active ? "#33222b" : "#241820") : root.mephisto ? (root.active ? "#25191b" : "#1c1416") : root.relic ? (root.active ? (Theme.relicDark ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.22) : Theme.title1) : Theme.face) : root.active ? (root.zine ? Theme.title1 : Theme.menuHeader) : Theme.faceAlt
+        // Relic: crimson-to-obsidian (dark) or calm vellum-stone (light); Nocturne: deep wine-plum header; Classic: subtle accent-tinted header gradient
         gradient: (root.relic && root.active && !widgetFrame9Slice.visible)
             ? (Theme.relicDark ? relicGrad : relicLightGrad)
-            : (!root.relic && !root.mephisto && !root.hell && !root.zine && root.active && !widgetFrame9Slice.visible)
+            : (root.nocturne && root.active && !widgetFrame9Slice.visible)
+                ? nocturneGrad
+            : (!root.relic && !root.mephisto && !root.nocturne && !root.hell && !root.zine && root.active && !widgetFrame9Slice.visible)
                 ? classicGrad
                 : null
-        // Forged iron top highlight & bottom seam on Mephisto title plate
+        // Top highlight & bottom seam on Mephisto / Nocturne title plate
         Rectangle {
-            visible: root.mephisto && root.titleRow
+            visible: (root.mephisto || root.nocturne) && root.titleRow
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
-            height: 1
-            color: root.active ? "#5c403c" : "#3a2928"
+            height: root.nocturne ? 2 : 1
+            color: root.nocturne ? "#6e4e54" : root.active ? "#5c403c" : "#3a2928"
         }
         Rectangle {
-            visible: root.mephisto && root.titleRow
+            visible: (root.mephisto || root.nocturne) && root.titleRow
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            height: 1
-            color: root.active ? Qt.alpha(Theme.accent, 0.65) : "#090607"
+            height: root.nocturne ? 2 : 1
+            color: root.nocturne ? "#090609" : root.active ? Qt.alpha(Theme.accent, 0.65) : "#090607"
+        }
+        Gradient {
+            id: nocturneGrad
+            orientation: Gradient.Horizontal
+            GradientStop { position: 0; color: "#3d2732" }
+            GradientStop { position: 0.6; color: "#2b1c24" }
+            GradientStop { position: 1; color: "#1f151b" }
         }
         Gradient {
             id: classicGrad

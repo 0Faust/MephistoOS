@@ -1,8 +1,8 @@
 import QtQuick
 import qs.config
 
-// Meter made of hearts (value 0..1), or crimson-to-amber pixel segments in Nocturne skin (no hearts).
-Row {
+// Meter made of hearts (value 0..1), or handcrafted Pixelorama pixel-art battery in Nocturne skin (no hearts).
+Item {
     id: root
 
     property real value: 0
@@ -11,52 +11,81 @@ Row {
     property color fill: Theme.accent
     property string icon: "heart"
 
-    spacing: Theme.nocturne ? Math.max(1, Math.round(pixel * 0.75)) : pixel
+    implicitWidth: Theme.nocturne ? nocBattery.width : heartsRow.implicitWidth
+    implicitHeight: Theme.nocturne ? nocBattery.height : heartsRow.implicitHeight
 
-    Repeater {
-        model: root.count
-        Item {
-            id: cell
-            required property int index
-            readonly property real part: Math.max(0, Math.min(1, root.value * root.count - index))
-            readonly property real ratio: root.count > 1 ? index / (root.count - 1) : 0
-            width: Theme.nocturne ? Math.max(3, root.pixel * 2) : empty.width
-            height: Theme.nocturne ? Math.max(8, root.pixel * 5) : empty.height
+    // Nocturne: real Pixelorama pixel-art battery shell with glowing crimson -> amber pixel cells
+    Item {
+        id: nocBattery
+        visible: Theme.nocturne
+        width: 44
+        height: 22
+        anchors.verticalCenter: parent.verticalCenter
 
-            // Nocturne: crisp pixel battery/meter segment (crimson -> amber, zero hearts)
-            Rectangle {
-                visible: Theme.nocturne
-                anchors.fill: parent
-                color: cell.part > 0.1 ? Theme.mix("#c94555", "#e8b66c", cell.ratio) : "#140e12"
-                border.width: 1
-                border.color: cell.part > 0.1 ? "#0b070a" : "#3a262c"
+        Image {
+            anchors.fill: parent
+            source: visible ? Qt.resolvedUrl("../assets/nocturne/battery_shell.png") : ""
+            sourceSize: Qt.size(44, 22)
+            smooth: false
+            mipmap: false
+        }
+        Row {
+            x: 5
+            y: 5
+            width: 30
+            height: 12
+            spacing: 2
+            readonly property int cells: 5
+            readonly property int litCells: Math.max(root.value > 0.02 ? 1 : 0, Math.round(root.value * cells))
+            Repeater {
+                model: 5
                 Rectangle {
-                    visible: cell.part > 0.1
-                    x: 1
-                    y: 1
-                    width: Math.max(1, parent.width - 2)
-                    height: 1
-                    color: "#fff0cc"
-                    opacity: 0.45
+                    required property int index
+                    readonly property bool lit: index < parent.litCells
+                    width: 4
+                    height: 12
+                    color: lit ? Theme.mix("#c94555", "#e8b66c", index / 4) : "#21161e"
+                    Rectangle {
+                        visible: parent.lit
+                        width: parent.width
+                        height: 2
+                        color: "#fff0cc"
+                        opacity: 0.55
+                    }
                 }
             }
+        }
+    }
 
-            PxIcon {
-                id: empty
-                visible: !Theme.nocturne
-                name: root.icon
-                pixel: root.pixel
-                hollow: true
-            }
+    Row {
+        id: heartsRow
+        visible: !Theme.nocturne
+        spacing: root.pixel
+        anchors.verticalCenter: parent.verticalCenter
+
+        Repeater {
+            model: root.count
             Item {
-                visible: !Theme.nocturne
-                width: Math.round(parent.width * (cell.part >= 1 ? 1 : cell.part > 0 ? 0.5 : 0))
-                height: parent.height
-                clip: true
+                id: cell
+                required property int index
+                readonly property real part: Math.max(0, Math.min(1, root.value * root.count - index))
+                width: empty.width
+                height: empty.height
                 PxIcon {
+                    id: empty
                     name: root.icon
                     pixel: root.pixel
-                    fill: root.fill
+                    hollow: true
+                }
+                Item {
+                    width: Math.round(parent.width * (cell.part >= 1 ? 1 : cell.part > 0 ? 0.5 : 0))
+                    height: parent.height
+                    clip: cell.part > 0 && cell.part < 1
+                    PxIcon {
+                        name: root.icon
+                        pixel: root.pixel
+                        fill: root.fill
+                    }
                 }
             }
         }

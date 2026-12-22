@@ -241,7 +241,7 @@ Item {
         smooth: false
     }
 
-    // Nocturne pixel-art 9-slice plates with stepped chamfered corners (drawn in Pixelorama)
+    // Nocturne pixel-art 9-slice plates with stepped chamfered corners & gold brackets (drawn in Pixelorama)
     BorderImage {
         visible: root.nocturnePlate
         anchors.fill: parent
@@ -250,20 +250,20 @@ Item {
         verticalTileMode: BorderImage.Stretch
         smooth: false
         border {
-            left: 12
-            top: 12
-            right: 12
-            bottom: 12
+            left: root.sunken ? 12 : 14
+            top: root.sunken ? 12 : 14
+            right: root.sunken ? 12 : 14
+            bottom: root.sunken ? 12 : 14
         }
     }
     Image {
         visible: root.nocturnePlate && !root.sunken && root.width >= 40 && root.height >= 40
         anchors.fill: parent
-        anchors.margins: 6
+        anchors.margins: 8
         source: visible ? Qt.resolvedUrl("../assets/nocturne/panel_stripe.png") : ""
         sourceSize: Qt.size(32, 32)
         fillMode: Image.Tile
-        opacity: 0.72
+        opacity: 0.55
         smooth: false
         mipmap: false
     }

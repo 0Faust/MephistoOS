@@ -321,13 +321,14 @@ Item {
                 }
                 PxBox {
                     width: parent.width
-                    height: Theme.u * 6
+                    height: Theme.nocturne ? Theme.u * 8 : Theme.u * 6
                     sunken: true
                     hell: Theme.hell
-                    edgeColor: Theme.relic ? Theme.relicBronze : Theme.edge
-                    color: Theme.hell ? Theme.hellSunken : Theme.sunken
+                    edgeColor: Theme.nocturne ? "#4a3338" : Theme.relic ? Theme.relicBronze : Theme.edge
+                    color: Theme.hell ? Theme.hellSunken : Theme.nocturne ? "#110a0f" : Theme.sunken
                     Row {
                         anchors.fill: parent
+                        anchors.margins: Theme.nocturne ? 1 : 0
                         spacing: Math.max(1, Theme.u / 2)
                         Repeater {
                             model: 16
@@ -336,13 +337,14 @@ Item {
                                 readonly property bool lit: index < Math.round(r.modelData.v * 16)
                                 width: parent ? (parent.width - 15 * parent.spacing) / 16 : 0
                                 height: parent ? parent.height : 0
+                                opacity: lit || Theme.nocturne || Theme.relic ? 1 : 0
                                 // hell: dried blood along the meter; past 80 % its last block is the one accent
-                                color: !lit ? (Theme.relic ? (Theme.relicDark ? "#261016" : Qt.alpha(Theme.lo, 0.55)) : "transparent") : Theme.relic ? Theme.mix(Theme.relicCrimson, Theme.relicGold, index / 15) : !Theme.hell ? r.modelData.c : index === Math.round(r.modelData.v * 16) - 1 && r.modelData.v > 0.8 ? Theme.hellAccent : Theme.hellBlood
+                                color: !lit ? (Theme.nocturne ? "#261922" : Theme.relic ? (Theme.relicDark ? "#261016" : Qt.alpha(Theme.lo, 0.55)) : Theme.sunken) : Theme.nocturne ? Theme.mix("#c94555", "#e8b66c", index / 15) : Theme.relic ? Theme.mix(Theme.relicCrimson, Theme.relicGold, index / 15) : !Theme.hell ? r.modelData.c : index === Math.round(r.modelData.v * 16) - 1 && r.modelData.v > 0.8 ? Theme.hellAccent : Theme.hellBlood
                                 Rectangle {
-                                    visible: Theme.relic && parent.lit
+                                    visible: (Theme.relic || Theme.nocturne) && parent.lit
                                     width: parent.width
                                     height: Math.max(1, Theme.u / 2)
-                                    color: "#faecc8"
+                                    color: Theme.nocturne ? "#fff0cc" : "#faecc8"
                                     opacity: 0.45
                                 }
                             }

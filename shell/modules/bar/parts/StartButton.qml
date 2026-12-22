@@ -327,10 +327,10 @@ Item {
             Image {
                 visible: cap.nocturne
                 anchors.verticalCenter: parent.verticalCenter
-                width: Math.max(15, cap.u * 8)
+                width: Math.max(20, cap.u * 11)
                 height: width
                 source: visible ? Qt.resolvedUrl("../../../assets/nocturne/start_sigil.png") : ""
-                sourceSize: Qt.size(15, 15)
+                sourceSize: Qt.size(24, 24)
                 smooth: false
                 mipmap: false
             }
