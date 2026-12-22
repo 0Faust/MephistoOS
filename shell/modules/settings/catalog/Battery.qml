@@ -62,18 +62,18 @@ CatPage {
         }
         CatChoice {
             label: I18n.t("Стиль индикатора", "Indicator style")
-            hint: I18n.t("фазы луны в тёплом золотом свете или классические сердечки", "warm golden lunar phases or classic hearts")
+            hint: I18n.t("пиксельная ампула энергии в цветах обоев или классические сердечки", "pixel energy vial in wallpaper colours or classic hearts")
             model: [
                 {
-                    "label": I18n.t("Фазы луны", "Lunar phases"),
-                    "value": "lunar"
+                    "label": I18n.t("Ампула энергии", "Energy vial"),
+                    "value": "vial"
                 },
                 {
                     "label": I18n.t("Сердечки", "Hearts"),
                     "value": "hearts"
                 }
             ]
-            currentValue: Config.power.batteryStyle || "lunar"
+            currentValue: Config.power.batteryStyle || "vial"
             onActivated: v => Config.power.batteryStyle = v
         }
         CatToggle {

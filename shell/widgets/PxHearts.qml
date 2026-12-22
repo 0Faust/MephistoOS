@@ -1,8 +1,8 @@
 import QtQuick
 import qs.config
 
-// Battery / level meter (value 0..1): 5 wallpaper-adaptive pixel Lunar Phases (default) or classic hearts.
-Row {
+// Battery / level meter (value 0..1): crisp integer-pixel Alchemical Vial (default) or classic hearts.
+Item {
     id: root
 
     property real value: 0
@@ -10,57 +10,207 @@ Row {
     property int pixel: Theme.u
     property color fill: Theme.accent
     property string icon: "heart"
-    readonly property bool lunar: icon === "heart" && (Config.power.batteryStyle || "lunar") === "lunar"
+    readonly property bool vial: icon === "heart" && (Config.power.batteryStyle || "vial") === "vial"
+    readonly property int u: Math.max(1, Theme.u)
+    readonly property real clamped: Math.max(0, Math.min(1, value))
 
-    spacing: lunar ? Math.max(2, pixel + 1) : pixel
+    implicitWidth: vial ? vialBox.width : heartsRow.implicitWidth
+    implicitHeight: vial ? vialBox.height : heartsRow.implicitHeight
 
-    Repeater {
-        model: root.count
-        Item {
-            id: cell
-            required property int index
-            readonly property real part: Math.max(0, Math.min(1, root.value * root.count - index))
-            readonly property string moonPhase: part >= 0.85 ? "full" : part >= 0.55 ? "gibbous" : part >= 0.30 ? "half" : part >= 0.05 ? "crescent" : "eclipse"
-            readonly property int moonPx: Math.max(20, root.pixel * 10)
-            width: root.lunar ? moonPx : empty.width
-            height: root.lunar ? moonPx : empty.height
+    // Crisp integer-pixel Alchemical Energy Ampoule (zero PNG scaling blur, 100% wallpaper-adaptive)
+    Item {
+        id: vialBox
+        visible: root.vial
+        width: root.u * (root.count > 5 ? 42 : 28)
+        height: root.u * 8
+        anchors.verticalCenter: parent.verticalCenter
 
-            Image {
-                id: moonImg
-                visible: root.lunar && root.fill !== Theme.danger
-                width: cell.moonPx
-                height: cell.moonPx
-                source: root.lunar ? Qt.resolvedUrl("../assets/lunar/moon_" + cell.moonPhase + ".png") : ""
-                sourceSize: Qt.size(26, 26)
-                smooth: false
-                mipmap: false
-            }
-            ShaderEffect {
-                property Image source: moonImg
-                property color dark: Theme.mix(Theme.danger, Theme.edge, 0.72)
-                property color light: Theme.mix(Theme.danger, "#ffffff", 0.45)
-                property real levels: 5
-                visible: root.lunar && root.fill === Theme.danger && moonImg.status === Image.Ready
-                anchors.fill: parent
-                fragmentShader: Qt.resolvedUrl("../shaders/tint.frag.qsb")
-            }
+        readonly property int capW: root.u * 3
+        readonly property int tubeX: capW - root.u
+        readonly property int tubeW: width - (capW - root.u) * 2
+        readonly property int innerW: Math.max(0, tubeW - root.u * 2)
+        readonly property int fillW: Math.round(innerW * root.clamped)
+        readonly property color cStart: root.fill === Theme.danger ? Theme.danger : Theme.accent
+        readonly property color cEnd: root.fill === Theme.danger ? Theme.mix(Theme.danger, "#ffd080", 0.45) : Theme.accent2
 
-            PxIcon {
-                id: empty
-                visible: !root.lunar
-                name: root.icon
-                pixel: root.pixel
-                hollow: true
-            }
-            Item {
-                visible: !root.lunar
-                width: Math.round(parent.width * (cell.part >= 1 ? 1 : cell.part > 0 ? 0.5 : 0))
+        // Glass tube outer dark outline
+        Rectangle {
+            x: vialBox.tubeX
+            y: root.u
+            width: vialBox.tubeW
+            height: vialBox.height - root.u * 2
+            color: "#09070a"
+        }
+        // Glass tube dark recessed interior
+        Rectangle {
+            id: tubeInner
+            x: vialBox.tubeX + root.u
+            y: root.u * 2
+            width: vialBox.innerW
+            height: vialBox.height - root.u * 4
+            color: Theme.mix(Theme.sunken, "#09070a", 0.55)
+
+            // Glowing liquid fill (accent -> accent2)
+            Rectangle {
+                visible: vialBox.fillW > 0
+                x: 0
+                y: 0
+                width: vialBox.fillW
                 height: parent.height
-                clip: cell.part > 0 && cell.part < 1
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0.0; color: vialBox.cStart }
+                    GradientStop { position: 1.0; color: vialBox.cEnd }
+                }
+                // Top liquid luminance strip
+                Rectangle {
+                    width: parent.width
+                    height: root.u
+                    color: "#ffffff"
+                    opacity: 0.36
+                }
+                // Bottom liquid depth shadow
+                Rectangle {
+                    y: parent.height - root.u
+                    width: parent.width
+                    height: root.u
+                    color: "#000000"
+                    opacity: 0.32
+                }
+                // Bright meniscus edge at current level
+                Rectangle {
+                    visible: parent.width >= root.u * 2 && root.clamped < 0.99
+                    x: parent.width - root.u
+                    width: root.u
+                    height: parent.height
+                    color: "#ffffff"
+                    opacity: 0.65
+                }
+                // Crisp pixel bubbles inside the liquid
+                Rectangle {
+                    visible: parent.width > root.u * 6
+                    x: root.u * 3
+                    y: root.u * 2
+                    width: root.u
+                    height: root.u
+                    color: "#ffffff"
+                    opacity: 0.65
+                }
+                Rectangle {
+                    visible: parent.width > root.u * 13
+                    x: root.u * 10
+                    y: root.u
+                    width: root.u
+                    height: root.u
+                    color: "#ffffff"
+                    opacity: 0.50
+                }
+                Rectangle {
+                    visible: parent.width > root.u * 19
+                    x: root.u * 16
+                    y: root.u * 2
+                    width: root.u
+                    height: root.u
+                    color: "#ffffff"
+                    opacity: 0.58
+                }
+            }
+
+            // Glass specular highlight across top of tube
+            Rectangle {
+                x: root.u
+                y: 0
+                width: Math.max(0, parent.width - root.u * 2)
+                height: root.u
+                color: "#ffffff"
+                opacity: 0.16
+            }
+        }
+
+        // Left metallic end-cap (beveled pixel metal + center rivet)
+        Rectangle {
+            x: 0
+            y: 0
+            width: vialBox.capW
+            height: vialBox.height
+            color: "#09070a"
+            Rectangle {
+                x: root.u
+                y: root.u
+                width: parent.width - root.u * 2
+                height: parent.height - root.u * 2
+                color: Theme.mix(Theme.faceAlt, Theme.textDim, 0.25)
+                Rectangle {
+                    width: parent.width
+                    height: root.u
+                    color: Theme.mix(Theme.hi, "#ffffff", 0.35)
+                }
+                Rectangle {
+                    y: parent.height - root.u
+                    width: parent.width
+                    height: root.u
+                    color: Theme.lo
+                }
+            }
+        }
+
+        // Right metallic end-cap (beveled pixel metal)
+        Rectangle {
+            x: vialBox.width - vialBox.capW
+            y: 0
+            width: vialBox.capW
+            height: vialBox.height
+            color: "#09070a"
+            Rectangle {
+                x: root.u
+                y: root.u
+                width: parent.width - root.u * 2
+                height: parent.height - root.u * 2
+                color: Theme.mix(Theme.faceAlt, Theme.textDim, 0.25)
+                Rectangle {
+                    width: parent.width
+                    height: root.u
+                    color: Theme.mix(Theme.hi, "#ffffff", 0.35)
+                }
+                Rectangle {
+                    y: parent.height - root.u
+                    width: parent.width
+                    height: root.u
+                    color: Theme.lo
+                }
+            }
+        }
+    }
+
+    Row {
+        id: heartsRow
+        visible: !root.vial
+        spacing: root.pixel
+        anchors.verticalCenter: parent.verticalCenter
+
+        Repeater {
+            model: root.count
+            Item {
+                id: cell
+                required property int index
+                readonly property real part: Math.max(0, Math.min(1, root.value * root.count - index))
+                width: empty.width
+                height: empty.height
                 PxIcon {
+                    id: empty
                     name: root.icon
                     pixel: root.pixel
-                    fill: root.fill
+                    hollow: true
+                }
+                Item {
+                    width: Math.round(parent.width * (cell.part >= 1 ? 1 : cell.part > 0 ? 0.5 : 0))
+                    height: parent.height
+                    clip: cell.part > 0 && cell.part < 1
+                    PxIcon {
+                        name: root.icon
+                        pixel: root.pixel
+                        fill: root.fill
+                    }
                 }
             }
         }
