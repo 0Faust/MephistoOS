@@ -135,11 +135,14 @@ BarPopup {
                         border.width: Theme.u
                         border.color: Theme.relicGold
                     }
-                    PxIcon {
+                    Rectangle {
                         visible: !Theme.relic && day.today
                         anchors.centerIn: parent
-                        name: "heart"
-                        pixel: Theme.u
+                        width: Theme.u * 11
+                        height: Theme.u * 9
+                        color: Theme.accent
+                        border.width: Theme.u
+                        border.color: Theme.edge
                     }
                     PxText {
                         anchors.centerIn: parent
@@ -231,7 +234,7 @@ BarPopup {
                     spacing: Theme.u * 2
                     PxText {
                         visible: Notifs.history.length === 0
-                        text: I18n.t("  никто не пишет… ♡", "  No activity… ♡")
+                        text: I18n.t("  никто не пишет…", "  No activity…")
                         dim: true
                         height: Theme.u * 20
                     }

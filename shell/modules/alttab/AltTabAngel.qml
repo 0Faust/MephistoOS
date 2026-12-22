@@ -112,7 +112,7 @@ Item {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideMiddle
-                    text: (Theme.mephisto ? "◆ " : "♡ ") + (AltTab.current ? (Niri.titleOf(AltTab.current) || root.host.appName(AltTab.current)) : "")
+                    text: (Theme.mephisto ? "◆ " : "✦ ") + (AltTab.current ? (Niri.titleOf(AltTab.current) || root.host.appName(AltTab.current)) : "")
                     font.bold: true
                 }
                 PxText {

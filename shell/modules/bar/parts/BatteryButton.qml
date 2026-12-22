@@ -373,7 +373,7 @@ PxButton {
                     spacing: Theme.u * 3
                     PxIcon {
                         anchors.verticalCenter: parent.verticalCenter
-                        name: "heartSmall"
+                        name: "bolt"
                         pixel: Theme.u * 2
                     }
                     PxToggle {

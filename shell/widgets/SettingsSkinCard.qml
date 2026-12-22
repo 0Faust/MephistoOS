@@ -211,7 +211,7 @@ Item {
         width: parent.width - Theme.u * 6
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.Wrap
-        text: (root.checked ? "♡ " : "") + (root.names[root.skin] || [root.skin])[0]
+        text: (root.checked ? "✦ " : "") + (root.names[root.skin] || [root.skin])[0]
         font.bold: true
     }
     PxText {

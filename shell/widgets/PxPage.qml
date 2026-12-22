@@ -281,7 +281,7 @@ PxScroll {
             anchors.verticalCenter: parent.verticalCenter
             kind: "tiny"
             dim: true
-            text: root.resetCount >= 0 && root.changed.length === 0 ? I18n.t("Сброшено ♡ «Отменить» вверху вернёт как было", "Reset ♡ “Undo” at the top brings it back") : I18n.t("изменено здесь: ", "changed here: ") + root.changed.length
+            text: root.resetCount >= 0 && root.changed.length === 0 ? I18n.t("Сброшено — «Отменить» вверху вернёт как было", "Reset — “Undo” at the top brings it back") : I18n.t("изменено здесь: ", "changed here: ") + root.changed.length
         }
     }
     Timer {

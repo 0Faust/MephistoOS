@@ -240,12 +240,6 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 rightPadding: Theme.u * 3
                 PxIcon {
-                    name: "heartSmall"
-                    fill: root.relic ? Theme.relicCrimson : "#ffffff"
-                    ink: root.relic ? "#090407" : Qt.alpha(Theme.edge, 0.7)
-                    anchors.verticalCenter: parent.verticalCenter
-                }
-                PxIcon {
                     name: "sparkle"
                     fill: root.relic ? Theme.relicGold : "#ffffff"
                     light: root.relic ? "#faecc8" : Theme.accent3

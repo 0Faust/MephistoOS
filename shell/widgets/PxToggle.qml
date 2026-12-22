@@ -131,12 +131,11 @@ Item {
                     easing.type: Easing.OutBack
                 }
             }
-            PxIcon {
+            Rectangle {
                 anchors.centerIn: parent
-                name: "heartSmall"
-                pixel: Math.max(1, Theme.u - 1)
-                fill: root.shown ? (Theme.relic ? Theme.relicGold : "#ffffff") : Theme.lo
-                ink: root.shown ? Theme.edge : Theme.textDim
+                width: Theme.u * 2
+                height: Theme.u * 2
+                color: root.shown ? (Theme.relic ? Theme.relicGold : "#ffffff") : Theme.textDim
             }
         }
     }

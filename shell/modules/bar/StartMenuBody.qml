@@ -93,7 +93,7 @@ PxBox {
         },
         // always there: users looked for it before the daily check found anything
         {
-            "text": Updates.available ? I18n.t("Обновление готово ♡", "Update available ♡") : I18n.t("Обновление", "Update"),
+            "text": Updates.available ? I18n.t("Обновление готово", "Update available") : I18n.t("Обновление", "Update"),
             "extra": true,
             "icon": "download",
             "act": () => Shell.openSettings("updates")
@@ -273,6 +273,6 @@ PxBox {
         horizontalAlignment: Text.AlignHCenter
         kind: "tiny"
         dim: true
-        text: I18n.t("печатай — поиск ♡", "type to search ♡")
+        text: I18n.t("печатай — поиск", "type to search")
     }
 }

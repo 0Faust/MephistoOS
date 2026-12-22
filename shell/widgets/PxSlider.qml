@@ -131,12 +131,12 @@ Item {
         x: track.x + root.frac * (track.width - width)
         color: root.flatChrome ? root.fill : mouse.containsMouse || mouse.pressed ? Theme.toneOf(root.settingsSkin, "faceAlt") : Theme.toneOf(root.settingsSkin, "face")
         edgeColor: Theme.relic && (mouse.containsMouse || mouse.pressed) ? Theme.relicGold : Theme.toneOf(root.settingsSkin, "edge")
-        PxIcon {
+        Rectangle {
             visible: !root.flatChrome
             anchors.centerIn: parent
-            name: "heartSmall"
-            pixel: Math.max(1, Theme.u - 1)
-            ink: Theme.relic ? Theme.relicGold : Theme.edge
+            width: Theme.u
+            height: Theme.u * 4
+            color: Theme.relic ? Theme.relicGold : Theme.mix(Theme.edge, Theme.accent, 0.45)
         }
     }
     Image {

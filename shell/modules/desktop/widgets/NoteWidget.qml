@@ -53,7 +53,7 @@ Item {
     // ---- the file ----
     readonly property string text: DesktopWidgets.notes[uid] !== undefined ? DesktopWidgets.notes[uid] : ""
     property bool loaded: false
-    readonly property string welcome: I18n.t("# Заметка ♡\n[ ] щёлкни по квадратику\n[ ] щёлкни по тексту — откроется редактор", "# A note ♡\n[ ] click a box\n[ ] click the text to edit it")
+    readonly property string welcome: I18n.t("# Заметка\n[ ] щёлкни по квадратику\n[ ] щёлкни по тексту — откроется редактор", "# A note\n[ ] click a box\n[ ] click the text to edit it")
     AsyncFile {
         id: file
         path: root.path
