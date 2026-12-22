@@ -91,8 +91,8 @@ Item {
         Rectangle {
             x: 0
             y: 0
-            height: parent.height - track.inset * 2
-            width: Math.max(0, (Theme.mephisto ? mephistoThumbImg.x + mephistoThumbImg.width / 2 : thumb.x + thumb.width / 2) - track.inset)
+            height: parent.height
+            width: Math.max(0, Math.min(parent.width, (Theme.mephisto ? mephistoThumbImg.x + mephistoThumbImg.width / 2 : thumb.x + thumb.width / 2) - track.inset))
             color: Theme.mephisto ? "#240e0e" : Theme.relic ? Theme.relicCrimson : root.fill
             gradient: !Theme.mephisto && !Theme.relic && !root.flatChrome ? cozySliderGrad : null
             clip: true

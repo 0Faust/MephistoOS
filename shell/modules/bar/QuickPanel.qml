@@ -15,7 +15,7 @@ BarPopup {
     readonly property int btnH: Theme.u * 13
     readonly property int heroH: Theme.u * 15
     readonly property int smallIcon: Math.max(1, Theme.u - 1)
-    readonly property color cardBg: Theme.mix(Theme.face, Theme.bg, Theme.dark ? 0.36 : 0.16)
+    readonly property color cardBg: Theme.dark ? Theme.mix(Theme.sunken, "#000000", 0.36) : Theme.mix(Theme.face, Theme.bg, 0.16)
     readonly property color dividerColor: Qt.alpha(Theme.edge, Theme.dark ? 0.45 : 0.25)
 
     title: I18n.exe(I18n.t("быстро", "quick"))
@@ -82,8 +82,19 @@ BarPopup {
         PxBox {
             width: parent.width
             height: slidersCol.implicitHeight + root.cardPad * 2 + inset * 2
-            sunken: true
+            flat: true
+            outline: true
+            edgeColor: Theme.edge
             color: root.cardBg
+            Rectangle {
+                color: Qt.rgba(0, 0, 0, 0)
+                border.width: 1
+                border.color: Qt.alpha(Theme.text, 0.20)
+                anchors {
+                    fill: parent
+                    margins: 1
+                }
+            }
 
             Column {
                 id: slidersCol
@@ -205,8 +216,19 @@ BarPopup {
         PxBox {
             width: parent.width
             height: sysCol.implicitHeight + root.cardPad * 2 + inset * 2
-            sunken: true
+            flat: true
+            outline: true
+            edgeColor: Theme.edge
             color: root.cardBg
+            Rectangle {
+                color: Qt.rgba(0, 0, 0, 0)
+                border.width: 1
+                border.color: Qt.alpha(Theme.text, 0.20)
+                anchors {
+                    fill: parent
+                    margins: 1
+                }
+            }
 
             Column {
                 id: sysCol
@@ -366,8 +388,19 @@ BarPopup {
         PxBox {
             width: parent.width
             height: fxCol.implicitHeight + root.cardPad * 2 + inset * 2
-            sunken: true
+            flat: true
+            outline: true
+            edgeColor: Theme.edge
             color: root.cardBg
+            Rectangle {
+                color: Qt.rgba(0, 0, 0, 0)
+                border.width: 1
+                border.color: Qt.alpha(Theme.text, 0.20)
+                anchors {
+                    fill: parent
+                    margins: 1
+                }
+            }
 
             Column {
                 id: fxCol

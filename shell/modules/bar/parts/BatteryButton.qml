@@ -642,25 +642,24 @@ PxButton {
                             font.bold: true
                             text: I18n.t("РЕЖИМ ПИТАНИЯ", "POWER PROFILE")
                         }
-                        PxSegmented {
+                        // Sheet 2: 3 equal full-width stepped power profile buttons (Эко | Баланс | Макс)
+                        Row {
                             visible: Power.profilesAvailable
                             width: parent.width
-                            model: [
-                                {
-                                    "label": I18n.t("Эконом", "Saver"),
-                                    "value": "power-saver"
-                                },
-                                {
-                                    "label": I18n.t("Баланс", "Balanced"),
-                                    "value": "balanced"
-                                },
-                                {
-                                    "label": I18n.t("Макс", "Max"),
-                                    "value": "performance"
+                            spacing: Theme.u * 2
+                            Repeater {
+                                model: 3
+                                PxButton {
+                                    required property int index
+                                    readonly property string pVal: index === 0 ? "power-saver" : index === 1 ? "balanced" : "performance"
+                                    readonly property string pLbl: index === 0 ? I18n.t("Эко", "Eco") : index === 1 ? I18n.t("Баланс", "Balanced") : I18n.t("Макс", "Max")
+                                    width: Math.floor((parent.width - parent.spacing * 2) / 3)
+                                    compact: true
+                                    checked: Power.profile === pVal
+                                    text: pLbl
+                                    onClicked: Power.setProfile(pVal)
                                 }
-                            ]
-                            currentValue: Power.profile
-                            onActivated: v => Power.setProfile(v)
+                            }
                         }
                         Row {
                             visible: root.saver
