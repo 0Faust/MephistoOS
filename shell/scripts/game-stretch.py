@@ -1,6 +1,6 @@
 #!/usr/bin/python3 -I
-"""A borderless 4:3 game stretched to the whole screen on XWayland: niri-game-mode runs this
-while a window of such a game is open (`game-stretch.py cs2`), nothing to set in Steam.
+"""A borderless 4:3 game stretched to the whole screen on XWayland: mephisto-game-mode.py runs
+this while a window of such a game is open (`game-stretch.py cs2`), nothing to set in Steam.
 
 CS2 in "Fullscreen windowed" at 4:3 either stretches its picture over its monitor-sized window
 itself or draws it into the top-left corner and leaves the rest black — the same settings, the
@@ -53,7 +53,7 @@ def cs2_corner(s):
 
 
 # WM_CLASS of the game's window → (its settings, the corner it may draw into with them);
-# niri-game-mode's STRETCH_GAMES names the same
+# mephisto-game-mode.py's STRETCH_GAMES names the same
 GAMES = {"cs2": (cs2_settings, cs2_corner)}
 
 

@@ -530,7 +530,7 @@ JsonAdapter {
         property string primaryScreen: ""   // the main screen (widgets, the angel, the lock…); "" = the widest
         property bool primaryAsked: false   // asked once (MainScreenPrompt) where the main screen is, or it was picked already
         property var screenTune: ({})       // Monitor → Brightness and colour: {output: {brightness 0.3–1 (gamma), saturation −1…1 (NVIDIA vibrance)}} (services/ScreenTune)
-        property bool focusBoost: true      // not ported to MephistoOS/Umbriel yet: would raise the focused window's processes a few nice steps, back when focus leaves
+        property bool focusBoost: true      // the focused window's processes a few nice steps up, back when focus leaves (mephisto-game-mode.py --focus-watch)
         property string helpAgent: ""       // Maintenance → Helper: claude | codex | opencode — the agent «Call the helper» starts with (scripts/help-agent.sh: out of a limit → the next account, Claude profiles → Codex → opencode); "" = Claude
     }
 
@@ -769,16 +769,17 @@ JsonAdapter {
         property bool calm: false           // older settings: became appearance.motion "calm" (config/Motion migrates it once)
     }
 
-    // games: a fast mouse thinned while one runs (scripts/mouse-coalesce.py; mephisto-game-mode's state)
+    // games: handled by scripts/mephisto-game-mode.py and scripts/mouse-coalesce.py
     property JsonObject gaming: JsonObject {
         property bool autoMode: true        // auto-enable game mode (performance profile, no animations/blur) when a game window opens
         property int mouseRate: 0           // motion reports a second in games: 0 = the mouse as it is | 1000 | 2000 | 4000
         property string mouseDevice: ""     // a part of the mouse's /dev/input/by-id name ("" = the first USB mouse)
         property bool tuneNotes: true       // a new Steam game gets its note: Proton and launch options (services/GameTune)
-        property int backgroundFps: 30      // angel-niri: while a game runs, the other screens redraw at most this often (0 = as they are; niri-game-mode)
-        property bool tearing: true         // angel-niri: a fullscreen game's frames shown at once, not at the next vblank (niri-game-mode → set-tearing)
-        property bool pointerLock: true     // angel-niri: the pointer stays on a focused fullscreen game's screen, Mod lets it out (niri-game-mode → set-pointer-lock)
-        property bool gpuClocks: true       // NVIDIA: the graphics clock kept up while a game runs (niri-game-mode → scripts/gpu-clocks-setup.sh's helper)
+        property int backgroundFps: 30      // not supported by Umbriel yet: would cap the other screens' redraw rate in games (0 = as they are)
+        property bool tearing: true         // a fullscreen game's frames may tear instead of waiting for vblank (Shell.gaming → output tearing)
+        property bool pointerLock: true     // the pointer stays in game windows (Umbriel confine_pointer window rule; mephisto-game-mode.py)
+        property bool gpuClocks: true       // NVIDIA: the graphics clock kept up while a game runs (mephisto-game-mode.py → scripts/gpu-clocks-setup.sh's helper)
+        property bool scx: true             // scx_loader switches the scheduler to gaming mode while a game runs (mephisto-game-mode.py)
     }
 
     // the novel (services/Novel, ~/AngelOs-Nov): chapters the angel plays out on the desktop

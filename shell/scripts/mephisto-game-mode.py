@@ -8,13 +8,30 @@ based on:
   - $MEPHISTO_CONFIG_DIR/settings.json   (appearance.motion == "off": animations off)
 
 Writes "game" or "" to $XDG_RUNTIME_DIR/mephistoos-game-mode/state so Shell.gaming stays in sync.
+
+While a game runs (or esports is on), also applies the game settings and puts them back after:
+  - gaming.gpuClocks: the NVIDIA clock helper (scripts/gpu-clocks-setup.sh) locks / resets the clock
+  - gaming.scx: scx_loader switches the running scheduler to gaming mode (or starts scx_lavd)
+  - gaming.pointerLock: an Umbriel window rule with confine_pointer for the game windows
+  - game-stretch.py for a 4:3 CS2 window on XWayland
+  (gaming.backgroundFps has no Umbriel counterpart yet.)
+
+  mephisto-game-mode.py --focus-watch   keeps Config.system.focusBoost running: the focused window's
+                                        processes run a few nice steps higher, back when focus leaves.
 """
 from __future__ import annotations
 
+import fcntl
 import json
 import os
+import re
+import resource
+import select
+import shutil
+import signal
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent.parent
@@ -31,14 +48,41 @@ GAME_FLAG = FLAG_DIR / "game"
 PREV_PROFILE = FLAG_DIR / "prev_profile"
 STATE_DIR = RUNTIME / "mephistoos-game-mode"
 STATE_FILE = STATE_DIR / "state"
+BOOST_STATE = STATE_DIR / "boost.json"
 TARGET_TOML = toml_txn.desktop_toml_path()
+SCRIPTS = Path(__file__).resolve().parent
+STRETCH = SCRIPTS / "game-stretch.py"
+STRETCH_GAMES = ("cs2",)
+GPU_CLOCKS = Path("/usr/local/lib/mephistoos/gpu-clocks")
+SCX_MODES = ("auto", "gaming", "powersave", "lowlatency", "server")
+FOCUS_BOOST = 3
+GAME_APPS = re.compile(
+    r"^(cs2|dota2|hl2_linux|tf_linux64|portal2_linux|left4dead2|minecraft|osu!?|terraria|celeste|hollow_knight|"
+    r"deadcells|hades2?|stardew|factorio|valheim|retroarch|rpcs3|pcsx2|dolphin-emu|yuzu|ryujinx|cemu|ppsspp|"
+    r"citra|melonds|duckstation|xonotic|supertuxkart|0ad|warthunder|cyberpunk2077|eldenring|witcher3|balatro|"
+    r"slaythespire|isaac|binding-of-isaac|rimworld|projectzomboid|dontstarve|subnautica|rust|apex|overwatch|"
+    r"valorant|league)$",
+    re.I,
+)
+NON_GAMES = re.compile(
+    r"^(steam|lutris|heroic|bottles|quickshell|mephistoos|angelos|firefox|chromium|google-chrome|helium|zen|"
+    r"brave|vivaldi|obsidian|code|codium|antigravity|discord|vesktop|telegram|obs|com\.obsproject|mpv|vlc|"
+    r"pixelorama|blender|gimp|krita|foot|kitty|alacritty|wezterm|ghostty|nautilus|dolphin|thunar)$",
+    re.I,
+)
 
 
 def read_settings() -> dict:
     try:
-        return json.loads(SETTINGS.read_text(encoding="utf-8"))
+        data = json.loads(SETTINGS.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
     except (OSError, ValueError):
         return {}
+
+
+def section(cfg: dict, name: str) -> dict:
+    value = cfg.get(name)
+    return value if isinstance(value, dict) else {}
 
 
 def write_state(gaming: bool) -> None:
@@ -48,9 +92,439 @@ def write_state(gaming: bool) -> None:
     os.replace(tmp, STATE_FILE)
 
 
+def read_boost() -> dict:
+    try:
+        data = json.loads(BOOST_STATE.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def write_boost(data: dict) -> None:
+    if not data:
+        BOOST_STATE.unlink(missing_ok=True)
+        return
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+    tmp = BOOST_STATE.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data), encoding="utf-8")
+    os.replace(tmp, BOOST_STATE)
+
+
+def run_cmd(*cmd: str, timeout: float = 10.0) -> subprocess.CompletedProcess | None:
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def umbriel_json(*args: str):
+    r = run_cmd("umbriel", *args)
+    if not r or r.returncode != 0:
+        return None
+    try:
+        return json.loads(r.stdout)
+    except ValueError:
+        return None
+
+
+def windows() -> list:
+    data = umbriel_json("windows", "--json")
+    return data if isinstance(data, list) else []
+
+
+def is_game_app(app_id: str) -> bool:
+    app_id = str(app_id or "").lower()
+    if not app_id or NON_GAMES.match(app_id):
+        return False
+    return bool(app_id.startswith("steam_app_") or app_id in ("gamescope", "cs2") or app_id.endswith(".exe")
+                or GAME_APPS.match(app_id))
+
+
+def toml_value(value) -> str:
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (int, float)):
+        return str(value)
+    if isinstance(value, str):
+        return json.dumps(value)
+    if isinstance(value, (list, tuple)):
+        return "[" + ", ".join(toml_value(v) for v in value) + "]"
+    if isinstance(value, dict):
+        items = []
+        for k, v in value.items():
+            key = k if re.fullmatch(r"[A-Za-z0-9_-]+", str(k)) else json.dumps(str(k))
+            items.append(f"{key} = {toml_value(v)}")
+        return "{" + ", ".join(items) + "}"
+    return json.dumps(str(value))
+
+
+def config_get(key: str):
+    data = umbriel_json("config", "get", key, "--json")
+    if isinstance(data, dict) and "value" in data:
+        return data["value"], bool(data.get("override"))
+    return None, False
+
+
+def config_set(key: str, value) -> bool:
+    r = run_cmd("umbriel", "config", "set", key, toml_value(value))
+    return bool(r and r.returncode == 0)
+
+
+def config_unset(key: str) -> bool:
+    r = run_cmd("umbriel", "config", "unset", key)
+    if not r:
+        return False
+    return r.returncode == 0 or "no runtime override" in (r.stderr or "").lower()
+
+
+# ---- GPU clocks -----------------------------------------------------------------------------
+
+def sync_gpu_clocks(want: bool, boost: dict) -> None:
+    helper = None
+    if GPU_CLOCKS.is_file() and os.access(GPU_CLOCKS, os.X_OK):
+        helper = GPU_CLOCKS
+    applied = bool(boost.get("gpu_clocks"))
+    if want and helper and not applied:
+        r = run_cmd("sudo", "-n", str(helper), "game")
+        if r and r.returncode == 0:
+            boost["gpu_clocks"] = True
+    elif not want and applied:
+        if helper:
+            run_cmd("sudo", "-n", str(helper), "reset")
+        boost.pop("gpu_clocks", None)
+
+
+# ---- sched-ext scheduler --------------------------------------------------------------------
+
+def scx_prop(name: str):
+    r = run_cmd("busctl", "--system", "get-property", "org.scx.Loader", "/org/scx/Loader", "org.scx.Loader", name)
+    if not r or r.returncode != 0:
+        return None
+    out = r.stdout.strip()
+    if name == "CurrentScheduler":
+        m = re.search(r'"([^"]*)"', out)
+        return m.group(1) if m else None
+    if name == "SchedulerMode":
+        m = re.search(r"\bu\s+(\d+)", out)
+        return int(m.group(1)) if m else None
+    return None
+
+
+def scx_name(sched: str) -> str:
+    return sched[4:] if sched.startswith("scx_") else sched
+
+
+def sync_scx(want: bool, boost: dict) -> None:
+    if not (shutil.which("scxctl") and shutil.which("busctl")):
+        boost.pop("scx", None)
+        return
+    entry = boost.get("scx")
+    if want and not entry:
+        sched = scx_prop("CurrentScheduler")
+        mode = scx_prop("SchedulerMode")
+        previous = None
+        if sched and sched != "unknown":
+            previous = {"sched": scx_name(sched), "mode": mode if mode in range(len(SCX_MODES)) else 0}
+            r = run_cmd("scxctl", "switch", "--sched", previous["sched"], "--mode", "gaming")
+        else:
+            lst = run_cmd("scxctl", "list")
+            if not lst or "\"lavd\"" not in lst.stdout:
+                return
+            r = run_cmd("scxctl", "start", "--sched", "lavd", "--mode", "gaming")
+            previous = None
+        if r and r.returncode == 0:
+            boost["scx"] = {"previous": previous}
+    elif not want and entry is not None:
+        previous = entry.get("previous") or {}
+        if previous.get("sched"):
+            mode = SCX_MODES[previous.get("mode", 0)]
+            run_cmd("scxctl", "switch", "--sched", previous["sched"], "--mode", mode)
+        else:
+            run_cmd("scxctl", "stop")
+        boost.pop("scx", None)
+
+
+# ---- pointer lock ---------------------------------------------------------------------------
+
+def pointer_lock_pattern(ids: list[str]) -> str:
+    return "^(?:" + "|".join(re.escape(i) for i in ids) + ")$"
+
+
+def restore_pointer_lock(entry: dict) -> bool:
+    if entry.get("had_override"):
+        return config_set("window_rule", entry.get("base"))
+    return config_unset("window_rule")
+
+
+def sync_pointer_lock(want: bool, wins: list, boost: dict) -> None:
+    ids = sorted({str(w.get("app_id")) for w in wins if is_game_app(w.get("app_id"))})
+    entry = boost.get("pointer")
+    if not want or not ids:
+        if entry is not None and restore_pointer_lock(entry):
+            boost.pop("pointer", None)
+        return
+    if entry is None:
+        current, override = config_get("window_rule")
+        if not isinstance(current, list):
+            return
+        entry = {"base": current, "had_override": override}
+        boost["pointer"] = entry
+    pattern = pointer_lock_pattern(ids)
+    if entry.get("pattern") == pattern:
+        return
+    rule = {"match": {"app_id": pattern}, "confine_pointer": True}
+    combined = entry["base"] if rule in entry["base"] else entry["base"] + [rule]
+    if rule in entry["base"] or config_set("window_rule", combined):
+        entry["pattern"] = pattern
+
+
+# ---- 4:3 games on XWayland ------------------------------------------------------------------
+
+def pid_alive(pid) -> bool:
+    return isinstance(pid, int) and pid > 1 and Path(f"/proc/{pid}").exists()
+
+
+def sync_stretch(want: bool, wins: list, boost: dict) -> None:
+    entry = boost.get("stretch") or {}
+    pid = entry.get("pid")
+    game = entry.get("game")
+    alive = pid_alive(pid)
+    if not want and alive:
+        try:
+            os.kill(pid, signal.SIGTERM)
+        except OSError:
+            pass
+        alive = False
+    if not alive and boost.get("stretch") is not None:
+        boost.pop("stretch", None)
+    if not want or not STRETCH.is_file() or not os.environ.get("DISPLAY"):
+        return
+    present = {str(w.get("app_id")) for w in wins}
+    wanted = next((g for g in STRETCH_GAMES if g in present), None)
+    if wanted and not alive:
+        try:
+            proc = subprocess.Popen([sys.executable, "-I", str(STRETCH), wanted],
+                                    stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                    stderr=subprocess.DEVNULL, start_new_session=True)
+            boost["stretch"] = {"game": wanted, "pid": proc.pid}
+        except OSError:
+            pass
+
+
+# ---- focused window nice boost --------------------------------------------------------------
+
+def _comm(pid: int) -> str:
+    try:
+        return Path(f"/proc/{pid}/comm").read_text().strip()
+    except OSError:
+        return ""
+
+
+def _environ(pid: int) -> bytes:
+    try:
+        return Path(f"/proc/{pid}/environ").read_bytes()
+    except OSError:
+        return b""
+
+
+_X = None
+_XPID: dict = {}
+
+
+def x11_pid(win: dict) -> int | None:
+    global _X
+    wid, title, app = win.get("id"), win.get("title") or "", win.get("app_id") or ""
+    hit = _XPID.get(wid)
+    if hit and hit[0] == title and hit[1] and Path(f"/proc/{hit[1]}").exists():
+        return hit[1]
+    if _X is None:
+        try:
+            from Xlib import display
+            _X = display.Display(os.environ.get("DISPLAY") or ":1")
+            if not _X.has_extension("X-Resource"):
+                _X = False
+        except Exception:
+            _X = False
+    if not _X:
+        return None
+    try:
+        from Xlib.ext import res
+        named, same_app = [], []
+        todo = [_X.screen().root]
+        while todo:
+            w = todo.pop()
+            for c in w.query_tree().children:
+                todo.append(c)
+                try:
+                    cls = c.get_wm_class()
+                except Exception:
+                    cls = None
+                if not cls or app not in cls:
+                    continue
+                same_app.append(c)
+                try:
+                    p = c.get_full_property(_X.intern_atom("_NET_WM_NAME"), _X.intern_atom("UTF8_STRING"))
+                    name = p.value.decode("utf-8", "replace") if p else (c.get_wm_name() or "")
+                except Exception:
+                    name = ""
+                if name == title:
+                    named.append(c)
+        pid = None
+        for c in (named or same_app):
+            r = _X.res_query_client_ids([{"client": c.id, "mask": res.LocalClientPIDMask}])
+            pids = [i.value[0] for i in r.ids if i.spec.mask == res.LocalClientPIDMask and i.value]
+            if pids:
+                pid = pids[0]
+                break
+    except Exception:
+        _X = None
+        return None
+    _XPID[wid] = (title, pid)
+    return pid
+
+
+def boost_pids(win: dict | None) -> tuple[int, ...]:
+    pid = (win or {}).get("pid")
+    if not isinstance(pid, int) or pid <= 1:
+        return ()
+    if _comm(pid).lower().startswith(("xwayland", "xwayland-satellite")):
+        real = x11_pid(win)
+        return (real,) if real else ()
+    return (pid,)
+
+
+def process_tree(root: int) -> list[int]:
+    children: dict[int, list[int]] = {}
+    for d in Path("/proc").iterdir():
+        if d.name.isdigit():
+            try:
+                ppid = int((d / "stat").read_text().rsplit(")", 1)[1].split()[1])
+            except (OSError, ValueError, IndexError):
+                continue
+            children.setdefault(ppid, []).append(int(d.name))
+    tree, todo = [], [root]
+    while todo:
+        pid = todo.pop()
+        tree.append(pid)
+        todo += children.get(pid, [])
+    return tree
+
+
+class FocusBoost:
+    """The focused window's processes FOCUS_BOOST nice steps up; each thread gets its own nice
+    back when the focus moves on (unless someone changed it meanwhile)."""
+
+    def __init__(self) -> None:
+        self.pids: tuple[int, ...] = ()
+        self.saved: dict[int, tuple[int, int]] = {}
+        self.floor = 20 - resource.getrlimit(resource.RLIMIT_NICE)[0]
+
+    def move(self, pids) -> None:
+        pids = tuple(pids) if isinstance(pids, (tuple, list)) else ((pids,) if pids else ())
+        if pids == self.pids:
+            return
+        self.restore()
+        self.pids = pids
+        if not pids:
+            return
+        for proc in [p for root in pids if root > 1 for p in process_tree(root)]:
+            try:
+                tids = [int(t.name) for t in Path(f"/proc/{proc}/task").iterdir()]
+            except OSError:
+                continue
+            for tid in tids:
+                try:
+                    before = os.getpriority(os.PRIO_PROCESS, tid)
+                    new = max(before - FOCUS_BOOST, self.floor)
+                    if new < before:
+                        os.setpriority(os.PRIO_PROCESS, tid, new)
+                        self.saved[tid] = (before, new)
+                except OSError:
+                    pass
+
+    def restore(self) -> None:
+        back = {new: before for before, new in sorted(self.saved.values())}
+        tids = set(self.saved)
+        if self.pids and back:
+            for proc in [p for root in self.pids for p in process_tree(root)]:
+                try:
+                    tids.update(int(t.name) for t in Path(f"/proc/{proc}/task").iterdir())
+                except OSError:
+                    pass
+        for tid in tids:
+            try:
+                nice = os.getpriority(os.PRIO_PROCESS, tid)
+                if tid in self.saved:
+                    before, set_to = self.saved[tid]
+                    if nice == set_to:
+                        os.setpriority(os.PRIO_PROCESS, tid, before)
+                elif nice in back:
+                    os.setpriority(os.PRIO_PROCESS, tid, back[nice])
+            except OSError:
+                pass
+        self.saved = {}
+        self.pids = ()
+
+
+def focus_watch() -> None:
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+    lock = open(STATE_DIR / "focus.lock", "w")  # one watcher per session
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        lock.close()
+        return
+    focus = FocusBoost()
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
+    signal.signal(signal.SIGINT, lambda *_: sys.exit(0))
+    try:
+        while True:
+            try:
+                proc = subprocess.Popen(["umbriel", "subscribe", "windows"], stdout=subprocess.PIPE,
+                                        stderr=subprocess.DEVNULL, text=True, bufsize=1)
+            except OSError:
+                time.sleep(2)
+                continue
+            last: list = []
+            try:
+                while proc.poll() is None:
+                    ready, _, _ = select.select([proc.stdout], [], [], 1.0)
+                    if ready:
+                        line = proc.stdout.readline()
+                        if not line:
+                            break
+                        try:
+                            msg = json.loads(line)
+                        except ValueError:
+                            continue
+                        if isinstance(msg, dict) and isinstance(msg.get("data"), list) and msg.get("event") == "windows":
+                            last = msg["data"]
+                    enabled = section(read_settings(), "system").get("focusBoost", True) is not False
+                    if not enabled:
+                        focus.move(())
+                        continue
+                    win = next((w for w in last if w.get("focused") or w.get("active")), None)
+                    focus.move(boost_pids(win) if win else ())
+            finally:
+                try:
+                    proc.terminate()
+                    proc.wait(timeout=1)
+                except Exception:
+                    proc.kill()
+            time.sleep(2)
+    finally:
+        focus.restore()
+        lock.close()
+
+
 def main() -> int:
+    if len(sys.argv) > 1 and sys.argv[1] == "--focus-watch":
+        focus_watch()
+        return 0
+
     cfg = read_settings()
-    appearance = cfg.get("appearance") if isinstance(cfg.get("appearance"), dict) else {}
+    appearance = section(cfg, "appearance")
+    gaming_cfg = section(cfg, "gaming")
     motion_off = appearance.get("motion") == "off"
     want_blur = appearance.get("blur", True) is not False
     is_eco = ECO_FLAG.exists()
@@ -81,6 +555,14 @@ def main() -> int:
                 subprocess.run(["powerprofilesctl", "set", prev], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         except OSError:
             pass
+
+    boost = read_boost()
+    wins = windows() if (is_gaming or boost) else []
+    sync_gpu_clocks(is_gaming and gaming_cfg.get("gpuClocks", True) is not False, boost)
+    sync_scx(is_gaming and gaming_cfg.get("scx", True) is not False, boost)
+    sync_pointer_lock(is_gaming and gaming_cfg.get("pointerLock", True) is not False, wins, boost)
+    sync_stretch(is_gaming, wins, boost)
+    write_boost(boost)
 
     if not TARGET_TOML.exists():
         return 0

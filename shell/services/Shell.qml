@@ -390,7 +390,7 @@ Singleton {
         if (gaming) {
             _savedScreenEffect = Niri.activeScreenEffect;
             _savedDimUnfocused = Niri.activeDimUnfocused;
-            Niri.setOutputTearing("", true);
+            Niri.setOutputTearing("", Config.gaming.tearing !== false);
             Niri.setOutputVrr("", "fullscreen");
             Niri.setDimUnfocused(0.0);
             if (_savedScreenEffect)
@@ -463,6 +463,12 @@ Singleton {
             "sh", on ? "1" : "0", Quickshell.shellDir + "/scripts/mephisto-game-mode.py"
         ];
         autoGameSync.running = true;
+    }
+    // focus boost (Config.system.focusBoost): raises the focused window's processes a few nice steps
+    Process {
+        id: focusBoostWatch
+        running: true
+        command: ["python3", Quickshell.shellDir + "/scripts/mephisto-game-mode.py", "--focus-watch"]
     }
     // Windows cover the screen (the wallpaper, spectrum and desktop widgets are not seen): the union of
     // the windows' rectangles on the screen's active workspace is >= 95% of the screen. Debounced (150ms)

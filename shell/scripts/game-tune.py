@@ -613,7 +613,7 @@ def listing():
     hw = hardware()
     gpu = hw["vendor"]
     instant = instant_state(root)
-    # through the switch a wrapper can't be added without Steam: niri-game-mode boosts anyway
+    # through the switch a wrapper can't be added without Steam: mephisto-game-mode.py boosts anyway
     have_gamemode = which("gamemoderun") and instant == "off"
     if instant != "off":
         default_dir = (SWITCH_DIR / "default").read_text().strip() if (SWITCH_DIR / "default").exists() else ""

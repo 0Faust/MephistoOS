@@ -2,18 +2,18 @@
 # The NVIDIA card at full speed while a game runs (Settings → System → Games): the graphics clock
 # can't drop below 60 % of its maximum, so a light game (CS2) doesn't stutter while the card
 # slows down and speeds up again. Run as root (game-setup.sh does it): puts a root-owned helper
-# in /usr/local/lib/angelos/gpu-clocks and lets the user sudo ran this for run its two fixed
-# commands without a password (/etc/sudoers.d/angelos-gpu-clocks). niri-game-mode calls it:
+# in /usr/local/lib/mephistoos/gpu-clocks and lets the user sudo ran this for run its two fixed
+# commands without a password (/etc/sudoers.d/mephistoos-gpu-clocks). mephisto-game-mode.py calls it:
 #
-#   sudo -n /usr/local/lib/angelos/gpu-clocks game     lock the clock to [60 % of max, max]
-#   sudo -n /usr/local/lib/angelos/gpu-clocks reset    the driver's own clocks again
+#   sudo -n /usr/local/lib/mephistoos/gpu-clocks game     lock the clock to [60 % of max, max]
+#   sudo -n /usr/local/lib/mephistoos/gpu-clocks reset    the driver's own clocks again
 #
 #   sudo gpu-clocks-setup.sh [install]   install or update both
 #   sudo gpu-clocks-setup.sh remove      take both away
 set -euo pipefail
 
-HELPER=/usr/local/lib/angelos/gpu-clocks
-RULE=/etc/sudoers.d/angelos-gpu-clocks
+HELPER=/usr/local/lib/mephistoos/gpu-clocks
+RULE=/etc/sudoers.d/mephistoos-gpu-clocks
 
 [[ $EUID -eq 0 ]] || { echo "gpu-clocks-setup.sh: run it with sudo" >&2; exit 1; }
 

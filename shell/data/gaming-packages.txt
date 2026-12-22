@@ -13,7 +13,7 @@ lib32-gamemode
 mangohud
 lib32-mangohud
 gamescope
-# sched-ext: niri-game-mode switches the scheduler to gaming (scxctl) while a game runs
+# sched-ext: mephisto-game-mode.py switches the scheduler to gaming (scx_loader/scxctl) while a game runs
 scx-scheds
 scx-tools
 # vulkaninfo: the games doctor checks the driver with it

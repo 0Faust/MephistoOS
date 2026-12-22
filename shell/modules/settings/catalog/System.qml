@@ -374,9 +374,9 @@ CatPage {
             onToggled: c => Config.system.focusBoost = c
         }
     }
-    // angel-niri: the screens without the game draw less while it runs, the game may tear
-    // (niri-game-mode → niri's set-background-fps, set-tearing); stock niri has no such thing.
-    // NVIDIA's clock (niri-game-mode → gpu-clocks) works on either
+    // the game boost (mephisto-game-mode.py): the game may tear (Shell.gaming), the pointer
+    // stays in game windows (Umbriel confine_pointer rule), the NVIDIA clock and scx_loader
+    // switch for the game; background frame cap is not supported by Umbriel yet
     CatGroup {
         name: "games-background"
         title: I18n.t("Во время игры", "While a game runs")
@@ -415,6 +415,12 @@ CatPage {
             hint: I18n.t("Видеокарта NVIDIA не сбавляет частоту в игре — лёгкие игры не дёргаются. Со следующей игры.", "The NVIDIA card keeps its clock up in games, so light games don't stutter. Next game on.")
             checked: Config.gaming.gpuClocks !== false
             onToggled: c => Config.gaming.gpuClocks = c
+        }
+        CatToggle {
+            label: I18n.t("Планировщик sched-ext", "sched-ext scheduler")
+            hint: I18n.t("В игре scx_loader переключает планировщик в игровой режим и возвращает прежний после неё. Со следующей игры.", "While a game runs, scx_loader switches the scheduler to gaming mode and restores the previous one after. Next game on.")
+            checked: Config.gaming.scx !== false
+            onToggled: c => Config.gaming.scx = c
         }
     }
     CatGroup {

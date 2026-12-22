@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The gaming edition of MephistoOS: what games need to run (Steam, Proton, the 32-bit drivers),
 # what makes them faster (gamemode, MangoHud, gamescope, sched-ext, a big shader cache; the
-# boost itself is .local/bin/niri-game-mode, there for everyone; OBS's game capture when OBS
+# boost itself is scripts/mephisto-game-mode.py, there for everyone; OBS's game capture when OBS
 # comes from the repositories) and what keeps the system whole (a snapshot before every pacman transaction, bootable from the boot menu on btrfs).
 # The installer's step (installer/steps/12-gaming.sh) and Settings → Maintenance → Games run it.
 #
@@ -115,7 +115,7 @@ __GL_SHADER_DISK_CACHE_SKIP_CLEANUP=1
 MESA_SHADER_CACHE_MAX_SIZE=10G
 EOF
 
-# NVIDIA: the game boost (niri-game-mode) keeps the clock up while a game runs — a root helper
+# NVIDIA: the game boost (mephisto-game-mode.py) keeps the clock up while a game runs — a root helper
 # with its two fixed commands allowed without a password (scripts/gpu-clocks-setup.sh)
 if command -v nvidia-smi >/dev/null 2>&1; then
   sudo bash "$HERE/gpu-clocks-setup.sh" >/dev/null ||
