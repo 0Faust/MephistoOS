@@ -56,25 +56,9 @@ CatPage {
         }
         CatToggle {
             label: I18n.t("Батарея на панели", "Battery on the bar")
-            hint: I18n.t("пять фаз луны или сердечек: каждое — 20 %; в аду — угли", "Five lunar phases or hearts, 20% each; coals in hell")
+            hint: I18n.t("пять сердечек: каждое — 20 %; в аду — угли", "Five hearts, 20% each; coals in hell")
             checked: Config.power.showBattery
             onToggled: v => Config.power.showBattery = v
-        }
-        CatChoice {
-            label: I18n.t("Стиль индикатора", "Indicator style")
-            hint: I18n.t("пиксельная ампула энергии в цветах обоев или классические сердечки", "pixel energy vial in wallpaper colours or classic hearts")
-            model: [
-                {
-                    "label": I18n.t("Сердечки", "Hearts"),
-                    "value": "hearts"
-                },
-                {
-                    "label": I18n.t("Ампула энергии", "Energy vial"),
-                    "value": "vial"
-                }
-            ]
-            currentValue: Config.power.batteryStyle || "hearts"
-            onActivated: v => Config.power.batteryStyle = v
         }
         CatToggle {
             label: I18n.t("Проценты рядом", "Percentage next to it")
