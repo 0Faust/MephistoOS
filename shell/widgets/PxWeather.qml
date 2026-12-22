@@ -15,6 +15,7 @@ Item {
     property color ink: Theme.dark ? Theme.text : Theme.edge
     property color fill: Theme.accent
     property color fill2: Theme.accent2
+    property color fill3: Theme.accent3
     property color light: "#ffffff"
     property color body: Theme.dark ? Theme.faceAlt : Theme.sunken
 
@@ -46,6 +47,7 @@ Item {
         ink: root.ink
         fill: root.fill
         fill2: root.fill2
+        fill3: root.fill3
         light: root.light
         body: root.body
     }

@@ -27,6 +27,8 @@ Item {
     readonly property bool weatherWanted: st.weather !== false
     readonly property bool weatherOn: weatherWanted && Forecast.ok
     readonly property var wx: Forecast.now || ({})
+    readonly property int wxCode: root.wx.code === undefined ? -1 : root.wx.code
+    readonly property bool wxDay: root.wx.day !== false
 
     readonly property bool hell: Theme.hell
     readonly property var body: hell ? hellBody : heavenBody
@@ -86,16 +88,16 @@ Item {
                 PxWeather {
                     visible: root.weatherOn
                     anchors.verticalCenter: parent.verticalCenter
-                    code: root.wx.code
-                    day: root.wx.day
+                    code: root.wxCode
+                    day: root.wxDay
                     pixel: Math.max(1, Theme.u - 1)
                     artPx: Math.max(1, Math.round(19 * Theme.u / 2))
                     ink: Theme.relic ? "#090407" : (Theme.dark ? Theme.text : Theme.edge)
                     fill: Theme.relic ? "#e5c9a8" : Theme.accent
                     light: Theme.relic ? "#e5c9a8" : "#ffffff"
                     fill2: Theme.relic ? Theme.relicGold : Theme.accent2
+                    fill3: Theme.relic ? "#e5b34b" : Theme.accent3
                     body: Theme.relic ? "#9e7b56" : (Theme.dark ? Theme.faceAlt : Theme.sunken)
-                    palette: Theme.relic ? ({ "w": "#e5c9a8", "f": "#9e7b56", "y": "#e5b34b" }) : ({})
                 }
                 PxText {
                     visible: root.weatherOn
@@ -143,16 +145,16 @@ Item {
                 topPadding: Theme.u * 2
                 PxWeather {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    code: root.wx.code
-                    day: root.wx.day
+                    code: root.wxCode
+                    day: root.wxDay
                     pixel: Theme.u * 2
                     artPx: Math.max(1, Math.round(38 * Theme.u / 2))
                     ink: Theme.relic ? "#090407" : (Theme.dark ? Theme.text : Theme.edge)
                     fill: Theme.relic ? "#e5c9a8" : Theme.accent
                     light: Theme.relic ? "#e5c9a8" : "#ffffff"
                     fill2: Theme.relic ? Theme.relicGold : Theme.accent2
+                    fill3: Theme.relic ? "#e5b34b" : Theme.accent3
                     body: Theme.relic ? "#9e7b56" : (Theme.dark ? Theme.faceAlt : Theme.sunken)
-                    palette: Theme.relic ? ({ "w": "#e5c9a8", "f": "#9e7b56", "y": "#e5b34b" }) : ({})
                 }
                 PxText {
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -236,16 +238,16 @@ Item {
                     spacing: Theme.u * 5
                     PxWeather {
                         anchors.verticalCenter: parent.verticalCenter
-                        code: root.wx.code
-                        day: root.wx.day
+                        code: root.wxCode
+                        day: root.wxDay
                         pixel: Theme.u * 3
                         artPx: Math.max(1, Math.round(76 * Theme.u / 2))
                         ink: Theme.relic ? "#090407" : (Theme.dark ? Theme.text : Theme.edge)
                         fill: Theme.relic ? "#e5c9a8" : Theme.accent
                         light: Theme.relic ? "#e5c9a8" : "#ffffff"
                         fill2: Theme.relic ? Theme.relicGold : Theme.accent2
+                        fill3: Theme.relic ? "#e5b34b" : Theme.accent3
                         body: Theme.relic ? "#9e7b56" : (Theme.dark ? Theme.faceAlt : Theme.sunken)
-                        palette: Theme.relic ? ({ "w": "#e5c9a8", "f": "#9e7b56", "y": "#e5b34b" }) : ({})
                     }
                     Column {
                         anchors.verticalCenter: parent.verticalCenter
