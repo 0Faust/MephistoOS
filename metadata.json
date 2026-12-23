@@ -1,0 +1,44 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MAGZGZPQQ1FMRAK9G3QK1SVK",
+  "strategy": "manual-commit",
+  "branch": "main",
+  "checkpoints_count": 6,
+  "files_touched": [
+    "shell/modules/bar/CalendarPanel.qml",
+    "shell/modules/bar/parts/BatteryButton.qml",
+    "shell/widgets/PxButton.qml",
+    "shell/widgets/PxMenuItem.qml",
+    "shell/widgets/PxSlider.qml",
+    "shell/widgets/PxToggle.qml"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 1033131,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 19453061,
+    "output_tokens": 24821,
+    "api_call_count": 48
+  },
+  "redaction": {
+    "replacements": 35,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 1,
+      "credentialed_uri": 0,
+      "entropy": 34,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
