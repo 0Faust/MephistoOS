@@ -540,6 +540,20 @@ def main() -> int:
         focus_watch()
         return 0
 
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+    lock_fd = open(STATE_DIR / "apply.lock", "w", encoding="utf-8")
+    try:
+        fcntl.flock(lock_fd.fileno(), fcntl.LOCK_EX)
+        return _apply_locked()
+    finally:
+        try:
+            fcntl.flock(lock_fd.fileno(), fcntl.LOCK_UN)
+        except OSError:
+            pass
+        lock_fd.close()
+
+
+def _apply_locked() -> int:
     cfg = read_settings()
     appearance = section(cfg, "appearance")
     gaming_cfg = section(cfg, "gaming")

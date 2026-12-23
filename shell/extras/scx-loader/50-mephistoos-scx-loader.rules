@@ -1,0 +1,11 @@
+// MephistoOS: allow active local wheel users to switch sched-ext schedulers
+// via scxctl / org.scx.Loader without password prompts when entering/exiting games.
+polkit.addRule(function(action, subject) {
+    if ((action.id === "org.scx.loader.manage-schedulers" ||
+         action.id.indexOf("org.sched_ext.scxcli.") === 0) &&
+        subject.active &&
+        subject.local &&
+        subject.isInGroup("wheel")) {
+        return polkit.Result.YES;
+    }
+});

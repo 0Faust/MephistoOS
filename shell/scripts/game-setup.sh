@@ -122,6 +122,13 @@ if command -v nvidia-smi >/dev/null 2>&1; then
     warn 'The video card clock helper did not install' 'Помощник частот видеокарты не поставился'
 fi
 
+# sched-ext: allow active wheel users to switch scx_loader modes without password prompts
+if [[ -f "$HERE/../extras/scx-loader/50-mephistoos-scx-loader.rules" ]]; then
+  sudo install -Dm644 "$HERE/../extras/scx-loader/50-mephistoos-scx-loader.rules" \
+    /etc/polkit-1/rules.d/50-mephistoos-scx-loader.rules >/dev/null 2>&1 ||
+    warn 'Could not install scx-loader polkit rule' 'Не удалось установить правило polkit для scx-loader'
+fi
+
 # snapshots: snap-pac takes one before and after each pacman transaction once snapper has a
 # config for /; no timeline (a snapshot an hour fills the disk), the last 10 pairs kept.
 # A config that is there already (the user's own, CachyOS's) keeps its limits
