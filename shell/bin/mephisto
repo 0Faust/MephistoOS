@@ -28,6 +28,10 @@ export MEPHISTO_UMBRIEL="$UMBRIEL"
 RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 export MEPHISTO_ADAPTER_DIR="${MEPHISTO_ADAPTER_DIR:-$RUNTIME_DIR/mephistoos-adapter}"
 export MEPHISTO_ADAPTER_SOCKET="${MEPHISTO_ADAPTER_SOCKET:-$MEPHISTO_ADAPTER_DIR/control.sock}"
+export MOZ_ENABLE_WAYLAND="${MOZ_ENABLE_WAYLAND:-1}"
+if [[ -z "${LIBVA_DRIVER_NAME:-}" && -r /usr/lib/dri/iHD_drv_video.so ]]; then
+    export LIBVA_DRIVER_NAME="iHD"
+fi
 
 LOG_DIR="$MEPHISTO_STATE_DIR"
 

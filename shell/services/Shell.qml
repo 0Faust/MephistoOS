@@ -483,15 +483,20 @@ Singleton {
             if (!ws || !s.width || !s.height)
                 continue;
             const rects = [];
+            let hasTiledWithoutLayout = false;
             for (const w of wins) {
                 if (w.workspace_id !== ws.id || w.is_minimized)
                     continue;
+                if (/^(quickshell|angelos|mephisto)/i.test(String(w.app_id || "")))
+                    continue;
                 const l = w.layout;
                 const sz = l ? l.window_size : null;
-                if (!sz || !(sz[0] > 0) || !(sz[1] > 0))
+                if (!sz || !(sz[0] > 0) || !(sz[1] > 0)) {
+                    // On Umbriel, tiled (non-floating) windows fill the workspace even if layout.window_size is omitted
+                    if (!w.is_floating)
+                        hasTiledWithoutLayout = true;
                     continue;
-                if (/^(quickshell|angelos)/i.test(String(w.app_id || "")))
-                    continue;
+                }
                 const pos = l.tile_pos_in_workspace_view;
                 const x = pos ? pos[0] : 0, y = pos ? pos[1] : 0;
                 const x1 = Math.max(0, x), y1 = Math.max(0, y);
@@ -502,10 +507,10 @@ Singleton {
                     });
             }
             const total = s.width * s.height;
-            let area = 0;
+            let area = hasTiledWithoutLayout ? total : 0;
             // Pause live wallpaper shaders once normal tiled/browser windows occupy >55% of the screen
             const lone = rects.filter(r => r.alone && (r.x2 - r.x1) * (r.y2 - r.y1) >= 0.55 * total);
-            if (lone.length)
+            if (hasTiledWithoutLayout || lone.length)
                 area = total;
             else {
                 const rs = rects.filter(r => !r.alone);
