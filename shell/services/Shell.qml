@@ -503,7 +503,8 @@ Singleton {
             }
             const total = s.width * s.height;
             let area = 0;
-            const lone = rects.filter(r => r.alone && (r.x2 - r.x1) * (r.y2 - r.y1) >= 0.88 * total);
+            // Pause live wallpaper shaders once normal tiled/browser windows occupy >55% of the screen
+            const lone = rects.filter(r => r.alone && (r.x2 - r.x1) * (r.y2 - r.y1) >= 0.55 * total);
             if (lone.length)
                 area = total;
             else {
@@ -526,7 +527,7 @@ Singleton {
                     area += len * (xs[i + 1] - xs[i]);
                 }
             }
-            res[s.name] = area >= 0.88 * total;
+            res[s.name] = area >= 0.55 * total;
         }
         const prev = _coveredMap || ({});
         const keys = new Set(Object.keys(prev).concat(Object.keys(res)));

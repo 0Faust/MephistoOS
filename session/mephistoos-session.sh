@@ -46,6 +46,11 @@ export XDG_SESSION_DESKTOP="MephistoOS"
 export GDK_BACKEND="wayland"
 export QT_QPA_PLATFORM="wayland"
 export QT_WAYLAND_DISABLE_WINDOWDECORATION="1"
+export MOZ_ENABLE_WAYLAND="1"
+# Use Intel iHD VA-API hardware video decoder when present (keeps Firefox/video off CPU & 3D engine).
+if [[ -z "${LIBVA_DRIVER_NAME:-}" && -r /usr/lib/dri/iHD_drv_video.so ]]; then
+    export LIBVA_DRIVER_NAME="iHD"
+fi
 unset NIRI_SOCKET
 
 mkdir -p "$MEPHISTO_CONFIG_DIR" "$MEPHISTO_STATE_DIR" "$MEPHISTO_CACHE_DIR"
