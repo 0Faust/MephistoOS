@@ -74,6 +74,12 @@ fail() {
 }
 
 is_repo() { [[ -d "$1/.git" && -f "$1/install.sh" ]]; }
+# tracked changes only: a fast-forward leaves untracked files alone, and git refuses to
+# overwrite one if the new version adds the same path
+changed_files() {
+  git status --porcelain --untracked-files=no
+}
+
 # commits of HEAD that upstream never had: the publish force-pushes, so commits that only
 # left upstream (were in it once — its reflog) are not the clone's own and don't block (#90)
 own_commits() {
@@ -218,7 +224,7 @@ case "${1:-}" in
     echo "UPSTREAM $(git rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null || echo none)"
     echo "BEHIND $(git rev-list --count 'HEAD..@{u}' 2>/dev/null || echo 0)"
     echo "AHEAD $(own_commits)"
-    echo "DIRTY $(git status --porcelain | wc -l)"
+    echo "DIRTY $(changed_files | wc -l)"
     echo "REMOTE $(git remote get-url origin 2>/dev/null || echo none)"
     trusted_remote && echo "TRUSTED 1" || echo "TRUSTED 0"
     git log --format='IN %h %s' 'HEAD..@{u}' 2>/dev/null | head -40 || true
@@ -275,9 +281,10 @@ if ! trusted_remote; then
   fail_early untrusted "$(_ "origin is $url — neither the official repository nor the one this system was installed from, and an update runs its installer. Nothing changed. Point origin back (git -C \"$REPO\" remote set-url origin $OFFICIAL) or update by hand" \
                             "origin = $url — это не официальный репозиторий и не тот, из которого ставилась система, а обновление запускает его установщик. Ничего не менялось. Верни origin (git -C \"$REPO\" remote set-url origin $OFFICIAL) или обнови вручную")" 4
 fi
-if [[ -n "$(git status --porcelain)" ]]; then
-  n="$(git status --porcelain | wc -l)"
-  git status --short | head -20 | sed 's/^/  /'
+changed="$(changed_files)"
+if [[ -n "$changed" ]]; then
+  n="$(printf '%s\n' "$changed" | wc -l)"
+  git status --short --untracked-files=no | head -20 | sed 's/^/  /'
   fail_early local-changes "$(_ "the repository folder has edits of its own ($n files, listed above): the update would lose them, so it did not start. Commit or put them aside (git -C \"$REPO\" stash -u), or drop them, then update again" \
                                 "в папке репозитория свои правки ($n файлов, список выше): обновление их бы потеряло, поэтому не начиналось. Закоммить или отложи их (git -C \"$REPO\" stash -u) либо откати, потом обнови снова")" 3
 fi
