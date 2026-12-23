@@ -94,20 +94,13 @@ Item {
             height: parent.height
             width: Math.max(0, Math.min(parent.width, (Theme.mephisto ? mephistoThumbImg.x + mephistoThumbImg.width / 2 : thumb.x + thumb.width / 2) - track.inset))
             color: Theme.mephisto ? "#240e0e" : Theme.relic ? Theme.relicCrimson : root.fill
-            gradient: !Theme.mephisto && !Theme.relic && !root.flatChrome ? cozySliderGrad : null
             clip: true
-            Gradient {
-                id: cozySliderGrad
-                orientation: Gradient.Horizontal
-                GradientStop { position: 0.0; color: root.fill }
-                GradientStop { position: 1.0; color: Theme.accent2 }
-            }
             Rectangle {
                 visible: !Theme.mephisto && !Theme.relic && !root.flatChrome && parent.width > 0
                 width: parent.width
                 height: 1
                 color: "#ffffff"
-                opacity: 0.35
+                opacity: 0.30
             }
             Image {
                 visible: Theme.mephisto && parent.width > 0

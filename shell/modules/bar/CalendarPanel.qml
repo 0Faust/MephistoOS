@@ -165,18 +165,13 @@ BarPopup {
                             color: Theme.accent
                             border.width: 1
                             border.color: Theme.edge
-                            gradient: Gradient {
-                                orientation: Gradient.Horizontal
-                                GradientStop { position: 0.0; color: Theme.accent }
-                                GradientStop { position: 1.0; color: Theme.accent2 }
-                            }
                             Rectangle {
                                 x: 1
                                 y: 1
                                 width: parent.width - 2
                                 height: 1
                                 color: "#ffffff"
-                                opacity: 0.35
+                                opacity: 0.30
                             }
                         }
                         PxText {

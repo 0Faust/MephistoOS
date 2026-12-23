@@ -59,18 +59,11 @@ Item {
         }
     }
 
-    // the highlight (Classic Cozy: glowing accent -> accent2 bar matching Sheet 3; Mephisto: forged crimson plate)
+    // the highlight (clean single-hue accent bar in Classic; Mephisto: forged crimson plate)
     Rectangle {
         visible: !root.separator && (!Theme.mephisto || !root.lit)
         anchors.fill: parent
         color: root.lit ? root.t.lit : Qt.rgba(0, 0, 0, 0)
-        gradient: root.lit && !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine ? cozyLitGrad : null
-        Gradient {
-            id: cozyLitGrad
-            orientation: Gradient.Horizontal
-            GradientStop { position: 0.0; color: Theme.accent }
-            GradientStop { position: 1.0; color: Theme.accent2 }
-        }
     }
     Rectangle {
         visible: !root.separator && Theme.mephisto && root.lit

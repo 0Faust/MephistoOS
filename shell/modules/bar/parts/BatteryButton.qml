@@ -180,7 +180,7 @@ PxButton {
                             readonly property bool warnPulse: root.low && root.energyAnim && (root.energyTick % 2 === 0)
                             width: parent ? Math.max(1, (parent.width - 3) / 4) : 0
                             height: parent ? parent.height : 0
-                            color: surge ? "#ffffff" : !lit ? Theme.mix(Theme.sunken, Theme.face, 0.24) : root.low ? (warnPulse ? Qt.lighter(Theme.danger, 1.25) : Theme.danger) : Theme.mix(Theme.accent, Theme.accent2, index / 3)
+                            color: surge ? "#ffffff" : !lit ? Theme.mix(Theme.sunken, Theme.face, 0.24) : root.low ? (warnPulse ? Qt.lighter(Theme.danger, 1.25) : Theme.danger) : Theme.mix(Theme.accent, "#ffffff", (index / 3) * 0.20)
                             Behavior on color {
                                 ColorAnimation {
                                     duration: Motion.ms(140)
@@ -454,7 +454,7 @@ PxButton {
                                             readonly property bool surge: Power.charging && root.energyAnim && (root.energyTick % 10 === index)
                                             width: parent ? Math.max(2, (parent.width - 14) / 8) : 0
                                             height: parent ? parent.height : 0
-                                            color: surge ? "#ffffff" : !lit ? Theme.mix(Theme.sunken, Theme.face, 0.22) : root.low ? Theme.danger : Theme.mix(Theme.accent, Theme.accent2, index / 7)
+                                            color: surge ? "#ffffff" : !lit ? Theme.mix(Theme.sunken, Theme.face, 0.22) : root.low ? Theme.danger : Theme.mix(Theme.accent, "#ffffff", (index / 7) * 0.20)
                                             Rectangle {
                                                 visible: heroCell.lit || heroCell.surge
                                                 width: parent.width

@@ -213,7 +213,7 @@ Item {
                                             required property int index
                                             width: eqBar.width
                                             height: Math.max(2, Theme.u)
-                                            color: Theme.mix(Theme.accent2, Theme.accent, index / 4)
+                                            color: Theme.mix(Theme.accent, "#ffffff", (index / 4) * 0.22)
                                         }
                                     }
                                 }
@@ -239,19 +239,12 @@ Item {
                     height: parent.height
                     width: root.p && root.p.length > 0 ? parent.width * Math.min(1, root.pos / root.p.length) : 0
                     color: Theme.hell ? Theme.hellBlood : Theme.relic ? Theme.relicCrimson : Theme.accent
-                    gradient: !Theme.hell && !Theme.relic ? musicGrad : null
-                    Gradient {
-                        id: musicGrad
-                        orientation: Gradient.Horizontal
-                        GradientStop { position: 0.0; color: Theme.accent }
-                        GradientStop { position: 1.0; color: Theme.accent2 }
-                    }
                     Rectangle {
                         visible: !Theme.hell && parent.width >= Theme.u
                         x: parent.width - Theme.u
                         width: Theme.u
                         height: parent.height
-                        color: Theme.relic ? Theme.relicGold : Theme.mix(Theme.accent2, "#ffffff", 0.55)
+                        color: Theme.relic ? Theme.relicGold : Theme.mix(Theme.accent, "#ffffff", 0.45)
                     }
                 }
             }

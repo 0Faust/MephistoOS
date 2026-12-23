@@ -139,7 +139,7 @@ Item {
                 duration: Motion.ms(110)
             }
         }
-        // Cozy active/checked gradient sheen (accent -> accent2) matching approved reference
+        // Cozy active/checked subtle vertical single-hue sheen (clean, no clashing two-color gradient)
         Rectangle {
             visible: root.cozyLit && !root.danger
             anchors {
@@ -147,9 +147,8 @@ Item {
                 margins: 1
             }
             gradient: Gradient {
-                orientation: Gradient.Horizontal
-                GradientStop { position: 0.0; color: root.tint }
-                GradientStop { position: 1.0; color: Theme.accent2 }
+                GradientStop { position: 0.0; color: Theme.mix(root.tint, "#ffffff", 0.10) }
+                GradientStop { position: 1.0; color: Theme.mix(root.tint, "#000000", 0.14) }
             }
         }
         // Cozy crisp 4-sided inner bevel rim on idle/hover/framed-active buttons (clearly visible on dark slate!)

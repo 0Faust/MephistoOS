@@ -97,17 +97,23 @@ Item {
         color: cozy ? (root.shown ? Theme.accent : Theme.mix(Theme.sunken, "#000000", 0.36)) : root.shown ? (Theme.relic ? Theme.mix(Theme.sunken, Theme.relicCrimson, 0.65) : Theme.mix(Theme.sunken, Theme.accent, 0.55)) : Theme.sunken
         edgeColor: Theme.relic && root.shown ? Theme.relicGold : Theme.edge
 
-        // Cozy Sheet 2: glowing accent -> accent2 track fill when ON + crisp inner rim when OFF
+        // Cozy clean single-hue accent track when ON + crisp inner rim when OFF
         Rectangle {
             visible: track.cozy && root.shown
+            color: Theme.accent
             anchors {
                 fill: parent
                 margins: 1
             }
-            gradient: Gradient {
-                orientation: Gradient.Horizontal
-                GradientStop { position: 0.0; color: Theme.accent }
-                GradientStop { position: 1.0; color: Theme.accent2 }
+            Rectangle {
+                height: 1
+                color: "#ffffff"
+                opacity: 0.28
+                anchors {
+                    left: parent.left
+                    right: parent.right
+                    top: parent.top
+                }
             }
         }
         Rectangle {
