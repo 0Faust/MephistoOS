@@ -52,7 +52,10 @@ TARGET_TOML = toml_txn.desktop_toml_path()
 SCRIPTS = Path(__file__).resolve().parent
 STRETCH = SCRIPTS / "game-stretch.py"
 STRETCH_GAMES = ("cs2",)
-GPU_CLOCKS = Path("/usr/local/lib/mephistoos/gpu-clocks")
+GPU_CLOCKS = (
+    Path("/usr/local/lib/mephistoos/gpu-clocks"),
+    Path("/usr/local/lib/angelos/gpu-clocks"),  # the helper older installs had
+)
 SCX_MODES = ("auto", "gaming", "powersave", "lowlatency", "server")
 FOCUS_BOOST = 3
 GAME_APPS = re.compile(
@@ -179,9 +182,7 @@ def config_unset(key: str) -> bool:
 # ---- GPU clocks -----------------------------------------------------------------------------
 
 def sync_gpu_clocks(want: bool, boost: dict) -> None:
-    helper = None
-    if GPU_CLOCKS.is_file() and os.access(GPU_CLOCKS, os.X_OK):
-        helper = GPU_CLOCKS
+    helper = next((p for p in GPU_CLOCKS if p.is_file() and os.access(p, os.X_OK)), None)
     applied = bool(boost.get("gpu_clocks"))
     if want and helper and not applied:
         r = run_cmd("sudo", "-n", str(helper), "game")
@@ -288,7 +289,9 @@ def sync_stretch(want: bool, wins: list, boost: dict) -> None:
     pid = entry.get("pid")
     game = entry.get("game")
     alive = pid_alive(pid)
-    if not want and alive:
+    present = {str(w.get("app_id")) for w in wins}
+    wanted = next((g for g in STRETCH_GAMES if g in present), None)
+    if alive and (not want or wanted != game):
         try:
             os.kill(pid, signal.SIGTERM)
         except OSError:
@@ -296,11 +299,9 @@ def sync_stretch(want: bool, wins: list, boost: dict) -> None:
         alive = False
     if not alive and boost.get("stretch") is not None:
         boost.pop("stretch", None)
-    if not want or not STRETCH.is_file() or not os.environ.get("DISPLAY"):
+    if not want or not wanted or not STRETCH.is_file() or not os.environ.get("DISPLAY"):
         return
-    present = {str(w.get("app_id")) for w in wins}
-    wanted = next((g for g in STRETCH_GAMES if g in present), None)
-    if wanted and not alive:
+    if not alive:
         try:
             proc = subprocess.Popen([sys.executable, "-I", str(STRETCH), wanted],
                                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
@@ -465,7 +466,25 @@ class FocusBoost:
         self.pids = ()
 
 
+def die_with_parent() -> bool:
+    """True when still running under the shell that started the watcher."""
+    parent = os.getppid()
+    try:
+        import ctypes
+        if ctypes.CDLL(None, use_errno=True).prctl(1, signal.SIGTERM) != 0:  # PR_SET_PDEATHSIG
+            return True
+    except (OSError, AttributeError):
+        return True
+    return os.getppid() == parent
+
+
+def active_window(wins: list):
+    return next((w for w in wins if w.get("active")), None)
+
+
 def focus_watch() -> None:
+    if not die_with_parent():
+        return
     STATE_DIR.mkdir(parents=True, exist_ok=True)
     lock = open(STATE_DIR / "focus.lock", "w")  # one watcher per session
     try:
@@ -502,7 +521,7 @@ def focus_watch() -> None:
                     if not enabled:
                         focus.move(())
                         continue
-                    win = next((w for w in last if w.get("focused") or w.get("active")), None)
+                    win = active_window(last)
                     focus.move(boost_pids(win) if win else ())
             finally:
                 try:

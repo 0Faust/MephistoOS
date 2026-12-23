@@ -142,7 +142,7 @@ class ScriptsAndPaths(unittest.TestCase):
         }
         allowed_lines = {
             ("shell/extras/gpu-intel/install.sh", "/usr/local/lib/angelos/"),
-            ("shell/scripts/gpu-clocks-setup.sh", "/usr/local/lib/angelos/"),
+            ("shell/scripts/mephisto-game-mode.py", "/usr/local/lib/angelos/gpu-clocks"),
             ("shell/scripts/dotfiles-update.sh", "quickshell/angelos"),
             ("shell/scripts/bt-agent.py", "/org/angelos/BluetoothAgent"),
             ("shell/services/LockStream.qml", "angelos/i.test"),

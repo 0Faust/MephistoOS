@@ -232,7 +232,7 @@ def coalesce(dev: evdev.InputDevice, ui: evdev.UInput, period: float, state: Pat
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--rate", type=int, default=0, help="max motion reports a second in games (default: MephistoOS's setting)")
+    ap.add_argument("--rate", type=int, default=None, help="max motion reports a second in games, 0 = off (default: MephistoOS's setting)")
     ap.add_argument("--device", help=f"evdev node (default: first of {DEVICE_GLOB})")
     ap.add_argument("--state", type=Path, default=STATE_FILE, help="coalesce while this file says game")
     args = ap.parse_args()
@@ -251,7 +251,7 @@ def run(args) -> None:
                 hw_restore()
             time.sleep(0.5)
             continue
-        rate = args.rate or setting_rate()
+        rate = setting_rate() if args.rate is None else args.rate
         if rate <= 0:
             time.sleep(2)
             continue
