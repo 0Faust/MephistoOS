@@ -22,6 +22,7 @@ PxButton {
     readonly property bool hell: Theme.realm === "hell"
     readonly property bool mephistoHearts: Theme.mephisto && !hell && !barInk
     readonly property bool cozyBattery: !mephistoHearts && !hell && !Theme.relic && !barInk && !Theme.zine
+    readonly property bool heartsRow: !mephistoHearts && !cozyBattery
     readonly property bool mephistoAnim: mephistoHearts && Config.appearance.mephistoAnim !== false && !Motion.still
     readonly property real mephistoPs: Theme.artScaleV5(Screen.devicePixelRatio)
     readonly property int mephistoHeartW: Math.round(28 * mephistoPs)
@@ -30,6 +31,8 @@ PxButton {
     readonly property int mephistoRuneH: Math.round(26 * mephistoPs)
     property int mephistoTick: 0
     property int energyTick: 0
+    property bool pulseUp: false
+    property bool blinkDim: false
     readonly property bool energyAnim: cozyBattery && (Power.charging || root.low) && !Motion.still
     readonly property bool low: Power.discharging && Power.percent <= Config.power.lowAt
     readonly property bool blink: Power.discharging && Power.percent <= Config.power.veryLowAt && !Motion.calm
@@ -123,7 +126,7 @@ PxButton {
             width: Theme.u * 19
             height: Theme.u * 9
             anchors.verticalCenter: parent.verticalCenter
-            opacity: root.blink ? blinker.value : 1
+            opacity: root.blink && root.blinkDim ? 0.25 : 1
 
             // Left outer stepped metallic terminal cap
             Rectangle {
@@ -181,11 +184,6 @@ PxButton {
                             width: parent ? Math.max(1, (parent.width - 3) / 4) : 0
                             height: parent ? parent.height : 0
                             color: surge ? "#ffffff" : !lit ? Theme.mix(Theme.sunken, Theme.face, 0.24) : root.low ? (warnPulse ? Qt.lighter(Theme.danger, 1.25) : Theme.danger) : Theme.mix(Theme.accent, "#ffffff", (index / 3) * 0.20)
-                            Behavior on color {
-                                ColorAnimation {
-                                    duration: Motion.ms(140)
-                                }
-                            }
                             Rectangle {
                                 visible: eCell.lit || eCell.surge
                                 width: parent.width
@@ -248,19 +246,19 @@ PxButton {
         }
         PxHearts {
             id: hearts
-            visible: !root.mephistoHearts && !root.cozyBattery
+            visible: root.heartsRow
             anchors.verticalCenter: parent.verticalCenter
             count: 5
             pixel: Math.max(1, Theme.u - 1)
             value: Power.percent / 100
             icon: root.hell ? "coal" : "heart"
             fill: root.low ? Theme.danger : root.hell ? Theme.hellAccent : root.barInk ? Theme.hellBarIcon : Theme.accent
-            opacity: root.blink ? blinker.value : 1
-            scale: Power.charging && !Motion.still ? pulse.value : 1
+            opacity: root.blink && root.blinkDim ? 0.25 : 1
+            scale: root.pulseUp ? 1.08 : 1
         }
         PxIcon {
             id: bolt
-            visible: !root.mephistoHearts && !root.cozyBattery && (Power.charging || Power.holding)
+            visible: root.heartsRow && (Power.charging || Power.holding)
             anchors.verticalCenter: parent.verticalCenter
             name: "bolt"
             pixel: Math.max(1, Theme.u - 1)
@@ -291,65 +289,31 @@ PxButton {
         running: root.mephistoAnim && root.visible
         onTriggered: root.mephistoTick = (root.mephistoTick + 1) % 28
     }
-    // Cozy Energy Core Capsule animation driver (charging wave + low pulse, 0% idle CPU when discharging normally)
+    // Cozy Energy Core Capsule animation driver: small discrete steps, so one charging
+    // icon does not repaint the whole bar at the display refresh rate (0% when discharging normally)
     Timer {
-        interval: Power.charging ? 180 : 420
+        interval: Power.charging ? 300 : 500
         repeat: true
         running: root.energyAnim && root.visible
         onTriggered: root.energyTick = (root.energyTick + 1) % 24
     }
-    // the hearts beat while charging, blink when it is very low (calm motion: neither)
-    QtObject {
-        id: pulse
-        property real value: 1
-    }
-    SequentialAnimation {
-        running: !root.mephistoHearts && Power.charging && !Motion.still && root.visible
-        loops: Animation.Infinite
+    // the hearts pulse in steps while charging and blink in steps when very low;
+    // calm motion has neither, and Mephisto's hearts have their own timer above
+    Timer {
+        interval: 360
+        repeat: true
+        running: root.heartsRow && Power.charging && !Motion.calm && root.visible
         onRunningChanged: if (!running)
-            pulse.value = 1
-        NumberAnimation {
-            target: pulse
-            property: "value"
-            to: 1.12
-            duration: 260
-            easing.type: Easing.OutQuad
-        }
-        NumberAnimation {
-            target: pulse
-            property: "value"
-            to: 1
-            duration: 420
-            easing.type: Easing.InQuad
-        }
-        PauseAnimation {
-            duration: 1300
-        }
+            root.pulseUp = false
+        onTriggered: root.pulseUp = !root.pulseUp
     }
-    QtObject {
-        id: blinker
-        property real value: 1
-    }
-    SequentialAnimation {
-        running: root.blink && root.visible
-        loops: Animation.Infinite
+    Timer {
+        interval: 850
+        repeat: true
+        running: !root.mephistoHearts && root.blink && root.visible
         onRunningChanged: if (!running)
-            blinker.value = 1
-        NumberAnimation {
-            target: blinker
-            property: "value"
-            to: 0.25
-            duration: 500
-        }
-        NumberAnimation {
-            target: blinker
-            property: "value"
-            to: 1
-            duration: 500
-        }
-        PauseAnimation {
-            duration: 700
-        }
+            root.blinkDim = false
+        onTriggered: root.blinkDim = !root.blinkDim
     }
 
     // built when the pointer comes to the button, gone a while after it closed (LazyPopup)
