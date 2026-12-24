@@ -1,0 +1,45 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MAMNJSBZYFYMPB0273Y09BE7",
+  "session_id": "7f6cf832-5773-4011-b395-d7fd7223d326",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-24T18:38:58.162629563Z",
+  "branch": "chore/antigravity-setup",
+  "checkpoints_count": 1,
+  "save_step_count": 1,
+  "files_touched": [
+    "shell/config/Theme.qml",
+    "shell/modules/bar/BarContent.qml",
+    "shell/modules/bar/BarItem.qml",
+    "shell/modules/bar/parts/Clock.qml",
+    "shell/modules/bar/parts/Tasks.qml",
+    "shell/widgets/PxWindow.qml"
+  ],
+  "agent": "Antigravity",
+  "model": "gemini-4-neon-medium",
+  "turn_id": "e3e47d64e00c",
+  "session_token_usage": {
+    "input_tokens": 10028683,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 308178374,
+    "output_tokens": 850889,
+    "api_call_count": 1067
+  },
+  "redaction": {
+    "replacements": 41,
+    "layers": {
+      "betterleaks": 1,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 1,
+      "credentialed_uri": 0,
+      "entropy": 40,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 124
+  }
+}
