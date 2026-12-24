@@ -20,14 +20,16 @@ Item {
     readonly property string icon: "note"
     readonly property string text: ""
     readonly property bool barOpen: TyperNotes.editorOpen
+    // Classic dark: one framed key of the bar's grid, like the rest of the controls
+    readonly property bool boxed: Theme.barKeyFrame && !root.barInk
 
-    implicitWidth: Theme.u * 16
-    implicitHeight: Theme.u * 14
+    implicitWidth: boxed ? Theme.fit(15) : Theme.u * 16
+    implicitHeight: boxed ? Theme.fit(15) : Theme.u * 14
 
     PxButton {
         id: hot
         anchors.fill: parent
-        flat: true
+        flat: !root.boxed
         compact: true
         checked: TyperNotes.editorOpen
         icon: root.icon

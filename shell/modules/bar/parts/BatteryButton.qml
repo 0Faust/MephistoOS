@@ -7,8 +7,8 @@ import qs.widgets
 import qs.modules.bar
 
 // The laptop's battery on the bar as hit points: five hearts (coals while the demon rules,
-// Theme.realm), pulsing while it charges, red and blinking low. The percentage next to them
-// when asked (Settings → Battery), always in the tooltip and the panel. The panel: the charge,
+// Theme.realm), pulsing while it charges, red and blinking low. The percentage takes their place
+// while the pointer rests on the key when asked (Settings → Battery); always in the tooltip and the panel. The panel: the charge,
 // the time left, the battery's wear, the power profile, the eco mode and the charge limit.
 // Shown only where there is a laptop battery (BarItem).
 PxButton {
@@ -39,19 +39,22 @@ PxButton {
     readonly property bool saver: Power.profilesAvailable && Power.profile === "power-saver"
 
     compact: true
-    flat: true
+    flat: !Theme.barKeyFrame
     icon: ""
     text: ""
     checked: pop.visible
-    implicitWidth: (mephistoHearts ? mephistoRow.width : cozyBattery ? cozyBatt.width : hearts.width) + (pct.visible ? pct.implicitWidth + Theme.u * 2 : 0) + (!mephistoHearts && bolt.visible ? bolt.width + Theme.u * 2 : 0) + (mephistoHearts && mephistoRune.visible ? mephistoRune.width + Theme.u : 0) + (!mephistoHearts && saverIco.visible ? saverIco.width + Theme.u * 2 : 0) + (hpad >= 0 ? hpad : Theme.u * 6)
+    // the key keeps the glyphs' width: the hovered percentage is drawn in the same place, so the bar doesn't shift
+    implicitWidth: Math.max(icons.implicitWidth, pct.implicitWidth) + (hpad >= 0 ? hpad : Theme.u * 6)
     onClicked: pop.toggle()
     onMiddleClicked: if (Power.profilesAvailable)
         Power.setProfile(root.saver ? "balanced" : "power-saver")
     onRightClicked: Power.toggleEco()
 
     Row {
+        id: icons
         anchors.centerIn: parent
         spacing: Theme.u * 2
+        opacity: pct.visible ? 0 : 1
         // MephistoOS: 5 Thorny Soul-Hearts (22x24 GPU sprite sheet, 8 frames) + animated S-rune charging sigil
         Row {
             id: mephistoRow
@@ -273,14 +276,14 @@ PxButton {
             pixel: Math.max(1, Theme.u - 1)
             fill3: root.barInk ? Theme.hellAccent : Theme.accent2
         }
-        PxText {
-            id: pct
-            visible: Config.power.barPercent
-            anchors.verticalCenter: parent.verticalCenter
-            text: Power.percent + "%"
-            kind: "body"
-            color: root.low ? Theme.danger : root.barInk ? Theme.hellText : Theme.text
-        }
+    }
+    PxText {
+        id: pct
+        visible: Config.power.barPercent && root.hovered
+        anchors.centerIn: parent
+        text: Power.percent + "%"
+        kind: "tiny"
+        color: root.low ? Theme.danger : root.barInk ? Theme.hellText : Theme.text
     }
     // MephistoOS thorny-heart animation driver (fast magma surge while charging, calm slow breath at rest, 0% when off)
     Timer {

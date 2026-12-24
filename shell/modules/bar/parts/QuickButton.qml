@@ -11,7 +11,7 @@ PxButton {
     readonly property string barTip: I18n.t("Быстрые настройки (громкость, питание, эффекты)", "Quick Settings (volume, power, GPU effects)")
 
     compact: true
-    flat: Theme.hell || Theme.relic || Theme.mephisto || Theme.zine
+    flat: !Theme.barKeyFrame
     quietChecked: true
     icon: "sparkle"
     checked: pop.visible

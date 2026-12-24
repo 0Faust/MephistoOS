@@ -15,7 +15,7 @@ PxButton {
 
     Accessible.name: tray ? (tray.tooltipTitle || tray.title || tray.id) : ""
     compact: true
-    flat: true
+    flat: !Theme.barKeyFrame
     implicitWidth: implicitHeight
     checked: menu.visible
     TintedImage {

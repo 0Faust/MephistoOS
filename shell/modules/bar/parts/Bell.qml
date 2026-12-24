@@ -20,7 +20,7 @@ PxButton {
 
     readonly property bool mephistoIcon: Theme.mephisto && !barInk
     compact: true
-    flat: true
+    flat: !Theme.barKeyFrame
     icon: mephistoIcon ? "" : (Config.notifications.dnd ? "bellOff" : "bell")
     // unread ones: a dot in the key's corner, not the count (80 and 2 read the same — something
     // is waiting); the list itself is in the panel the click opens. The hell bar keeps the count.

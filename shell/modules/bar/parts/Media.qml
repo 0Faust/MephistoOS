@@ -12,33 +12,44 @@ Row {
     property bool showTitle: true
     // the hell bar (BarItem): its buttons and words in the circle's colours
     property bool barInk: false
+    // full song name in the bar's tooltip; the bar itself keeps a short, elided title
+    readonly property string trackText: player ? Lyrics.title + (Lyrics.artist ? " — " + Lyrics.artist : "") : ""
+    readonly property string barTip: trackText
     readonly property var player: Lyrics.player
+    // Classic dark: the same framed key as the rest of the bar's controls
+    readonly property bool boxed: Theme.barKeyFrame && !root.barInk
 
     visible: !!player && Lyrics.title !== "" && Config.bar.showMedia
     spacing: Theme.u * 2
 
     PxButton {
         compact: true
-        flat: true
+        flat: !root.boxed
+        width: root.boxed ? root.height : implicitWidth
+        height: root.boxed ? root.height : implicitHeight
         barInk: root.barInk
         icon: "prev"
-        iconPixel: Math.max(1, Theme.u - 1)
+        iconPixel: Theme.u
         onClicked: root.player.previous()
     }
     PxButton {
         compact: true
-        flat: true
+        flat: !root.boxed
+        width: root.boxed ? root.height : implicitWidth
+        height: root.boxed ? root.height : implicitHeight
         barInk: root.barInk
         icon: root.player && root.player.isPlaying ? "pause" : "play"
-        iconPixel: Math.max(1, Theme.u - 1)
+        iconPixel: Theme.u
         onClicked: root.player.togglePlaying()
     }
     PxButton {
         compact: true
-        flat: true
+        flat: !root.boxed
+        width: root.boxed ? root.height : implicitWidth
+        height: root.boxed ? root.height : implicitHeight
         barInk: root.barInk
         icon: "next"
-        iconPixel: Math.max(1, Theme.u - 1)
+        iconPixel: Theme.u
         onClicked: root.player.next()
     }
     Item {
@@ -48,7 +59,7 @@ Row {
         PxIcon {
             id: note
             name: "music"
-            pixel: Math.max(1, Theme.u - 1)
+            pixel: Theme.u
             ink: root.barInk ? Theme.hellBarIcon : Theme.dark ? Theme.text : Theme.edge
             palette: root.barInk ? ({
                     "o": "none",
@@ -62,7 +73,7 @@ Row {
             anchors.leftMargin: Theme.u * 3
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            text: Lyrics.title + (Lyrics.artist ? " — " + Lyrics.artist : "")
+            text: root.trackText
             elide: Text.ElideRight
             color: root.barInk ? Theme.hellText : Theme.text
         }

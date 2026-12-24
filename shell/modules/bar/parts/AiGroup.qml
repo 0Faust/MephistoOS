@@ -33,7 +33,7 @@ PxButton {
     Accessible.description: plugins.map(p => shortName(p)).join(", ")
 
     compact: true
-    flat: true
+    flat: !Theme.barKeyFrame
     icon: "bot"
     iconSource: Theme.mephisto && !barInk ? Qt.resolvedUrl("../../../assets/mephisto/tray/ai_daemon.png") : ""
     text: !vertical && plugins.length > 1 ? String(plugins.length) : ""

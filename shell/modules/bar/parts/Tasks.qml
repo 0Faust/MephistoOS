@@ -437,10 +437,10 @@ Item {
                     // Cozy active window indicator pip (top + bottom accent glow, matching approved taskbar reference)
                     Rectangle {
                         visible: !Theme.mephisto && !Theme.relic && !Theme.hell && !Theme.zine && !root.barInk && !btn.ghost && btn.checked
-                        width: root.vertical ? Theme.u : Math.max(Theme.u * 4, Math.round(btn.width * 0.45))
-                        height: root.vertical ? Math.max(Theme.u * 4, Math.round(btn.height * 0.45)) : Theme.u
-                        x: root.vertical ? 1 : Math.round((btn.width - width) / 2)
-                        y: root.vertical ? Math.round((btn.height - height) / 2) : btn.height - Theme.u
+                        width: root.vertical ? Theme.u : Math.max(Theme.u * 4, Math.round(btn.width * 0.38))
+                        height: root.vertical ? Math.max(Theme.u * 4, Math.round(btn.height * 0.38)) : Theme.u
+                        x: root.vertical ? Theme.u * 3 : Math.round((btn.width - width) / 2)
+                        y: root.vertical ? Math.round((btn.height - height) / 2) : btn.height - Theme.u * 3
                         color: Theme.accent
                     }
                     // Noble forged-iron socket for Mephisto task buttons (matches Start button, no loud orange box)
@@ -586,7 +586,7 @@ Item {
                         id: ico
                         x: (root.labels ? Theme.u * 4 : (btn.width - width) / 2) + ((btn.bare ? btn.pressed : btn.down) && !root.barInk ? Theme.u : 0)
                         anchors.verticalCenter: parent ? parent.verticalCenter : undefined
-                        anchors.verticalCenterOffset: (btn.down && !root.barInk ? Theme.u : 0) - (root.pixelTasks && btn.group && !root.labels ? Theme.u * 2 : 0)
+                        anchors.verticalCenterOffset: ((root.pixelTasks ? btn.pressed : btn.down) && !root.barInk ? Theme.u : 0) - (root.pixelTasks && btn.group && !root.labels ? Theme.u * 2 : 0)
                         appId: btn.win ? btn.win.app_id || "" : btn.appKey
                         pid: btn.win ? btn.win.pid || 0 : 0
                         size: root.labels ? Theme.u * 8 : Math.max(Theme.u * 8, btn.height - Theme.u * 6)
@@ -601,7 +601,7 @@ Item {
                         anchors.right: parent.right
                         anchors.rightMargin: closeX.visible ? closeX.width + Theme.u * 4 : Theme.u * 4
                         anchors.verticalCenter: parent.verticalCenter
-                        anchors.verticalCenterOffset: btn.down && !root.barInk ? Theme.u : 0
+                        anchors.verticalCenterOffset: (root.pixelTasks ? btn.pressed : btn.down) && !root.barInk ? Theme.u : 0
                         text: btn.title
                         elide: Text.ElideRight
                         font.bold: btn.checked
