@@ -27,8 +27,6 @@ Item {
     readonly property bool above: BarLayout.edge === "bottom"
     readonly property bool hellInk: BarLayout.hell
     readonly property bool pixelBar: above && !vertical && !hellInk && Config.settingsUi.skin === "classic"
-    // Classic taskbar: each zone in its own recessed tray, a divider after Start
-    readonly property bool trays: pixelBar && Theme.classicDark
     // where a section's widgets really are, in its own coordinates: [from, to] or null (a
     // stretched "Windows" counts as wide as its buttons)
     function usedRange(sec) {
@@ -196,17 +194,8 @@ Item {
         readonly property bool centered: Config.bar.taskbarAlign === "center"
 
         // Classic: soft translucent grouping well behind the right-side tray and clock
-        // Classic: the tray + clock on a recessed plate
-        TrayWell {
-            visible: root.trays && right.visible && right.width > 0
-            x: right.x - Theme.u * 2
-            anchors.verticalCenter: right.verticalCenter
-            width: right.width + Theme.u * 4
-            height: root.itemHeight
-            z: -1
-        }
         Rectangle {
-            visible: !Theme.relic && !Theme.mephisto && !Theme.zine && !root.hellInk && right.visible && right.width > 0 && !root.trays
+            visible: !Theme.relic && !Theme.mephisto && !Theme.zine && !root.hellInk && right.visible && right.width > 0
             x: right.x - Theme.u * 2
             anchors.verticalCenter: right.verticalCenter
             width: right.width + Theme.u * 4

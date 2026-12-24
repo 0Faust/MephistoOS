@@ -89,8 +89,7 @@ Item {
             text: I18n.locale.toString(clock.date, I18n.english ? "ddd, MMM d" : "ddd d MMM")
             kind: "tiny"
             dim: !(Theme.relic && !root.barInk)
-            // the date reads at near-normal brightness (halfway between the dim and the full text)
-            color: root.barInk ? Theme.hellTextDim : Theme.relic ? Theme.relicInkDim : Theme.classicDark ? Theme.mix(Theme.textDim, Theme.text, 0.55) : Theme.textDim
+            color: root.barInk ? Theme.hellTextDim : Theme.relic ? Theme.relicInkDim : Theme.textDim
         }
     }
 

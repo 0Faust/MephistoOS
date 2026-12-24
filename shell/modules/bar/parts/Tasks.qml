@@ -32,8 +32,6 @@ Item {
     property bool barInk: false
     property bool pixelBar: false
     readonly property bool pixelTasks: !barInk && pixelBar
-    // the classic taskbar's trays (BarContent.trays): flat buttons, the focused one a soft plate with an accent mark
-    readonly property bool trays: pixelTasks && Theme.classicDark
     readonly property var ws: Niri.activeWorkspace(screenName)
     // the windows of the desktop in front, and the ones minimized on this screen (dimmed, a click
     // brings one back — as Windows' taskbar keeps them); in Desktop every desk's of this screen;
@@ -434,7 +432,6 @@ Item {
                     height: root.vertical ? root.cellH : flick.height
                     barInk: root.barInk
                     flat: Theme.mephisto && !root.barInk
-                    flatChrome: root.trays
                     quietChecked: !Theme.mephisto && !Theme.relic && !Theme.hell && !Theme.zine
                     checked: !!win && win.is_focused
                     // Cozy active window indicator pip (top + bottom accent glow, matching approved taskbar reference)
@@ -443,7 +440,7 @@ Item {
                         width: root.vertical ? Theme.u : Math.max(Theme.u * 4, Math.round(btn.width * 0.45))
                         height: root.vertical ? Math.max(Theme.u * 4, Math.round(btn.height * 0.45)) : Theme.u
                         x: root.vertical ? 1 : Math.round((btn.width - width) / 2)
-                        y: root.vertical ? Math.round((btn.height - height) / 2) : btn.height - Theme.u * (root.trays ? 2 : 1)
+                        y: root.vertical ? Math.round((btn.height - height) / 2) : btn.height - Theme.u
                         color: Theme.accent
                     }
                     // Noble forged-iron socket for Mephisto task buttons (matches Start button, no loud orange box)
