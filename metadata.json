@@ -3,7 +3,7 @@
   "checkpoint_id": "01MAMNHMG0HXE6W20HMGPTN71W",
   "strategy": "manual-commit",
   "branch": "chore/antigravity-setup",
-  "checkpoints_count": 4,
+  "checkpoints_count": 13,
   "files_touched": [
     "shell/tests/test_repo_invariants.py"
   ],
@@ -31,22 +31,28 @@
       "transcript": "/3/full.jsonl",
       "content_hash": "/3/content_hash.txt",
       "prompt": "/3/prompt.txt"
+    },
+    {
+      "metadata": "/4/metadata.json",
+      "transcript": "/4/full.jsonl",
+      "content_hash": "/4/content_hash.txt",
+      "prompt": "/4/prompt.txt"
     }
   ],
   "token_usage": {
-    "input_tokens": 66291,
+    "input_tokens": 623849,
     "cache_creation_tokens": 0,
-    "cache_read_tokens": 295867,
-    "output_tokens": 8057,
-    "api_call_count": 11
+    "cache_read_tokens": 15979196,
+    "output_tokens": 73804,
+    "api_call_count": 81
   },
   "redaction": {
-    "replacements": 54,
+    "replacements": 57,
     "layers": {
-      "betterleaks": 1,
+      "betterleaks": 3,
       "connection_string": 0,
       "credential_key": 0,
-      "credential_value": 1,
+      "credential_value": 2,
       "credentialed_uri": 0,
       "entropy": 53,
       "key_context": 0,
