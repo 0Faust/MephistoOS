@@ -3,7 +3,7 @@
   "checkpoint_id": "01MAMNHMG0HXE6W20HMGPTN71W",
   "strategy": "manual-commit",
   "branch": "chore/antigravity-setup",
-  "checkpoints_count": 13,
+  "checkpoints_count": 14,
   "files_touched": [
     "shell/tests/test_repo_invariants.py"
   ],
@@ -37,6 +37,12 @@
       "transcript": "/4/full.jsonl",
       "content_hash": "/4/content_hash.txt",
       "prompt": "/4/prompt.txt"
+    },
+    {
+      "metadata": "/5/metadata.json",
+      "transcript": "/5/full.jsonl",
+      "content_hash": "/5/content_hash.txt",
+      "prompt": ""
     }
   ],
   "token_usage": {
