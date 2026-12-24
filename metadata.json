@@ -3,7 +3,7 @@
   "checkpoint_id": "01MAMNJSBZYFYMPB0273Y09BE7",
   "strategy": "manual-commit",
   "branch": "chore/antigravity-setup",
-  "checkpoints_count": 12,
+  "checkpoints_count": 13,
   "files_touched": [
     "shell/config/Theme.qml",
     "shell/modules/bar/BarContent.qml",
@@ -38,6 +38,12 @@
       "transcript": "/3/full.jsonl",
       "content_hash": "/3/content_hash.txt",
       "prompt": "/3/prompt.txt"
+    },
+    {
+      "metadata": "/4/metadata.json",
+      "transcript": "/4/full.jsonl",
+      "content_hash": "/4/content_hash.txt",
+      "prompt": ""
     }
   ],
   "redaction": {
