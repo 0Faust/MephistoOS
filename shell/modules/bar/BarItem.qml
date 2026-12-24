@@ -96,6 +96,15 @@ Loader {
         return true;
     }
 
+    // Classic taskbar trays: workspaces and windows each on a recessed plate (TrayWell)
+    TrayWell {
+        z: -2
+        visible: !!root.bar && root.bar.trays && (root.wid === "workspaces" || root.wid === "tasks")
+        x: -Theme.u
+        width: (root.wid === "tasks" && !!root.item && root.item.naturalWidth !== undefined ? Math.min(root.width, root.item.naturalWidth) : root.width) + Theme.u * 2
+        height: root.height
+    }
+
     // the hell bar's one rule for the plates of a state, for widgets that don't draw it
     // themselves (PxButton does, barInk): the pointer on it → hellBarHover, open or on (the
     // widget's `barOpen`) → hellBarActive; as tall as the cell

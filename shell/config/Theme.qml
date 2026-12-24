@@ -173,35 +173,91 @@ Singleton {
                 title2: spot
             });
         }
-        const floor = Qt.color(isDark ? "#12141a" : "#fffdf8");
-        const ink = Qt.color(isDark ? "#fafafa" : "#202126");
-        const faceCol = mix(floor, seed, 0.12);
-        const faceAltCol = mix(floor, seed, 0.2);
-        // WCAG 2.1 contrast guarantee: lift foreground toward ink until ratio >= minRatio
-        const ensureContrast = (fg, bg, minRatio) => {
+        if (!root.classicSkin) {
+            const floor = Qt.color("#12141a");
+            const ink = Qt.color("#fafafa");
+            const faceCol = mix(floor, seed, 0.12);
+            const faceAltCol = mix(floor, seed, 0.2);
+            const ensureContrast = (fg, bg, minRatio) => {
+                let col = Qt.color(fg);
+                const target = Qt.color("#ffffff");
+                for (let i = 0; i < 14 && _mephistoContrast(col, bg) < minRatio; i++)
+                    col = mix(col, target, 0.14);
+                return col;
+            };
+            const a = ensureContrast(mix(seed, Qt.color("#ffffff"), 0.25), faceCol, 4.5);
+            const rawAccent2 = !root.hell && /^#[0-9a-f]{6}$/i.test(Config.appearance.customAccent2 || "")
+                ? Qt.color(Config.appearance.customAccent2)
+                : mix(a, ink, 0.35);
+            const a2 = ensureContrast(rawAccent2, faceCol, 4.5);
+            const textCol = ensureContrast(ink, faceCol, 7.0);
+            const textDimCol = ensureContrast(mix(ink, faceAltCol, 0.34), faceCol, 4.5);
+            return {
+                desk: hex(mix(floor, seed, 0.06)),
+                face: hex(faceCol),
+                faceAlt: hex(faceAltCol),
+                text: hex(textCol),
+                textDim: hex(textDimCol),
+                accent: hex(a),
+                accent2: hex(a2),
+                title1: hex(a),
+                title2: hex(a)
+            };
+        }
+        const clampHsl = (c, maxSat, minL, maxL) => {
+            const col = Qt.color(c);
+            const h = col.hslHue >= 0 ? col.hslHue : 0;
+            const s = col.hslSaturation < 0.01 ? 0 : Math.min(col.hslSaturation, maxSat);
+            const l = Math.max(minL, Math.min(maxL, col.hslLightness));
+            return Qt.hsla(h, s, l, 1);
+        };
+        const seedSoft = clampHsl(seed, 0.35, 0.35, 0.55);
+        // Calm retro-minimalist charcoal & warm-paper ladder: sunken < desk < face < faceAlt
+        const sunkenCol = mix(Qt.color("#0d0b0d"), seedSoft, 0.045);
+        const deskCol = mix(Qt.color("#131113"), seedSoft, 0.0675);
+        const faceCol = mix(Qt.color("#1b181b"), seedSoft, 0.09);
+        const faceAltCol = mix(Qt.color("#262226"), seedSoft, 0.117);
+        const surfaces = [faceCol, faceAltCol, sunkenCol];
+        const ink = Qt.color("#efeae1");
+        // WCAG 2.1 contrast guarantee across face, faceAlt, and sunken
+        const ensureContrast = (fg, minRatio) => {
             let col = Qt.color(fg);
-            const target = Qt.color(isDark ? "#ffffff" : "#000000");
-            for (let i = 0; i < 14 && _mephistoContrast(col, bg) < minRatio; i++)
-                col = mix(col, target, 0.14);
+            const target = Qt.color("#ffffff");
+            for (let i = 0; i < 18 && surfaces.some(bg => _mephistoContrast(col, bg) < minRatio); i++)
+                col = mix(col, target, 0.12);
             return col;
         };
-        const a = ensureContrast(isDark ? mix(seed, Qt.color("#ffffff"), 0.25) : mix(seed, Qt.color("#161820"), 0.32), faceCol, 4.5);
+        const a = ensureContrast(clampHsl(seed, 0.55, 0.58, 0.68), 4.8);
         const rawAccent2 = !root.hell && /^#[0-9a-f]{6}$/i.test(Config.appearance.customAccent2 || "")
-            ? Qt.color(Config.appearance.customAccent2)
-            : mix(a, ink, 0.35);
-        const a2 = ensureContrast(rawAccent2, faceCol, 4.5);
-        const textCol = ensureContrast(ink, faceCol, 7.0);
-        const textDimCol = ensureContrast(mix(ink, faceAltCol, 0.34), faceCol, 4.5);
+            ? clampHsl(Qt.color(Config.appearance.customAccent2), 0.52, 0.62, 0.74)
+            : mix(a, ink, 0.38);
+        const a2 = ensureContrast(rawAccent2, 5.2);
+        const textCol = ensureContrast(ink, 10.0);
+        const textDimCol = ensureContrast(mix(ink, faceAltCol, 0.42), 4.8);
+        const hiCol = mix(faceAltCol, textCol, 0.18);
+        const loCol = mix(sunkenCol, Qt.color("#000000"), 0.35);
+        const edgeCol = mix(sunkenCol, Qt.color("#000000"), 0.55);
+        const aHex = hex(a);
+        const a2Hex = hex(a2);
+        const sunkenHex = hex(sunkenCol);
+        const textHex = hex(textCol);
+        const textDimHex = hex(textDimCol);
         return {
-            desk: hex(mix(floor, seed, 0.06)),
+            desk: hex(deskCol),
             face: hex(faceCol),
             faceAlt: hex(faceAltCol),
-            text: hex(textCol),
-            textDim: hex(textDimCol),
-            accent: hex(a),
-            accent2: hex(a2),
-            title1: hex(a),
-            title2: hex(a)
+            sunken: sunkenHex,
+            text: textHex,
+            textDim: textDimHex,
+            hi: hex(hiCol),
+            lo: hex(loCol),
+            edge: hex(edgeCol),
+            accent: aHex,
+            accent2: a2Hex,
+            title1: hex(mix(faceAltCol, a, 0.14)),
+            title2: hex(faceAltCol),
+            selectText: _mephistoBestInk(aHex),
+            ansi: [sunkenHex, "#d86c74", "#93b37d", "#d9b571", a2Hex, aHex, "#7bb0a8", textHex, textDimHex, "#e68a91", "#aec99b", "#e8cb8e", a2Hex, aHex, "#99c9c2", "#fffaf0"]
         };
     }
     readonly property var flavors: ({
@@ -652,11 +708,11 @@ Singleton {
         }, fl);
     }
     readonly property var base: mephisto ? mephistoPalette : relic ? relicPalette : baseOf(flavor, dark, night)
-    readonly property color menuSurface: (relic || mephisto) ? face : mix(face, accent, dark ? 0.08 : 0.04)
-    readonly property color menuHeader: (relic || mephisto) ? faceAlt : mix(faceAlt, accent, dark ? 0.16 : 0.10)
-    readonly property color classicTitle1: mix(menuHeader, accent, dark ? 0.16 : 0.10)
+    readonly property color menuSurface: (relic || mephisto) ? face : classicDark ? mix(face, accent, 0.03) : mix(face, accent, dark ? 0.08 : 0.04)
+    readonly property color menuHeader: (relic || mephisto) ? faceAlt : classicDark ? mix(faceAlt, accent, 0.07) : mix(faceAlt, accent, dark ? 0.16 : 0.10)
+    readonly property color classicTitle1: mix(menuHeader, accent, classicDark ? 0.10 : (dark ? 0.16 : 0.10))
     readonly property color classicTitle2: menuHeader
-    readonly property color menuBorder: mephisto ? accent : relic ? relicGold : mix(faceAlt, accent, 0.32)
+    readonly property color menuBorder: mephisto ? accent : relic ? relicGold : classicDark ? mix(hi, accent, 0.22) : mix(faceAlt, accent, 0.32)
 
     // ---- tokens ----
     readonly property color desk: base.desk
@@ -686,6 +742,9 @@ Singleton {
     readonly property color shadow: base.shadow
     // by day the interface is a zine: flat boxes (widgets/PxBox), an outline, a solid shadow
     readonly property bool zine: !night && !relic && !mephisto
+    // the calm charcoal Classic look: Classic skin in the dark, never Relic/Mephisto/hell or Serp
+    readonly property bool classicSkin: Config.ready && Config.settingsUi.skin === "classic" && realm !== "hell" && !hell
+    readonly property bool classicDark: classicSkin && !zine
     readonly property real shadowAlpha: zine ? (dayLook && dayLook.shadowAlpha || 1) : dark ? 0.55 : 0.35
     // the system icon theme changed under a running shell (ThemeExport counts it): image://icon/
     // urls don't name the theme, so the image cache kept handing out the old icons until a

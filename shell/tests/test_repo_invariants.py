@@ -136,6 +136,16 @@ class ScriptsAndPaths(unittest.TestCase):
         self.assertNotIn("onStillChanged", text)
         self.assertRegex(text, r"onSettingStillChanged:\s*if \(Config\.ready")
 
+    def test_classic_night_redesign_stays_in_classic(self):
+        # The charcoal palette, trays and matte controls must not leak into other skins/realms.
+        theme = (SHELL / "config/Theme.qml").read_text(encoding="utf-8")
+        self.assertIn('classicSkin: Config.ready && Config.settingsUi.skin === "classic" && realm !== "hell" && !hell', theme)
+        self.assertIn("classicDark: classicSkin && !zine", theme)
+        self.assertIn("if (!root.classicSkin) {", theme)
+        for rel in ("modules/bar/BarContent.qml", "modules/bar/parts/Tasks.qml", "modules/bar/parts/Clock.qml", "widgets/PxWindow.qml"):
+            self.assertIn("Theme.classicDark", (SHELL / rel).read_text(encoding="utf-8"), rel)
+        self.assertIn("classicCozy", (SHELL / "widgets/PxButton.qml").read_text(encoding="utf-8"))
+
     def test_no_legacy_angelos_user_data_paths(self):
         # MephistoOS keeps its config/state/cache/data in *mephistoos dirs. The legacy
         # angelos paths below are only allowed where the code intentionally reads or

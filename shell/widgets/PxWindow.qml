@@ -61,28 +61,28 @@ Item {
         prominent: root.active && (!root.compact || root.relic)
         outline: true
         hell: root.hell
-        color: root.hell && root.bodyColor.a > 0 ? Theme.hellPanel : root.relic ? Theme.desk : root.cozy && root.bodyColor.a > 0 ? Qt.alpha(Theme.mix(Theme.face, Theme.hi, 0.24), Math.max(0.92, root.bodyColor.a)) : root.bodyColor
+        color: root.hell && root.bodyColor.a > 0 ? Theme.hellPanel : root.relic ? Theme.desk : root.cozy && root.bodyColor.a > 0 ? (Theme.classicDark ? Qt.alpha(Theme.face, Math.max(0.94, root.bodyColor.a)) : Qt.alpha(Theme.mix(Theme.face, Theme.hi, 0.24), Math.max(0.92, root.bodyColor.a))) : root.bodyColor
         edgeColor: root.hell ? Theme.hellEdge : Theme.edge
         hiColor: root.hell ? Theme.hellHi : Theme.hi
         loColor: root.hell ? Theme.hellLo : Theme.lo
         shadow: root.shadow
         shadowColor: root.hell ? Qt.alpha(Theme.shadow, Theme.shadowAlpha) : Theme.popShadow
     }
-    // Cozy stepped-corner Classic desktop widgets & popups: crisp 4-sided inner bevel rim + smooth matte depth gradient
+    // Cozy stepped-corner Classic desktop widgets & popups: crisp 4-sided matte inner rim
     PxBox {
         visible: root.cozy && root.cornerStep > 0 && frame.visible && root.width > Theme.u * 12
         cornerStep: Math.max(Theme.u, root.cornerStep - Math.max(1, Theme.u / 2))
         outline: true
         flat: true
         color: Qt.rgba(0, 0, 0, 0)
-        edgeColor: Qt.alpha(Theme.mix(Theme.hi, Theme.text, root.active ? 0.32 : 0.14), root.active ? 0.58 : 0.32)
+        edgeColor: Theme.classicDark ? Qt.alpha(Theme.hi, root.active ? 0.48 : 0.24) : Qt.alpha(Theme.mix(Theme.hi, Theme.text, root.active ? 0.32 : 0.14), root.active ? 0.58 : 0.32)
         anchors {
             fill: parent
             margins: Theme.u
         }
     }
     Rectangle {
-        visible: root.cozy && frame.visible && root.bodyColor.a > 0 && root.width >= 48 && root.height >= 40
+        visible: root.cozy && !Theme.classicDark && frame.visible && root.bodyColor.a > 0 && root.width >= 48 && root.height >= 40
         anchors {
             fill: parent
             margins: Theme.u * 3
@@ -118,19 +118,19 @@ Item {
         y: root.mephisto ? root.mephistoInset : root.cozy ? Theme.u * 2 : frame.inset + Theme.u * (root.gilded ? 4 : 1) + (widgetFrame9Slice.visible ? Theme.u * (root.gilded ? 3 : 2) : 0)
         width: root.width - 2 * x
         height: root.titleHeight
-        color: widgetFrame9Slice.visible ? Qt.rgba(0, 0, 0, 0) : root.hell ? (root.active ? Theme.mix(Theme.hellFaceAlt, Theme.hellRim, 0.25) : Theme.hellFace) : root.mephisto ? (root.active ? "#25191b" : "#1c1416") : root.relic ? (root.active ? (Theme.relicDark ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.22) : Theme.title1) : Theme.face) : root.cozy ? Theme.mix(Theme.faceAlt, Theme.accent, root.active ? 0.18 : 0.06) : root.active ? (root.zine ? Theme.title1 : Theme.menuHeader) : Theme.faceAlt
+        color: widgetFrame9Slice.visible ? Qt.rgba(0, 0, 0, 0) : root.hell ? (root.active ? Theme.mix(Theme.hellFaceAlt, Theme.hellRim, 0.25) : Theme.hellFace) : root.mephisto ? (root.active ? "#25191b" : "#1c1416") : root.relic ? (root.active ? (Theme.relicDark ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.22) : Theme.title1) : Theme.face) : root.cozy ? Theme.mix(Theme.faceAlt, Theme.accent, root.active ? (Theme.classicDark ? 0.10 : 0.18) : (Theme.classicDark ? 0.03 : 0.06)) : root.active ? (root.zine ? Theme.title1 : Theme.menuHeader) : Theme.faceAlt
         // Relic: crimson-to-obsidian (dark) or calm vellum-stone (light); Classic: subtle accent-tinted header gradient
         gradient: (root.relic && root.active && !widgetFrame9Slice.visible)
             ? (Theme.relicDark ? relicGrad : relicLightGrad)
             : (!root.relic && !root.mephisto && !root.hell && !root.zine && !root.cozy && root.active && !widgetFrame9Slice.visible)
                 ? classicGrad
                 : null
-        // Crisp 1u top accent highlight on active Classic windows (wallpaper-adaptive)
+        // Crisp top accent hairline on active Classic windows (wallpaper-adaptive)
         Rectangle {
             visible: !root.relic && !root.mephisto && !root.hell && !root.zine && root.active && root.titleRow && !widgetFrame9Slice.visible
-            height: Math.max(1, Theme.u / 2)
-            color: root.cozy ? Theme.mix(Theme.hi, Theme.accent, 0.45) : Theme.accent
-            opacity: root.cozy ? 0.9 : 0.85
+            height: Theme.classicDark ? Math.max(1, Math.round(Theme.u / 2)) : Math.max(1, Theme.u / 2)
+            color: root.cozy ? Theme.mix(Theme.hi, Theme.accent, Theme.classicDark ? 0.40 : 0.45) : Theme.accent
+            opacity: Theme.classicDark ? (root.cozy ? 0.72 : 0.65) : (root.cozy ? 0.9 : 0.85)
             anchors {
                 left: parent.left
                 right: parent.right
