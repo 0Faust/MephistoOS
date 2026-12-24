@@ -57,6 +57,7 @@ Singleton {
     property alias desktop10Wall: adapter.desktop10Wall
     // The sacred/infernal pixel skin is opt-in; switching back never edits appearance.iconStyle.
     readonly property bool relicSkin: ready && settingsUi.skin === "relic"
+    readonly property bool classic2Skin: ready && settingsUi.skin === "classic2"
     readonly property bool mephistoSkin: ready && settingsUi.skin === "mephisto"
     readonly property bool serpSkin: ready && settingsUi.skin === "serp"
     property alias y2k: adapter.y2k
