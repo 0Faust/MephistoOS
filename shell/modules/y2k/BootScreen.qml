@@ -138,10 +138,20 @@ Scope {
                 id: coverProbe
             }
 
+            readonly property bool classicBoot: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine
+
+            // Classic 16-bit Cozy CRT Desk boot sequence
+            ClassicBoot {
+                anchors.fill: parent
+                visible: Shell.bootOpen && win.classicBoot
+                opacity: root.p < 0.9 ? 1 : Math.max(0, 1 - (root.p - 0.9) * 10)
+                p: root.p
+            }
+
             // fade out at the very end
             Item {
                 anchors.fill: parent
-                visible: Shell.bootOpen
+                visible: Shell.bootOpen && !win.classicBoot
                 opacity: root.p < 0.9 ? 1 : Math.max(0, 1 - (root.p - 0.9) * 10)
 
                 // CRT scanlines
