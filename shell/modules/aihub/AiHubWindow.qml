@@ -55,14 +55,44 @@ Scope {
 
             PxBox {
                 id: sheet
+                readonly property bool cozySheet: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
                 anchors.centerIn: parent
                 width: Math.min(parent.width - win.u * 16, win.u * 460)
                 height: Math.min(parent.height - win.u * 20, win.u * 290)
+                flat: cozySheet
+                outline: !cozySheet
                 prominent: Theme.relic
                 shadow: true
                 focus: true
                 transform: Translate {
                     id: sheetSlide
+                }
+                BorderImage {
+                    visible: sheet.cozySheet
+                    anchors.fill: parent
+                    source: visible ? Qt.resolvedUrl("../../assets/classic/window_frame.png") : ""
+                    horizontalTileMode: BorderImage.Stretch
+                    verticalTileMode: BorderImage.Stretch
+                    smooth: false
+                    asynchronous: true
+                    border {
+                        left: 8
+                        right: 8
+                        top: 8
+                        bottom: 8
+                    }
+                    Image {
+                        source: parent.visible ? Qt.resolvedUrl("../../assets/classic/surface_grain.png") : ""
+                        sourceSize: Qt.size(16, 16)
+                        fillMode: Image.Tile
+                        smooth: false
+                        mipmap: false
+                        opacity: 0.72
+                        anchors {
+                            fill: parent
+                            margins: 5
+                        }
+                    }
                 }
 
                 Image {
