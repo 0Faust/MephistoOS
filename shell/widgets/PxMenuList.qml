@@ -208,8 +208,41 @@ Item {
         shadowColor: list.t.shadowColor
         shadowSize: Theme.u * list.t.shadowU
 
+        // Classic 16-bit Pixelorama 9-slice menu frame + subtle top accent hairline
+        BorderImage {
+            visible: frame.cozyMenu && Theme.dark
+            source: visible ? Qt.resolvedUrl("../assets/classic/window_frame.png") : ""
+            horizontalTileMode: BorderImage.Stretch
+            verticalTileMode: BorderImage.Stretch
+            smooth: false
+            asynchronous: true
+            z: -1
+            anchors {
+                fill: parent
+                margins: -frame.inset
+            }
+            border {
+                left: 8
+                right: 8
+                top: 8
+                bottom: 8
+            }
+            Rectangle {
+                height: 1
+                color: Theme.accent
+                opacity: 0.45
+                anchors {
+                    left: parent.left
+                    right: parent.right
+                    top: parent.top
+                    leftMargin: 3
+                    rightMargin: 3
+                    topMargin: 2
+                }
+            }
+        }
         PxBox {
-            visible: frame.cozyMenu
+            visible: frame.cozyMenu && !Theme.dark
             cornerStep: Theme.u
             outline: true
             flat: true
