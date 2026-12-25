@@ -48,6 +48,7 @@ Scope {
                 readonly property point origin: Qt.point(scope.edge === "right" ? scope.modelData.width - width : scope.vertical ? 0 : margins.left, scope.edge === "bottom" ? scope.modelData.height - height : scope.vertical ? margins.top : 0)
 
                 PxBox {
+                    id: sidebarTabBox
                     readonly property bool cozyTab: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && Theme.dark
                     visible: !(Theme.relic && scope.vertical)
                     anchors.fill: parent
@@ -58,7 +59,7 @@ Scope {
                     edgeColor: Theme.relic ? Theme.edge : Theme.menuBorder
                     // Classic 16-bit Pixelorama 9-slice edge pull-tab
                     BorderImage {
-                        visible: parent.cozyTab
+                        visible: sidebarTabBox.cozyTab
                         anchors.fill: parent
                         source: visible ? Qt.resolvedUrl("../../assets/classic/" + (tabMouse.pressed ? "keycap_pressed.png" : (Sidebar.open || Sidebar.shown || tabMouse.containsMouse) ? "keycap_hover.png" : "keycap_idle.png")) : ""
                         horizontalTileMode: BorderImage.Stretch
@@ -84,7 +85,7 @@ Scope {
                         visible: !Theme.relic
                         anchors.centerIn: parent
                         name: tabMouse.pressed && Sidebar.dragging ? "sparkle" : "heart"
-                        fill: !parent.cozyTab && (Sidebar.open || Sidebar.shown) ? "#ffffff" : Theme.accent
+                        fill: !sidebarTabBox.cozyTab && (Sidebar.open || Sidebar.shown) ? "#ffffff" : Theme.accent
                     }
                     RelicCross {
                         visible: Theme.relic

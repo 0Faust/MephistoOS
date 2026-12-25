@@ -88,6 +88,7 @@ PxButton {
 
                     // Framed cozy header card
                     PxBox {
+                        id: btHdrCard
                         readonly property bool cozyCard: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
                         width: parent.width
                         height: btHdr.implicitHeight + Theme.u * 6
@@ -96,7 +97,7 @@ PxButton {
                         edgeColor: Theme.edge
                         color: Theme.mix(Theme.sunken, "#000000", 0.36)
                         BorderImage {
-                            visible: parent.cozyCard
+                            visible: btHdrCard.cozyCard
                             anchors.fill: parent
                             source: visible ? Qt.resolvedUrl("../../../assets/classic/input_frame.png") : ""
                             horizontalTileMode: BorderImage.Stretch
@@ -111,7 +112,7 @@ PxButton {
                             }
                         }
                         Rectangle {
-                            visible: !parent.cozyCard
+                            visible: !btHdrCard.cozyCard
                             color: Qt.rgba(0, 0, 0, 0)
                             border.width: 1
                             border.color: Qt.alpha(Theme.text, 0.20)
@@ -213,6 +214,7 @@ PxButton {
 
                     // Sheet 2: framed sunken dark device list card
                     PxBox {
+                        id: btListCard
                         readonly property bool cozyCard: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
                         visible: Bt.enabled
                         width: parent.width
@@ -222,7 +224,7 @@ PxButton {
                         edgeColor: Theme.edge
                         color: Theme.mix(Theme.sunken, "#000000", 0.36)
                         BorderImage {
-                            visible: parent.cozyCard
+                            visible: btListCard.cozyCard
                             anchors.fill: parent
                             source: visible ? Qt.resolvedUrl("../../../assets/classic/input_frame.png") : ""
                             horizontalTileMode: BorderImage.Stretch
@@ -237,7 +239,7 @@ PxButton {
                             }
                         }
                         Rectangle {
-                            visible: !parent.cozyCard
+                            visible: !btListCard.cozyCard
                             color: Qt.rgba(0, 0, 0, 0)
                             border.width: 1
                             border.color: Qt.alpha(Theme.text, 0.20)

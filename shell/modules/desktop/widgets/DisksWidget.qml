@@ -181,6 +181,7 @@ Item {
                     }
                 }
                 PxBox {
+                    id: diskBarBox
                     readonly property bool cozyBar: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
                     width: parent.width
                     height: cozyBar ? Theme.u * 7 : Theme.u * 5
@@ -191,7 +192,7 @@ Item {
                     edgeColor: Theme.relic ? Theme.relicBronze : Theme.edge
                     color: Theme.hell ? Theme.hellSunken : Theme.sunken
                     BorderImage {
-                        visible: parent.cozyBar
+                        visible: diskBarBox.cozyBar
                         anchors.fill: parent
                         source: visible ? Qt.resolvedUrl("../../../assets/classic/progress_frame.png") : ""
                         horizontalTileMode: BorderImage.Stretch
@@ -207,7 +208,7 @@ Item {
                     }
                     Row {
                         anchors.fill: parent
-                        anchors.margins: parent.cozyBar ? 2 : 0
+                        anchors.margins: diskBarBox.cozyBar ? 2 : 0
                         spacing: Math.max(1, Theme.u / 2)
                         Repeater {
                             model: 16

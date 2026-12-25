@@ -216,6 +216,7 @@ PxWindow {
 
         // timeout: draining bar (16-bit Pixelorama recessed trough in Classic)
         PxBox {
+            id: notifBarBox
             readonly property bool cozyBar: root.cozyLook && Theme.dark
             visible: root.timeout > 0
             width: parent.width
@@ -226,7 +227,7 @@ PxWindow {
             edgeColor: Theme.relic ? Theme.relicBronze : Theme.edge
             color: Theme.sunken
             BorderImage {
-                visible: parent.cozyBar
+                visible: notifBarBox.cozyBar
                 anchors.fill: parent
                 source: visible ? Qt.resolvedUrl("../../assets/classic/progress_frame.png") : ""
                 horizontalTileMode: BorderImage.Stretch
@@ -241,10 +242,10 @@ PxWindow {
                 }
             }
             Rectangle {
-                x: parent.cozyBar ? 2 : 0
-                y: parent.cozyBar ? 2 : 0
-                height: parent.cozyBar ? Math.max(0, parent.height - 4) : parent.height - Theme.u * 2
-                width: Math.max(0, (parent.width - (parent.cozyBar ? 4 : Theme.u * 2)) * root.remaining)
+                x: notifBarBox.cozyBar ? 2 : 0
+                y: notifBarBox.cozyBar ? 2 : 0
+                height: notifBarBox.cozyBar ? Math.max(0, parent.height - 4) : parent.height - Theme.u * 2
+                width: Math.max(0, (parent.width - (notifBarBox.cozyBar ? 4 : Theme.u * 2)) * root.remaining)
                 color: Theme.mephisto ? "#240e0e" : Theme.relic ? Theme.relicCrimson : Theme.accent
                 clip: true
                 Rectangle {
