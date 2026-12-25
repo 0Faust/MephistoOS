@@ -370,26 +370,12 @@ PanelWindow {
         PxBox {
             id: launcherFrame
             readonly property bool cozyLook: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine
-            visible: !Theme.mephisto
+            visible: !Theme.mephisto && !cozyLook
             anchors.fill: parent
             color: Theme.relic ? Theme.desk : Theme.panel
-            cornerStep: cozyLook ? Theme.u * 2 : 0
-            flat: cozyLook
             prominent: Theme.relic
             shadow: Config.appearance.shadows
             shadowSize: Theme.u * 3
-            PxBox {
-                visible: launcherFrame.cozyLook
-                cornerStep: Theme.u
-                outline: true
-                flat: true
-                color: Qt.rgba(0, 0, 0, 0)
-                edgeColor: Qt.alpha(Theme.hi, 0.36)
-                anchors {
-                    fill: parent
-                    margins: Theme.u
-                }
-            }
             Image {
                 visible: Theme.relic
                 anchors.fill: parent
@@ -398,6 +384,21 @@ PanelWindow {
                 opacity: Theme.relicDark ? 0.35 : 0.06
                 smooth: false
                 asynchronous: true
+            }
+        }
+        BorderImage {
+            visible: launcherFrame.cozyLook
+            anchors.fill: parent
+            source: visible ? Qt.resolvedUrl("../../assets/classic/window_frame.png") : ""
+            horizontalTileMode: BorderImage.Stretch
+            verticalTileMode: BorderImage.Stretch
+            smooth: false
+            asynchronous: true
+            border {
+                left: 8
+                right: 8
+                top: 8
+                bottom: 8
             }
         }
         // the ribbon: calm accent hairline in Classic dark, title gradient in Relic/Zine

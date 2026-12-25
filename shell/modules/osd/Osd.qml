@@ -136,10 +136,9 @@ PanelWindow {
         readonly property bool cozyLook: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine
         width: (win.kind === "hint" ? hint.implicitWidth : row.implicitWidth) + Theme.u * (win.compactLayout ? 10 : 14)
         height: win.kind === "hint" ? hint.implicitHeight + Theme.u * 10 : win.compactLayout ? Theme.u * 15 : Theme.u * 17
-        color: Theme.mephisto ? Qt.rgba(0, 0, 0, 0) : Theme.relic ? Theme.desk : Theme.panel
-        cornerStep: cozyLook ? Theme.u * 2 : 0
+        color: (Theme.mephisto || cozyLook) ? Qt.rgba(0, 0, 0, 0) : Theme.relic ? Theme.desk : Theme.panel
         flat: cozyLook
-        outline: !Theme.mephisto
+        outline: !Theme.mephisto && !cozyLook
         prominent: Theme.relic
         shadow: !Theme.mephisto && Config.appearance.shadows
         opacity: win.shown ? 1 : 0
@@ -149,16 +148,19 @@ PanelWindow {
                 duration: Motion.ms(Theme.fast)
             }
         }
-        PxBox {
+        BorderImage {
             visible: box.cozyLook
-            cornerStep: Theme.u
-            outline: true
-            flat: true
-            color: Qt.rgba(0, 0, 0, 0)
-            edgeColor: Qt.alpha(Theme.hi, 0.36)
-            anchors {
-                fill: parent
-                margins: Theme.u
+            anchors.fill: parent
+            source: visible ? Qt.resolvedUrl("../../assets/classic/window_frame.png") : ""
+            horizontalTileMode: BorderImage.Stretch
+            verticalTileMode: BorderImage.Stretch
+            smooth: false
+            asynchronous: true
+            border {
+                left: 8
+                right: 8
+                top: 8
+                bottom: 8
             }
         }
         BorderImage {

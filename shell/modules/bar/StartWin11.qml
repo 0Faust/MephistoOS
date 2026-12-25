@@ -207,26 +207,29 @@ PxBox {
 
     width: Math.round(prefs.unit * 250 * sizeFactor)
     height: chrome + bodyH
-    color: Theme.mephisto ? Qt.rgba(0, 0, 0, 0) : cozyLook ? Qt.alpha(Theme.face, 0.96) : Qt.alpha(Theme.relic ? Theme.desk : Theme.menuSurface, prefs.alpha)
-    outline: !Theme.mephisto
-    cornerStep: cozyLook ? Theme.u * 2 : 0
+    color: (Theme.mephisto || cozyLook) ? Qt.rgba(0, 0, 0, 0) : Qt.alpha(Theme.relic ? Theme.desk : Theme.menuSurface, prefs.alpha)
+    outline: !Theme.mephisto && !cozyLook
+    cornerStep: 0
     edgeColor: cozyLook || Theme.relic ? Theme.edge : Theme.menuBorder
     prominent: Theme.relic
     flat: true
     shadow: Config.appearance.shadows && prefs.shadow
 
-    // Cozy stepped-corner Classic Start Menu: crisp 4-sided matte inner rim + top accent hairline
-    PxBox {
+    // Classic 16-bit Pixelorama 9-slice frame + top accent hairline
+    BorderImage {
         visible: root.cozyLook
-        cornerStep: Theme.u
-        outline: true
-        flat: true
-        color: Qt.rgba(0, 0, 0, 0)
-        edgeColor: Qt.alpha(Theme.hi, 0.36)
         z: -1
-        anchors {
-            fill: parent
-            margins: Theme.u
+        anchors.fill: parent
+        source: visible ? Qt.resolvedUrl("../../assets/classic/window_frame.png") : ""
+        horizontalTileMode: BorderImage.Stretch
+        verticalTileMode: BorderImage.Stretch
+        smooth: false
+        asynchronous: true
+        border {
+            left: 8
+            right: 8
+            top: 8
+            bottom: 8
         }
     }
     Rectangle {
@@ -241,7 +244,7 @@ PxBox {
             top: parent.top
             leftMargin: Theme.u * 3
             rightMargin: Theme.u * 3
-            topMargin: Theme.u
+            topMargin: Theme.u * 2
         }
     }
 

@@ -316,7 +316,18 @@ Item {
         anchors.centerIn: parent
         width: Theme.u * 72
         spacing: Theme.u * 2
+        Image {
+            visible: !Theme.hell && !Theme.relic && !Theme.mephisto
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: Theme.u * 36
+            height: Theme.u * 28
+            source: visible ? Qt.resolvedUrl("../../../assets/classic/picture_idle.png") : ""
+            sourceSize: Qt.size(width, height)
+            smooth: false
+            mipmap: false
+        }
         PxIcon {
+            visible: Theme.hell || Theme.relic || Theme.mephisto
             anchors.horizontalCenter: parent.horizontalCenter
             name: root.missing || root.status === AnimatedImage.Error ? "heartBroken" : root.slideshow ? "folder" : "image"
         }
