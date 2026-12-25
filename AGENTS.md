@@ -7,7 +7,7 @@ Read .entire/agent-guide.md for this repository's workflow, source inspection, a
 
 Перед задачей прочитай `.agents/skills/mephistoos/SKILL.md`.
 
-Используй только эти скиллы:
+Основные скиллы проекта (владелец разрешил использовать и другие скиллы и плагины):
 - mephistoos: всегда
 - qt-qml: написание и правка QML
 - qt-qml-review: ревью QML
@@ -21,7 +21,7 @@ Read .entire/agent-guide.md for this repository's workflow, source inspection, a
 - frontend-design: визуальное направление (без веб-советов)
 
 MCP: только context7 (документация Quickshell и Qt) и github.
-Не используй и не устанавливай другие скиллы, плагины и MCP без разрешения владельца.
+Другие скиллы и плагины использовать и устанавливать можно (запрет снят владельцем 25.12.2026). Другие MCP — только с разрешения владельца.
 Если инструмент недоступен, скажи об этом.
 При противоречии правила проекта (mephistoos) важнее сторонних скиллов.
 Темы mephisto и serp есть в Config.qml, хотя скилл mephistoos называет только classic и relic.

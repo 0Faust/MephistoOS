@@ -285,7 +285,9 @@ Loader {
         id: moreC
         MoreButton {
             vertical: root.vertical
+            above: root.bar.above
             barWindow: root.bar.barWindow
+            bar: root.bar
         }
     }
     Component {

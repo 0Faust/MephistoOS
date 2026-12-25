@@ -9,17 +9,24 @@ Singleton {
 
     property var active: null
     property var registered: []
+    // the open popups, bottom to top: a child panel may open over one that stays visible
+    // (`keepOpen`, the «Ещё» popup)
+    property var stack: []
     // A popup's input grab only ends on clicks outside MephistoOS, so presses on the
-    // bar itself close the open popup here. The click that follows such a press
+    // bar itself close the open popups here. The click that follows such a press
     // must not reopen the popup it just closed (its own button toggles it).
     property var dismissed: null
     property double dismissedAt: 0
     function barPressed() {
-        if (!active)
+        const open = registered.filter(p => p.visible);
+        if (!open.length)
             return;
-        dismissed = active;
+        dismissed = open.find(p => p.keepOpen) || active || open[0];
         dismissedAt = Date.now();
-        close(active);
+        for (const p of open)
+            p.visible = false;
+        active = null;
+        stack = [];
     }
     function registerPopup(popup) {
         registered = registered.concat([popup]);
@@ -27,7 +34,16 @@ Singleton {
     function unregisterPopup(popup) {
         if (active === popup)
             active = null;
+        stack = stack.filter(p => p !== popup);
         registered = registered.filter(p => p !== popup);
+    }
+    // a popup hid itself or was closed: the one under it stays open when it may
+    function hidden(popup) {
+        stack = stack.filter(p => p !== popup);
+        if (active === popup) {
+            const parent = stack.length ? stack[stack.length - 1] : null;
+            active = parent && parent.visible ? parent : null;
+        }
     }
     // popups that are built when first asked for (modules/bar/LazyPopup): known by their id
     // before that
@@ -59,20 +75,25 @@ Singleton {
         }
         dismissed = null;
         if (active === popup) {
-            popup.visible = false;
-            active = null;
+            close(popup);
             return;
         }
-        if (active)
+        if (active && !(active.keepOpen && !popup.keepOpen)) {
             active.visible = false;
+            stack = [];
+        }
+        if (!stack.includes(popup))
+            stack = stack.concat([popup]);
         active = popup;
         popup.visible = true;
     }
 
     function close(popup) {
-        if (popup)
+        if (!popup)
+            return;
+        if (popup.visible)
             popup.visible = false;
         if (active === popup)
-            active = null;
+            hidden(popup);
     }
 }
