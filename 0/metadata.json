@@ -1,0 +1,49 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MAPK67WDG1NMZWS13F1KS6G9",
+  "session_id": "ab7152c0-f0e6-49ff-91b1-a787e4ae7538",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-25T12:35:38.706723154Z",
+  "branch": "chore/antigravity-setup",
+  "checkpoints_count": 1,
+  "save_step_count": 1,
+  "files_touched": [
+    "shell/assets/weather/cloud.png",
+    "shell/assets/weather/cloudSun.png",
+    "shell/assets/weather/fog.png",
+    "shell/assets/weather/moon.png",
+    "shell/assets/weather/rain.png",
+    "shell/assets/weather/snow.png",
+    "shell/assets/weather/storm.png",
+    "shell/assets/weather/sun.png",
+    "shell/modules/desktop/widgets/ClockWidget.qml",
+    "shell/widgets/PxWeather.qml"
+  ],
+  "agent": "Antigravity",
+  "model": "gemini-4-hydrogen-tiered-high",
+  "turn_id": "1ebb1c2b91ae",
+  "session_token_usage": {
+    "input_tokens": 86788,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 698765,
+    "output_tokens": 10168,
+    "api_call_count": 17
+  },
+  "redaction": {
+    "replacements": 25,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 25,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 1
+  }
+}
