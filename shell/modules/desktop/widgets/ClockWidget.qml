@@ -106,7 +106,7 @@ Item {
                     code: root.wxCode
                     day: root.wxDay
                     pixel: Math.max(1, Theme.u - 1)
-                    artPx: Math.max(1, Math.round(19 * Theme.u / 2))
+                    artPx: 32
                     ink: Theme.relic ? "#090407" : (Theme.dark ? Theme.text : Theme.edge)
                     fill: Theme.relic ? "#e5c9a8" : Theme.accent
                     light: Theme.relic ? "#e5c9a8" : "#ffffff"
@@ -164,7 +164,7 @@ Item {
                     code: root.wxCode
                     day: root.wxDay
                     pixel: Theme.u * 2
-                    artPx: Math.max(1, Math.round(38 * Theme.u / 2))
+                    artPx: 32
                     ink: Theme.relic ? "#090407" : (Theme.dark ? Theme.text : Theme.edge)
                     fill: Theme.relic ? "#e5c9a8" : Theme.accent
                     light: Theme.relic ? "#e5c9a8" : "#ffffff"
@@ -217,7 +217,7 @@ Item {
                         code: root.wxCode
                         day: root.wxDay
                         pixel: Theme.u * 2
-                        artPx: Math.max(1, Math.round(52 * Theme.u / 2))
+                        artPx: 32 * Theme.u
                         ink: Theme.dark ? Theme.text : Theme.edge
                         fill: Theme.accent
                         light: "#ffffff"
@@ -309,7 +309,7 @@ Item {
                         code: root.wxCode
                         day: root.wxDay
                         pixel: Theme.u * 3
-                        artPx: Math.max(1, Math.round(76 * Theme.u / 2))
+                        artPx: 32 * Theme.u
                         ink: "#090407"
                         fill: "#e5c9a8"
                         light: "#e5c9a8"
