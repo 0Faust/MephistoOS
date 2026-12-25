@@ -16,9 +16,10 @@ PopupWindow {
     readonly property int u: Theme.u
     readonly property int tail: u * 3
     readonly property int shadow: u * 2
-    readonly property color paper: Theme.relic ? Theme.face : "#fff3c4"
-    readonly property color ink: Theme.relic ? (Theme.relicDark ? Theme.relicGold : Theme.text) : "#141016"
-    readonly property color shadowInk: Theme.relic ? (Theme.relicDark ? "#090406" : Theme.shadow) : ink
+    readonly property bool cozyTip: !Theme.relic && !Theme.hell && !Theme.mephisto && !Theme.zine && Theme.dark
+    readonly property color paper: cozyTip ? "#282336" : Theme.relic ? Theme.face : "#fff3c4"
+    readonly property color ink: cozyTip ? "#14101e" : Theme.relic ? (Theme.relicDark ? Theme.relicGold : Theme.text) : "#141016"
+    readonly property color shadowInk: cozyTip ? "#0d0a14" : Theme.relic ? (Theme.relicDark ? "#090406" : Theme.shadow) : ink
 
     anchor.item: anchorItem
     anchor.rect.x: 0
@@ -45,9 +46,37 @@ PopupWindow {
         y: root.above ? 0 : root.tail
         width: parent.width - root.shadow
         height: parent.height - root.tail - root.shadow
-        color: root.paper
-        border.width: root.u
+        color: root.cozyTip ? Qt.rgba(0, 0, 0, 0) : root.paper
+        border.width: root.cozyTip ? 0 : root.u
         border.color: root.ink
+        BorderImage {
+            visible: root.cozyTip
+            anchors.fill: parent
+            source: visible ? Qt.resolvedUrl("../assets/classic/window_frame.png") : ""
+            horizontalTileMode: BorderImage.Stretch
+            verticalTileMode: BorderImage.Stretch
+            smooth: false
+            asynchronous: true
+            border {
+                left: 8
+                right: 8
+                top: 8
+                bottom: 8
+            }
+            Rectangle {
+                height: 1
+                color: Theme.accent
+                opacity: 0.55
+                anchors {
+                    left: parent.left
+                    right: parent.right
+                    top: parent.top
+                    leftMargin: 3
+                    rightMargin: 3
+                    topMargin: 2
+                }
+            }
+        }
         PxText {
             id: label
             anchors.centerIn: parent
@@ -56,7 +85,7 @@ PopupWindow {
             horizontalAlignment: Text.AlignHCenter
             text: root.text
             kind: "tiny"
-            color: Theme.relic ? Theme.text : root.ink
+            color: root.cozyTip || Theme.relic ? Theme.text : root.ink
         }
     }
     // the tail: three stepped rows at the middle of the item, ink edges, paper inside

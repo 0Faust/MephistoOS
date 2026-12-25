@@ -196,6 +196,7 @@ Item {
         height: col.implicitHeight + inset * 2 + scrollPadY * 2
         // everything but the rows: what a limited height leaves them
         readonly property real chrome: (plainText.visible ? plainText.height : 0) + (quickRow.visible ? quickRow.height + quickLine.height : 0) + headCol.height + footCol.height + inset * 2 + scrollPadY * 2
+        largeRelicFrame: list.minWidth >= Theme.u * 60
         hell: list.t.hellBox
         color: isMephistoScroll ? Qt.rgba(0, 0, 0, 0) : cozyMenu ? Theme.panel : list.t.face
         outline: isMephistoScroll ? false : list.t.outline

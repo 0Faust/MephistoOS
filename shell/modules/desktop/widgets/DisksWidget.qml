@@ -137,8 +137,21 @@ Item {
                 Row {
                     width: parent.width
                     spacing: Theme.u * 2
+                    Image {
+                        id: hddImg
+                        readonly property bool useArt: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
+                        visible: useArt
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Theme.u * 12
+                        height: Theme.u * 10
+                        source: visible ? Qt.resolvedUrl("../../../assets/classic/hdd_drive.png") : ""
+                        sourceSize: Qt.size(12, 10)
+                        smooth: false
+                        mipmap: false
+                    }
                     PxIcon {
                         id: hdd
+                        visible: !hddImg.useArt
                         anchors.verticalCenter: parent.verticalCenter
                         name: "hdd"
                         pixel: Math.max(1, Theme.u - 1)
@@ -148,7 +161,7 @@ Item {
                         body: Theme.hell ? Theme.hellFace : Theme.relic ? Theme.faceAlt : Theme.face
                     }
                     PxText {
-                        width: parent.width / 2 - hdd.width - Theme.u * 2
+                        width: parent.width / 2 - (hddImg.visible ? hddImg.width : hdd.width) - Theme.u * 2
                         anchors.verticalCenter: parent.verticalCenter
                         text: d.modelData.name
                         elide: Text.ElideRight

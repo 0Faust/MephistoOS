@@ -273,11 +273,28 @@ BarPopup {
                     id: list
                     width: parent.width
                     spacing: Theme.u * 2
-                    PxText {
+                    Column {
                         visible: Notifs.history.length === 0
-                        text: I18n.t("  никто не пишет…", "  No activity…")
-                        dim: true
-                        height: Theme.u * 20
+                        width: parent.width
+                        topPadding: Theme.u * 6
+                        bottomPadding: Theme.u * 6
+                        spacing: Theme.u * 3
+                        Image {
+                            visible: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            width: Theme.u * 16
+                            height: Theme.u * 16
+                            source: visible ? Qt.resolvedUrl("../../assets/classic/notif_bell.png") : ""
+                            sourceSize: Qt.size(16, 16)
+                            smooth: false
+                            mipmap: false
+                            opacity: 0.85
+                        }
+                        PxText {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: I18n.t("никто не пишет…", "No activity…")
+                            dim: true
+                        }
                     }
                     Repeater {
                         model: root.groupByApp ? Notifs.groupedHistory : []
