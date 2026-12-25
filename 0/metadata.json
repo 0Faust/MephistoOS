@@ -1,0 +1,63 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MAQKJ41PY4B3GWBMBCJD3W4T",
+  "session_id": "d6c723cf-5b07-4e19-b07b-bbd1418ba4aa",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-25T22:01:22.43981027Z",
+  "branch": "main",
+  "checkpoints_count": 1,
+  "save_step_count": 2,
+  "files_touched": [
+    "shell/assets/classic/check_box.png",
+    "shell/assets/classic/check_box_hover.png",
+    "shell/assets/classic/slider_thumb.png",
+    "shell/assets/classic/slider_thumb_hover.png",
+    "shell/assets/classic/slider_track.png",
+    "shell/assets/classic/toggle_knob.png",
+    "shell/assets/classic/toggle_knob_on.png",
+    "shell/assets/classic/toggle_track.png",
+    "shell/modules/bar/StartWin11.qml",
+    "shell/modules/clipboard/ClipboardPanel.qml",
+    "shell/modules/desktop/widgets/DisksWidget.qml",
+    "shell/modules/notifications/NotificationCard.qml",
+    "shell/modules/skinpicker/SkinPickerWindow.qml",
+    "shell/modules/wallpicker/WallCard.qml",
+    "shell/widgets/PxCheck.qml",
+    "shell/widgets/PxSlider.qml",
+    "shell/widgets/PxToggle.qml"
+  ],
+  "agent": "Antigravity",
+  "model": "gemini-4-neon-medium",
+  "turn_id": "b2aa33f446ba",
+  "token_usage": {
+    "input_tokens": 59921,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 7416380,
+    "output_tokens": 8888,
+    "api_call_count": 23
+  },
+  "session_token_usage": {
+    "input_tokens": 7801749,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 250359702,
+    "output_tokens": 633651,
+    "api_call_count": 952
+  },
+  "redaction": {
+    "replacements": 13,
+    "layers": {
+      "betterleaks": 3,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 1,
+      "credentialed_uri": 0,
+      "entropy": 9,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 98
+  }
+}
