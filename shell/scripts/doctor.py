@@ -3,6 +3,7 @@
 
 usage:
   doctor.py           concise colored health report
+  doctor.py --fix     attempt safe auto-fixes (adapter, shell, runtime config)
   doctor.py --full    also run static checks and the QML compile check
   doctor.py --json    machine-readable JSON output
 """
@@ -335,28 +336,122 @@ def check_full_static() -> list[tuple[str, dict]]:
     return results
 
 
+def check_sddm() -> dict:
+    sddm_bin = shutil.which("sddm")
+    if not sddm_bin:
+        return {"ok": True, "level": "ok", "installed": False, "detail": "sddm not installed"}
+    script = REPO_ROOT / "shell/scripts/sddm-theme.py"
+    if not script.is_file():
+        return {"ok": True, "level": "warn", "detail": "sddm-theme.py missing"}
+    rc, out = run(["python3", str(script), "status"], timeout=5.0)
+    if rc != 0:
+        return {"ok": False, "level": "warn", "detail": "sddm status check failed"}
+    try:
+        st = json.loads(out)
+    except ValueError:
+        return {"ok": False, "level": "warn", "detail": "invalid sddm status JSON"}
+    if not st.get("installed"):
+        return {"ok": True, "level": "warn", "installed": False, "detail": "mephistoos theme not installed"}
+    cur = st.get("current") or "?"
+    look = st.get("look") or "mephisto"
+    walls = "walls=rw" if st.get("walls") else "walls=ro"
+    level = "ok" if cur == "mephistoos" else "warn"
+    return {
+        "ok": level == "ok",
+        "level": level,
+        "installed": True,
+        "current": cur,
+        "look": look,
+        "detail": f"current={cur} · look={look} · {walls}",
+    }
+
+
+def check_tools() -> dict:
+    required = ["grim", "wl-copy", "wl-paste"]
+    optional = ["cava", "powerprofilesctl", "playerctl"]
+    missing_req = [t for t in required if not shutil.which(t)]
+    missing_opt = [t for t in optional if not shutil.which(t)]
+    data_home = Path(os.environ.get("XDG_DATA_HOME") or (HOME / ".local/share"))
+    font_dirs = [data_home / "fonts/pixel", data_home / "fonts/mephistoos", data_home / "fonts"]
+    fonts_ok = any(
+        (d / name).is_file()
+        for d in font_dirs
+        for name in ("PixeloidSans.ttf", "CozetteVector.ttf", "PixeloidSans-Bold.ttf")
+    )
+    if not fonts_ok:
+        rc_fc, out_fc = run(["fc-list", ":family"])
+        fonts_ok = rc_fc == 0 and any(f in out_fc for f in ("Pixeloid Sans", "CozetteVector", "Departure Mono"))
+    parts = []
+    if missing_req:
+        parts.append("missing: " + ", ".join(missing_req))
+    else:
+        parts.append("core CLI ok")
+    if missing_opt:
+        parts.append("optional: " + ", ".join(missing_opt))
+    parts.append("pixel-fonts=ok" if fonts_ok else "pixel-fonts=missing")
+    level = "fail" if missing_req else ("warn" if not fonts_ok else "ok")
+    return {
+        "ok": level == "ok",
+        "level": level,
+        "missing": missing_req,
+        "optional_missing": missing_opt,
+        "fonts": fonts_ok,
+        "detail": " · ".join(parts),
+    }
+
+
+def run_safe_fixes(checks: dict[str, dict]) -> list[str]:
+    actions: list[str] = []
+    mephisto_bin = str(REPO_ROOT / "shell/bin/mephisto")
+    if checks.get("adapter", {}).get("level") == "fail":
+        rc, _ = run([mephisto_bin, "restart-adapter"], timeout=15.0)
+        actions.append(f"restart-adapter: {'ok' if rc == 0 else 'failed'}")
+    if checks.get("umbriel", {}).get("level") == "warn" and "not found" in checks["umbriel"].get("detail", ""):
+        rc, _ = run([mephisto_bin, "reload-umbriel"], timeout=15.0)
+        actions.append(f"reload-umbriel: {'ok' if rc == 0 else 'failed'}")
+    if checks.get("shell", {}).get("level") == "fail":
+        rc, _ = run([mephisto_bin, "restart"], timeout=20.0)
+        actions.append(f"restart-shell: {'ok' if rc == 0 else 'failed'}")
+    return actions
+
+
 def main() -> int:
     args = set(sys.argv[1:])
     as_json = "--json" in args
     full = "--full" in args
+    do_fix = "--fix" in args
 
-    checks = [
-        ("shell", check_qs()),
-        ("version", check_versions()),
-        ("env", check_system_env()),
-        ("umbriel", check_umbriel()),
-        ("adapter", check_adapter()),
-        ("power", check_power()),
-        ("services", check_services()),
-        ("settings", check_settings()),
-        ("log", check_journal()),
-        ("repo", check_repo()),
-    ]
-    if full:
-        checks.extend(check_full_static())
+    def collect() -> list[tuple[str, dict]]:
+        items = [
+            ("shell", check_qs()),
+            ("version", check_versions()),
+            ("env", check_system_env()),
+            ("umbriel", check_umbriel()),
+            ("adapter", check_adapter()),
+            ("power", check_power()),
+            ("services", check_services()),
+            ("tools", check_tools()),
+            ("sddm", check_sddm()),
+            ("settings", check_settings()),
+            ("log", check_journal()),
+            ("repo", check_repo()),
+        ]
+        if full:
+            items.extend(check_full_static())
+        return items
+
+    checks = collect()
+    fixed: list[str] = []
+    if do_fix:
+        fixed = run_safe_fixes(dict(checks))
+        if fixed:
+            checks = collect()
 
     if as_json:
-        print(json.dumps({k: v for k, v in checks}, ensure_ascii=False, indent=2))
+        payload: dict = {k: v for k, v in checks}
+        if do_fix:
+            payload["fixes"] = fixed
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
     else:
         tty = sys.stdout.isatty()
         marks = {
@@ -368,6 +463,8 @@ def main() -> int:
         for name, res in checks:
             m = marks.get(res.get("level", "ok"), "·")
             print(f"  {m} {name:<10} {res.get('detail', '')}")
+        if do_fix:
+            print("  fixes: " + (", ".join(fixed) if fixed else "nothing needed"))
 
     return 1 if any(r.get("level") == "fail" for _, r in checks) else 0
 
