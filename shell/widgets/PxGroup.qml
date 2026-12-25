@@ -73,6 +73,7 @@ Item {
     }
 
     readonly property bool classic: !fluent
+    readonly property bool cozyGroup: !Theme.mephisto && !Theme.relic && !Theme.hell && !Theme.zine && !root.p5 && Theme.dark
     readonly property int b: Math.max(1, Theme.u / 2)
     implicitWidth: col.implicitWidth + Theme.pad * 2
     implicitHeight: bare ? col.implicitHeight : fluent ? col.y + col.implicitHeight + Theme.u * (pixelLayout ? 5 : 4) : card.y + col.implicitHeight + Theme.pad * 2
@@ -88,11 +89,38 @@ Item {
         verticalTileMode: BorderImage.Stretch
         smooth: false
     }
+    // Classic 16-bit Pixelorama 9-slice group card
+    BorderImage {
+        visible: root.cozyGroup && root.angel && !root.bare && root.outlined
+        width: root.width
+        height: root.height
+        source: visible ? Qt.resolvedUrl("../assets/classic/window_frame.png") : ""
+        horizontalTileMode: BorderImage.Stretch
+        verticalTileMode: BorderImage.Stretch
+        smooth: false
+        asynchronous: true
+        border {
+            left: 8
+            right: 8
+            top: 8
+            bottom: 8
+        }
+    }
     PxBox {
-        visible: !Theme.mephisto && root.angel && !root.bare && root.outlined
+        visible: !Theme.mephisto && !root.cozyGroup && root.angel && !root.bare && root.outlined
         width: root.width
         height: root.height
         color: Theme.mix(Theme.toneOf(root.settingsSkin, "face"), Theme.toneOf(root.settingsSkin, "faceAlt"), 0.6)
+    }
+    // Classic: subtle accent hairline under every Settings group card heading
+    Rectangle {
+        visible: root.cozyGroup && root.angel && !root.bare && root.outlined && head.visible
+        x: root.cardPadding
+        y: head.y + head.height + Theme.u
+        width: Math.max(0, root.width - root.cardPadding * 2)
+        height: 1
+        color: Theme.accent
+        opacity: 0.35
     }
     // Mephisto: forged iron header strip & ember hairline inside every Settings group card
     Rectangle {
@@ -146,7 +174,24 @@ Item {
         y: head.height + Theme.u * 2
         width: root.width
         height: root.height - y
-        color: Theme.mix(Theme.toneOf(root.settingsSkin, "face"), Theme.toneOf(root.settingsSkin, "faceAlt"), 0.35)
+        flat: root.cozyGroup
+        outline: !root.cozyGroup
+        color: root.cozyGroup ? Qt.rgba(0, 0, 0, 0) : Theme.mix(Theme.toneOf(root.settingsSkin, "face"), Theme.toneOf(root.settingsSkin, "faceAlt"), 0.35)
+        BorderImage {
+            visible: root.cozyGroup
+            anchors.fill: parent
+            source: visible ? Qt.resolvedUrl("../assets/classic/window_frame.png") : ""
+            horizontalTileMode: BorderImage.Stretch
+            verticalTileMode: BorderImage.Stretch
+            smooth: false
+            asynchronous: true
+            border {
+                left: 8
+                right: 8
+                top: 8
+                bottom: 8
+            }
+        }
     }
 
     Row {

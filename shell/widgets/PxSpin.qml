@@ -7,6 +7,7 @@ Row {
     // inside the P5 settings window: its colours (Theme.tone)
     readonly property bool p5: settingsSkin === "p5"
     readonly property string settingsSkin: Theme.settingsSkinFor(root.parent)
+    readonly property bool cozySpin: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !root.p5 && Theme.dark
 
     property real value: 0
     // the step just taken, shown until the owner's binding answers (as PxSlider): `value` is
@@ -47,9 +48,26 @@ Row {
     PxBox {
         width: Theme.u * 34
         height: parent.children[0].height
-        sunken: true
-        color: Theme.toneOf(root.settingsSkin, "sunken")
+        sunken: !root.cozySpin
+        flat: root.cozySpin
+        outline: !root.cozySpin
+        color: root.cozySpin ? Qt.rgba(0, 0, 0, 0) : Theme.toneOf(root.settingsSkin, "sunken")
         edgeColor: Theme.relic ? Theme.relicBronze : Theme.edge
+        BorderImage {
+            visible: root.cozySpin
+            anchors.fill: parent
+            source: visible ? Qt.resolvedUrl("../assets/classic/input_frame.png") : ""
+            horizontalTileMode: BorderImage.Stretch
+            verticalTileMode: BorderImage.Stretch
+            smooth: false
+            asynchronous: true
+            border {
+                left: 6
+                right: 6
+                top: 6
+                bottom: 6
+            }
+        }
         PxText {
             anchors.centerIn: parent
             text: root.shown.toFixed(root.decimals) + root.suffix
