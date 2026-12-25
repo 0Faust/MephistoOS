@@ -55,10 +55,15 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             width: Theme.u * 40
             height: Theme.u * 26
-            source: visible ? Qt.resolvedUrl("../../assets/classic/cassette_idle.png") : ""
+            source: visible ? Qt.resolvedUrl(idleCassetteHover.containsMouse ? "../../assets/classic/cassette_spin.png" : "../../assets/classic/cassette_idle.png") : ""
             sourceSize: Qt.size(width, height)
             smooth: false
             mipmap: false
+            MouseArea {
+                id: idleCassetteHover
+                anchors.fill: parent
+                hoverEnabled: true
+            }
         }
         PxIcon {
             visible: Theme.hell || Theme.relic || Theme.mephisto
@@ -98,6 +103,7 @@ Item {
                     edgeColor: Theme.relic ? Theme.relicGold : Theme.mix(Theme.edge, Theme.accent, 0.55)
                 }
                 Image {
+                    id: coverArt
                     // heaven: crisp 1u accent-framed cover; hell: the record's label in the middle
                     readonly property int side: Theme.hell ? vinyl.labelPx * 2 : Theme.relic ? parent.width - Theme.u * 4 : parent.width - Theme.u * 2
                     anchors.centerIn: parent
@@ -108,6 +114,17 @@ Item {
                     fillMode: Image.PreserveAspectCrop
                     smooth: false
                     asynchronous: true
+                }
+                // Classic 2-frame spinning 16-bit cassette when track has no album cover
+                Image {
+                    visible: !Theme.hell && !Theme.relic && !Theme.mephisto && coverArt.status !== Image.Ready
+                    anchors.centerIn: parent
+                    width: 40
+                    height: 26
+                    source: visible ? Qt.resolvedUrl(root.playing && (root.eqTick % 2 === 1) ? "../../assets/classic/cassette_spin.png" : "../../assets/classic/cassette_idle.png") : ""
+                    sourceSize: Qt.size(40, 26)
+                    smooth: false
+                    mipmap: false
                 }
 
                 // ---- hell: the record ----
