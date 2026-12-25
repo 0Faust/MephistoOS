@@ -158,13 +158,30 @@ PxButton {
 
                     // Framed cozy header card
                     PxBox {
+                        readonly property bool cozyCard: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
                         width: parent.width
                         height: wifiHdr.implicitHeight + Theme.u * 6
                         flat: true
-                        outline: true
+                        outline: !cozyCard
                         edgeColor: Theme.edge
                         color: Theme.mix(Theme.sunken, "#000000", 0.36)
+                        BorderImage {
+                            visible: parent.cozyCard
+                            anchors.fill: parent
+                            source: visible ? Qt.resolvedUrl("../../../assets/classic/input_frame.png") : ""
+                            horizontalTileMode: BorderImage.Stretch
+                            verticalTileMode: BorderImage.Stretch
+                            smooth: false
+                            asynchronous: true
+                            border {
+                                left: 6
+                                right: 6
+                                top: 6
+                                bottom: 6
+                            }
+                        }
                         Rectangle {
+                            visible: !parent.cozyCard
                             color: Qt.rgba(0, 0, 0, 0)
                             border.width: 1
                             border.color: Qt.alpha(Theme.text, 0.20)
@@ -217,14 +234,31 @@ PxButton {
 
                     // Sheet 2: framed sunken dark network list card
                     PxBox {
+                        readonly property bool cozyCard: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
                         visible: Wifi.enabled
                         width: parent.width
                         height: Math.max(Theme.u * 18, netCol.implicitHeight + Theme.u * 4)
                         flat: true
-                        outline: true
+                        outline: !cozyCard
                         edgeColor: Theme.edge
                         color: Theme.mix(Theme.sunken, "#000000", 0.36)
+                        BorderImage {
+                            visible: parent.cozyCard
+                            anchors.fill: parent
+                            source: visible ? Qt.resolvedUrl("../../../assets/classic/input_frame.png") : ""
+                            horizontalTileMode: BorderImage.Stretch
+                            verticalTileMode: BorderImage.Stretch
+                            smooth: false
+                            asynchronous: true
+                            border {
+                                left: 6
+                                right: 6
+                                top: 6
+                                bottom: 6
+                            }
+                        }
                         Rectangle {
+                            visible: !parent.cozyCard
                             color: Qt.rgba(0, 0, 0, 0)
                             border.width: 1
                             border.color: Qt.alpha(Theme.text, 0.20)
