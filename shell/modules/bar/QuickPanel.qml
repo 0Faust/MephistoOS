@@ -15,7 +15,7 @@ BarPopup {
     readonly property int btnH: Theme.u * 13
     readonly property int heroH: Theme.u * 15
     readonly property int smallIcon: Math.max(1, Theme.u - 1)
-    readonly property color cardBg: Theme.dark ? Theme.mix(Theme.sunken, "#000000", 0.36) : Theme.mix(Theme.face, Theme.bg, 0.16)
+    readonly property color cardBg: Theme.dark ? Theme.mix(Theme.sunken, Theme.face, 0.28) : Theme.mix(Theme.face, Theme.bg, 0.16)
     readonly property color dividerColor: Qt.alpha(Theme.edge, Theme.dark ? 0.45 : 0.25)
 
     title: I18n.exe(I18n.t("быстро", "quick"))
@@ -89,7 +89,7 @@ BarPopup {
             Rectangle {
                 color: Qt.rgba(0, 0, 0, 0)
                 border.width: 1
-                border.color: Qt.alpha(Theme.text, 0.20)
+                border.color: Qt.alpha(Theme.hi, 0.28)
                 anchors {
                     fill: parent
                     margins: 1
@@ -223,7 +223,7 @@ BarPopup {
             Rectangle {
                 color: Qt.rgba(0, 0, 0, 0)
                 border.width: 1
-                border.color: Qt.alpha(Theme.text, 0.20)
+                border.color: Qt.alpha(Theme.hi, 0.28)
                 anchors {
                     fill: parent
                     margins: 1
@@ -395,7 +395,7 @@ BarPopup {
             Rectangle {
                 color: Qt.rgba(0, 0, 0, 0)
                 border.width: 1
-                border.color: Qt.alpha(Theme.text, 0.20)
+                border.color: Qt.alpha(Theme.hi, 0.28)
                 anchors {
                     fill: parent
                     margins: 1

@@ -92,6 +92,7 @@ PopupWindow {
         icon: root.icon
         compact: true
         cozy: cozyLook
+        popupChrome: true
         cornerStep: cozyLook ? Theme.u * 2 : 0
         onCloseClicked: PopupManager.close(root)
         focus: !root.flatChrome

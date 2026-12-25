@@ -32,6 +32,7 @@ Item {
     property bool translucent: true
     property bool compact: false
     property bool cozy: false
+    property bool popupChrome: false
     property int cornerStep: 0
     property bool decor: true
     property bool titleRow: true           // false: the bar is bare, the host draws its own (the Halo)
@@ -236,13 +237,13 @@ Item {
                 }
             }
 
-            // Cozy classic .exe titlebar pips (_, □, ×) matching Sheets 2 & 3 (× closes when closable)
+            // Cozy classic .exe titlebar pips (_, □, ×) on windows; popups show only the real × button
             Row {
                 visible: root.cozy && root.titleRow
                 spacing: Math.max(2, Theme.u)
                 anchors.verticalCenter: parent.verticalCenter
                 Repeater {
-                    model: ["minimize", "maximize", "close"]
+                    model: root.popupChrome ? ["close"] : ["minimize", "maximize", "close"]
                     PxBox {
                         id: pip
                         required property string modelData

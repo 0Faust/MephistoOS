@@ -207,7 +207,7 @@ PxBox {
 
     width: Math.round(prefs.unit * 250 * sizeFactor)
     height: chrome + bodyH
-    color: Theme.mephisto ? Qt.rgba(0, 0, 0, 0) : cozyLook ? Qt.alpha(Theme.mix(Theme.face, Theme.hi, 0.42), 0.97) : Qt.alpha(Theme.relic ? Theme.desk : Theme.menuSurface, prefs.alpha)
+    color: Theme.mephisto ? Qt.rgba(0, 0, 0, 0) : cozyLook ? Qt.alpha(Theme.face, 0.96) : Qt.alpha(Theme.relic ? Theme.desk : Theme.menuSurface, prefs.alpha)
     outline: !Theme.mephisto
     cornerStep: cozyLook ? Theme.u * 2 : 0
     edgeColor: cozyLook || Theme.relic ? Theme.edge : Theme.menuBorder
@@ -215,14 +215,14 @@ PxBox {
     flat: true
     shadow: Config.appearance.shadows && prefs.shadow
 
-    // Cozy stepped-corner Classic Start Menu: crisp 4-sided inner bevel rim + soft matte vertical depth
+    // Cozy stepped-corner Classic Start Menu: crisp 4-sided matte inner rim + top accent hairline
     PxBox {
         visible: root.cozyLook
         cornerStep: Theme.u
         outline: true
         flat: true
         color: Qt.rgba(0, 0, 0, 0)
-        edgeColor: Qt.alpha(Theme.text, 0.28)
+        edgeColor: Qt.alpha(Theme.hi, 0.36)
         z: -1
         anchors {
             fill: parent
@@ -231,15 +231,17 @@ PxBox {
     }
     Rectangle {
         visible: root.cozyLook
-        z: -1
+        z: 1
+        height: Math.max(1, Math.round(Theme.u / 2))
+        color: Theme.accent
+        opacity: 0.75
         anchors {
-            fill: parent
-            margins: Theme.u * 2
-        }
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: Qt.alpha(Theme.hi, 0.07) }
-            GradientStop { position: 0.45; color: Qt.rgba(0, 0, 0, 0) }
-            GradientStop { position: 1.0; color: Qt.alpha(Theme.edge, 0.16) }
+            left: parent.left
+            right: parent.right
+            top: parent.top
+            leftMargin: Theme.u * 3
+            rightMargin: Theme.u * 3
+            topMargin: Theme.u
         }
     }
 
