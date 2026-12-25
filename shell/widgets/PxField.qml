@@ -91,15 +91,12 @@ Item {
         }
         Rectangle {
             visible: input.activeFocus
-            height: Theme.u
-            color: Theme.accent
+            color: Qt.rgba(0, 0, 0, 0)
+            border.width: 1
+            border.color: Qt.alpha(Theme.accent, 0.72)
             anchors {
-                left: parent.left
-                right: parent.right
-                bottom: parent.bottom
-                leftMargin: 2
-                rightMargin: 2
-                bottomMargin: 1
+                fill: parent
+                margins: 1
             }
         }
     }

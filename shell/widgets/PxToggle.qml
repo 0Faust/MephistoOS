@@ -96,9 +96,18 @@ Item {
         outline: !cozyPixel
         cornerStep: cozy && !cozyPixel ? Theme.u : 0
         prominent: Theme.relic && root.shown
-        color: cozy ? (root.shown ? Theme.accent : Theme.mix(Theme.sunken, "#000000", 0.36)) : root.shown ? (Theme.relic ? Theme.mix(Theme.sunken, Theme.relicCrimson, 0.65) : Theme.mix(Theme.sunken, Theme.accent, 0.55)) : Theme.sunken
+        color: cozyPixel ? Qt.rgba(0, 0, 0, 0) : cozy ? (root.shown ? Theme.accent : Theme.mix(Theme.sunken, "#000000", 0.36)) : root.shown ? (Theme.relic ? Theme.mix(Theme.sunken, Theme.relicCrimson, 0.65) : Theme.mix(Theme.sunken, Theme.accent, 0.55)) : Theme.sunken
         edgeColor: Theme.relic && root.shown ? Theme.relicGold : Theme.edge
 
+        // Wallpaper-adaptive inset fill inside the chamfered 20x10 toggle_track.png (zero corner bleed)
+        Rectangle {
+            visible: track.cozyPixel
+            color: root.shown ? Theme.accent : Theme.sunken
+            anchors {
+                fill: parent
+                margins: Theme.u
+            }
+        }
         // Classic 16-bit Pixelorama recessed toggle channel (20x10 native at exact Theme.u scale)
         Image {
             visible: track.cozyPixel
@@ -181,12 +190,20 @@ Item {
             flat: track.cozy
             outline: !track.cozyPixel
             prominent: Theme.relic && root.shown
-            color: track.cozy ? (root.shown ? Theme.accent : Theme.face) : root.shown ? (Theme.relic ? Theme.relicCrimson : Theme.accent) : Theme.face
+            color: track.cozyPixel ? Qt.rgba(0, 0, 0, 0) : track.cozy ? (root.shown ? Theme.accent : Theme.face) : root.shown ? (Theme.relic ? Theme.relicCrimson : Theme.accent) : Theme.face
             edgeColor: Theme.relic && root.shown ? Theme.relicGold : Theme.edge
             Behavior on x {
                 NumberAnimation {
                     duration: Motion.ms(Theme.fast)
                     easing.type: Easing.OutBack
+                }
+            }
+            Rectangle {
+                visible: track.cozyPixel
+                color: root.shown ? Theme.accent : Theme.face
+                anchors {
+                    fill: parent
+                    margins: Theme.u
                 }
             }
             Image {

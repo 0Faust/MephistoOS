@@ -796,9 +796,26 @@ PanelWindow {
                 x: listBox.width + Theme.u * 5
                 width: body.width - x
                 height: parent.height
-                color: Qt.alpha(Theme.faceAlt, 0.6)
+                flat: launcherFrame.cozyLook && Theme.dark
+                outline: !(launcherFrame.cozyLook && Theme.dark)
+                color: Qt.alpha(Theme.faceAlt, 0.72)
                 readonly property var row: win.command ? null : win.picked
                 readonly property var f: row && row.builtin === "file" ? row.file : null
+                BorderImage {
+                    visible: launcherFrame.cozyLook && Theme.dark
+                    anchors.fill: parent
+                    source: visible ? Qt.resolvedUrl("../../assets/classic/input_frame.png") : ""
+                    horizontalTileMode: BorderImage.Stretch
+                    verticalTileMode: BorderImage.Stretch
+                    smooth: false
+                    asynchronous: true
+                    border {
+                        left: 6
+                        right: 6
+                        top: 6
+                        bottom: 6
+                    }
+                }
 
                 Flickable {
                     id: detailViewport

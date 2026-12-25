@@ -3030,8 +3030,21 @@ PanelWindow {
             asynchronous: true
             smooth: false
         }
+        Image {
+            id: haloOsdArt
+            readonly property bool useArt: !win.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Serp.on && Theme.dark && cp.kind === "osd" && !!cp.item
+            readonly property string artFile: !cp.item ? "osd_volume.png" : cp.item.what === "brightness" ? "osd_bright.png" : cp.item.what === "kbd" ? "osd_kbd.png" : cp.item.what === "mic" ? (Audio.micMuted ? "osd_mic_mute.png" : "osd_mic.png") : (Audio.muted ? "osd_mute.png" : "osd_volume.png")
+            visible: useArt
+            anchors.verticalCenter: parent.verticalCenter
+            width: 24
+            height: 24
+            source: visible ? Qt.resolvedUrl("../../assets/classic/" + artFile) : ""
+            sourceSize: Qt.size(24, 24)
+            smooth: false
+            mipmap: false
+        }
         PxIcon {
-            visible: !!cp.s && !notifPic.visible && cp.kind !== "call" && cp.kind !== "chat"
+            visible: !!cp.s && !notifPic.visible && !haloOsdArt.visible && cp.kind !== "call" && cp.kind !== "chat"
             anchors.verticalCenter: parent.verticalCenter
             name: cp.s ? cp.s.icon : "star"
         }
@@ -3068,8 +3081,20 @@ PanelWindow {
         }
 
         // the wheel's player volume, a moment
+        Image {
+            id: haloVolArt
+            readonly property bool useArt: !win.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Serp.on && Theme.dark && cp.kind === "vol"
+            visible: useArt
+            anchors.verticalCenter: parent.verticalCenter
+            width: 24
+            height: 24
+            source: visible ? Qt.resolvedUrl("../../assets/classic/osd_volume.png") : ""
+            sourceSize: Qt.size(24, 24)
+            smooth: false
+            mipmap: false
+        }
         PxIcon {
-            visible: cp.kind === "vol"
+            visible: cp.kind === "vol" && !haloVolArt.visible
             anchors.verticalCenter: parent.verticalCenter
             name: "speaker"
         }
