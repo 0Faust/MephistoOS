@@ -1,0 +1,51 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MAQM3C6BGFKD0V95BZ82K7CK",
+  "session_id": "d6c723cf-5b07-4e19-b07b-bbd1418ba4aa",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-25T22:10:47.84168907Z",
+  "branch": "main",
+  "checkpoints_count": 1,
+  "save_step_count": 2,
+  "files_touched": [
+    "shell/assets/classic/auth_bt.png",
+    "shell/assets/classic/auth_wifi.png",
+    "shell/modules/polkit/AskPassDialog.qml",
+    "shell/modules/polkit/BtAuthDialog.qml",
+    "shell/modules/polkit/WifiAuthDialog.qml"
+  ],
+  "agent": "Antigravity",
+  "model": "gemini-4-neon-medium",
+  "turn_id": "98a973d99b48",
+  "token_usage": {
+    "input_tokens": 32732,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 4349610,
+    "output_tokens": 7891,
+    "api_call_count": 12
+  },
+  "session_token_usage": {
+    "input_tokens": 7877390,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 259855891,
+    "output_tokens": 653630,
+    "api_call_count": 979
+  },
+  "redaction": {
+    "replacements": 13,
+    "layers": {
+      "betterleaks": 3,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 1,
+      "credentialed_uri": 0,
+      "entropy": 9,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 101
+  }
+}
