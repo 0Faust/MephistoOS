@@ -153,12 +153,12 @@ Item {
     PxBox {
         anchors.fill: parent
         visible: !root.cozyKeycap && !root.mephisto && !root.flatChrome && !root.barInk && !root.bare && root.pixelClassic && (!root.flat || mouse.containsMouse || root.checked)
-        cornerStep: root.cozy ? Theme.u : 0
+        cornerStep: root.cozy && !(root.cozyLit && Theme.dark) ? Theme.u : 0
         sunken: root.cozy ? mouse.pressed : root.down
         flat: root.cozy
         prominent: root.accent || (!root.quietChecked && root.checked) || mouse.containsMouse
         hell: root.hell
-        edgeColor: root.hell ? Theme.hellEdge : root.cozy ? (root.cozyLit || mouse.containsMouse ? Theme.mix(Theme.edge, root.tint, 0.55) : Theme.edge) : root.mephisto && (root.accent || mouse.containsMouse || root.checked) ? Theme.accent : root.relic && (root.accent || mouse.containsMouse || root.checked) ? Theme.relicGold : Theme.edge
+        edgeColor: root.hell ? Theme.hellEdge : root.cozy ? (root.cozyLit && Theme.dark ? "#14101e" : (root.cozyLit || mouse.containsMouse ? Theme.mix(Theme.edge, root.tint, 0.55) : Theme.edge)) : root.mephisto && (root.accent || mouse.containsMouse || root.checked) ? Theme.accent : root.relic && (root.accent || mouse.containsMouse || root.checked) ? Theme.relicGold : Theme.edge
         hiColor: root.hell ? Theme.hellHi : root.mephisto ? (root.accent || root.checked ? "#f59e36" : mouse.containsMouse ? "#d45324" : "#5c403c") : root.relic && (root.accent || root.checked) ? (Theme.relicDark ? "#b8842e" : Theme.hi) : root.relic && mouse.containsMouse ? Theme.relicGold : (mouse.containsMouse || root.checked) ? Theme.mix(Theme.hi, root.tint, 0.28) : Theme.hi
         loColor: root.hell ? Theme.hellLo : root.relic && (root.accent || root.checked) ? (Theme.relicDark ? "#3b0912" : Theme.lo) : Theme.lo
         // the light theme: a raised button stands on a one-pixel ink shadow, a pressed one sits on the paper
@@ -178,8 +178,18 @@ Item {
                 margins: 1
             }
             gradient: Gradient {
-                GradientStop { position: 0.0; color: Theme.mix(root.tint, "#ffffff", 0.10) }
+                GradientStop { position: 0.0; color: Theme.mix(root.tint, "#ffffff", 0.14) }
                 GradientStop { position: 1.0; color: Theme.mix(root.tint, "#000000", 0.14) }
+            }
+            Rectangle {
+                visible: Theme.dark && !mouse.pressed
+                height: 2
+                color: Theme.mix(root.tint, "#000000", 0.34)
+                anchors {
+                    left: parent.left
+                    right: parent.right
+                    bottom: parent.bottom
+                }
             }
         }
         // Cozy crisp 4-sided inner bevel rim on idle/hover/framed-active buttons (clearly visible on dark slate!)

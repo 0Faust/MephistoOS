@@ -280,11 +280,15 @@ PanelWindow {
 
     PxWindow {
         id: dialog
+        readonly property bool cozyClip: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
         anchors.centerIn: parent
         width: Theme.u * 230
         height: Theme.u * 250
         title: Theme.relic ? I18n.t("Буфер обмена", "Clipboard") : I18n.t("буфер_обмена.txt", "clipboard.txt")
         icon: "package"
+        cozy: cozyClip
+        popupChrome: true
+        cornerStep: cozyClip ? Theme.u * 2 : 0
         onCloseClicked: Shell.clipboardOpen = false
 
         MouseArea {
@@ -434,17 +438,50 @@ PanelWindow {
             y: kinds.y + kinds.height + Theme.gap
             width: parent.width
             height: parent.height - y
-            sunken: true
-            color: Qt.alpha(Theme.sunken, 0.75)
+            sunken: !dialog.cozyClip
+            flat: dialog.cozyClip
+            outline: !dialog.cozyClip
+            color: dialog.cozyClip ? Qt.rgba(0, 0, 0, 0) : Qt.alpha(Theme.sunken, 0.75)
 
-            PxText {
+            // Classic 16-bit Pixelorama 9-slice recessed history well
+            BorderImage {
+                visible: dialog.cozyClip
+                anchors.fill: parent
+                source: visible ? Qt.resolvedUrl("../../assets/classic/input_frame.png") : ""
+                horizontalTileMode: BorderImage.Stretch
+                verticalTileMode: BorderImage.Stretch
+                smooth: false
+                asynchronous: true
+                border {
+                    left: 6
+                    right: 6
+                    top: 6
+                    bottom: 6
+                }
+            }
+
+            Column {
                 visible: win.count === 0
                 anchors.centerIn: parent
                 width: parent.width - Theme.u * 20
-                horizontalAlignment: Text.AlignHCenter
-                wrapMode: Text.Wrap
-                text: win.kind === "fav" ? I18n.t("здесь живут записи со звёздочкой — нажми ★ у записи или Ctrl+D", "Starred entries live here: press ★ on an entry or Ctrl+D") : I18n.t("пусто… скопируй что-нибудь ♡", "Nothing here… copy something ♡")
-                dim: true
+                spacing: Theme.u * 4
+                Image {
+                    visible: dialog.cozyClip
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: Theme.u * 24
+                    height: Theme.u * 28
+                    source: visible ? Qt.resolvedUrl("../../assets/classic/clipboard_empty.png") : ""
+                    sourceSize: Qt.size(24, 28)
+                    smooth: false
+                    mipmap: false
+                }
+                PxText {
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.Wrap
+                    text: win.kind === "fav" ? I18n.t("здесь живут записи со звёздочкой — нажми ★ у записи или Ctrl+D", "Starred entries live here: press ★ on an entry or Ctrl+D") : I18n.t("пусто… скопируй что-нибудь ♡", "Nothing here… copy something ♡")
+                    dim: true
+                }
             }
 
             ListView {

@@ -71,14 +71,34 @@ Item {
         }
     }
 
+    readonly property bool cozyPicker: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
+
     PxBox {
         anchors.top: combo.bottom
         anchors.topMargin: Theme.gap
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        sunken: true
-        color: Qt.alpha(Theme.sunken, 0.75)
+        sunken: !root.cozyPicker
+        flat: root.cozyPicker
+        outline: !root.cozyPicker
+        color: root.cozyPicker ? Qt.rgba(0, 0, 0, 0) : Qt.alpha(Theme.sunken, 0.75)
+
+        BorderImage {
+            visible: root.cozyPicker
+            anchors.fill: parent
+            source: visible ? Qt.resolvedUrl("../../assets/classic/input_frame.png") : ""
+            horizontalTileMode: BorderImage.Stretch
+            verticalTileMode: BorderImage.Stretch
+            smooth: false
+            asynchronous: true
+            border {
+                left: 6
+                right: 6
+                top: 6
+                bottom: 6
+            }
+        }
 
         GridView {
             id: grid
@@ -111,8 +131,38 @@ Item {
                     anchors.fill: parent
                     anchors.rightMargin: Theme.gap
                     anchors.bottomMargin: Theme.gap
-                    color: cell.chosen ? Theme.select : pointer.containsMouse ? Theme.mix(Theme.face, Theme.accent, 0.18) : Theme.face
-                    sunken: pointer.pressed
+                    flat: root.cozyPicker
+                    outline: !root.cozyPicker
+                    color: root.cozyPicker ? Qt.rgba(0, 0, 0, 0) : cell.chosen ? Theme.select : pointer.containsMouse ? Theme.mix(Theme.face, Theme.accent, 0.18) : Theme.face
+                    sunken: !root.cozyPicker && pointer.pressed
+                    BorderImage {
+                        visible: root.cozyPicker
+                        anchors.fill: parent
+                        source: visible ? Qt.resolvedUrl("../../assets/classic/" + (pointer.pressed ? "keycap_pressed.png" : (cell.chosen || pointer.containsMouse) ? "keycap_hover.png" : "keycap_idle.png")) : ""
+                        horizontalTileMode: BorderImage.Stretch
+                        verticalTileMode: BorderImage.Stretch
+                        smooth: false
+                        asynchronous: true
+                        border {
+                            left: 5
+                            top: 5
+                            right: 5
+                            bottom: 5
+                        }
+                        Rectangle {
+                            visible: cell.chosen
+                            height: Theme.u
+                            color: Theme.accent
+                            anchors {
+                                left: parent.left
+                                right: parent.right
+                                top: parent.top
+                                leftMargin: 2
+                                rightMargin: 2
+                                topMargin: 1
+                            }
+                        }
+                    }
                     Text {
                         anchors.centerIn: parent
                         text: cell.modelData[0]
