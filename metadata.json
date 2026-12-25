@@ -1,0 +1,44 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MAQ4PY2AS045Z64731485HNC",
+  "strategy": "manual-commit",
+  "branch": "main",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "shell/assets/classic/btn_close.png",
+    "shell/assets/classic/btn_close_hover.png",
+    "shell/assets/classic/btn_max.png",
+    "shell/assets/classic/btn_min.png",
+    "shell/assets/classic/titlebar_strip.png",
+    "shell/widgets/PxWindow.qml"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 80183,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 4266439,
+    "output_tokens": 12423,
+    "api_call_count": 29
+  },
+  "redaction": {
+    "replacements": 13,
+    "layers": {
+      "betterleaks": 3,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 1,
+      "credentialed_uri": 0,
+      "entropy": 9,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
