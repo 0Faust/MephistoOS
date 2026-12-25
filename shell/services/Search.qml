@@ -215,7 +215,17 @@ Singleton {
             { id: "keysheet-open", title: I18n.t("Шпаргалка горячих клавиш · cheatsheet", "Keyboard shortcuts cheatsheet · cheatsheet"), icon: "keyboard", key: "Mod+/", run: () => KeySheet.toggle() },
             { id: "layouts-hub", title: I18n.t("Наборы окон (сохранить / восстановить) · layouts", "Workspace Layouts (save / restore) · layouts"), icon: "window", key: "Mod+Ctrl+S", run: () => ProjectsHub.show() },
             { id: "backup-now", title: I18n.t("Создать бэкап настроек MephistoOS · backup", "Create MephistoOS config backup · backup"), icon: "save", key: "", run: () => Quickshell.execDetached(["python3", Quickshell.shellDir + "/scripts/mephisto-backup.py", "create"]) },
-            { id: "fx-reset", title: I18n.t("Сбросить все эффекты Umbriel · reset fx", "Reset all Umbriel effects · reset fx"), icon: "sparkle", key: "", run: () => Niri.resetRuntimeConfig() }
+            { id: "fx-reset", title: I18n.t("Сбросить все эффекты Umbriel · reset fx", "Reset all Umbriel effects · reset fx"), icon: "sparkle", key: "", run: () => Niri.resetRuntimeConfig() },
+            { id: "toggle-wifi", title: I18n.t("Wi-Fi: переключить (вкл / выкл) · wifi", "Wi-Fi: toggle on / off · wifi"), icon: "wifi", key: "", run: () => Wifi.setEnabled(!Wifi.enabled) },
+            { id: "toggle-bt", title: I18n.t("Bluetooth: переключить (вкл / выкл) · bluetooth bt", "Bluetooth: toggle on / off · bluetooth bt"), icon: "bluetooth", key: "", run: () => Bt.setEnabled(!Bt.enabled) },
+            { id: "toggle-dnd", title: I18n.t("Тишина (Не беспокоить / DND) · dnd quiet", "Do Not Disturb (DND) toggle · dnd quiet"), icon: "bell", key: "", run: () => { Config.notifications.dnd = !Config.notifications.dnd; } },
+            { id: "toggle-awake", title: I18n.t("Не спать (Кофеин) · awake caffeine", "Keep Awake (Caffeine) toggle · awake caffeine"), icon: "sun", key: "", run: () => Awake.set("toggle") },
+            { id: "toggle-mic", title: I18n.t("Микрофон: выкл / вкл · mic mute", "Microphone: mute / unmute · mic mute"), icon: "mic", key: "", run: () => Audio.toggleMic() },
+            { id: "shot-area", title: I18n.t("Скриншот области · screenshot", "Region screenshot · screenshot"), icon: "camera", key: "Print", run: () => Capture.screenshot() },
+            { id: "rec-screen", title: I18n.t("Запись экрана (старт / стоп) · record video", "Screen recording (start / stop) · record video"), icon: "monitor", key: "", run: () => Capture.record() },
+            { id: "color-pick", title: I18n.t("Пипетка цвета (HEX) · color picker", "Color Picker (HEX) · color picker"), icon: "sparkle", key: "", run: () => ColorPicker.pick() },
+            { id: "idle-now", title: I18n.t("Запустить заставку (Idle) · screensaver idle", "Start screensaver (Idle) · screensaver idle"), icon: "moon", key: "", run: () => Idle.toggle() },
+            { id: "lock-now", title: I18n.t("Заблокировать экран · lock", "Lock screen · lock"), icon: "lock", key: "Mod+L", run: () => Shell.lock() }
         ];
         for (const qa of quickActs)
             out.push({ "id": "act:" + qa.id, "title": qa.title, "icon": qa.icon, "key": qa.key, "run": qa.run });
@@ -264,6 +274,7 @@ Singleton {
     function query(text, limit, opts) {
         Timers.items;
         Vault.tick;
+        Clipboard.history;
         const o = opts || {};
         const raw = String(text || "").trim();
         const q = norm(raw);
@@ -273,6 +284,27 @@ Singleton {
         const bonus = bonuses(q);
         const usage = Config.launcher.usage || {};
         const rows = [];
+        // explicit clipboard search ("cb ...", "clip ...", "буфер ...")
+        const cbMatch = raw.match(/^(?:cb|clip|буфер)(?:\s+(.*))?$/i);
+        if (cbMatch) {
+            const cq = norm(cbMatch[1] || "");
+            let added = 0;
+            for (const entry of (Clipboard.history || [])) {
+                if (!entry || entry.kind !== "text")
+                    continue;
+                const txt = String(entry.text || "").replace(/\s+/g, " ").trim();
+                if (!txt)
+                    continue;
+                if (cq && norm(txt).indexOf(cq) < 0)
+                    continue;
+                const e = entry;
+                rows.push(row("clip", "cb:" + e.id, txt.slice(0, 72), I18n.t("Буфер обмена · Enter — вставить", "Clipboard · Enter to paste"), "copy", 2.0 - added * 0.01, () => Clipboard.pastes ? Clipboard.paste(e) : Clipboard.copy(e)));
+                if (++added >= 12)
+                    break;
+            }
+            if (rows.length > 0)
+                return rows;
+        }
         // the calculator first (2+2, 10 km in mi), a timer spelled out ("5m чай", "помодоро")
         const calc = Calc.evaluate(raw);
         if (calc)
@@ -331,6 +363,21 @@ Singleton {
                 rows.push(row("file", "", f.name, FileSearch.where(f), FileSearch.pixelIcon(f), f.s, () => FileSearch.open(f), {
                     "file": f
                 }));
+        // clipboard text matches for queries >= 3 chars
+        if (!calc && q.length >= 3 && (Clipboard.history || []).length > 0) {
+            let cbAdded = 0;
+            for (const entry of Clipboard.history) {
+                if (!entry || entry.kind !== "text")
+                    continue;
+                const txt = String(entry.text || "").replace(/\s+/g, " ").trim();
+                if (!txt || norm(txt).indexOf(q) < 0)
+                    continue;
+                const e = entry;
+                rows.push(row("clip", "cb:" + e.id, txt.slice(0, 72), I18n.t("Буфер обмена · Enter — вставить", "Clipboard · Enter to paste"), "copy", 0.58 - cbAdded * 0.02, () => Clipboard.pastes ? Clipboard.paste(e) : Clipboard.copy(e)));
+                if (++cbAdded >= 3)
+                    break;
+            }
+        }
         // an open vault's logins, no "pw" needed (not on air: a masked name says nothing)
         if (q.length >= 2 && Vault.enabled && Config.vault.everywhere !== false && Vault.items.length && !Vault.discreet)
             for (const f of Vault.find(q, 3))

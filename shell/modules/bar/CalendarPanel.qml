@@ -19,11 +19,33 @@ BarPopup {
     property date month: new Date()
     property date today: new Date()
     property bool groupByApp: true
+    property string notifQuery: ""
     property var expandedApps: ({})
     function toggleAppGroup(key) {
         const m = Object.assign({}, expandedApps);
         m[key] = !m[key];
         expandedApps = m;
+    }
+    function matchesNotif(h) {
+        const q = String(root.notifQuery || "").trim().toLowerCase();
+        if (!q)
+            return true;
+        return String(h.app || "").toLowerCase().indexOf(q) >= 0
+            || String(h.summary || "").toLowerCase().indexOf(q) >= 0
+            || String(h.body || "").toLowerCase().indexOf(q) >= 0;
+    }
+    readonly property var filteredHistory: Notifs.history.filter(h => root.matchesNotif(h))
+    readonly property var filteredGroups: {
+        const q = String(root.notifQuery || "").trim().toLowerCase();
+        if (!q)
+            return Notifs.groupedHistory;
+        const out = [];
+        for (const g of Notifs.groupedHistory) {
+            const matched = (g.items || []).filter(h => root.matchesNotif(h));
+            if (matched.length > 0)
+                out.push(Object.assign({}, g, { "items": matched }));
+        }
+        return out;
     }
     readonly property bool isCurrentMonth: month.getMonth() === today.getMonth() && month.getFullYear() === today.getFullYear()
     readonly property bool cozyCards: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
@@ -249,9 +271,20 @@ BarPopup {
                 icon: "trash"
                 onClicked: {
                     root.expandedApps = ({});
+                    root.notifQuery = "";
                     Notifs.clearHistory();
                 }
             }
+        }
+
+        // Compact live search filter when there are notifications
+        PxField {
+            id: notifSearch
+            visible: Notifs.history.length > 0
+            width: parent.width
+            placeholder: I18n.t("Поиск по уведомлениям…", "Filter notifications…")
+            text: root.notifQuery
+            onTextChanged: root.notifQuery = text
         }
 
         PxBox {
@@ -305,7 +338,7 @@ BarPopup {
                     width: parent.width
                     spacing: Theme.u * 2
                     Column {
-                        visible: Notifs.history.length === 0
+                        visible: root.filteredHistory.length === 0
                         width: parent.width
                         topPadding: Theme.u * 6
                         bottomPadding: Theme.u * 6
@@ -323,12 +356,12 @@ BarPopup {
                         }
                         PxText {
                             anchors.horizontalCenter: parent.horizontalCenter
-                            text: I18n.t("никто не пишет…", "No activity…")
+                            text: Notifs.history.length === 0 ? I18n.t("никто не пишет…", "No activity…") : I18n.t("ничего не найдено", "No matches")
                             dim: true
                         }
                     }
                     Repeater {
-                        model: root.groupByApp ? Notifs.groupedHistory : []
+                        model: root.groupByApp ? root.filteredGroups : []
                         Item {
                             id: grp
                             required property var modelData
@@ -533,7 +566,7 @@ BarPopup {
                         }
                     }
                     Repeater {
-                        model: !root.groupByApp ? Notifs.history : []
+                        model: !root.groupByApp ? root.filteredHistory : []
                         Item {
                             id: h
                             required property var modelData
