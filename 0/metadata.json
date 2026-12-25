@@ -1,0 +1,51 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MAPFYPY0ZE16TYNZDRBN0WDM",
+  "session_id": "d6c723cf-5b07-4e19-b07b-bbd1418ba4aa",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-25T11:39:06.270768437Z",
+  "branch": "chore/antigravity-setup",
+  "checkpoints_count": 4,
+  "save_step_count": 4,
+  "files_touched": [
+    "shell/modules/desktop/MusicPlayer.qml",
+    "shell/modules/desktop/widgets/ClockWidget.qml",
+    "shell/modules/desktop/widgets/DisksWidget.qml",
+    "shell/modules/desktop/widgets/SysmonWidget.qml",
+    "shell/widgets/PxWindow.qml"
+  ],
+  "agent": "Antigravity",
+  "model": "gemini-4-neon-medium",
+  "turn_id": "f29c2175faf2",
+  "token_usage": {
+    "input_tokens": 474017,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 7383743,
+    "output_tokens": 13969,
+    "api_call_count": 19
+  },
+  "session_token_usage": {
+    "input_tokens": 3181180,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 54743216,
+    "output_tokens": 182079,
+    "api_call_count": 214
+  },
+  "redaction": {
+    "replacements": 3,
+    "layers": {
+      "betterleaks": 2,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 1,
+      "credentialed_uri": 0,
+      "entropy": 0,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 29
+  }
+}
