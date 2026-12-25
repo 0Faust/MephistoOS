@@ -46,11 +46,42 @@ Scope {
             }
 
             PxBox {
+                id: card
+                readonly property bool cozyAuth: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
                 anchors.centerIn: parent
                 width: Math.min(parent.width - win.u * 16, win.u * 180)
                 height: dlgCol.implicitHeight + win.u * 10
+                flat: cozyAuth
+                outline: !cozyAuth
                 prominent: Theme.relic
                 shadow: true
+                BorderImage {
+                    visible: card.cozyAuth
+                    anchors.fill: parent
+                    source: visible ? Qt.resolvedUrl("../../assets/classic/window_frame.png") : ""
+                    horizontalTileMode: BorderImage.Stretch
+                    verticalTileMode: BorderImage.Stretch
+                    smooth: false
+                    asynchronous: true
+                    border {
+                        left: 8
+                        right: 8
+                        top: 8
+                        bottom: 8
+                    }
+                    Image {
+                        source: parent.visible ? Qt.resolvedUrl("../../assets/classic/surface_grain.png") : ""
+                        sourceSize: Qt.size(16, 16)
+                        fillMode: Image.Tile
+                        smooth: false
+                        mipmap: false
+                        opacity: 0.72
+                        anchors {
+                            fill: parent
+                            margins: 5
+                        }
+                    }
+                }
 
                 Column {
                     id: dlgCol
@@ -62,7 +93,18 @@ Scope {
 
                     Row {
                         spacing: win.u * 3
+                        Image {
+                            visible: card.cozyAuth
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 24
+                            height: 24
+                            source: visible ? Qt.resolvedUrl("../../assets/classic/auth_bt.png") : ""
+                            sourceSize: Qt.size(24, 24)
+                            smooth: false
+                            mipmap: false
+                        }
                         PxIcon {
+                            visible: !card.cozyAuth
                             anchors.verticalCenter: parent.verticalCenter
                             name: "bluetooth"
                         }

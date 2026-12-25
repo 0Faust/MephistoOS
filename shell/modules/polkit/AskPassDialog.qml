@@ -66,6 +66,7 @@ Scope {
         PxWindow {
             id: dialog
             anchors.centerIn: parent
+            popupChrome: true
             width: Theme.u * 200
             height: titleHeight + col.implicitHeight + Theme.pad * 2 + Theme.u * 8
             title: root.q && root.q.title ? root.q.title : root.q && root.q.source === "gpg" ? I18n.t("Ключ GPG", "GPG key") : I18n.t("Связка ключей", "Keyring")
@@ -77,18 +78,37 @@ Scope {
                 width: parent.width
                 spacing: Theme.u * 4
 
-                PxText {
-                    visible: text !== ""
+                Row {
                     width: parent.width
-                    font.bold: true
-                    wrapMode: Text.Wrap
-                    text: root.q ? root.q.message || "" : ""
-                }
-                PxText {
-                    visible: text !== ""
-                    width: parent.width
-                    wrapMode: Text.Wrap
-                    text: root.q ? root.q.description || "" : ""
+                    spacing: Theme.u * 5
+                    Image {
+                        visible: dialog.cozy
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Theme.u * 32
+                        height: Theme.u * 32
+                        source: visible ? Qt.resolvedUrl("../../assets/classic/power_lock.png") : ""
+                        sourceSize: Qt.size(32, 32)
+                        smooth: false
+                        mipmap: false
+                    }
+                    Column {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width - (dialog.cozy ? Theme.u * 38 : 0)
+                        spacing: Theme.u * 2
+                        PxText {
+                            visible: text !== ""
+                            width: parent.width
+                            font.bold: true
+                            wrapMode: Text.Wrap
+                            text: root.q ? root.q.message || "" : ""
+                        }
+                        PxText {
+                            visible: text !== ""
+                            width: parent.width
+                            wrapMode: Text.Wrap
+                            text: root.q ? root.q.description || "" : ""
+                        }
+                    }
                 }
                 PxText {
                     visible: text !== ""
