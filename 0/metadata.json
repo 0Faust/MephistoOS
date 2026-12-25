@@ -1,0 +1,48 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MAPKNA7TQ7A43GBG1SZV8GQ8",
+  "session_id": "d6c723cf-5b07-4e19-b07b-bbd1418ba4aa",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-25T12:43:52.591838563Z",
+  "branch": "chore/antigravity-setup",
+  "checkpoints_count": 1,
+  "save_step_count": 2,
+  "files_touched": [
+    "shell/assets/classic/cassette_spin.png",
+    "shell/modules/desktop/MusicPlayer.qml"
+  ],
+  "agent": "Antigravity",
+  "model": "gemini-4-neon-medium",
+  "turn_id": "f14e1516f8cd",
+  "token_usage": {
+    "input_tokens": 47608,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 3134642,
+    "output_tokens": 6490,
+    "api_call_count": 14
+  },
+  "session_token_usage": {
+    "input_tokens": 4086570,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 107916577,
+    "output_tokens": 339602,
+    "api_call_count": 418
+  },
+  "redaction": {
+    "replacements": 10,
+    "layers": {
+      "betterleaks": 2,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 1,
+      "credentialed_uri": 0,
+      "entropy": 7,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 45
+  }
+}
