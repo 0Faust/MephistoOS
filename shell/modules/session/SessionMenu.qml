@@ -169,8 +169,8 @@ PanelWindow {
                         required property var modelData
                         required property int index
                         // as wide as its word: «Перезагрузка» in full, not «Рестарт» cut to fit
-                        width: Math.max(Theme.u * 46, lbl.implicitWidth + Theme.u * 10)
-                        height: Math.max(Theme.u * 52, btnCol.implicitHeight + Theme.u * 10)
+                        width: Math.max(Theme.u * 52, lbl.implicitWidth + Theme.u * 10)
+                        height: Math.max(Theme.u * 62, btnCol.implicitHeight + Theme.u * 10)
                         checked: win.current === index
                         danger: modelData.id === "poweroff"
                         onClicked: win.run(modelData.id)
@@ -185,10 +185,10 @@ PanelWindow {
                             Image {
                                 visible: btnCol.cozyArt
                                 anchors.horizontalCenter: parent.horizontalCenter
-                                width: Theme.u * 20
-                                height: Theme.u * 20
+                                width: Theme.u * 32
+                                height: Theme.u * 32
                                 source: visible ? Qt.resolvedUrl("../../assets/classic/" + btnCol.artFile) : ""
-                                sourceSize: Qt.size(20, 20)
+                                sourceSize: Qt.size(32, 32)
                                 smooth: false
                                 mipmap: false
                             }
