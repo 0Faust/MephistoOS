@@ -96,7 +96,7 @@ Item {
         outline: !cozyPixel
         cornerStep: cozy && !cozyPixel ? Theme.u : 0
         prominent: Theme.relic && root.shown
-        color: cozyPixel ? Qt.rgba(0, 0, 0, 0) : cozy ? (root.shown ? Theme.accent : Theme.mix(Theme.sunken, "#000000", 0.36)) : root.shown ? (Theme.relic ? Theme.mix(Theme.sunken, Theme.relicCrimson, 0.65) : Theme.mix(Theme.sunken, Theme.accent, 0.55)) : Theme.sunken
+        color: cozy ? (root.shown ? Theme.accent : Theme.mix(Theme.sunken, "#000000", 0.36)) : root.shown ? (Theme.relic ? Theme.mix(Theme.sunken, Theme.relicCrimson, 0.65) : Theme.mix(Theme.sunken, Theme.accent, 0.55)) : Theme.sunken
         edgeColor: Theme.relic && root.shown ? Theme.relicGold : Theme.edge
 
         // Classic 16-bit Pixelorama recessed toggle channel (20x10 native at exact Theme.u scale)
@@ -181,7 +181,7 @@ Item {
             flat: track.cozy
             outline: !track.cozyPixel
             prominent: Theme.relic && root.shown
-            color: track.cozyPixel ? Qt.rgba(0, 0, 0, 0) : track.cozy ? (root.shown ? "#ffffff" : Theme.mix(Theme.text, Theme.faceAlt, 0.45)) : root.shown ? (Theme.relic ? Theme.relicCrimson : Theme.accent) : Theme.face
+            color: track.cozy ? (root.shown ? Theme.accent : Theme.face) : root.shown ? (Theme.relic ? Theme.relicCrimson : Theme.accent) : Theme.face
             edgeColor: Theme.relic && root.shown ? Theme.relicGold : Theme.edge
             Behavior on x {
                 NumberAnimation {

@@ -441,7 +441,7 @@ PanelWindow {
             sunken: !dialog.cozyClip
             flat: dialog.cozyClip
             outline: !dialog.cozyClip
-            color: dialog.cozyClip ? Qt.rgba(0, 0, 0, 0) : Qt.alpha(Theme.sunken, 0.75)
+            color: Qt.alpha(Theme.sunken, 0.82)
 
             // Classic 16-bit Pixelorama 9-slice recessed history well
             BorderImage {

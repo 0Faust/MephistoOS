@@ -32,7 +32,7 @@ Item {
         sunken: !card.cozyCard
         flat: card.cozyCard
         outline: !card.cozyCard
-        color: card.cozyCard ? Qt.rgba(0, 0, 0, 0) : Theme.sunken
+        color: Theme.sunken
         edgeColor: card.picked || mouse.containsMouse ? (Theme.relic ? Theme.relicGold : Theme.accent) : (Theme.relic ? Theme.relicBronze : Theme.edge)
         BorderImage {
             visible: card.cozyCard

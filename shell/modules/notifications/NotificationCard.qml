@@ -89,7 +89,7 @@ PxWindow {
                     sunken: !root.cozyLook
                     flat: root.cozyLook && Theme.dark
                     outline: !(root.cozyLook && Theme.dark)
-                    color: root.cozyLook && Theme.dark ? Qt.rgba(0, 0, 0, 0) : Theme.sunken
+                    color: Theme.sunken
                     BorderImage {
                         visible: root.cozyLook && Theme.dark
                         anchors.fill: parent
@@ -224,7 +224,7 @@ PxWindow {
             flat: cozyBar
             outline: !cozyBar
             edgeColor: Theme.relic ? Theme.relicBronze : Theme.edge
-            color: cozyBar ? Qt.rgba(0, 0, 0, 0) : Theme.sunken
+            color: Theme.sunken
             BorderImage {
                 visible: parent.cozyBar
                 anchors.fill: parent

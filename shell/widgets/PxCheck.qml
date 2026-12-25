@@ -46,7 +46,7 @@ Item {
         sunken: !root.cozyCheck
         flat: root.cozyCheck
         outline: !root.cozyCheck
-        color: root.cozyCheck ? Qt.rgba(0, 0, 0, 0) : Theme.toneOf(root.settingsSkin, "sunken")
+        color: Theme.toneOf(root.settingsSkin, "sunken")
         edgeColor: Theme.relic && root.shown ? Theme.relicGold : Theme.toneOf(root.settingsSkin, "edge")
         anchors.verticalCenter: parent.verticalCenter
 

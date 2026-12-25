@@ -189,7 +189,7 @@ Item {
                     outline: !cozyBar
                     hell: Theme.hell
                     edgeColor: Theme.relic ? Theme.relicBronze : Theme.edge
-                    color: cozyBar ? Qt.rgba(0, 0, 0, 0) : Theme.hell ? Theme.hellSunken : Theme.sunken
+                    color: Theme.hell ? Theme.hellSunken : Theme.sunken
                     BorderImage {
                         visible: parent.cozyBar
                         anchors.fill: parent

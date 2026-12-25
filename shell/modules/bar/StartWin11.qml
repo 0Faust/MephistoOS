@@ -207,7 +207,7 @@ PxBox {
 
     width: Math.round(prefs.unit * 250 * sizeFactor)
     height: chrome + bodyH
-    color: (Theme.mephisto || cozyLook) ? Qt.rgba(0, 0, 0, 0) : Qt.alpha(Theme.relic ? Theme.desk : Theme.menuSurface, prefs.alpha)
+    color: Theme.mephisto ? Qt.rgba(0, 0, 0, 0) : Qt.alpha(Theme.relic ? Theme.desk : Theme.menuSurface, prefs.alpha)
     outline: !Theme.mephisto && !cozyLook
     cornerStep: 0
     edgeColor: cozyLook || Theme.relic ? Theme.edge : Theme.menuBorder

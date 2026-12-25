@@ -86,7 +86,7 @@ Item {
         flat: root.flatChrome || root.p5 || Theme.zine || root.cozySlider
         outline: !root.flatChrome && !root.cozySlider
         sunken: !root.cozySlider
-        color: root.cozySlider ? Qt.rgba(0, 0, 0, 0) : root.flatChrome ? Theme.edge : Theme.mephisto ? "#0a0607" : Theme.toneOf(root.settingsSkin, "sunken")
+        color: root.flatChrome ? Theme.edge : Theme.mephisto ? "#0a0607" : Theme.toneOf(root.settingsSkin, "sunken")
         edgeColor: Theme.mephisto ? "#3d2a28" : Theme.toneOf(root.settingsSkin, "edge")
 
         // Classic 16-bit Pixelorama 9-slice sunken fader groove
@@ -171,6 +171,15 @@ Item {
             height: Theme.u * 4
             color: Theme.relic ? Theme.relicGold : Theme.mix(Theme.edge, Theme.accent, 0.45)
         }
+    }
+    // Wallpaper-adaptive base fill behind Classic 16-bit fader cap
+    Rectangle {
+        visible: root.cozySlider
+        width: Math.max(0, thumb.width - 2)
+        height: Math.max(0, thumb.height - 2)
+        anchors.verticalCenter: track.verticalCenter
+        x: thumb.x + 1
+        color: mouse.containsMouse || mouse.pressed ? Theme.accent : Theme.face
     }
     // Classic 16-bit Pixelorama fader cap (9x12 native at exact Theme.u integer scale)
     Image {
