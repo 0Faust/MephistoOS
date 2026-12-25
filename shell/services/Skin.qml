@@ -20,20 +20,23 @@ import qs.config
 Singleton {
     id: root
 
-    // Plugin Studio's check loads a draft in every approved look: "" (the real one) | "classic" | "relic" | "serp"
+    // Plugin Studio's check loads a draft in every approved look: "" (the real one) | "classic" | "relic" | "mephisto" | "serp"
     property string force: ""
-    readonly property string skinName: ["classic", "relic", "serp"].includes(force) ? force : (["relic", "serp"].includes(Config.settingsUi.skin) ? Config.settingsUi.skin : "classic")
+    readonly property string skinName: ["classic", "relic", "mephisto", "serp"].includes(force) ? force : (["relic", "mephisto", "serp"].includes(Config.settingsUi.skin) ? Config.settingsUi.skin : "classic")
 
     // ---- which look ----
     readonly property bool hell: Theme.hell
     // legacy flags kept for plugins written for the removed Golden Gate look
     readonly property bool mac: false
+    readonly property bool mephisto: skinName === "mephisto"
     readonly property bool serp: skinName === "serp"
     readonly property bool pixel: !mac && !serp
     readonly property string name: hell ? "hell" : skinName
     readonly property bool macWidgets: false
     // what the shared controls read (Theme.settingsSkinFor): hosts put it on plugin content
-    readonly property string settingsSkin: skinName
+    // mephisto shares the classic pixel-control palette contract (`settingsSkin: "classic"`)
+    // while Theme.mephisto / Skin.mephisto apply its forged-iron chrome.
+    readonly property string settingsSkin: skinName === "mephisto" ? "classic" : skinName
     readonly property bool dark: Theme.dark
     readonly property bool reduceTransparency: !Config.appearance.blur
     readonly property bool glass: false

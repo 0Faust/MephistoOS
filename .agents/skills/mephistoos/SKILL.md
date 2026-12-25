@@ -49,9 +49,9 @@ whenToUse: >-
   `qs.config.Theme`. Никаких `"#ff00aa"`, имён шрифтов и `I18n.exe()` вручную.
 - В компонентах плагинов явно выставляй `property string settingsSkin:
   Skin.settingsSkin`.
-- Разрешены только темы `classic` и `relic`; `Theme.hell` / `Theme.realm`
-  переключают heaven/hell. Виджет, который заявляет `realms: ["heaven",
-  "hell"]`, обязан сам перерисовываться для ада.
+- Поддерживаются 4 темы: `classic`, `relic`, `mephisto` и `serp`; `Theme.hell` /
+  `Theme.realm` переключают heaven/hell. Виджет, который заявляет `realms:
+  ["heaven", "hell"]`, обязан сам перерисовываться для ада.
 - Любой `Image` — с `sourceSize`; иначе полноразмерная декодировка.
 - Каждое топ-level окно (`PanelWindow`, `FloatingWindow`, `PopupWindow`)
   обязано иметь `RightClickGuard` — иначе правый клик в угол может уронить Qt.
