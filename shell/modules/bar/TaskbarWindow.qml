@@ -143,6 +143,7 @@ PanelWindow {
             visible: Theme.relic && !win.hell
             anchors.fill: parent
             source: visible ? Qt.resolvedUrl("../../assets/relic/sanctum_damask_64x64.png") : ""
+            sourceSize: Qt.size(64, 64)
             fillMode: Image.Tile
             opacity: Theme.relicDark ? 0.42 : 0.07
             smooth: false

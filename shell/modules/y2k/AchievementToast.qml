@@ -254,6 +254,7 @@ Scope {
                             y: frame.height - t * frame.height * 0.9
                             opacity: 1 - t
                             NumberAnimation on t {
+                                running: ember.visible && !root.still
                                 from: 0
                                 to: 1
                                 duration: 1600 + ember.index * 230

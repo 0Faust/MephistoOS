@@ -377,6 +377,35 @@ Singleton {
     function hiddenScreen(name) {
         return locked || setupLocked || idleOver(name) || fullscreenOn(name);
     }
+    // tiled or maximized windows on the active workspace completely occlude desktop widgets
+    function desktopCovered(name) {
+        if (hiddenScreen(name))
+            return true;
+        if (isDesktopPeek(name))
+            return false;
+        const s = screenByName(name);
+        const ws = Niri.activeWorkspace(name);
+        if (!s || !ws)
+            return false;
+        const wins = Niri.windows || [];
+        let tiledW = 0;
+        let tall = false;
+        for (let i = 0; i < wins.length; i++) {
+            const w = wins[i];
+            if (!w || w.workspace_id !== ws.id || w.is_floating)
+                continue;
+            const l = Niri.layoutOf(w);
+            const sz = l ? l.window_size : null;
+            if (!sz)
+                continue;
+            tiledW += sz[0];
+            if (sz[1] >= s.height * 0.80)
+                tall = true;
+            if (tall && tiledW >= s.width * 0.92)
+                return true;
+        }
+        return false;
+    }
     // a game runs (mephisto-game-mode's $XDG_RUNTIME_DIR/mephistoos-game-mode/state says "game"):
     // what only animates (live wallpaper, spectrum, flames) pauses on every screen, and Motion goes "off".
     property bool gaming: false

@@ -79,6 +79,7 @@ Item {
         width: Theme.snapPx(44 * ps, Screen.devicePixelRatio)
         height: Theme.snapPx(20 * ps, Screen.devicePixelRatio)
         source: visible ? Qt.resolvedUrl(root.shown ? "../assets/mephisto/toggle_on.png" : "../assets/mephisto/toggle_off.png") : ""
+        sourceSize: Qt.size(44, 20)
         smooth: false
         mipmap: false
     }

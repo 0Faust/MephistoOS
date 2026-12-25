@@ -190,6 +190,7 @@ Item {
         }
         Connections {
             target: root
+            enabled: thumbnail.visible && (!root.barWindow || root.barWindow.tucked < 1)
             function onLevelsChanged() { thumbnail.requestPaint(); }
             function onActiveChanged() { thumbnail.requestPaint(); }
             function onSpectrumLevelsChanged() { thumbnail.requestPaint(); }

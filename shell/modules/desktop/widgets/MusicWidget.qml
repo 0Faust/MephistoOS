@@ -37,6 +37,7 @@ Item {
         height: implicitHeight
         screenName: root.screenName
         widget: root.widget
+        face: root.face
     }
     MusicSpectrum {
         id: spectrum

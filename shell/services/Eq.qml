@@ -112,7 +112,8 @@ Singleton {
     function writeSpectrumConf() {
         if (!spectrumLive || spectrumUnavailable)
             return;
-        const text = ["[general]", "bars = 10", "framerate = 20", "sensitivity = 70", "autosens = 1", "[input]", "method = fifo", "source = " + spectrumFifo, "sample_rate = 22050", "sample_bits = 16", "[output]", "method = raw", "raw_target = /dev/stdout", "data_format = ascii", "ascii_max_range = 100", "bar_delimiter = 59", "frame_delimiter = 10", "channels = mono", "[smoothing]", "noise_reduction = 60", ""].join("\n");
+        const fps = Motion.calm ? 10 : 18;
+        const text = ["[general]", "bars = 10", "framerate = " + fps, "sensitivity = 70", "autosens = 1", "[input]", "method = fifo", "source = " + spectrumFifo, "sample_rate = 22050", "sample_bits = 16", "[output]", "method = raw", "raw_target = /dev/stdout", "data_format = ascii", "ascii_max_range = 100", "bar_delimiter = 59", "frame_delimiter = 10", "channels = mono", "[smoothing]", "noise_reduction = 60", ""].join("\n");
         // the same text again: FileView writes nothing and says no `saved`
         if (text === spectrumWritten) {
             audio.running = true;
@@ -145,15 +146,22 @@ Singleton {
         command: ["python3", Quickshell.shellDir + "/scripts/audio-tap.py", "run", "--conf", root.spectrumConf, "--fifo", root.spectrumFifo, root.spectrumSpec]
         property string lastLine: ""
         property double startedAt: 0
+        property double lastEmit: 0
         onStarted: {
             startedAt = Date.now();
             root.spectrumLastFrame = startedAt;
+            lastEmit = 0;
         }
         stdout: SplitParser {
             onRead: line => {
-                root.spectrumLastFrame = Date.now();
+                const now = Date.now();
+                root.spectrumLastFrame = now;
                 if (line === audio.lastLine)
                     return;
+                const minGap = root.viewers > 0 ? 50 : (Motion.calm ? 110 : 75);
+                if (now - audio.lastEmit < minGap)
+                    return;
+                audio.lastEmit = now;
                 audio.lastLine = line;
                 root.spectrumLevels = EqMotion.decodeSpectrum(line);
             }

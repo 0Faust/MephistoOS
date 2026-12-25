@@ -132,6 +132,7 @@ Item {
                 visible: Theme.mephisto && parent.width > 0
                 anchors.fill: parent
                 source: visible ? Qt.resolvedUrl("../assets/mephisto/lava_fill.png") : ""
+                sourceSize: Qt.size(32, 16)
                 fillMode: Image.TileHorizontally
                 smooth: false
                 mipmap: false
@@ -202,6 +203,7 @@ Item {
         anchors.verticalCenter: track.verticalCenter
         x: Theme.snapPx(track.x + root.frac * (track.width - width), Screen.devicePixelRatio)
         source: visible ? Qt.resolvedUrl("../assets/mephisto/slider_thumb.png") : ""
+        sourceSize: Qt.size(20, 20)
         smooth: false
         mipmap: false
     }

@@ -140,13 +140,13 @@ def listen(state):
 
     while True:
         now = time.monotonic()
-        if now - last_scan > 3:
+        if now - last_scan > 15:
             if rescan():
                 return False    # no access to any keyboard: the caller polls instead
             last_scan = now
             if state.last is None:
                 say(state.changed() or "off")
-        for key, _ in selector.select(timeout=3.0):
+        for key, _ in selector.select(timeout=15.0):
             fd = key.fileobj
             path = key.data
             try:

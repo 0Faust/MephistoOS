@@ -504,9 +504,15 @@ def focus_watch() -> None:
                 time.sleep(2)
                 continue
             last: list = []
+            last_win_id = None
+            last_enabled = None
+            last_boost_at = 0.0
+            settings_mtime = -1
+            enabled = True
             try:
                 while proc.poll() is None:
-                    ready, _, _ = select.select([proc.stdout], [], [], 1.0)
+                    ready, _, _ = select.select([proc.stdout], [], [], 5.0)
+                    changed = False
                     if ready:
                         line = proc.stdout.readline()
                         if not line:
@@ -517,12 +523,29 @@ def focus_watch() -> None:
                             continue
                         if isinstance(msg, dict) and isinstance(msg.get("data"), list) and msg.get("event") == "windows":
                             last = msg["data"]
-                    enabled = section(read_settings(), "system").get("focusBoost", True) is not False
+                            changed = True
+                    try:
+                        st_m = SETTINGS.stat().st_mtime_ns
+                    except OSError:
+                        st_m = 0
+                    if st_m != settings_mtime:
+                        settings_mtime = st_m
+                        enabled = section(read_settings(), "system").get("focusBoost", True) is not False
+                    if enabled != last_enabled:
+                        last_enabled = enabled
+                        changed = True
                     if not enabled:
-                        focus.move(())
+                        if last_win_id is not None:
+                            focus.move(())
+                            last_win_id = None
                         continue
                     win = active_window(last)
-                    focus.move(boost_pids(win) if win else ())
+                    wid = win.get("id") if isinstance(win, dict) else None
+                    now = time.monotonic()
+                    if changed or wid != last_win_id or (now - last_boost_at) >= 15.0:
+                        last_win_id = wid
+                        last_boost_at = now
+                        focus.move(boost_pids(win) if win else ())
             finally:
                 try:
                     proc.terminate()

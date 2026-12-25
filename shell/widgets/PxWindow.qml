@@ -381,6 +381,7 @@ Item {
                         width: Theme.snapPx(baseSz * ps, Screen.devicePixelRatio)
                         height: Theme.snapPx(baseSz * ps, Screen.devicePixelRatio)
                         source: visible ? Qt.resolvedUrl("../assets/mephisto/" + (tb.modelData.id === "close" ? "btn_close.png" : tb.modelData.id === "max" ? "btn_max.png" : "btn_min.png")) : ""
+                        sourceSize: Qt.size(24, 24)
                         smooth: false
                         mipmap: false
                         fillMode: Image.PreserveAspectFit
@@ -441,6 +442,7 @@ Item {
         width: Math.max(0, root.width - (frame.inset + Theme.u) * 2)
         height: Math.max(0, root.height - y - frame.inset - Theme.u)
         source: visible ? Qt.resolvedUrl("../assets/relic/sanctum_damask_64x64.png") : ""
+        sourceSize: Qt.size(64, 64)
         fillMode: Image.Tile
         opacity: Theme.relicDark ? 0.38 : 0.08
         smooth: false

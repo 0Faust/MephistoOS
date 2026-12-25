@@ -29,7 +29,7 @@ Item {
     readonly property bool passive: true     // nothing to click: no input copy needed
     // music on pause: cava at 30 frames a second drew flat bars (16.10); the tests have no player
     property bool music: Lyrics.playing
-    readonly property bool paused: Shell.stillScreen(screenName) || Power.eco || !music || Motion.still
+    readonly property bool paused: Shell.stillScreen(screenName) || Shell.desktopCovered(screenName) || Power.eco || !music || Motion.still
     readonly property bool live: visible && face && !paused
     // the same spectrum on another screen shares one cava (services/SpectrumHub): only the leader runs it
     readonly property string key: source + "|" + bars
@@ -144,7 +144,8 @@ Item {
         if (!ready || !procWanted)
             return;
         proc.running = false;
-        const text = ["[general]", "bars = " + bars, "framerate = 20", "sensitivity = 70", "autosens = 1", "[input]", "method = fifo", "source = " + root.fifo, "sample_rate = 22050", "sample_bits = 16", "[output]", "method = raw", "raw_target = /dev/stdout", "data_format = ascii", "ascii_max_range = 100", "bar_delimiter = 59", "frame_delimiter = 10", "channels = mono", "[smoothing]", "noise_reduction = 60", ""].join("\n");
+        const fps = Motion.calm ? 12 : 20;
+        const text = ["[general]", "bars = " + bars, "framerate = " + fps, "sensitivity = 70", "autosens = 1", "[input]", "method = fifo", "source = " + root.fifo, "sample_rate = 22050", "sample_bits = 16", "[output]", "method = raw", "raw_target = /dev/stdout", "data_format = ascii", "ascii_max_range = 100", "bar_delimiter = 59", "frame_delimiter = 10", "channels = mono", "[smoothing]", "noise_reduction = 60", ""].join("\n");
         // the same text again (back from the lock, sleep, a fullscreen game): FileView writes
         // nothing and sends no `saved`, so cava never came back (B4) — start it right away
         if (text === written) {

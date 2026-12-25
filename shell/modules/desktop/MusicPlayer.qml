@@ -12,10 +12,11 @@ Item {
 
     property string screenName
     property var widget
+    property bool face: true
     readonly property var p: Lyrics.player
     property real pos: 0
     readonly property bool playing: !!p && p.isPlaying
-    readonly property bool live: visible && !Shell.hiddenScreen(screenName)
+    readonly property bool live: visible && face && !Shell.desktopCovered(screenName)
     readonly property bool cozyArt: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine
     readonly property var cassetteFrames: ["cassette_idle.png", "cassette_spin.png", "cassette_spin2.png", "cassette_spin3.png"]
     property int eqTick: 0
@@ -33,21 +34,21 @@ Item {
 
     Timer {
         interval: 140
-        running: root.visible && root.cozyArt && (root.playing || idleCassetteHover.containsMouse) && root.live && !Motion.still
+        running: root.live && root.cozyArt && (!root.p || !Lyrics.title) && idleCassetteHover.containsMouse && !Motion.still
         repeat: true
         onTriggered: root.reelFrame = (root.reelFrame + 1) % 4
     }
 
     Timer {
-        interval: 220
-        running: root.visible && root.playing && root.live && !Motion.still && !Theme.hell
+        interval: Motion.calm ? 360 : 220
+        running: root.live && root.playing && !!root.p && !!Lyrics.title && !Motion.still && !Theme.hell
         repeat: true
         onTriggered: root.eqTick = (root.eqTick + 1) % 64
     }
 
     Timer {
         interval: 1000
-        running: root.visible && root.playing
+        running: root.live && root.playing && !!root.p && !!Lyrics.title
         repeat: true
         triggeredOnStart: true
         onTriggered: {
