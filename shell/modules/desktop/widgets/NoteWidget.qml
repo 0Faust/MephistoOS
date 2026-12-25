@@ -131,6 +131,22 @@ Item {
         radius: DesktopWidgets.macLook ? DesktopWidgets.mpx(10) : 0
         border.width: DesktopWidgets.macLook ? 0 : Math.max(1, Theme.u / 2)
         border.color: Theme.hell ? Theme.hellEdge : Qt.alpha(Theme.edge, 0.35)
+        // Classic 16-bit Pixelorama brass push-pin in top-right corner
+        Image {
+            visible: !DesktopWidgets.macLook && !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
+            width: Theme.u * 10
+            height: Theme.u * 10
+            source: visible ? Qt.resolvedUrl("../../../assets/classic/note_pin.png") : ""
+            sourceSize: Qt.size(10, 10)
+            smooth: false
+            mipmap: false
+            anchors {
+                right: parent.right
+                top: parent.top
+                rightMargin: Theme.u * 2
+                topMargin: Theme.u * 2
+            }
+        }
         // the folded corner
         Rectangle {
             visible: !DesktopWidgets.macLook
