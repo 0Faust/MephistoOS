@@ -400,6 +400,18 @@ PanelWindow {
                 top: 8
                 bottom: 8
             }
+            Image {
+                source: parent.visible ? Qt.resolvedUrl("../../assets/classic/surface_grain.png") : ""
+                sourceSize: Qt.size(16, 16)
+                fillMode: Image.Tile
+                smooth: false
+                mipmap: false
+                opacity: 0.72
+                anchors {
+                    fill: parent
+                    margins: 5
+                }
+            }
         }
         // the ribbon: calm accent hairline in Classic dark, title gradient in Relic/Zine
         Rectangle {
@@ -468,17 +480,51 @@ PanelWindow {
             }
             PxBox {
                 anchors.fill: parent
-                sunken: true
-                color: Theme.sunken
+                sunken: !(launcherFrame.cozyLook && Theme.dark)
+                flat: launcherFrame.cozyLook && Theme.dark
+                outline: !(launcherFrame.cozyLook && Theme.dark)
+                color: launcherFrame.cozyLook && Theme.dark ? Qt.rgba(0, 0, 0, 0) : Theme.sunken
                 edgeColor: input.activeFocus ? (Theme.relic ? Theme.relicGold : Theme.accent) : Theme.edge
+                BorderImage {
+                    visible: launcherFrame.cozyLook && Theme.dark
+                    anchors.fill: parent
+                    source: visible ? Qt.resolvedUrl("../../assets/classic/input_frame.png") : ""
+                    horizontalTileMode: BorderImage.Stretch
+                    verticalTileMode: BorderImage.Stretch
+                    smooth: false
+                    asynchronous: true
+                    border {
+                        left: 6
+                        right: 6
+                        top: 6
+                        bottom: 6
+                    }
+                }
             }
-            PxIcon {
+            Item {
                 id: lens
                 x: Theme.u * 6
                 anchors.verticalCenter: parent.verticalCenter
-                name: win.command ? "terminal" : "search"
-                pixel: Theme.u * 2
-                ink: Theme.relic ? Theme.relicGold : Theme.dark ? Theme.text : Theme.edge
+                width: launcherFrame.cozyLook ? 24 : lensIcon.implicitWidth
+                height: launcherFrame.cozyLook ? 24 : lensIcon.implicitHeight
+                Image {
+                    visible: launcherFrame.cozyLook
+                    anchors.centerIn: parent
+                    width: 24
+                    height: 24
+                    source: visible ? Qt.resolvedUrl("../../assets/classic/" + (win.command ? "launcher_term.png" : "launcher_search.png")) : ""
+                    sourceSize: Qt.size(24, 24)
+                    smooth: false
+                    mipmap: false
+                }
+                PxIcon {
+                    id: lensIcon
+                    visible: !launcherFrame.cozyLook
+                    anchors.centerIn: parent
+                    name: win.command ? "terminal" : "search"
+                    pixel: Theme.u * 2
+                    ink: Theme.relic ? Theme.relicGold : Theme.dark ? Theme.text : Theme.edge
+                }
             }
             TextInput {
                 id: input
@@ -571,8 +617,25 @@ PanelWindow {
                 id: listBox
                 width: body.split ? Math.round(body.width * 0.58) : body.width
                 height: parent.height
-                sunken: true
-                color: Qt.alpha(Theme.sunken, 0.75)
+                sunken: !(launcherFrame.cozyLook && Theme.dark)
+                flat: launcherFrame.cozyLook && Theme.dark
+                outline: !(launcherFrame.cozyLook && Theme.dark)
+                color: launcherFrame.cozyLook && Theme.dark ? Qt.rgba(0, 0, 0, 0) : Qt.alpha(Theme.sunken, 0.75)
+                BorderImage {
+                    visible: launcherFrame.cozyLook && Theme.dark
+                    anchors.fill: parent
+                    source: visible ? Qt.resolvedUrl("../../assets/classic/input_frame.png") : ""
+                    horizontalTileMode: BorderImage.Stretch
+                    verticalTileMode: BorderImage.Stretch
+                    smooth: false
+                    asynchronous: true
+                    border {
+                        left: 6
+                        right: 6
+                        top: 6
+                        bottom: 6
+                    }
+                }
 
                 PxText {
                     visible: win.command
