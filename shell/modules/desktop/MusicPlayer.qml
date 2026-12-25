@@ -16,6 +16,7 @@ Item {
     property real pos: 0
     readonly property bool playing: !!p && p.isPlaying
     readonly property bool live: visible && !Shell.hiddenScreen(screenName)
+    readonly property bool cozyArt: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine
     property int eqTick: 0
 
     function fmtTime(sec) {
@@ -51,12 +52,12 @@ Item {
         anchors.centerIn: parent
         spacing: Theme.u * 3
         Image {
-            visible: !Theme.hell && !Theme.relic && !Theme.mephisto
+            visible: root.cozyArt
             anchors.horizontalCenter: parent.horizontalCenter
             width: Theme.u * 40
             height: Theme.u * 26
             source: visible ? Qt.resolvedUrl(idleCassetteHover.containsMouse ? "../../assets/classic/cassette_spin.png" : "../../assets/classic/cassette_idle.png") : ""
-            sourceSize: Qt.size(width, height)
+            sourceSize: Qt.size(40, 26)
             smooth: false
             mipmap: false
             MouseArea {
@@ -199,7 +200,7 @@ Item {
                 }
                 Item {
                     width: parent.width
-                    height: Theme.u * 13
+                    height: root.cozyArt ? 28 : Theme.u * 13
                     Row {
                         anchors.left: parent.left
                         anchors.verticalCenter: parent.verticalCenter
@@ -207,23 +208,59 @@ Item {
                         PxButton {
                             compact: true
                             hell: Theme.hell
-                            icon: "prev"
+                            icon: root.cozyArt ? "" : "prev"
                             iconPixel: Math.max(1, Theme.u - 1)
+                            width: root.cozyArt ? 32 : implicitWidth
+                            height: root.cozyArt ? 28 : implicitHeight
                             onClicked: root.p.previous()
+                            Image {
+                                visible: root.cozyArt
+                                anchors.centerIn: parent
+                                width: 24
+                                height: 24
+                                source: visible ? Qt.resolvedUrl("../../assets/classic/media_prev.png") : ""
+                                sourceSize: Qt.size(24, 24)
+                                smooth: false
+                                mipmap: false
+                            }
                         }
                         PxButton {
                             compact: true
                             hell: Theme.hell
-                            icon: root.playing ? "pause" : "play"
+                            icon: root.cozyArt ? "" : (root.playing ? "pause" : "play")
                             iconPixel: Math.max(1, Theme.u - 1)
+                            width: root.cozyArt ? 32 : implicitWidth
+                            height: root.cozyArt ? 28 : implicitHeight
                             onClicked: root.p.togglePlaying()
+                            Image {
+                                visible: root.cozyArt
+                                anchors.centerIn: parent
+                                width: 24
+                                height: 24
+                                source: visible ? Qt.resolvedUrl("../../assets/classic/" + (root.playing ? "media_pause.png" : "media_play.png")) : ""
+                                sourceSize: Qt.size(24, 24)
+                                smooth: false
+                                mipmap: false
+                            }
                         }
                         PxButton {
                             compact: true
                             hell: Theme.hell
-                            icon: "next"
+                            icon: root.cozyArt ? "" : "next"
                             iconPixel: Math.max(1, Theme.u - 1)
+                            width: root.cozyArt ? 32 : implicitWidth
+                            height: root.cozyArt ? 28 : implicitHeight
                             onClicked: root.p.next()
+                            Image {
+                                visible: root.cozyArt
+                                anchors.centerIn: parent
+                                width: 24
+                                height: 24
+                                source: visible ? Qt.resolvedUrl("../../assets/classic/media_next.png") : ""
+                                sourceSize: Qt.size(24, 24)
+                                smooth: false
+                                mipmap: false
+                            }
                         }
                     }
                     // Compact live 6-bar mini pixel equalizer anchored right (never squished)
@@ -264,27 +301,55 @@ Item {
             }
         }
 
-        // Full-width bottom progress bar + time readout (matching approved mockup!)
+        // Full-width bottom progress bar + time readout
         Row {
             width: parent.width
             spacing: Theme.u * 3
             PxBox {
                 width: parent.width - (timeLbl.visible ? timeLbl.implicitWidth + parent.spacing : 0)
                 anchors.verticalCenter: parent.verticalCenter
-                height: Theme.u * 4
-                sunken: true
+                height: root.cozyArt ? Theme.u * 6 : Theme.u * 4
+                sunken: !root.cozyArt
+                flat: root.cozyArt
+                outline: !root.cozyArt
                 hell: Theme.hell
-                color: Theme.hell ? Theme.hellSunken : Theme.sunken
-                Rectangle {
-                    height: parent.height
-                    width: root.p && root.p.length > 0 ? parent.width * Math.min(1, root.pos / root.p.length) : 0
-                    color: Theme.hell ? Theme.hellBlood : Theme.relic ? Theme.relicCrimson : Theme.accent
+                color: root.cozyArt ? Qt.rgba(0, 0, 0, 0) : Theme.hell ? Theme.hellSunken : Theme.sunken
+                BorderImage {
+                    visible: root.cozyArt
+                    anchors.fill: parent
+                    source: visible ? Qt.resolvedUrl("../../assets/classic/progress_frame.png") : ""
+                    horizontalTileMode: BorderImage.Stretch
+                    verticalTileMode: BorderImage.Stretch
+                    smooth: false
+                    asynchronous: true
+                    border {
+                        left: 4
+                        right: 4
+                        top: 3
+                        bottom: 3
+                    }
+                }
+                Item {
+                    anchors.fill: parent
+                    anchors.margins: root.cozyArt ? Theme.u : 0
                     Rectangle {
-                        visible: !Theme.hell && parent.width >= Theme.u
-                        x: parent.width - Theme.u
-                        width: Theme.u
                         height: parent.height
-                        color: Theme.relic ? Theme.relicGold : Theme.mix(Theme.accent, "#ffffff", 0.45)
+                        width: root.p && root.p.length > 0 ? parent.width * Math.min(1, root.pos / root.p.length) : 0
+                        color: Theme.hell ? Theme.hellBlood : Theme.relic ? Theme.relicCrimson : Theme.accent
+                        Rectangle {
+                            visible: root.cozyArt
+                            width: parent.width
+                            height: Math.max(1, Math.round(Theme.u / 2))
+                            color: "#ffffff"
+                            opacity: 0.38
+                        }
+                        Rectangle {
+                            visible: !Theme.hell && parent.width >= Theme.u
+                            x: parent.width - Theme.u
+                            width: Theme.u
+                            height: parent.height
+                            color: Theme.relic ? Theme.relicGold : Theme.mix(Theme.accent, "#ffffff", 0.45)
+                        }
                     }
                 }
             }
