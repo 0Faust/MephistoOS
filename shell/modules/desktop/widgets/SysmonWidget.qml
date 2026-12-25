@@ -311,18 +311,23 @@ Item {
                     width: (col.width - Theme.u * 3) / 2
                     height: Theme.u * 38
                     flat: true
-                    outline: true
+                    outline: false
                     edgeColor: Theme.edge
                     color: Theme.mix(Theme.sunken, Theme.face, 0.32)
 
-                    // Crisp 4-sided inner bevel rim inside mini-card (matching Option B reference)
-                    Rectangle {
-                        color: Qt.rgba(0, 0, 0, 0)
-                        border.width: 1
-                        border.color: Qt.alpha(Theme.hi, 0.22)
-                        anchors {
-                            fill: parent
-                            margins: 1
+                    // Classic 16-bit Pixelorama recessed card frame (wallpaper-adaptive)
+                    BorderImage {
+                        anchors.fill: parent
+                        source: Qt.resolvedUrl("../../../assets/classic/input_frame.png")
+                        horizontalTileMode: BorderImage.Stretch
+                        verticalTileMode: BorderImage.Stretch
+                        smooth: false
+                        asynchronous: true
+                        border {
+                            left: 6
+                            right: 6
+                            top: 6
+                            bottom: 6
                         }
                     }
 
@@ -567,22 +572,27 @@ Item {
             }
         }
 
-        // ---- Classic Cozy Option B: Recessed NET strip with inner rim ----
+        // ---- Classic Cozy Option B: Recessed NET strip with 16-bit frame ----
         PxBox {
             visible: root.cozyCompact
             width: parent.width
             height: Theme.u * 12
             flat: true
-            outline: true
+            outline: false
             edgeColor: Theme.mix(Theme.edge, Theme.face, 0.35)
             color: Theme.mix(Theme.sunken, Theme.face, 0.24)
-            Rectangle {
-                color: Qt.rgba(0, 0, 0, 0)
-                border.width: 1
-                border.color: Qt.alpha(Theme.hi, 0.10)
-                anchors {
-                    fill: parent
-                    margins: 1
+            BorderImage {
+                anchors.fill: parent
+                source: Qt.resolvedUrl("../../../assets/classic/input_frame.png")
+                horizontalTileMode: BorderImage.Stretch
+                verticalTileMode: BorderImage.Stretch
+                smooth: false
+                asynchronous: true
+                border {
+                    left: 6
+                    right: 6
+                    top: 6
+                    bottom: 6
                 }
             }
             Row {

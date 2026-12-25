@@ -17,6 +17,7 @@ BarPopup {
     contentHeight: Theme.u * 236
 
     readonly property int rowH: Theme.u * 12
+    readonly property bool cozyCards: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
 
     Column {
         id: col
@@ -28,10 +29,26 @@ BarPopup {
             width: parent.width
             height: outCol.implicitHeight + Theme.u * 6
             flat: true
-            outline: true
+            outline: !root.cozyCards
             edgeColor: Theme.edge
             color: Theme.mix(Theme.sunken, "#000000", 0.36)
+            BorderImage {
+                visible: root.cozyCards
+                anchors.fill: parent
+                source: visible ? Qt.resolvedUrl("../../assets/classic/input_frame.png") : ""
+                horizontalTileMode: BorderImage.Stretch
+                verticalTileMode: BorderImage.Stretch
+                smooth: false
+                asynchronous: true
+                border {
+                    left: 6
+                    right: 6
+                    top: 6
+                    bottom: 6
+                }
+            }
             Rectangle {
+                visible: !root.cozyCards
                 color: Qt.rgba(0, 0, 0, 0)
                 border.width: 1
                 border.color: Qt.alpha(Theme.text, 0.20)
@@ -70,10 +87,22 @@ BarPopup {
                     spacing: Theme.u * 3
                     PxButton {
                         compact: true
+                        width: root.cozyCards ? 28 : implicitWidth
+                        height: root.cozyCards ? 26 : implicitHeight
                         anchors.verticalCenter: parent.verticalCenter
-                        icon: Audio.muted ? "speakerMute" : "speaker"
+                        icon: root.cozyCards ? "" : (Audio.muted ? "speakerMute" : "speaker")
                         checked: Audio.muted
                         onClicked: Audio.toggleMute()
+                        Image {
+                            visible: root.cozyCards
+                            anchors.centerIn: parent
+                            width: 24
+                            height: 24
+                            source: visible ? Qt.resolvedUrl("../../assets/classic/" + (Audio.muted ? "osd_mute.png" : "osd_volume.png")) : ""
+                            sourceSize: Qt.size(24, 24)
+                            smooth: false
+                            mipmap: false
+                        }
                     }
                     PxSlider {
                         width: parent.width - Theme.u * 20
@@ -94,10 +123,26 @@ BarPopup {
             width: parent.width
             height: micCol.implicitHeight + Theme.u * 6
             flat: true
-            outline: true
+            outline: !root.cozyCards
             edgeColor: Theme.edge
             color: Theme.mix(Theme.sunken, "#000000", 0.36)
+            BorderImage {
+                visible: root.cozyCards
+                anchors.fill: parent
+                source: visible ? Qt.resolvedUrl("../../assets/classic/input_frame.png") : ""
+                horizontalTileMode: BorderImage.Stretch
+                verticalTileMode: BorderImage.Stretch
+                smooth: false
+                asynchronous: true
+                border {
+                    left: 6
+                    right: 6
+                    top: 6
+                    bottom: 6
+                }
+            }
             Rectangle {
+                visible: !root.cozyCards
                 color: Qt.rgba(0, 0, 0, 0)
                 border.width: 1
                 border.color: Qt.alpha(Theme.text, 0.20)
@@ -137,10 +182,22 @@ BarPopup {
                     spacing: Theme.u * 3
                     PxButton {
                         compact: true
+                        width: root.cozyCards ? 28 : implicitWidth
+                        height: root.cozyCards ? 26 : implicitHeight
                         anchors.verticalCenter: parent.verticalCenter
-                        icon: Audio.micMuted ? "micMute" : "mic"
+                        icon: root.cozyCards ? "" : (Audio.micMuted ? "micMute" : "mic")
                         checked: Audio.micMuted
                         onClicked: Audio.toggleMic()
+                        Image {
+                            visible: root.cozyCards
+                            anchors.centerIn: parent
+                            width: 24
+                            height: 24
+                            source: visible ? Qt.resolvedUrl("../../assets/classic/" + (Audio.micMuted ? "osd_mic_mute.png" : "osd_mic.png")) : ""
+                            sourceSize: Qt.size(24, 24)
+                            smooth: false
+                            mipmap: false
+                        }
                     }
                     PxSlider {
                         width: parent.width - Theme.u * 20
@@ -199,8 +256,25 @@ BarPopup {
         y: col.height + Theme.u * 3
         width: parent.width
         height: root.contentHeight - y
-        sunken: true
+        sunken: !root.cozyCards
+        flat: root.cozyCards
+        outline: !root.cozyCards
         color: Theme.mix(Theme.sunken, Theme.face, 0.5)
+        BorderImage {
+            visible: root.cozyCards
+            anchors.fill: parent
+            source: visible ? Qt.resolvedUrl("../../assets/classic/input_frame.png") : ""
+            horizontalTileMode: BorderImage.Stretch
+            verticalTileMode: BorderImage.Stretch
+            smooth: false
+            asynchronous: true
+            border {
+                left: 6
+                right: 6
+                top: 6
+                bottom: 6
+            }
+        }
 
         PxText {
             visible: Audio.appStreams.length === 0
