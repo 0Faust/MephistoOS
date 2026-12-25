@@ -50,7 +50,18 @@ Item {
         visible: !root.p || !Lyrics.title
         anchors.centerIn: parent
         spacing: Theme.u * 3
+        Image {
+            visible: !Theme.hell && !Theme.relic && !Theme.mephisto
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: Theme.u * 40
+            height: Theme.u * 26
+            source: visible ? Qt.resolvedUrl("../../assets/classic/cassette_idle.png") : ""
+            sourceSize: Qt.size(width, height)
+            smooth: false
+            mipmap: false
+        }
         PxIcon {
+            visible: Theme.hell || Theme.relic || Theme.mephisto
             anchors.horizontalCenter: parent.horizontalCenter
             name: "music"
             pixel: Math.max(1, Theme.u)
