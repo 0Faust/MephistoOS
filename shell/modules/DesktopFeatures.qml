@@ -60,20 +60,56 @@ Scope {
     PluginHost {}
     PrivacyCast {}
     BootScreen {}
-    LensOverlay {}
+    LazyLoader {
+        active: Lens.open
+        LensOverlay {}
+    }
     ChalkOverlay {}
     LiveCropOverlays {}
-    KeySheetWindow {}
-    WallPickerWindow {}
-    SkinPickerWindow {}
-    ModesWindow {}
-    AiHubWindow {}
-    ProjectsWindow {}
-    ThemeStudioWindow {}
-    PhoneLinkWindow {}
-    WindowCropPicker {}
-    ShareSheet {}
-    LensWindow {}
+    LazyLoader {
+        active: KeySheet.shown
+        KeySheetWindow {}
+    }
+    LazyLoader {
+        active: WallPicker.open
+        WallPickerWindow {}
+    }
+    LazyLoader {
+        active: Shell.skinPickerOpen
+        SkinPickerWindow {}
+    }
+    LazyLoader {
+        active: Modes.open
+        ModesWindow {}
+    }
+    LazyLoader {
+        active: AiHub.open
+        AiHubWindow {}
+    }
+    LazyLoader {
+        active: ProjectsHub.open
+        ProjectsWindow {}
+    }
+    LazyLoader {
+        active: ThemeStudio.open
+        ThemeStudioWindow {}
+    }
+    LazyLoader {
+        active: PhoneLink.open
+        PhoneLinkWindow {}
+    }
+    LazyLoader {
+        active: LiveCrops.pickerVisible
+        WindowCropPicker {}
+    }
+    LazyLoader {
+        active: QuickShare.sheetOpen
+        ShareSheet {}
+    }
+    LazyLoader {
+        active: LensSearch.open
+        LensWindow {}
+    }
     QuickLookWindow {}
     ConvertRing {}
     IpcEvents {}
