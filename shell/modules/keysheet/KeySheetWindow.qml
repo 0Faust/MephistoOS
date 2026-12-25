@@ -75,7 +75,7 @@ Scope {
                 prominent: Theme.relic
                 flat: cozySheet
                 outline: !Theme.mephisto && !cozySheet
-                color: Theme.mephisto || cozySheet ? Qt.rgba(0, 0, 0, 0) : Theme.face
+                color: Theme.mephisto ? Qt.rgba(0, 0, 0, 0) : Theme.face
                 shadow: !Theme.mephisto && !cozySheet
 
                 BorderImage {
@@ -296,7 +296,7 @@ Scope {
                                                     Rectangle {
                                                         width: tokText.implicitWidth + win.u * (sheet.cozySheet ? 5 : 3)
                                                         height: tokText.implicitHeight + win.u * (sheet.cozySheet ? 2 : 1) + 1
-                                                        color: sheet.cozySheet ? Qt.rgba(0, 0, 0, 0) : Theme.sunken
+                                                        color: Theme.sunken
                                                         border.width: sheet.cozySheet ? 0 : 1
                                                         border.color: Theme.relic ? Theme.relicBronze : Theme.edge
                                                         BorderImage {

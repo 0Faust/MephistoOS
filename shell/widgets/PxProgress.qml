@@ -39,7 +39,7 @@ Item {
         sunken: !root.cozyProgress
         flat: root.cozyProgress
         outline: !root.cozyProgress
-        color: root.cozyProgress ? Qt.rgba(0, 0, 0, 0) : Theme.mephisto ? "#0e090b" : Theme.relic ? Theme.lo : Theme.sunken
+        color: Theme.mephisto ? "#0e090b" : Theme.relic ? Theme.lo : Theme.sunken
         edgeColor: Theme.mephisto ? "#4e3d40" : Theme.edge
         hell: Theme.hell
 

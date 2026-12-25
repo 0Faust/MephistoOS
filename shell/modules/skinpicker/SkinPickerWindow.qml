@@ -276,7 +276,7 @@ Scope {
                                 anchors.margins: win.u * 2
                                 width: win.u * 9
                                 height: win.u * 9
-                                color: sheet.cozySheet ? Qt.rgba(0, 0, 0, 0) : Qt.alpha(Theme.face, 0.88)
+                                color: Qt.alpha(Theme.face, 0.88)
                                 border.width: sheet.cozySheet ? 0 : 1
                                 border.color: cell.focused ? (Theme.relic ? Theme.relicGold : Theme.accent) : Theme.edge
                                 BorderImage {

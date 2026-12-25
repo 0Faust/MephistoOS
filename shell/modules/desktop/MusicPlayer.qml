@@ -322,7 +322,7 @@ Item {
                 flat: root.cozyArt
                 outline: !root.cozyArt
                 hell: Theme.hell
-                color: root.cozyArt ? Qt.rgba(0, 0, 0, 0) : Theme.hell ? Theme.hellSunken : Theme.sunken
+                color: Theme.hell ? Theme.hellSunken : Theme.sunken
                 BorderImage {
                     visible: root.cozyArt
                     anchors.fill: parent

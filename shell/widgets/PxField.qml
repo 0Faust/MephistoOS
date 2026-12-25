@@ -66,6 +66,14 @@ Item {
             }
         }
     }
+    Rectangle {
+        visible: root.cozyField
+        color: Theme.sunken
+        anchors {
+            fill: parent
+            margins: 1
+        }
+    }
     // Classic 16-bit Pixelorama 9-slice recessed terminal input slot
     BorderImage {
         visible: root.cozyField

@@ -176,7 +176,7 @@ Item {
         height: root.height - y
         flat: root.cozyGroup
         outline: !root.cozyGroup
-        color: root.cozyGroup ? Qt.rgba(0, 0, 0, 0) : Theme.mix(Theme.toneOf(root.settingsSkin, "face"), Theme.toneOf(root.settingsSkin, "faceAlt"), 0.35)
+        color: Theme.mix(Theme.toneOf(root.settingsSkin, "face"), Theme.toneOf(root.settingsSkin, "faceAlt"), 0.35)
         BorderImage {
             visible: root.cozyGroup
             anchors.fill: parent

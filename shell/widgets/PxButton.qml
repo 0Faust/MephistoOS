@@ -120,6 +120,15 @@ Item {
         verticalTileMode: BorderImage.Stretch
         smooth: false
     }
+    // Wallpaper-adaptive base fill behind Classic 16-bit neutral-alpha keycap
+    Rectangle {
+        visible: root.cozyKeycap
+        color: mouse.pressed ? Theme.sunken : root.danger ? Theme.mix(Theme.face, Theme.danger, 0.24) : mouse.containsMouse ? Theme.pixelHover : Theme.face
+        anchors {
+            fill: parent
+            margins: 1
+        }
+    }
     // Classic 16-bit Pixelorama 9-slice tactile keycap (non-bar buttons only; taskbar untouched)
     BorderImage {
         anchors.fill: parent

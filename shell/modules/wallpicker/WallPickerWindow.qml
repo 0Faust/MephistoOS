@@ -148,7 +148,7 @@ Scope {
                 prominent: Theme.relic
                 flat: cozySheet
                 outline: !Theme.mephisto && !cozySheet
-                color: Theme.mephisto || cozySheet ? Qt.rgba(0, 0, 0, 0) : Theme.face
+                color: Theme.mephisto ? Qt.rgba(0, 0, 0, 0) : Theme.face
                 shadow: !Theme.mephisto && !cozySheet
                 focus: true
 

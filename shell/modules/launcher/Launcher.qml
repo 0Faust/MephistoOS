@@ -386,6 +386,14 @@ PanelWindow {
                 asynchronous: true
             }
         }
+        Rectangle {
+            visible: launcherFrame.cozyLook
+            color: Theme.panel
+            anchors {
+                fill: parent
+                margins: 1
+            }
+        }
         BorderImage {
             visible: launcherFrame.cozyLook
             anchors.fill: parent
@@ -483,7 +491,7 @@ PanelWindow {
                 sunken: !(launcherFrame.cozyLook && Theme.dark)
                 flat: launcherFrame.cozyLook && Theme.dark
                 outline: !(launcherFrame.cozyLook && Theme.dark)
-                color: launcherFrame.cozyLook && Theme.dark ? Qt.rgba(0, 0, 0, 0) : Theme.sunken
+                color: Theme.sunken
                 edgeColor: input.activeFocus ? (Theme.relic ? Theme.relicGold : Theme.accent) : Theme.edge
                 BorderImage {
                     visible: launcherFrame.cozyLook && Theme.dark
@@ -620,7 +628,7 @@ PanelWindow {
                 sunken: !(launcherFrame.cozyLook && Theme.dark)
                 flat: launcherFrame.cozyLook && Theme.dark
                 outline: !(launcherFrame.cozyLook && Theme.dark)
-                color: launcherFrame.cozyLook && Theme.dark ? Qt.rgba(0, 0, 0, 0) : Qt.alpha(Theme.sunken, 0.75)
+                color: Qt.alpha(Theme.sunken, 0.82)
                 BorderImage {
                     visible: launcherFrame.cozyLook && Theme.dark
                     anchors.fill: parent

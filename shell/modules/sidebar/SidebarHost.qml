@@ -54,7 +54,7 @@ Scope {
                     flat: cozyTab
                     outline: !cozyTab
                     prominent: Sidebar.open || Sidebar.shown || tabMouse.containsMouse
-                    color: cozyTab ? Qt.rgba(0, 0, 0, 0) : Theme.relic ? (Sidebar.open || Sidebar.shown ? Theme.relicCrimson : tabMouse.containsMouse ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.45) : Theme.desk) : (Sidebar.open || Sidebar.shown ? Theme.accent : tabMouse.containsMouse ? Theme.mix(Theme.face, Theme.accent, 0.3) : Theme.panel)
+                    color: Theme.relic ? (Sidebar.open || Sidebar.shown ? Theme.relicCrimson : tabMouse.containsMouse ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.45) : Theme.desk) : (Sidebar.open || Sidebar.shown ? Theme.accent : tabMouse.containsMouse ? Theme.mix(Theme.face, Theme.accent, 0.3) : Theme.panel)
                     edgeColor: Theme.relic ? Theme.edge : Theme.menuBorder
                     // Classic 16-bit Pixelorama 9-slice edge pull-tab
                     BorderImage {

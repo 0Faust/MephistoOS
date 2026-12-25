@@ -46,7 +46,7 @@ PopupWindow {
         y: root.above ? 0 : root.tail
         width: parent.width - root.shadow
         height: parent.height - root.tail - root.shadow
-        color: root.cozyTip ? Qt.rgba(0, 0, 0, 0) : root.paper
+        color: root.paper
         border.width: root.cozyTip ? 0 : root.u
         border.color: root.ink
         BorderImage {

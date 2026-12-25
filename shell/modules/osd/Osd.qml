@@ -138,7 +138,7 @@ PanelWindow {
         readonly property string osdArtFile: win.kind === "brightness" ? "osd_bright.png" : (win.kind === "kbd" || win.kind === "layout") ? "osd_kbd.png" : win.kind === "mic" ? (Audio.micMuted ? "osd_mic_mute.png" : "osd_mic.png") : (Audio.muted ? "osd_mute.png" : "osd_volume.png")
         width: (win.kind === "hint" ? hint.implicitWidth : row.implicitWidth) + Theme.u * (win.compactLayout ? 8 : 10)
         height: win.kind === "hint" ? hint.implicitHeight + Theme.u * 10 : win.compactLayout ? Theme.u * 16 : Theme.u * 18
-        color: (Theme.mephisto || cozyLook) ? Qt.rgba(0, 0, 0, 0) : Theme.relic ? Theme.desk : Theme.panel
+        color: Theme.mephisto ? Qt.rgba(0, 0, 0, 0) : Theme.relic ? Theme.desk : Theme.panel
         flat: cozyLook
         outline: !Theme.mephisto && !cozyLook
         prominent: Theme.relic

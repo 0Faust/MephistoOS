@@ -51,7 +51,7 @@ Row {
         sunken: !root.cozySpin
         flat: root.cozySpin
         outline: !root.cozySpin
-        color: root.cozySpin ? Qt.rgba(0, 0, 0, 0) : Theme.toneOf(root.settingsSkin, "sunken")
+        color: Theme.toneOf(root.settingsSkin, "sunken")
         edgeColor: Theme.relic ? Theme.relicBronze : Theme.edge
         BorderImage {
             visible: root.cozySpin

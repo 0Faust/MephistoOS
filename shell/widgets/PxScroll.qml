@@ -144,7 +144,7 @@ Item {
         }
         outline: !root.cozyScroll
         sunken: !root.cozyScroll
-        color: root.cozyScroll ? Qt.rgba(0, 0, 0, 0) : root.trackColor
+        color: root.trackColor
 
         BorderImage {
             visible: root.cozyScroll

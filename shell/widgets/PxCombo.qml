@@ -108,7 +108,7 @@ Item {
         sunken: !root.cozyCombo && mouse.pressed
         flat: root.cozyCombo
         outline: !root.cozyCombo
-        color: root.cozyCombo ? Qt.rgba(0, 0, 0, 0) : Theme.toneOf(root.settingsSkin, "face")
+        color: Theme.toneOf(root.settingsSkin, "face")
         edgeColor: Theme.relic ? (mouse.containsMouse || popup.opened ? Theme.relicGold : Theme.relicBronze) : Theme.edge
         BorderImage {
             visible: root.cozyCombo
@@ -160,7 +160,7 @@ Item {
         background: PxBox {
             flat: root.cozyCombo
             outline: !root.cozyCombo
-            color: root.cozyCombo ? Qt.rgba(0, 0, 0, 0) : Theme.toneOf(root.settingsSkin, "face")
+            color: Theme.toneOf(root.settingsSkin, "face")
             edgeColor: Theme.relic ? Theme.relicGold : Theme.edge
             shadow: !root.cozyCombo
             BorderImage {

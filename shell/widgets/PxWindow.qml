@@ -71,7 +71,16 @@ Item {
         shadow: root.shadow
         shadowColor: root.hell ? Qt.alpha(Theme.shadow, Theme.shadowAlpha) : Theme.popShadow
     }
-    // Classic 16-bit pixel-art 9-slice window frame (drawn with beveled corners & corner rivets)
+    // Wallpaper-adaptive base panel behind Classic 16-bit neutral-alpha window frame
+    Rectangle {
+        visible: root.classic9Slice
+        color: Theme.panel
+        anchors {
+            fill: parent
+            margins: 1
+        }
+    }
+    // Classic 16-bit pixel-art 9-slice window frame (neutral luminance overlay over Theme.panel)
     BorderImage {
         id: classicFrame9Slice
         visible: root.classic9Slice
@@ -293,6 +302,14 @@ Item {
                         readonly property bool isClose: modelData === "close" && root.closable
                         width: 16
                         height: 16
+                        Rectangle {
+                            visible: !(pip.isClose && pipMouse.containsMouse)
+                            color: pip.modelData === "close" ? Theme.mix(Theme.faceAlt, Theme.danger, 0.26) : Theme.faceAlt
+                            anchors {
+                                fill: parent
+                                margins: 1
+                            }
+                        }
                         Image {
                             anchors.fill: parent
                             source: Qt.resolvedUrl("../assets/classic/btn_" + (pip.isClose && pipMouse.containsMouse ? "close_hover" : pip.modelData) + ".png")
