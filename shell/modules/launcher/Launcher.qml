@@ -368,12 +368,28 @@ PanelWindow {
             active: true
         }
         PxBox {
+            id: launcherFrame
+            readonly property bool cozyLook: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine
             visible: !Theme.mephisto
             anchors.fill: parent
             color: Theme.relic ? Theme.desk : Theme.panel
+            cornerStep: cozyLook ? Theme.u * 2 : 0
+            flat: cozyLook
             prominent: Theme.relic
             shadow: Config.appearance.shadows
             shadowSize: Theme.u * 3
+            PxBox {
+                visible: launcherFrame.cozyLook
+                cornerStep: Theme.u
+                outline: true
+                flat: true
+                color: Qt.rgba(0, 0, 0, 0)
+                edgeColor: Qt.alpha(Theme.hi, 0.36)
+                anchors {
+                    fill: parent
+                    margins: Theme.u
+                }
+            }
             Image {
                 visible: Theme.relic
                 anchors.fill: parent
@@ -384,15 +400,19 @@ PanelWindow {
                 asynchronous: true
             }
         }
-        // the ribbon: the title gradient, a few pixels twinkling along it
+        // the ribbon: calm accent hairline in Classic dark, title gradient in Relic/Zine
         Rectangle {
             id: ribbon
             visible: !Theme.mephisto
-            x: Theme.u * 2
-            y: Theme.u * 2
-            width: parent.width - Theme.u * 4
-            height: Theme.u * 4
-            gradient: Gradient {
+            x: launcherFrame.cozyLook ? Theme.u * 3 : Theme.u * 2
+            y: launcherFrame.cozyLook ? Theme.u : Theme.u * 2
+            width: parent.width - x * 2
+            height: launcherFrame.cozyLook ? Math.max(1, Math.round(Theme.u / 2)) : Theme.u * 4
+            color: launcherFrame.cozyLook ? Theme.accent : Theme.title1
+            opacity: launcherFrame.cozyLook ? 0.8 : 1
+            gradient: launcherFrame.cozyLook ? null : ribbonGrad
+            Gradient {
+                id: ribbonGrad
                 orientation: Gradient.Horizontal
                 GradientStop {
                     position: 0

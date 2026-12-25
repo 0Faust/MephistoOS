@@ -16,9 +16,13 @@ PxWindow {
     property real remaining: 1
     signal menuAsked(real x, real y)        // a right click: NotificationPopups opens Notifs.menuFor
 
+    readonly property bool cozyLook: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine
     title: notification ? (notification.appName || I18n.t("уведомление", "notification")) : ""
     icon: critical ? "warn" : "bell"
     compact: true
+    cozy: cozyLook
+    popupChrome: true
+    cornerStep: cozyLook ? Theme.u * 2 : 0
     decor: false
     implicitHeight: titleHeight + body.implicitHeight + Theme.pad * 2 + Theme.u * 8 + (Theme.mephisto ? 12 : 0)
     onCloseClicked: Notifs.close(notification)
