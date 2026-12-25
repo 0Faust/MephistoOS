@@ -1,0 +1,65 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MAQK9B260825DQ0HTMQ92NXG",
+  "strategy": "manual-commit",
+  "branch": "main",
+  "checkpoints_count": 5,
+  "files_touched": [
+    "shell/assets/classic/btn_close.png",
+    "shell/assets/classic/btn_max.png",
+    "shell/assets/classic/btn_min.png",
+    "shell/assets/classic/input_frame.png",
+    "shell/assets/classic/keycap_hover.png",
+    "shell/assets/classic/keycap_idle.png",
+    "shell/assets/classic/keycap_pressed.png",
+    "shell/assets/classic/progress_frame.png",
+    "shell/assets/classic/surface_grain.png",
+    "shell/assets/classic/titlebar_strip.png",
+    "shell/assets/classic/window_frame.png",
+    "shell/modules/desktop/MusicPlayer.qml",
+    "shell/modules/keysheet/KeySheetWindow.qml",
+    "shell/modules/launcher/Launcher.qml",
+    "shell/modules/osd/Osd.qml",
+    "shell/modules/sidebar/SidebarHost.qml",
+    "shell/modules/skinpicker/SkinPickerWindow.qml",
+    "shell/modules/wallpicker/WallPickerWindow.qml",
+    "shell/widgets/PxButton.qml",
+    "shell/widgets/PxCombo.qml",
+    "shell/widgets/PxField.qml",
+    "shell/widgets/PxGroup.qml",
+    "shell/widgets/PxProgress.qml",
+    "shell/widgets/PxScroll.qml",
+    "shell/widgets/PxSpin.qml",
+    "shell/widgets/PxTip.qml",
+    "shell/widgets/PxWindow.qml"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 411904,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 16110122,
+    "output_tokens": 30846,
+    "api_call_count": 58
+  },
+  "redaction": {
+    "replacements": 13,
+    "layers": {
+      "betterleaks": 3,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 1,
+      "credentialed_uri": 0,
+      "entropy": 9,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
