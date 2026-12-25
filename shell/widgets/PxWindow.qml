@@ -54,9 +54,11 @@ Item {
     signal maximizeClicked
     signal titlePressed(var mouse)
 
+    readonly property bool classic9Slice: root.cozy && !root.relic && !root.mephisto && !root.hell && !root.zine && root.bodyColor.a > 0
+
     PxBox {
         id: frame
-        visible: !widgetFrame9Slice.visible && !root.mephisto
+        visible: !widgetFrame9Slice.visible && !root.mephisto && !root.classic9Slice
         anchors.fill: parent
         cornerStep: root.cornerStep
         prominent: root.active && (!root.compact || root.relic)
@@ -69,9 +71,26 @@ Item {
         shadow: root.shadow
         shadowColor: root.hell ? Qt.alpha(Theme.shadow, Theme.shadowAlpha) : Theme.popShadow
     }
-    // Cozy stepped-corner Classic desktop widgets & popups: crisp 4-sided matte inner rim
+    // Classic 16-bit pixel-art 9-slice window frame (drawn with beveled corners & corner rivets)
+    BorderImage {
+        id: classicFrame9Slice
+        visible: root.classic9Slice
+        anchors.fill: parent
+        source: visible ? Qt.resolvedUrl("../assets/classic/window_frame.png") : ""
+        horizontalTileMode: BorderImage.Stretch
+        verticalTileMode: BorderImage.Stretch
+        smooth: false
+        asynchronous: true
+        border {
+            left: 8
+            right: 8
+            top: 8
+            bottom: 8
+        }
+    }
+    // Cozy stepped-corner Classic desktop widgets & popups: fallback inner rim when 9-slice is off
     PxBox {
-        visible: root.cozy && root.cornerStep > 0 && frame.visible && root.width > Theme.u * 12
+        visible: root.cozy && !root.classic9Slice && root.cornerStep > 0 && frame.visible && root.width > Theme.u * 12
         cornerStep: Math.max(Theme.u, root.cornerStep - Math.max(1, Theme.u / 2))
         outline: true
         flat: true
@@ -237,28 +256,25 @@ Item {
                 }
             }
 
-            // Cozy classic .exe titlebar pips (_, □, ×) on windows; popups show only the real × button
+            // Cozy classic 16-bit titlebar buttons (-, □, ×) on windows; popups show only the real × button
             Row {
                 visible: root.cozy && root.titleRow
                 spacing: Math.max(2, Theme.u)
                 anchors.verticalCenter: parent.verticalCenter
                 Repeater {
-                    model: root.popupChrome ? ["close"] : ["minimize", "maximize", "close"]
-                    PxBox {
+                    model: root.popupChrome ? ["close"] : ["min", "max", "close"]
+                    Item {
                         id: pip
                         required property string modelData
                         readonly property bool isClose: modelData === "close" && root.closable
-                        width: Math.max(12, root.titleHeight - Theme.u * 4)
+                        width: Math.max(14, root.titleHeight - Theme.u * 4)
                         height: width
-                        flat: true
-                        outline: true
-                        edgeColor: Theme.edge
-                        color: isClose && pipMouse.containsMouse ? Theme.danger : Theme.mix(Theme.faceAlt, Theme.hi, 0.28)
-                        PxIcon {
-                            anchors.centerIn: parent
-                            name: pip.modelData
-                            pixel: Math.max(1, Math.floor(Theme.u * 0.5))
-                            ink: pip.isClose && pipMouse.containsMouse ? "#ffffff" : Theme.text
+                        Image {
+                            anchors.fill: parent
+                            source: Qt.resolvedUrl("../assets/classic/btn_" + (pip.isClose && pipMouse.containsMouse ? "close_hover" : pip.modelData) + ".png")
+                            sourceSize: Qt.size(width, height)
+                            smooth: false
+                            mipmap: false
                         }
                         MouseArea {
                             id: pipMouse
