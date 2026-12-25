@@ -146,6 +146,17 @@ Item {
             : (!root.relic && !root.mephisto && !root.hell && !root.zine && !root.cozy && root.active && !widgetFrame9Slice.visible)
                 ? classicGrad
                 : null
+        // Classic 16-bit brushed metallic-plum pixel-art titlebar strip
+        Image {
+            visible: root.cozy && root.titleRow && !widgetFrame9Slice.visible
+            anchors.fill: parent
+            source: visible ? Qt.resolvedUrl("../assets/classic/titlebar_strip.png") : ""
+            sourceSize: Qt.size(32, 16)
+            fillMode: Image.TileHorizontally
+            smooth: false
+            mipmap: false
+            opacity: root.active ? 0.96 : 0.68
+        }
         // Crisp 1u top accent highlight on active Classic windows (wallpaper-adaptive)
         Rectangle {
             visible: !root.relic && !root.mephisto && !root.hell && !root.zine && root.active && root.titleRow && !widgetFrame9Slice.visible
@@ -280,12 +291,12 @@ Item {
                         id: pip
                         required property string modelData
                         readonly property bool isClose: modelData === "close" && root.closable
-                        width: Math.max(14, root.titleHeight - Theme.u * 4)
-                        height: width
+                        width: 16
+                        height: 16
                         Image {
                             anchors.fill: parent
                             source: Qt.resolvedUrl("../assets/classic/btn_" + (pip.isClose && pipMouse.containsMouse ? "close_hover" : pip.modelData) + ".png")
-                            sourceSize: Qt.size(width, height)
+                            sourceSize: Qt.size(16, 16)
                             smooth: false
                             mipmap: false
                         }
