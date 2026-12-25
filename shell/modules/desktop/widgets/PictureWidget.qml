@@ -319,10 +319,10 @@ Item {
         Image {
             visible: !Theme.hell && !Theme.relic && !Theme.mephisto
             anchors.horizontalCenter: parent.horizontalCenter
-            width: Theme.u * 36
-            height: Theme.u * 28
+            width: Theme.u * 40
+            height: Theme.u * 32
             source: visible ? Qt.resolvedUrl("../../../assets/classic/picture_idle.png") : ""
-            sourceSize: Qt.size(width, height)
+            sourceSize: Qt.size(40, 32)
             smooth: false
             mipmap: false
         }

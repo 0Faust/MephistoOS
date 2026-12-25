@@ -468,10 +468,10 @@ PanelWindow {
                 Image {
                     visible: dialog.cozyClip
                     anchors.horizontalCenter: parent.horizontalCenter
-                    width: Theme.u * 24
-                    height: Theme.u * 28
+                    width: Theme.u * 32
+                    height: Theme.u * 36
                     source: visible ? Qt.resolvedUrl("../../assets/classic/clipboard_empty.png") : ""
-                    sourceSize: Qt.size(24, 28)
+                    sourceSize: Qt.size(32, 36)
                     smooth: false
                     mipmap: false
                 }
