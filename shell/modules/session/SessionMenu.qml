@@ -99,6 +99,7 @@ PanelWindow {
         id: dialog
         opacity: Serp.on ? 0 : 1
         anchors.centerIn: parent
+        popupChrome: true
         width: row.implicitWidth + Theme.pad * 2 + Theme.u * 10
         height: titleHeight + col.implicitHeight + Theme.pad * 2 + Theme.u * 12
         title: I18n.t("Завершение работы MephistoOS", "MephistoOS session")

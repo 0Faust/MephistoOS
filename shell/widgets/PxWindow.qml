@@ -31,7 +31,7 @@ Item {
     property bool maximizable: false
     property bool translucent: true
     property bool compact: false
-    property bool cozy: false
+    property bool cozy: !root.hell && !root.relic && !root.mephisto && !root.zine && Theme.dark
     property bool popupChrome: false
     property int cornerStep: 0
     property bool decor: true

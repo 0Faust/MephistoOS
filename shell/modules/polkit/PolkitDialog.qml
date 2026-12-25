@@ -77,6 +77,7 @@ Scope {
             id: dialog
             opacity: Serp.on ? 0 : 1
             anchors.centerIn: parent
+            popupChrome: true
             width: Theme.u * 200
             height: titleHeight + col.implicitHeight + Theme.pad * 2 + Theme.u * 8
             title: I18n.t("Нужен пароль", "Password required")
