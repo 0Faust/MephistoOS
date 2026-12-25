@@ -1,0 +1,49 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MAQ00BHC4H7E5Y32R3Z3HXHM",
+  "session_id": "d6c723cf-5b07-4e19-b07b-bbd1418ba4aa",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-25T16:19:37.303498639Z",
+  "branch": "chore/antigravity-setup",
+  "checkpoints_count": 3,
+  "save_step_count": 2,
+  "files_touched": [
+    "shell/assets/classic/input_frame.png",
+    "shell/widgets/PxField.qml",
+    "shell/widgets/PxTextArea.qml"
+  ],
+  "agent": "Antigravity",
+  "model": "gemini-4-neon-medium",
+  "turn_id": "32c396f2c443",
+  "token_usage": {
+    "input_tokens": 575551,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 4502737,
+    "output_tokens": 7109,
+    "api_call_count": 19
+  },
+  "session_token_usage": {
+    "input_tokens": 4735562,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 119254019,
+    "output_tokens": 362191,
+    "api_call_count": 465
+  },
+  "redaction": {
+    "replacements": 11,
+    "layers": {
+      "betterleaks": 3,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 1,
+      "credentialed_uri": 0,
+      "entropy": 7,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 50
+  }
+}
