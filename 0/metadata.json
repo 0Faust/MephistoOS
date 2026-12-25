@@ -1,0 +1,51 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MAQQ8YWK2S3JYHYYN4FJVJRW",
+  "session_id": "d6c723cf-5b07-4e19-b07b-bbd1418ba4aa",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-25T23:06:18.195249664Z",
+  "branch": "main",
+  "checkpoints_count": 4,
+  "save_step_count": 4,
+  "files_touched": [
+    "shell/extras/sddm/mephistoos/Main.qml",
+    "shell/modules/lock/Lock.qml",
+    "shell/modules/lock/LockScreen.qml",
+    "shell/modules/settings/catalog/Lock.qml",
+    "shell/scripts/sddm-theme.py"
+  ],
+  "agent": "Antigravity",
+  "model": "gemini-4-neon-medium",
+  "turn_id": "2c22aa30262b",
+  "token_usage": {
+    "input_tokens": 412772,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 12497604,
+    "output_tokens": 90600,
+    "api_call_count": 80
+  },
+  "session_token_usage": {
+    "input_tokens": 8891490,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 303135742,
+    "output_tokens": 787063,
+    "api_call_count": 1132
+  },
+  "redaction": {
+    "replacements": 13,
+    "layers": {
+      "betterleaks": 3,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 1,
+      "credentialed_uri": 0,
+      "entropy": 9,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 116
+  }
+}
