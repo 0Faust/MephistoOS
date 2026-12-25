@@ -25,7 +25,7 @@ Scope {
     readonly property bool shown: Shell.locked || previewing
     // Settings → Lock → Look; the unlock picked there ("auto": the look's own)
     function lookForStyle(style) {
-        if (["mephisto", "gothic", "2004"].includes(style))
+        if (["classic", "mephisto", "gothic", "2004"].includes(style))
             return style;
         if (style === "sanctuary" || style === "heaven")
             return "sanctuary";

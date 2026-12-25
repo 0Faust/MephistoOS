@@ -28,6 +28,7 @@ Item {
         id: look
         anchors.fill: parent
         sourceComponent: Serp.on ? serp
+            : root.lockScope.look === "classic" ? classic
             : root.lockScope.look === "2004" ? save
             : root.lockScope.look === "gothic" ? gothic
             : root.lockScope.look === "sanctuary" ? sanctuary
@@ -37,6 +38,16 @@ Item {
     Component {
         id: serp
         SerpLock {
+            screenName: root.screenName
+            primary: root.primary
+            lockScope: root.lockScope
+            now: clock.date
+            preview: root.preview
+        }
+    }
+    Component {
+        id: classic
+        ClassicLock {
             screenName: root.screenName
             primary: root.primary
             lockScope: root.lockScope

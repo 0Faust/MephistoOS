@@ -50,7 +50,14 @@ CONFIG = Path(os.environ.get("MEPHISTO_CONFIG_DIR") or (Path(os.environ.get("XDG
 FONTS = Path(os.environ.get("XDG_DATA_HOME", HOME / ".local" / "share")) / "fonts" / "pixel"
 TARGET = Path("/usr/share/sddm/themes/mephistoos")
 # Canonical MephistoOS looks plus legacy IDs kept for existing theme.conf files.
-LOOKS = ("mephisto", "gothic", "retro", "quiet", "sanctuary", "inferno", "broadcast", "heaven", "hell", "stream")
+LOOKS = ("classic", "mephisto", "gothic", "retro", "quiet", "sanctuary", "inferno", "broadcast", "heaven", "hell", "stream")
+CLASSIC_ASSETS = (
+    "desk_scene.png", "crt_glare.png",
+    "cat_sleep_0.png", "cat_sleep_1.png", "cat_alert.png", "cat_angry.png", "cat_happy.png",
+    "steam_0.png", "steam_1.png", "steam_2.png", "steam_3.png",
+    "keycap_idle.png", "keycap_hover.png", "keycap_pressed.png",
+    "power_suspend.png", "power_reboot.png", "power_off.png",
+)
 WALL_BOX = "2560x2560"                                   # walls are fitted into this
 CONF_D = Path("/etc/sddm.conf.d/zz-mephistoos.conf")
 
@@ -200,6 +207,13 @@ def build(out: Path, wallpaper, palette_name, tall=None, look="mephisto"):
     gothic = HERE / "assets" / "gothic_login"
     if gothic.is_dir():
         shutil.copytree(gothic, out / "assets" / "gothic", ignore=shutil.ignore_patterns("*.md"))
+    classic = HERE / "assets" / "classic"
+    if classic.is_dir():
+        classic_out = out / "assets" / "classic"
+        classic_out.mkdir(parents=True, exist_ok=True)
+        for name in CLASSIC_ASSETS:
+            if (classic / name).is_file():
+                shutil.copy2(classic / name, classic_out / name)
     if (HERE / "data" / "fonts" / "DepartureMono-Regular.otf").is_file():
         shutil.copy2(HERE / "data" / "fonts" / "DepartureMono-Regular.otf", fonts / "DepartureMono-Regular.otf")
     if (FONTS / "CozetteVectorBold.ttf").is_file():
@@ -265,6 +279,7 @@ def source_fingerprint(here: Path = HERE, fonts: Path = FONTS):
               here / "scripts" / "sddm-theme.py"]
     inputs.extend((here / "extras" / "sddm" / "mephistoos").rglob("*"))
     inputs.extend((here / "assets" / "gothic_login").rglob("*"))
+    inputs.extend(here / "assets" / "classic" / name for name in CLASSIC_ASSETS)
     inputs.extend(fonts / name for name in ("PixeloidSans.ttf", "PixeloidSans-Bold.ttf", "CozetteVector.ttf"))
     digest = hashlib.sha256()
     for path in sorted((p for p in inputs if p.is_file()), key=str):

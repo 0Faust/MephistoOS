@@ -25,6 +25,7 @@ Rectangle {
         return v === undefined || v === null || String(v) === "" ? fallback : String(v);
     }
     readonly property var looks: ({
+            "classic": "ClassicLook.qml",
             "mephisto": "MephistoLook.qml",
             "gothic": "GothicLook.qml",
             "retro": "RetroLook.qml",
