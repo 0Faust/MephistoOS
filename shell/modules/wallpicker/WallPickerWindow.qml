@@ -138,6 +138,7 @@ Scope {
 
             PxBox {
                 id: sheet
+                readonly property bool cozySheet: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
                 visible: !win.peekMode
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.bottom: parent.bottom
@@ -145,10 +146,40 @@ Scope {
                 width: Math.min(parent.width - win.u * 12, win.u * 560)
                 height: Math.min(parent.height * 0.6, win.u * 250)
                 prominent: Theme.relic
-                outline: !Theme.mephisto
-                color: Theme.mephisto ? "transparent" : Theme.face
-                shadow: !Theme.mephisto
+                flat: cozySheet
+                outline: !Theme.mephisto && !cozySheet
+                color: Theme.mephisto || cozySheet ? Qt.rgba(0, 0, 0, 0) : Theme.face
+                shadow: !Theme.mephisto && !cozySheet
                 focus: true
+
+                BorderImage {
+                    visible: sheet.cozySheet
+                    anchors.fill: parent
+                    source: visible ? Qt.resolvedUrl("../../assets/classic/window_frame.png") : ""
+                    horizontalTileMode: BorderImage.Stretch
+                    verticalTileMode: BorderImage.Stretch
+                    smooth: false
+                    asynchronous: true
+                    border {
+                        left: 8
+                        right: 8
+                        top: 8
+                        bottom: 8
+                    }
+                    Rectangle {
+                        height: 1
+                        color: Theme.accent
+                        opacity: 0.50
+                        anchors {
+                            left: parent.left
+                            right: parent.right
+                            top: parent.top
+                            leftMargin: 3
+                            rightMargin: 3
+                            topMargin: 2
+                        }
+                    }
+                }
 
                 MephistoFrame {
                     visible: Theme.mephisto

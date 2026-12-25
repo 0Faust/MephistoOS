@@ -121,15 +121,46 @@ Scope {
 
             PxBox {
                 id: sheet
+                readonly property bool cozySheet: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
                 anchors.centerIn: parent
                 width: Math.min(parent.width - win.u * 20, grid.implicitWidth + win.u * 12)
                 height: Math.min(parent.height - win.u * 20, head.height + grid.implicitHeight + win.u * 16)
                 prominent: Theme.relic
-                outline: !Theme.mephisto
-                color: Theme.mephisto ? "transparent" : Theme.face
-                shadow: !Theme.mephisto
+                flat: cozySheet
+                outline: !Theme.mephisto && !cozySheet
+                color: Theme.mephisto || cozySheet ? Qt.rgba(0, 0, 0, 0) : Theme.face
+                shadow: !Theme.mephisto && !cozySheet
                 transform: Translate {
                     id: sheetRise
+                }
+
+                BorderImage {
+                    visible: sheet.cozySheet
+                    anchors.fill: parent
+                    source: visible ? Qt.resolvedUrl("../../assets/classic/window_frame.png") : ""
+                    horizontalTileMode: BorderImage.Stretch
+                    verticalTileMode: BorderImage.Stretch
+                    smooth: false
+                    asynchronous: true
+                    border {
+                        left: 8
+                        right: 8
+                        top: 8
+                        bottom: 8
+                    }
+                    Rectangle {
+                        height: 1
+                        color: Theme.accent
+                        opacity: 0.50
+                        anchors {
+                            left: parent.left
+                            right: parent.right
+                            top: parent.top
+                            leftMargin: 3
+                            rightMargin: 3
+                            topMargin: 2
+                        }
+                    }
                 }
 
                 MephistoFrame {
@@ -243,11 +274,26 @@ Scope {
                                 anchors.left: parent.left
                                 anchors.top: parent.top
                                 anchors.margins: win.u * 2
-                                width: win.u * 8
-                                height: win.u * 8
-                                color: Qt.alpha(Theme.face, 0.88)
-                                border.width: 1
+                                width: win.u * 9
+                                height: win.u * 9
+                                color: sheet.cozySheet ? Qt.rgba(0, 0, 0, 0) : Qt.alpha(Theme.face, 0.88)
+                                border.width: sheet.cozySheet ? 0 : 1
                                 border.color: cell.focused ? (Theme.relic ? Theme.relicGold : Theme.accent) : Theme.edge
+                                BorderImage {
+                                    visible: sheet.cozySheet
+                                    anchors.fill: parent
+                                    source: visible ? Qt.resolvedUrl("../../assets/classic/" + (cell.focused ? "keycap_hover.png" : "keycap_idle.png")) : ""
+                                    horizontalTileMode: BorderImage.Stretch
+                                    verticalTileMode: BorderImage.Stretch
+                                    smooth: false
+                                    asynchronous: true
+                                    border {
+                                        left: 5
+                                        top: 5
+                                        right: 5
+                                        bottom: 5
+                                    }
+                                }
                                 PxText {
                                     anchors.centerIn: parent
                                     kind: "tiny"

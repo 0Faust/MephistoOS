@@ -24,14 +24,34 @@ Item {
     readonly property int u: Theme.u
     height: Math.round(width * 9 / 16)
 
+    readonly property bool cozyCard: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
+
     PxBox {
         anchors.fill: parent
         anchors.margins: card.u
-        sunken: true
+        sunken: !card.cozyCard
+        flat: card.cozyCard
+        outline: !card.cozyCard
+        color: card.cozyCard ? Qt.rgba(0, 0, 0, 0) : Theme.sunken
         edgeColor: card.picked || mouse.containsMouse ? (Theme.relic ? Theme.relicGold : Theme.accent) : (Theme.relic ? Theme.relicBronze : Theme.edge)
+        BorderImage {
+            visible: card.cozyCard
+            anchors.fill: parent
+            source: visible ? Qt.resolvedUrl("../../assets/classic/input_frame.png") : ""
+            horizontalTileMode: BorderImage.Stretch
+            verticalTileMode: BorderImage.Stretch
+            smooth: false
+            asynchronous: true
+            border {
+                left: 6
+                right: 6
+                top: 6
+                bottom: 6
+            }
+        }
         Image {
             anchors.fill: parent
-            anchors.margins: 1
+            anchors.margins: card.cozyCard ? 2 : 1
             readonly property string full: Wallpapers.display(Wallpapers.pick(card.picture, WallPicker.screenName))
             // its small copy made once (Wallpapers.thumbFor), not the picture decoded at every opening
             readonly property string shown: Wallpapers.thumbFor(full)
