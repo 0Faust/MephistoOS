@@ -14,6 +14,7 @@ PxBox {
     id: card
 
     readonly property int u: Theme.u
+    readonly property bool cozyCard: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
     readonly property bool held: hover.hovered || drag.active
     readonly property var scan: ShotEdit.privacyScan
     readonly property bool found: !!scan && scan.boxes.length > 0
@@ -26,10 +27,39 @@ PxBox {
     readonly property int pad: inset + u
     width: Math.max(pic.width, footer.implicitWidth) + pad * 2
     height: pic.height + footer.implicitHeight + pad * 2 + u * 2
+    flat: cozyCard
+    outline: !cozyCard
     shadow: true
     // in from the screen's edge it sits at (ShotEdit.at)
     transform: Translate {
         id: slide
+    }
+    BorderImage {
+        visible: card.cozyCard
+        anchors.fill: parent
+        source: visible ? Qt.resolvedUrl("../../assets/classic/window_frame.png") : ""
+        horizontalTileMode: BorderImage.Stretch
+        verticalTileMode: BorderImage.Stretch
+        smooth: false
+        asynchronous: true
+        border {
+            left: 8
+            right: 8
+            top: 8
+            bottom: 8
+        }
+        Image {
+            source: parent.visible ? Qt.resolvedUrl("../../assets/classic/surface_grain.png") : ""
+            sourceSize: Qt.size(16, 16)
+            fillMode: Image.Tile
+            smooth: false
+            mipmap: false
+            opacity: 0.72
+            anchors {
+                fill: parent
+                margins: 5
+            }
+        }
     }
     NumberAnimation {
         running: true

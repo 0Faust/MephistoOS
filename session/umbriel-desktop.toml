@@ -48,6 +48,7 @@ natural_scroll = true
 "Mod+Shift+V" = { action = "spawn voxtype record toggle", repeat = false }
 "Mod+Shift+X" = { action = 'spawn "$MEPHISTO_SHELL/bin/mephisto" privacy toggle', repeat = false }
 "Mod+Shift+K" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos keycast', repeat = false }
+"Mod+Ctrl+S" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos projects', repeat = false }
 "Mod+Alt+Equal" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos lens in', repeat = false }
 "Mod+Alt+Minus" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos lens out', repeat = false }
 "Mod+Alt+0" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos lens close', repeat = false }

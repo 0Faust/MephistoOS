@@ -102,6 +102,7 @@ PxWindow {
                     model: [
                         {
                             "icon": Audio.muted ? "speakerMute" : "speaker",
+                            "art": Audio.muted ? "osd_mute.png" : "osd_volume.png",
                             "value": Audio.volume,
                             "ready": Audio.ready,
                             "set": v => Audio.setVolume(v),
@@ -109,6 +110,7 @@ PxWindow {
                         },
                         {
                             "icon": Audio.micMuted ? "micMute" : "mic",
+                            "art": Audio.micMuted ? "osd_mic_mute.png" : "osd_mic.png",
                             "value": Audio.micVolume,
                             "ready": !!Audio.source && !!Audio.source.audio,
                             "set": v => {
@@ -126,9 +128,21 @@ PxWindow {
                         enabled: modelData.ready
                         PxButton {
                             compact: true
-                            icon: vol.modelData.icon
+                            width: root.cozyLook && Theme.dark ? 28 : implicitWidth
+                            height: root.cozyLook && Theme.dark ? 26 : implicitHeight
+                            icon: root.cozyLook && Theme.dark ? "" : vol.modelData.icon
                             anchors.verticalCenter: parent.verticalCenter
                             onClicked: vol.modelData.mute()
+                            Image {
+                                visible: root.cozyLook && Theme.dark
+                                anchors.centerIn: parent
+                                width: 24
+                                height: 24
+                                source: visible ? Qt.resolvedUrl("../../assets/classic/" + vol.modelData.art) : ""
+                                sourceSize: Qt.size(24, 24)
+                                smooth: false
+                                mipmap: false
+                            }
                         }
                         PxSlider {
                             width: vol.width - x
