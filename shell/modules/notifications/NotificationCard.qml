@@ -86,11 +86,29 @@ PxWindow {
                 height: width
                 PxBox {
                     anchors.fill: parent
-                    sunken: true
-                    color: Theme.sunken
+                    sunken: !root.cozyLook
+                    flat: root.cozyLook && Theme.dark
+                    outline: !(root.cozyLook && Theme.dark)
+                    color: root.cozyLook && Theme.dark ? Qt.rgba(0, 0, 0, 0) : Theme.sunken
+                    BorderImage {
+                        visible: root.cozyLook && Theme.dark
+                        anchors.fill: parent
+                        source: visible ? Qt.resolvedUrl("../../assets/classic/input_frame.png") : ""
+                        horizontalTileMode: BorderImage.Stretch
+                        verticalTileMode: BorderImage.Stretch
+                        smooth: false
+                        asynchronous: true
+                        border {
+                            left: 6
+                            right: 6
+                            top: 6
+                            bottom: 6
+                        }
+                    }
                     Image {
                         id: iconImage
                         anchors.fill: parent
+                        anchors.margins: root.cozyLook && Theme.dark ? 2 : 0
                         source: iconBox.img
                         fillMode: Image.PreserveAspectCrop
                         sourceSize: Qt.size(width * 2, height * 2)
@@ -196,19 +214,54 @@ PxWindow {
             }
         }
 
-        // timeout: draining bar (Sanctum crimson + gold edge in Relic)
+        // timeout: draining bar (16-bit Pixelorama recessed trough in Classic)
         PxBox {
+            readonly property bool cozyBar: root.cozyLook && Theme.dark
             visible: root.timeout > 0
             width: parent.width
-            height: Theme.u * 4
-            sunken: true
+            height: cozyBar ? Theme.u * 5 : Theme.u * 4
+            sunken: !cozyBar
+            flat: cozyBar
+            outline: !cozyBar
             edgeColor: Theme.relic ? Theme.relicBronze : Theme.edge
-            color: Theme.sunken
+            color: cozyBar ? Qt.rgba(0, 0, 0, 0) : Theme.sunken
+            BorderImage {
+                visible: parent.cozyBar
+                anchors.fill: parent
+                source: visible ? Qt.resolvedUrl("../../assets/classic/progress_frame.png") : ""
+                horizontalTileMode: BorderImage.Stretch
+                verticalTileMode: BorderImage.Stretch
+                smooth: false
+                asynchronous: true
+                border {
+                    left: 4
+                    right: 4
+                    top: 3
+                    bottom: 3
+                }
+            }
             Rectangle {
-                height: parent.height - Theme.u * 2
-                width: (parent.width - Theme.u * 2) * root.remaining
+                x: parent.cozyBar ? 2 : 0
+                y: parent.cozyBar ? 2 : 0
+                height: parent.cozyBar ? Math.max(0, parent.height - 4) : parent.height - Theme.u * 2
+                width: Math.max(0, (parent.width - (parent.cozyBar ? 4 : Theme.u * 2)) * root.remaining)
                 color: Theme.mephisto ? "#240e0e" : Theme.relic ? Theme.relicCrimson : Theme.accent
                 clip: true
+                Rectangle {
+                    visible: root.cozyLook && Theme.dark && parent.width > 0
+                    width: parent.width
+                    height: 1
+                    color: "#ffffff"
+                    opacity: 0.40
+                }
+                Rectangle {
+                    visible: root.cozyLook && Theme.dark && parent.width > 0
+                    anchors.bottom: parent.bottom
+                    width: parent.width
+                    height: 1
+                    color: "#000000"
+                    opacity: 0.25
+                }
                 Image {
                     visible: Theme.mephisto && parent.width > 0
                     anchors.fill: parent

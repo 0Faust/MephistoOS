@@ -68,13 +68,44 @@ Scope {
 
             PxBox {
                 id: sheet
+                readonly property bool cozySheet: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
                 anchors.centerIn: parent
                 width: Math.min(parent.width - win.u * 24, win.u * 420)
                 height: Math.min(parent.height - win.u * 24, head.height + flick.contentHeight + win.u * 14)
                 prominent: Theme.relic
-                outline: !Theme.mephisto
-                color: Theme.mephisto ? "transparent" : Theme.face
-                shadow: !Theme.mephisto
+                flat: cozySheet
+                outline: !Theme.mephisto && !cozySheet
+                color: Theme.mephisto || cozySheet ? Qt.rgba(0, 0, 0, 0) : Theme.face
+                shadow: !Theme.mephisto && !cozySheet
+
+                BorderImage {
+                    visible: sheet.cozySheet
+                    anchors.fill: parent
+                    source: visible ? Qt.resolvedUrl("../../assets/classic/window_frame.png") : ""
+                    horizontalTileMode: BorderImage.Stretch
+                    verticalTileMode: BorderImage.Stretch
+                    smooth: false
+                    asynchronous: true
+                    border {
+                        left: 8
+                        right: 8
+                        top: 8
+                        bottom: 8
+                    }
+                    Rectangle {
+                        height: 1
+                        color: Theme.accent
+                        opacity: 0.50
+                        anchors {
+                            left: parent.left
+                            right: parent.right
+                            top: parent.top
+                            leftMargin: 3
+                            rightMargin: 3
+                            topMargin: 2
+                        }
+                    }
+                }
 
                 MephistoFrame {
                     visible: Theme.mephisto
@@ -263,11 +294,26 @@ Scope {
                                                         text: "+"
                                                     }
                                                     Rectangle {
-                                                        width: tokText.implicitWidth + win.u * 3
-                                                        height: tokText.implicitHeight + win.u + 1
-                                                        color: Theme.sunken
-                                                        border.width: 1
+                                                        width: tokText.implicitWidth + win.u * (sheet.cozySheet ? 5 : 3)
+                                                        height: tokText.implicitHeight + win.u * (sheet.cozySheet ? 2 : 1) + 1
+                                                        color: sheet.cozySheet ? Qt.rgba(0, 0, 0, 0) : Theme.sunken
+                                                        border.width: sheet.cozySheet ? 0 : 1
                                                         border.color: Theme.relic ? Theme.relicBronze : Theme.edge
+                                                        BorderImage {
+                                                            visible: sheet.cozySheet
+                                                            anchors.fill: parent
+                                                            source: visible ? Qt.resolvedUrl("../../assets/classic/keycap_idle.png") : ""
+                                                            horizontalTileMode: BorderImage.Stretch
+                                                            verticalTileMode: BorderImage.Stretch
+                                                            smooth: false
+                                                            asynchronous: true
+                                                            border {
+                                                                left: 5
+                                                                top: 5
+                                                                right: 5
+                                                                bottom: 5
+                                                            }
+                                                        }
                                                         Rectangle {
                                                             anchors.left: parent.left
                                                             anchors.right: parent.right
