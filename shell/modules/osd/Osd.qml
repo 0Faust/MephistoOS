@@ -134,8 +134,10 @@ PanelWindow {
     PxBox {
         id: box
         readonly property bool cozyLook: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine
-        width: (win.kind === "hint" ? hint.implicitWidth : row.implicitWidth) + Theme.u * (win.compactLayout ? 10 : 14)
-        height: win.kind === "hint" ? hint.implicitHeight + Theme.u * 10 : win.compactLayout ? Theme.u * 15 : Theme.u * 17
+        readonly property bool cozyOsdArt: cozyLook && win.kind !== "flag" && win.kind !== "hint"
+        readonly property string osdArtFile: win.kind === "brightness" ? "osd_bright.png" : (win.kind === "kbd" || win.kind === "layout") ? "osd_kbd.png" : win.kind === "mic" ? (Audio.micMuted ? "osd_mic_mute.png" : "osd_mic.png") : (Audio.muted ? "osd_mute.png" : "osd_volume.png")
+        width: (win.kind === "hint" ? hint.implicitWidth : row.implicitWidth) + Theme.u * (win.compactLayout ? 8 : 10)
+        height: win.kind === "hint" ? hint.implicitHeight + Theme.u * 10 : win.compactLayout ? Theme.u * 16 : Theme.u * 18
         color: (Theme.mephisto || cozyLook) ? Qt.rgba(0, 0, 0, 0) : Theme.relic ? Theme.desk : Theme.panel
         flat: cozyLook
         outline: !Theme.mephisto && !cozyLook
@@ -161,6 +163,18 @@ PanelWindow {
                 right: 8
                 top: 8
                 bottom: 8
+            }
+            Image {
+                source: parent.visible ? Qt.resolvedUrl("../../assets/classic/surface_grain.png") : ""
+                sourceSize: Qt.size(16, 16)
+                fillMode: Image.Tile
+                smooth: false
+                mipmap: false
+                opacity: 0.72
+                anchors {
+                    fill: parent
+                    margins: 5
+                }
             }
         }
         BorderImage {
@@ -221,13 +235,33 @@ PanelWindow {
             anchors.centerIn: parent
             spacing: Theme.u * 4
 
+            Image {
+                visible: box.cozyOsdArt
+                anchors.verticalCenter: parent.verticalCenter
+                width: 24
+                height: 24
+                source: visible ? Qt.resolvedUrl("../../assets/classic/" + box.osdArtFile) : ""
+                sourceSize: Qt.size(24, 24)
+                smooth: false
+                mipmap: false
+            }
             PxIcon {
+                visible: !box.cozyOsdArt
                 anchors.verticalCenter: parent.verticalCenter
                 name: win.kind === "flag" ? win.flagIcon : win.kind === "brightness" ? "sun" : win.kind === "kbd" ? "keyboard" : win.kind === "mic" ? (Audio.micMuted ? "micMute" : "mic") : win.kind === "layout" ? "keyboard" : (Audio.muted ? "speakerMute" : "speaker")
                 fill: Theme.relic ? Theme.relicGold : Theme.accent
             }
+            PxProgress {
+                visible: !win.compactLayout && box.cozyOsdArt
+                anchors.verticalCenter: parent.verticalCenter
+                width: Theme.u * 60
+                height: Theme.u * 8
+                showText: false
+                value: win.meter
+                fill: Audio.volume > 1 && win.kind === "volume" ? Theme.danger : win.kind === "brightness" ? Theme.warn : Theme.accent
+            }
             PxHearts {
-                visible: !win.compactLayout
+                visible: !win.compactLayout && !box.cozyOsdArt
                 anchors.verticalCenter: parent.verticalCenter
                 count: 10
                 pixel: Math.max(1, Theme.u - 1)

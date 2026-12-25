@@ -84,6 +84,17 @@ PxWindow {
         anchors.horizontalCenter: parent.horizontalCenter
         spacing: Theme.u * 6
 
+        Image {
+            readonly property string artFile: card.action === "poweroff" ? "power_off.png" : card.action === "reboot" ? "power_reboot.png" : "power_logout.png"
+            visible: card.cozy && card.action !== ""
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: Theme.u * 32
+            height: Theme.u * 32
+            source: visible ? Qt.resolvedUrl("../../assets/classic/" + artFile) : ""
+            sourceSize: Qt.size(32, 32)
+            smooth: false
+            mipmap: false
+        }
         PxText {
             anchors.horizontalCenter: parent.horizontalCenter
             text: card.say[0]

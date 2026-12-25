@@ -92,12 +92,24 @@ Scope {
                 Row {
                     spacing: Theme.u * 5
                     width: parent.width
+                    Image {
+                        visible: dialog.cozy
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Theme.u * 32
+                        height: Theme.u * 32
+                        source: visible ? Qt.resolvedUrl("../../assets/classic/power_lock.png") : ""
+                        sourceSize: Qt.size(32, 32)
+                        smooth: false
+                        mipmap: false
+                    }
                     PxIcon {
+                        visible: !dialog.cozy
                         name: "warn"
                         pixel: Theme.u * 2
                     }
                     PxText {
-                        width: parent.width - Theme.u * 30
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width - (dialog.cozy ? Theme.u * 38 : Theme.u * 30)
                         text: root.flow ? root.flow.message : ""
                         wrapMode: Text.Wrap
                     }
