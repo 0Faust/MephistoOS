@@ -1,0 +1,51 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MAPK67A04EQ1NRW02AXRECM8",
+  "session_id": "d6c723cf-5b07-4e19-b07b-bbd1418ba4aa",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-25T12:35:38.391690416Z",
+  "branch": "chore/antigravity-setup",
+  "checkpoints_count": 5,
+  "save_step_count": 6,
+  "files_touched": [
+    "shell/assets/classic/picture_idle.png",
+    "shell/modules/bar/StartWin11.qml",
+    "shell/modules/desktop/widgets/PictureWidget.qml",
+    "shell/modules/launcher/Launcher.qml",
+    "shell/modules/osd/Osd.qml"
+  ],
+  "agent": "Antigravity",
+  "model": "gemini-4-neon-medium",
+  "turn_id": "fa7c7d1b2cbf",
+  "token_usage": {
+    "input_tokens": 499687,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 13294937,
+    "output_tokens": 98280,
+    "api_call_count": 102
+  },
+  "session_token_usage": {
+    "input_tokens": 3877202,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 101543892,
+    "output_tokens": 325161,
+    "api_call_count": 388
+  },
+  "redaction": {
+    "replacements": 10,
+    "layers": {
+      "betterleaks": 2,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 1,
+      "credentialed_uri": 0,
+      "entropy": 7,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 43
+  }
+}
