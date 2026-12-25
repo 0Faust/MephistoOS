@@ -41,6 +41,7 @@ Item {
     readonly property bool cozy: !root.mephisto && !root.relic && !root.hell && !root.p5 && !Theme.zine && !root.flatChrome && !root.barInk && !root.bare && root.pixelClassic
     readonly property bool cozyLit: root.cozy && (root.accent || (!root.quietChecked && !root.flat && root.checked))
     readonly property bool cozyFramedActive: root.cozy && root.checked && (root.quietChecked || root.flat)
+    readonly property bool cozyKeycap: root.cozy && !root.flat && !root.quietChecked && !root.danger && !root.cozyLit && Theme.dark
     property int iconPixel: Theme.u
     property bool middleButton: false      // also report middle clicks (task buttons close windows with them)
     property string kind: "body"
@@ -119,9 +120,39 @@ Item {
         verticalTileMode: BorderImage.Stretch
         smooth: false
     }
+    // Classic 16-bit Pixelorama 9-slice tactile keycap (non-bar buttons only; taskbar untouched)
+    BorderImage {
+        anchors.fill: parent
+        visible: root.cozyKeycap
+        source: visible ? Qt.resolvedUrl("../assets/classic/" + (mouse.pressed ? "keycap_pressed.png" : mouse.containsMouse ? "keycap_hover.png" : "keycap_idle.png")) : ""
+        horizontalTileMode: BorderImage.Stretch
+        verticalTileMode: BorderImage.Stretch
+        smooth: false
+        asynchronous: true
+        border {
+            left: 5
+            top: 5
+            right: 5
+            bottom: 5
+        }
+        Rectangle {
+            visible: mouse.containsMouse && !mouse.pressed
+            height: 1
+            color: root.tint
+            opacity: 0.72
+            anchors {
+                left: parent.left
+                right: parent.right
+                top: parent.top
+                leftMargin: 2
+                rightMargin: 2
+                topMargin: 1
+            }
+        }
+    }
     PxBox {
         anchors.fill: parent
-        visible: !root.mephisto && !root.flatChrome && !root.barInk && !root.bare && root.pixelClassic && (!root.flat || mouse.containsMouse || root.checked)
+        visible: !root.cozyKeycap && !root.mephisto && !root.flatChrome && !root.barInk && !root.bare && root.pixelClassic && (!root.flat || mouse.containsMouse || root.checked)
         cornerStep: root.cozy ? Theme.u : 0
         sunken: root.cozy ? mouse.pressed : root.down
         flat: root.cozy
