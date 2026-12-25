@@ -420,19 +420,27 @@ Item {
                             }
                         }
 
-                        // Segmented pixel load bar with crisp cell borders (Option B reference)
-                        Rectangle {
+                        // 16-bit Pixelorama 9-slice recessed load bar + beveled LED cells
+                        BorderImage {
                             width: parent.width
-                            height: Theme.u * 5
-                            color: Theme.edge
-                            border.width: 1
-                            border.color: Theme.edge
+                            height: Theme.u * 6
+                            source: Qt.resolvedUrl("../../../assets/classic/progress_frame.png")
+                            horizontalTileMode: BorderImage.Stretch
+                            verticalTileMode: BorderImage.Stretch
+                            smooth: false
+                            asynchronous: true
+                            border {
+                                left: 4
+                                right: 4
+                                top: 3
+                                bottom: 3
+                            }
 
                             Row {
                                 spacing: 1
                                 anchors {
                                     fill: parent
-                                    margins: 1
+                                    margins: 2
                                 }
                                 Repeater {
                                     model: 10
@@ -441,13 +449,21 @@ Item {
                                         readonly property bool lit: index < Math.round(miniCard.pct * 10)
                                         width: parent ? (parent.width - 9) / 10 : 0
                                         height: parent ? parent.height : 0
-                                        color: !lit ? Theme.mix(Theme.sunken, Theme.face, 0.22) : Theme.mix(miniCard.c1, miniCard.c2, index / 9)
+                                        color: !lit ? Theme.mix(Theme.sunken, Theme.face, 0.16) : Theme.mix(miniCard.c1, miniCard.c2, index / 9)
                                         Rectangle {
                                             visible: parent.lit
                                             width: parent.width
                                             height: 1
                                             color: "#ffffff"
-                                            opacity: 0.35
+                                            opacity: 0.42
+                                        }
+                                        Rectangle {
+                                            visible: parent.lit
+                                            anchors.bottom: parent.bottom
+                                            width: parent.width
+                                            height: 1
+                                            color: "#000000"
+                                            opacity: 0.28
                                         }
                                     }
                                 }
@@ -486,20 +502,28 @@ Item {
                             pixelSize: root.labelPx
                         }
                     }
-                    // Segmented pixel bar with crisp cell borders (Option B reference)
-                    Rectangle {
+                    // 16-bit Pixelorama 9-slice recessed bar + beveled LED cells
+                    BorderImage {
                         width: Math.max(Theme.u * 32, parent.width - Theme.u * 24 - Theme.u * 44 - parent.spacing * 2)
-                        height: Theme.u * 6
+                        height: Theme.u * 7
                         anchors.verticalCenter: parent.verticalCenter
-                        color: Theme.edge
-                        border.width: 1
-                        border.color: Theme.edge
+                        source: Qt.resolvedUrl("../../../assets/classic/progress_frame.png")
+                        horizontalTileMode: BorderImage.Stretch
+                        verticalTileMode: BorderImage.Stretch
+                        smooth: false
+                        asynchronous: true
+                        border {
+                            left: 4
+                            right: 4
+                            top: 3
+                            bottom: 3
+                        }
 
                         Row {
                             spacing: 1
                             anchors {
                                 fill: parent
-                                margins: 1
+                                margins: 2
                             }
                             Repeater {
                                 model: 14
@@ -509,13 +533,21 @@ Item {
                                     readonly property color baseCol: memRow.rowId === "vram" ? Theme.accent3 : Theme.accent2
                                     width: parent ? (parent.width - 13) / 14 : 0
                                     height: parent ? parent.height : 0
-                                    color: !lit ? Theme.mix(Theme.sunken, Theme.face, 0.22) : Theme.mix(baseCol, Theme.accent, index / 13)
+                                    color: !lit ? Theme.mix(Theme.sunken, Theme.face, 0.16) : Theme.mix(baseCol, Theme.accent, index / 13)
                                     Rectangle {
                                         visible: parent.lit
                                         width: parent.width
                                         height: 1
                                         color: "#ffffff"
-                                        opacity: 0.35
+                                        opacity: 0.42
+                                    }
+                                    Rectangle {
+                                        visible: parent.lit
+                                        anchors.bottom: parent.bottom
+                                        width: parent.width
+                                        height: 1
+                                        color: "#000000"
+                                        opacity: 0.28
                                     }
                                 }
                             }
