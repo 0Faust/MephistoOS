@@ -373,7 +373,17 @@ Item {
                             width: parent.width
                             height: Theme.u * 16
 
-                            // Subtle horizontal baseline
+                            // Subtle oscilloscope gridlines (25% / 50% / 75%) + baseline
+                            Repeater {
+                                model: 3
+                                Rectangle {
+                                    required property int index
+                                    y: Math.round(sparkPlot.height * (index + 1) / 4)
+                                    width: sparkPlot.width
+                                    height: 1
+                                    color: Qt.alpha(Theme.text, 0.06)
+                                }
+                            }
                             Rectangle {
                                 height: 1
                                 color: Qt.alpha(Theme.text, 0.12)
@@ -410,19 +420,27 @@ Item {
                             }
                         }
 
-                        // Segmented pixel load bar with crisp cell borders (Option B reference)
-                        Rectangle {
+                        // 16-bit Pixelorama 9-slice recessed load bar + beveled LED cells
+                        BorderImage {
                             width: parent.width
-                            height: Theme.u * 5
-                            color: Theme.edge
-                            border.width: 1
-                            border.color: Theme.edge
+                            height: Theme.u * 6
+                            source: Qt.resolvedUrl("../../../assets/classic/progress_frame.png")
+                            horizontalTileMode: BorderImage.Stretch
+                            verticalTileMode: BorderImage.Stretch
+                            smooth: false
+                            asynchronous: true
+                            border {
+                                left: 4
+                                right: 4
+                                top: 3
+                                bottom: 3
+                            }
 
                             Row {
                                 spacing: 1
                                 anchors {
                                     fill: parent
-                                    margins: 1
+                                    margins: 2
                                 }
                                 Repeater {
                                     model: 10
@@ -431,13 +449,21 @@ Item {
                                         readonly property bool lit: index < Math.round(miniCard.pct * 10)
                                         width: parent ? (parent.width - 9) / 10 : 0
                                         height: parent ? parent.height : 0
-                                        color: !lit ? Theme.mix(Theme.sunken, Theme.face, 0.22) : Theme.mix(miniCard.c1, miniCard.c2, index / 9)
+                                        color: !lit ? Theme.mix(Theme.sunken, Theme.face, 0.16) : Theme.mix(miniCard.c1, miniCard.c2, index / 9)
                                         Rectangle {
                                             visible: parent.lit
                                             width: parent.width
                                             height: 1
                                             color: "#ffffff"
-                                            opacity: 0.35
+                                            opacity: 0.42
+                                        }
+                                        Rectangle {
+                                            visible: parent.lit
+                                            anchors.bottom: parent.bottom
+                                            width: parent.width
+                                            height: 1
+                                            color: "#000000"
+                                            opacity: 0.28
                                         }
                                     }
                                 }
@@ -476,20 +502,28 @@ Item {
                             pixelSize: root.labelPx
                         }
                     }
-                    // Segmented pixel bar with crisp cell borders (Option B reference)
-                    Rectangle {
+                    // 16-bit Pixelorama 9-slice recessed bar + beveled LED cells
+                    BorderImage {
                         width: Math.max(Theme.u * 32, parent.width - Theme.u * 24 - Theme.u * 44 - parent.spacing * 2)
-                        height: Theme.u * 6
+                        height: Theme.u * 7
                         anchors.verticalCenter: parent.verticalCenter
-                        color: Theme.edge
-                        border.width: 1
-                        border.color: Theme.edge
+                        source: Qt.resolvedUrl("../../../assets/classic/progress_frame.png")
+                        horizontalTileMode: BorderImage.Stretch
+                        verticalTileMode: BorderImage.Stretch
+                        smooth: false
+                        asynchronous: true
+                        border {
+                            left: 4
+                            right: 4
+                            top: 3
+                            bottom: 3
+                        }
 
                         Row {
                             spacing: 1
                             anchors {
                                 fill: parent
-                                margins: 1
+                                margins: 2
                             }
                             Repeater {
                                 model: 14
@@ -499,13 +533,21 @@ Item {
                                     readonly property color baseCol: memRow.rowId === "vram" ? Theme.accent3 : Theme.accent2
                                     width: parent ? (parent.width - 13) / 14 : 0
                                     height: parent ? parent.height : 0
-                                    color: !lit ? Theme.mix(Theme.sunken, Theme.face, 0.22) : Theme.mix(baseCol, Theme.accent, index / 13)
+                                    color: !lit ? Theme.mix(Theme.sunken, Theme.face, 0.16) : Theme.mix(baseCol, Theme.accent, index / 13)
                                     Rectangle {
                                         visible: parent.lit
                                         width: parent.width
                                         height: 1
                                         color: "#ffffff"
-                                        opacity: 0.35
+                                        opacity: 0.42
+                                    }
+                                    Rectangle {
+                                        visible: parent.lit
+                                        anchors.bottom: parent.bottom
+                                        width: parent.width
+                                        height: 1
+                                        color: "#000000"
+                                        opacity: 0.28
                                     }
                                 }
                             }
@@ -532,12 +574,12 @@ Item {
             height: Theme.u * 12
             flat: true
             outline: true
-            edgeColor: Theme.edge
+            edgeColor: Theme.mix(Theme.edge, Theme.face, 0.35)
             color: Theme.mix(Theme.sunken, Theme.face, 0.24)
             Rectangle {
                 color: Qt.rgba(0, 0, 0, 0)
                 border.width: 1
-                border.color: Qt.alpha(Theme.hi, 0.14)
+                border.color: Qt.alpha(Theme.hi, 0.10)
                 anchors {
                     fill: parent
                     margins: 1
@@ -563,13 +605,13 @@ Item {
                     text: "↓ " + root.human(root.rx)
                     font.family: root.labelFont
                     font.pixelSize: root.labelPx
-                    color: Theme.accent
+                    color: Theme.accent2
                 }
                 PxText {
                     text: "↑ " + root.human(root.tx)
                     font.family: root.labelFont
                     font.pixelSize: root.labelPx
-                    color: Theme.accent2
+                    color: Theme.accent
                 }
             }
         }
@@ -712,7 +754,7 @@ Item {
                         Rectangle {
                             visible: proc.topRow
                             anchors.fill: parent
-                            color: Qt.alpha(Theme.accent, 0.22)
+                            color: Qt.alpha(Theme.accent, 0.14)
                             Rectangle {
                                 width: Theme.u
                                 color: Theme.accent

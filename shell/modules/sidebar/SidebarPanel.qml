@@ -12,9 +12,13 @@ import qs.modules.desktop.widgets
 PxWindow {
     id: root
 
+    readonly property bool cozyLook: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine
     title: I18n.exe("sidebar")
     icon: "layers"
     compact: true
+    cozy: cozyLook
+    popupChrome: true
+    cornerStep: cozyLook ? Theme.u * 2 : 0
     width: Theme.u * 150
     implicitHeight: titleHeight + col.implicitHeight + Theme.pad * 2 + Theme.u * 8
     onCloseClicked: Sidebar.open = false

@@ -3,15 +3,16 @@ import qs.config
 import qs.services
 
 // The clock's weather icon: full-colour 16-bit pixel art in Classic
-// (assets/weather, 38px native), the theme's tinted PxIcon bitmap in the other skins.
+// (assets/weather, 32px native -> exact integer multiples 32/64),
+// the theme's tinted PxIcon bitmap in the other skins.
 Item {
     id: root
 
     property int code: -1
     property bool day: true
     property int pixel: Theme.u
-    // native size of the 38px art for this slot: 19 (S), 38 (M), 76 (L)
-    property int artPx: 38
+    // integer multiples of the 32px native art: 32 (S/M), 64 (L at u=2)
+    property int artPx: 32 * Theme.u
     property color ink: Theme.dark ? Theme.text : Theme.edge
     property color fill: Theme.accent
     property color fill2: Theme.accent2

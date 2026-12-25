@@ -34,7 +34,7 @@ PxButton {
     readonly property real gridHeight: Math.max(0, rows * (cellSize + cellGap) - cellGap)
     readonly property bool mephistoIcon: Theme.mephisto && !barInk && !vertical
     compact: true
-    flat: Theme.hell || Theme.relic || Theme.mephisto || Theme.zine
+    flat: !Theme.barKeyFrame
     quietChecked: true
     icon: vertical ? ((BarLayout.side === "left") !== pop.visible ? "arrowRight" : "arrowLeft") : pop.visible === root.above ? "arrowDown" : "arrowUp"
     iconSource: mephistoIcon ? Qt.resolvedUrl("../../../assets/mephisto/tray/" + (pop.visible === root.above ? "tray_down.png" : "tray_up.png")) : ""
@@ -61,11 +61,11 @@ PxButton {
                 flat: true
                 outline: true
                 edgeColor: Theme.edge
-                color: Theme.mix(Theme.sunken, "#000000", 0.36)
+                color: Theme.mix(Theme.sunken, Theme.face, 0.28)
                 Rectangle {
                     color: Qt.rgba(0, 0, 0, 0)
                     border.width: 1
-                    border.color: Qt.alpha(Theme.text, 0.20)
+                    border.color: Qt.alpha(Theme.hi, 0.28)
                     anchors {
                         fill: parent
                         margins: 1

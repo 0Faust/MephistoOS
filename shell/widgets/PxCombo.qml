@@ -53,10 +53,42 @@ Item {
     implicitWidth: parent && parent.fixedWidth === true ? Math.min(Theme.u * 100, parent.width) : Theme.u * 100
     implicitHeight: Theme.sizeBody + Theme.u * 10
 
+    readonly property bool cozyCombo: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !root.p5 && Theme.dark
+
     PxBox {
+        visible: !root.cozyCombo
         anchors.fill: parent
         sunken: true
         color: Theme.toneOf(root.settingsSkin, "sunken")
+    }
+    // Classic 16-bit Pixelorama 9-slice recessed dropdown field
+    BorderImage {
+        visible: root.cozyCombo
+        anchors.fill: parent
+        source: visible ? Qt.resolvedUrl("../assets/classic/input_frame.png") : ""
+        horizontalTileMode: BorderImage.Stretch
+        verticalTileMode: BorderImage.Stretch
+        smooth: false
+        asynchronous: true
+        border {
+            left: 6
+            right: 6
+            top: 6
+            bottom: 6
+        }
+        Rectangle {
+            visible: popup.opened
+            height: Theme.u
+            color: Theme.accent
+            anchors {
+                left: parent.left
+                right: parent.right
+                bottom: parent.bottom
+                leftMargin: 2
+                rightMargin: 2
+                bottomMargin: 1
+            }
+        }
     }
     PxText {
         anchors.left: parent.left
@@ -73,8 +105,26 @@ Item {
         anchors.bottom: parent.bottom
         anchors.margins: Theme.u * 2
         width: height
-        sunken: mouse.pressed
+        sunken: !root.cozyCombo && mouse.pressed
+        flat: root.cozyCombo
+        outline: !root.cozyCombo
+        color: root.cozyCombo ? Qt.rgba(0, 0, 0, 0) : Theme.toneOf(root.settingsSkin, "face")
         edgeColor: Theme.relic ? (mouse.containsMouse || popup.opened ? Theme.relicGold : Theme.relicBronze) : Theme.edge
+        BorderImage {
+            visible: root.cozyCombo
+            anchors.fill: parent
+            source: visible ? Qt.resolvedUrl("../assets/classic/" + (mouse.pressed || popup.opened ? "keycap_pressed.png" : mouse.containsMouse ? "keycap_hover.png" : "keycap_idle.png")) : ""
+            horizontalTileMode: BorderImage.Stretch
+            verticalTileMode: BorderImage.Stretch
+            smooth: false
+            asynchronous: true
+            border {
+                left: 5
+                top: 5
+                right: 5
+                bottom: 5
+            }
+        }
         PxIcon {
             anchors.centerIn: parent
             name: "arrowDown"
@@ -85,6 +135,7 @@ Item {
     MouseArea {
         id: mouse
         anchors.fill: parent
+        hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onClicked: popup.opened ? popup.close() : popup.open()
     }
@@ -107,9 +158,39 @@ Item {
         }
 
         background: PxBox {
-            color: Theme.toneOf(root.settingsSkin, "face")
+            flat: root.cozyCombo
+            outline: !root.cozyCombo
+            color: root.cozyCombo ? Qt.rgba(0, 0, 0, 0) : Theme.toneOf(root.settingsSkin, "face")
             edgeColor: Theme.relic ? Theme.relicGold : Theme.edge
-            shadow: true
+            shadow: !root.cozyCombo
+            BorderImage {
+                visible: root.cozyCombo
+                anchors.fill: parent
+                source: visible ? Qt.resolvedUrl("../assets/classic/window_frame.png") : ""
+                horizontalTileMode: BorderImage.Stretch
+                verticalTileMode: BorderImage.Stretch
+                smooth: false
+                asynchronous: true
+                border {
+                    left: 8
+                    right: 8
+                    top: 8
+                    bottom: 8
+                }
+                Rectangle {
+                    height: 1
+                    color: Theme.accent
+                    opacity: 0.45
+                    anchors {
+                        left: parent.left
+                        right: parent.right
+                        top: parent.top
+                        leftMargin: 3
+                        rightMargin: 3
+                        topMargin: 2
+                    }
+                }
+            }
         }
         contentItem: ListView {
             id: list

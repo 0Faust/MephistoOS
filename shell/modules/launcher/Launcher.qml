@@ -368,7 +368,9 @@ PanelWindow {
             active: true
         }
         PxBox {
-            visible: !Theme.mephisto
+            id: launcherFrame
+            readonly property bool cozyLook: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine
+            visible: !Theme.mephisto && !cozyLook
             anchors.fill: parent
             color: Theme.relic ? Theme.desk : Theme.panel
             prominent: Theme.relic
@@ -384,15 +386,34 @@ PanelWindow {
                 asynchronous: true
             }
         }
-        // the ribbon: the title gradient, a few pixels twinkling along it
+        BorderImage {
+            visible: launcherFrame.cozyLook
+            anchors.fill: parent
+            source: visible ? Qt.resolvedUrl("../../assets/classic/window_frame.png") : ""
+            horizontalTileMode: BorderImage.Stretch
+            verticalTileMode: BorderImage.Stretch
+            smooth: false
+            asynchronous: true
+            border {
+                left: 8
+                right: 8
+                top: 8
+                bottom: 8
+            }
+        }
+        // the ribbon: calm accent hairline in Classic dark, title gradient in Relic/Zine
         Rectangle {
             id: ribbon
             visible: !Theme.mephisto
-            x: Theme.u * 2
-            y: Theme.u * 2
-            width: parent.width - Theme.u * 4
-            height: Theme.u * 4
-            gradient: Gradient {
+            x: launcherFrame.cozyLook ? Theme.u * 3 : Theme.u * 2
+            y: launcherFrame.cozyLook ? Theme.u : Theme.u * 2
+            width: parent.width - x * 2
+            height: launcherFrame.cozyLook ? Math.max(1, Math.round(Theme.u / 2)) : Theme.u * 4
+            color: launcherFrame.cozyLook ? Theme.accent : Theme.title1
+            opacity: launcherFrame.cozyLook ? 0.8 : 1
+            gradient: launcherFrame.cozyLook ? null : ribbonGrad
+            Gradient {
+                id: ribbonGrad
                 orientation: Gradient.Horizontal
                 GradientStop {
                     position: 0

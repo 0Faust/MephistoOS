@@ -26,7 +26,7 @@ PxButton {
     readonly property int fit: barGrid && !barInk ? 9 : vertical ? 13 : Math.max(9, Math.min(15, Math.floor(height / Theme.u) - 2))
 
     compact: true
-    flat: true
+    flat: !Theme.barKeyFrame
     icon: ""
     text: ""
     checked: pop.visible

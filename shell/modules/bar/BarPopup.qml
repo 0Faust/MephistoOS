@@ -18,6 +18,8 @@ PopupWindow {
     property string icon: "heart"
     property bool above: false
     property bool flatChrome: false
+    // a child panel may open over this one without hiding it (the «Ещё» popup)
+    property bool keepOpen: false
     property int contentWidth: Theme.u * 140
     property int contentHeight: Theme.u * 80
     default property alias content: holder.data
@@ -51,8 +53,8 @@ PopupWindow {
         }
         if (visible && !Motion.still)
             popAnim.restart();
-        if (!visible && PopupManager.active === root)
-            PopupManager.active = null;
+        if (!visible)
+            PopupManager.hidden(root);
     }
     ParallelAnimation {
         id: popAnim
@@ -90,6 +92,7 @@ PopupWindow {
         icon: root.icon
         compact: true
         cozy: cozyLook
+        popupChrome: true
         cornerStep: cozyLook ? Theme.u * 2 : 0
         onCloseClicked: PopupManager.close(root)
         focus: !root.flatChrome

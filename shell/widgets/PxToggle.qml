@@ -86,16 +86,28 @@ Item {
     PxBox {
         id: track
         readonly property bool cozy: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !root.flatChrome && !root.p5
+        readonly property bool cozyPixel: cozy && Theme.dark
         visible: !Theme.mephisto && !root.flatChrome && !root.p5
         width: root.flatChrome ? Theme.fit(22) : root.p5 ? p5Row.implicitWidth : Theme.mephisto ? mephistoToggleImg.width : cozy ? Theme.u * 20 : Theme.u * 26
         height: root.flatChrome ? Theme.fit(11) : root.p5 ? p5Row.implicitHeight : Theme.mephisto ? mephistoToggleImg.height : cozy ? Theme.u * 10 : Theme.u * 13
         anchors.verticalCenter: parent.verticalCenter
         sunken: !cozy
         flat: cozy
-        cornerStep: cozy ? Theme.u : 0
+        outline: !cozyPixel
+        cornerStep: cozy && !cozyPixel ? Theme.u : 0
         prominent: Theme.relic && root.shown
-        color: cozy ? (root.shown ? Theme.accent : Theme.mix(Theme.sunken, "#000000", 0.36)) : root.shown ? (Theme.relic ? Theme.mix(Theme.sunken, Theme.relicCrimson, 0.65) : Theme.mix(Theme.sunken, Theme.accent, 0.55)) : Theme.sunken
+        color: cozyPixel ? Qt.rgba(0, 0, 0, 0) : cozy ? (root.shown ? Theme.accent : Theme.mix(Theme.sunken, "#000000", 0.36)) : root.shown ? (Theme.relic ? Theme.mix(Theme.sunken, Theme.relicCrimson, 0.65) : Theme.mix(Theme.sunken, Theme.accent, 0.55)) : Theme.sunken
         edgeColor: Theme.relic && root.shown ? Theme.relicGold : Theme.edge
+
+        // Classic 16-bit Pixelorama recessed toggle channel (20x10 native at exact Theme.u scale)
+        Image {
+            visible: track.cozyPixel
+            anchors.fill: parent
+            source: visible ? Qt.resolvedUrl("../assets/classic/toggle_track.png") : ""
+            sourceSize: Qt.size(20, 10)
+            smooth: false
+            mipmap: false
+        }
 
         // Cozy clean single-hue accent track when ON + crisp inner rim when OFF
         Rectangle {
@@ -103,21 +115,32 @@ Item {
             color: Theme.accent
             anchors {
                 fill: parent
-                margins: 1
+                margins: track.cozyPixel ? Theme.u : 1
             }
             Rectangle {
-                height: 1
+                height: track.cozyPixel ? Theme.u : 1
                 color: "#ffffff"
-                opacity: 0.28
+                opacity: 0.30
                 anchors {
                     left: parent.left
                     right: parent.right
                     top: parent.top
                 }
             }
+            Rectangle {
+                visible: track.cozyPixel
+                height: Theme.u
+                color: "#000000"
+                opacity: 0.22
+                anchors {
+                    left: parent.left
+                    right: parent.right
+                    bottom: parent.bottom
+                }
+            }
         }
         Rectangle {
-            visible: track.cozy && !root.shown
+            visible: track.cozy && !track.cozyPixel && !root.shown
             color: Qt.rgba(0, 0, 0, 0)
             border.width: 1
             border.color: Qt.alpha(Theme.text, 0.22)
@@ -156,14 +179,23 @@ Item {
             y: track.cozy ? Theme.u : 0
             x: track.cozy ? (root.shown ? parent.width - width - Theme.u : Theme.u) : (root.shown ? parent.width - width : 0)
             flat: track.cozy
+            outline: !track.cozyPixel
             prominent: Theme.relic && root.shown
-            color: track.cozy ? (root.shown ? "#ffffff" : Theme.mix(Theme.text, Theme.faceAlt, 0.45)) : root.shown ? (Theme.relic ? Theme.relicCrimson : Theme.accent) : Theme.face
+            color: track.cozyPixel ? Qt.rgba(0, 0, 0, 0) : track.cozy ? (root.shown ? "#ffffff" : Theme.mix(Theme.text, Theme.faceAlt, 0.45)) : root.shown ? (Theme.relic ? Theme.relicCrimson : Theme.accent) : Theme.face
             edgeColor: Theme.relic && root.shown ? Theme.relicGold : Theme.edge
             Behavior on x {
                 NumberAnimation {
                     duration: Motion.ms(Theme.fast)
                     easing.type: Easing.OutBack
                 }
+            }
+            Image {
+                visible: track.cozyPixel
+                anchors.fill: parent
+                source: visible ? Qt.resolvedUrl("../assets/classic/" + (root.shown ? "toggle_knob_on.png" : "toggle_knob.png")) : ""
+                sourceSize: Qt.size(8, 8)
+                smooth: false
+                mipmap: false
             }
             Rectangle {
                 visible: !track.cozy

@@ -128,6 +128,14 @@ class ScriptsAndPaths(unittest.TestCase):
                         offenders.append(f"{path.relative_to(SHELL)}:{line} references {name}")
         self.assertEqual(offenders, [], "\n".join(offenders))
 
+    def test_motion_does_not_rerun_game_mode_for_gaming_or_eco(self):
+        # gaming/eco already run mephisto-game-mode.py from Shell/Power; Motion's old
+        # onStillChanged also fired for them and ran it a second time concurrently,
+        # which made scxctl ask for the polkit password twice per game start/exit.
+        text = (SHELL / "config/Motion.qml").read_text(encoding="utf-8")
+        self.assertNotIn("onStillChanged", text)
+        self.assertRegex(text, r"onSettingStillChanged:\s*if \(Config\.ready")
+
     def test_no_legacy_angelos_user_data_paths(self):
         # MephistoOS keeps its config/state/cache/data in *mephistoos dirs. The legacy
         # angelos paths below are only allowed where the code intentionally reads or

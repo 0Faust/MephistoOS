@@ -686,6 +686,9 @@ Singleton {
     readonly property color shadow: base.shadow
     // by day the interface is a zine: flat boxes (widgets/PxBox), an outline, a solid shadow
     readonly property bool zine: !night && !relic && !mephisto
+    // the taskbar's icon keys wear the stepped Classic frame at rest (Classic dark only;
+    // Relic, Mephisto and the zine draw their own keys)
+    readonly property bool barKeyFrame: !zine && !relic && !mephisto
     readonly property real shadowAlpha: zine ? (dayLook && dayLook.shadowAlpha || 1) : dark ? 0.55 : 0.35
     // the system icon theme changed under a running shell (ThemeExport counts it): image://icon/
     // urls don't name the theme, so the image cache kept handing out the old icons until a

@@ -1032,10 +1032,18 @@ Singleton {
                 root.translating = false;
                 try {
                     const j = JSON.parse(text);
-                    if (j.error)
-                        root.translateError = j.error === "trans" ? I18n.t("Нужен translate-shell: sudo pacman -S translate-shell", "Needs translate-shell: sudo pacman -S translate-shell") : j.error;
-                    else
+                    if (j.error) {
+                        if (j.error === "trans")
+                            root.translateError = I18n.t("Нужен translate-shell: sudo pacman -S translate-shell", "Needs translate-shell: sudo pacman -S translate-shell");
+                        else if (j.error === "empty")
+                            root.translateError = I18n.t("Переводчик не ответил (возможно, лимит Google)", "Translator returned nothing (Google rate limit?)");
+                        else if (j.error === "timeout")
+                            root.translateError = I18n.t("Превышено время ожидания перевода", "Translation timed out");
+                        else
+                            root.translateError = j.error;
+                    } else {
                         root.translation = j.text;
+                    }
                 } catch (e) {
                     root.translateError = I18n.t("Не перевелось", "Could not translate");
                 }

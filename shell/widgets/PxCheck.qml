@@ -37,14 +37,36 @@ Item {
     implicitHeight: Math.max(box.height, label.implicitHeight)
     opacity: enabled ? 1 : 0.45
 
+    readonly property bool cozyCheck: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !root.p5 && Theme.dark
+
     PxBox {
         id: box
         width: Theme.u * 10
         height: width
-        sunken: true
-        color: Theme.toneOf(root.settingsSkin, "sunken")
+        sunken: !root.cozyCheck
+        flat: root.cozyCheck
+        outline: !root.cozyCheck
+        color: root.cozyCheck ? Qt.rgba(0, 0, 0, 0) : Theme.toneOf(root.settingsSkin, "sunken")
         edgeColor: Theme.relic && root.shown ? Theme.relicGold : Theme.toneOf(root.settingsSkin, "edge")
         anchors.verticalCenter: parent.verticalCenter
+
+        // Classic 16-bit Pixelorama recessed checkbox socket (10x10 native at exact Theme.u scale)
+        Image {
+            visible: root.cozyCheck
+            anchors.fill: parent
+            source: visible ? Qt.resolvedUrl("../assets/classic/" + (mouse.containsMouse ? "check_box_hover.png" : "check_box.png")) : ""
+            sourceSize: Qt.size(10, 10)
+            smooth: false
+            mipmap: false
+        }
+        Rectangle {
+            visible: root.cozyCheck && root.shown
+            color: Qt.alpha(Theme.accent, 0.22)
+            anchors {
+                fill: parent
+                margins: Theme.u
+            }
+        }
         PxIcon {
             anchors.centerIn: parent
             visible: root.shown
@@ -61,7 +83,9 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
     }
     MouseArea {
+        id: mouse
         anchors.fill: parent
+        hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onClicked: root.flip()
     }

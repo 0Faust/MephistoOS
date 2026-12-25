@@ -30,19 +30,40 @@ Item {
         }
     }
 
+    readonly property bool cozyProgress: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && Theme.dark
+
     // ---- the pixel bar ----
     PxBox {
         id: trough
         anchors.fill: parent
-        sunken: true
-        color: Theme.mephisto ? "#0e090b" : Theme.relic ? Theme.lo : Theme.sunken
+        sunken: !root.cozyProgress
+        flat: root.cozyProgress
+        outline: !root.cozyProgress
+        color: root.cozyProgress ? Qt.rgba(0, 0, 0, 0) : Theme.mephisto ? "#0e090b" : Theme.relic ? Theme.lo : Theme.sunken
         edgeColor: Theme.mephisto ? "#4e3d40" : Theme.edge
         hell: Theme.hell
+
+        // Classic 16-bit Pixelorama 9-slice recessed progress trough
+        BorderImage {
+            visible: root.cozyProgress
+            anchors.fill: parent
+            source: visible ? Qt.resolvedUrl("../assets/classic/progress_frame.png") : ""
+            horizontalTileMode: BorderImage.Stretch
+            verticalTileMode: BorderImage.Stretch
+            smooth: false
+            asynchronous: true
+            border {
+                left: 4
+                right: 4
+                top: 3
+                bottom: 3
+            }
+        }
 
         Item {
             id: well
             anchors.fill: parent
-            anchors.margins: trough.inset + Math.max(1, Math.round(Theme.u / 2))
+            anchors.margins: root.cozyProgress ? Theme.u * 2 : trough.inset + Math.max(1, Math.round(Theme.u / 2))
             clip: true
             readonly property int block: Math.max(Theme.u * 2, Math.round(height * 0.62))
             readonly property int gap: Math.max(1, Math.round(Theme.u / 2))
@@ -160,6 +181,22 @@ Item {
                         width: well.block
                         height: well.height
                         color: root.fill
+                        // 16-bit beveled LED top highlight & bottom shade in Classic
+                        Rectangle {
+                            visible: root.cozyProgress
+                            width: parent.width
+                            height: Math.max(1, Math.round(Theme.u / 2))
+                            color: "#ffffff"
+                            opacity: 0.38
+                        }
+                        Rectangle {
+                            visible: root.cozyProgress
+                            anchors.bottom: parent.bottom
+                            width: parent.width
+                            height: Math.max(1, Math.round(Theme.u / 2))
+                            color: "#000000"
+                            opacity: 0.25
+                        }
                         // the sweep: one brighter block runs over the filled part
                         Rectangle {
                             anchors.fill: parent

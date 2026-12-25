@@ -56,7 +56,10 @@ Singleton {
     }
 
     // Umbriel's animations: mephisto-game-mode.py updates [animation] enabled transactionally.
-    onStillChanged: if (Config.ready)
+    // Only a change of the motion setting itself starts it; gaming and eco already run the
+    // script from Shell/Power, and a second concurrent run asked scxctl twice.
+    readonly property bool settingStill: chosen === "off"
+    onSettingStillChanged: if (Config.ready && !gaming && !eco)
         umbrielMotion.running = true
     Process {
         id: umbrielMotion

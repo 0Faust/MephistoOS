@@ -18,12 +18,15 @@ Item {
 
     PxWindow {
         id: frame
+        readonly property bool cozyLook: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine
         anchors.fill: parent
         title: Theme.relic ? "Alt+Tab" : I18n.exe("alt+tab")
         icon: "layers"
         active: true
         compact: true
-        cornerStep: Config.windows.pixelCorners ? 2 : 0
+        cozy: cozyLook
+        popupChrome: true
+        cornerStep: cozyLook ? Theme.u * 2 : (Config.windows.pixelCorners ? 2 : 0)
         closable: false
         translucent: true
         implicitWidth: grid.width + chrome * 2 + bodyPadding * 2
@@ -56,11 +59,12 @@ Item {
                         PxBox {
                             anchors.fill: parent
                             visible: !Theme.mephisto
-                            sunken: card.picked && !Theme.relic
+                            cornerStep: frame.cozyLook && (card.picked || mouse.containsMouse) ? Theme.u : 0
+                            sunken: card.picked && !Theme.relic && !frame.cozyLook
                             prominent: Theme.relic && card.picked
-                            flat: !card.picked
+                            flat: !card.picked || frame.cozyLook
                             outline: card.picked || mouse.containsMouse
-                            color: card.picked ? (Theme.relic ? (Theme.relicDark ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.5) : Theme.mix(Theme.face, Theme.relicCrimson, 0.18)) : Theme.mix(Theme.face, Theme.accent, 0.35)) : mouse.containsMouse ? (Theme.relic ? Theme.mix(Theme.faceAlt, Theme.relicGold, Theme.relicDark ? 0.14 : 0.10) : Theme.mix(Theme.face, Theme.accent, 0.12)) : "transparent"
+                            color: card.picked ? (Theme.relic ? (Theme.relicDark ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.5) : Theme.mix(Theme.face, Theme.relicCrimson, 0.18)) : Theme.mix(Theme.faceAlt, Theme.accent, 0.24)) : mouse.containsMouse ? (Theme.relic ? Theme.mix(Theme.faceAlt, Theme.relicGold, Theme.relicDark ? 0.14 : 0.10) : Theme.mix(Theme.faceAlt, Theme.accent, 0.12)) : Qt.rgba(0, 0, 0, 0)
                             edgeColor: card.picked ? (Theme.relic ? Theme.relicGold : Theme.accent) : Theme.edge
                         }
                         AppIcon {

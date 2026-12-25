@@ -51,3 +51,21 @@ jobs:
         run: bash shell/scripts/static-checks.sh shell
       - name: Self-test entrypoint
         run: bash shell/scripts/test-ui.sh shell
+
+  qml-qt6:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Qt6 QML tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq qt6-declarative-dev-tools qml6-module-qtquick
+      - name: Qt6 QML syntax check (qmllint)
+        run: |
+          QMLLINT="$(command -v qmllint || command -v /usr/lib/qt6/bin/qmllint)"
+          test -n "$QMLLINT"
+          out="$(find shell -name '*.qml' -print0 | xargs -0 -n 40 "$QMLLINT" --bare --ignore-settings --import disable --unqualified disable --unresolved-type disable --missing-property disable --unused-imports disable --missing-type disable --compiler disable 2>&1 || true)"
+          syntax_errs="$(printf '%s\n' "$out" | grep -E '\[syntax\]|Syntax error' || true)"
+          if [ -n "$syntax_errs" ]; then
+            printf '%s\n' "$syntax_errs"
+            exit 1
+          fi
+          echo "Qt6 qmllint syntax check passed ($(find shell -name '*.qml' | wc -l) files)"

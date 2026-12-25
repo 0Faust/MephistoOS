@@ -1238,6 +1238,61 @@ def prose(lines, i):
 
 # ---------------------------------------------------------------- translate
 
+def _chunk_text(text, limit=450):
+    chunks = []
+    cur = ""
+    for part in re.split(r"(\n+)", text):
+        if len(cur) + len(part) <= limit:
+            cur += part
+            continue
+        if cur:
+            chunks.append(cur)
+            cur = ""
+        if len(part) <= limit:
+            cur = part
+            continue
+        words = part.split(" ")
+        for w in words:
+            sep = " " if cur else ""
+            if len(cur) + len(sep) + len(w) <= limit:
+                cur += sep + w
+            else:
+                if cur:
+                    chunks.append(cur)
+                while len(w) > limit:
+                    chunks.append(w[:limit])
+                    w = w[limit:]
+                cur = w
+    if cur:
+        chunks.append(cur)
+    return chunks or [text]
+
+
+def _translate_mymemory(text, to):
+    import urllib.parse
+    import urllib.request
+
+    out_parts = []
+    for chunk in _chunk_text(text):
+        if not chunk.strip():
+            out_parts.append(chunk)
+            continue
+        q = urllib.parse.urlencode({"q": chunk, "langpair": f"autodetect|{to}"})
+        req = urllib.request.Request(
+            f"https://api.mymemory.translated.net/get?{q}",
+            headers={"User-Agent": "MephistoOS/1.0"},
+        )
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            data = json.loads(resp.read().decode("utf-8", "replace"))
+        if int(data.get("responseStatus") or 0) != 200:
+            raise RuntimeError(str(data.get("responseDetails") or "mymemory"))
+        tr = ((data.get("responseData") or {}).get("translatedText") or "").strip()
+        if not tr:
+            raise RuntimeError("empty")
+        out_parts.append(tr)
+    return "".join(out_parts).strip()
+
+
 def translate(args):
     text = args[0] if args else sys.stdin.read()
     to = "auto"
@@ -1249,17 +1304,27 @@ def translate(args):
         cyr = sum(1 for c in letters if "Ѐ" <= c <= "ӿ")
         to = "en" if letters and cyr / len(letters) > 0.5 else "ru"
     trans = shutil.which("trans")
+    err = ""
+    if trans:
+        try:
+            r = subprocess.run([trans, "-b", "-no-ansi", "-no-autocorrect", ":" + to, text],
+                               check=False, capture_output=True, text=True, timeout=15)
+            res = r.stdout.strip()
+            if r.returncode == 0 and res:
+                return out({"text": res, "to": to})
+            err = r.stderr.strip()[:200] or "empty"
+        except subprocess.TimeoutExpired:
+            err = "timeout"
+    try:
+        res = _translate_mymemory(text, to)
+        if res:
+            return out({"text": res, "to": to})
+    except (OSError, ValueError, RuntimeError) as exc:
+        if not err:
+            err = str(exc)[:200]
     if not trans:
         return out({"error": "trans", "to": to})
-    try:
-        r = subprocess.run([trans, "-b", "-no-ansi", "-no-autocorrect", ":" + to, text],
-                           capture_output=True, text=True, timeout=30)
-    except subprocess.TimeoutExpired:
-        return out({"error": "timeout", "to": to})
-    res = r.stdout.strip()
-    if r.returncode != 0 or not res:
-        return out({"error": (r.stderr.strip() or "trans")[:200], "to": to})
-    out({"text": res, "to": to})
+    return out({"error": err or "empty", "to": to})
 
 
 # ---------------------------------------------------------------- pictures out

@@ -96,6 +96,28 @@ Loader {
         return true;
     }
 
+    // Classic dark: a thin seam before the tray keys and before the clock
+    readonly property bool classicSeparator: {
+        if (!root.bar || !root.bar.pixelBar || !root.section || (root.wid !== "tray" && root.wid !== "clock"))
+            return false;
+        const ids = root.section.ids || [];
+        const i = ids.indexOf(root.wid);
+        if (i <= 0)
+            return false;
+        if (root.wid === "clock")
+            return true;
+        return ids.slice(0, i).some(id => id === "aiGroup" || (id === "media" && Config.bar.showMedia && !!Lyrics.player && Lyrics.title !== ""));
+    }
+    Rectangle {
+        visible: root.classicSeparator
+        z: 10
+        width: Theme.u
+        height: Theme.u * 10
+        x: root.section ? -root.section.gap / 2 - width / 2 : 0
+        color: Qt.alpha(Theme.text, 0.16)
+        anchors.verticalCenter: parent ? parent.verticalCenter : undefined
+    }
+
     // the hell bar's one rule for the plates of a state, for widgets that don't draw it
     // themselves (PxButton does, barInk): the pointer on it → hellBarHover, open or on (the
     // widget's `barOpen`) → hellBarActive; as tall as the cell
@@ -254,7 +276,7 @@ Loader {
     Component {
         id: mediaC
         Media {
-            maxWidth: root.bar.compact || root.vertical ? 0 : Theme.u * 130
+            maxWidth: root.bar.compact || root.vertical ? 0 : Theme.u * 96
             showTitle: !root.bar.lyricsShown
             visible: Config.bar.showMedia && !!Lyrics.player && Lyrics.title !== ""
         }
@@ -263,7 +285,9 @@ Loader {
         id: moreC
         MoreButton {
             vertical: root.vertical
+            above: root.bar.above
             barWindow: root.bar.barWindow
+            bar: root.bar
         }
     }
     Component {
@@ -295,7 +319,6 @@ Loader {
         id: volumeC
         Volume {
             above: root.bar.above
-            showPercent: !root.bar.compact && !root.vertical
         }
     }
     Component {

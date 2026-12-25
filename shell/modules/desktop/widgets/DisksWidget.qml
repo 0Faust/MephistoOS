@@ -168,14 +168,33 @@ Item {
                     }
                 }
                 PxBox {
+                    readonly property bool cozyBar: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
                     width: parent.width
-                    height: Theme.u * 5
-                    sunken: true
+                    height: cozyBar ? Theme.u * 7 : Theme.u * 5
+                    sunken: !cozyBar
+                    flat: cozyBar
+                    outline: !cozyBar
                     hell: Theme.hell
                     edgeColor: Theme.relic ? Theme.relicBronze : Theme.edge
-                    color: Theme.hell ? Theme.hellSunken : Theme.sunken
+                    color: cozyBar ? Qt.rgba(0, 0, 0, 0) : Theme.hell ? Theme.hellSunken : Theme.sunken
+                    BorderImage {
+                        visible: parent.cozyBar
+                        anchors.fill: parent
+                        source: visible ? Qt.resolvedUrl("../../../assets/classic/progress_frame.png") : ""
+                        horizontalTileMode: BorderImage.Stretch
+                        verticalTileMode: BorderImage.Stretch
+                        smooth: false
+                        asynchronous: true
+                        border {
+                            left: 4
+                            right: 4
+                            top: 3
+                            bottom: 3
+                        }
+                    }
                     Row {
                         anchors.fill: parent
+                        anchors.margins: parent.cozyBar ? 2 : 0
                         spacing: Math.max(1, Theme.u / 2)
                         Repeater {
                             model: 16
@@ -184,8 +203,24 @@ Item {
                                 readonly property int lit: Math.round(d.v * 16)
                                 width: parent ? (parent.width - 15 * parent.spacing) / 16 : 0
                                 height: parent ? parent.height : 0
-                                // nearly full: the last block warns (hell: the one accent)
-                                color: index >= lit ? (Theme.relic ? (Theme.relicDark ? "#261016" : Qt.alpha(Theme.lo, 0.55)) : "transparent") : Theme.relic ? Theme.mix(Theme.relicCrimson, Theme.relicGold, index / 15) : Theme.hell ? (d.v > 0.9 && index === lit - 1 ? Theme.hellAccent : Theme.hellBlood) : d.v > 0.9 ? Theme.danger : Theme.mix(Theme.accent4, Theme.accent, index / 16)
+                                opacity: Theme.hell && index >= lit ? 0 : 1
+                                // nearly full: warns in danger above 85% (hell: the one accent)
+                                color: index >= lit ? (Theme.relic ? (Theme.relicDark ? "#261016" : Qt.alpha(Theme.lo, 0.55)) : Theme.mix(Theme.sunken, Theme.face, 0.16)) : Theme.relic ? Theme.mix(Theme.relicCrimson, Theme.relicGold, index / 15) : Theme.hell ? (d.v > 0.85 && index === lit - 1 ? Theme.hellAccent : Theme.hellBlood) : d.v > 0.85 ? Theme.danger : Theme.mix(Theme.accent4, Theme.accent, index / 15)
+                                Rectangle {
+                                    visible: !Theme.hell && index < parent.lit
+                                    width: parent.width
+                                    height: 1
+                                    color: "#ffffff"
+                                    opacity: 0.38
+                                }
+                                Rectangle {
+                                    visible: !Theme.hell && !Theme.relic && index < parent.lit
+                                    anchors.bottom: parent.bottom
+                                    width: parent.width
+                                    height: 1
+                                    color: "#000000"
+                                    opacity: 0.25
+                                }
                             }
                         }
                     }

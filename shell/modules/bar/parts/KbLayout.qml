@@ -12,7 +12,7 @@ PxButton {
     // Caps Lock on: the key's arrow next to the layout, the button lit (with one layout it shows up for that alone)
     visible: Niri.keyboardLayouts.length > 1 || CapsLock.on
     compact: true
-    flat: Theme.hell || Theme.relic || Theme.mephisto || Theme.zine
+    flat: !Theme.barKeyFrame
     quietChecked: true
     icon: CapsLock.on ? "caps" : ""
     checked: CapsLock.on

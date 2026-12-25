@@ -21,7 +21,7 @@ PxButton {
 
     readonly property bool mephistoIcon: Theme.mephisto && !barInk
     compact: true
-    flat: true
+    flat: !Theme.barKeyFrame
     icon: mephistoIcon ? "" : (Bt.enabled ? "bluetooth" : "bluetoothOff")
     text: Bt.enabled && Bt.connectedDevices.length > 0 ? String(Bt.connectedDevices.length) : ""
     checked: pop.visible

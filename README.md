@@ -1,5 +1,7 @@
 # MephistoOS
 
+*Читать на [английском (English)](README.en.md).*
+
 MephistoOS — самостоятельный проект рабочего стола на базе [Umbriel](https://github.com/noctalia-dev/umbriel) и Quickshell. В нём повторно используются и переработаны отдельные функции из [AngelOS-Dotfiles](https://github.com/0Faust/AngelOS-Dotfiles) и их upstream [MixaDoDs/AngelOS-Dotfiles](https://github.com/MixaDoDs/AngelOS-Dotfiles); авторство и лицензии указаны в [CREDITS.md](CREDITS.md) и [THIRD-PARTY.md](THIRD-PARTY.md).
 
 Доступные темы оформления: **`classic`**, **`relic`**, **`mephisto`** и **`serp`** (Serpantinum). Исключённые устаревшие темы (`Golden Gate`, `Desktop 10`, `Win10`, `Windose`, `Stream`, `Control Center`) удалены; профиль с удалённым скином автоматически переходит на `classic`.

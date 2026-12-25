@@ -41,6 +41,7 @@ Item {
     readonly property bool cozy: !root.mephisto && !root.relic && !root.hell && !root.p5 && !Theme.zine && !root.flatChrome && !root.barInk && !root.bare && root.pixelClassic
     readonly property bool cozyLit: root.cozy && (root.accent || (!root.quietChecked && !root.flat && root.checked))
     readonly property bool cozyFramedActive: root.cozy && root.checked && (root.quietChecked || root.flat)
+    readonly property bool cozyKeycap: root.cozy && !root.flat && !root.quietChecked && !root.danger && !root.cozyLit && Theme.dark
     property int iconPixel: Theme.u
     property bool middleButton: false      // also report middle clicks (task buttons close windows with them)
     property string kind: "body"
@@ -119,21 +120,51 @@ Item {
         verticalTileMode: BorderImage.Stretch
         smooth: false
     }
+    // Classic 16-bit Pixelorama 9-slice tactile keycap (non-bar buttons only; taskbar untouched)
+    BorderImage {
+        anchors.fill: parent
+        visible: root.cozyKeycap
+        source: visible ? Qt.resolvedUrl("../assets/classic/" + (mouse.pressed ? "keycap_pressed.png" : mouse.containsMouse ? "keycap_hover.png" : "keycap_idle.png")) : ""
+        horizontalTileMode: BorderImage.Stretch
+        verticalTileMode: BorderImage.Stretch
+        smooth: false
+        asynchronous: true
+        border {
+            left: 5
+            top: 5
+            right: 5
+            bottom: 5
+        }
+        Rectangle {
+            visible: mouse.containsMouse && !mouse.pressed
+            height: 1
+            color: root.tint
+            opacity: 0.72
+            anchors {
+                left: parent.left
+                right: parent.right
+                top: parent.top
+                leftMargin: 2
+                rightMargin: 2
+                topMargin: 1
+            }
+        }
+    }
     PxBox {
         anchors.fill: parent
-        visible: !root.mephisto && !root.flatChrome && !root.barInk && !root.bare && root.pixelClassic && (!root.flat || mouse.containsMouse || root.checked)
+        visible: !root.cozyKeycap && !root.mephisto && !root.flatChrome && !root.barInk && !root.bare && root.pixelClassic && (!root.flat || mouse.containsMouse || root.checked)
         cornerStep: root.cozy ? Theme.u : 0
         sunken: root.cozy ? mouse.pressed : root.down
         flat: root.cozy
         prominent: root.accent || (!root.quietChecked && root.checked) || mouse.containsMouse
         hell: root.hell
-        edgeColor: root.hell ? Theme.hellEdge : root.cozy ? (root.cozyFramedActive ? root.tint : root.cozyLit || mouse.containsMouse ? Theme.mix(Theme.edge, root.tint, 0.55) : Theme.edge) : root.mephisto && (root.accent || mouse.containsMouse || root.checked) ? Theme.accent : root.relic && (root.accent || mouse.containsMouse || root.checked) ? Theme.relicGold : Theme.edge
+        edgeColor: root.hell ? Theme.hellEdge : root.cozy ? (root.cozyLit || mouse.containsMouse ? Theme.mix(Theme.edge, root.tint, 0.55) : Theme.edge) : root.mephisto && (root.accent || mouse.containsMouse || root.checked) ? Theme.accent : root.relic && (root.accent || mouse.containsMouse || root.checked) ? Theme.relicGold : Theme.edge
         hiColor: root.hell ? Theme.hellHi : root.mephisto ? (root.accent || root.checked ? "#f59e36" : mouse.containsMouse ? "#d45324" : "#5c403c") : root.relic && (root.accent || root.checked) ? (Theme.relicDark ? "#b8842e" : Theme.hi) : root.relic && mouse.containsMouse ? Theme.relicGold : (mouse.containsMouse || root.checked) ? Theme.mix(Theme.hi, root.tint, 0.28) : Theme.hi
         loColor: root.hell ? Theme.hellLo : root.relic && (root.accent || root.checked) ? (Theme.relicDark ? "#3b0912" : Theme.lo) : Theme.lo
         // the light theme: a raised button stands on a one-pixel ink shadow, a pressed one sits on the paper
         shadow: Theme.zine && !root.hell && !root.flat && !root.compact && !root.down
         shadowSize: Theme.u
-        color: root.down && root.downColor.a > 0 && !root.hell && !root.accent && !root.danger ? root.downColor : root.cozy ? (root.danger && mouse.containsMouse ? Theme.danger : root.cozyLit ? root.tint : root.cozyFramedActive ? Theme.mix(Theme.faceAlt, root.tint, 0.26) : mouse.containsMouse ? Theme.mix(Theme.faceAlt, root.tint, 0.22) : Theme.mix(Theme.faceAlt, Theme.hi, 0.22)) : root.hell ? (root.accent ? (mouse.containsMouse ? Qt.lighter(Theme.hellBlood, 1.15) : Theme.hellBlood) : root.checked ? Theme.mix(Theme.hellFace, Theme.hellBlood, 0.45) : mouse.containsMouse ? Theme.mix(Theme.hellFace, Theme.hellEmber, 0.2) : Theme.hellFace) : root.mephisto ? (root.danger && mouse.containsMouse ? Theme.danger : root.accent ? (mouse.containsMouse ? "#752519" : "#5c1d15") : root.checked ? "#3b1713" : mouse.containsMouse ? "#2b1b1c" : "#1e1517") : root.accent ? (root.relic ? Theme.relicCrimson : mouse.containsMouse ? Qt.lighter(root.tint, 1.08) : root.tint) : root.danger && mouse.containsMouse ? Theme.danger : root.relic ? (root.checked ? (Theme.relicDark ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.45) : Theme.mix(Theme.face, Theme.relicCrimson, 0.16)) : mouse.containsMouse ? Theme.mix(Theme.faceAlt, Theme.relicGold, Theme.relicDark ? 0.12 : 0.10) : Theme.face) : root.checked ? Theme.mix(Theme.face, root.tint, Theme.dark ? 0.4 : 0.3) : mouse.containsMouse ? Theme.mix(Theme.face, root.tint, 0.12) : Theme.face
+        color: root.down && root.downColor.a > 0 && !root.hell && !root.accent && !root.danger ? root.downColor : root.cozy ? (root.danger && mouse.containsMouse ? Theme.danger : root.cozyLit ? root.tint : root.cozyFramedActive ? Theme.mix(Theme.faceAlt, root.tint, 0.18) : mouse.containsMouse ? Theme.mix(Theme.faceAlt, root.tint, 0.22) : Theme.mix(Theme.faceAlt, Theme.hi, 0.22)) : root.hell ? (root.accent ? (mouse.containsMouse ? Qt.lighter(Theme.hellBlood, 1.15) : Theme.hellBlood) : root.checked ? Theme.mix(Theme.hellFace, Theme.hellBlood, 0.45) : mouse.containsMouse ? Theme.mix(Theme.hellFace, Theme.hellEmber, 0.2) : Theme.hellFace) : root.mephisto ? (root.danger && mouse.containsMouse ? Theme.danger : root.accent ? (mouse.containsMouse ? "#752519" : "#5c1d15") : root.checked ? "#3b1713" : mouse.containsMouse ? "#2b1b1c" : "#1e1517") : root.accent ? (root.relic ? Theme.relicCrimson : mouse.containsMouse ? Qt.lighter(root.tint, 1.08) : root.tint) : root.danger && mouse.containsMouse ? Theme.danger : root.relic ? (root.checked ? (Theme.relicDark ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.45) : Theme.mix(Theme.face, Theme.relicCrimson, 0.16)) : mouse.containsMouse ? Theme.mix(Theme.faceAlt, Theme.relicGold, Theme.relicDark ? 0.12 : 0.10) : Theme.face) : root.checked ? Theme.mix(Theme.face, root.tint, Theme.dark ? 0.4 : 0.3) : mouse.containsMouse ? Theme.mix(Theme.face, root.tint, 0.12) : Theme.face
         Behavior on color {
             ColorAnimation {
                 duration: Motion.ms(110)
@@ -156,7 +187,7 @@ Item {
             visible: root.cozy && !root.cozyLit && !mouse.pressed
             color: Qt.rgba(0, 0, 0, 0)
             border.width: 1
-            border.color: root.cozyFramedActive ? Qt.alpha(root.tint, 0.85) : mouse.containsMouse ? Qt.alpha(Theme.mix(Theme.text, root.tint, 0.5), 0.52) : Qt.alpha(Theme.text, 0.22)
+            border.color: root.cozyFramedActive ? Qt.alpha(root.tint, 0.72) : mouse.containsMouse ? Qt.alpha(Theme.mix(Theme.text, root.tint, 0.5), 0.52) : Qt.alpha(Theme.text, 0.22)
             anchors {
                 fill: parent
                 margins: 1
@@ -167,7 +198,7 @@ Item {
             visible: root.cozy && !mouse.pressed
             height: 1
             color: "#ffffff"
-            opacity: root.cozyLit ? 0.45 : (mouse.containsMouse ? 0.34 : 0.20)
+            opacity: root.cozyLit ? 0.45 : (mouse.containsMouse || root.cozyFramedActive ? 0.34 : 0.20)
             anchors {
                 left: parent.left
                 right: parent.right
