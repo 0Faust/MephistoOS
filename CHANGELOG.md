@@ -1,0 +1,26 @@
+# Changelog
+
+All notable changes to MephistoOS are documented in this file.
+
+## [Unreleased]
+
+### Added
+- **16-bit Pixelorama `classic` asset suite** (`shell/assets/classic/`):
+  - 9-slice window & popup frame (`window_frame.png`) and titlebar buttons (`btn_min`, `btn_max`, `btn_close`, `btn_close_hover`) wired into `PxWindow`, `StartWin11`, `Launcher`, `Osd`, `PxMenuList`, `PxCombo`, `PxGroup`, `PxTip`, `ClipboardPanel`, and `SidebarPanel`.
+  - 9-slice tactile keycaps (`keycap_idle`, `keycap_hover`, `keycap_pressed`) wired into `PxButton` (leaving taskbar buttons untouched), `PxCombo`, `PxScroll`, `AltTabAngel`, `ClipboardPicker`, and `SidebarHost`.
+  - 9-slice recessed inputs (`input_frame.png`) wired into `PxField`, `PxTextArea`, `PxCombo`, `PxSpin`, `ClipboardPanel`, and `ClipboardPicker`.
+  - 9-slice fader slider (`slider_track`, `slider_thumb`, `slider_thumb_hover`) for `PxSlider`.
+  - 16-bit animated toggle (`toggle_track`, `toggle_knob`, `toggle_knob_on`) for `PxToggle`.
+  - 9-slice recessed progress trough (`progress_frame.png`) + beveled LED cells for `PxProgress`, `SysmonWidget`, and `DisksWidget`.
+  - 16-bit checkboxes (`check_box`, `check_box_hover`) for `PxCheck`.
+  - Bespoke 16-bit desktop sprites: 2-frame spinning cassette (`cassette_idle` / `cassette_spin` in `MusicPlayer`), `picture_idle` (`PictureWidget`), `hdd_drive` (`DisksWidget`), `note_pin` (`NoteWidget`), `notif_bell` (`CalendarPanel`), and `clipboard_empty` (`ClipboardPanel`).
+  - Redrawn `32×32` 16-bit weather icon set (`shell/assets/weather/*.png`) with integer `Theme.u` scaling in `PxWeather` and `ClockWidget`.
+- **Optional systemd user units** (`session/systemd/mephistoos-adapter.service`, `session/systemd/mephistoos-shell.service`) with automatic crash restart.
+- **Qt6 CI QML syntax verification** (`qml-qt6` job in `.github/workflows/ci.yml`).
+- **English README** (`README.en.md`) with language switcher in `README.md`.
+
+### Fixed
+- `Skin.skinName` now exposes `"mephisto"` (with `Skin.mephisto`) while keeping `settingsSkin: "classic"` for pixel controls; aligned 4-theme documentation (`classic`, `relic`, `mephisto`, `serp`).
+- `install.sh --uninstall` now removes `mephistoos-portals.conf` (in addition to legacy `umbriel-portals.conf`) and reports all removed paths in `--dry-run`.
+- Eliminated `relicInset` binding loop on `PxMenuList` frame.
+- Improved contrast of checked toggle tiles in `SidebarPanel`.

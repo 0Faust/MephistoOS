@@ -59,6 +59,7 @@ PxWindow {
                             PxIcon {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 name: tgl.modelData.icon
+                                ink: root.cozyLook && tgl.checked ? Theme.selectText : (Theme.dark ? Theme.text : Theme.edge)
                             }
                             PxText {
                                 anchors.horizontalCenter: parent.horizontalCenter
@@ -67,6 +68,7 @@ PxWindow {
                                 elide: Text.ElideRight
                                 text: tgl.modelData.label
                                 kind: "tiny"
+                                color: root.cozyLook && tgl.checked ? Theme.selectText : Theme.text
                             }
                         }
                     }
