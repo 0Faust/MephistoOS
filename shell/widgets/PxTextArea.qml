@@ -25,11 +25,43 @@ Item {
     implicitHeight: Theme.u * 65
     implicitWidth: Theme.u * 180
 
+    readonly property bool cozyArea: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !root.p5 && Theme.dark
+
     PxBox {
+        visible: !root.cozyArea
         anchors.fill: parent
         sunken: true
         color: Theme.toneOf(root.settingsSkin, "sunken")
         edgeColor: editor.activeFocus ? Theme.accent : Theme.toneOf(root.settingsSkin, "edge")
+    }
+    // Classic 16-bit Pixelorama 9-slice recessed multiline slot
+    BorderImage {
+        visible: root.cozyArea
+        anchors.fill: parent
+        source: visible ? Qt.resolvedUrl("../assets/classic/input_frame.png") : ""
+        horizontalTileMode: BorderImage.Stretch
+        verticalTileMode: BorderImage.Stretch
+        smooth: false
+        asynchronous: true
+        border {
+            left: 6
+            right: 6
+            top: 6
+            bottom: 6
+        }
+        Rectangle {
+            visible: editor.activeFocus
+            height: Theme.u
+            color: Theme.accent
+            anchors {
+                left: parent.left
+                right: parent.right
+                bottom: parent.bottom
+                leftMargin: 2
+                rightMargin: 2
+                bottomMargin: 1
+            }
+        }
     }
     Flickable {
         id: flick

@@ -39,11 +39,13 @@ Item {
         onTapped: input.forceActiveFocus()
     }
 
+    readonly property bool cozyField: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !root.p5 && Theme.dark
+
     PxBox {
         id: fieldBox
         readonly property bool cozy: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !root.p5
         anchors.fill: parent
-        visible: !Theme.relic
+        visible: !Theme.relic && !root.cozyField
         flat: cozy
         cornerStep: cozy ? Theme.u : 0
         color: cozy ? Theme.mix(Theme.sunken, "#000000", 0.36) : Theme.toneOf(root.settingsSkin, "sunken")
@@ -61,6 +63,35 @@ Item {
             anchors {
                 fill: parent
                 margins: 1
+            }
+        }
+    }
+    // Classic 16-bit Pixelorama 9-slice recessed terminal input slot
+    BorderImage {
+        visible: root.cozyField
+        anchors.fill: parent
+        source: visible ? Qt.resolvedUrl("../assets/classic/input_frame.png") : ""
+        horizontalTileMode: BorderImage.Stretch
+        verticalTileMode: BorderImage.Stretch
+        smooth: false
+        asynchronous: true
+        border {
+            left: 6
+            right: 6
+            top: 6
+            bottom: 6
+        }
+        Rectangle {
+            visible: input.activeFocus
+            height: Theme.u
+            color: Theme.accent
+            anchors {
+                left: parent.left
+                right: parent.right
+                bottom: parent.bottom
+                leftMargin: 2
+                rightMargin: 2
+                bottomMargin: 1
             }
         }
     }
