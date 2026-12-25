@@ -17,7 +17,9 @@ Item {
     readonly property bool playing: !!p && p.isPlaying
     readonly property bool live: visible && !Shell.hiddenScreen(screenName)
     readonly property bool cozyArt: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine
+    readonly property var cassetteFrames: ["cassette_idle.png", "cassette_spin.png", "cassette_spin2.png", "cassette_spin3.png"]
     property int eqTick: 0
+    property int reelFrame: 0
 
     function fmtTime(sec) {
         const s = Math.max(0, Math.floor(Number(sec) || 0));
@@ -28,6 +30,13 @@ Item {
 
     implicitWidth: Theme.u * 156
     implicitHeight: Theme.u * 48
+
+    Timer {
+        interval: 140
+        running: root.visible && root.cozyArt && (root.playing || idleCassetteHover.containsMouse) && root.live && !Motion.still
+        repeat: true
+        onTriggered: root.reelFrame = (root.reelFrame + 1) % 4
+    }
 
     Timer {
         interval: 220
@@ -56,7 +65,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             width: Theme.u * 40
             height: Theme.u * 26
-            source: visible ? Qt.resolvedUrl(idleCassetteHover.containsMouse ? "../../assets/classic/cassette_spin.png" : "../../assets/classic/cassette_idle.png") : ""
+            source: visible ? Qt.resolvedUrl("../../assets/classic/" + (idleCassetteHover.containsMouse ? root.cassetteFrames[root.reelFrame] : "cassette_idle.png")) : ""
             sourceSize: Qt.size(40, 26)
             smooth: false
             mipmap: false
@@ -116,13 +125,13 @@ Item {
                     smooth: false
                     asynchronous: true
                 }
-                // Classic 2-frame spinning 16-bit cassette when track has no album cover
+                // Classic 4-frame clockwise spinning 16-bit cassette when track has no album cover
                 Image {
-                    visible: !Theme.hell && !Theme.relic && !Theme.mephisto && coverArt.status !== Image.Ready
+                    visible: root.cozyArt && coverArt.status !== Image.Ready
                     anchors.centerIn: parent
                     width: 40
                     height: 26
-                    source: visible ? Qt.resolvedUrl(root.playing && (root.eqTick % 2 === 1) ? "../../assets/classic/cassette_spin.png" : "../../assets/classic/cassette_idle.png") : ""
+                    source: visible ? Qt.resolvedUrl("../../assets/classic/" + (root.playing ? root.cassetteFrames[root.reelFrame] : "cassette_idle.png")) : ""
                     sourceSize: Qt.size(40, 26)
                     smooth: false
                     mipmap: false
