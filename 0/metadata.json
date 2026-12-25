@@ -1,0 +1,52 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MAQ5AWPY136FGYBKGG7GVYMF",
+  "session_id": "d6c723cf-5b07-4e19-b07b-bbd1418ba4aa",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-25T17:52:45.450200613Z",
+  "branch": "main",
+  "checkpoints_count": 1,
+  "save_step_count": 2,
+  "files_touched": [
+    "shell/assets/classic/hdd_drive.png",
+    "shell/assets/classic/note_pin.png",
+    "shell/assets/classic/notif_bell.png",
+    "shell/modules/bar/CalendarPanel.qml",
+    "shell/modules/desktop/widgets/DisksWidget.qml",
+    "shell/modules/desktop/widgets/NoteWidget.qml"
+  ],
+  "agent": "Antigravity",
+  "model": "gemini-4-neon-medium",
+  "turn_id": "fe16d8189a2c",
+  "token_usage": {
+    "input_tokens": 52021,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 3136510,
+    "output_tokens": 8280,
+    "api_call_count": 16
+  },
+  "session_token_usage": {
+    "input_tokens": 7187015,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 213968197,
+    "output_tokens": 563892,
+    "api_call_count": 816
+  },
+  "redaction": {
+    "replacements": 13,
+    "layers": {
+      "betterleaks": 3,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 1,
+      "credentialed_uri": 0,
+      "entropy": 9,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 87
+  }
+}
