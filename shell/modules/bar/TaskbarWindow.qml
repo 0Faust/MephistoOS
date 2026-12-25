@@ -127,6 +127,17 @@ PanelWindow {
         hell: win.hell
         outline: false
 
+        // Subtle wallpaper-adaptive 16-bit woven pixel grain across the Classic taskbar
+        Image {
+            visible: !Theme.relic && !Theme.mephisto && !Theme.zine && !win.hell && Theme.dark
+            anchors.fill: parent
+            source: visible ? Qt.resolvedUrl("../../assets/classic/surface_grain.png") : ""
+            sourceSize: Qt.size(16, 16)
+            fillMode: Image.Tile
+            opacity: 0.72
+            smooth: false
+            mipmap: false
+        }
         // Subtle gothic damask texture across the Relic taskbar
         Image {
             visible: Theme.relic && !win.hell

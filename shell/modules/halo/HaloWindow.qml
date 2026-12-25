@@ -1089,6 +1089,22 @@ PanelWindow {
                 }
             }
 
+            // Classic 16-bit woven pixel-grain texture across the Halo capsule (wallpaper-adaptive)
+            Image {
+                visible: !win.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Serp.on && Theme.dark && !win.earsRest
+                source: visible ? Qt.resolvedUrl("../../assets/classic/surface_grain.png") : ""
+                sourceSize: Qt.size(16, 16)
+                fillMode: Image.Tile
+                smooth: false
+                mipmap: false
+                opacity: 0.72
+                z: -1
+                anchors {
+                    fill: parent
+                    margins: 2
+                }
+            }
+
             // Mephisto v5 forged obsidian interior + subtle ember bottom edge for non-resting compact Halo pill
             Item {
                 visible: Theme.mephisto && !win.hell && !win.earsRest && !win.expanded && !win.mephistoPlaque
@@ -3119,12 +3135,28 @@ PanelWindow {
         hell: win.hell
         readonly property bool useRelicTile: Theme.relicDark && width >= 40 && height >= 32
         readonly property bool useCompactAction: useRelicTile && height < 48
-        sunken: !Theme.relic
-        outline: !useRelicTile
-        flat: Theme.relic
+        readonly property bool useClassicTile: !win.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Serp.on && Theme.dark
+        sunken: !Theme.relic && !useClassicTile
+        outline: !useRelicTile && !useClassicTile
+        flat: Theme.relic || useClassicTile
         readonly property color base: win.hell ? Theme.hellSunken : Theme.sunken
         color: useRelicTile ? "transparent" : Theme.relic ? (lit ? (Theme.relicDark ? Theme.relicCrimson : Theme.mix(Theme.face, Theme.relicCrimson, 0.22)) : clickable && wellHov.hovered ? (Theme.relicDark ? "#261318" : Theme.faceAlt) : (Theme.relicDark ? "#1c0b10" : Theme.sunken)) : (lit || (clickable && wellHov.hovered) ? Theme.mix(base, win.accent, 0.22) : base)
         edgeColor: Theme.relic ? (lit || (clickable && wellHov.hovered) ? Theme.relicGold : Theme.edge) : (lit ? win.accent : win.hell ? Theme.hellEdge : Theme.edge)
+        BorderImage {
+            visible: well.useClassicTile
+            anchors.fill: parent
+            source: visible ? Qt.resolvedUrl("../../assets/classic/input_frame.png") : ""
+            horizontalTileMode: BorderImage.Stretch
+            verticalTileMode: BorderImage.Stretch
+            smooth: false
+            asynchronous: true
+            border {
+                left: 6
+                right: 6
+                top: 6
+                bottom: 6
+            }
+        }
         BorderImage {
             visible: well.useRelicTile
             anchors.fill: parent
@@ -3405,24 +3437,49 @@ PanelWindow {
             }
             Row {
                 id: transport
+                readonly property bool cozyMedia: !win.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Serp.on && Theme.dark
                 spacing: win.u * 2
                 PxButton {
                     id: prevBtn
                     compact: true
                     hell: win.hell
-                    icon: "prev"
+                    width: transport.cozyMedia ? 32 : implicitWidth
+                    height: transport.cozyMedia ? 28 : implicitHeight
+                    icon: transport.cozyMedia ? "" : "prev"
                     iconPixel: Math.max(1, win.u - 1)
                     enabled: !!Lyrics.player && Lyrics.player.canGoPrevious
                     onClicked: Lyrics.player.previous()
+                    Image {
+                        visible: transport.cozyMedia
+                        anchors.centerIn: parent
+                        width: 24
+                        height: 24
+                        source: visible ? Qt.resolvedUrl("../../assets/classic/media_prev.png") : ""
+                        sourceSize: Qt.size(24, 24)
+                        smooth: false
+                        mipmap: false
+                    }
                 }
                 PxButton {
                     compact: true
                     hell: win.hell
                     accent: Theme.relic
-                    icon: Lyrics.playing ? "pause" : "play"
+                    width: transport.cozyMedia ? 32 : implicitWidth
+                    height: transport.cozyMedia ? 28 : implicitHeight
+                    icon: transport.cozyMedia ? "" : (Lyrics.playing ? "pause" : "play")
                     iconPixel: Math.max(1, win.u - 1)
                     onClicked: if (Lyrics.player && Lyrics.player.canTogglePlaying)
                         Lyrics.player.togglePlaying()
+                    Image {
+                        visible: transport.cozyMedia
+                        anchors.centerIn: parent
+                        width: 24
+                        height: 24
+                        source: visible ? Qt.resolvedUrl("../../assets/classic/" + (Lyrics.playing ? "media_pause.png" : "media_play.png")) : ""
+                        sourceSize: Qt.size(24, 24)
+                        smooth: false
+                        mipmap: false
+                    }
                     Image {
                         visible: Theme.relic
                         anchors.centerIn: parent
@@ -3438,10 +3495,22 @@ PanelWindow {
                 PxButton {
                     compact: true
                     hell: win.hell
-                    icon: "next"
+                    width: transport.cozyMedia ? 32 : implicitWidth
+                    height: transport.cozyMedia ? 28 : implicitHeight
+                    icon: transport.cozyMedia ? "" : "next"
                     iconPixel: Math.max(1, win.u - 1)
                     enabled: !!Lyrics.player && Lyrics.player.canGoNext
                     onClicked: Lyrics.player.next()
+                    Image {
+                        visible: transport.cozyMedia
+                        anchors.centerIn: parent
+                        width: 24
+                        height: 24
+                        source: visible ? Qt.resolvedUrl("../../assets/classic/media_next.png") : ""
+                        sourceSize: Qt.size(24, 24)
+                        smooth: false
+                        mipmap: false
+                    }
                 }
                 // osu!mini's rhythm mode on this track (plugin osu-mini, while it is on)
                 // the button's width with its word, measured unseen (a Row skips what isn't
