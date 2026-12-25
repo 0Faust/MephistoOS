@@ -230,7 +230,7 @@ Item {
                         text: Forecast.deg(root.wx.temp)
                         kind: "title"
                         font.bold: true
-                        color: Theme.text
+                        color: Theme.accent
                     }
                 }
             }
@@ -247,7 +247,7 @@ Item {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: Forecast.words(root.wx.code) + " · " + I18n.t("ветер ", "wind ") + Math.round(root.wx.wind || 0) + I18n.t(" м/с", " m/s") + " · ↑" + Forecast.deg(root.wx.max) + " ↓" + Forecast.deg(root.wx.min)
                 kind: "tiny"
-                dim: true
+                color: Theme.mix(Theme.textDim, Theme.text, 0.35)
             }
 
             // Relic L: centered time, date with sparkle, bronze/gold rule, and full weather row

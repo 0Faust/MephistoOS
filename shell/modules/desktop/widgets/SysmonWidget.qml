@@ -373,7 +373,17 @@ Item {
                             width: parent.width
                             height: Theme.u * 16
 
-                            // Subtle horizontal baseline
+                            // Subtle oscilloscope gridlines (25% / 50% / 75%) + baseline
+                            Repeater {
+                                model: 3
+                                Rectangle {
+                                    required property int index
+                                    y: Math.round(sparkPlot.height * (index + 1) / 4)
+                                    width: sparkPlot.width
+                                    height: 1
+                                    color: Qt.alpha(Theme.text, 0.06)
+                                }
+                            }
                             Rectangle {
                                 height: 1
                                 color: Qt.alpha(Theme.text, 0.12)
@@ -532,12 +542,12 @@ Item {
             height: Theme.u * 12
             flat: true
             outline: true
-            edgeColor: Theme.edge
+            edgeColor: Theme.mix(Theme.edge, Theme.face, 0.35)
             color: Theme.mix(Theme.sunken, Theme.face, 0.24)
             Rectangle {
                 color: Qt.rgba(0, 0, 0, 0)
                 border.width: 1
-                border.color: Qt.alpha(Theme.hi, 0.14)
+                border.color: Qt.alpha(Theme.hi, 0.10)
                 anchors {
                     fill: parent
                     margins: 1
@@ -563,13 +573,13 @@ Item {
                     text: "↓ " + root.human(root.rx)
                     font.family: root.labelFont
                     font.pixelSize: root.labelPx
-                    color: Theme.accent
+                    color: Theme.accent2
                 }
                 PxText {
                     text: "↑ " + root.human(root.tx)
                     font.family: root.labelFont
                     font.pixelSize: root.labelPx
-                    color: Theme.accent2
+                    color: Theme.accent
                 }
             }
         }
@@ -712,7 +722,7 @@ Item {
                         Rectangle {
                             visible: proc.topRow
                             anchors.fill: parent
-                            color: Qt.alpha(Theme.accent, 0.22)
+                            color: Qt.alpha(Theme.accent, 0.14)
                             Rectangle {
                                 width: Theme.u
                                 color: Theme.accent

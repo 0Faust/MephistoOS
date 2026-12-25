@@ -184,8 +184,16 @@ Item {
                                 readonly property int lit: Math.round(d.v * 16)
                                 width: parent ? (parent.width - 15 * parent.spacing) / 16 : 0
                                 height: parent ? parent.height : 0
-                                // nearly full: the last block warns (hell: the one accent)
-                                color: index >= lit ? (Theme.relic ? (Theme.relicDark ? "#261016" : Qt.alpha(Theme.lo, 0.55)) : "transparent") : Theme.relic ? Theme.mix(Theme.relicCrimson, Theme.relicGold, index / 15) : Theme.hell ? (d.v > 0.9 && index === lit - 1 ? Theme.hellAccent : Theme.hellBlood) : d.v > 0.9 ? Theme.danger : Theme.mix(Theme.accent4, Theme.accent, index / 16)
+                                opacity: Theme.hell && index >= lit ? 0 : 1
+                                // nearly full: warns in danger above 85% (hell: the one accent)
+                                color: index >= lit ? (Theme.relic ? (Theme.relicDark ? "#261016" : Qt.alpha(Theme.lo, 0.55)) : Theme.mix(Theme.sunken, Theme.face, 0.24)) : Theme.relic ? Theme.mix(Theme.relicCrimson, Theme.relicGold, index / 15) : Theme.hell ? (d.v > 0.85 && index === lit - 1 ? Theme.hellAccent : Theme.hellBlood) : d.v > 0.85 ? Theme.danger : Theme.mix(Theme.accent4, Theme.accent, index / 15)
+                                Rectangle {
+                                    visible: !Theme.hell && index < parent.lit
+                                    width: parent.width
+                                    height: 1
+                                    color: Theme.text
+                                    opacity: 0.25
+                                }
                             }
                         }
                     }

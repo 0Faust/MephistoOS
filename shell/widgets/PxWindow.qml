@@ -61,36 +61,24 @@ Item {
         prominent: root.active && (!root.compact || root.relic)
         outline: true
         hell: root.hell
-        color: root.hell && root.bodyColor.a > 0 ? Theme.hellPanel : root.relic ? Theme.desk : root.cozy && root.bodyColor.a > 0 ? Qt.alpha(Theme.mix(Theme.face, Theme.hi, 0.24), Math.max(0.92, root.bodyColor.a)) : root.bodyColor
+        color: root.hell && root.bodyColor.a > 0 ? Theme.hellPanel : root.relic ? Theme.desk : root.cozy && root.bodyColor.a > 0 ? Qt.alpha(Theme.face, Math.max(0.92, root.bodyColor.a)) : root.bodyColor
         edgeColor: root.hell ? Theme.hellEdge : Theme.edge
         hiColor: root.hell ? Theme.hellHi : Theme.hi
         loColor: root.hell ? Theme.hellLo : Theme.lo
         shadow: root.shadow
         shadowColor: root.hell ? Qt.alpha(Theme.shadow, Theme.shadowAlpha) : Theme.popShadow
     }
-    // Cozy stepped-corner Classic desktop widgets & popups: crisp 4-sided inner bevel rim + smooth matte depth gradient
+    // Cozy stepped-corner Classic desktop widgets & popups: crisp 4-sided matte inner rim
     PxBox {
         visible: root.cozy && root.cornerStep > 0 && frame.visible && root.width > Theme.u * 12
         cornerStep: Math.max(Theme.u, root.cornerStep - Math.max(1, Theme.u / 2))
         outline: true
         flat: true
         color: Qt.rgba(0, 0, 0, 0)
-        edgeColor: Qt.alpha(Theme.mix(Theme.hi, Theme.text, root.active ? 0.32 : 0.14), root.active ? 0.58 : 0.32)
+        edgeColor: Qt.alpha(Theme.hi, root.active ? 0.36 : 0.18)
         anchors {
             fill: parent
             margins: Theme.u
-        }
-    }
-    Rectangle {
-        visible: root.cozy && frame.visible && root.bodyColor.a > 0 && root.width >= 48 && root.height >= 40
-        anchors {
-            fill: parent
-            margins: Theme.u * 3
-        }
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: Qt.alpha(Theme.hi, 0.07) }
-            GradientStop { position: 0.45; color: Qt.rgba(0, 0, 0, 0) }
-            GradientStop { position: 1.0; color: Qt.alpha(Theme.edge, 0.18) }
         }
     }
     MephistoFrame {

@@ -46,11 +46,23 @@ Item {
         }
     }
 
-    PxText {
+    Column {
         visible: !root.p || !Lyrics.title
         anchors.centerIn: parent
-        text: Theme.hell ? I18n.t("тишина", "silence") : I18n.t("ничего не играет", "nothing is playing")
-        color: Theme.hell ? Theme.hellTextDim : Theme.textDim
+        spacing: Theme.u * 3
+        PxIcon {
+            anchors.horizontalCenter: parent.horizontalCenter
+            name: "music"
+            pixel: Math.max(1, Theme.u)
+            ink: Theme.hell ? Theme.hellTextDim : Theme.textDim
+            fill: Theme.hell ? Theme.hellRim : Theme.accent
+            opacity: 0.65
+        }
+        PxText {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: Theme.hell ? I18n.t("тишина", "silence") : I18n.t("ничего не играет", "nothing is playing")
+            color: Theme.hell ? Theme.hellTextDim : Theme.mix(Theme.textDim, Theme.text, 0.2)
+        }
     }
 
     Column {
