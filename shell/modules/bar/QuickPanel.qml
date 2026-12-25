@@ -17,6 +17,7 @@ BarPopup {
     readonly property int smallIcon: Math.max(1, Theme.u - 1)
     readonly property color cardBg: Theme.dark ? Theme.mix(Theme.sunken, Theme.face, 0.28) : Theme.mix(Theme.face, Theme.bg, 0.16)
     readonly property color dividerColor: Qt.alpha(Theme.edge, Theme.dark ? 0.45 : 0.25)
+    readonly property bool cozyCards: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
 
     title: I18n.exe(I18n.t("быстро", "quick"))
     icon: "sparkle"
@@ -83,10 +84,26 @@ BarPopup {
             width: parent.width
             height: slidersCol.implicitHeight + root.cardPad * 2 + inset * 2
             flat: true
-            outline: true
+            outline: !root.cozyCards
             edgeColor: Theme.edge
             color: root.cardBg
+            BorderImage {
+                visible: root.cozyCards
+                anchors.fill: parent
+                source: visible ? Qt.resolvedUrl("../../assets/classic/input_frame.png") : ""
+                horizontalTileMode: BorderImage.Stretch
+                verticalTileMode: BorderImage.Stretch
+                smooth: false
+                asynchronous: true
+                border {
+                    left: 6
+                    right: 6
+                    top: 6
+                    bottom: 6
+                }
+            }
             Rectangle {
+                visible: !root.cozyCards
                 color: Qt.rgba(0, 0, 0, 0)
                 border.width: 1
                 border.color: Qt.alpha(Theme.hi, 0.28)
@@ -138,8 +155,18 @@ BarPopup {
                             hpad: 0
                             iconPixel: root.smallIcon
                             checked: Audio.muted
-                            icon: Audio.muted ? "speakerMute" : "speaker"
+                            icon: root.cozyCards ? "" : (Audio.muted ? "speakerMute" : "speaker")
                             onClicked: Audio.toggleMute()
+                            Image {
+                                visible: root.cozyCards
+                                anchors.centerIn: parent
+                                width: 24
+                                height: 24
+                                source: visible ? Qt.resolvedUrl("../../assets/classic/" + (Audio.muted ? "osd_mute.png" : "osd_volume.png")) : ""
+                                sourceSize: Qt.size(24, 24)
+                                smooth: false
+                                mipmap: false
+                            }
                         }
                         PxSlider {
                             width: parent.width - root.btnH - parent.spacing
@@ -195,8 +222,18 @@ BarPopup {
                             compact: true
                             hpad: 0
                             iconPixel: root.smallIcon
-                            icon: "sun"
+                            icon: root.cozyCards ? "" : "sun"
                             onClicked: Backlight.set(Backlight.level > 0.65 ? 0.45 : 1.0)
+                            Image {
+                                visible: root.cozyCards
+                                anchors.centerIn: parent
+                                width: 24
+                                height: 24
+                                source: visible ? Qt.resolvedUrl("../../assets/classic/osd_bright.png") : ""
+                                sourceSize: Qt.size(24, 24)
+                                smooth: false
+                                mipmap: false
+                            }
                         }
                         PxSlider {
                             width: parent.width - root.btnH - parent.spacing
@@ -217,10 +254,26 @@ BarPopup {
             width: parent.width
             height: sysCol.implicitHeight + root.cardPad * 2 + inset * 2
             flat: true
-            outline: true
+            outline: !root.cozyCards
             edgeColor: Theme.edge
             color: root.cardBg
+            BorderImage {
+                visible: root.cozyCards
+                anchors.fill: parent
+                source: visible ? Qt.resolvedUrl("../../assets/classic/input_frame.png") : ""
+                horizontalTileMode: BorderImage.Stretch
+                verticalTileMode: BorderImage.Stretch
+                smooth: false
+                asynchronous: true
+                border {
+                    left: 6
+                    right: 6
+                    top: 6
+                    bottom: 6
+                }
+            }
             Rectangle {
+                visible: !root.cozyCards
                 color: Qt.rgba(0, 0, 0, 0)
                 border.width: 1
                 border.color: Qt.alpha(Theme.hi, 0.28)
@@ -389,10 +442,26 @@ BarPopup {
             width: parent.width
             height: fxCol.implicitHeight + root.cardPad * 2 + inset * 2
             flat: true
-            outline: true
+            outline: !root.cozyCards
             edgeColor: Theme.edge
             color: root.cardBg
+            BorderImage {
+                visible: root.cozyCards
+                anchors.fill: parent
+                source: visible ? Qt.resolvedUrl("../../assets/classic/input_frame.png") : ""
+                horizontalTileMode: BorderImage.Stretch
+                verticalTileMode: BorderImage.Stretch
+                smooth: false
+                asynchronous: true
+                border {
+                    left: 6
+                    right: 6
+                    top: 6
+                    bottom: 6
+                }
+            }
             Rectangle {
+                visible: !root.cozyCards
                 color: Qt.rgba(0, 0, 0, 0)
                 border.width: 1
                 border.color: Qt.alpha(Theme.hi, 0.28)

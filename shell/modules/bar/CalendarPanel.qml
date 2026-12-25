@@ -26,6 +26,7 @@ BarPopup {
         expandedApps = m;
     }
     readonly property bool isCurrentMonth: month.getMonth() === today.getMonth() && month.getFullYear() === today.getFullYear()
+    readonly property bool cozyCards: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
     onVisibleChanged: if (visible) {
         today = new Date();
         month = today;
@@ -103,11 +104,26 @@ BarPopup {
             width: parent.width
             height: grid.implicitHeight + Theme.u * 6
             flat: true
-            outline: true
+            outline: !root.cozyCards
             edgeColor: Theme.relic ? Theme.relicBronze : Theme.edge
             color: Theme.relic ? Theme.desk : Theme.mix(Theme.sunken, "#000000", 0.36)
+            BorderImage {
+                visible: root.cozyCards
+                anchors.fill: parent
+                source: visible ? Qt.resolvedUrl("../../assets/classic/input_frame.png") : ""
+                horizontalTileMode: BorderImage.Stretch
+                verticalTileMode: BorderImage.Stretch
+                smooth: false
+                asynchronous: true
+                border {
+                    left: 6
+                    right: 6
+                    top: 6
+                    bottom: 6
+                }
+            }
             Rectangle {
-                visible: !Theme.relic
+                visible: !Theme.relic && !root.cozyCards
                 color: Qt.rgba(0, 0, 0, 0)
                 border.width: 1
                 border.color: Qt.alpha(Theme.text, 0.20)
@@ -242,12 +258,27 @@ BarPopup {
             width: parent.width
             height: parent.height - y
             flat: true
-            outline: !Theme.relic
+            outline: !Theme.relic && !root.cozyCards
             edgeColor: Theme.edge
             color: Theme.relic ? Qt.alpha(Theme.sunken, 0.72) : Theme.mix(Theme.sunken, "#000000", 0.36)
 
+            BorderImage {
+                visible: root.cozyCards
+                anchors.fill: parent
+                source: visible ? Qt.resolvedUrl("../../assets/classic/input_frame.png") : ""
+                horizontalTileMode: BorderImage.Stretch
+                verticalTileMode: BorderImage.Stretch
+                smooth: false
+                asynchronous: true
+                border {
+                    left: 6
+                    right: 6
+                    top: 6
+                    bottom: 6
+                }
+            }
             Rectangle {
-                visible: !Theme.relic
+                visible: !Theme.relic && !root.cozyCards
                 color: Qt.rgba(0, 0, 0, 0)
                 border.width: 1
                 border.color: Qt.alpha(Theme.text, 0.20)
