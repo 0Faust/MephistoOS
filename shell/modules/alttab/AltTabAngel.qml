@@ -56,9 +56,38 @@ Item {
                             verticalTileMode: BorderImage.Stretch
                             smooth: false
                         }
+                        // Classic 16-bit Pixelorama 9-slice keycap cards in Alt+Tab
+                        BorderImage {
+                            anchors.fill: parent
+                            visible: frame.cozyLook && Theme.dark && (card.picked || mouse.containsMouse)
+                            source: visible ? Qt.resolvedUrl("../../assets/classic/" + (card.picked ? "keycap_hover.png" : "keycap_idle.png")) : ""
+                            horizontalTileMode: BorderImage.Stretch
+                            verticalTileMode: BorderImage.Stretch
+                            smooth: false
+                            asynchronous: true
+                            border {
+                                left: 5
+                                top: 5
+                                right: 5
+                                bottom: 5
+                            }
+                            Rectangle {
+                                visible: card.picked
+                                height: Theme.u
+                                color: Theme.accent
+                                anchors {
+                                    left: parent.left
+                                    right: parent.right
+                                    top: parent.top
+                                    leftMargin: 2
+                                    rightMargin: 2
+                                    topMargin: 1
+                                }
+                            }
+                        }
                         PxBox {
                             anchors.fill: parent
-                            visible: !Theme.mephisto
+                            visible: !Theme.mephisto && !(frame.cozyLook && Theme.dark)
                             cornerStep: frame.cozyLook && (card.picked || mouse.containsMouse) ? Theme.u : 0
                             sunken: card.picked && !Theme.relic && !frame.cozyLook
                             prominent: Theme.relic && card.picked
