@@ -282,10 +282,10 @@ BarPopup {
                         Image {
                             visible: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
                             anchors.horizontalCenter: parent.horizontalCenter
-                            width: Theme.u * 16
-                            height: Theme.u * 16
+                            width: Theme.u * 24
+                            height: Theme.u * 24
                             source: visible ? Qt.resolvedUrl("../../assets/classic/notif_bell.png") : ""
-                            sourceSize: Qt.size(16, 16)
+                            sourceSize: Qt.size(24, 24)
                             smooth: false
                             mipmap: false
                             opacity: 0.85

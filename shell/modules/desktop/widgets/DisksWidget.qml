@@ -142,10 +142,10 @@ Item {
                         readonly property bool useArt: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
                         visible: useArt
                         anchors.verticalCenter: parent.verticalCenter
-                        width: Theme.u * 12
-                        height: Theme.u * 10
+                        width: 24
+                        height: 24
                         source: visible ? Qt.resolvedUrl("../../../assets/classic/hdd_drive.png") : ""
-                        sourceSize: Qt.size(12, 10)
+                        sourceSize: Qt.size(24, 24)
                         smooth: false
                         mipmap: false
                     }
