@@ -178,9 +178,22 @@ PanelWindow {
                             win.current = index
                         Column {
                             id: btnCol
+                            readonly property bool cozyArt: dialog.cozy
+                            readonly property string artFile: b.modelData.id === "poweroff" ? "power_off.png" : "power_" + b.modelData.id + ".png"
                             anchors.centerIn: parent
                             spacing: Theme.u * 3
+                            Image {
+                                visible: btnCol.cozyArt
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                width: Theme.u * 20
+                                height: Theme.u * 20
+                                source: visible ? Qt.resolvedUrl("../../assets/classic/" + btnCol.artFile) : ""
+                                sourceSize: Qt.size(20, 20)
+                                smooth: false
+                                mipmap: false
+                            }
                             PxIcon {
+                                visible: !btnCol.cozyArt
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 name: b.modelData.icon
                                 pixel: Theme.u * 2
@@ -189,12 +202,14 @@ PanelWindow {
                                 id: lbl
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 text: b.modelData.label
+                                color: btnCol.cozyArt && b.checked && !b.danger ? Theme.selectText : Theme.text
                             }
                             PxText {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 text: "[" + b.modelData.key + "]"
                                 kind: "tiny"
-                                dim: true
+                                dim: !(btnCol.cozyArt && b.checked && !b.danger)
+                                color: btnCol.cozyArt && b.checked && !b.danger ? Theme.selectText : Theme.textDim
                             }
                         }
                     }
