@@ -29,6 +29,7 @@ Item {
     property int decimals: 0
     property bool showValue: true
     readonly property string settingsSkin: Theme.settingsSkinFor(root.parent)
+    readonly property bool cozySlider: !Theme.mephisto && !Theme.relic && !Theme.hell && !root.p5 && !Theme.zine && !root.flatChrome && Theme.dark
     property real valueScale: 1
     readonly property bool dragging: mouse.pressed
     signal moved(real value)
@@ -82,17 +83,34 @@ Item {
         anchors.rightMargin: valueLabel.visible ? Theme.u * 4 : 0
         anchors.verticalCenter: parent.verticalCenter
         height: root.flatChrome ? 4 : Theme.mephisto ? 12 : Theme.u * 6
-        flat: root.flatChrome || root.p5 || Theme.zine
-        outline: !root.flatChrome
-        sunken: true
-        color: root.flatChrome ? Theme.edge : Theme.mephisto ? "#0a0607" : Theme.toneOf(root.settingsSkin, "sunken")
+        flat: root.flatChrome || root.p5 || Theme.zine || root.cozySlider
+        outline: !root.flatChrome && !root.cozySlider
+        sunken: !root.cozySlider
+        color: root.cozySlider ? Qt.rgba(0, 0, 0, 0) : root.flatChrome ? Theme.edge : Theme.mephisto ? "#0a0607" : Theme.toneOf(root.settingsSkin, "sunken")
         edgeColor: Theme.mephisto ? "#3d2a28" : Theme.toneOf(root.settingsSkin, "edge")
 
+        // Classic 16-bit Pixelorama 9-slice sunken fader groove
+        BorderImage {
+            visible: root.cozySlider
+            anchors.fill: parent
+            source: visible ? Qt.resolvedUrl("../assets/classic/slider_track.png") : ""
+            horizontalTileMode: BorderImage.Stretch
+            verticalTileMode: BorderImage.Stretch
+            smooth: false
+            asynchronous: true
+            border {
+                left: 4
+                top: 3
+                right: 4
+                bottom: 3
+            }
+        }
+
         Rectangle {
-            x: 0
-            y: 0
-            height: parent.height
-            width: Math.max(0, Math.min(parent.width, (Theme.mephisto ? mephistoThumbImg.x + mephistoThumbImg.width / 2 : thumb.x + thumb.width / 2) - track.inset))
+            x: root.cozySlider ? 2 : 0
+            y: root.cozySlider ? 2 : 0
+            height: root.cozySlider ? Math.max(0, parent.height - 4) : parent.height
+            width: Math.max(0, Math.min(parent.width - (root.cozySlider ? 4 : 0), (Theme.mephisto ? mephistoThumbImg.x + mephistoThumbImg.width / 2 : thumb.x + thumb.width / 2) - track.inset - (root.cozySlider ? 2 : 0)))
             color: Theme.mephisto ? "#240e0e" : Theme.relic ? Theme.relicCrimson : root.fill
             clip: true
             Rectangle {
@@ -100,7 +118,15 @@ Item {
                 width: parent.width
                 height: 1
                 color: "#ffffff"
-                opacity: 0.30
+                opacity: root.cozySlider ? 0.36 : 0.30
+            }
+            Rectangle {
+                visible: root.cozySlider && parent.width > 0
+                anchors.bottom: parent.bottom
+                width: parent.width
+                height: 1
+                color: "#000000"
+                opacity: 0.22
             }
             Image {
                 visible: Theme.mephisto && parent.width > 0
@@ -129,7 +155,7 @@ Item {
 
     PxBox {
         id: thumb
-        visible: !Theme.mephisto
+        visible: !Theme.mephisto && !root.cozySlider
         width: root.flatChrome ? Theme.fit(5) : Theme.u * 9
         height: root.flatChrome ? Theme.fit(10) : Theme.u * 12
         flat: root.flatChrome || root.p5 || Theme.zine
@@ -145,6 +171,18 @@ Item {
             height: Theme.u * 4
             color: Theme.relic ? Theme.relicGold : Theme.mix(Theme.edge, Theme.accent, 0.45)
         }
+    }
+    // Classic 16-bit Pixelorama fader cap (9x12 native at exact Theme.u integer scale)
+    Image {
+        visible: root.cozySlider
+        width: thumb.width
+        height: thumb.height
+        anchors.verticalCenter: track.verticalCenter
+        x: thumb.x
+        source: visible ? Qt.resolvedUrl("../assets/classic/" + (mouse.containsMouse || mouse.pressed ? "slider_thumb_hover.png" : "slider_thumb.png")) : ""
+        sourceSize: Qt.size(9, 12)
+        smooth: false
+        mipmap: false
     }
     Image {
         id: mephistoThumbImg
