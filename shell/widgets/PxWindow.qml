@@ -87,6 +87,19 @@ Item {
             top: 8
             bottom: 8
         }
+        // Seamless 16-bit woven pixel-grain texture across the interior surface
+        Image {
+            source: parent.visible ? Qt.resolvedUrl("../assets/classic/surface_grain.png") : ""
+            sourceSize: Qt.size(16, 16)
+            fillMode: Image.Tile
+            smooth: false
+            mipmap: false
+            opacity: 0.78
+            anchors {
+                fill: parent
+                margins: 5
+            }
+        }
     }
     // Cozy stepped-corner Classic desktop widgets & popups: fallback inner rim when 9-slice is off
     PxBox {
