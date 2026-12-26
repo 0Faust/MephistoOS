@@ -210,7 +210,7 @@ Item {
                 }
                 Item {
                     width: parent.width
-                    height: root.cozyArt ? 28 : Theme.u * 13
+                    height: Theme.u * 13
                     Row {
                         anchors.left: parent.left
                         anchors.verticalCenter: parent.verticalCenter
@@ -218,59 +218,23 @@ Item {
                         PxButton {
                             compact: true
                             hell: Theme.hell
-                            icon: root.cozyArt ? "" : "prev"
+                            icon: "prev"
                             iconPixel: Math.max(1, Theme.u - 1)
-                            width: root.cozyArt ? 32 : implicitWidth
-                            height: root.cozyArt ? 28 : implicitHeight
                             onClicked: root.p.previous()
-                            Image {
-                                visible: root.cozyArt
-                                anchors.centerIn: parent
-                                width: 24
-                                height: 24
-                                source: visible ? Qt.resolvedUrl("../../assets/classic/media_prev.png") : ""
-                                sourceSize: Qt.size(24, 24)
-                                smooth: false
-                                mipmap: false
-                            }
                         }
                         PxButton {
                             compact: true
                             hell: Theme.hell
-                            icon: root.cozyArt ? "" : (root.playing ? "pause" : "play")
+                            icon: root.playing ? "pause" : "play"
                             iconPixel: Math.max(1, Theme.u - 1)
-                            width: root.cozyArt ? 32 : implicitWidth
-                            height: root.cozyArt ? 28 : implicitHeight
                             onClicked: root.p.togglePlaying()
-                            Image {
-                                visible: root.cozyArt
-                                anchors.centerIn: parent
-                                width: 24
-                                height: 24
-                                source: visible ? Qt.resolvedUrl("../../assets/classic/" + (root.playing ? "media_pause.png" : "media_play.png")) : ""
-                                sourceSize: Qt.size(24, 24)
-                                smooth: false
-                                mipmap: false
-                            }
                         }
                         PxButton {
                             compact: true
                             hell: Theme.hell
-                            icon: root.cozyArt ? "" : "next"
+                            icon: "next"
                             iconPixel: Math.max(1, Theme.u - 1)
-                            width: root.cozyArt ? 32 : implicitWidth
-                            height: root.cozyArt ? 28 : implicitHeight
                             onClicked: root.p.next()
-                            Image {
-                                visible: root.cozyArt
-                                anchors.centerIn: parent
-                                width: 24
-                                height: 24
-                                source: visible ? Qt.resolvedUrl("../../assets/classic/media_next.png") : ""
-                                sourceSize: Qt.size(24, 24)
-                                smooth: false
-                                mipmap: false
-                            }
                         }
                     }
                     // Compact live 6-bar mini pixel equalizer anchored right (never squished)

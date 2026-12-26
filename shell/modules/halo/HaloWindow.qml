@@ -3462,49 +3462,24 @@ PanelWindow {
             }
             Row {
                 id: transport
-                readonly property bool cozyMedia: !win.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Serp.on && Theme.dark
                 spacing: win.u * 2
                 PxButton {
                     id: prevBtn
                     compact: true
                     hell: win.hell
-                    width: transport.cozyMedia ? 32 : implicitWidth
-                    height: transport.cozyMedia ? 28 : implicitHeight
-                    icon: transport.cozyMedia ? "" : "prev"
+                    icon: "prev"
                     iconPixel: Math.max(1, win.u - 1)
                     enabled: !!Lyrics.player && Lyrics.player.canGoPrevious
                     onClicked: Lyrics.player.previous()
-                    Image {
-                        visible: transport.cozyMedia
-                        anchors.centerIn: parent
-                        width: 24
-                        height: 24
-                        source: visible ? Qt.resolvedUrl("../../assets/classic/media_prev.png") : ""
-                        sourceSize: Qt.size(24, 24)
-                        smooth: false
-                        mipmap: false
-                    }
                 }
                 PxButton {
                     compact: true
                     hell: win.hell
                     accent: Theme.relic
-                    width: transport.cozyMedia ? 32 : implicitWidth
-                    height: transport.cozyMedia ? 28 : implicitHeight
-                    icon: transport.cozyMedia ? "" : (Lyrics.playing ? "pause" : "play")
+                    icon: Lyrics.playing ? "pause" : "play"
                     iconPixel: Math.max(1, win.u - 1)
                     onClicked: if (Lyrics.player && Lyrics.player.canTogglePlaying)
                         Lyrics.player.togglePlaying()
-                    Image {
-                        visible: transport.cozyMedia
-                        anchors.centerIn: parent
-                        width: 24
-                        height: 24
-                        source: visible ? Qt.resolvedUrl("../../assets/classic/" + (Lyrics.playing ? "media_pause.png" : "media_play.png")) : ""
-                        sourceSize: Qt.size(24, 24)
-                        smooth: false
-                        mipmap: false
-                    }
                     Image {
                         visible: Theme.relic
                         anchors.centerIn: parent
@@ -3520,22 +3495,10 @@ PanelWindow {
                 PxButton {
                     compact: true
                     hell: win.hell
-                    width: transport.cozyMedia ? 32 : implicitWidth
-                    height: transport.cozyMedia ? 28 : implicitHeight
-                    icon: transport.cozyMedia ? "" : "next"
+                    icon: "next"
                     iconPixel: Math.max(1, win.u - 1)
                     enabled: !!Lyrics.player && Lyrics.player.canGoNext
                     onClicked: Lyrics.player.next()
-                    Image {
-                        visible: transport.cozyMedia
-                        anchors.centerIn: parent
-                        width: 24
-                        height: 24
-                        source: visible ? Qt.resolvedUrl("../../assets/classic/media_next.png") : ""
-                        sourceSize: Qt.size(24, 24)
-                        smooth: false
-                        mipmap: false
-                    }
                 }
                 // osu!mini's rhythm mode on this track (plugin osu-mini, while it is on)
                 // the button's width with its word, measured unseen (a Row skips what isn't
