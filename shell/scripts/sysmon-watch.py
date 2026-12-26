@@ -107,9 +107,32 @@ def read_gpu_once(has_nvsmi: bool, nv_pm: str, state: dict) -> list[float] | Non
     return best
 
 
-def read_procs_snap() -> tuple[float, dict[int, tuple[str, int]]]:
+def read_sys_meta() -> dict:
+    freq_ghz = 0.0
+    try:
+        khz = int(Path("/sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq").read_text().strip())
+        freq_ghz = round(khz / 1_000_000.0, 1)
+    except (OSError, ValueError):
+        pass
+    disk_pct = -1
+    try:
+        st = os.statvfs("/")
+        if st.f_blocks > 0:
+            used = st.f_blocks - st.f_bavail
+            disk_pct = int(round(used / st.f_blocks * 100.0))
+    except OSError:
+        pass
+    uptime_s = 0
+    try:
+        uptime_s = int(float(Path("/proc/uptime").read_text().split()[0]))
+    except (OSError, ValueError, IndexError):
+        pass
+    return {"freq_ghz": freq_ghz, "disk_pct": disk_pct, "uptime_s": uptime_s}
+
+
+def read_procs_snap(page_kb: float) -> tuple[float, dict[int, tuple[str, int, float]]]:
     t = time.monotonic()
-    out: dict[int, tuple[str, int]] = {}
+    out: dict[int, tuple[str, int, float]] = {}
     for pid in os.listdir("/proc"):
         if not pid.isdigit():
             continue
@@ -119,7 +142,8 @@ def read_procs_snap() -> tuple[float, dict[int, tuple[str, int]]]:
             name = raw[raw.find("(") + 1:rp]
             fields = raw[rp + 2:].split()
             ticks = int(fields[11]) + int(fields[12])
-            out[int(pid)] = (name, ticks)
+            rss_mb = int(fields[21]) * page_kb / 1024.0
+            out[int(pid)] = (name, ticks, rss_mb)
         except (OSError, ValueError, IndexError):
             continue
     return t, out
@@ -143,10 +167,13 @@ def main(argv: list[str]) -> int:
     gpu_state: dict = {}
 
     hz = os.sysconf("SC_CLK_TCK") if hasattr(os, "sysconf") else 100
+    page_kb = (os.sysconf("SC_PAGE_SIZE") if hasattr(os, "sysconf") else 4096) / 1024.0
     ncpu = os.cpu_count() or 1
-    prev_t, prev_p = read_procs_snap() if want_procs else (0.0, {})
+    prev_t, prev_p = read_procs_snap(page_kb) if want_procs else (0.0, {})
 
     while True:
+        print(json.dumps({"t": "sys", "v": read_sys_meta()}), flush=True)
+
         if intel_mod is not None:
             try:
                 print(json.dumps({"t": "intel", "v": intel_mod.read_sample()}), flush=True)
@@ -160,26 +187,49 @@ def main(argv: list[str]) -> int:
         time.sleep(interval)
 
         if want_procs:
-            cur_t, cur_p = read_procs_snap()
+            cur_t, cur_p = read_procs_snap(page_kb)
             dt = max(0.1, cur_t - prev_t)
-            # Sum CPU ticks across all processes sharing the same program name
-            # (browsers, Electron apps, compilers, games spawn many worker processes).
-            # Only count deltas for PIDs present in the previous snapshot so a renamed
-            # or newly spawned process never reports its lifetime ticks as a spike.
             spent: dict[str, int] = {}
-            for pid, (name, ticks) in cur_p.items():
+            mem_by_name: dict[str, float] = {}
+            lead_pid: dict[str, tuple[float, int]] = {}
+            for pid, (name, ticks, rss_mb) in cur_p.items():
+                mem_by_name[name] = mem_by_name.get(name, 0.0) + rss_mb
+                if name not in lead_pid or rss_mb > lead_pid[name][0]:
+                    lead_pid[name] = (rss_mb, pid)
                 before = prev_p.get(pid)
                 if before is None:
                     continue
                 d = ticks - before[1]
                 if d > 0:
                     spent[name] = spent.get(name, 0) + d
-            ranked = sorted(
+            ranked_cpu = sorted(
                 ((min(100.0, (d / hz) / dt * 100.0 / ncpu), name) for name, d in spent.items()),
                 reverse=True,
             )
-            top = [{"name": n, "cpu": round(p, 1)} for p, n in ranked[:5] if p >= 0.1]
-            print(json.dumps({"t": "procs", "v": top}), flush=True)
+            top_cpu = [
+                {
+                    "name": n,
+                    "cpu": round(p, 1),
+                    "ram_mb": int(round(mem_by_name.get(n, 0.0))),
+                    "pid": lead_pid.get(n, (0.0, 0))[1],
+                }
+                for p, n in ranked_cpu[:5]
+                if p >= 0.1
+            ]
+            ranked_ram = sorted(
+                ((mb, name) for name, mb in mem_by_name.items() if mb >= 10.0),
+                reverse=True,
+            )
+            top_ram = [
+                {
+                    "name": n,
+                    "cpu": round(min(100.0, (spent.get(n, 0) / hz) / dt * 100.0 / ncpu), 1),
+                    "ram_mb": int(round(mb)),
+                    "pid": lead_pid.get(n, (0.0, 0))[1],
+                }
+                for mb, n in ranked_ram[:5]
+            ]
+            print(json.dumps({"t": "procs", "v": top_cpu, "by_ram": top_ram}), flush=True)
             prev_t, prev_p = cur_t, cur_p
 
 

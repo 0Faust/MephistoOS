@@ -26,7 +26,7 @@ Item {
     // false: kept but nobody looks (the closed sidebar: its 2 s timer and a second nvidia-smi ran
     // all day, 16.10)
     property bool awake: true
-    readonly property bool seen: visible && awake && !Shell.hiddenScreen(screenName)
+    readonly property bool seen: visible && face && awake && !Shell.desktopCovered(screenName)
     // Hysteresis for helper processes: 350ms settle on start, 4s cooldown before stopping
     // so quick fullscreen/workspace transitions never kill & cold-respawn 3 Python processes.
     property bool procActive: false
@@ -51,8 +51,29 @@ Item {
         const out = list.concat([Math.max(0, v)]);
         return out.length > histLen ? out.slice(out.length - histLen) : out;
     }
-    // L: the three busiest programs
+    // L: top 5 busiest programs (with CPU% and RAM MB)
     property var busiest: []
+    property real cpuFreqGhz: 0
+    property int diskPct: -1
+    property int uptimeSec: 0
+
+    function fmtRamMb(mb) {
+        const v = Number(mb) || 0;
+        return v >= 1024 ? (v / 1024).toFixed(1) + " " + I18n.t("ГБ", "GB") : Math.round(v) + " " + I18n.t("МБ", "MB");
+    }
+    function fmtUptime(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        return h > 0 ? (h + I18n.t("ч ", "h ") + m + I18n.t("м", "m")) : (m + I18n.t("м", "m"));
+    }
+    function tempColor(c) {
+        if (c >= 80)
+            return Theme.danger;
+        if (c >= 60)
+            return "#f5b841";
+        return Theme.text;
+    }
 
     property real cpu: 0
     property real cpuTemp: -1
@@ -181,6 +202,10 @@ Item {
                     return;
                 if (msg.t === "procs" && Array.isArray(msg.v)) {
                     root.busiest = msg.v;
+                } else if (msg.t === "sys" && msg.v) {
+                    root.cpuFreqGhz = Number(msg.v.freq_ghz) || 0;
+                    root.diskPct = msg.v.disk_pct !== undefined ? msg.v.disk_pct : -1;
+                    root.uptimeSec = Number(msg.v.uptime_s) || 0;
                 } else if (msg.t === "intel" && msg.v) {
                     root.hasIntelGpu = msg.v.intel === true;
                     root.gpuCount = msg.v.count || 0;
@@ -346,7 +371,7 @@ Item {
                                 id: cardTitle
                                 anchors.left: parent.left
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: miniCard.isGpu ? "GPU" : "CPU"
+                                text: miniCard.isGpu ? "GPU" : (root.cpuFreqGhz > 0 ? ("CPU · " + root.cpuFreqGhz.toFixed(1) + " GHz") : "CPU")
                                 color: Theme.textDim
                                 font {
                                     bold: true
@@ -359,7 +384,7 @@ Item {
                                 anchors.right: parent.right
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: miniCard.statStr
-                                color: Theme.text
+                                color: root.tempColor(miniCard.isGpu ? root.gpuTemp : root.cpuTemp)
                                 font {
                                     bold: true
                                     family: root.labelFont
@@ -414,12 +439,12 @@ Item {
 
                                     Rectangle {
                                         anchors.fill: parent
-                                        color: Qt.alpha(miniCard.c1, 0.28)
+                                        color: Qt.alpha(miniCard.c1, 0.34)
                                     }
                                     Rectangle {
                                         width: parent.width
                                         height: Theme.u
-                                        color: miniCard.c1
+                                        color: barPt.index === sparkPlot.ptCount - 1 ? Theme.text : miniCard.c1
                                     }
                                 }
                             }
@@ -596,7 +621,7 @@ Item {
                 }
             }
             Row {
-                spacing: Theme.u * 5
+                spacing: Theme.u * 4
                 anchors {
                     left: parent.left
                     leftMargin: Theme.u * 3
@@ -612,16 +637,38 @@ Item {
                     }
                 }
                 PxText {
-                    text: "↓ " + root.human(root.rx)
+                    text: "↓" + root.human(root.rx)
                     font.family: root.labelFont
                     font.pixelSize: root.labelPx
                     color: Theme.accent2
                 }
                 PxText {
-                    text: "↑ " + root.human(root.tx)
+                    text: "↑" + root.human(root.tx)
                     font.family: root.labelFont
                     font.pixelSize: root.labelPx
                     color: Theme.accent
+                }
+            }
+            Row {
+                spacing: Theme.u * 3
+                anchors {
+                    right: parent.right
+                    rightMargin: Theme.u * 3
+                    verticalCenter: parent.verticalCenter
+                }
+                PxText {
+                    visible: root.diskPct >= 0
+                    text: "SSD " + root.diskPct + "%"
+                    color: root.diskPct >= 90 ? Theme.danger : Theme.textDim
+                    font.family: root.labelFont
+                    font.pixelSize: root.labelPx
+                }
+                PxText {
+                    visible: root.uptimeSec > 0
+                    text: root.fmtUptime(root.uptimeSec)
+                    color: Theme.textDim
+                    font.family: root.labelFont
+                    font.pixelSize: root.labelPx
                 }
             }
         }
@@ -757,36 +804,46 @@ Item {
                         required property var modelData
                         required property int index
                         readonly property bool topRow: root.cozyCompact && proc.index === 0
+                        readonly property real loadFrac: Math.min(1, (proc.modelData.cpu || 0) / 25)
                         width: procsCol.width
-                        height: procRow.implicitHeight + (topRow ? Theme.u * 2 : 0)
+                        height: procRow.implicitHeight + (topRow ? Theme.u * 2 : Theme.u)
 
-                        // Option B: soft accent highlight on the #1 busiest process
+                        // Proportional subtle load fill behind each row
+                        Rectangle {
+                            visible: root.cozyCompact
+                            width: Math.max(Theme.u * 2, Math.round(parent.width * proc.loadFrac))
+                            color: Qt.alpha(Theme.accent, proc.topRow ? 0.18 : 0.08)
+                            anchors {
+                                left: parent.left
+                                top: parent.top
+                                bottom: parent.bottom
+                            }
+                        }
+
+                        // Soft accent bar on #1 row
                         Rectangle {
                             visible: proc.topRow
-                            anchors.fill: parent
-                            color: Qt.alpha(Theme.accent, 0.14)
-                            Rectangle {
-                                width: Theme.u
-                                color: Theme.accent
-                                anchors {
-                                    left: parent.left
-                                    top: parent.top
-                                    bottom: parent.bottom
-                                }
+                            width: Theme.u
+                            color: Theme.accent
+                            anchors {
+                                left: parent.left
+                                top: parent.top
+                                bottom: parent.bottom
                             }
                         }
 
                         Row {
                             id: procRow
+                            spacing: Theme.u * 2
                             anchors {
                                 left: parent.left
                                 right: parent.right
                                 verticalCenter: parent.verticalCenter
-                                leftMargin: proc.topRow ? Theme.u * 3 : 0
-                                rightMargin: proc.topRow ? Theme.u * 2 : 0
+                                leftMargin: proc.topRow ? Theme.u * 3 : Theme.u
+                                rightMargin: Theme.u * 2
                             }
                             PxText {
-                                width: parent.width * 0.72
+                                width: Math.max(Theme.u * 30, parent.width - ramCol.width - cpuCol.width - parent.spacing * 2)
                                 text: (proc.index + 1) + ". " + proc.modelData.name
                                 elide: Text.ElideRight
                                 color: Theme.hell ? Theme.hellText : Theme.text
@@ -797,7 +854,20 @@ Item {
                                 }
                             }
                             PxText {
-                                width: parent.width * 0.28
+                                id: ramCol
+                                visible: root.cozyCompact && (proc.modelData.ram_mb || 0) > 0
+                                width: visible ? Theme.u * 30 : 0
+                                horizontalAlignment: Text.AlignRight
+                                text: root.fmtRamMb(proc.modelData.ram_mb)
+                                color: Theme.textDim
+                                font {
+                                    family: root.labelFont
+                                    pixelSize: root.labelPx
+                                }
+                            }
+                            PxText {
+                                id: cpuCol
+                                width: Theme.u * 22
                                 horizontalAlignment: Text.AlignRight
                                 text: (proc.modelData.cpu >= 10 ? Math.round(proc.modelData.cpu) : proc.modelData.cpu.toFixed(1)) + "%"
                                 color: proc.topRow ? Theme.text : Theme.hell ? Theme.hellTextDim : Theme.textDim
