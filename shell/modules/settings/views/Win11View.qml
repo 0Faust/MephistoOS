@@ -243,7 +243,7 @@ Item {
                 PxIcon {
                     visible: avatarPic.status !== Image.Ready
                     anchors.centerIn: parent
-                    name: "heart"
+                    name: "sparkle"
                     fill: "#ffffff"
                 }
             }

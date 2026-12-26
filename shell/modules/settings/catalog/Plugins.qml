@@ -172,7 +172,7 @@ CatPage {
                         compact: true
                         icon: "external"
                         text: I18n.t("Опубликовать плагин", "Publish a plugin")
-                        onClicked: Quickshell.execDetached(["xdg-open", "https://github.com/futureUnd1ground/angelos-community-registry/blob/main/CONTRIBUTING.md"])
+                        onClicked: Quickshell.execDetached(["xdg-open", "https://github.com/0Faust/MephistoOS"])
                     }
                 }
             }

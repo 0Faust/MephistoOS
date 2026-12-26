@@ -68,7 +68,7 @@ CatPage {
         }
         CatButton {
             label: I18n.t("Отправить файлы", "Send files")
-            hint: I18n.t("ещё: ПКМ по файлу в Nautilus → «Отправить рядом», `angelos share файл…`, кнопка в «Обвести и найти»", "also: Nautilus → right click → “Send nearby”, `angelos share file…`, the Circle to Search button")
+            hint: I18n.t("ещё: ПКМ по файлу в Nautilus → «Отправить рядом», `mephisto share файл…`, кнопка в «Обвести и найти»", "also: Nautilus → right click → “Send nearby”, `mephisto share file…`, the Circle to Search button")
             text: I18n.t("Открыть", "Open")
             icon: "plane"
             onClicked: QuickShare.share([], "")

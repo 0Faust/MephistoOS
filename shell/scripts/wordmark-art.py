@@ -67,19 +67,19 @@ def rows(g):
 
 
 def windose(pix_bold):
-    angel = render(pix_bold, 9, "angel")
+    meph = render(pix_bold, 9, "Mephisto")
     s = render(pix_bold, 9, "S")
-    h = angel.shape[0]
+    h = meph.shape[0]
     top = int(np.nonzero(s.any(1))[0].min())        # cap height rows
     bot = int(np.nonzero(s.any(1))[0].max())
     ph = bot - top + 1
     pill = np.zeros((h, 6), bool)
     pill[top:bot + 1, :] = True
     pill[top, 0] = pill[top, 5] = pill[bot, 0] = pill[bot, 5] = False   # rounded
-    word = hcat([angel, pill, s], 1)
+    word = hcat([meph, pill, s], 1)
     pad = 2
     m = np.pad(word, pad)
-    pm = np.pad(hcat([np.zeros_like(angel), pill, np.zeros_like(s)], 1), pad)
+    pm = np.pad(hcat([np.zeros_like(meph), pill, np.zeros_like(s)], 1), pad)
     g = grid(*m.shape)
     g[grow(m, 2) & ~grow(m, 1)] = "x"                 # coloured rim
     g[grow(m, 1) & ~m] = "#"                          # ink outline

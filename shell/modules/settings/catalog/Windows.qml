@@ -733,7 +733,7 @@ CatPage {
         }
         CatNote {
             present: WindowConfig.backgroundAppsProbed && !WindowConfig.backgroundAppsSupported
-            text: I18n.t("Для фонового обновления окон нужен новый angel-niri. Выбор сохранится; исключение из сна работает уже сейчас.", "Background window updates require a newer angel-niri. Your selection is saved; exclusion from App Sleep works now.")
+            text: I18n.t("Для фонового обновления окон нужен обновлённый Umbriel. Выбор сохранится; исключение из сна работает уже сейчас.", "Background window updates require a newer Umbriel. Your selection is saved; exclusion from App Sleep works now.")
         }
         CatNote {
             present: !page.openApps.length && !WindowConfig.backgroundApps.length

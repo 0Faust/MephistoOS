@@ -147,7 +147,7 @@ CatPage {
     CatGroup {
         name: "own"
         title: I18n.t("Мои", "Mine")
-        icon: "heart"
+        icon: "star"
         CatCustom {
             label: I18n.t("Сохранить как сейчас", "Save as it is now")
             hint: I18n.t("все настройки под именем, чтобы вернуться к ним одним нажатием; то же имя — перезаписать", "every setting under a name, to come back to in one click; the same name saves over")

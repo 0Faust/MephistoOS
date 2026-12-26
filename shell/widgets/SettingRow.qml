@@ -36,7 +36,7 @@ Item {
         if (stacked)
             return content + stackedPadding * 2 + stackedGap;
         if (fluent)
-            return Math.max(Theme.fit(17), content + Theme.u * 6);
+            return Math.max(Theme.fit(17), content + Theme.u * 7);
         return content + Theme.u * 2;
     }
 
@@ -91,12 +91,14 @@ Item {
         id: labels
         x: 0
         width: root.labelWidth
+        spacing: Theme.u * 2
         y: root.stacked ? root.stackedPadding : (root.rowHeight - implicitHeight) / 2
         PxText {
             id: labelText
             width: parent.width - (root.isNew ? newStar.width + Theme.u * 3 : 0)
             text: root.label
             wrapMode: Text.Wrap
+            lineHeight: 1.2
             NewStar {
                 id: newStar
                 visible: root.isNew
@@ -111,6 +113,7 @@ Item {
             kind: "tiny"
             dim: true
             wrapMode: Text.Wrap
+            lineHeight: 1.2
         }
     }
     Item {

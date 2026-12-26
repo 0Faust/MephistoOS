@@ -725,7 +725,7 @@ CatPage {
     CatGroup {
         name: "logo"
         title: I18n.t("Кнопка «Пуск» и логотип", "The Start button and the logo")
-        icon: "heart"
+        icon: "sparkle"
         CatChoice {
             label: I18n.t("Кнопка", "Button")
             hint: Config.bar.startButtonStyle === "capsule" ? I18n.t("капсула «пуск», как в Windows XP, в цветах темы; на боковой панели — только значок", "A \"start\" capsule like Windows XP, in the theme's colours; on a side bar just the emblem") : I18n.t("кнопка с логотипом MephistoOS", "The button with the MephistoOS logo")
@@ -875,7 +875,7 @@ CatPage {
         }
         CatNote {
             dim: true
-            text: I18n.t("MephistoOS 95 — шрифтом темы, Sticker и Y2K Chrome — пиксельные буквы. Цвета следуют теме. Этот же значок рисует fastfetch (Приложения → Приветствие терминала).", "MephistoOS 95 uses the theme font; Sticker and Y2K Chrome are pixel letters. Colours follow the theme. fastfetch draws this emblem too (Apps → Terminal greeting).")
+            text: I18n.t("MephistoOS 95 — шрифтом темы, Sticker и Y2K Chrome — пиксельные логотипы MephistoOS. Цвета автоматически следуют теме и обоям.", "MephistoOS 95 uses the theme font; Sticker and Y2K Chrome are pixel MephistoOS wordmarks. Colours follow the active theme and wallpaper.")
         }
     }
 }

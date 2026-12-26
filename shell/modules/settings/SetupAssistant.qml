@@ -1755,7 +1755,7 @@ Item {
             FeatureRow {
                 icon: "gamepad"
                 title: I18n.t("Игровой режим", "Game mode")
-                about: I18n.t("Игра на весь экран — niri выключает анимации и эффекты, питание «производительность». Вышел — всё как было.", "A game goes full screen: niri drops its animations and effects, power goes to «performance». Out of it, everything's back.")
+                about: I18n.t("Игра на весь экран — Umbriel выключает анимации и эффекты, питание «производительность». Вышел — всё как было.", "A game goes full screen: Umbriel drops its animations and effects, power goes to «performance». Out of it, everything's back.")
                 missing: !((scCol.f.gameMode || {}).installed)
                 PxToggle {
                     checked: !!(scCol.f.gameMode || {}).enabled

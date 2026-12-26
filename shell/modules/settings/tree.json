@@ -16,7 +16,7 @@
     "page": "account",
     "ru": "Учётная запись",
     "en": "Account",
-    "icon": "heart",
+    "icon": "star",
     "hintRu": "имя, аватарка, язык, восстановление",
     "hintEn": "name, avatar, language, recovery",
     "blocks": [
@@ -32,18 +32,14 @@
       "id": "main",
       "ru": "Главная",
       "en": "Home",
-      "icon": "heart",
+      "icon": "sparkle",
       "tint": "#ff69b4",
-      "hintRu": "ты, состояние системы и то, что открываешь чаще всего",
-      "hintEn": "you, how the system is doing, and what you open most",
       "pages": [
         {
           "id": "main",
           "ru": "Главная",
           "en": "Home",
-          "icon": "heart",
-          "hintRu": "ты, состояние системы и то, что открываешь чаще всего",
-          "hintEn": "you, how the system is doing, and what you open most",
+          "icon": "sparkle",
           "blocks": [
             "main"
           ]
@@ -51,413 +47,33 @@
       ]
     },
     {
-      "id": "system",
-      "ru": "Система",
-      "en": "System",
-      "icon": "chip",
-      "tint": "#2f7de8",
-      "hintRu": "экраны, звук, уведомления, питание, снимки, экранное время",
-      "hintEn": "displays, sound, notifications, power, screenshots, screen time",
-      "pages": [
-        {
-          "id": "display",
-          "ru": "Экраны",
-          "en": "Displays",
-          "icon": "monitor",
-          "hintRu": "главный экран, яркость, расположение мониторов",
-          "hintEn": "the main screen, brightness, arranging monitors",
-          "blocks": [
-            "monitor/arrangement",
-            "monitor/output",
-            "monitor/brightness-colour",
-            "laptop/backlight",
-            "monitor/@"
-          ],
-          "links": [
-            "power"
-          ],
-          "more": [
-            "monitor/main-screen",
-            "laptop/tablet"
-          ]
-        },
-        {
-          "id": "sound",
-          "ru": "Звук",
-          "en": "Sound",
-          "icon": "speaker",
-          "hintRu": "динамики, микрофон, громкость приложений",
-          "hintEn": "speakers, microphone, app volume",
-          "blocks": [
-            "sound/output",
-            "sound/input",
-            "sound/applications"
-          ],
-          "more": [
-            "sound/osd"
-          ],
-          "links": [
-            "sfx",
-            "rhythm"
-          ]
-        },
-        {
-          "id": "sfx",
-          "ru": "Системные звуки",
-          "en": "Sounds",
-          "icon": "music",
-          "hintRu": "щелчки, звуки событий, свои звуки",
-          "hintEn": "clicks, event sounds, your own sounds",
-          "blocks": [
-            "sfx/general"
-          ],
-          "more": [
-            "sfx/mouse-keyboard",
-            "sfx/system-events",
-            "sfx/your-own-sounds"
-          ],
-          "links": [
-            "sound",
-            "rhythm"
-          ]
-        },
-        {
-          "id": "rhythm",
-          "ru": "Музыка и ритм",
-          "en": "Music and rhythm",
-          "icon": "music",
-          "hintRu": "обои, окна и текст песни под музыку",
-          "hintEn": "the wallpaper, the windows and the lyrics with the music",
-          "blocks": [
-            "wallpaper/scene-rhythm",
-            "halo/bass",
-            "windows/kick",
-            "lyrics/beat"
-          ],
-          "more": [
-            "rhythm/hearing"
-          ],
-          "links": [
-            "sound",
-            "sfx"
-          ]
-        },
-        {
-          "id": "notifications",
-          "ru": "Уведомления",
-          "en": "Notifications",
-          "icon": "bell",
-          "hintRu": "не беспокоить, где и сколько висят, история",
-          "hintEn": "do not disturb, where and how long, history",
-          "blocks": [
-            "notifications/behavior"
-          ],
-          "more": [
-            "notifications/history"
-          ]
-        },
-        {
-          "id": "power",
-          "ru": "Питание",
-          "en": "Power",
-          "icon": "power",
-          "hintRu": "когда гасить экран, блокировать и засыпать; крышка",
-          "hintEn": "when to turn the screen off, lock and sleep; the lid",
-          "blocks": [
-            "laptop/power-idle",
-            "system/power",
-            "laptop/lid",
-            "lock/awake",
-            "lock/idle-screen"
-          ],
-          "links": [
-            "battery",
-            "lock"
-          ],
-          "more": [
-            "system/games-background",
-            "lock/idle-aod"
-          ]
-        },
-        {
-          "id": "battery",
-          "ru": "Батарея",
-          "en": "Battery",
-          "icon": "battery",
-          "needs": "battery",
-          "hintRu": "заряд, предупреждения, режим экономии, бережная зарядка",
-          "hintEn": "the charge, warnings, the eco mode, gentle charging",
-          "blocks": [
-            "battery/status",
-            "battery/eco",
-            "laptop/gpu-power"
-          ],
-          "more": [
-            "battery/alerts",
-            "battery/charge-limit"
-          ],
-          "links": [
-            "power"
-          ]
-        },
-        {
-          "id": "capture",
-          "ru": "Снимки и запись",
-          "en": "Screenshots and recording",
-          "icon": "camera",
-          "hintRu": "снимки экрана, запись, куда сохранять",
-          "hintEn": "screenshots, recording, where they go",
-          "blocks": [
-            "capture/shots",
-            "capture/recording"
-          ],
-          "more": [
-            "capture/circle",
-            "capture/shots-more",
-            "capture/recording-more",
-            "capture/skin"
-          ]
-        },
-        {
-          "id": "wellbeing",
-          "ru": "Экранное время",
-          "en": "Wellbeing",
-          "icon": "clock",
-          "hintRu": "сколько ты за компьютером, лимит, напоминания про воду и перерывы",
-          "hintEn": "how long you're at the computer, a limit, water and break reminders",
-          "blocks": [
-            "wellbeing/screen-time",
-            "wellbeing/breaks",
-            "wellbeing/limit"
-          ],
-          "more": [
-            "wellbeing/quiet",
-            "wellbeing/history"
-          ],
-          "links": [
-            "notifications"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "devices",
-      "ru": "Устройства",
-      "en": "Devices",
-      "icon": "mouse",
-      "tint": "#2f62d6",
-      "hintRu": "bluetooth, мышь, клавиатура, сочетания, геймпад",
-      "hintEn": "bluetooth, mouse, keyboard, shortcuts, gamepad",
-      "pages": [
-        {
-          "id": "bluetooth",
-          "ru": "Bluetooth",
-          "en": "Bluetooth",
-          "icon": "bluetooth",
-          "hintRu": "устройства рядом и сопряжённые",
-          "hintEn": "devices nearby and paired",
-          "blocks": [
-            "bluetooth"
-          ]
-        },
-        {
-          "id": "mouse",
-          "ru": "Мышь",
-          "en": "Mouse",
-          "icon": "mouse",
-          "hintRu": "чувствительность и ускорение",
-          "hintEn": "sensitivity and acceleration",
-          "blocks": [
-            "mouse/mouse",
-            "mouse/@"
-          ],
-          "links": [
-            "a11y:lens-at-pointer",
-            "a11y:shake-find-pointer",
-            "cursor",
-            "driver:mouse"
-          ],
-          "more": [
-            "mouse/games"
-          ]
-        },
-        {
-          "id": "touchpad",
-          "ru": "Тачпад",
-          "en": "Touchpad",
-          "icon": "touchpad",
-          "needs": "touchpad",
-          "hintRu": "касания, прокрутка, скорость, жесты",
-          "hintEn": "taps, scrolling, speed, gestures",
-          "blocks": [
-            "touchpad/touchpad",
-            "touchpad/gestures"
-          ],
-          "more": [
-            "touchpad/touchpad-more"
-          ],
-          "links": [
-            "mouse"
-          ]
-        },
-        {
-          "id": "keyboard",
-          "ru": "Клавиатура",
-          "en": "Keyboard",
-          "icon": "keyboard",
-          "hintRu": "раскладки и их переключение, буфер обмена, повтор клавиш",
-          "hintEn": "layouts and switching them, the clipboard, key repeat",
-          "blocks": [
-            "keyboard/keyboard-layouts",
-            "keyboard/clipboard",
-            "keyboard/@"
-          ],
-          "more": [
-            "keyboard/key-repeat",
-            "sound/keyboard-osd",
-            "laptop/laptop-keys"
-          ],
-          "links": [
-            "shortcuts",
-            "a11y:voice-typing-voxtype"
-          ]
-        },
-        {
-          "id": "spell",
-          "ru": "Орфография",
-          "en": "Spelling",
-          "icon": "pen",
-          "hintRu": "подчёркивать ошибки, словари по языкам",
-          "hintEn": "underline mistakes, a dictionary per language",
-          "blocks": [
-            "spell/check",
-            "spell/installed",
-            "spell/download"
-          ]
-        },
-        {
-          "id": "shortcuts",
-          "ru": "Сочетания клавиш",
-          "en": "Keyboard shortcuts",
-          "icon": "keyboard",
-          "hintRu": "все сочетания и свои",
-          "hintEn": "every shortcut, and your own",
-          "blocks": [
-            "shortcuts/keysheet",
-            "shortcuts/new-shortcut",
-            "shortcuts/global-shortcuts",
-            "shortcuts/all-shortcuts"
-          ],
-          "more": [],
-          "links": [
-            "keyboard"
-          ]
-        },
-        {
-          "id": "gamepad",
-          "ru": "Геймпад",
-          "en": "Gamepad",
-          "icon": "gamepad",
-          "hintRu": "контроллер, кнопки и оси",
-          "hintEn": "the controller, its buttons and axes",
-          "blocks": [
-            "gamepad/controller"
-          ],
-          "more": [
-            "gamepad/all-buttons-axes"
-          ]
-        },
-        {
-          "id": "peripherals",
-          "ru": "Заряд беспроводных",
-          "en": "Wireless charge",
-          "icon": "ampoule",
-          "hintRu": "мышь, клавиатура, наушники — ампулами на панели",
-          "hintEn": "the mouse, the keyboard, the headphones as ampoules on the bar",
-          "blocks": [
-            "peripherals/devices",
-            "peripherals/look"
-          ],
-          "more": [
-            "peripherals/liquid",
-            "peripherals/alerts",
-            "peripherals/sources"
-          ]
-        },
-        {
-          "id": "driver",
-          "ru": "Игровая мышь",
-          "en": "Device driver",
-          "icon": "chip",
-          "hintRu": "DPI, частота опроса и сенсор прямо в мыши",
-          "hintEn": "DPI, polling rate and the sensor, in the mouse itself",
-          "blocks": [
-            "driver/devices",
-            "driver/mouse"
-          ],
-          "more": [
-            "driver/mouseBackup",
-            "driver/support"
-          ],
-          "links": [
-            "peripherals"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "network",
-      "ru": "Сеть",
-      "en": "Network",
-      "icon": "wifi",
-      "tint": "#3a86ff",
-      "hintRu": "Wi-Fi и кабель",
-      "hintEn": "Wi-Fi and cable",
-      "pages": [
-        {
-          "id": "network",
-          "ru": "Сеть",
-          "en": "Network",
-          "icon": "wifi",
-          "hintRu": "Wi-Fi и кабель",
-          "hintEn": "Wi-Fi and cable",
-          "blocks": [
-            "network"
-          ]
-        },
-        {
-          "id": "quickshare",
-          "ru": "Отправить рядом",
-          "en": "Quick Share",
-          "icon": "plane",
-          "hintRu": "как AirDrop: файлы на телефон и обратно (LocalSend)",
-          "hintEn": "like AirDrop: files to a phone and back (LocalSend)",
-          "blocks": [
-            "quickShare/receive",
-            "quickShare/trusted"
-          ]
-        }
-      ]
-    },
-    {
       "id": "personal",
-      "ru": "Персонализация",
-      "en": "Personalization",
+      "ru": "Внешний вид",
+      "en": "Appearance",
       "icon": "palette",
       "tint": "#6b5bd6",
-      "hintRu": "обои, тема, панель, «Пуск», меню, Нимб, виджеты, блокировка",
-      "hintEn": "wallpaper, theme, taskbar, Start, menus, the Halo, widgets, lock",
       "pages": [
         {
-          "id": "presets",
-          "ru": "Готовые наборы",
-          "en": "Presets",
-          "icon": "sparkle",
-          "hintRu": "готовые наборы настроек (спокойный, работа, лёгкий) и свои, сохранённые под именем",
-          "hintEn": "ready sets of settings (calm, work, light) and your own, saved under a name",
+          "id": "theme",
+          "ru": "Тема и стиль",
+          "en": "Theme & style",
+          "icon": "palette",
+          "hintRu": "тема, наборы, стекло и оформление окон",
+          "hintEn": "theme, presets, glass and window style",
           "blocks": [
+            "appearance/relic-preview",
+            "appearance/theme",
+            "appearance/skin",
             "presets/ready",
             "presets/own"
+          ],
+          "more": [
+            "appearance/settingslook",
+            "appearance/glass-pixels",
+            "appearance/icons",
+            "appearance/window-titles",
+            "appearance/application-theme",
+            "windows/app-themes"
           ]
         },
         {
@@ -465,8 +81,12 @@
           "ru": "Обои",
           "en": "Wallpaper",
           "icon": "image",
-          "hintRu": "картинки, обои релизов, живые обои, переход",
-          "hintEn": "pictures, release wallpapers, alive wallpaper, the transition",
+          "hintRu": "картинка, живые обои, глубина и сцена",
+          "hintEn": "wallpaper, live scenes and depth",
+          "preview": {
+            "scene": "WallpaperFx",
+            "key": "wallpaper.transition"
+          },
           "blocks": [
             "wallpaper/@",
             "wallpaper/editor",
@@ -475,268 +95,83 @@
             "wallpaper/live"
           ],
           "more": [
-            "wallpaper/transition"
-          ],
-          "links": [
-            "theme",
-            "wallpaper-scene"
-          ],
-          "preview": {
-            "scene": "WallpaperFx",
-            "key": "wallpaper.transition"
-          }
-        },
-        {
-          "id": "wallpaper-scene",
-          "ru": "Пиксели и сцена",
-          "en": "Pixels and scene",
-          "icon": "grid",
-          "hintRu": "пиксельные обои, варианты, слои сцены, надпись релиза",
-          "hintEn": "pixel wallpaper, variants, the scene's layers, the release mark",
-          "blocks": [
+            "wallpaper/transition",
             "wallpaper/pixel",
             "wallpaper/variants",
             "wallpaper/scene-depth",
             "wallpaper/scene-behind",
             "wallpaper/scene-time",
             "wallpaper/scene-sounds"
-          ],
-          "more": [
-            "wallpaper/release-mark"
-          ],
-          "links": [
-            "wallpaper"
-          ]
-        },
-        {
-          "id": "theme",
-          "ru": "Тема",
-          "en": "Colours and theme",
-          "icon": "palette",
-          "hintRu": "светлая или тёмная, цветовая схема, скины",
-          "hintEn": "light or dark, the colour scheme, skins",
-          "blocks": [
-            "appearance/relic-preview",
-            "appearance/theme",
-            "appearance/settingslook",
-            "appearance/skin"
-          ],
-          "more": [],
-          "links": [
-            "wallpaper",
-            "fonts",
-            "theme-glass"
-          ]
-        },
-        {
-          "id": "theme-glass",
-          "ru": "Стекло и детали",
-          "en": "Glass and details",
-          "icon": "sparkle",
-          "hintRu": "прозрачность, значки, заголовки окон, цвета программ",
-          "hintEn": "transparency, icons, window titles, the apps' colours",
-          "blocks": [
-            "appearance/glass-pixels",
-            "appearance/icons",
-            "appearance/window-titles"
-          ],
-          "more": [
-            "appearance/application-theme",
-            "windows/app-themes"
-          ],
-          "links": [
-            "theme"
-          ]
-        },
-        {
-          "id": "fonts",
-          "ru": "Шрифты",
-          "en": "Fonts",
-          "icon": "document",
-          "hintRu": "готовые наборы и масштаб текста",
-          "hintEn": "presets and text size",
-          "blocks": [
-            "fonts/presets",
-            "fonts/interface"
-          ],
-          "more": [
-            "fonts/pixel-fonts"
-          ],
-          "links": [
-            "a11y:ui-size"
-          ]
-        },
-        {
-          "id": "cursor",
-          "ru": "Курсор",
-          "en": "Cursor",
-          "icon": "cursor",
-          "hintRu": "пиксельные темы и размер",
-          "hintEn": "pixel themes and size",
-          "blocks": [
-            "cursor/pixel-themes",
-            "cursor/motion",
-            "cursor/camera",
-            "cursor/size-compatibility"
-          ],
-          "links": [
-            "a11y:shake-find-pointer"
-          ],
-          "more": [
-            "y2k/glitter"
           ]
         },
         {
           "id": "taskbar",
-          "ru": "Панель задач",
-          "en": "Taskbar",
+          "ru": "Панель задач и Пуск",
+          "en": "Taskbar & Start",
           "icon": "taskbar",
-          "hintRu": "вид, автоскрытие, часы, трей",
-          "hintEn": "the look, auto-hide, the clock, the tray",
-          "blocks": [
-            "bar/style",
-            "bar/contents",
-            "bar/icons"
-          ],
-          "more": [
-            "bar/sidebar-experimental",
-            "bar/taskbar-other"
-          ],
-          "links": [
-            "start",
-            "widgets",
-            "taskbar-windows"
-          ],
+          "hintRu": "стиль панели, кнопки, окна и меню Пуск",
+          "hintEn": "bar style, buttons, windows and Start menu",
           "preview": {
             "scene": "Taskbar",
             "key": "bar.edge"
-          }
-        },
-        {
-          "id": "taskbar-windows",
-          "ru": "Окна на панели",
-          "en": "Windows on the bar",
-          "icon": "window",
-          "hintRu": "кнопки окон, их ширина, закрытие, несколько мониторов",
-          "hintEn": "window buttons, their width, closing, several monitors",
+          },
           "blocks": [
+            "bar/style",
+            "bar/contents",
+            "bar/icons",
+            "bar/start-button",
+            "bar/logo"
+          ],
+          "more": [
             "bar/taskbar-buttons",
             "bar/taskbar-windows",
             "windows/closing-windows",
-            "bar/layout"
-          ],
-          "more": [
-            "bar/taskbar-screens"
-          ],
-          "links": [
-            "taskbar"
-          ]
-        },
-        {
-          "id": "start",
-          "ru": "Пуск",
-          "en": "Start",
-          "icon": "heart",
-          "hintRu": "вид меню и его настройка, кнопка «Пуск», логотип, кнопки внизу, поиск",
-          "hintEn": "the menu look and its settings, the Start button, the logo, the buttons along the bottom, search",
-          "blocks": [
-            "bar/start-button",
+            "bar/layout",
+            "bar/taskbar-screens",
             "bar/start-avatar-fine",
-            "bar/logo",
-            "deskmenu/start-buttons"
-          ],
-          "more": [
+            "deskmenu/start-buttons",
             "bar/start-search",
-            "bar/start-meta"
-          ],
-          "links": [
-            "taskbar"
-          ],
-          "preview": {
-            "scene": "StartMenu",
-            "key": "bar.startStyle"
-          }
-        },
-        {
-          "id": "deskmenu",
-          "ru": "Меню правой кнопки",
-          "en": "Right-click menu",
-          "icon": "grid",
-          "hintRu": "меню стола, панели, окна и виджета, кольцо на средней кнопке",
-          "hintEn": "the desktop's, the bar's, a window's and a widget's menu, the middle button's ring",
-          "blocks": [
-            "deskmenu/targets",
-            "deskmenu/ring"
-          ],
-          "more": [
-            "deskmenu/look",
-            "deskmenu/plugins",
-            "deskmenu/your-own-entries"
-          ],
-          "links": [
-            "start"
+            "bar/start-meta",
+            "bar/sidebar-experimental",
+            "bar/taskbar-other"
           ]
         },
         {
           "id": "widgets",
-          "ru": "Виджеты",
-          "en": "Widgets",
-          "icon": "layers",
-          "hintRu": "часы, визуализатор и другие на столе",
-          "hintEn": "clocks, the visualizer and more on the desktop",
+          "ru": "Виджеты и Нимб",
+          "en": "Widgets & Halo",
+          "icon": "sparkle",
+          "hintRu": "виджеты стола, Нимб, лирика и меню ПКМ",
+          "hintEn": "desktop widgets, Halo, lyrics and desktop menu",
           "blocks": [
             "widgets/add",
-            "widgets/unavailable",
             "widgets/on-desktop",
-            "widgets/behavior"
-          ],
-          "more": [
-            "widgets/discord"
-          ]
-        },
-        {
-          "id": "lyrics",
-          "ru": "Лирика",
-          "en": "Lyrics",
-          "icon": "music",
-          "hintRu": "текст песни на экране: где, откуда, яркость",
-          "hintEn": "song lyrics on screen: where, from where, brightness",
-          "blocks": [
-            "lyrics/display",
-            "lyrics/current"
-          ],
-          "more": [
-            "lyrics/brightness-follows-volume",
-            "lyrics/sources",
-            "lyrics/search-by-title",
-            "lyrics/song-lyrics"
-          ]
-        },
-        {
-          "id": "halo",
-          "ru": "Нимб",
-          "en": "Halo",
-          "icon": "sparkle",
-          "hintRu": "музыка, таймеры, загрузки, уведомления и кнопки",
-          "hintEn": "music, timers, downloads, notifications and buttons",
-          "blocks": [
+            "widgets/behavior",
             "halo/main",
             "halo/show"
           ],
           "more": [
+            "widgets/unavailable",
+            "widgets/discord",
             "halo/show-more",
             "halo/rest",
             "halo/look",
-            "halo/buttons"
+            "halo/buttons",
+            "lyrics/display",
+            "lyrics/current",
+            "lyrics/sources",
+            "deskmenu/targets",
+            "deskmenu/ring",
+            "deskmenu/look"
           ]
         },
         {
           "id": "lock",
-          "ru": "Экран блокировки",
-          "en": "Lock screen",
+          "ru": "Блокировка и SDDM",
+          "en": "Lock & Login",
           "icon": "lock",
-          "hintRu": "блокировка, экран входа, заставка, загрузка",
-          "hintEn": "the lock screen, the login screen, the screensaver, boot",
+          "hintRu": "экран блокировки, заставка и экран входа",
+          "hintEn": "lock screen, screensaver and SDDM login",
           "blocks": [
             "lock/lock-screen",
             "lock/lock-details",
@@ -746,190 +181,323 @@
           "more": [
             "lock/lock-stream",
             "y2k/loading-screen"
+          ]
+        },
+        {
+          "id": "fonts",
+          "ru": "Шрифты и курсор",
+          "en": "Fonts & cursor",
+          "icon": "cursor",
+          "hintRu": "шрифты интерфейса и пиксельные курсоры",
+          "hintEn": "interface fonts and pixel cursors",
+          "blocks": [
+            "fonts/presets",
+            "fonts/interface",
+            "cursor/pixel-themes",
+            "cursor/size-compatibility"
           ],
-          "links": [
-            "power:idle-screen"
+          "more": [
+            "fonts/pixel-fonts",
+            "cursor/camera",
+            "y2k/glitter"
           ]
         }
       ]
     },
     {
       "id": "windows",
-      "ru": "Окна и столы",
-      "en": "Windows and desks",
+      "ru": "Экраны и окна",
+      "en": "Display & windows",
       "icon": "window",
       "tint": "#13a596",
-      "hintRu": "окна, Alt+Tab, анимации, рабочие столы",
-      "hintEn": "windows, Alt+Tab, animations, desks",
       "pages": [
         {
-          "id": "windows",
-          "ru": "Окна",
-          "en": "Windows",
-          "icon": "window",
-          "hintRu": "Desktop или Лента, рамки и углы, отступы, ширина новых окон",
-          "hintEn": "Desktop or Strip, frames and corners, gaps, new windows' width",
+          "id": "display",
+          "ru": "Экраны",
+          "en": "Displays",
+          "icon": "monitor",
+          "hintRu": "расположение, частота, масштаб и яркость",
+          "hintEn": "arrangement, refresh rate, scale and brightness",
           "blocks": [
-            "windows/floating",
-            "windows/frames",
-            "windows/window-places",
-            "windows/background-apps",
-            "windows/layout",
-            "windows/window-widths",
-            "windows/window-decorations",
-            "windows/umbriel-effects",
-            "windows/umbriel-tuning",
-            "windows/umbriel-rules",
-            "windows/umbriel-tools",
-            "windows/@"
+            "monitor/arrangement",
+            "monitor/output",
+            "monitor/brightness-colour",
+            "laptop/backlight",
+            "monitor/@"
           ],
           "more": [
-            "windows/cobweb"
-          ],
-          "links": [
-            "alttab",
-            "workspaces"
+            "monitor/main-screen",
+            "laptop/tablet"
           ]
         },
         {
-          "id": "alttab",
-          "ru": "Alt+Tab",
-          "en": "Alt+Tab",
+          "id": "windows",
+          "ru": "Окна и Alt+Tab",
+          "en": "Windows & Alt+Tab",
           "icon": "window",
-          "hintRu": "какие окна, подписи, задержка",
-          "hintEn": "which windows, labels, delay",
+          "hintRu": "эффекты Umbriel, рамки, тайлинг и Alt+Tab",
+          "hintEn": "Umbriel FX, borders, tiling and Alt+Tab",
           "blocks": [
+            "windows/umbriel-effects",
+            "windows/umbriel-tuning",
+            "windows/frames",
+            "windows/floating",
             "windows/alt-tab"
+          ],
+          "more": [
+            "windows/layout",
+            "windows/window-widths",
+            "windows/window-decorations",
+            "windows/window-places",
+            "windows/background-apps",
+            "windows/umbriel-rules",
+            "windows/umbriel-tools",
+            "windows/@"
           ]
         },
         {
           "id": "animations",
-          "ru": "Анимации",
-          "en": "Animations",
+          "ru": "Анимации и столы",
+          "en": "Motion & workspaces",
           "icon": "sparkle",
-          "hintRu": "как открываются окна и переключаются столы",
-          "hintEn": "how windows open and desks switch",
+          "hintRu": "плавность, переходы и рабочие столы",
+          "hintEn": "motion level, window transitions and workspaces",
           "blocks": [
             "appearance/motion",
             "windows/window-animations",
-            "workspaces/switch-animation"
-          ],
-          "links": []
-        },
-        {
-          "id": "workspaces",
-          "ru": "Рабочие столы",
-          "en": "Desks",
-          "icon": "grid",
-          "hintRu": "имена, значок стола, подсказка при смене",
-          "hintEn": "names, the desk icon, the hint when switching",
-          "blocks": [
-            "workspaces/names",
-            "workspaces/desk-sprite-animation"
+            "workspaces/switch-animation",
+            "workspaces/names"
           ],
           "more": [
-            "workspaces/workspace-switching"
+            "workspaces/workspace-switching",
+            "workspaces/desk-sprite-animation"
+          ]
+        },
+        {
+          "id": "capture",
+          "ru": "Снимки, запись и Стрим",
+          "en": "Capture & Stream",
+          "icon": "camera",
+          "hintRu": "скриншоты, запись экрана, приватность и OBS",
+          "hintEn": "screenshots, screen recording, stream privacy and OBS",
+          "blocks": [
+            "capture/shots",
+            "capture/recording",
+            "y2k/stream-mode",
+            "y2k/stream-privacy"
           ],
-          "links": [
-            "taskbar"
+          "more": [
+            "capture/circle",
+            "capture/shots-more",
+            "capture/recording-more",
+            "capture/skin",
+            "y2k/stream-mode-more",
+            "obs/obs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "system",
+      "ru": "Система и звук",
+      "en": "System & sound",
+      "icon": "chip",
+      "tint": "#2f7de8",
+      "pages": [
+        {
+          "id": "sound",
+          "ru": "Звук и ритм",
+          "en": "Sound & rhythm",
+          "icon": "speaker",
+          "hintRu": "вывод, микрофон, системные звуки и ритм",
+          "hintEn": "output, mic, system SFX and audio rhythm",
+          "blocks": [
+            "sound/output",
+            "sound/input",
+            "sound/applications",
+            "sfx/general"
+          ],
+          "more": [
+            "sound/osd",
+            "sfx/mouse-keyboard",
+            "sfx/system-events",
+            "sfx/your-own-sounds",
+            "wallpaper/scene-rhythm",
+            "halo/bass",
+            "windows/kick",
+            "lyrics/beat",
+            "rhythm/hearing"
+          ]
+        },
+        {
+          "id": "notifications",
+          "ru": "Уведомления",
+          "en": "Notifications",
+          "icon": "bell",
+          "hintRu": "тишина, поведение и история уведомлений",
+          "hintEn": "DND, popup behavior and history",
+          "blocks": [
+            "notifications/behavior"
+          ],
+          "more": [
+            "notifications/history"
+          ]
+        },
+        {
+          "id": "power",
+          "ru": "Питание и батарея",
+          "en": "Power & battery",
+          "icon": "battery",
+          "hintRu": "профили питания, батарея, сон и заставка",
+          "hintEn": "power profiles, battery, sleep and idle",
+          "blocks": [
+            "battery/status",
+            "battery/eco",
+            "laptop/power-idle",
+            "system/power",
+            "lock/awake",
+            "lock/idle-screen"
+          ],
+          "more": [
+            "laptop/lid",
+            "laptop/gpu-power",
+            "battery/alerts",
+            "battery/charge-limit",
+            "system/games-background",
+            "lock/idle-aod"
+          ]
+        },
+        {
+          "id": "a11y",
+          "ru": "Доступность и время",
+          "en": "Accessibility & time",
+          "icon": "eye",
+          "hintRu": "масштаб, контраст и экранное время",
+          "hintEn": "UI size, contrast and screen time",
+          "blocks": [
+            "appearance/ui-size",
+            "accessibility/contrast",
+            "wellbeing/screen-time",
+            "wellbeing/breaks"
+          ],
+          "more": [
+            "wellbeing/limit",
+            "wellbeing/quiet",
+            "wellbeing/history",
+            "mouse/lens-at-pointer",
+            "cursor/shake-find-pointer",
+            "sound/voice-typing-voxtype"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "devices",
+      "ru": "Устройства и сеть",
+      "en": "Devices & network",
+      "icon": "wifi",
+      "tint": "#3a86ff",
+      "pages": [
+        {
+          "id": "network",
+          "ru": "Сеть и обмен",
+          "en": "Network & Share",
+          "icon": "wifi",
+          "hintRu": "Wi-Fi, проводная сеть и Отправить рядом",
+          "hintEn": "Wi-Fi, ethernet and Quick Share",
+          "blocks": [
+            "network",
+            "quickShare/receive",
+            "quickShare/trusted"
+          ]
+        },
+        {
+          "id": "bluetooth",
+          "ru": "Bluetooth",
+          "en": "Bluetooth",
+          "icon": "bluetooth",
+          "hintRu": "наушники, устройства и сопряжение",
+          "hintEn": "audio, devices and pairing",
+          "blocks": [
+            "bluetooth"
+          ]
+        },
+        {
+          "id": "mouse",
+          "ru": "Мышь и тачпад",
+          "en": "Mouse & touchpad",
+          "icon": "mouse",
+          "hintRu": "скорость, жесты, игровая мышь и заряд",
+          "hintEn": "pointer speed, gestures, gaming mouse and battery",
+          "blocks": [
+            "mouse/mouse",
+            "touchpad/touchpad",
+            "touchpad/gestures",
+            "mouse/@"
+          ],
+          "more": [
+            "touchpad/touchpad-more",
+            "mouse/games",
+            "driver/devices",
+            "driver/mouse",
+            "peripherals/devices",
+            "peripherals/look"
+          ]
+        },
+        {
+          "id": "keyboard",
+          "ru": "Клавиатура и хоткеи",
+          "en": "Keyboard & shortcuts",
+          "icon": "keyboard",
+          "hintRu": "раскладки, буфер обмена, хоткеи и геймпад",
+          "hintEn": "layouts, clipboard, shortcuts and controller",
+          "blocks": [
+            "keyboard/keyboard-layouts",
+            "keyboard/clipboard",
+            "shortcuts/keysheet",
+            "shortcuts/global-shortcuts",
+            "keyboard/@"
+          ],
+          "more": [
+            "shortcuts/new-shortcut",
+            "shortcuts/all-shortcuts",
+            "keyboard/key-repeat",
+            "sound/keyboard-osd",
+            "laptop/laptop-keys",
+            "spell/check",
+            "spell/installed",
+            "gamepad/controller"
           ]
         }
       ]
     },
     {
       "id": "apps",
-      "ru": "Приложения",
-      "en": "Apps",
+      "ru": "Приложения и ОС",
+      "en": "Apps & OS",
       "icon": "package",
       "tint": "#5b6b80",
-      "hintRu": "по умолчанию, диспетчер задач, плагины",
-      "hintEn": "defaults, the task manager, plugins",
       "pages": [
         {
           "id": "defaults",
-          "ru": "По умолчанию",
-          "en": "Default apps",
-          "icon": "star",
-          "hintRu": "браузер, файлы, терминал и другие",
-          "hintEn": "browser, files, terminal and more",
+          "ru": "Приложения и автозапуск",
+          "en": "Apps & autostart",
+          "icon": "package",
+          "hintRu": "программы по умолчанию, автозапуск и пакеты",
+          "hintEn": "default apps, autostart and installed programs",
           "blocks": [
             "defaults/defaults",
-            "defaults/files-strata",
+            "autostart/apps",
+            "autostart/add",
             "defaults/@"
           ],
           "more": [
+            "defaults/files-strata",
             "defaults/files-nautilus",
-            "system/programs"
-          ]
-        },
-        {
-          "id": "autostart",
-          "ru": "Автозапуск",
-          "en": "Autostart",
-          "icon": "bolt",
-          "hintRu": "программы, которые запускаются при входе",
-          "hintEn": "apps that start when you log in",
-          "blocks": [
-            "autostart/apps",
-            "autostart/add"
-          ],
-          "more": [
-            "autostart/system"
-          ]
-        },
-        {
-          "id": "programs",
-          "ru": "Программы",
-          "en": "Programs",
-          "icon": "package",
-          "hintRu": "что установлено, удалить лишнее, очистка системы",
-          "hintEn": "what is installed, remove what you don't need, clean the system up",
-          "blocks": [
+            "programs/installed",
             "programs/bloat",
-            "programs/installed"
-          ]
-        },
-        {
-          "id": "care",
-          "ru": "Обслуживание",
-          "en": "Maintenance",
-          "icon": "sparkle",
-          "hintRu": "проверить компьютер и убрать безопасное",
-          "hintEn": "check the computer and clean what is safe",
-          "blocks": [
-            "care/main",
-            "care/clean",
-            "care/games",
-            "care/helper"
-          ],
-          "links": [
-            "power:games-background"
-          ]
-        },
-        {
-          "id": "vault",
-          "ru": "Пароли",
-          "en": "Passwords",
-          "icon": "lock",
-          "hintRu": "Bitwarden и 1Password в лаунчере",
-          "hintEn": "Bitwarden and 1Password in the launcher",
-          "blocks": [
-            "vault/managers",
-            "vault/launcher"
-          ],
-          "more": [
-            "vault/safety"
-          ]
-        },
-        {
-          "id": "taskmanager",
-          "ru": "Диспетчер задач",
-          "en": "Task manager",
-          "icon": "gauge",
-          "hintRu": "какая программа и где открывается",
-          "hintEn": "which program and where it opens",
-          "blocks": [
-            "system/task-manager"
+            "autostart/system",
+            "system/programs"
           ]
         },
         {
@@ -937,8 +505,8 @@
           "ru": "Плагины",
           "en": "Plugins",
           "icon": "plug",
-          "hintRu": "каталог, обновления, установленные",
-          "hintEn": "the catalog, updates, installed",
+          "hintRu": "каталог, установленные и доступные плагины",
+          "hintEn": "catalog, installed and available plugins",
           "blocks": [
             "plugins/@",
             "plugins/community",
@@ -948,231 +516,48 @@
           "more": [
             "plugins/removed",
             "plugins/new-plugin"
-          ],
-          "links": [
-            "studio"
           ]
         },
         {
-          "id": "studio",
-          "ru": "Мастер плагинов",
-          "en": "Plugin Studio",
-          "icon": "sparkle",
-          "hintRu": "плагин из описания словами",
-          "hintEn": "a plugin from a description in words",
+          "id": "care",
+          "ru": "Обслуживание",
+          "en": "Maintenance",
+          "icon": "gear",
+          "hintRu": "очистка, диспетчер задач и пароли",
+          "hintEn": "cleanup, task manager and password vault",
           "blocks": [
-            "studio"
-          ],
-          "developer": true
-        },
-        {
-          "id": "terminal",
-          "ru": "Приветствие терминала",
-          "en": "Terminal",
-          "icon": "terminal",
-          "hintRu": "картинка и анимация, когда открываешь терминал",
-          "hintEn": "the picture and animation when a terminal opens",
-          "blocks": [
-            "system/fastfetch"
-          ],
-          "links": [
-            "defaults",
-            "theme-glass:application-theme"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "stream",
-      "ru": "Стрим",
-      "en": "Stream",
-      "icon": "camera",
-      "tint": "#e0457a",
-      "hintRu": "стрим-режим, ангел на стриме, OBS",
-      "hintEn": "stream mode, the angel on stream, OBS",
-      "pages": [
-        {
-          "id": "stream",
-          "ru": "Стрим-режим",
-          "en": "Stream mode",
-          "icon": "camera",
-          "hintRu": "что прятать и глушить, пока идёт эфир; приватность",
-          "hintEn": "what to hide and mute while you're live; privacy",
-          "blocks": [
-            "y2k/stream-mode",
-            "y2k/stream-privacy"
+            "care/main",
+            "care/clean",
+            "system/task-manager",
+            "vault/managers"
           ],
           "more": [
-            "y2k/stream-mode-more"
-          ],
-          "links": [
-            "capture",
-            "obs"
-          ]
-        },
-        {
-          "id": "obs",
-          "ru": "OBS",
-          "en": "OBS",
-          "icon": "camera",
-          "hintRu": "подключение к OBS: состояние и порт",
-          "hintEn": "the link to OBS: status and port",
-          "blocks": [
-            "obs/obs"
-          ],
-          "links": [
-            "stream"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "a11y",
-      "ru": "Доступность",
-      "en": "Accessibility",
-      "icon": "eye",
-      "tint": "#0e95d6",
-      "hintRu": "размер, движение, контраст, лупа, голос",
-      "hintEn": "size, motion, contrast, magnifier, voice",
-      "pages": [
-        {
-          "id": "a11y",
-          "ru": "Доступность",
-          "en": "Accessibility",
-          "icon": "eye",
-          "hintRu": "размер, движение, контраст, лупа, курсор, голос",
-          "hintEn": "size, motion, contrast, magnifier, pointer, voice",
-          "blocks": [
-            "appearance/ui-size",
-            "accessibility/contrast",
-            "mouse/lens-at-pointer",
-            "cursor/shake-find-pointer",
-            "sound/voice-typing-voxtype"
-          ],
-          "links": [
-            "fonts",
-            "animations",
-            "animations:motion"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "angelos",
-      "ru": "О системе",
-      "en": "About",
-      "icon": "sparkle",
-      "tint": "#c77dff",
-      "hintRu": "обновления, о системе, поддержать, разработчикам",
-      "hintEn": "updates, about, support, developers",
-      "pages": [
-        {
-          "id": "updates",
-          "ru": "Обновления",
-          "en": "Updates",
-          "icon": "download",
-          "hintRu": "обновить MephistoOS, вернуть прежнюю версию",
-          "hintEn": "update MephistoOS, go back to the previous version",
-          "blocks": [
-            "updates/status",
-            "updates/what-s-new"
-          ],
-          "more": [
-            "updates/restored",
-            "updates/log"
+            "care/games",
+            "care/helper",
+            "vault/launcher",
+            "vault/safety"
           ]
         },
         {
           "id": "about",
-          "ru": "О системе",
-          "en": "About",
-          "icon": "info",
-          "hintRu": "этот компьютер, версия MephistoOS, сообщить о проблеме",
-          "hintEn": "this computer, the MephistoOS version, report a problem",
+          "ru": "О системе и обновления",
+          "en": "About & updates",
+          "icon": "sparkle",
+          "hintRu": "версия MephistoOS, обновления и отладка",
+          "hintEn": "MephistoOS version, updates and developer options",
           "blocks": [
             "system/this-computer",
             "system/about",
+            "updates/status",
+            "updates/what-s-new"
+          ],
+          "more": [
             "system/memory",
-            "system/report-problem"
-          ],
-          "more": [
-            "system/your-setup"
-          ]
-        },
-        {
-          "id": "sponsor",
-          "ru": "Поддержать",
-          "en": "Support",
-          "icon": "heart",
-          "hintRu": "задонатить и стена спонсоров",
-          "hintEn": "donate, and the sponsor wall",
-          "blocks": [
-            "sponsor/donate",
-            "sponsor/wall"
-          ]
-        },
-        {
-          "id": "telemetry",
-          "ru": "Телеметрия",
-          "en": "Telemetry",
-          "icon": "chip",
-          "hintRu": "отправлять ли автору версии и железо, и что именно уходит",
-          "hintEn": "whether versions and hardware go to the author, and exactly what goes",
-          "blocks": [
-            "sponsor/telemetry"
-          ]
-        },
-        {
-          "id": "developer",
-          "ru": "Для разработчиков",
-          "en": "For developers",
-          "icon": "chip",
-          "hintRu": "режим разработчика, отрисовка, инструменты игры",
-          "hintEn": "developer mode, rendering, the game's tools",
-          "blocks": [
-            "system/development"
-          ],
-          "more": [
+            "system/your-setup",
+            "updates/log",
+            "system/development",
             "system/rendering"
           ]
-        }
-      ]
-    },
-    {
-      "id": "author",
-      "ru": "Автор",
-      "en": "Author",
-      "icon": "lock",
-      "tint": "#8e8e93",
-      "hintRu": "публикация и редакторы (только автору)",
-      "hintEn": "publishing and editors (the author only)",
-      "pages": [
-        {
-          "id": "debug",
-          "ru": "Отладка",
-          "en": "Debug",
-          "icon": "chip",
-          "hintRu": "метеорит вручную, ночь, звуки обоев, проверки",
-          "hintEn": "the meteor by hand, the night, wallpaper sounds, checks",
-          "blocks": [
-            "debug/meteor",
-            "debug/night",
-            "debug/sound",
-            "debug/tools"
-          ],
-          "owner": true
-        },
-        {
-          "id": "dotfiles",
-          "ru": "Публикация",
-          "en": "Publishing",
-          "icon": "package",
-          "hintRu": "выкатить обновление, обои релиза",
-          "hintEn": "ship an update, release wallpapers",
-          "blocks": [
-            "@owner/DotfilesPage.qml"
-          ],
-          "owner": true
         }
       ]
     }
@@ -1190,8 +575,8 @@
       "speedtest": "network",
       "window-visibility-indicator": "windows",
       "emoji-picker": "keyboard",
-      "web-search": "start",
-      "community-search": "start",
+      "web-search": "taskbar",
+      "community-search": "taskbar",
       "pixel-blinds": "wallpaper"
     }
   },
@@ -1217,9 +602,7 @@
     "dlcMore": {
       "page": "account"
     },
-    "developer": {
-      "page": "developer"
-    },
+    "developer": "about",
     "uisize": {
       "page": "a11y",
       "to": "appearance/ui-size"
@@ -1246,6 +629,41 @@
     },
     "lab": {
       "page": "developer"
-    }
+    },
+    "presets": "theme",
+    "wallpaper-scene": "wallpaper",
+    "theme-glass": "theme",
+    "cursor": "fonts",
+    "taskbar-windows": "taskbar",
+    "start": "taskbar",
+    "deskmenu": "widgets",
+    "lyrics": "widgets",
+    "halo": "widgets",
+    "alttab": "windows",
+    "workspaces": "animations",
+    "sfx": "sound",
+    "rhythm": "sound",
+    "battery": "power",
+    "wellbeing": "a11y",
+    "quickshare": "network",
+    "touchpad": "mouse",
+    "driver": "mouse",
+    "peripherals": "mouse",
+    "shortcuts": "keyboard",
+    "spell": "keyboard",
+    "gamepad": "keyboard",
+    "autostart": "defaults",
+    "programs": "defaults",
+    "vault": "care",
+    "taskmanager": "care",
+    "stream": "capture",
+    "obs": "capture",
+    "updates": "about",
+    "sponsor": "about",
+    "telemetry": "about",
+    "terminal": "about",
+    "studio": "plugins",
+    "debug": "about",
+    "dotfiles": "about"
   }
 }

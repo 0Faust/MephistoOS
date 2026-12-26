@@ -28,7 +28,7 @@ CatPage {
         icon: "bolt"
         CatNote {
             present: Autostart.loaded && !Autostart.works
-            text: I18n.t("Эта сессия не запускает автозапуск сама (niri стартовал не через niri-session). Записи сохранятся и заработают при обычном входе.", "This session doesn't start autostart entries itself (niri wasn't started through niri-session). The entries are kept and will work after a normal login.")
+            text: I18n.t("Эта сессия не запускает автозапуск сама (Umbriel стартовал не через mephistoos-session). Записи сохранятся и заработают при обычном входе.", "This session doesn't start autostart entries itself (Umbriel wasn't started through mephistoos-session). The entries are kept and will work after a normal login.")
         }
         CatNote {
             present: Autostart.error !== ""

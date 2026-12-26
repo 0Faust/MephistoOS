@@ -790,7 +790,7 @@ CatPage {
         title: "MephistoOS"
         icon: "heart"
         CatNote {
-            text: I18n.t("MephistoOS — пиксельная оболочка на Quickshell для niri. Конфиг: ", "MephistoOS is a pixel shell built with Quickshell for niri. Config: ") + Quickshell.shellDir + I18n.t(", настройки: ", ", settings: ") + Config.dir
+            text: I18n.t("MephistoOS — пиксельная оболочка на Quickshell для Umbriel. Конфиг: ", "MephistoOS is a pixel shell built with Quickshell for Umbriel. Config: ") + Quickshell.shellDir + I18n.t(", настройки: ", ", settings: ") + Config.dir
             dim: true
         }
         CatButton {

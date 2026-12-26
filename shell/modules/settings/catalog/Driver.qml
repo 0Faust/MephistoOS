@@ -245,7 +245,7 @@ CatPage {
                     visible: bad.modelData.problems.length > 6
                     kind: "tiny"
                     dim: true
-                    text: I18n.t("…и ещё ", "…and ") + (bad.modelData.problems.length - 6) + I18n.t("; все — `angelos devices check ФАЙЛ`", " more; all of them: `angelos devices check FILE`")
+                    text: I18n.t("…и ещё ", "…and ") + (bad.modelData.problems.length - 6) + I18n.t("; все — `mephisto devices check ФАЙЛ`", " more; all of them: `mephisto devices check FILE`")
                 }
             }
         }

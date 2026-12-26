@@ -35,7 +35,6 @@ CatPage {
         name: "arrangement"
         title: I18n.t("Расположение", "Arrangement")
         icon: "monitor"
-        outlined: false
         present: page.outputCount > 0
         CatCustom {
             wide: true
@@ -180,7 +179,6 @@ CatPage {
         name: "output"
         title: page.selected + (page.o ? "  ·  " + (page.o.make || "") + " " + (page.o.model || "") : "")
         icon: "gear"
-        outlined: false
         present: !!page.d
         CatToggle {
             label: I18n.t("Включён", "Enabled")
@@ -278,7 +276,6 @@ CatPage {
         name: "brightness-colour"
         title: I18n.t("Яркость и цвет", "Brightness and colour")
         icon: "sun"
-        outlined: false
         CatNote {
             textKind: "tiny"
             dim: true
@@ -471,7 +468,7 @@ CatPage {
         CatNote {
             textKind: "tiny"
             dim: !Outputs.primaryLog.startsWith("niri: ")
-            text: Outputs.primaryLog || (Outputs.niriFocused.length ? I18n.t("niri при входе фокусирует: ", "niri focuses at login: ") + Outputs.niriFocused.join(", ") : I18n.t("niri при входе фокусирует первый экран (focus-at-startup не задан)", "niri focuses the first screen at login (no focus-at-startup)"))
+            text: Outputs.primaryLog || (Outputs.niriFocused.length ? I18n.t("Umbriel при входе фокусирует: ", "Umbriel focuses at login: ") + Outputs.niriFocused.join(", ") : I18n.t("Umbriel при входе фокусирует первый экран (focus-at-startup не задан)", "Umbriel focuses the first screen at login (no focus-at-startup)"))
         }
         CatNote {
             textKind: "tiny"

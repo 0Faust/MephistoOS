@@ -62,7 +62,7 @@ CatPage {
     }
     CatGroup {
         name: "skin"
-        wide: Theme.relic
+        wide: true
         title: I18n.t("Скин рабочего стола", "Desktop skin")
         icon: "window"
         CatCustom {
@@ -153,8 +153,9 @@ CatPage {
         CatCustom {
             wide: true
             CatBox {
-                Row {
-                    spacing: Theme.u * 4
+                Flow {
+                    width: parent.width
+                    spacing: Theme.u * 3
                     PxButton {
                         text: I18n.t("Создать из обоев", "Generate from wallpaper")
                         icon: "image"
@@ -162,7 +163,7 @@ CatPage {
                         onClicked: PaletteGenerator.generate()
                     }
                     PxField {
-                        width: Theme.u * 75
+                        width: Math.min(Theme.u * 56, parent.width)
                         visible: Config.appearance.flavor === "wallpaper"
                         text: Config.appearance.customAccent
                         placeholder: "#c77dff"
@@ -236,8 +237,9 @@ CatPage {
             CatBox {
                 // the palette screen's wallpaper with the area on it (drawn with the mouse in "custom")
                 // and the area's own colours beside it, read live by ColorQuantizer: a click takes one
-                Row {
+                Flow {
                     id: areaView
+                    width: parent.width
                     visible: Config.appearance.flavor === "wallpaper"
                     spacing: Theme.u * 4
                     readonly property string picture: PaletteGenerator.wallpaper ? Wallpapers.display(PaletteGenerator.wallpaper) : ""
@@ -318,7 +320,7 @@ CatPage {
                     }
                     Column {
                         spacing: Theme.u * 2
-                        width: Math.max(Theme.u * 60, areaRow.width - thumbBox.width - Theme.u * 4)
+                        width: areaRow.width - thumbBox.width - Theme.u * 4 >= Theme.u * 55 ? areaRow.width - thumbBox.width - Theme.u * 4 : areaRow.width
                         PxText {
                             text: Config.appearance.paletteArea === "custom" ? I18n.t("Нарисуй рамку на картинке. Цвета области:", "Draw a frame on the picture. The area's colours:") : I18n.t("Цвета области:", "The area's colours:")
                             kind: "tiny"
@@ -473,7 +475,7 @@ CatPage {
             // D4: the way into a circle at this level — the jolt, the slow dark, or a cut
             preview: "CircleFx"
             label: I18n.t("Анимации", "Animations")
-            hint: Motion.level === "off" ? I18n.t("всё стоит: анимации оболочки, niri и Ада выключены, рай ⇄ ад меняются сразу; ангел и демоница только тихо дышат. Режим оптимизации", "Everything stands still: the shell's, niri's and hell's animations are off, heaven ⇄ hell switch at once; the angel and the demon only breathe quietly. The optimisation mode") : Motion.level === "calm" ? I18n.t("без вспышек, тряски экрана и резких звуков: лучи ангела и тряска не появляются, переходы между кругами медленнее и тише, буквы реплик не дрожат", "No flashes, screen shaking or sudden loud sounds: no angel rays or shaking, hell's transitions are slower and quieter, the letters of her lines don't tremble") : I18n.t("всё как задумано; отдельные анимации — в своих разделах", "Everything as designed; single animations live in their own sections")
+            hint: Motion.level === "off" ? I18n.t("всё стоит: анимации оболочки, Umbriel и Ада выключены, рай ⇄ ад меняются сразу; ангел и демоница только тихо дышат. Режим оптимизации", "Everything stands still: the shell's, Umbriel's and hell's animations are off, heaven ⇄ hell switch at once; the angel and the demon only breathe quietly. The optimisation mode") : Motion.level === "calm" ? I18n.t("без вспышек, тряски экрана и резких звуков: лучи ангела и тряска не появляются, переходы между кругами медленнее и тише, буквы реплик не дрожат", "No flashes, screen shaking or sudden loud sounds: no angel rays or shaking, hell's transitions are slower and quieter, the letters of her lines don't tremble") : I18n.t("всё как задумано; отдельные анимации — в своих разделах", "Everything as designed; single animations live in their own sections")
             model: [
                 {
                     "label": I18n.t("Полное", "Full"),

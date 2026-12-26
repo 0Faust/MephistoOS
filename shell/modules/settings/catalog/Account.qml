@@ -117,7 +117,7 @@ CatPage {
     CatGroup {
         name: "you"
         title: I18n.t("Ты", "You")
-        icon: "heart"
+        icon: "star"
         CatCustom {
             wide: true
             CatBox {
@@ -142,7 +142,7 @@ CatPage {
                         PxIcon {
                             visible: pic.status !== Image.Ready
                             anchors.centerIn: parent
-                            name: "heart"
+                            name: "sparkle"
                             fill: "#ffffff"
                             pixel: Theme.u * 2
                         }
@@ -177,7 +177,7 @@ CatPage {
                             wrapMode: Text.Wrap
                             kind: "tiny"
                             dim: true
-                            text: Config.bar.avatar ? I18n.t("копия лежит в ~/.local/share/mephistoos", "a copy is kept in ~/.local/share/mephistoos") : StartPrefs.systemAvatar ? I18n.t("сейчас — картинка системы", "now the system's picture") : I18n.t("пока сердечко", "a heart for now")
+                            text: Config.bar.avatar ? I18n.t("копия лежит в ~/.local/share/mephistoos", "a copy is kept in ~/.local/share/mephistoos") : StartPrefs.systemAvatar ? I18n.t("сейчас — картинка системы", "now the system's picture") : I18n.t("знак MephistoOS", "MephistoOS sigil")
                         }
                         PxText {
                             width: page.innerWidth - face.width - Theme.u * 30
@@ -303,7 +303,7 @@ CatPage {
         icon: "phone"
         CatToggle {
             label: I18n.t("Окно телефона", "The phone's window")
-            hint: I18n.t("Уведомления и сообщения телефона, его экран и приложения окнами, камера и микрофон — через KDE Connect и отладку по Wi-Fi. Открыть: поиск «Телефон» или angelos phonelink", "The phone's notifications and messages, its screen and apps as windows, its camera and mic — through KDE Connect and wireless debugging. Open: search «Phone» or angelos phonelink")
+            hint: I18n.t("Уведомления и сообщения телефона, его экран и приложения окнами, камера и микрофон — через KDE Connect и отладку по Wi-Fi. Открыть: поиск «Телефон» или mephisto phonelink", "The phone's notifications and messages, its screen and apps as windows, its camera and mic — through KDE Connect and wireless debugging. Open: search «Phone» or mephisto phonelink")
             checked: Config.system.phoneLink !== false
             onToggled: v => Config.system.phoneLink = v
         }
@@ -320,6 +320,7 @@ CatPage {
         name: "recovery"
         title: I18n.t("Восстановление", "Recovery")
         icon: "refresh"
+        wide: true
         CatNote {
             dim: true
             text: I18n.t("Прогресс игры и все настройки — в приватном репозитории GitHub или файле. Вернуть — одной кнопкой.", "Game progress and every setting, in a private GitHub repo or a file. One button brings them back.")
@@ -388,7 +389,7 @@ CatPage {
                         spacing: Theme.u * 2
                         PxButton {
                             compact: true
-                            icon: "save"
+                            icon: "download"
                             text: I18n.t("Создать бэкап", "Create backup")
                             enabled: !backupRunProc.running
                             onClicked: page.runLocalBackup(["create"])
@@ -422,11 +423,14 @@ CatPage {
                                 width: parent.width
                                 spacing: Theme.u * 2
                                 PxText {
+                                    width: Math.max(0, parent.width - restoreArchiveBtn.width - parent.spacing)
                                     anchors.verticalCenter: parent.verticalCenter
+                                    elide: Text.ElideMiddle
                                     text: b.mtime + "  ·  " + b.name + " (" + b.size_kb + " KB)"
                                     kind: "tiny"
                                 }
                                 PxButton {
+                                    id: restoreArchiveBtn
                                     compact: true
                                     text: I18n.t("Восстановить", "Restore")
                                     enabled: !backupRunProc.running

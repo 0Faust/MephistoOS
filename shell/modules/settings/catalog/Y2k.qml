@@ -442,13 +442,13 @@ CatPage {
         }
         CatCustom {
             label: I18n.t("Окно для OBS", "Window for OBS")
-            hint: (!StreamAngel.niriKeys ? I18n.t("нужна клавиша ниже: с ней niri прячет это окно с экрана. ", "Needs the key below: with it niri keeps the window off your screen. ") : StreamAngel.castOpen ? (Niri.castWindowId >= 0 ? I18n.t("открыто. ", "Open. ") : I18n.t("открывается… ", "Opening… ")) : I18n.t("откроется, когда запустится OBS. ", "Opens when OBS starts. ")) + I18n.t("Один раз в OBS: Источники → + → «Захват окна (PipeWire)» → «MephistoOS · ангел для OBS», поверх панели. Фон прозрачный.", "Once in OBS: Sources → + → Window Capture (PipeWire) → «MephistoOS · ангел для OBS», over the bar. The background is see-through.")
+            hint: (!StreamAngel.niriKeys ? I18n.t("нужна клавиша ниже: с ней Umbriel прячет это окно с экрана. ", "Needs the key below: with it Umbriel keeps the window off your screen. ") : StreamAngel.castOpen ? (Niri.castWindowId >= 0 ? I18n.t("открыто. ", "Open. ") : I18n.t("открывается… ", "Opening… ")) : I18n.t("откроется, когда запустится OBS. ", "Opens when OBS starts. ")) + I18n.t("Один раз в OBS: Источники → + → «Захват окна (PipeWire)» → «MephistoOS · ангел для OBS», поверх панели. Фон прозрачный.", "Once in OBS: Sources → + → Window Capture (PipeWire) → «MephistoOS · ангел для OBS», over the bar. The background is see-through.")
             CatBox {
             }
         }
         CatToggle {
             label: I18n.t("Клавиша Win+Alt+A", "Win+Alt+A key")
-            hint: I18n.t("прячет её и возвращает, работает и в полноэкранной игре; заодно правило niri для окна OBS", "Hides her and brings her back, in fullscreen games too; also niri's rule for the OBS window")
+            hint: I18n.t("прячет её и возвращает, работает и в полноэкранной игре; заодно правило Umbriel для окна OBS", "Hides her and brings her back, in fullscreen games too; also Umbriel's rule for the OBS window")
             checked: Config.stream.streamerKeys !== false
             onToggled: c => Config.stream.streamerKeys = c
         }
@@ -841,7 +841,7 @@ CatPage {
         }
         CatButton {
             label: I18n.t("Портал", "Portal")
-            hint: Angel.portalOpen ? I18n.t("открыт: в ад и обратно — когда захочешь, без мольб и бросков (ещё — в её меню и `angelos helper portal`); адские настройки — в аду", "Open: to hell and back whenever you like, no begging and no throwing (also in her menu and `angelos helper portal`); hell's settings are in hell") : I18n.t("откроется, когда ангел трижды вернётся из ада. Возвращений: ", "Opens once the angel has come back from hell three times. Comebacks: ") + Math.min(Angel.returns, Angel.returnsNeeded) + "/" + Angel.returnsNeeded
+            hint: Angel.portalOpen ? I18n.t("открыт: в ад и обратно — когда захочешь, без мольб и бросков (ещё — в её меню и `mephisto helper portal`); адские настройки — в аду", "Open: to hell and back whenever you like, no begging and no throwing (also in her menu and `mephisto helper portal`); hell's settings are in hell") : I18n.t("откроется, когда ангел трижды вернётся из ада. Возвращений: ", "Opens once the angel has come back from hell three times. Comebacks: ") + Math.min(Angel.returns, Angel.returnsNeeded) + "/" + Angel.returnsNeeded
             enabled: Angel.portalOpen && !Angel.transition
             icon: Angel.portalOpen ? "sparkle" : "lock"
             accent: Angel.portalOpen

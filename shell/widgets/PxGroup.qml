@@ -207,7 +207,7 @@ Item {
         PxIcon {
             id: headingIcon
             visible: root.icon !== ""
-            name: root.icon || "heart"
+            name: root.icon || "sparkle"
             anchors.verticalCenter: parent.verticalCenter
             pixel: root.classic || root.angel ? Math.max(1, Theme.u - 1) : Theme.u
             ink: root.p5 ? Theme.p5AccentInk : root.angel ? Theme.accent2 : Theme.toneOf(root.settingsSkin, "textDim")
@@ -216,7 +216,9 @@ Item {
             width: root.pixelLayout ? Math.min(implicitWidth, Math.max(0, col.width
                 - (headingIcon.visible ? headingIcon.width + head.spacing : 0)
                 - (headingStar.visible ? headingStar.width + head.spacing : 0))) : implicitWidth
-            wrapMode: root.pixelLayout ? Text.Wrap : Text.NoWrap
+            wrapMode: Text.NoWrap
+            elide: Text.ElideRight
+            maximumLineCount: 1
             text: root.title
             kind: root.classic || root.fluent ? "body" : "title"
             font.pixelSize: script ? Theme.scriptPx(Math.max(basePx, Theme.sizeTiny + 2)) : p5Body ? Theme.p5BodyPx(basePx) : basePx

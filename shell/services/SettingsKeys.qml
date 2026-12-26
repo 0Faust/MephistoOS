@@ -81,7 +81,7 @@ Singleton {
 
     Process {
         id: proc
-        command: ["python3", Quickshell.shellDir + "/scripts/page-keys.py", Quickshell.shellDir + "/modules/settings/pages"]
+        command: ["python3", Quickshell.shellDir + "/scripts/page-keys.py", Quickshell.shellDir + "/modules/settings/catalog"]
         stdout: StdioCollector {
             onStreamFinished: {
                 try {

@@ -94,39 +94,36 @@ const wordmarks = {
     windose: {
         scale: 1,
         rows: [
-            "................................................",
-            "................................................",
-            "............................xxxxxxxxxxxxxxxxxxx.",
-            "............................x##########x######xx",
-            ".xxxxxxxxxxxxxxxxxxxxxxxxxxxx#ww##oooo###wwww##x",
-            "xx#############x##############ww#owoooo#ww##ww#x",
-            "x##wwwww#wwwww###wwwww##wwww##ww#oooooo#ww#####x",
-            "x#ww##ww#ww##ww#ww##ww#ww##ww#ww#########wwww##x",
-            "x#ww##ww#ww##ww#ww##ww#wwwwww#ww#wwwwww#####ww#x",
-            "x#ww##ww#ww##ww#ww##ww#ww#####ww#wwwwww#ww##ww#x",
-            "x##wwwww#ww##ww##wwwww##wwwww#ww##wwww###wwww##x",
-            "xx##################ww#################x######xx",
-            ".xxxxxxxxxxxxxxx#wwwww#xxxxxxxxxxxxxxxxxxxxxxxx.",
-            "...............x#######x........................",
-            "...............xxxxxxxxx........................"
+            "xxxxxxxxxxx.............xxxxxx..xxxxxx.......xxxxxx.........xxxxxxxxxxxxxxxx.",
+            "x####x####x.............x####x..x####x.......x####x........xx######x#######xx",
+            "x#ww###ww#xxxxxxxxxxxxxxx#ww#xxxx#ww#xxxxxxxxx#ww#xxxxxxxxxx##oooo###wwwww##x",
+            "x#www#www#################ww###################ww##########x#owoooo#ww###ww#x",
+            "x#wwwwwww##wwwww##wwwwww##wwwwww##ww##wwwww##wwwwww##wwwww###oooooo#ww######x",
+            "x#ww#w#ww#ww###ww#ww###ww#ww###ww#ww#ww########ww###ww###ww##########wwwww##x",
+            "x#ww###ww#wwwwwww#ww#x#ww#ww#x#ww#ww##wwwww##x#ww#x#ww#x#ww##wwwwww######ww#x",
+            "x#ww#x#ww#ww######ww###ww#ww#x#ww#ww######ww#x#ww###ww###ww##wwwwww#ww###ww#x",
+            "x#ww#x#ww##wwwww##wwwwww##ww#x#ww#ww##wwwww##x##www##wwwww####wwww###wwwww##x",
+            "x####x############ww#########x##############xxx############xx######x#######xx",
+            "xxxxxxxxxxxxxxxxx#ww#xxxxxxxxxxxxxxxxxxxxxxxx.xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.",
+            "................x####x.......................................................",
+            "................xxxxxx......................................................."
         ]
     },
     chrome: {
         scale: 1,
         rows: [
-            "..................................................",
-            "...............................................w..",
-            "............................##########.######.wyw.",
-            "............................#ww##wwww###wwww##.w..",
-            ".#############.##############ww#ww##ww#ww##ww#....",
-            "##wwwww#wwwww###wwwww##wwww##ww#ww##ww#ww#####....",
-            "#ss##ss#ss##ss#ss##ss#ss##ss#ss#ss##ss##ssss##....",
-            "#gg##gg#gg##gg#gg##gg#gggggg#gg#gg##gg#####gg#....",
-            "#ss##ss#ss##ss#ss##ss#ss#####ss#ss##ss#ss##ss#....",
-            "##ppppp#pp##pp##ppppp##ppppp#pp##pppp###pppp##....",
-            ".##################pp#################.######.....",
-            "...............#ppppp#............................",
-            "...............#######............................"
+            "...............................................................................",
+            "####.####...............####....####.........####..........#######.#######..w..",
+            "#ww###ww#...............#ww#....#ww#.........#ww#.........##wwwww###wwwww##wyw.",
+            "#www#www#################ww###################ww###########ww###ww#ww###ww#.w..",
+            "#sssssss##sssss##ssssss##ssssss##ss##sssss##ssssss##sssss##ss#.#ss#ss######....",
+            "#gg#g#gg#gg###gg#gg###gg#gg###gg#gg#gg########gg###gg###gg#gg#.#gg##ggggg##....",
+            "#ss###ss#sssssss#ss#.#ss#ss#.#ss#ss##sssss##.#ss#.#ss#.#ss#ss#.#ss######ss#....",
+            "#pp#.#pp#pp######pp###pp#pp#.#pp#pp######pp#.#pp###pp###pp#pp###pp#pp###pp#....",
+            "#pp#.#pp##ppppp##pppppp##pp#.#pp#pp##ppppp##.##ppp##ppppp###ppppp###ppppp##....",
+            "####.############pp#########.##############...############.#######.#######.....",
+            "................#pp#...........................................................",
+            "................####..........................................................."
         ]
     }
 };

@@ -278,7 +278,7 @@ CatPage {
             present: Laptop.keysSkipped.length > 0
             textKind: "tiny"
             dim: true
-            text: I18n.t("Оставлены твоими (назначены в твоих файлах niri): ", "Left as yours (bound in your own niri files): ") + Laptop.keysSkipped.join(", ")
+            text: I18n.t("Оставлены твоими (назначены в твоём конфиге Umbriel): ", "Left as yours (bound in your own Umbriel config): ") + Laptop.keysSkipped.join(", ")
         }
         CatNote {
             present: Laptop.keysLog !== ""

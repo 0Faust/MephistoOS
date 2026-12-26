@@ -277,6 +277,9 @@ PxPage {
         required property var entry
         width: parent.width
         wrapMode: Text.Wrap
+        lineHeight: 1.2
+        topPadding: Theme.u * 2
+        bottomPadding: Theme.u * 2
         text: entry.text
         dim: entry.dim
         // an explanation as small as a line's hint (decision №22, 25.10)
@@ -405,7 +408,7 @@ PxPage {
             title: isGroup ? modelData.title : ""
             icon: isGroup ? modelData.icon : ""
             advanced: isGroup && modelData.advanced
-            wide: isGroup && modelData.wide
+            wide: !!modelData.wide
             shown: modelData.present
             enabled: modelData.enabled
             width: parent ? parent.width : 0

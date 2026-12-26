@@ -61,7 +61,7 @@ Scope {
             // which one is the main (with more than one) and how each stands: turned on its side,
             // upside down (SetupAssistant: screens)
             "title": Shell.screens.length > 1 ? I18n.t("Экраны: какой главный и как стоят?", "Screens: which is the main one, and how do they stand?") : I18n.t("Как стоит монитор?", "How does the monitor stand?"),
-            "text": (Shell.screens.length > 1 ? I18n.t("На главном будут виджеты и заставка, на него niri ставит фокус при входе. ", "The main one gets the widgets and the screensaver; niri focuses it at login. ") : "") + I18n.t("Стоит вертикально или вверх ногами — поверни картинку. Частота: у монитора на 144 Гц и выше выбери самую большую — всё станет плавнее.", "Standing on its side or upside down? Turn the picture. Refresh rate: on a 144 Hz monitor or faster pick the highest, and everything gets smoother."),
+            "text": (Shell.screens.length > 1 ? I18n.t("На главном будут виджеты и заставка, на него Umbriel ставит фокус при входе. ", "The main one gets the widgets and the screensaver; Umbriel focuses it at login. ") : "") + I18n.t("Стоит вертикально или вверх ногами — поверни картинку. Частота: у монитора на 144 Гц и выше выбери самую большую — всё станет плавнее.", "Standing on its side or upside down? Turn the picture. Refresh rate: on a 144 Hz monitor or faster pick the highest, and everything gets smoother."),
             "when": Shell.screens.length > 0
         },
         {
