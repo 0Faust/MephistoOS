@@ -30,7 +30,10 @@ import qs.modules.workspace
 import qs.modules.y2k
 
 Scope {
-    SidebarHost {}
+    LazyLoader {
+        active: Sidebar.enabled
+        SidebarHost {}
+    }
     WorkspaceFx {}
     VoxIndicator {}
     IdleScreen {}
@@ -56,7 +59,10 @@ Scope {
         active: Shell.setupLocked || (Config.ready && !Config.setup.complete)
         SetupWizard {}
     }
-    Installer {}
+    LazyLoader {
+        active: !!Shell.installer
+        Installer {}
+    }
     PluginHost {}
     PrivacyCast {}
     BootScreen {}

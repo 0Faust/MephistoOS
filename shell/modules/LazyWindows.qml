@@ -25,14 +25,23 @@ import qs.modules.tour
 Scope {
     id: root
 
+    // Reclaim V4 JS heap promptly after heavy lazy windows unload
+    Timer {
+        id: gcLater
+        interval: 1500
+        onTriggered: gc()
+    }
+    function scheduleGc() {
+        gcLater.restart();
+    }
+
     Linger {
         id: launcherKeep
         when: Shell.launcherOpen
+        ms: 15000
     }
-    // …except where Settings is kept warm (16 GB or more: MEPHISTO_SETTINGS_WARM): there the
-    // launcher (~28 MB) is built in the background once the boot screen is gone and stays, so
-    // Mod+Space shows it at once instead of building it first (~75 ms)
-    readonly property bool launcherWarm: Quickshell.env("MEPHISTO_SETTINGS_WARM") !== "0" && !Shell.bootOpen && !Shell.bootCover
+    // Keep launcher warm only when explicitly requested (MEPHISTO_SETTINGS_WARM=1)
+    readonly property bool launcherWarm: Quickshell.env("MEPHISTO_SETTINGS_WARM") === "1" && !Shell.bootOpen && !Shell.bootCover
     Connections {
         target: Shell
         function onLauncherOpenChanged() {
@@ -43,18 +52,21 @@ Scope {
     LazyLoader {
         id: launcherLoader
         activeAsync: launcherKeep.alive || root.launcherWarm
+        onActiveChanged: if (!active)
+            root.scheduleGc()
         Launcher {}
     }
 
     // the Start menu: its windows (one per screen) exist while it is open and a little after
-    // (the look's own Linger inside is 30 s)
     Linger {
         id: startKeep
         when: Shell.startScreen !== ""
-        ms: 40000
+        ms: 20000
     }
     LazyLoader {
         active: startKeep.alive
+        onActiveChanged: if (!active)
+            root.scheduleGc()
         StartOverlay {}
     }
 
@@ -121,24 +133,12 @@ Scope {
         TourOverlay {}
     }
 
-    // a minute: back/forward history lives in the window
+    // 20 s linger: quick reopen keeps back/forward state without holding ~150 MB for minutes
     Linger {
         id: settingsKeep
         when: Shell.settingsOpen
-        ms: 60000
+        ms: 20000
     }
-    // …and while it is likely to be opened it is built ahead, hidden — its frame, the
-    // navigation, Home, the search with its index, the look in use — so it opens at once
-    // (the pages one goes on to come and go: SettingsView). Likely: a way to it is open —
-    // Start, the sidebar, the desktop's right-click menu (each has a Settings entry). Kept
-    // always it was 11 700 of the shell's 25 500 objects and ~166 MB (the stand, 18.10), for
-    // a window opened a few times a day; so it is built then, in the background (no second
-    // of CPU in front of the menu just opened), and goes 3 min after the last such moment
-    // with Settings closed. The Halo's card and the bar's buttons are not asked: their open /
-    // hovered state lives in their own windows. Not during the boot screen, the first-run
-    // wizard or a stream; not in the eco mode either (services/Power): it goes when eco
-    // comes, and opens as any other window does. Only with 16 GB of memory or more:
-    // bin/mephisto starts the shell with MEPHISTO_SETTINGS_WARM=1 there and =0 below.
     readonly property bool settingsLikely: Shell.startScreen !== "" || Sidebar.open || Object.keys(Shell.desktopMenus).some(k => {
         const m = Shell.desktopMenus[k];
         return !!m && (m.visible && !m.own || !!m.radial && m.radial.visible);
@@ -146,7 +146,7 @@ Scope {
     Linger {
         id: settingsLikelyKeep
         when: root.settingsLikely || Shell.settingsOpen
-        ms: 180000
+        ms: 35000
         onAliveChanged: if (!alive)
             Shell.settingsWarm = false
     }
@@ -182,11 +182,15 @@ Scope {
     LazyLoader {
         id: settingsLoader
         activeAsync: (settingsKeep.alive || Shell.settingsWarm) && !root.settingsOverDesk
+        onActiveChanged: if (!active)
+            root.scheduleGc()
         SettingsWindow {}
     }
     LazyLoader {
         id: settingsOverlayLoader
         activeAsync: (settingsKeep.alive || Shell.settingsWarm) && root.settingsOverDesk
+        onActiveChanged: if (!active)
+            root.scheduleGc()
         SettingsOverlay {}
     }
     // the other Settings windows (Shell.newSettingsWindow): each goes as soon as it is closed

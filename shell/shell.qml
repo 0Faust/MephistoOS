@@ -49,6 +49,12 @@ ShellRoot {
         running: true
         onTriggered: root.overlaysReady = true
     }
+    // Reclaim one-shot startup parse/init garbage once the desktop settles
+    Timer {
+        interval: 8000
+        running: true
+        onTriggered: gc()
+    }
 
     Component.onCompleted: Clipboard.history
     Component.onDestruction: {
@@ -65,7 +71,10 @@ ShellRoot {
         active: Serp.on
         SerpWindows {}
     }
-    AltTabHost {}
+    LazyLoader {
+        active: AltTab.shown
+        AltTabHost {}
+    }
     MissionControl {}
     Ipc {}
     NotificationPopups {}
@@ -78,12 +87,21 @@ ShellRoot {
         UmbrielHud {}
     }
     Lock {}
-    DemoBanner {}
+    LazyLoader {
+        active: DemoGuard.message !== ""
+        DemoBanner {}
+    }
     IslandProbe {}
     IslandEar {}
     HaloHost {}
-    ShotPreview {}
-    ShotPins {}
+    LazyLoader {
+        active: !!ShotEdit.thumb
+        ShotPreview {}
+    }
+    LazyLoader {
+        active: ShotPins.pins.length > 0
+        ShotPins {}
+    }
 
     Loader {
         active: ShotEdit.editing
