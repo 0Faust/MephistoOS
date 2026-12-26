@@ -158,9 +158,9 @@ Scope {
         }
     }
     Timer {
-        // a moment: a menu flicked open and shut builds nothing, and its own opening goes first
+        // Opt-in only (MEPHISTO_SETTINGS_WARM=1): pre-building Settings on every Start open spiked ~120 MB RAM
         interval: 400
-        running: root.settingsLikely && !Shell.settingsWarm && !Power.eco && Quickshell.env("MEPHISTO_SETTINGS_WARM") !== "0" && !Shell.bootOpen && !Shell.bootCover && !Shell.setupOpen && !StreamMode.active
+        running: Quickshell.env("MEPHISTO_SETTINGS_WARM") === "1" && root.settingsLikely && !Shell.settingsWarm && !Power.eco && !Shell.bootOpen && !Shell.bootCover && !Shell.setupOpen && !StreamMode.active
         onTriggered: {
             if (!Shell.settingsOpen) {
                 Shell.settingsPage = "main";     // what opening without a page shows

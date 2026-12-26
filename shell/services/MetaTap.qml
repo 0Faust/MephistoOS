@@ -42,9 +42,48 @@ Singleton {
         Shell.toggleStart("");
     }
 
+    readonly property bool useDaemon: Daemon.wanted
+    function syncWorker() {
+        if (!useDaemon)
+            return;
+        if (root.wanted) {
+            root.status = "starting";
+            Daemon.startWorker("metatap", ["--max-ms", String(Config.bar.metaTapMs)]);
+        } else {
+            Daemon.stopWorker("metatap");
+            root.status = "off";
+        }
+    }
+    onWantedChanged: syncWorker()
+    onUseDaemonChanged: syncWorker()
+    Component.onCompleted: syncWorker()
+
+    Connections {
+        target: Daemon
+        enabled: root.useDaemon
+        function onEvent(src, line) {
+            if (src !== "metatap")
+                return;
+            if (line === "tap")
+                root.tap();
+            else if (line === "down")
+                KeySheet.holdStart();
+            else if (line === "spoil" || line === "up")
+                KeySheet.holdEnd();
+            else if (["ready", "noperm", "noevdev"].includes(line))
+                root.status = line;
+        }
+        function onWorkerState(src, state) {
+            if (src !== "metatap")
+                return;
+            if (state === "stopped" && (root.status === "starting" || root.status === "ready"))
+                root.status = root.wanted ? "error" : "off";
+        }
+    }
+
     Process {
         id: daemon
-        running: root.wanted
+        running: root.wanted && !root.useDaemon
         command: ["python3", "-u", Quickshell.shellDir + "/scripts/meta-tap.py", "--max-ms", String(Config.bar.metaTapMs)]
         onRunningChanged: {
             if (running)
@@ -65,20 +104,22 @@ Singleton {
             }
         }
         stderr: StdioCollector {}
-        onExited: if (root.wanted && root.status !== "noperm" && root.status !== "noevdev")
+        onExited: if (root.wanted && !root.useDaemon && root.status !== "noperm" && root.status !== "noevdev")
             restart.start()
     }
     Timer {
         id: restart
         interval: 5000
-        onTriggered: if (root.wanted)
+        onTriggered: if (root.wanted && !root.useDaemon)
             daemon.running = true
     }
-    // new threshold: restart the daemon with it
+    // new threshold: restart the worker/daemon with it
     Connections {
         target: Config.bar
         function onMetaTapMsChanged() {
-            if (daemon.running) {
+            if (root.useDaemon) {
+                root.syncWorker();
+            } else if (daemon.running) {
                 daemon.running = false;
                 restart.interval = 300;
                 restart.start();

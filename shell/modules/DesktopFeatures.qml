@@ -44,7 +44,7 @@ Scope {
         PolkitDialog {}
     }
     LazyLoader {
-        active: !DemoGuard.nested
+        active: !DemoGuard.nested && !!AskPass.current
         AskPassDialog {}
     }
     LazyLoader {

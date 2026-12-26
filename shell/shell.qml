@@ -77,7 +77,10 @@ ShellRoot {
     }
     MissionControl {}
     Ipc {}
-    NotificationPopups {}
+    LazyLoader {
+        active: Notifs.popups.length > 0 && !Shell.setupLocked
+        NotificationPopups {}
+    }
     Loader {
         active: !Serp.on
         sourceComponent: Osd {}

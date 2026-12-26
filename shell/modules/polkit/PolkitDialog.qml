@@ -36,12 +36,15 @@ Scope {
         Shell.polkitAsking = asking;
     }
 
-    PanelWindow {
-        id: win
+    LazyLoader {
+        id: winLoader
+        active: root.asking
+        PanelWindow {
+            id: win
 
-        // over the setup wizard: on the screen its questions (and the keyboard) are on
-        screen: Shell.setupLocked && Shell.setupHost ? Shell.setupHost : Shell.focusedScreen
-        visible: !!root.agent && root.agent.isActive && !!root.flow
+            // over the setup wizard: on the screen its questions (and the keyboard) are on
+            screen: Shell.setupLocked && Shell.setupHost ? Shell.setupHost : Shell.focusedScreen
+            visible: root.asking
         anchors {
             top: true
             bottom: true
@@ -174,13 +177,14 @@ Scope {
         }
 
         RightClickGuard {}
-    }
 
-    Connections {
-        target: root.flow
-        ignoreUnknownSignals: true
-        function onAuthenticationFailed() {
-            field.text = "";
+        Connections {
+            target: root.flow
+            ignoreUnknownSignals: true
+            function onAuthenticationFailed() {
+                field.clear();
+            }
         }
+    }
     }
 }

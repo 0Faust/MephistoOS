@@ -92,62 +92,37 @@ Singleton {
         "outputs": gammaOutputs,
         "night": night
     })
-    function send(retry) {
-        if (!gamma.running)
-            return;
-        const m = JSON.parse(gammaMessage);
-        if (retry)
-            m.retry = true;
-        gamma.write(JSON.stringify(m) + "\n");
-    }
+    property bool gammaActive: false
+    readonly property bool anyFailed: Object.keys(states).some(n => states[n] === "failed")
     onGammaMessageChanged: send(false)
-    onGammaWantedChanged: {
-        if (gammaWanted) {
-            gamma.running = true;
-        } else {
-            gamma.running = false;
-            states = {};
-            kelvin = 6600;
-        }
-    }
+    onGammaWantedChanged: syncGamma()
     Component.onCompleted: {
-        if (gammaWanted)
-            gamma.running = true;
+        Daemon.wantedChanged.connect(root.syncGamma);
+        Daemon.workerState.connect((src, state) => {
+            if (src === "gamma" && state === "started" && root.gammaActive)
+                root.send(false);
+        });
+        Daemon.event.connect((src, line) => {
+            if (src !== "gamma")
+                return;
+            try {
+                const r = JSON.parse(line);
+                if (r.outputs)
+                    root.states = r.outputs;
+                if (r.kelvin)
+                    root.kelvin = r.kelvin;
+                root.error = r.error || "";
+            } catch (e) {}
+        });
+        syncGamma();
         if (Config.ready && !Shell.dev)
             probe.running = true;
     }
-    Process {
-        id: gamma
-        stdinEnabled: true
-        command: ["python3", "-u", Quickshell.shellDir + "/scripts/gamma.py"]
-        onStarted: root.send(false)
-        stdout: SplitParser {
-            onRead: line => {
-                try {
-                    const r = JSON.parse(line);
-                    if (r.outputs)
-                        root.states = r.outputs;
-                    if (r.kelvin)
-                        root.kelvin = r.kelvin;
-                    root.error = r.error || "";
-                } catch (e) {}
-            }
-        }
-        onExited: if (root.gammaWanted && !restart.running)
-            restart.start()
-    }
-    Timer {
-        id: restart
-        interval: 3000
-        onTriggered: if (root.gammaWanted)
-            gamma.running = true
-    }
     // another owner (a wlsunset left over) let go: ask again now and then
-    readonly property bool anyFailed: Object.keys(states).some(n => states[n] === "failed")
     Timer {
         interval: 20000
         repeat: true
-        running: root.anyFailed && gamma.running
+        running: root.anyFailed && root.gammaActive
         onTriggered: root.send(true)
     }
 
@@ -235,5 +210,29 @@ Singleton {
         id: again
         interval: 2500
         onTriggered: root.applyVibrance(true)
+    }
+    function send(retry) {
+        if (!gammaActive)
+            return;
+        const m = JSON.parse(gammaMessage);
+        if (retry)
+            m.retry = true;
+        Daemon.send("gamma", JSON.stringify(m));
+    }
+    function syncGamma() {
+        if (gammaWanted && Daemon.wanted) {
+            if (!gammaActive) {
+                gammaActive = true;
+                Daemon.startWorker("gamma", []);
+            }
+            send(false);
+        } else {
+            if (gammaActive) {
+                gammaActive = false;
+                Daemon.stopWorker("gamma");
+            }
+            states = {};
+            kelvin = 6600;
+        }
     }
 }

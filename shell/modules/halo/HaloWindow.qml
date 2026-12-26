@@ -562,7 +562,7 @@ PanelWindow {
     // recordings, the clock, the song's progress (the services themselves don't tick)
     property double now: Date.now()
     Timer {
-        interval: 1000
+        interval: (win.expanded || win.items.some(i => i.kind === "rec" || i.kind === "timer" || i.kind === "call")) ? 1000 : 15000
         repeat: true
         triggeredOnStart: true
         running: win.shown && (win.expanded || win.items.some(i => i.kind === "rec" || i.kind === "timer" || i.kind === "call") || (win.rest && (win.restLeft === "clock" || win.restRight === "clock")))
@@ -2479,7 +2479,7 @@ PanelWindow {
         // kept the whole Halo window drawing at the monitor's rate for four steps (22.10)
         property int tick: 0
         Timer {
-            interval: 130 * (Motion.calm ? 2 : 1)
+            interval: 180 * (Motion.calm ? 2 : 1)
             repeat: true
             running: eq.visible && Lyrics.playing && win.shown && !win.expanded && !Motion.still
             onTriggered: eq.tick++

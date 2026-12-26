@@ -493,12 +493,7 @@ Singleton {
         ];
         autoGameSync.running = true;
     }
-    // focus boost (Config.system.focusBoost): raises the focused window's processes a few nice steps
-    Process {
-        id: focusBoostWatch
-        running: true
-        command: ["python3", Quickshell.shellDir + "/scripts/mephisto-game-mode.py", "--focus-watch"]
-    }
+    // focus boost (Config.system.focusBoost) now runs as the "focusboost" thread inside Daemon.qml
     // Windows cover the screen (the wallpaper, spectrum and desktop widgets are not seen): the union of
     // the windows' rectangles on the screen's active workspace is >= 95% of the screen. Debounced (150ms)
     // and diff-checked so window title changes or quick focus flickers never trigger cascades across

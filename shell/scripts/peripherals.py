@@ -272,7 +272,8 @@ def poll(vendor=True, headset=True):
     return {"devices": devices, "tools": {"headsetcontrol": bool(shutil.which("headsetcontrol"))}, "denied": DENIED}
 
 
-def main(argv):
+def main(argv, stdin_file=None):
+    inp = stdin_file if stdin_file is not None else sys.stdin
     vendor = "--no-vendor" not in argv
     headset = "--no-headset" not in argv
     if "--watch" not in argv:
@@ -290,11 +291,11 @@ def main(argv):
             last = line
         silent = silent + 1 if SILENT else 0
         try:
-            ready, _, _ = select.select([sys.stdin], [], [], min(every, 30.0) if 0 < silent <= 20 else every)
+            ready, _, _ = select.select([inp], [], [], min(every, 30.0) if 0 < silent <= 20 else every)
         except (OSError, ValueError):
             return 0
         asked = bool(ready)
-        if ready and not sys.stdin.readline():
+        if ready and not inp.readline():
             return 0                                    # the shell is gone
 
 

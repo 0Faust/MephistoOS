@@ -210,10 +210,10 @@ def open_pad(node, level):
     return fd, Recognizer(w, h, xres, yres, level)
 
 
-def main():
+def main(argv=None, stop_event=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--sensitivity", default="normal", choices=sorted(LEVELS))
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
     nodes = touchpads()
     if not nodes:
         print("notouchpad", flush=True)
@@ -235,7 +235,9 @@ def main():
     for fd in pads:
         poll.register(fd, select.POLLIN)
     while pads:
-        for fd, ev in poll.poll():
+        if stop_event is not None and stop_event.is_set():
+            break
+        for fd, ev in poll.poll(500 if stop_event is not None else None):
             if ev & (select.POLLHUP | select.POLLERR):
                 poll.unregister(fd)
                 os.close(fd)
@@ -253,6 +255,11 @@ def main():
                 sec, usec, etype, code, value = EVENT.unpack_from(data, i)
                 for g in pads[fd].feed(etype, code, value, sec + usec / 1e6):
                     print("gesture " + g, flush=True)
+    for fd in list(pads):
+        try:
+            os.close(fd)
+        except OSError:
+            pass
     # the touchpad went away (a detachable's keyboard): the service starts us again later
     return 0
 

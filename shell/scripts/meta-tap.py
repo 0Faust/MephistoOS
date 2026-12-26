@@ -81,10 +81,10 @@ class Detector:
         return tap
 
 
-def main():
+def main(argv=None, stop_event=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--max-ms", type=int, default=400)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     detector = Detector(max(100, min(2000, args.max_ms)) / 1000)
 
     selector = selectors.DefaultSelector()
@@ -176,16 +176,19 @@ def main():
             say("noperm")
 
     say("ready")
-    while True:
+    while not (stop_event is not None and stop_event.is_set()):
         now = time.monotonic()
         scan_every = 30.0 if denied else (15.0 if not keyboards else 10.0)
         if now - last_scan > scan_every:
             rescan()
             last_scan = now
         if not keyboards:
-            time.sleep(10.0 if denied else 3.0)
+            if stop_event is not None:
+                stop_event.wait(10.0 if denied else 3.0)
+            else:
+                time.sleep(10.0 if denied else 3.0)
             continue
-        for key, _ in selector.select(timeout=5.0):
+        for key, _ in selector.select(timeout=1.0 if stop_event is not None else 5.0):
             device = key.fileobj
             try:
                 events = list(device.read())
@@ -215,6 +218,9 @@ def main():
                 ) and detector.other():
                     set_pointer_watch(False)
                     say("spoil")
+    for path in list(keyboards) + list(pointers):
+        drop(path)
+    selector.close()
 
 
 if __name__ == "__main__":

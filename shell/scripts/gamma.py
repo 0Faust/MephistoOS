@@ -291,13 +291,15 @@ def connect():
     return wl, outputs, manager
 
 
-def main():
+def main(argv=None, stdin_fd=None):
+    args = sys.argv[1:] if argv is None else argv
+    in_fd = sys.stdin.fileno() if stdin_fd is None else stdin_fd
     try:
         wl, outputs, manager = connect()
     except Exception as e:
         print(json.dumps({"error": "wayland: %s" % e}), flush=True)
         return 1
-    if "--probe" in sys.argv:
+    if "--probe" in args:
         print(json.dumps({"gamma": bool(manager[0]), "outputs": sorted(o.name for o in outputs.values())}), flush=True)
         return 0
     if not manager[0]:
@@ -335,11 +337,11 @@ def main():
             print(json.dumps(report), flush=True)
             last_report = report
         timeout = max(0.5, next_night - time.monotonic())
-        r, _, _ = select.select([wl.sock, sys.stdin.fileno()], [], [], timeout)
+        r, _, _ = select.select([wl.sock, in_fd], [], [], timeout)
         if wl.sock in r:
             wl.dispatch()
-        if sys.stdin.fileno() in r:
-            chunk = os.read(sys.stdin.fileno(), 65536)
+        if in_fd in r:
+            chunk = os.read(in_fd, 65536)
             if not chunk:
                 return 0            # the shell went away: so do the tables
             stdin_buf += chunk

@@ -127,7 +127,10 @@ Singleton {
     readonly property bool testing: Quickshell.env("MEPHISTO_TEST") === "1"
     readonly property string fake: Quickshell.env("MEPHISTO_PERIPHERALS_FAKE") || ""
     readonly property bool asking: Config.ready && (fake !== "" || (!testing && (Config.peripherals.vendor || Config.peripherals.headset) && (Config.peripherals.show || Config.peripherals.alerts)))
-    readonly property var askCommand: ["python3", "-u", Quickshell.shellDir + "/scripts/peripherals.py", "--watch", String(Math.max(1, Config.peripherals.pollMinutes) * 60)].concat(Config.peripherals.vendor ? [] : ["--no-vendor"], Config.peripherals.headset ? [] : ["--no-headset"])
+    readonly property var askArgs: ["--watch", String(Math.max(1, Config.peripherals.pollMinutes) * 60)].concat(Config.peripherals.vendor ? [] : ["--no-vendor"], Config.peripherals.headset ? [] : ["--no-headset"])
+    readonly property bool useDaemon: Daemon.wanted && fake === ""
+    property bool workerActive: false
+    property bool _probeWanted: false
     property var probed: []
     property var tools: ({})
     // the makers' dongles this user may not open: the udev rule of extras/hid-access is missing
@@ -136,39 +139,68 @@ Singleton {
     property string grantLog: ""
     property real polledAt: 0
     onAskingChanged: restart.restart()
-    Component.onCompleted: restart.restart()
-    onAskCommandChanged: restart.restart()
-    Timer {
-        id: restart
-        interval: 250
-        onTriggered: {
-            probe.running = false;
-            if (root.asking) {
-                probe.command = root.askCommand;
-                probe.running = true;
-            } else {
-                root.probed = [];
-            }
-        }
-    }
-    Process {
-        id: probe
-        stdinEnabled: true
-        stdout: SplitParser {
-            onRead: line => {
-                let ev;
-                try {
-                    ev = JSON.parse(line);
-                } catch (e) {
-                    return;
-                }
-                // the same answer again (an asked-for poll): nothing to redraw
+    Component.onCompleted: {
+        Daemon.event.connect((src, line) => {
+            if (!root.useDaemon || src !== "peripherals")
+                return;
+            try {
+                const ev = JSON.parse(line);
                 const devices = Array.isArray(ev.devices) ? ev.devices : [];
                 if (JSON.stringify(devices) !== JSON.stringify(root.probed))
                     root.probed = devices;
                 root.tools = ev.tools || {};
                 root.denied = ev.denied || 0;
                 root.polledAt = Date.now();
+            } catch (e) {}
+        });
+        restart.restart();
+    }
+    onAskArgsChanged: restart.restart()
+    onUseDaemonChanged: restart.restart()
+    Timer {
+        id: restart
+        interval: 250
+        onTriggered: {
+            if (root.useDaemon) {
+                root._probeWanted = false;
+                if (root.asking) {
+                    Daemon.startWorker("peripherals", root.askArgs);
+                    root.workerActive = true;
+                } else {
+                    Daemon.stopWorker("peripherals");
+                    root.workerActive = false;
+                    root.probed = [];
+                }
+            } else {
+                if (root.workerActive) {
+                    Daemon.stopWorker("peripherals");
+                    root.workerActive = false;
+                }
+                root._probeWanted = false;
+                if (root.asking) {
+                    probe.command = ["python3", "-u", Quickshell.shellDir + "/scripts/peripherals.py"].concat(root.askArgs);
+                    root._probeWanted = true;
+                } else {
+                    root.probed = [];
+                }
+            }
+        }
+    }
+    Process {
+        id: probe
+        running: root._probeWanted
+        stdinEnabled: true
+        stdout: SplitParser {
+            onRead: line => {
+                try {
+                    const ev = JSON.parse(line);
+                    const devices = Array.isArray(ev.devices) ? ev.devices : [];
+                    if (JSON.stringify(devices) !== JSON.stringify(root.probed))
+                        root.probed = devices;
+                    root.tools = ev.tools || {};
+                    root.denied = ev.denied || 0;
+                    root.polledAt = Date.now();
+                } catch (e) {}
             }
         }
     }
@@ -199,7 +231,9 @@ Singleton {
     }
     // ask now (the panel's and the page's button); UPower's devices are always fresh
     function refresh() {
-        if (probe.running)
+        if (root.useDaemon && root.workerActive)
+            Daemon.send("peripherals", "poll");
+        else if (probe.running)
             probe.write("poll\n");
         else
             restart.restart();

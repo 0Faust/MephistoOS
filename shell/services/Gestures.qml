@@ -192,35 +192,44 @@ Singleton {
         Niri.focusWorkspace(to.id);
     }
 
-    Process {
-        id: daemon
-        running: root.wanted
-        command: ["python3", "-u", Quickshell.shellDir + "/scripts/gesture-watch.py", "--sensitivity", ["low", "normal", "high"].includes(Config.gestures.sensitivity) ? Config.gestures.sensitivity : "normal"]
-        onRunningChanged: {
-            if (running)
-                root.status = "starting";
-            else if (root.status === "starting" || root.status === "ready")
+    readonly property string sensArg: ["low", "normal", "high"].includes(Config.gestures.sensitivity) ? Config.gestures.sensitivity : "normal"
+    function syncWorker() {
+        if (!Daemon.wanted)
+            return;
+        if (root.wanted) {
+            root.status = "starting";
+            Daemon.startWorker("gestures", ["--sensitivity", root.sensArg]);
+        } else {
+            Daemon.stopWorker("gestures");
+            root.status = "off";
+        }
+    }
+    onWantedChanged: {
+        if (!wanted)
+            status = "off";
+        syncWorker();
+    }
+    onSensArgChanged: if (root.wanted) syncWorker()
+    Component.onCompleted: syncWorker()
+
+    Connections {
+        target: Daemon
+        function onWantedChanged() {
+            root.syncWorker();
+        }
+        function onEvent(src, line) {
+            if (src !== "gestures")
+                return;
+            if (line.startsWith("gesture "))
+                root.run(line.slice(8));
+            else if (["ready", "noperm", "notouchpad"].includes(line))
+                root.status = line;
+        }
+        function onWorkerState(src, state) {
+            if (src !== "gestures")
+                return;
+            if (state === "stopped" && (root.status === "starting" || root.status === "ready"))
                 root.status = root.wanted ? "error" : "off";
         }
-        stdout: SplitParser {
-            onRead: line => {
-                if (line.startsWith("gesture "))
-                    root.run(line.slice(8));
-                else if (["ready", "noperm", "notouchpad"].includes(line))
-                    root.status = line;
-            }
-        }
-        stderr: StdioCollector {}
-        onExited: if (root.wanted && root.status !== "noperm" && root.status !== "notouchpad")
-            again.start()
     }
-    // a detachable's keyboard comes back, a crash: once more after a while
-    Timer {
-        id: again
-        interval: 5000
-        onTriggered: if (root.wanted)
-            daemon.running = true
-    }
-    onWantedChanged: if (!wanted)
-        status = "off"
 }

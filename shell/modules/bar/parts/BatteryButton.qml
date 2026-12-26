@@ -285,27 +285,26 @@ PxButton {
         kind: "tiny"
         color: root.low ? Theme.danger : root.barInk ? Theme.hellText : Theme.text
     }
-    // MephistoOS thorny-heart animation driver (fast magma surge while charging, calm slow breath at rest, 0% when off)
+    // MephistoOS thorny-heart animation driver (pauses when locked/idle, calmer charging cadence)
     Timer {
-        interval: Power.charging ? 150 : (root.low ? 320 : 1100)
+        interval: Power.charging ? 260 : (root.low ? 360 : 1200)
         repeat: true
-        running: root.mephistoAnim && root.visible
+        running: root.mephistoAnim && root.visible && !Shell.locked && !Idle.active
         onTriggered: root.mephistoTick = (root.mephistoTick + 1) % 28
     }
-    // Cozy Energy Core Capsule animation driver: small discrete steps, so one charging
-    // icon does not repaint the whole bar at the display refresh rate (0% when discharging normally)
+    // Cozy Energy Core Capsule animation driver: small discrete steps, pauses when locked/idle
     Timer {
-        interval: Power.charging ? 300 : 500
+        interval: Power.charging ? 550 : 700
         repeat: true
-        running: root.energyAnim && root.visible
+        running: root.energyAnim && root.visible && !Shell.locked && !Idle.active
         onTriggered: root.energyTick = (root.energyTick + 1) % 24
     }
     // the hearts pulse in steps while charging and blink in steps when very low;
     // calm motion has neither, and Mephisto's hearts have their own timer above
     Timer {
-        interval: 360
+        interval: 450
         repeat: true
-        running: root.heartsRow && Power.charging && !Motion.calm && root.visible
+        running: root.heartsRow && Power.charging && !Motion.calm && root.visible && !Shell.locked && !Idle.active
         onRunningChanged: if (!running)
             root.pulseUp = false
         onTriggered: root.pulseUp = !root.pulseUp

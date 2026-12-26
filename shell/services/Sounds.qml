@@ -202,9 +202,9 @@ Singleton {
     // ---- Output: scripts/sfx-player.py, one long-lived stream for every sound. A pw-play per
     // sound made a new stream each click, and Discord sharing the screen with sound opened and
     // dropped a capture for each one: the share froze and Discord grew to 13 GB (2026-10-07).
-    // Started on first sound/warm and stopped after 10 min of silence when Discord is not open;
+    // Started on first sound/warm and stopped after 45 s of silence when Discord is not open;
     // pw-play stays as the fallback while Config is not ready.
-    readonly property int sfxIdleStopMs: 10 * 60 * 1000
+    readonly property int sfxIdleStopMs: 45 * 1000
     property double sfxLastUse: 0
     property bool sfxStopping: false
     property var _sfxWarm: []
@@ -270,7 +270,7 @@ Singleton {
             sfx.running = true
     }
     Timer {
-        interval: 60000
+        interval: 15000
         repeat: true
         running: sfx.running
         onTriggered: {
