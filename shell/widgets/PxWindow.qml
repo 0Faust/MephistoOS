@@ -229,6 +229,8 @@ Item {
             id: titleMouse
             anchors.fill: parent
             onPressed: m => root.titlePressed(m)
+            onDoubleClicked: if (root.maximizable)
+                root.maximizeClicked()
         }
 
         Row {
@@ -289,22 +291,26 @@ Item {
                 }
             }
 
-            // Cozy classic 16-bit titlebar buttons (-, □, ×) on windows; popups show only the real × button
+            // Cozy classic 16-bit titlebar buttons: show only buttons that are actually enabled
             Row {
                 visible: root.cozy && root.titleRow
                 spacing: Math.max(2, Theme.u)
                 anchors.verticalCenter: parent.verticalCenter
                 Repeater {
-                    model: root.popupChrome ? ["close"] : ["min", "max", "close"]
+                    model: root.popupChrome ? (root.closable ? ["close"] : []) : ["min", "max", "close"]
                     Item {
                         id: pip
                         required property string modelData
+                        readonly property bool isMin: modelData === "min" && root.minimizable
+                        readonly property bool isMax: modelData === "max" && root.maximizable
                         readonly property bool isClose: modelData === "close" && root.closable
+                        readonly property bool activeBtn: isMin || isMax || isClose
+                        visible: activeBtn
                         width: 16
                         height: 16
                         Rectangle {
                             visible: !(pip.isClose && pipMouse.containsMouse)
-                            color: pip.modelData === "close" ? Theme.mix(Theme.faceAlt, Theme.danger, 0.26) : Theme.faceAlt
+                            color: pip.isClose ? Theme.mix(Theme.faceAlt, Theme.danger, 0.26) : (pipMouse.containsMouse ? Theme.mix(Theme.faceAlt, Theme.accent, 0.28) : Theme.faceAlt)
                             anchors {
                                 fill: parent
                                 margins: 1
@@ -319,11 +325,18 @@ Item {
                         }
                         MouseArea {
                             id: pipMouse
-                            enabled: pip.isClose
+                            enabled: pip.activeBtn
                             anchors.fill: parent
-                            hoverEnabled: pip.isClose
-                            cursorShape: pip.isClose ? Qt.PointingHandCursor : Qt.ArrowCursor
-                            onClicked: root.closeClicked()
+                            hoverEnabled: pip.activeBtn
+                            cursorShape: pip.activeBtn ? Qt.PointingHandCursor : Qt.ArrowCursor
+                            onClicked: {
+                                if (pip.isClose)
+                                    root.closeClicked();
+                                else if (pip.isMax)
+                                    root.maximizeClicked();
+                                else if (pip.isMin)
+                                    root.minimizeClicked();
+                            }
                         }
                     }
                 }

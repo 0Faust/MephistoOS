@@ -73,6 +73,7 @@ CatPage {
         property string key: ""
         property string fallback: ""
         property string pickTitle: ""
+        stackControls: true
         Row {
             width: parent.width
             spacing: Theme.u * 3

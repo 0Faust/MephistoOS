@@ -64,6 +64,7 @@ CatPage {
     CatGroup {
         id: editorGroup
         name: "editor"
+        wide: true
         title: I18n.t("Редактор обоев", "Wallpaper editor")
         icon: "image"
         readonly property string here: Wallpapers.resolve(page.output, page.wsIdx)
@@ -77,16 +78,19 @@ CatPage {
     // the picture is picked in the wallpaper picker (services/WallPicker, Win+Ctrl+W): here what is up
     CatGroup {
         name: "images"
+        wide: true
         title: I18n.t("Сейчас", "Now")
         icon: "image"
         CatCustom {
             wide: true
             CatBox {
                 Row {
+                    width: parent.width
                     spacing: Theme.u * 4
                     PxBox {
-                        width: Theme.u * 96
-                        height: Theme.u * 54
+                        id: wallThumb
+                        width: Math.min(Theme.u * 96, Math.floor(parent.width * 0.42))
+                        height: Math.round(width * 9 / 16)
                         sunken: true
                         Image {
                             anchors.fill: parent
@@ -100,10 +104,10 @@ CatPage {
                     Column {
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: Theme.u * 3
-                        width: Math.max(Theme.u * 80, parent.parent.width - Theme.u * 104)
+                        width: Math.max(0, parent.width - wallThumb.width - parent.spacing)
                         PxText {
                             width: parent.width
-                            wrapMode: Text.Wrap
+                            wrapMode: Text.WrapAnywhere
                             elide: Text.ElideMiddle
                             text: Wallpapers.raw(page.output, page.wsIdx).replace(Config.home, "~")
                         }
@@ -115,6 +119,7 @@ CatPage {
                             text: I18n.t("Свои обои, обои релизов, Wallhaven и паки MephistoOS — в выборщике: наведи — посмотреть на экране, клик — поставить. ПКМ по картинке — сцена из неё нейросетью (глубина, слои, объём) и «под музыку».", "Your wallpapers, the releases', Wallhaven and MephistoOS packs are in the picker: point to see one on the screen, click to put it up. Right-click a picture: a scene from it by neural networks (depth, layers, volume) and «with the music».")
                         }
                         PxButton {
+                            maxWidth: parent.width
                             accent: true
                             icon: "image"
                             text: I18n.t("Выбрать обои…  Win+Ctrl+W", "Pick a wallpaper…  Win+Ctrl+W")

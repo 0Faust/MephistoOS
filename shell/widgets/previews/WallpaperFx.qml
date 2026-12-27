@@ -91,8 +91,11 @@ Scene {
         }
         PxIcon {
             anchors.centerIn: parent
-            name: "heart"
+            name: "star"
             pixel: Math.max(2, Math.round(root.height / 22))
+            ink: Theme.accent
+            fill: Theme.accent2
+            fill2: Theme.accent
         }
     }
 

@@ -25,11 +25,21 @@ import qs.modules.tour
 Scope {
     id: root
 
-    // Reclaim V4 JS heap promptly after heavy lazy windows unload
+    // Pre-warm frequently opened menus (Launcher + Start) asynchronously after startup settles
+    // so Mod+Space and Start open instantaneously instead of cold-compiling on first click.
+    property bool hotMenusReady: false
+    readonly property bool hotMenusWarm: hotMenusReady && !Power.eco && !Shell.bootOpen && !Shell.bootCover && !Shell.setupOpen && !StreamMode.active
+
+    // Reclaim V4 JS heap only after heavy Settings unloads, well after interaction finishes
     Timer {
         id: gcLater
-        interval: 1500
+        interval: 5000
         onTriggered: gc()
+    }
+    Timer {
+        interval: 2500
+        running: true
+        onTriggered: root.hotMenusReady = true
     }
     function scheduleGc() {
         gcLater.restart();
@@ -38,10 +48,8 @@ Scope {
     Linger {
         id: launcherKeep
         when: Shell.launcherOpen
-        ms: 15000
+        ms: 180000
     }
-    // Keep launcher warm only when explicitly requested (MEPHISTO_SETTINGS_WARM=1)
-    readonly property bool launcherWarm: Quickshell.env("MEPHISTO_SETTINGS_WARM") === "1" && !Shell.bootOpen && !Shell.bootCover
     Connections {
         target: Shell
         function onLauncherOpenChanged() {
@@ -51,22 +59,19 @@ Scope {
     }
     LazyLoader {
         id: launcherLoader
-        activeAsync: launcherKeep.alive || root.launcherWarm
-        onActiveChanged: if (!active)
-            root.scheduleGc()
+        activeAsync: launcherKeep.alive || root.hotMenusWarm
         Launcher {}
     }
 
-    // the Start menu: its windows (one per screen) exist while it is open and a little after
+    // the Start menu: kept warm asynchronously for instant open on click/Super
     Linger {
         id: startKeep
         when: Shell.startScreen !== ""
-        ms: 20000
+        ms: 180000
     }
     LazyLoader {
-        active: startKeep.alive
-        onActiveChanged: if (!active)
-            root.scheduleGc()
+        id: startLoader
+        activeAsync: startKeep.alive || root.hotMenusWarm
         StartOverlay {}
     }
 
@@ -89,6 +94,7 @@ Scope {
     Linger {
         id: clipboardKeep
         when: Shell.clipboardOpen
+        ms: 120000
     }
     LazyLoader {
         active: !Serp.on && clipboardKeep.alive
@@ -133,11 +139,11 @@ Scope {
         TourOverlay {}
     }
 
-    // 20 s linger: quick reopen keeps back/forward state without holding ~150 MB for minutes
+    // 90 s linger: quick reopen is instant while still freeing RAM when idle
     Linger {
         id: settingsKeep
         when: Shell.settingsOpen
-        ms: 20000
+        ms: 90000
     }
     readonly property bool settingsLikely: Shell.startScreen !== "" || Sidebar.open || Object.keys(Shell.desktopMenus).some(k => {
         const m = Shell.desktopMenus[k];

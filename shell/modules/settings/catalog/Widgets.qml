@@ -338,11 +338,12 @@ CatPage {
     }
     CatGroup {
         name: "on-desktop"
+        wide: true
         title: I18n.t("На рабочем столе", "On the desktop") + " (" + DesktopWidgets.widgets.length + ")"
         icon: "layers"
         CatNote {
             present: DesktopWidgets.widgets.length === 0
-            text: I18n.t("пока пусто ♡", "nothing yet ♡")
+            text: I18n.t("пока пусто", "nothing yet")
             dim: true
         }
         CatCustom {

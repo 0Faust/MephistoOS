@@ -26,13 +26,28 @@ CatPage {
             CatBox {
                 Row {
                     spacing: Theme.u * 6
-                    PxHearts {
+                    PxBox {
                         anchors.verticalCenter: parent.verticalCenter
-                        count: 10
-                        pixel: Theme.u + 1
-                        value: Power.percent / 100
-                        icon: Theme.realm === "hell" ? "coal" : "heart"
-                        fill: Power.discharging && Power.percent <= Config.power.lowAt ? Theme.danger : Theme.realm === "hell" ? Theme.hellAccent : Theme.accent
+                        sunken: true
+                        width: Theme.u * 76
+                        height: Theme.u * 12
+                        Row {
+                            spacing: Theme.u
+                            anchors {
+                                fill: parent
+                                margins: Theme.u * 2
+                            }
+                            Repeater {
+                                model: 10
+                                Rectangle {
+                                    required property int index
+                                    readonly property bool lit: Power.percent >= (index + 1) * 10 - 5
+                                    width: Math.max(2, Math.floor((parent.width - parent.spacing * 9) / 10))
+                                    height: parent.height
+                                    color: lit ? (Power.discharging && Power.percent <= Config.power.lowAt ? Theme.danger : Theme.accent) : Theme.mix(Theme.sunken, Theme.faceAlt, 0.35)
+                                }
+                            }
+                        }
                     }
                     Column {
                         anchors.verticalCenter: parent.verticalCenter
@@ -56,7 +71,7 @@ CatPage {
         }
         CatToggle {
             label: I18n.t("Батарея на панели", "Battery on the bar")
-            hint: I18n.t("пять сердечек: каждое — 20 %; в аду — угли", "Five hearts, 20% each; coals in hell")
+            hint: I18n.t("индикатор заряда батареи на панели задач", "Battery charge indicator on the taskbar")
             checked: Config.power.showBattery
             onToggled: v => Config.power.showBattery = v
         }

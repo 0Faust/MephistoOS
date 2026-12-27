@@ -286,6 +286,7 @@ CatPage {
     CatGroup {
         id: sddmGroup
         name: "login-screen"
+        wide: true
         title: I18n.t("Экран входа", "Login screen")
         icon: "monitor"
         property var info: ({})

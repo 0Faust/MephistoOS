@@ -343,6 +343,7 @@ CatPage {
     }
         CatGroup {
             name: "global-shortcuts"
+            wide: true
             title: I18n.t("Глобальные хоткеи приложений (Wayland)", "App Global Shortcuts (Wayland)")
             icon: "keyboard"
             CatCustom {

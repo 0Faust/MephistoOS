@@ -412,6 +412,7 @@ CatPage {
     }
     CatGroup {
         name: "this-computer"
+        wide: true
         title: I18n.t("Этот компьютер", "This computer")
         icon: "chip"
         CatCustom {

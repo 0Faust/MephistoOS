@@ -14,20 +14,17 @@ PxPage {
     id: root
 
     property string catalog: ""
-    property var cat: null
+    readonly property var cat: catLoader.item
     readonly property bool keyboard: false
     heading: cat && !embedded ? cat.heading : ""
     subtitle: cat ? cat.subtitle : ""
 
-    Component.onCompleted: {
-        const c = Qt.createComponent(Qt.resolvedUrl("catalog/" + catalog + ".qml"));
-        if (c.status !== Component.Ready) {
-            console.warn("CatalogPage: " + catalog + ": " + c.errorString());
-            return;
-        }
-        cat = c.createObject(root, {
-            "host": root
-        });
+    Loader {
+        id: catLoader
+        asynchronous: true
+        source: root.catalog !== "" ? Qt.resolvedUrl("catalog/" + root.catalog + ".qml") : ""
+        onLoaded: if (item)
+            item.host = root
     }
 
     // ---- a row's control, bound to its entry ----
@@ -395,9 +392,12 @@ PxPage {
         }
     }
 
-    // the groups in order; what sat outside them on the page is a bare group (no card)
+    // the groups in order; filter to only the groups wanted by this page so embedded
+    // ComposedPage slices don't instantiate hundreds of hidden SettingRows on every tab switch.
     Repeater {
-        model: root.cat ? root.cat.parts : []
+        model: root.cat ? root.cat.parts.filter(p => p.isCatGroup === true
+            ? (!root.only || root.only.length === 0 || root.only.indexOf(p.name) >= 0)
+            : (!root.embedded || root.loose)) : []
         PxGroup {
             id: part
             required property var modelData

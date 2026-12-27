@@ -908,13 +908,13 @@ Item {
         anchors.bottomMargin: Config.appearance.shadows ? Theme.u * 2 : 0
         // Settings have one look of their own: the desktop skins (Windose, Stream) don't dress it
         skin: ""
+        decor: false
         title: Theme.relic ? I18n.t("Настройки MephistoOS", "MephistoOS Settings") : "MephistoOS · " + (win.currentPage ? win.currentPage.label : I18n.t("Настройки", "Settings"))
         icon: win.atHome ? "gear" : win.currentPage ? win.currentPage.icon : "gear"
         minimizable: false
         maximizable: true
         onCloseClicked: win.settingsNav.settingsOpen = false
-        onMaximizeClicked: if (win.hostWindow)
-            win.hostWindow.maximized = !win.hostWindow.maximized
+        onMaximizeClicked: Niri.maximizeWindow()
         onTitlePressed: if (win.hostWindow)
             win.hostWindow.startSystemMove()
         bodyPadding: Theme.u * 4
@@ -987,8 +987,9 @@ Item {
     // ---- the pages kept built: Home and the three opened most (Config.settingsUi.usage). Each is made
     // the first time it is shown and after that only hidden and shown again — going back to one is
     // instant (any other page is built anew each time: ~50–600 ms). A hidden one stops its
-    // previews (they run while visible). Only the main window keeps them.
-    readonly property string keptKey: main ? ["tree:main"].concat(frequent(3).map(p => "tree:" + p.id)).sort().join(",") : ""
+    // Keep the home page plus the 8 most-used pages alive while Settings is open so
+    // switching between frequent tabs is instantaneous (freed when SettingsWindow unloads).
+    readonly property string keptKey: main ? ["tree:main"].concat(frequent(8).map(p => "tree:" + p.id)).sort().join(",") : ""
     readonly property var keptWants: keptKey ? keptKey.split(",") : []
     property var keptLoaders: ({})
     // the loader of the page on view: a kept one, or the one for every other page

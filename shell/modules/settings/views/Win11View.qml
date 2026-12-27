@@ -660,6 +660,7 @@ Item {
             // this page in one more window (Ctrl+N; a middle click on a category does the same)
             PxButton {
                 id: newWin
+                visible: !root.cozySidebar
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 compact: true

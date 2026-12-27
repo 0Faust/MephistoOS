@@ -39,6 +39,7 @@ PxPage {
     component Part: Loader {
         id: part
         required property var modelData
+        asynchronous: true
         width: parent.width
         height: item ? item.implicitHeight : 0
         function load() {

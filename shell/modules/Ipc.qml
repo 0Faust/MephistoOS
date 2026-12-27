@@ -13,6 +13,10 @@ IpcHandler {
     function settings(page: string): void {
         if (Shell.setupLocked)
             return;
+        if (page === "close") {
+            Shell.settingsOpen = false;
+            return;
+        }
         Shell.toggleSettings(page);
     }
     function showLyrics(): void {
