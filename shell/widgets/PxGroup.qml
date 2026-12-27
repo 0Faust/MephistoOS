@@ -89,22 +89,14 @@ Item {
         verticalTileMode: BorderImage.Stretch
         smooth: false
     }
-    // Classic 16-bit Pixelorama 9-slice group card
-    BorderImage {
+    // Settings cards: a quiet flat surface with a single pixel hairline.
+    PxBox {
         visible: root.cozyGroup && root.angel && !root.bare && root.outlined
         width: root.width
         height: root.height
-        source: visible ? Qt.resolvedUrl("../assets/classic/window_frame.png") : ""
-        horizontalTileMode: BorderImage.Stretch
-        verticalTileMode: BorderImage.Stretch
-        smooth: false
-        asynchronous: true
-        border {
-            left: 8
-            right: 8
-            top: 8
-            bottom: 8
-        }
+        flat: true
+        bevel: Math.max(1, Theme.u / 2)
+        color: Theme.mix(Theme.toneOf(root.settingsSkin, "face"), Theme.toneOf(root.settingsSkin, "faceAlt"), 0.35)
     }
     PxBox {
         visible: !Theme.mephisto && !root.cozyGroup && root.angel && !root.bare && root.outlined
@@ -119,8 +111,7 @@ Item {
         y: head.y + head.height + Theme.u
         width: Math.max(0, root.width - root.cardPadding * 2)
         height: 1
-        color: Theme.accent
-        opacity: 0.35
+        color: Qt.alpha(Theme.toneOf(root.settingsSkin, "lo"), Theme.dark ? 0.7 : 0.4)
     }
     // Mephisto: forged iron header strip & ember hairline inside every Settings group card
     Rectangle {
@@ -210,7 +201,7 @@ Item {
             name: root.icon || "sparkle"
             anchors.verticalCenter: parent.verticalCenter
             pixel: root.classic || root.angel ? Math.max(1, Theme.u - 1) : Theme.u
-            ink: root.p5 ? Theme.p5AccentInk : root.angel ? Theme.accent2 : Theme.toneOf(root.settingsSkin, "textDim")
+            ink: root.p5 ? Theme.p5AccentInk : Theme.toneOf(root.settingsSkin, "textDim")
         }
         PxText {
             width: root.pixelLayout ? Math.min(implicitWidth, Math.max(0, col.width
@@ -222,9 +213,9 @@ Item {
             text: root.title
             kind: root.classic || root.fluent ? "body" : "title"
             font.pixelSize: script ? Theme.scriptPx(Math.max(basePx, Theme.sizeTiny + 2)) : p5Body ? Theme.p5BodyPx(basePx) : basePx
-            font.capitalization: root.angel ? Font.AllUppercase : Font.MixedCase
-            font.letterSpacing: root.angel ? Theme.u / 2 : 0
-            color: root.p5 ? Theme.p5AccentInk : root.angel ? Theme.accent2 : Theme.toneOf(root.settingsSkin, "textDim")
+            font.capitalization: Font.MixedCase
+            font.letterSpacing: 0
+            color: root.p5 ? Theme.p5AccentInk : root.angel ? Theme.toneOf(root.settingsSkin, "text") : Theme.toneOf(root.settingsSkin, "textDim")
             font.bold: true
             font.weight: Font.Bold
             anchors.verticalCenter: parent.verticalCenter

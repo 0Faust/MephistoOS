@@ -25,7 +25,7 @@ Item {
             "classic": [I18n.t("Классика MephistoOS", "MephistoOS classic"), I18n.t("пиксельные окна Win98", "Win98 pixel windows")],
             "relic": [I18n.t("Реликвия", "Relic / Sanctum"), I18n.t("кармин, золото и старый пергамент", "crimson, gilding and parchment")],
             "mephisto": [I18n.t("Мефисто", "Mephisto"), I18n.t("обсидиан, ковка, пергамент и пламя", "obsidian, forged iron, parchment & flame")],
-            "serp": [I18n.t("Serpantinum", "Serpantinum"), I18n.t("острова, жидкое стекло и док (из AngelOS)", "floating islands, liquid glass & dock (from AngelOS)")]
+            "serp": [I18n.t("Serpantinum", "Serpantinum"), I18n.t("острова, жидкое стекло и док (из MephistoOS)", "floating islands, liquid glass & dock (from MephistoOS)")]
         })
     implicitWidth: Theme.u * 92
     implicitHeight: pic.height + caption.implicitHeight + hint.implicitHeight + Theme.u * 12
@@ -223,7 +223,7 @@ Item {
         text: (root.names[root.skin] || ["", ""])[1]
         kind: "tiny"
         dim: true
-        elide: Text.ElideRight
+        wrapMode: Text.Wrap
     }
     MouseArea {
         id: mouse

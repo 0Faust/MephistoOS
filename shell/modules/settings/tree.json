@@ -48,7 +48,7 @@
     },
     {
       "id": "personal",
-      "ru": "Внешний вид",
+      "ru": "Оформление",
       "en": "Appearance",
       "icon": "palette",
       "tint": "#6b5bd6",
@@ -104,6 +104,52 @@
             "wallpaper/scene-sounds"
           ]
         },
+        {
+          "id": "fonts",
+          "ru": "Шрифты и курсор",
+          "en": "Fonts & cursor",
+          "icon": "cursor",
+          "hintRu": "шрифты интерфейса и пиксельные курсоры",
+          "hintEn": "interface fonts and pixel cursors",
+          "blocks": [
+            "fonts/presets",
+            "fonts/interface",
+            "cursor/pixel-themes",
+            "cursor/size-compatibility"
+          ],
+          "more": [
+            "fonts/pixel-fonts",
+            "cursor/camera",
+            "y2k/glitter"
+          ]
+        },
+        {
+          "id": "lock",
+          "ru": "Блокировка и SDDM",
+          "en": "Lock & Login",
+          "icon": "lock",
+          "hintRu": "экран блокировки, заставка и экран входа",
+          "hintEn": "lock screen, screensaver and SDDM login",
+          "blocks": [
+            "lock/lock-screen",
+            "lock/lock-details",
+            "lock/login-screen",
+            "laptop/fingerprint"
+          ],
+          "more": [
+            "lock/lock-stream",
+            "y2k/loading-screen"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "desktop",
+      "ru": "Рабочий стол",
+      "en": "Desktop",
+      "icon": "taskbar",
+      "tint": "#13a596",
+      "pages": [
         {
           "id": "taskbar",
           "ru": "Панель задач и Пуск",
@@ -166,71 +212,6 @@
           ]
         },
         {
-          "id": "lock",
-          "ru": "Блокировка и SDDM",
-          "en": "Lock & Login",
-          "icon": "lock",
-          "hintRu": "экран блокировки, заставка и экран входа",
-          "hintEn": "lock screen, screensaver and SDDM login",
-          "blocks": [
-            "lock/lock-screen",
-            "lock/lock-details",
-            "lock/login-screen",
-            "laptop/fingerprint"
-          ],
-          "more": [
-            "lock/lock-stream",
-            "y2k/loading-screen"
-          ]
-        },
-        {
-          "id": "fonts",
-          "ru": "Шрифты и курсор",
-          "en": "Fonts & cursor",
-          "icon": "cursor",
-          "hintRu": "шрифты интерфейса и пиксельные курсоры",
-          "hintEn": "interface fonts and pixel cursors",
-          "blocks": [
-            "fonts/presets",
-            "fonts/interface",
-            "cursor/pixel-themes",
-            "cursor/size-compatibility"
-          ],
-          "more": [
-            "fonts/pixel-fonts",
-            "cursor/camera",
-            "y2k/glitter"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "windows",
-      "ru": "Экраны и окна",
-      "en": "Display & windows",
-      "icon": "window",
-      "tint": "#13a596",
-      "pages": [
-        {
-          "id": "display",
-          "ru": "Экраны",
-          "en": "Displays",
-          "icon": "monitor",
-          "hintRu": "расположение, частота, масштаб и яркость",
-          "hintEn": "arrangement, refresh rate, scale and brightness",
-          "blocks": [
-            "monitor/arrangement",
-            "monitor/output",
-            "monitor/brightness-colour",
-            "laptop/backlight",
-            "monitor/@"
-          ],
-          "more": [
-            "monitor/main-screen",
-            "laptop/tablet"
-          ]
-        },
-        {
           "id": "windows",
           "ru": "Окна и Alt+Tab",
           "en": "Windows & Alt+Tab",
@@ -272,38 +253,35 @@
             "workspaces/workspace-switching",
             "workspaces/desk-sprite-animation"
           ]
-        },
-        {
-          "id": "capture",
-          "ru": "Снимки, запись и Стрим",
-          "en": "Capture & Stream",
-          "icon": "camera",
-          "hintRu": "скриншоты, запись экрана, приватность и OBS",
-          "hintEn": "screenshots, screen recording, stream privacy and OBS",
-          "blocks": [
-            "capture/shots",
-            "capture/recording",
-            "y2k/stream-mode",
-            "y2k/stream-privacy"
-          ],
-          "more": [
-            "capture/circle",
-            "capture/shots-more",
-            "capture/recording-more",
-            "capture/skin",
-            "y2k/stream-mode-more",
-            "obs/obs"
-          ]
         }
       ]
     },
     {
-      "id": "system",
-      "ru": "Система и звук",
-      "en": "System & sound",
-      "icon": "chip",
+      "id": "media",
+      "ru": "Экран и звук",
+      "en": "Display & sound",
+      "icon": "monitor",
       "tint": "#2f7de8",
       "pages": [
+        {
+          "id": "display",
+          "ru": "Экраны",
+          "en": "Displays",
+          "icon": "monitor",
+          "hintRu": "расположение, частота, масштаб и яркость",
+          "hintEn": "arrangement, refresh rate, scale and brightness",
+          "blocks": [
+            "monitor/arrangement",
+            "monitor/output",
+            "monitor/brightness-colour",
+            "laptop/backlight",
+            "monitor/@"
+          ],
+          "more": [
+            "monitor/main-screen",
+            "laptop/tablet"
+          ]
+        },
         {
           "id": "sound",
           "ru": "Звук и ритм",
@@ -330,71 +308,33 @@
           ]
         },
         {
-          "id": "notifications",
-          "ru": "Уведомления",
-          "en": "Notifications",
-          "icon": "bell",
-          "hintRu": "тишина, поведение и история уведомлений",
-          "hintEn": "DND, popup behavior and history",
+          "id": "capture",
+          "ru": "Снимки, запись и Стрим",
+          "en": "Capture & Stream",
+          "icon": "camera",
+          "hintRu": "скриншоты, запись экрана, приватность и OBS",
+          "hintEn": "screenshots, screen recording, stream privacy and OBS",
           "blocks": [
-            "notifications/behavior"
+            "capture/shots",
+            "capture/recording",
+            "y2k/stream-mode",
+            "y2k/stream-privacy"
           ],
           "more": [
-            "notifications/history"
-          ]
-        },
-        {
-          "id": "power",
-          "ru": "Питание и батарея",
-          "en": "Power & battery",
-          "icon": "battery",
-          "hintRu": "профили питания, батарея, сон и заставка",
-          "hintEn": "power profiles, battery, sleep and idle",
-          "blocks": [
-            "battery/status",
-            "battery/eco",
-            "laptop/power-idle",
-            "system/power",
-            "lock/awake",
-            "lock/idle-screen"
-          ],
-          "more": [
-            "laptop/lid",
-            "laptop/gpu-power",
-            "battery/alerts",
-            "battery/charge-limit",
-            "system/games-background",
-            "lock/idle-aod"
-          ]
-        },
-        {
-          "id": "a11y",
-          "ru": "Доступность и время",
-          "en": "Accessibility & time",
-          "icon": "eye",
-          "hintRu": "масштаб, контраст и экранное время",
-          "hintEn": "UI size, contrast and screen time",
-          "blocks": [
-            "appearance/ui-size",
-            "accessibility/contrast",
-            "wellbeing/screen-time",
-            "wellbeing/breaks"
-          ],
-          "more": [
-            "wellbeing/limit",
-            "wellbeing/quiet",
-            "wellbeing/history",
-            "mouse/lens-at-pointer",
-            "cursor/shake-find-pointer",
-            "sound/voice-typing-voxtype"
+            "capture/circle",
+            "capture/shots-more",
+            "capture/recording-more",
+            "capture/skin",
+            "y2k/stream-mode-more",
+            "obs/obs"
           ]
         }
       ]
     },
     {
-      "id": "devices",
-      "ru": "Устройства и сеть",
-      "en": "Devices & network",
+      "id": "net",
+      "ru": "Сеть и Bluetooth",
+      "en": "Network & BT",
       "icon": "wifi",
       "tint": "#3a86ff",
       "pages": [
@@ -421,7 +361,16 @@
           "blocks": [
             "bluetooth"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "devices",
+      "ru": "Ввод и питание",
+      "en": "Input & power",
+      "icon": "keyboard",
+      "tint": "#d9822b",
+      "pages": [
         {
           "id": "mouse",
           "ru": "Мышь и тачпад",
@@ -468,14 +417,38 @@
             "spell/installed",
             "gamepad/controller"
           ]
+        },
+        {
+          "id": "power",
+          "ru": "Питание и батарея",
+          "en": "Power & battery",
+          "icon": "battery",
+          "hintRu": "профили питания, батарея, сон и заставка",
+          "hintEn": "power profiles, battery, sleep and idle",
+          "blocks": [
+            "battery/status",
+            "battery/eco",
+            "laptop/power-idle",
+            "system/power",
+            "lock/awake",
+            "lock/idle-screen"
+          ],
+          "more": [
+            "laptop/lid",
+            "laptop/gpu-power",
+            "battery/alerts",
+            "battery/charge-limit",
+            "system/games-background",
+            "lock/idle-aod"
+          ]
         }
       ]
     },
     {
       "id": "apps",
-      "ru": "Приложения и ОС",
-      "en": "Apps & OS",
-      "icon": "package",
+      "ru": "Система и ОС",
+      "en": "System & OS",
+      "icon": "chip",
       "tint": "#5b6b80",
       "pages": [
         {
@@ -519,6 +492,42 @@
           ]
         },
         {
+          "id": "notifications",
+          "ru": "Уведомления",
+          "en": "Notifications",
+          "icon": "bell",
+          "hintRu": "тишина, поведение и история уведомлений",
+          "hintEn": "DND, popup behavior and history",
+          "blocks": [
+            "notifications/behavior"
+          ],
+          "more": [
+            "notifications/history"
+          ]
+        },
+        {
+          "id": "a11y",
+          "ru": "Доступность и время",
+          "en": "Accessibility & time",
+          "icon": "eye",
+          "hintRu": "масштаб, контраст и экранное время",
+          "hintEn": "UI size, contrast and screen time",
+          "blocks": [
+            "appearance/ui-size",
+            "accessibility/contrast",
+            "wellbeing/screen-time",
+            "wellbeing/breaks"
+          ],
+          "more": [
+            "wellbeing/limit",
+            "wellbeing/quiet",
+            "wellbeing/history",
+            "mouse/lens-at-pointer",
+            "cursor/shake-find-pointer",
+            "sound/voice-typing-voxtype"
+          ]
+        },
+        {
           "id": "care",
           "ru": "Обслуживание",
           "en": "Maintenance",
@@ -558,6 +567,44 @@
             "system/development",
             "system/rendering"
           ]
+        }
+      ]
+    },
+    {
+      "id": "author",
+      "ru": "Автор",
+      "en": "Author",
+      "icon": "lock",
+      "tint": "#8e8e93",
+      "hintRu": "публикация и редакторы (только автору)",
+      "hintEn": "publishing and editors (the author only)",
+      "pages": [
+        {
+          "id": "debug",
+          "ru": "Отладка",
+          "en": "Debug",
+          "icon": "chip",
+          "hintRu": "метеорит вручную, ночь, звуки обоев, проверки",
+          "hintEn": "the meteor by hand, the night, wallpaper sounds, checks",
+          "blocks": [
+            "debug/meteor",
+            "debug/night",
+            "debug/sound",
+            "debug/tools"
+          ],
+          "owner": true
+        },
+        {
+          "id": "dotfiles",
+          "ru": "Публикация",
+          "en": "Publishing",
+          "icon": "package",
+          "hintRu": "выкатить обновление, обои релиза",
+          "hintEn": "ship an update, release wallpapers",
+          "blocks": [
+            "@owner/DotfilesPage.qml"
+          ],
+          "owner": true
         }
       ]
     }
@@ -662,8 +709,6 @@
     "sponsor": "about",
     "telemetry": "about",
     "terminal": "about",
-    "studio": "plugins",
-    "debug": "about",
-    "dotfiles": "about"
+    "studio": "plugins"
   }
 }

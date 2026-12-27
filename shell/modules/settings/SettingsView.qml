@@ -199,7 +199,7 @@ Item {
     readonly property var accountSection: ({
             "id": "account",
             "label": labelOf(SettingsTree.accountPage),
-            "icon": "heart",
+            "icon": "star",
             "tint": Theme.accent,
             "pages": [SettingsTree.accountPage]
         })
