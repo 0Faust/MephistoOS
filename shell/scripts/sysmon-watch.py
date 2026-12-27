@@ -137,7 +137,8 @@ def read_procs_snap(page_kb: float) -> tuple[float, dict[int, tuple[str, int, fl
         if not pid.isdigit():
             continue
         try:
-            raw = Path("/proc", pid, "stat").read_text()
+            with open(f"/proc/{pid}/stat", "rb") as fh:
+                raw = fh.read().decode("ascii", "replace")
             rp = raw.rfind(")")
             name = raw[raw.find("(") + 1:rp]
             fields = raw[rp + 2:].split()
@@ -171,6 +172,7 @@ def main(argv: list[str]) -> int:
     ncpu = os.cpu_count() or 1
     prev_t, prev_p = read_procs_snap(page_kb) if want_procs else (0.0, {})
 
+    tick = 0
     while True:
         print(json.dumps({"t": "sys", "v": read_sys_meta()}), flush=True)
 
@@ -180,9 +182,12 @@ def main(argv: list[str]) -> int:
             except Exception:
                 pass
 
-        gpu = read_gpu_once(has_nvsmi, nv_pm, gpu_state)
-        if gpu is not None:
-            print(json.dumps({"t": "gpu", "v": gpu}), flush=True)
+        # Spawn nvidia-smi every 2nd tick (10s) to halve GPU-query subprocess overhead
+        if tick % 2 == 0 or not has_nvsmi:
+            gpu = read_gpu_once(has_nvsmi, nv_pm, gpu_state)
+            if gpu is not None:
+                print(json.dumps({"t": "gpu", "v": gpu}), flush=True)
+        tick += 1
 
         time.sleep(interval)
 

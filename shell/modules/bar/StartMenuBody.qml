@@ -101,7 +101,7 @@ PxBox {
         {
             "text": I18n.t("Мини-игра osu!", "osu! mini game"),
             "extra": true,
-            "icon": "heart",
+            "icon": "music",
             "show": Plugins.enabledPlugins.some(p => p.id === "osu-mini"),
             "act": () => Shell.gameOpen = true
         },

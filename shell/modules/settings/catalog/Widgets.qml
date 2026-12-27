@@ -376,7 +376,7 @@ CatPage {
                                     id: headIcon
                                     anchors.left: parent.left
                                     anchors.verticalCenter: parent.verticalCenter
-                                    name: card.info ? card.info.icon : "heart"
+                                    name: card.info ? card.info.icon : "sparkle"
                                 }
                                 PxButton {
                                     id: headDel

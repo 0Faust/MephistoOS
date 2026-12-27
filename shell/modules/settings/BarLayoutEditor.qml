@@ -208,7 +208,7 @@ Item {
             anchors.centerIn: parent
             spacing: Theme.u * 3
             PxIcon {
-                name: root.dragId ? BarLayout.info(root.dragId).icon : "heart"
+                name: root.dragId ? BarLayout.info(root.dragId).icon : "sparkle"
                 anchors.verticalCenter: parent.verticalCenter
             }
             PxText {

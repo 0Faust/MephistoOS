@@ -65,7 +65,7 @@ Scope {
         { "label": I18n.t("СОВЕТ", "TIP"), "text": I18n.t("Mod+E - файлы, Mod+B - браузер", "Mod+E - files, Mod+B - the browser") },
         { "label": I18n.t("СОВЕТ", "TIP"), "text": I18n.t("Ctrl+Alt+Del - выключение, как в старые добрые", "Ctrl+Alt+Del - shut down, like the good old days") },
         { "label": I18n.t("СОВЕТ", "TIP"), "text": I18n.t("Mod+Shift+X прячет приватные окна на стриме", "Mod+Shift+X hides private windows on stream") },
-        { "label": I18n.t("СОВЕТ", "TIP"), "text": I18n.t("angelos wallpaper random - обои наугад", "angelos wallpaper random - a wallpaper by chance") },
+        { "label": I18n.t("СОВЕТ", "TIP"), "text": I18n.t("mephisto wallpaper random - обои наугад", "mephisto wallpaper random - a wallpaper by chance") },
         { "label": I18n.t("АНГЕЛ", "ANGEL"), "text": I18n.t("Не торопись. Я ещё рисую", "Take your time. I'm still painting") },
         { "label": I18n.t("АНГЕЛ", "ANGEL"), "text": I18n.t("Даже у врат рая есть экран загрузки", "Even heaven's gate has a loading screen") },
         { "label": I18n.t("АНГЕЛ", "ANGEL"), "text": I18n.t("Новые обои - новая глава", "A new wallpaper is a new chapter") },

@@ -147,9 +147,9 @@ Scope {
                 target: win
                 property: "progress"
                 to: 1
-                // soft: the windows glide out of their places and settle
-                duration: Motion.ms(420)
-                easing.type: Easing.OutQuint
+                // snappy 144Hz glide out of window places
+                duration: Motion.ms(200)
+                easing.type: Easing.OutCubic
             }
             SequentialAnimation {
                 id: closing
@@ -157,8 +157,8 @@ Scope {
                     target: win
                     property: "progress"
                     to: 0
-                    duration: Motion.ms(280)
-                    easing.type: Easing.InOutQuad
+                    duration: Motion.ms(140)
+                    easing.type: Easing.OutQuad
                 }
                 ScriptAction {
                     script: {
@@ -546,7 +546,7 @@ Scope {
                         property real dragScale: dragging ? Math.min(1, win.deskW * 1.2 / Math.max(1, width)) : 1
                         Behavior on dragScale {
                             NumberAnimation {
-                                duration: Motion.ms(160)
+                                duration: Motion.ms(110)
                                 easing.type: Easing.OutCubic
                             }
                         }

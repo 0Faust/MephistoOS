@@ -140,7 +140,7 @@ CatPage {
         name: "osd"
         title: I18n.t("Индикаторы на экране", "On-screen indicators")
         advanced: true
-        icon: "heart"
+        icon: "sparkle"
         // one place for where volume and brightness show: services/Halo takes them while
         // halo.osd is on and the Halo is there, modules/osd/Osd otherwise
         CatChoice {

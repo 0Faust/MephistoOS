@@ -13,9 +13,7 @@ PopupWindow {
     property string title: ""
     property string panelId: title
     readonly property string outputName: anchorItem && anchorItem.QsWindow.window && anchorItem.QsWindow.window.screen ? anchorItem.QsWindow.window.screen.name : ""
-    Component.onCompleted: PopupManager.registerPopup(root)
-    Component.onDestruction: PopupManager.unregisterPopup(root)
-    property string icon: "heart"
+    property string icon: "sparkle"
     property bool above: false
     property bool flatChrome: false
     // a child panel may open over this one without hiding it (the «Ещё» popup)
@@ -24,6 +22,8 @@ PopupWindow {
     property int contentHeight: Theme.u * 80
     default property alias content: holder.data
     readonly property string plainTitle: String(title).replace(/\.(exe|sh|bin)$/i, "")
+    Component.onCompleted: PopupManager.registerPopup(root)
+    Component.onDestruction: PopupManager.unregisterPopup(root)
 
     function toggle() {
         PopupManager.toggle(root);
@@ -63,7 +63,7 @@ PopupWindow {
             property: "opacity"
             from: 0
             to: 1
-            duration: Motion.ms(140)
+            duration: Motion.ms(110)
             easing.type: Easing.OutCubic
         }
         NumberAnimation {
@@ -71,7 +71,7 @@ PopupWindow {
             property: "y"
             from: root.above ? Theme.u * 6 : -Theme.u * 6
             to: 0
-            duration: Motion.ms(150)
+            duration: Motion.ms(120)
             easing.type: Easing.OutCubic
         }
     }

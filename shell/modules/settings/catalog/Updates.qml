@@ -180,7 +180,7 @@ CatPage {
         name: "restored"
         id: failedGroup
         title: Updates.lastStatus === "restored" ? I18n.t("Возвращено как было", "Restored") : Updates.lastStatus === "restore-failed" ? I18n.t("Вернуть не получилось", "The restore failed") : I18n.t("Обновление не установлено", "The update is not installed")
-        icon: Updates.lastStatus === "restored" ? "heart" : "warn"
+        icon: Updates.lastStatus === "restored" ? "check" : "warn"
         present: Updates.canRestore || Updates.lastStatus === "restored" && Updates.conflicts.length > 0
         CatNote {
             present: Updates.lastStatus !== "restored"

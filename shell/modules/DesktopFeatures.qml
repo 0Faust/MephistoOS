@@ -65,12 +65,18 @@ Scope {
     }
     PluginHost {}
     PrivacyCast {}
-    BootScreen {}
+    LazyLoader {
+        active: Shell.bootOpen || Shell.bootCover
+        BootScreen {}
+    }
     LazyLoader {
         active: Lens.open
         LensOverlay {}
     }
-    ChalkOverlay {}
+    LazyLoader {
+        active: Chalk.shown
+        ChalkOverlay {}
+    }
     LiveCropOverlays {}
     LazyLoader {
         active: KeySheet.shown
@@ -116,8 +122,14 @@ Scope {
         active: LensSearch.open
         LensWindow {}
     }
-    QuickLookWindow {}
-    ConvertRing {}
+    LazyLoader {
+        active: QuickLook.open
+        QuickLookWindow {}
+    }
+    LazyLoader {
+        active: Convert.open
+        ConvertRing {}
+    }
     IpcEvents {}
     LazyWindows {}
 

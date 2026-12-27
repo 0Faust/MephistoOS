@@ -68,7 +68,7 @@ PxButton {
             PxIcon {
                 x: Math.floor((parent.width - width) / 2)
                 y: Math.floor((parent.height - height) / 2)
-                name: root.button.icon || "heart"
+                name: root.button.icon || "sparkle"
                 pixel: root.iu
                 ink: root.ink
             }

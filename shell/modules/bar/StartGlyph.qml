@@ -44,6 +44,6 @@ Item {
         x: Math.floor((root.width - width) / 2)
         y: Math.floor((root.height - height) / 2)
         pixel: root.iu
-        name: root.icon || "heart"
+        name: root.icon || "sparkle"
     }
 }

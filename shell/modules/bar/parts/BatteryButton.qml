@@ -254,7 +254,7 @@ PxButton {
             count: 5
             pixel: Math.max(1, Theme.u - 1)
             value: Power.percent / 100
-            icon: root.hell ? "coal" : "heart"
+            icon: root.hell ? "coal" : "star"
             fill: root.low ? Theme.danger : root.hell ? Theme.hellAccent : root.barInk ? Theme.hellBarIcon : Theme.accent
             opacity: root.blink && root.blinkDim ? 0.25 : 1
             scale: root.pulseUp ? 1.08 : 1
@@ -570,7 +570,7 @@ PxButton {
                         count: 10
                         pixel: Theme.u
                         value: Power.percent / 100
-                        icon: root.hell ? "coal" : "heart"
+                        icon: root.hell ? "coal" : "star"
                         fill: root.low ? Theme.danger : root.hell ? Theme.hellAccent : Theme.accent
                     }
                     PxText {

@@ -77,7 +77,7 @@ CatPage {
     CatGroup {
         name: "trusted"
         title: I18n.t("Доверенные устройства", "Trusted devices")
-        icon: "heart"
+        icon: "star"
         CatNote {
             present: !(Config.quickshare.trusted || []).length
             dim: true

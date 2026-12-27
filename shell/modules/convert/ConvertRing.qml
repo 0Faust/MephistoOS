@@ -244,7 +244,7 @@ Scope {
                             PxIcon {
                                 visible: !slot.modelData.big
                                 anchors.centerIn: parent
-                                name: slot.modelData.icon || "heart"
+                                name: slot.modelData.icon || "sparkle"
                                 pixel: Math.max(1, Math.round(win.u))
                             }
                             PxText {

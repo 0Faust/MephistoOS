@@ -236,7 +236,7 @@ CatPage {
     CatGroup {
         name: "breaks"
         title: I18n.t("Перерывы", "Breaks")
-        icon: "heart"
+        icon: "clock"
         CatNote {
             dim: true
             text: I18n.t("Время до перерыва идёт, только пока ты за компьютером. Отошёл на 20 секунд — глаза отдохнули; на ", "The time till a break runs only while you're at the computer. Away for 20 seconds rests the eyes; for ") + page.w.moveLength + I18n.t(" мин — это и есть перерыв, всё начинается заново.", " min, that's the break, and it all starts over.")

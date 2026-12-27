@@ -84,7 +84,7 @@ PanelWindow {
     }
     // the laptop's keys that are a switch: touchpad, airplane mode, rotation lock (services/Laptop)
     property string flagText: ""
-    property string flagIcon: "heart"
+    property string flagIcon: "sparkle"
     Connections {
         target: Laptop
         function onFlag(icon, text) {

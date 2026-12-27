@@ -179,7 +179,7 @@ CatPage {
     CatGroup {
         name: "my-devices"
         title: I18n.t("Мои устройства", "My devices")
-        icon: "heart"
+        icon: "bluetooth"
         present: Bt.available && Bt.enabled
         CatNote {
             present: Bt.paired.length === 0
