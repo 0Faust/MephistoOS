@@ -91,6 +91,7 @@ PopupWindow {
         title: Theme.relic ? root.plainTitle : root.title
         icon: root.icon
         compact: true
+        decor: false
         cozy: cozyLook
         popupChrome: true
         cornerStep: cozyLook ? Theme.u * 2 : 0

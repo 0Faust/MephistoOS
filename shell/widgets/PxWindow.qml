@@ -144,27 +144,48 @@ Item {
 
     Rectangle {
         id: bar
-        x: root.mephisto ? root.mephistoInset : root.cozy ? Theme.u * 3 : frame.inset + Theme.u * (root.gilded ? 4 : 1) + (widgetFrame9Slice.visible ? Theme.u * (root.gilded ? 4 : 3) : 0)
-        y: root.mephisto ? root.mephistoInset : root.cozy ? Theme.u * 2 : frame.inset + Theme.u * (root.gilded ? 4 : 1) + (widgetFrame9Slice.visible ? Theme.u * (root.gilded ? 3 : 2) : 0)
+        x: root.mephisto ? root.mephistoInset : root.cozy ? 4 : frame.inset + Theme.u * (root.gilded ? 4 : 1) + (widgetFrame9Slice.visible ? Theme.u * (root.gilded ? 4 : 3) : 0)
+        y: root.mephisto ? root.mephistoInset : root.cozy ? 4 : frame.inset + Theme.u * (root.gilded ? 4 : 1) + (widgetFrame9Slice.visible ? Theme.u * (root.gilded ? 3 : 2) : 0)
         width: root.width - 2 * x
         height: root.titleHeight
-        color: widgetFrame9Slice.visible ? Qt.rgba(0, 0, 0, 0) : root.hell ? (root.active ? Theme.mix(Theme.hellFaceAlt, Theme.hellRim, 0.25) : Theme.hellFace) : root.mephisto ? (root.active ? "#25191b" : "#1c1416") : root.relic ? (root.active ? (Theme.relicDark ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.22) : Theme.title1) : Theme.face) : root.cozy ? Theme.mix(Theme.faceAlt, Theme.accent, root.active ? 0.18 : 0.06) : root.active ? (root.zine ? Theme.title1 : Theme.menuHeader) : Theme.faceAlt
-        // Relic: crimson-to-obsidian (dark) or calm vellum-stone (light); Classic: subtle accent-tinted header gradient
+        color: widgetFrame9Slice.visible ? Qt.rgba(0, 0, 0, 0) : root.hell ? (root.active ? Theme.mix(Theme.hellFaceAlt, Theme.hellRim, 0.25) : Theme.hellFace) : root.mephisto ? (root.active ? "#25191b" : "#1c1416") : root.relic ? (root.active ? (Theme.relicDark ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.22) : Theme.title1) : Theme.face) : root.cozy ? Theme.mix(Theme.faceAlt, Theme.accent, root.active ? 0.20 : 0.07) : root.active ? (root.zine ? Theme.title1 : Theme.menuHeader) : Theme.faceAlt
+        // Relic: crimson-to-obsidian (dark) or calm vellum-stone (light); Classic cozy stays flat crisp pixel-art (no smooth gradient)
         gradient: (root.relic && root.active && !widgetFrame9Slice.visible)
             ? (Theme.relicDark ? relicGrad : relicLightGrad)
             : (!root.relic && !root.mephisto && !root.hell && !root.zine && !root.cozy && root.active && !widgetFrame9Slice.visible)
                 ? classicGrad
                 : null
-        // Classic 16-bit brushed metallic-plum pixel-art titlebar strip
-        Image {
+        // Classic 16-bit stepped pixel bands (no smooth gradient, crisp integer pixel steps)
+        Rectangle {
             visible: root.cozy && root.titleRow && !widgetFrame9Slice.visible
-            anchors.fill: parent
-            source: visible ? Qt.resolvedUrl("../assets/classic/titlebar_strip.png") : ""
-            sourceSize: Qt.size(32, 16)
-            fillMode: Image.TileHorizontally
-            smooth: false
-            mipmap: false
-            opacity: root.active ? 0.96 : 0.68
+            x: Math.round(parent.width * 0.55)
+            width: Math.max(0, Math.round(parent.width * 0.22))
+            color: Theme.mix(Theme.faceAlt, Theme.face, 0.45)
+            anchors {
+                top: parent.top
+                bottom: parent.bottom
+            }
+        }
+        Rectangle {
+            visible: root.cozy && root.titleRow && !widgetFrame9Slice.visible
+            x: Math.round(parent.width * 0.77)
+            width: Math.max(0, parent.width - x)
+            color: Theme.mix(Theme.face, Theme.sunken, 0.35)
+            anchors {
+                top: parent.top
+                bottom: parent.bottom
+            }
+        }
+        // Classic 16-bit left accent pip on active cozy titlebars
+        Rectangle {
+            visible: root.cozy && root.titleRow && !widgetFrame9Slice.visible
+            width: Math.max(2, Theme.u)
+            color: root.active ? Theme.accent : Qt.alpha(Theme.textDim, 0.35)
+            anchors {
+                left: parent.left
+                top: parent.top
+                bottom: parent.bottom
+            }
         }
         // Crisp 1u top accent highlight on active Classic windows (wallpaper-adaptive)
         Rectangle {
@@ -418,9 +439,9 @@ Item {
         }
     }
 
-    // Classic: delicate 1u hairline separating title bar from body
+    // Classic (non-cozy): delicate 1u hairline separating title bar from body
     Rectangle {
-        visible: !root.relic && !root.mephisto && !root.hell && !root.zine && root.titleRow && root.width >= Theme.u * 40
+        visible: !root.relic && !root.mephisto && !root.hell && !root.zine && !root.cozy && root.titleRow && root.width >= Theme.u * 40
         x: bar.x
         y: bar.y + bar.height
         width: bar.width
@@ -470,9 +491,9 @@ Item {
             right: parent.right
             bottom: parent.bottom
             topMargin: root.bodyPadding + (widgetFrame9Slice.visible ? Theme.u * 2 : 0)
-            leftMargin: frame.inset + root.bodyPadding + (widgetFrame9Slice.visible ? Theme.u * 4 : 0)
-            rightMargin: frame.inset + root.bodyPadding + (widgetFrame9Slice.visible ? Theme.u * 4 : 0)
-            bottomMargin: frame.inset + root.bodyPadding + (widgetFrame9Slice.visible ? Theme.u * 5 : 0)
+            leftMargin: (root.cozy ? 4 : frame.inset) + root.bodyPadding + (widgetFrame9Slice.visible ? Theme.u * 4 : 0)
+            rightMargin: (root.cozy ? 4 : frame.inset) + root.bodyPadding + (widgetFrame9Slice.visible ? Theme.u * 4 : 0)
+            bottomMargin: (root.cozy ? 4 : frame.inset) + root.bodyPadding + (widgetFrame9Slice.visible ? Theme.u * 5 : 0)
         }
     }
 

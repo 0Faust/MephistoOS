@@ -657,12 +657,13 @@ PanelWindow {
                 PxText {
                     visible: !win.command && win.results.length === 0 && win.query.trim() !== ""
                     anchors.centerIn: parent
-                    text: I18n.t("ничего не нашлось… ♡", "nothing found… ♡")
+                    text: I18n.t("ничего не нашлось…", "nothing found…")
                     dim: true
                 }
 
                 ListView {
                     id: list
+                    readonly property bool cozySelect: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && Theme.dark
                     anchors.fill: parent
                     anchors.margins: Theme.u * 3
                     clip: true
@@ -676,13 +677,19 @@ PanelWindow {
                         height: body.rowHeight
                         Rectangle {
                             anchors.fill: parent
-                            color: Theme.relic ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.55) : Theme.select
-                            border.width: Theme.relic ? Theme.u : 0
-                            border.color: Theme.relicGold
+                            color: Theme.relic ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.55) : list.cozySelect ? Theme.mix(Theme.face, Theme.accent, 0.22) : Theme.select
+                            border.width: Theme.relic ? Theme.u : list.cozySelect ? 1 : 0
+                            border.color: Theme.relic ? Theme.relicGold : Qt.alpha(Theme.accent, 0.65)
+                        }
+                        Rectangle {
+                            visible: list.cozySelect
+                            width: Math.max(2, Theme.u)
+                            height: parent.height
+                            color: Theme.accent
                         }
                         // notched corners: pixel art, not a rounded rect
                         Repeater {
-                            model: Theme.relic ? 0 : 4
+                            model: Theme.relic || list.cozySelect ? 0 : 4
                             Rectangle {
                                 required property int index
                                 width: Theme.u
@@ -693,9 +700,10 @@ PanelWindow {
                             }
                         }
                         PxIcon {
+                            visible: !list.cozySelect
                             x: Theme.u * 2
                             anchors.verticalCenter: parent.verticalCenter
-                            name: "heartSmall"
+                            name: "sparkle"
                             pixel: Math.max(1, Math.round(Theme.u / 2))
                             ink: Theme.relic ? "#090407" : Theme.selectText
                             fill: Theme.relic ? Theme.relicGold : Theme.selectText
@@ -738,7 +746,7 @@ PanelWindow {
                                 anchors.centerIn: parent
                                 visible: !item.isApp && !item.r.image && !rowThumb.ok
                                 name: item.r.icon || "sparkle"
-                                ink: item.sel ? Theme.selectText : (Theme.dark ? Theme.text : Theme.edge)
+                                ink: item.sel ? (list.cozySelect ? Theme.accent : Theme.selectText) : (Theme.dark ? Theme.text : Theme.edge)
                             }
                         }
                         Column {
@@ -751,7 +759,7 @@ PanelWindow {
                                 width: parent.width
                                 text: win.titleOf(item.modelData)
                                 elide: item.modelData.file ? Text.ElideMiddle : Text.ElideRight
-                                color: item.sel ? Theme.selectText : Theme.text
+                                color: item.sel ? (list.cozySelect ? Theme.text : Theme.selectText) : Theme.text
                                 font.bold: item.sel
                             }
                             PxText {
@@ -759,7 +767,7 @@ PanelWindow {
                                 visible: text !== "" && !body.split
                                 text: win.subtitleOf(item.modelData)
                                 elide: Text.ElideRight
-                                color: item.sel ? Theme.selectText : Theme.textDim
+                                color: item.sel ? (list.cozySelect ? Theme.textDim : Theme.selectText) : Theme.textDim
                             }
                         }
                         PxText {
@@ -770,7 +778,7 @@ PanelWindow {
                             width: Math.min(implicitWidth, parent.width / 3)
                             elide: Text.ElideRight
                             text: item.isApp ? "" : win.kindOf(item.modelData)
-                            color: item.sel ? Theme.selectText : Theme.textDim
+                            color: item.sel ? (list.cozySelect ? Theme.accent2 : Theme.selectText) : Theme.textDim
                         }
                         MouseArea {
                             id: m

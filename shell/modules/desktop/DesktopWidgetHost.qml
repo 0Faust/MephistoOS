@@ -436,12 +436,16 @@ Item {
             transformOrigin: Item.TopLeft
             // with the grid on: whole cells (DesktopWidgets.fit), the content in the middle
             width: DesktopWidgets.fit(Math.max(Theme.u * 70, host.contentW + (inset + bodyPadding) * 2 + (pxFrame.gilded ? Theme.u * 8 : 0)), host.zoom)
-            height: DesktopWidgets.fit(titleHeight + host.contentH + bodyPadding * 2 + inset * 2 + Theme.u * (pxFrame.gilded ? 10 : 2), host.zoom)
+            height: DesktopWidgets.fit(titleHeight + host.contentH + bodyPadding * 2 + inset * 2 + (pxFrame.gilded ? Theme.u * 10 : 0), host.zoom)
             readonly property int inset: Theme.u * 2
             title: DesktopWidgets.titleOf(host.info)
-            icon: host.info ? host.info.icon : "heart"
+            icon: host.info ? host.info.icon : "sparkle"
             compact: true
             cozy: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine
+            popupChrome: true
+            minimizable: false
+            maximizable: false
+            bodyPadding: Theme.u * 4
             cornerStep: cozy ? Theme.u * 2 : 0
             decor: false
             bodyColor: host.overFace ? "transparent" : Theme.panel

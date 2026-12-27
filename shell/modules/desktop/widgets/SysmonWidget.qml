@@ -788,11 +788,11 @@ Item {
             color: Theme.textDim
             font.bold: true
         }
-        // L: fixed-height slot for the top 5 busiest programs so height never jumps on startup
+        // L: compact minimum 3-row slot so height stays stable without leaving a huge empty void
         Item {
             visible: root.size === "l"
             width: parent.width
-            implicitHeight: visible ? Math.max(procsCol.implicitHeight, 5 * (root.labelPx + Theme.u * 2) + Theme.u * 4) : 0
+            implicitHeight: visible ? Math.max(procsCol.implicitHeight, 3 * (root.labelPx + Theme.u * 2)) : 0
             Column {
                 id: procsCol
                 width: parent.width

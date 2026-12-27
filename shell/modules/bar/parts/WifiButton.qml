@@ -50,8 +50,8 @@ PxButton {
             above: root.above
             title: I18n.exe("wi-fi")
             icon: "wifi"
-            contentWidth: Theme.u * 150
-            contentHeight: Math.min(Theme.u * 190, col.implicitHeight)
+            contentWidth: Theme.u * 164
+            contentHeight: Math.min(Theme.u * 196, col.implicitHeight)
             onVisibleChanged: {
                 if (visible) {
                     Wifi.scanners++;
@@ -154,7 +154,7 @@ PxButton {
                 Column {
                     id: col
                     width: parent.width
-                    spacing: Theme.u * 3
+                    spacing: Theme.u * 4
 
                     // Framed cozy header card
                     PxBox {

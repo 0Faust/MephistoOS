@@ -12,6 +12,7 @@ BarPopup {
     id: root
 
     title: I18n.exe(I18n.t("звук", "audio"))
+    panelId: "mixer"
     icon: "speaker"
     contentWidth: Theme.u * 176
     contentHeight: Theme.u * 236
