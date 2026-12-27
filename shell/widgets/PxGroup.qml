@@ -89,29 +89,63 @@ Item {
         verticalTileMode: BorderImage.Stretch
         smooth: false
     }
-    // Settings cards: a quiet flat surface with a single pixel hairline.
-    PxBox {
+    // Classic 16-bit hybrid Aseprite 9-slice settings card (wallpaper-adaptive base + neutral pixel bevel)
+    Rectangle {
+        visible: root.cozyGroup && root.angel && !root.bare && root.outlined
+        x: 1
+        y: 1
+        width: Math.max(0, root.width - 2)
+        height: Math.max(0, root.height - 2)
+        color: Theme.mix(Theme.toneOf(root.settingsSkin, "face"), Theme.toneOf(root.settingsSkin, "faceAlt"), 0.35)
+    }
+    BorderImage {
         visible: root.cozyGroup && root.angel && !root.bare && root.outlined
         width: root.width
         height: root.height
-        flat: true
-        bevel: Math.max(1, Theme.u / 2)
-        color: Theme.mix(Theme.toneOf(root.settingsSkin, "face"), Theme.toneOf(root.settingsSkin, "faceAlt"), 0.35)
+        source: visible ? Qt.resolvedUrl("../assets/classic/card_frame.png") : ""
+        horizontalTileMode: BorderImage.Stretch
+        verticalTileMode: BorderImage.Stretch
+        smooth: false
+        asynchronous: true
+        border {
+            left: 6
+            top: 6
+            right: 6
+            bottom: 6
+        }
+    }
+    // Classic 16-bit recessed card header plate with left accent pip
+    Rectangle {
+        visible: root.cozyGroup && root.angel && !root.bare && root.outlined && head.visible
+        x: 2
+        y: 2
+        width: Math.max(0, root.width - 4)
+        height: head.y + head.height + Theme.u - 2
+        color: Theme.mix(Theme.toneOf(root.settingsSkin, "faceAlt"), Theme.accent, 0.11)
+        Rectangle {
+            width: Math.max(2, Theme.u)
+            color: Theme.accent
+            anchors {
+                left: parent.left
+                top: parent.top
+                bottom: parent.bottom
+            }
+        }
+        Rectangle {
+            height: 1
+            color: Qt.rgba(6 / 255, 4 / 255, 12 / 255, 0.85)
+            anchors {
+                left: parent.left
+                right: parent.right
+                bottom: parent.bottom
+            }
+        }
     }
     PxBox {
         visible: !Theme.mephisto && !root.cozyGroup && root.angel && !root.bare && root.outlined
         width: root.width
         height: root.height
         color: Theme.mix(Theme.toneOf(root.settingsSkin, "face"), Theme.toneOf(root.settingsSkin, "faceAlt"), 0.6)
-    }
-    // Classic: subtle accent hairline under every Settings group card heading
-    Rectangle {
-        visible: root.cozyGroup && root.angel && !root.bare && root.outlined && head.visible
-        x: root.cardPadding
-        y: head.y + head.height + Theme.u
-        width: Math.max(0, root.width - root.cardPadding * 2)
-        height: 1
-        color: Qt.alpha(Theme.toneOf(root.settingsSkin, "lo"), Theme.dark ? 0.7 : 0.4)
     }
     // Mephisto: forged iron header strip & ember hairline inside every Settings group card
     Rectangle {
@@ -171,16 +205,16 @@ Item {
         BorderImage {
             visible: root.cozyGroup
             anchors.fill: parent
-            source: visible ? Qt.resolvedUrl("../assets/classic/window_frame.png") : ""
+            source: visible ? Qt.resolvedUrl("../assets/classic/card_frame.png") : ""
             horizontalTileMode: BorderImage.Stretch
             verticalTileMode: BorderImage.Stretch
             smooth: false
             asynchronous: true
             border {
-                left: 8
-                right: 8
-                top: 8
-                bottom: 8
+                left: 6
+                right: 6
+                top: 6
+                bottom: 6
             }
         }
     }

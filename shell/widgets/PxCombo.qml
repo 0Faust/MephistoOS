@@ -61,7 +61,16 @@ Item {
         sunken: true
         color: Theme.toneOf(root.settingsSkin, "sunken")
     }
-    // Classic 16-bit Pixelorama 9-slice recessed dropdown field
+    // Wallpaper-adaptive sunken base behind Classic 16-bit 9-slice dropdown field
+    Rectangle {
+        visible: root.cozyCombo
+        color: Theme.toneOf(root.settingsSkin, "sunken")
+        anchors {
+            fill: parent
+            margins: 1
+        }
+    }
+    // Classic 16-bit Aseprite 9-slice recessed dropdown field
     BorderImage {
         visible: root.cozyCombo
         anchors.fill: parent
@@ -71,10 +80,10 @@ Item {
         smooth: false
         asynchronous: true
         border {
-            left: 6
-            right: 6
-            top: 6
-            bottom: 6
+            left: 4
+            right: 4
+            top: 4
+            bottom: 4
         }
         Rectangle {
             visible: popup.opened
@@ -160,9 +169,17 @@ Item {
         background: PxBox {
             flat: root.cozyCombo
             outline: !root.cozyCombo
-            color: Theme.toneOf(root.settingsSkin, "face")
+            color: root.cozyCombo ? Qt.rgba(0, 0, 0, 0) : Theme.toneOf(root.settingsSkin, "face")
             edgeColor: Theme.relic ? Theme.relicGold : Theme.edge
             shadow: !root.cozyCombo
+            Rectangle {
+                visible: root.cozyCombo
+                color: Theme.toneOf(root.settingsSkin, "face")
+                anchors {
+                    fill: parent
+                    margins: 1
+                }
+            }
             BorderImage {
                 visible: root.cozyCombo
                 anchors.fill: parent

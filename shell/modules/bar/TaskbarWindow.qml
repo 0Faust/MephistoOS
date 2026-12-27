@@ -159,22 +159,40 @@ PanelWindow {
         }
 
         Rectangle {
-            // Crisp dark outer seam facing the desktop (matching approved taskbar reference)
+            // Crisp dark outer seam facing the desktop
             visible: !win.hell && !Theme.mephisto
             width: win.vertical ? Theme.u : box.width
             height: win.vertical ? box.height : Theme.u
             x: win.edge === "left" ? box.width - box.inset - Theme.u : -box.inset
             y: win.edge === "top" ? box.height - box.inset - Theme.u : -box.inset
-            color: Theme.relic ? Theme.relicGold : !Theme.zine ? Theme.edge : taskbarContent.pixelBar ? Theme.pixelDivider : Qt.alpha(Theme.text, Theme.dark ? 0.13 : 0.16)
+            color: Theme.relic ? Theme.relicGold : !Theme.zine ? Qt.rgba(8 / 255, 6 / 255, 14 / 255, 0.96) : taskbarContent.pixelBar ? Theme.pixelDivider : Qt.alpha(Theme.text, Theme.dark ? 0.13 : 0.16)
         }
         Rectangle {
-            // Soft wallpaper-adaptive inner highlight rim along the taskbar edge
+            // Classic 16-bit bright specular top bevel along the taskbar edge
             visible: !Theme.relic && !Theme.mephisto && !win.hell && !win.vertical
             width: box.width
-            height: Theme.u
+            height: Math.max(1, Theme.u / 2)
             x: -box.inset
-            y: win.edge === "top" ? box.height - box.inset - Theme.u * 2 : Theme.u - box.inset
-            color: !Theme.zine ? Qt.alpha(Theme.mix(Theme.hi, Theme.accent, 0.3), 0.55) : Qt.alpha(Theme.text, Theme.dark ? 0.07 : 0.14)
+            y: win.edge === "top" ? box.height - box.inset - Theme.u - height : Theme.u - box.inset
+            color: !Theme.zine ? Qt.rgba(245 / 255, 242 / 255, 255 / 255, 0.34) : Qt.alpha(Theme.text, Theme.dark ? 0.07 : 0.14)
+        }
+        Rectangle {
+            // Classic 16-bit secondary accent-tinted inner step
+            visible: !Theme.relic && !Theme.mephisto && !Theme.zine && !win.hell && !win.vertical && Theme.dark
+            width: box.width
+            height: Math.max(1, Theme.u / 2)
+            x: -box.inset
+            y: win.edge === "top" ? box.height - box.inset - Theme.u - height * 2 : Theme.u + height - box.inset
+            color: Qt.alpha(Theme.accent, 0.24)
+        }
+        Rectangle {
+            // Classic 16-bit bottom recessed lip shadow
+            visible: !Theme.relic && !Theme.mephisto && !Theme.zine && !win.hell && !win.vertical && Theme.dark
+            width: box.width
+            height: Math.max(1, Theme.u / 2)
+            x: -box.inset
+            y: win.edge === "top" ? -box.inset : box.height - box.inset - height
+            color: Qt.rgba(4 / 255, 3 / 255, 10 / 255, 0.55)
         }
         Rectangle {
             visible: Theme.relic && !win.hell && !win.vertical

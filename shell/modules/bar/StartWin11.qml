@@ -207,7 +207,7 @@ PxBox {
 
     width: Math.round(prefs.unit * 250 * sizeFactor)
     height: chrome + bodyH
-    color: Theme.mephisto ? Qt.rgba(0, 0, 0, 0) : Qt.alpha(Theme.relic ? Theme.desk : Theme.menuSurface, prefs.alpha)
+    color: Theme.mephisto || cozyLook ? Qt.rgba(0, 0, 0, 0) : Qt.alpha(Theme.relic ? Theme.desk : Theme.menuSurface, prefs.alpha)
     outline: !Theme.mephisto && !cozyLook
     cornerStep: 0
     edgeColor: cozyLook || Theme.relic ? Theme.edge : Theme.menuBorder
@@ -215,7 +215,17 @@ PxBox {
     flat: true
     shadow: Config.appearance.shadows && prefs.shadow
 
-    // Classic 16-bit Pixelorama 9-slice frame + top accent hairline
+    // Wallpaper-adaptive base panel inset 1px so 16-bit notched window corners stay crisp
+    Rectangle {
+        visible: root.cozyLook
+        z: -2
+        color: Qt.alpha(Theme.menuSurface, root.prefs.alpha)
+        anchors {
+            fill: parent
+            margins: 1
+        }
+    }
+    // Classic 16-bit Aseprite 9-slice frame + woven pixel grain + top accent hairline
     BorderImage {
         visible: root.cozyLook
         z: -1
@@ -230,6 +240,18 @@ PxBox {
             right: 8
             top: 8
             bottom: 8
+        }
+        Image {
+            source: parent.visible ? Qt.resolvedUrl("../../assets/classic/surface_grain.png") : ""
+            sourceSize: Qt.size(16, 16)
+            fillMode: Image.Tile
+            smooth: false
+            mipmap: false
+            opacity: 0.72
+            anchors {
+                fill: parent
+                margins: 5
+            }
         }
     }
     Rectangle {
