@@ -6,7 +6,7 @@ looked over in one go, and the three fixes that help most when a game stops star
                                         checks: {id, level: ok|info|warn|bad, ru, en} as care.py's
                                         games: {id, name, prefix, shaderBytes}
   game-doctor.py reset-prefix ID      the game's Proton prefix (steamapps/compatdata/ID) is moved
-                                        aside, never deleted (steamapps/angelos-prefix-backups/):
+                                        aside, never deleted (steamapps/mephistoos-prefix-backups/):
                                         Steam makes a clean one on the next start; saves inside it
                                         stay in the moved copy
   game-doctor.py clear-shaders ID|all Steam's shader cache of that game (all: of every game, and
@@ -294,7 +294,7 @@ def reset_prefix(gid):
     if not src.exists():
         return done(True, f"У {g['name']} нет префикса: сбрасывать нечего", f"{g['name']} has no prefix: nothing to reset")
     # the same library: a rename, not a copy of gigabytes
-    dst = Path(g["lib"]) / "angelos-prefix-backups" / f"{gid}-{time.strftime('%Y%m%d-%H%M%S')}"
+    dst = Path(g["lib"]) / "mephistoos-prefix-backups" / f"{gid}-{time.strftime('%Y%m%d-%H%M%S')}"
     dst.parent.mkdir(parents=True, exist_ok=True)
     try:
         src.rename(dst)

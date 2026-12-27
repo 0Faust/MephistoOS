@@ -174,8 +174,9 @@ CatPage {
                 Shell.lockPreview = !Shell.lockPreview
         }
         CatButton {
+            label: I18n.t("Нагрузка на процессор", "CPU load")
             text: I18n.t("Замер 10 с", "Measure 10 s")
-            hint: I18n.t("что грузит процессор; отчёт — angelos perfReport", "What loads the CPU; the report: angelos perfReport")
+            hint: I18n.t("что грузит процессор; отчёт — MephistoOS: mephisto ipc perfReport", "What loads the CPU; the report — MephistoOS: mephisto ipc perfReport")
             onClicked: Perf.start(10)
         }
         CatButton {
