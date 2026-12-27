@@ -97,10 +97,10 @@ BarPopup {
                         Image {
                             visible: root.cozyCards
                             anchors.centerIn: parent
-                            width: 24
-                            height: 24
+                            width: 28
+                            height: 28
                             source: visible ? Qt.resolvedUrl("../../assets/classic/" + (Audio.muted ? "osd_mute.png" : "osd_volume.png")) : ""
-                            sourceSize: Qt.size(24, 24)
+                            sourceSize: Qt.size(48, 48)
                             smooth: false
                             mipmap: false
                         }
@@ -192,10 +192,10 @@ BarPopup {
                         Image {
                             visible: root.cozyCards
                             anchors.centerIn: parent
-                            width: 24
-                            height: 24
+                            width: 28
+                            height: 28
                             source: visible ? Qt.resolvedUrl("../../assets/classic/" + (Audio.micMuted ? "osd_mic_mute.png" : "osd_mic.png")) : ""
-                            sourceSize: Qt.size(24, 24)
+                            sourceSize: Qt.size(48, 48)
                             smooth: false
                             mipmap: false
                         }

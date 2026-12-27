@@ -301,7 +301,7 @@ Item {
         out.push({
             "icon": "bell",
             "title": I18n.t("Пока тебя не было", "While you were away"),
-            "text": root.missedNow > 0 ? I18n.t("уведомлений: %1", "notifications: %1").arg(root.missedNow) + (apps.length ? " · " + apps.slice(0, 3).join(", ") : "") : I18n.t("тишина ♡", "all quiet ♡")
+            "text": root.missedNow > 0 ? I18n.t("уведомлений: %1", "notifications: %1").arg(root.missedNow) + (apps.length ? " · " + apps.slice(0, 3).join(", ") : "") : I18n.t("тишина", "all quiet")
         });
         if (Lyrics.title)
             out.push({

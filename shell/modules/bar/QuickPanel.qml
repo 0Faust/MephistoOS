@@ -176,23 +176,59 @@ BarPopup {
                     verticalCenter: parent.verticalCenter
                 }
 
-                // Battery pill
+                // Battery pill (recessed 16-bit input_frame + Hi-Bit battery in Classic)
                 PxBox {
                     visible: Power.hasBattery
-                    width: batRow.implicitWidth + Theme.u * 5
+                    width: batRow.implicitWidth + Theme.u * 6
                     height: root.btnH - Theme.u * 2
                     flat: true
-                    outline: true
+                    outline: !root.cozyCards
                     edgeColor: Theme.edge
-                    color: root.cardBg
+                    color: root.cozyCards ? Qt.rgba(0, 0, 0, 0) : root.cardBg
                     anchors.verticalCenter: parent.verticalCenter
+
+                    Rectangle {
+                        visible: root.cozyCards
+                        color: Theme.sunken
+                        anchors {
+                            fill: parent
+                            margins: 1
+                        }
+                    }
+                    BorderImage {
+                        visible: root.cozyCards
+                        anchors.fill: parent
+                        source: visible ? Qt.resolvedUrl("../../assets/classic/input_frame.png") : ""
+                        horizontalTileMode: BorderImage.Stretch
+                        verticalTileMode: BorderImage.Stretch
+                        smooth: false
+                        asynchronous: true
+                        border {
+                            left: 4
+                            right: 4
+                            top: 4
+                            bottom: 4
+                        }
+                    }
 
                     Row {
                         id: batRow
                         spacing: Theme.u * 2
                         anchors.centerIn: parent
 
+                        Image {
+                            visible: root.cozyCards
+                            width: 18
+                            height: 18
+                            anchors.verticalCenter: parent.verticalCenter
+                            source: visible ? Qt.resolvedUrl("../../assets/classic/set_battery.png") : ""
+                            sourceSize: Qt.size(48, 48)
+                            smooth: false
+                            mipmap: false
+                            asynchronous: true
+                        }
                         PxIcon {
+                            visible: !root.cozyCards
                             name: Power.plugged ? "bolt" : "battery"
                             pixel: root.smallIcon
                             ink: Power.percent <= 20 && !Power.plugged ? Theme.danger : Theme.accent
@@ -209,16 +245,40 @@ BarPopup {
                     }
                 }
 
-                // Today's screen time pill
+                // Today's screen time pill (recessed 16-bit input_frame in Classic)
                 PxBox {
                     visible: ScreenTime.todaySummary !== ""
-                    width: Math.min(Theme.u * 82, stRow.implicitWidth + Theme.u * 5)
+                    width: Math.min(Theme.u * 82, stRow.implicitWidth + Theme.u * 6)
                     height: root.btnH - Theme.u * 2
                     flat: true
-                    outline: true
+                    outline: !root.cozyCards
                     edgeColor: Theme.edge
-                    color: root.cardBg
+                    color: root.cozyCards ? Qt.rgba(0, 0, 0, 0) : root.cardBg
                     anchors.verticalCenter: parent.verticalCenter
+
+                    Rectangle {
+                        visible: root.cozyCards
+                        color: Theme.sunken
+                        anchors {
+                            fill: parent
+                            margins: 1
+                        }
+                    }
+                    BorderImage {
+                        visible: root.cozyCards
+                        anchors.fill: parent
+                        source: visible ? Qt.resolvedUrl("../../assets/classic/input_frame.png") : ""
+                        horizontalTileMode: BorderImage.Stretch
+                        verticalTileMode: BorderImage.Stretch
+                        smooth: false
+                        asynchronous: true
+                        border {
+                            left: 4
+                            right: 4
+                            top: 4
+                            bottom: 4
+                        }
+                    }
 
                     Row {
                         id: stRow
@@ -457,10 +517,10 @@ BarPopup {
                             onClicked: Audio.toggleMute()
                             Image {
                                 visible: root.cozyCards
-                                width: 24
-                                height: 24
+                                width: 28
+                                height: 28
                                 source: visible ? Qt.resolvedUrl("../../assets/classic/" + (Audio.muted ? "osd_mute.png" : "osd_volume.png")) : ""
-                                sourceSize: Qt.size(24, 24)
+                                sourceSize: Qt.size(48, 48)
                                 smooth: false
                                 mipmap: false
                                 anchors.centerIn: parent
@@ -489,10 +549,10 @@ BarPopup {
                             onClicked: Audio.toggleMic()
                             Image {
                                 visible: root.cozyCards
-                                width: 24
-                                height: 24
+                                width: 28
+                                height: 28
                                 source: visible ? Qt.resolvedUrl("../../assets/classic/" + (Audio.micMuted ? "osd_mic_mute.png" : "osd_mic.png")) : ""
-                                sourceSize: Qt.size(24, 24)
+                                sourceSize: Qt.size(48, 48)
                                 smooth: false
                                 mipmap: false
                                 anchors.centerIn: parent
@@ -547,10 +607,10 @@ BarPopup {
                             onClicked: Backlight.set(Backlight.level > 0.65 ? 0.45 : 1.0)
                             Image {
                                 visible: root.cozyCards
-                                width: 24
-                                height: 24
+                                width: 28
+                                height: 28
                                 source: visible ? Qt.resolvedUrl("../../assets/classic/osd_bright.png") : ""
-                                sourceSize: Qt.size(24, 24)
+                                sourceSize: Qt.size(48, 48)
                                 smooth: false
                                 mipmap: false
                                 anchors.centerIn: parent

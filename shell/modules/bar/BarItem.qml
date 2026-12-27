@@ -108,14 +108,32 @@ Loader {
             return true;
         return ids.slice(0, i).some(id => id === "aiGroup" || (id === "media" && Config.bar.showMedia && !!Lyrics.player && Lyrics.title !== ""));
     }
-    Rectangle {
+    // Classic 2px engraved pixel groove (dark recess + soft light catchlight)
+    Item {
         visible: root.classicSeparator
         z: 10
-        width: Theme.u
-        height: Theme.u * 10
-        x: root.section ? -root.section.gap / 2 - width / 2 : 0
-        color: Qt.alpha(Theme.text, 0.16)
+        width: 2
+        height: Theme.u * 11
+        x: root.section ? Math.round(-root.section.gap / 2 - 1) : 0
         anchors.verticalCenter: parent ? parent.verticalCenter : undefined
+        Rectangle {
+            width: 1
+            color: Qt.rgba(8 / 255, 6 / 255, 14 / 255, 0.78)
+            anchors {
+                left: parent.left
+                top: parent.top
+                bottom: parent.bottom
+            }
+        }
+        Rectangle {
+            width: 1
+            color: Qt.rgba(245 / 255, 242 / 255, 255 / 255, 0.22)
+            anchors {
+                right: parent.right
+                top: parent.top
+                bottom: parent.bottom
+            }
+        }
     }
 
     // the hell bar's one rule for the plates of a state, for widgets that don't draw it

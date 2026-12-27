@@ -41,6 +41,47 @@ Item {
         precision: Config.bar.showSeconds ? SystemClock.Seconds : SystemClock.Minutes
     }
 
+    readonly property bool cozyClock: !root.barInk && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
+
+    // Classic 16-bit recessed LCD/CRT clock dock
+    Rectangle {
+        visible: root.cozyClock
+        color: root.barOpen ? Theme.mix(Theme.sunken, Theme.accent, 0.16) : mouse.containsMouse ? Theme.mix(Theme.sunken, Theme.face, 0.35) : Theme.sunken
+        anchors {
+            fill: parent
+            margins: 1
+        }
+    }
+    BorderImage {
+        visible: root.cozyClock
+        anchors.fill: parent
+        source: visible ? Qt.resolvedUrl("../../../assets/classic/input_frame.png") : ""
+        horizontalTileMode: BorderImage.Stretch
+        verticalTileMode: BorderImage.Stretch
+        smooth: false
+        asynchronous: true
+        border {
+            left: 4
+            right: 4
+            top: 4
+            bottom: 4
+        }
+        Rectangle {
+            visible: mouse.containsMouse || root.barOpen
+            height: 1
+            color: Theme.accent
+            opacity: root.barOpen ? 0.90 : 0.65
+            anchors {
+                left: parent.left
+                right: parent.right
+                top: parent.top
+                leftMargin: 2
+                rightMargin: 2
+                topMargin: 1
+            }
+        }
+    }
+
     PxBox {
         visible: Theme.relic && !root.barInk && (mouse.containsMouse || root.barOpen)
         anchors.fill: parent

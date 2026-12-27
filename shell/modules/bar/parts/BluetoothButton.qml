@@ -131,6 +131,17 @@ PxButton {
                                 leftMargin: Theme.u * 3
                                 rightMargin: Theme.u * 3
                             }
+                            Image {
+                                visible: btHdrCard.cozyCard
+                                width: 28
+                                height: 28
+                                anchors.verticalCenter: parent.verticalCenter
+                                source: visible ? Qt.resolvedUrl("../../../assets/classic/set_bluetooth.png") : ""
+                                sourceSize: Qt.size(48, 48)
+                                smooth: false
+                                mipmap: false
+                                asynchronous: true
+                            }
                             PxToggle {
                                 anchors.verticalCenter: parent.verticalCenter
                                 enabled: Bt.available

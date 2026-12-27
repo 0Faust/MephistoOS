@@ -76,7 +76,7 @@ Item {
             anchors.right: parent.right
             anchors.top: parent.top
             anchors.margins: card.u * 2
-            name: "heart"
+            name: "star"
         }
         // its effects in words (the pixel font has no ✂ ◈): a hand-made scene, the ones the networks
         // made (the recent card: the one it was put up with)

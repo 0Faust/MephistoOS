@@ -434,14 +434,22 @@ Item {
                     flat: Theme.mephisto && !root.barInk
                     quietChecked: !Theme.mephisto && !Theme.relic && !Theme.hell && !Theme.zine
                     checked: !!win && win.is_focused
-                    // Cozy active window indicator pip (top + bottom accent glow, matching approved taskbar reference)
+                    // Cozy hardware LED indicator (focused: wide glowing bar w/ bright core; open: subtle dot)
                     Rectangle {
-                        visible: !Theme.mephisto && !Theme.relic && !Theme.hell && !Theme.zine && !root.barInk && !btn.ghost && btn.checked
-                        width: root.vertical ? Theme.u : Math.max(Theme.u * 4, Math.round(btn.width * 0.38))
-                        height: root.vertical ? Math.max(Theme.u * 4, Math.round(btn.height * 0.38)) : Theme.u
-                        x: root.vertical ? Theme.u * 3 : Math.round((btn.width - width) / 2)
-                        y: root.vertical ? Math.round((btn.height - height) / 2) : btn.height - Theme.u * 3
-                        color: Theme.accent
+                        visible: !Theme.mephisto && !Theme.relic && !Theme.hell && !Theme.zine && !root.barInk && !btn.ghost
+                        width: root.vertical ? Theme.u : (btn.checked ? Math.max(Theme.u * 6, Math.round(btn.width * 0.44)) : Theme.u * 3)
+                        height: root.vertical ? (btn.checked ? Math.max(Theme.u * 6, Math.round(btn.height * 0.44)) : Theme.u * 3) : Theme.u
+                        x: root.vertical ? Theme.u * 2 : Math.round((btn.width - width) / 2)
+                        y: root.vertical ? Math.round((btn.height - height) / 2) : btn.height - Theme.u * 2
+                        color: btn.checked ? Theme.accent : Qt.alpha(Theme.textDim, 0.45)
+                        Rectangle {
+                            visible: btn.checked
+                            anchors.centerIn: parent
+                            width: root.vertical ? 1 : Math.max(4, Math.round(parent.width * 0.45))
+                            height: root.vertical ? Math.max(4, Math.round(parent.height * 0.45)) : 1
+                            color: "#fff6d8"
+                            opacity: 0.75
+                        }
                     }
                     // Noble forged-iron socket for Mephisto task buttons (matches Start button, no loud orange box)
                     Rectangle {

@@ -201,6 +201,17 @@ PxButton {
                                 leftMargin: Theme.u * 3
                                 rightMargin: Theme.u * 3
                             }
+                            Image {
+                                visible: wifiHdrCard.cozyCard
+                                width: 28
+                                height: 28
+                                anchors.verticalCenter: parent.verticalCenter
+                                source: visible ? Qt.resolvedUrl("../../../assets/classic/set_network.png") : ""
+                                sourceSize: Qt.size(48, 48)
+                                smooth: false
+                                mipmap: false
+                                asynchronous: true
+                            }
                             PxToggle {
                                 anchors.verticalCenter: parent.verticalCenter
                                 checked: Wifi.enabled
@@ -208,7 +219,7 @@ PxButton {
                             }
                             Column {
                                 anchors.verticalCenter: parent.verticalCenter
-                                width: parent.width - Theme.u * 36
+                                width: Math.max(0, parent.width - Theme.u * (wifiHdrCard.cozyCard ? 52 : 36))
                                 PxText {
                                     width: parent.width
                                     elide: Text.ElideRight

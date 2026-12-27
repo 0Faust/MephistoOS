@@ -31,23 +31,115 @@ Item {
     implicitWidth: mephistoLook ? mephistoBtn.implicitWidth : cozyStart ? cozyBtn.implicitWidth : (capsule ? cap.implicitWidth : btn.implicitWidth)
     implicitHeight: mephistoLook ? mephistoBtn.implicitHeight : cozyStart ? cozyBtn.implicitHeight : btn.implicitHeight
 
-    // Classic Cozy 16-bit keycap Start button with Hi-Bit astral medallion
-    PxButton {
+    // Classic Hi-Bit brass-trimmed Start button with reactive sleeping/awake studio cat mascot
+    Item {
         id: cozyBtn
+        readonly property bool showWord: !root.small && Config.bar.logoText !== false
+        readonly property string word: Config.bar.startLabel && Config.bar.startLabel !== "MephistoOS" && Config.bar.startLabel !== "angelOS" ? Config.bar.startLabel : I18n.t("пуск", "start")
+        readonly property bool awake: cozyMouse.containsMouse || root.open
+        readonly property bool down: cozyMouse.pressed || root.open
         visible: root.cozyStart
         anchors.fill: parent
-        compact: root.small
-        quietChecked: true
-        checked: root.open
-        hpad: Theme.u * 5
-        icon: "sparkle"
-        iconSource: Qt.resolvedUrl("../../../assets/classic/set_home.png")
-        iconSourceSize: 20
-        iconPixel: Math.max(1, Theme.u)
-        text: root.small || Config.bar.logoText === false ? "" : (Config.bar.startLabel && Config.bar.startLabel !== "MephistoOS" && Config.bar.startLabel !== "angelOS" ? Config.bar.startLabel : I18n.t("пуск", "start"))
-        kind: root.small ? "body" : "title"
+        implicitWidth: cozyRow.implicitWidth + Theme.u * 9
+        implicitHeight: Math.max(cozyRow.implicitHeight + Theme.u * 4, Theme.u * 15)
+
+        Accessible.role: Accessible.Button
         Accessible.name: I18n.t("Пуск", "Start")
-        onClicked: Shell.toggleStart(root.screenName)
+        Accessible.focusable: true
+        Accessible.onPressAction: Shell.toggleStart(root.screenName)
+
+        Rectangle {
+            color: cozyBtn.down ? Theme.mix(Theme.sunken, Theme.accent, 0.20) : cozyMouse.containsMouse ? Theme.pixelHover : Theme.face
+            anchors {
+                fill: parent
+                margins: 1
+            }
+        }
+        BorderImage {
+            anchors.fill: parent
+            source: cozyBtn.visible ? Qt.resolvedUrl("../../../assets/classic/" + (cozyBtn.down ? "start_btn_open.png" : cozyMouse.containsMouse ? "start_btn_hover.png" : "start_btn_idle.png")) : ""
+            horizontalTileMode: BorderImage.Stretch
+            verticalTileMode: BorderImage.Stretch
+            smooth: false
+            asynchronous: true
+            border {
+                left: 7
+                right: 7
+                top: 7
+                bottom: 7
+            }
+        }
+        Rectangle {
+            visible: cozyBtn.awake && !cozyMouse.pressed
+            height: 1
+            color: Theme.accent
+            opacity: root.open ? 0.95 : 0.72
+            anchors {
+                left: parent.left
+                right: parent.right
+                top: parent.top
+                leftMargin: 4
+                rightMargin: 2
+                topMargin: 1
+            }
+        }
+
+        Row {
+            id: cozyRow
+            spacing: Theme.u * 3
+            anchors {
+                centerIn: parent
+                horizontalCenterOffset: (cozyBtn.down ? 1 : 0) + 1
+                verticalCenterOffset: cozyBtn.down ? 1 : 0
+            }
+
+            Image {
+                width: 24
+                height: 24
+                anchors.verticalCenter: parent.verticalCenter
+                source: cozyBtn.visible ? Qt.resolvedUrl("../../../assets/classic/" + (cozyBtn.awake ? "start_cat_awake.png" : "start_cat_sleep.png")) : ""
+                sourceSize: Qt.size(32, 32)
+                smooth: false
+                mipmap: false
+                asynchronous: true
+            }
+
+            Rectangle {
+                visible: cozyBtn.showWord
+                width: 1
+                height: Theme.u * 7
+                anchors.verticalCenter: parent.verticalCenter
+                color: Qt.alpha(Theme.lo, 0.75)
+            }
+
+            PxText {
+                visible: cozyBtn.showWord
+                anchors.verticalCenter: parent.verticalCenter
+                text: cozyBtn.word
+                kind: root.small ? "body" : "title"
+                font.bold: true
+                color: root.open ? Theme.accent : Theme.text
+            }
+
+            // Tiny hardware status LED (gleams when Start menu is open)
+            Rectangle {
+                visible: cozyBtn.showWord
+                width: Theme.u * 2
+                height: Theme.u * 2
+                anchors.verticalCenter: parent.verticalCenter
+                color: root.open ? Theme.accent : cozyMouse.containsMouse ? Theme.accent2 : Qt.alpha(Theme.textDim, 0.35)
+                border.width: 1
+                border.color: Qt.rgba(8 / 255, 6 / 255, 14 / 255, 0.85)
+            }
+        }
+
+        MouseArea {
+            id: cozyMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: Shell.toggleStart(root.screenName)
+        }
     }
 
     // Dedicated Mephisto v5 Start button: single unified forged-iron socket (9-slice BorderImage)

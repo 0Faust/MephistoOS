@@ -3039,7 +3039,7 @@ PanelWindow {
             width: 24
             height: 24
             source: visible ? Qt.resolvedUrl("../../assets/classic/" + artFile) : ""
-            sourceSize: Qt.size(24, 24)
+            sourceSize: Qt.size(48, 48)
             smooth: false
             mipmap: false
         }
@@ -3089,7 +3089,7 @@ PanelWindow {
             width: 24
             height: 24
             source: visible ? Qt.resolvedUrl("../../assets/classic/osd_volume.png") : ""
-            sourceSize: Qt.size(24, 24)
+            sourceSize: Qt.size(48, 48)
             smooth: false
             mipmap: false
         }

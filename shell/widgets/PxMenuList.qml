@@ -198,9 +198,9 @@ Item {
         readonly property real chrome: (plainText.visible ? plainText.height : 0) + (quickRow.visible ? quickRow.height + quickLine.height : 0) + headCol.height + footCol.height + inset * 2 + scrollPadY * 2
         largeRelicFrame: list.minWidth >= Theme.u * 60
         hell: list.t.hellBox
-        color: isMephistoScroll ? Qt.rgba(0, 0, 0, 0) : cozyMenu ? Theme.panel : list.t.face
-        outline: isMephistoScroll ? false : list.t.outline
-        cornerStep: cozyMenu ? Theme.u * 2 : 0
+        color: isMephistoScroll || (cozyMenu && Theme.dark) ? Qt.rgba(0, 0, 0, 0) : cozyMenu ? Theme.panel : list.t.face
+        outline: isMephistoScroll || (cozyMenu && Theme.dark) ? false : list.t.outline
+        cornerStep: cozyMenu && !Theme.dark ? Theme.u * 2 : 0
         flat: isMephistoScroll || cozyMenu ? true : list.t.flat
         hiColor: list.t.hi
         loColor: list.t.lo
@@ -209,7 +209,17 @@ Item {
         shadowColor: list.t.shadowColor
         shadowSize: Theme.u * list.t.shadowU
 
-        // Classic 16-bit Pixelorama 9-slice menu frame + subtle top accent hairline
+        // Wallpaper-adaptive base fill inset 1px so 16-bit notched corners stay crisp
+        Rectangle {
+            visible: frame.cozyMenu && Theme.dark
+            color: Theme.panel
+            z: -2
+            anchors {
+                fill: parent
+                margins: 1 - frame.inset
+            }
+        }
+        // Classic 16-bit Hybrid Aseprite 9-slice menu frame + woven pixel grain + top accent hairline
         BorderImage {
             visible: frame.cozyMenu && Theme.dark
             source: visible ? Qt.resolvedUrl("../assets/classic/window_frame.png") : ""
@@ -227,6 +237,18 @@ Item {
                 right: 8
                 top: 8
                 bottom: 8
+            }
+            Image {
+                source: parent.visible ? Qt.resolvedUrl("../assets/classic/surface_grain.png") : ""
+                sourceSize: Qt.size(16, 16)
+                fillMode: Image.Tile
+                smooth: false
+                mipmap: false
+                opacity: 0.72
+                anchors {
+                    fill: parent
+                    margins: 5
+                }
             }
             Rectangle {
                 height: 1

@@ -221,10 +221,24 @@ Item {
                         spacing: Theme.u * 5
                         // the heart beats while typing and breaks on a wrong password
                         Item {
-                            width: bigHeart.width
-                            height: bigHeart.height
+                            readonly property bool cozyLockArt: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && Theme.dark
+                            width: cozyLockArt ? 48 : bigHeart.width
+                            height: cozyLockArt ? 48 : bigHeart.height
+                            Image {
+                                visible: parent.cozyLockArt
+                                anchors.centerIn: parent
+                                width: 48
+                                height: 48
+                                source: visible ? Qt.resolvedUrl("../../assets/classic/power_lock.png") : ""
+                                sourceSize: Qt.size(64, 64)
+                                smooth: false
+                                mipmap: false
+                                scale: heartState.beat
+                                transformOrigin: Item.Center
+                            }
                             PxIcon {
                                 id: bigHeart
+                                visible: !parent.cozyLockArt
                                 name: heartState.broken ? "heartBroken" : "heart"
                                 pixel: Theme.u * 3
                                 ink: Theme.relic ? "#090407" : Theme.dark ? Theme.text : Theme.edge
@@ -263,7 +277,7 @@ Item {
                         Column {
                             anchors.verticalCenter: parent.verticalCenter
                             PxText {
-                                text: root.greeting + ", " + (Quickshell.env("USER") || "user") + " ♡"
+                                text: root.greeting + ", " + (Quickshell.env("USER") || "user")
                                 kind: "title"
                             }
                             PxText {
@@ -280,7 +294,7 @@ Item {
                             width: parent.width - go.width - parent.spacing
                             busy: root.lockScope.busy
                             reactions: root.reactions
-                            placeholder: I18n.t("пароль ♡", "password ♡")
+                            placeholder: I18n.t("пароль", "password")
                             onAccepted: root.lockScope.submit(text)
                             onHurried: root.lockScope.hurry()
                             onTyped: (length, added) => root.lockScope.typed(length, added)
@@ -462,7 +476,7 @@ Item {
         PxText {
             id: stampText
             anchors.centerIn: parent
-            text: root.lockScope.fx === "crt" ? I18n.t("СТРИМ ОКОНЧЕН ♡ спасибо, что смотрели", "STREAM ENDED ♡ thanks for watching") : I18n.t("♡ С ВОЗВРАЩЕНИЕМ ♡", "♡ WELCOME BACK ♡")
+            text: root.lockScope.fx === "crt" ? I18n.t("СТРИМ ОКОНЧЕН · спасибо, что смотрели", "STREAM ENDED · thanks for watching") : I18n.t("С ВОЗВРАЩЕНИЕМ", "WELCOME BACK")
             kind: "big"
             color: "#ffffff"
             style: Text.Outline

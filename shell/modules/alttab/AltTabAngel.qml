@@ -56,7 +56,15 @@ Item {
                             verticalTileMode: BorderImage.Stretch
                             smooth: false
                         }
-                        // Classic 16-bit Pixelorama 9-slice keycap cards in Alt+Tab
+                        // Classic 16-bit Hybrid Aseprite 9-slice keycap cards in Alt+Tab
+                        Rectangle {
+                            visible: frame.cozyLook && Theme.dark && (card.picked || mouse.containsMouse)
+                            color: card.picked ? Theme.mix(Theme.face, Theme.accent, 0.16) : Theme.pixelHover
+                            anchors {
+                                fill: parent
+                                margins: 1
+                            }
+                        }
                         BorderImage {
                             anchors.fill: parent
                             visible: frame.cozyLook && Theme.dark && (card.picked || mouse.containsMouse)
