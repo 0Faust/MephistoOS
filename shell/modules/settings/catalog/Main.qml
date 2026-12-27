@@ -54,7 +54,7 @@ CatPage {
             "num": "01",
             "id": "theme",
             "icon": "palette",
-            "art": "room_theme.png",
+            "art": "set_theme.png",
             "title": I18n.t("Тема и стиль", "Theme & style"),
             "sub": page.skinTitle + " · " + (Theme.dark ? I18n.t("Тёмная", "Dark") : I18n.t("Светлая", "Light")),
             "kind": "palette"
@@ -63,7 +63,7 @@ CatPage {
             "num": "02",
             "id": "taskbar",
             "icon": "taskbar",
-            "art": "room_taskbar.png",
+            "art": "set_desktop.png",
             "title": I18n.t("Панель задач", "Taskbar & Start"),
             "sub": page.barEdgeLabel + " · " + Shell.screens.length + I18n.t(" экр.", " scr."),
             "kind": "bar"
@@ -72,7 +72,7 @@ CatPage {
             "num": "03",
             "id": "sound",
             "icon": Audio.muted ? "speakerMute" : "speaker",
-            "art": "room_sound.png",
+            "art": "set_sound.png",
             "title": I18n.t("Звук и ритм", "Sound & rhythm"),
             "sub": !Audio.ready ? I18n.t("Нет вывода", "No output") : Audio.muted ? I18n.t("Без звука", "Muted") : Math.round(Audio.volume * 100) + "% · " + (Lyrics.playing ? I18n.t("играет", "playing") : I18n.t("тихо", "idle")),
             "kind": "sound"
@@ -81,7 +81,7 @@ CatPage {
             "num": "04",
             "id": "network",
             "icon": Wifi.enabled ? "wifi" : "wifiOff",
-            "art": "room_network.png",
+            "art": "set_network.png",
             "title": I18n.t("Сеть и связь", "Network & BT"),
             "sub": (Wifi.connected ? (Wifi.connected.name || "Wi-Fi") : Wifi.online ? I18n.t("Кабель", "Cable") : I18n.t("Офлайн", "Offline")) + (Bt.enabled ? " · BT" : ""),
             "kind": "network"
@@ -90,7 +90,7 @@ CatPage {
             "num": "05",
             "id": "night",
             "icon": "moon",
-            "art": "room_night.png",
+            "art": "set_night.png",
             "title": I18n.t("Ночной свет", "Night light"),
             "sub": ScreenTune.kelvin < 6400 ? I18n.t("Тёплый · ", "Warm · ") + ScreenTune.kelvin + " K" : I18n.t("Дневной · 6600 K", "Day · 6600 K"),
             "kind": "night"
@@ -99,7 +99,7 @@ CatPage {
             "num": "06",
             "id": "display",
             "icon": "monitor",
-            "art": "room_display.png",
+            "art": "set_display.png",
             "title": I18n.t("Экраны и обои", "Screens & walls"),
             "sub": Shell.primaryScreen ? (Shell.primaryScreen.width + "×" + Shell.primaryScreen.height) : I18n.t("Настройка экрана", "Display setup"),
             "kind": "display"
@@ -180,92 +180,52 @@ CatPage {
                         }
                     }
 
-                    // Live 16-bit SDDM-style Cozy Night Desk banner (desk_scene.png + live CRT + steam + cat)
+                    // Live Hi-Bit 32-bit Cozy Studio Showcase (384x148 panoramic studio + live CRT + steam + interactive cat)
                     Item {
                         id: roomBanner
                         visible: page.cozyRoom
-                        readonly property int s: Math.max(1, Math.min(2, Math.floor((width - 16) / 240)))
+                        readonly property int s: width >= 500 ? 2 : 1
+                        readonly property int stageW: 384 * s
+                        readonly property int stageH: 148 * s
                         width: parent.width
-                        height: 136 * s + 22 * s
+                        height: stageH + 8
 
-                        // Cozy starry night room backdrop
+                        // Deep studio backdrop for ultrawide margins beyond 384*s
                         Rectangle {
-                            anchors.fill: parent
-                            anchors.margins: 2
-                            gradient: Gradient {
-                                GradientStop { position: 0.0; color: Theme.mix(Theme.sunken, "#0d0b14", 0.55) }
-                                GradientStop { position: 0.65; color: Theme.mix(Theme.sunken, Theme.face, 0.25) }
-                                GradientStop { position: 1.0; color: Theme.sunken }
+                            color: "#130e1a"
+                            anchors {
+                                fill: parent
+                                margins: 2
                             }
                         }
 
-                        // Subtle twinkling pixel stars in the backdrop
-                        Repeater {
-                            model: 16
-                            Rectangle {
-                                required property int index
-                                readonly property real sx: ((index * 67 + 13) % 97) / 97.0
-                                readonly property real sy: ((index * 37 + 7) % 61) / 97.0
-                                x: Math.round(8 + sx * Math.max(0, roomBanner.width - 16))
-                                y: Math.round(6 + sy * Math.max(0, roomBanner.height * 0.65))
-                                width: index % 4 === 0 ? 2 : 1
-                                height: width
-                                color: index % 3 === 0 ? Theme.accent2 : Theme.accent
-                                opacity: (page.animTick + index) % 4 === 0 ? 0.65 : 0.25
+                        // Panoramic 384x148 Hi-Bit Cozy Studio Backdrop (moonlit window + bookshelf + lantern + desk)
+                        Image {
+                            id: studioBg
+                            width: Math.min(roomBanner.stageW, parent.width - 4)
+                            height: roomBanner.stageH
+                            fillMode: Image.PreserveAspectCrop
+                            source: roomBanner.visible ? Qt.resolvedUrl("../../../assets/classic/settings_studio_bg.png") : ""
+                            sourceSize: Qt.size(384, 148)
+                            smooth: false
+                            mipmap: false
+                            antialiasing: false
+                            asynchronous: true
+                            anchors {
+                                horizontalCenter: parent.horizontalCenter
+                                verticalCenter: parent.verticalCenter
                             }
                         }
 
-                        // Centered SDDM desk stage (exact 240*s x 136*s pixel coordinates from ClassicLook.qml)
+                        // Centered SDDM desk stage aligned at exact (72, 12) over settings_studio_bg.png
                         Item {
                             id: deskStage
                             readonly property int s: roomBanner.s
                             width: 240 * s
                             height: 136 * s
                             anchors {
-                                horizontalCenter: parent.horizontalCenter
-                                bottom: parent.bottom
-                                bottomMargin: 4
-                            }
-
-                            // Layered soft warm ambient halo from the retro desk lamp
-                            Item {
-                                x: 31 * deskStage.s
-                                y: 66 * deskStage.s
-                                Rectangle {
-                                    width: 84 * deskStage.s
-                                    height: 76 * deskStage.s
-                                    radius: 42 * deskStage.s
-                                    color: "#ffb84d"
-                                    opacity: 0.06
-                                    anchors.centerIn: parent
-                                }
-                                Rectangle {
-                                    width: 58 * deskStage.s
-                                    height: 52 * deskStage.s
-                                    radius: 29 * deskStage.s
-                                    color: "#ffc766"
-                                    opacity: 0.08
-                                    anchors.centerIn: parent
-                                }
-                                Rectangle {
-                                    width: 34 * deskStage.s
-                                    height: 30 * deskStage.s
-                                    radius: 17 * deskStage.s
-                                    color: "#ffe099"
-                                    opacity: 0.11
-                                    anchors.centerIn: parent
-                                }
-                            }
-
-                            // Wallpaper-adaptive CRT phosphor aura
-                            Rectangle {
-                                x: 52 * deskStage.s
-                                y: 8 * deskStage.s
-                                width: 136 * deskStage.s
-                                height: 92 * deskStage.s
-                                radius: 16 * deskStage.s
-                                color: Theme.accent
-                                opacity: 0.15
+                                horizontalCenter: studioBg.horizontalCenter
+                                bottom: studioBg.bottom
                             }
 
                             // LIVE CRT MONITOR SCREEN (exact 104x60 cutout at x=68, y=22)
@@ -514,9 +474,48 @@ CatPage {
                                 readonly property bool picked: page.keysOn && page.tilePick === index
                                 readonly property bool hovered: cardMouse.containsMouse || picked
                                 width: grid.cell
-                                height: Theme.u * 34
+                                height: page.cozyRoom ? 76 : Theme.u * 34
 
+                                // Card surface: Hybrid 16-bit Aseprite 9-slice card_frame in Classic
+                                Rectangle {
+                                    visible: page.cozyRoom
+                                    color: cardItem.hovered ? Theme.mix(Theme.toneFor("face", parent), Theme.accent, 0.14) : Theme.mix(Theme.toneFor("face", parent), Theme.toneFor("faceAlt", parent), 0.42)
+                                    anchors {
+                                        fill: parent
+                                        margins: 1
+                                    }
+                                }
+                                BorderImage {
+                                    visible: page.cozyRoom
+                                    anchors.fill: parent
+                                    source: visible ? Qt.resolvedUrl("../../../assets/classic/card_frame.png") : ""
+                                    horizontalTileMode: BorderImage.Stretch
+                                    verticalTileMode: BorderImage.Stretch
+                                    smooth: false
+                                    asynchronous: true
+                                    border {
+                                        left: 6
+                                        right: 6
+                                        top: 6
+                                        bottom: 6
+                                    }
+                                    Rectangle {
+                                        visible: cardItem.hovered
+                                        height: 1
+                                        color: Theme.accent
+                                        opacity: 0.85
+                                        anchors {
+                                            left: parent.left
+                                            right: parent.right
+                                            top: parent.top
+                                            leftMargin: 2
+                                            rightMargin: 2
+                                            topMargin: 1
+                                        }
+                                    }
+                                }
                                 PxBox {
+                                    visible: !page.cozyRoom
                                     anchors.fill: parent
                                     flat: true
                                     bevel: Math.max(1, Theme.u / 2)
@@ -524,27 +523,51 @@ CatPage {
                                     edgeColor: cardItem.hovered ? Theme.accent : Qt.alpha(Theme.toneFor("lo", parent), Theme.dark ? 0.9 : 0.5)
                                 }
 
-                                // Sunken icon badge on left
+                                // Sunken Hi-Bit icon socket on left
                                 PxBox {
                                     id: iconWell
-                                    width: Theme.u * 19
-                                    height: Theme.u * 19
+                                    width: page.cozyRoom ? 56 : Theme.u * 20
+                                    height: page.cozyRoom ? 56 : Theme.u * 20
                                     flat: true
+                                    outline: !page.cozyRoom
                                     bevel: Math.max(1, Theme.u / 2)
-                                    color: Theme.sunken
+                                    color: page.cozyRoom ? Qt.rgba(0, 0, 0, 0) : Theme.sunken
                                     edgeColor: cardItem.hovered ? Qt.alpha(Theme.accent, 0.7) : Qt.alpha(Theme.lo, 0.8)
                                     anchors {
                                         left: parent.left
                                         leftMargin: Theme.u * 4
                                         verticalCenter: parent.verticalCenter
                                     }
+                                    Rectangle {
+                                        visible: page.cozyRoom
+                                        color: Theme.sunken
+                                        anchors {
+                                            fill: parent
+                                            margins: 1
+                                        }
+                                    }
+                                    BorderImage {
+                                        visible: page.cozyRoom
+                                        anchors.fill: parent
+                                        source: visible ? Qt.resolvedUrl("../../../assets/classic/input_frame.png") : ""
+                                        horizontalTileMode: BorderImage.Stretch
+                                        verticalTileMode: BorderImage.Stretch
+                                        smooth: false
+                                        asynchronous: true
+                                        border {
+                                            left: 4
+                                            right: 4
+                                            top: 4
+                                            bottom: 4
+                                        }
+                                    }
                                     Image {
                                         visible: page.cozyRoom
                                         anchors.centerIn: parent
-                                        width: 24
-                                        height: 24
+                                        width: 48
+                                        height: 48
                                         source: page.cozyRoom ? Qt.resolvedUrl("../../../assets/classic/" + cardItem.cardArt) : ""
-                                        sourceSize: Qt.size(24, 24)
+                                        sourceSize: Qt.size(48, 48)
                                         smooth: false
                                         mipmap: false
                                         antialiasing: false
@@ -780,19 +803,43 @@ CatPage {
                         id: statusIconBox
                         anchors.left: parent.left
                         anchors.verticalCenter: parent.verticalCenter
-                        width: Theme.u * 19
-                        height: Theme.u * 19
+                        width: page.cozyRoom ? 56 : Theme.u * 20
+                        height: page.cozyRoom ? 56 : Theme.u * 20
                         flat: true
+                        outline: !page.cozyRoom
                         bevel: Math.max(1, Theme.u / 2)
-                        color: Updates.available ? Theme.mix(Theme.sunken, Theme.accent, 0.22) : Theme.sunken
+                        color: page.cozyRoom ? Qt.rgba(0, 0, 0, 0) : Updates.available ? Theme.mix(Theme.sunken, Theme.accent, 0.22) : Theme.sunken
                         edgeColor: Updates.available ? Theme.accent : Qt.alpha(Theme.lo, 0.8)
+                        Rectangle {
+                            visible: page.cozyRoom
+                            color: Updates.available ? Theme.mix(Theme.sunken, Theme.accent, 0.22) : Theme.sunken
+                            anchors {
+                                fill: parent
+                                margins: 1
+                            }
+                        }
+                        BorderImage {
+                            visible: page.cozyRoom
+                            anchors.fill: parent
+                            source: visible ? Qt.resolvedUrl("../../../assets/classic/input_frame.png") : ""
+                            horizontalTileMode: BorderImage.Stretch
+                            verticalTileMode: BorderImage.Stretch
+                            smooth: false
+                            asynchronous: true
+                            border {
+                                left: 4
+                                right: 4
+                                top: 4
+                                bottom: 4
+                            }
+                        }
                         Image {
                             visible: page.cozyRoom
                             anchors.centerIn: parent
-                            width: 24
-                            height: 24
-                            source: page.cozyRoom ? Qt.resolvedUrl("../../../assets/classic/room_updates.png") : ""
-                            sourceSize: Qt.size(24, 24)
+                            width: 48
+                            height: 48
+                            source: page.cozyRoom ? Qt.resolvedUrl("../../../assets/classic/set_updates.png") : ""
+                            sourceSize: Qt.size(48, 48)
                             smooth: false
                             mipmap: false
                             antialiasing: false

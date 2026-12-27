@@ -155,24 +155,15 @@ Item {
             : (!root.relic && !root.mephisto && !root.hell && !root.zine && !root.cozy && root.active && !widgetFrame9Slice.visible)
                 ? classicGrad
                 : null
-        // Classic 16-bit ordered Bayer 2x2 dithered titlebar (exact 2x integer pixel scale, zero stretching)
-        Rectangle {
-            visible: root.cozy && root.titleRow && !widgetFrame9Slice.visible
-            width: Math.max(0, classicTitleDither.x)
-            color: Qt.rgba(255 / 255, 252 / 255, 255 / 255, 10 / 255)
-            anchors {
-                left: parent.left
-                top: parent.top
-                bottom: parent.bottom
-            }
-        }
+        // Classic 16-bit ordered Bayer 2x2 dithered titlebar (seamless 0% -> 100% dark fade, zero seams)
         Image {
             id: classicTitleDither
             visible: root.cozy && root.titleRow && !widgetFrame9Slice.visible
-            x: Math.max(0, Math.round(parent.width * 0.38))
+            x: Math.max(0, Math.round(parent.width * 0.35))
             width: Math.min(128, Math.max(0, parent.width - x))
             source: visible ? Qt.resolvedUrl("../assets/classic/titlebar_dither.png") : ""
             sourceSize: Qt.size(64, 16)
+            fillMode: Image.TileVertically
             smooth: false
             mipmap: false
             anchors {
@@ -184,7 +175,7 @@ Item {
             visible: root.cozy && root.titleRow && !widgetFrame9Slice.visible
             x: classicTitleDither.x + classicTitleDither.width
             width: Math.max(0, parent.width - x)
-            color: Qt.rgba(4 / 255, 3 / 255, 10 / 255, 82 / 255)
+            color: Qt.rgba(4 / 255, 3 / 255, 10 / 255, 72 / 255)
             anchors {
                 top: parent.top
                 bottom: parent.bottom

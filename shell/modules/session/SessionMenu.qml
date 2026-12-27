@@ -100,8 +100,8 @@ PanelWindow {
         opacity: Serp.on ? 0 : 1
         anchors.centerIn: parent
         popupChrome: true
-        width: row.implicitWidth + Theme.pad * 2 + Theme.u * 10
-        height: titleHeight + col.implicitHeight + Theme.pad * 2 + Theme.u * 12
+        width: row.implicitWidth + Theme.pad * 2 + Theme.u * 12
+        height: titleHeight + col.implicitHeight + Theme.pad * 2 + Theme.u * 14
         title: I18n.t("Завершение работы MephistoOS", "MephistoOS session")
         icon: "power"
         onCloseClicked: Shell.sessionOpen = false
@@ -150,32 +150,55 @@ PanelWindow {
 
         Column {
             id: col
-            anchors.horizontalCenter: parent.horizontalCenter
-            spacing: Theme.u * 8
+            anchors.centerIn: parent
+            spacing: Theme.u * 7
 
             PxText {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: I18n.t("Что сделать с компьютером? ♡", "What would you like to do? ♡")
+                text: I18n.t("Что сделать с компьютером?", "What would you like to do?")
                 kind: "title"
             }
 
             Row {
                 id: row
-                spacing: Theme.u * 5
+                spacing: Theme.u * 4
                 Repeater {
                     model: win.actions
                     PxButton {
                         id: b
                         required property var modelData
                         required property int index
-                        // as wide as its word: «Перезагрузка» in full, not «Рестарт» cut to fit
-                        width: Math.max(Theme.u * 52, lbl.implicitWidth + Theme.u * 10)
-                        height: Math.max(Theme.u * 62, btnCol.implicitHeight + Theme.u * 10)
-                        checked: win.current === index
-                        danger: modelData.id === "poweroff"
+                        readonly property bool selected: win.current === index
+                        // Uniform equal width across all 6 cards so the grid is 100% symmetrical
+                        width: Theme.u * 58
+                        height: Theme.u * 60
+                        checked: !dialog.cozy && selected
+                        danger: modelData.id === "poweroff" && !dialog.cozy
+                        tint: modelData.id === "poweroff" ? Theme.danger : Theme.accent
                         onClicked: win.run(modelData.id)
                         onHoveredChanged: if (hovered)
                             win.current = index
+                        // Crisp raised active frame on the currently focused card in Classic
+                        Rectangle {
+                            visible: dialog.cozy && b.selected
+                            z: 2
+                            color: Qt.alpha(b.tint, 0.08)
+                            border.width: 1
+                            border.color: Qt.alpha(b.tint, 0.85)
+                            anchors {
+                                fill: parent
+                                margins: 1
+                            }
+                            Rectangle {
+                                height: 2
+                                color: b.tint
+                                anchors {
+                                    left: parent.left
+                                    right: parent.right
+                                    bottom: parent.bottom
+                                }
+                            }
+                        }
                         Column {
                             id: btnCol
                             readonly property bool cozyArt: dialog.cozy
@@ -188,7 +211,7 @@ PanelWindow {
                                 width: Theme.u * 32
                                 height: Theme.u * 32
                                 source: visible ? Qt.resolvedUrl("../../assets/classic/" + btnCol.artFile) : ""
-                                sourceSize: Qt.size(32, 32)
+                                sourceSize: Qt.size(64, 64)
                                 smooth: false
                                 mipmap: false
                             }
@@ -202,14 +225,14 @@ PanelWindow {
                                 id: lbl
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 text: b.modelData.label
-                                color: btnCol.cozyArt && b.checked && !b.danger ? Theme.selectText : Theme.text
+                                color: Theme.text
                             }
                             PxText {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 text: "[" + b.modelData.key + "]"
                                 kind: "tiny"
-                                dim: !(btnCol.cozyArt && b.checked && !b.danger)
-                                color: btnCol.cozyArt && b.checked && !b.danger ? Theme.selectText : Theme.textDim
+                                dim: !b.selected
+                                color: b.selected ? b.tint : Theme.textDim
                             }
                         }
                     }

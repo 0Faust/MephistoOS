@@ -47,6 +47,48 @@ Item {
         const p = root.view.pageEntry(pageId);
         return p && p.icon ? p.icon : "gear";
     }
+    function hiBitIconOf(name, pageId) {
+        if (pageId === "plugin:cat")
+            return "set_cat.png";
+        if (pageId === "plugin:osu-mini")
+            return "set_rhythm.png";
+        if (pageId === "widgets")
+            return "set_widgets.png";
+        if (pageId === "animations")
+            return "set_anim.png";
+        if (pageId === "about")
+            return "set_updates.png";
+        switch (name) {
+        case "sparkle": case "star": case "heart": case "heartSmall": return "set_home.png";
+        case "terminal": return "set_terminal.png";
+        case "bot": return "set_bot.png";
+        case "note": case "document": return "set_note.png";
+        case "palette": return "set_theme.png";
+        case "image": return "set_wallpaper.png";
+        case "taskbar": return "set_desktop.png";
+        case "window": case "layers": return "set_window.png";
+        case "monitor": return "set_display.png";
+        case "speaker": case "speakerMute": case "volume": case "headphones": return "set_sound.png";
+        case "wifi": case "wifiOff": return "set_network.png";
+        case "bluetooth": return "set_bluetooth.png";
+        case "gauge": return "set_gauge.png";
+        case "keyboard": return "set_input.png";
+        case "mouse": case "touchpad": return "set_mouse.png";
+        case "battery": case "bolt": return "set_battery.png";
+        case "chip": return "set_system.png";
+        case "gear": return "set_gear.png";
+        case "package": return "set_package.png";
+        case "plug": return "set_plug.png";
+        case "moon": return "set_night.png";
+        case "download": case "check": return "set_updates.png";
+        case "lock": return "power_lock.png";
+        case "cursor": return "set_cursor.png";
+        case "camera": return "set_camera.png";
+        case "bell": return "set_bell.png";
+        case "eye": return "set_eye.png";
+        default: return "";
+        }
+    }
 
     function revealSearch() {
         if (narrow)
@@ -135,8 +177,8 @@ Item {
     Item {
         id: nav
         readonly property int inset: Theme.gap
-        readonly property int labelStart: Theme.u * 17
-        readonly property int tileSize: Theme.u * 11
+        readonly property int labelStart: root.cozySidebar ? 48 : Theme.u * 17
+        readonly property int tileSize: root.cozySidebar ? 36 : Theme.u * 11
         readonly property int rowInset: Theme.u * 3
         readonly property int listEnd: inset + (root.pixelLayout ? cats.scrollbarGutter : 0)
         property Item tipAnchor: null
@@ -234,7 +276,7 @@ Item {
             x: root.rail ? (root.pixelLayout ? cats.scrollbarGutter : Theme.u * 2) : nav.inset
             y: (root.rail ? lens.y + lens.height : searchSlot.y + searchSlot.height) + Theme.gap
             width: parent.width - x - (root.rail ? x : nav.listEnd)
-            height: root.rail ? (root.pixelLayout ? Theme.u * 20 : Theme.fit(20)) : Theme.fit(24)
+            height: root.rail ? (root.pixelLayout ? Theme.u * 20 : Theme.fit(20)) : (root.cozySidebar ? 48 : Theme.fit(24))
             color: sel ? Theme.pixelSelected : youMouse.containsMouse ? Theme.pixelHover : Theme.face
             edgeColor: sel ? Theme.accent : Theme.pixelDivider
             PxBox {
@@ -255,8 +297,19 @@ Item {
                     smooth: !Config.bar.avatarPixel
                     visible: status === Image.Ready
                 }
+                Image {
+                    visible: avatarPic.status !== Image.Ready && root.cozySidebar
+                    anchors.centerIn: parent
+                    width: 32
+                    height: 32
+                    source: visible ? Qt.resolvedUrl("../../../assets/classic/set_account.png") : ""
+                    sourceSize: Qt.size(48, 48)
+                    smooth: false
+                    mipmap: false
+                    asynchronous: true
+                }
                 PxIcon {
-                    visible: avatarPic.status !== Image.Ready
+                    visible: avatarPic.status !== Image.Ready && !root.cozySidebar
                     anchors.centerIn: parent
                     name: "sparkle"
                     ink: Theme.accent
@@ -361,7 +414,7 @@ Item {
                             id: categoryRow
                             readonly property bool picked: cat.open && (!cat.tree || root.here.startsWith("cat:"))
                             width: parent.width
-                            height: root.pixelLayout && root.rail ? Theme.u * 17 : Theme.fit(19)
+                            height: root.pixelLayout && root.rail ? Theme.u * 17 : (root.cozySidebar ? 44 : Theme.fit(19))
                             color: Theme.relic && cat.open ? Theme.mix(Theme.relicCrimson, Theme.face, 0.15) : cat.open && root.cozySidebar ? Theme.mix(Theme.face, Theme.accent, picked ? 0.18 : 0.10) : picked ? Theme.mix(Theme.face, Theme.text, Theme.dark ? 0.10 : 0.06) : catMouse.containsMouse ? Theme.pixelHover : (root.cozySidebar ? Theme.mix(Theme.face, Theme.sunken, 0.35) : Qt.rgba(0, 0, 0, 0))
                             border.width: (root.pixelLayout ? picked : cat.open) && root.view.navActive ? Math.max(1, Theme.u / 2) : (root.cozySidebar ? 1 : 0)
                             border.color: (root.pixelLayout ? picked : cat.open) && root.view.navActive ? Theme.accent : (root.cozySidebar ? (cat.open ? Qt.alpha(Theme.accent, 0.55) : Qt.alpha(Theme.lo, 0.65)) : Qt.rgba(0, 0, 0, 0))
@@ -461,7 +514,7 @@ Item {
                                         readonly property bool sel: root.here === modelData
                                         readonly property int highlightStart: Theme.relic ? Theme.u * 14 : root.cozySidebar ? Theme.u * 2 : root.pixelLayout ? 0 : nav.labelStart - Theme.gap
                                         width: subCol.width
-                                        height: Theme.fit(15)
+                                        height: root.cozySidebar ? 34 : Theme.fit(15)
                                         // Relic: vertical tree guide & branch tick for sub-pages
                                         Rectangle {
                                             visible: Theme.relic
@@ -496,9 +549,23 @@ Item {
                                                 height: parent.height
                                                 color: Theme.relicGold
                                             }
+                                            Image {
+                                                id: subHiBit
+                                                readonly property string art: root.cozySidebar ? root.hiBitIconOf(root.pageIconOf(sub.modelData), sub.modelData) : ""
+                                                visible: art !== ""
+                                                x: Theme.u * 4
+                                                width: 24
+                                                height: 24
+                                                anchors.verticalCenter: parent.verticalCenter
+                                                source: visible ? Qt.resolvedUrl("../../../assets/classic/" + art) : ""
+                                                sourceSize: Qt.size(art === "power_lock.png" ? 64 : 48, art === "power_lock.png" ? 64 : 48)
+                                                smooth: false
+                                                mipmap: false
+                                                asynchronous: true
+                                            }
                                             PxIcon {
                                                 id: subIcon
-                                                visible: root.cozySidebar
+                                                visible: root.cozySidebar && !subHiBit.visible
                                                 x: Theme.u * 4
                                                 anchors.verticalCenter: parent.verticalCenter
                                                 name: root.pageIconOf(sub.modelData)
@@ -511,7 +578,7 @@ Item {
                                                 body: Theme.faceAlt
                                             }
                                             PxText {
-                                                x: Theme.relic ? Theme.u * 3 : root.cozySidebar ? subIcon.x + subIcon.width + Theme.u * 4 : root.pixelLayout ? nav.labelStart + Theme.u * 2 : Theme.gap
+                                                x: Theme.relic ? Theme.u * 3 : root.cozySidebar ? (subHiBit.visible ? subHiBit.x + subHiBit.width : subIcon.x + subIcon.width) + Theme.u * 4 : root.pixelLayout ? nav.labelStart + Theme.u * 2 : Theme.gap
                                                 width: Math.max(0, parent.width - x - nav.rowInset - (subStar.visible ? subStar.width + Theme.u : 0))
                                                 anchors.verticalCenter: parent.verticalCenter
                                                 elide: Text.ElideRight
@@ -590,9 +657,10 @@ Item {
                 id: badge
                 visible: !Theme.relic
                 anchors.verticalCenter: parent.verticalCenter
-                size: Theme.relic ? 0 : Theme.u * 17
+                size: Theme.relic ? 0 : root.cozySidebar ? 56 : Theme.u * 20
                 iconFill: 0.72
                 active: !Theme.relic
+                pageId: root.here
                 icon: main.entry ? main.entry.icon || "gear" : "gear"
                 tint: Theme.accent
             }

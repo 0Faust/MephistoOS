@@ -229,9 +229,56 @@ Item {
         spacing: Theme.u * 3
         leftPadding: root.classic || root.pixelLayout ? 0 : Theme.u * 2
         rightPadding: root.pixelLayout ? 0 : Theme.u * 2
+        Image {
+            id: headingHiBit
+            readonly property string art: {
+                if (!root.cozyGroup || root.icon === "")
+                    return "";
+                switch (root.icon) {
+                case "sparkle": case "star": case "heart": case "heartSmall": return "set_home.png";
+                case "terminal": return "set_terminal.png";
+                case "bot": return "set_bot.png";
+                case "note": case "document": return "set_note.png";
+                case "palette": return "set_theme.png";
+                case "image": return "set_wallpaper.png";
+                case "taskbar": return "set_desktop.png";
+                case "window": case "layers": return "set_window.png";
+                case "monitor": return "set_display.png";
+                case "speaker": case "speakerMute": case "volume": case "headphones": return "set_sound.png";
+                case "wifi": case "wifiOff": return "set_network.png";
+                case "bluetooth": return "set_bluetooth.png";
+                case "gauge": return "set_gauge.png";
+                case "keyboard": return "set_input.png";
+                case "mouse": case "touchpad": return "set_mouse.png";
+                case "battery": case "bolt": return "set_battery.png";
+                case "chip": return "set_system.png";
+                case "gear": return "set_gear.png";
+                case "package": return "set_package.png";
+                case "plug": return "set_plug.png";
+                case "moon": return "set_night.png";
+                case "download": case "check": return "set_updates.png";
+                case "lock": return "power_lock.png";
+                case "cursor": return "set_cursor.png";
+                case "camera": return "set_camera.png";
+                case "bell": return "set_bell.png";
+                case "eye": return "set_eye.png";
+                case "user": case "account": return "set_account.png";
+                default: return "";
+                }
+            }
+            visible: art !== ""
+            width: 16
+            height: 16
+            anchors.verticalCenter: parent.verticalCenter
+            source: visible ? Qt.resolvedUrl("../assets/classic/" + art) : ""
+            sourceSize: Qt.size(art === "power_lock.png" ? 64 : 32, art === "power_lock.png" ? 64 : 32)
+            smooth: false
+            mipmap: false
+            asynchronous: true
+        }
         PxIcon {
             id: headingIcon
-            visible: root.icon !== ""
+            visible: root.icon !== "" && !headingHiBit.visible
             name: root.icon || "sparkle"
             anchors.verticalCenter: parent.verticalCenter
             pixel: root.classic || root.angel ? Math.max(1, Theme.u - 1) : Theme.u
