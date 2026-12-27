@@ -349,7 +349,7 @@ BarPopup {
                             width: Theme.u * 24
                             height: Theme.u * 24
                             source: visible ? Qt.resolvedUrl("../../assets/classic/notif_bell.png") : ""
-                            sourceSize: Qt.size(24, 24)
+                            sourceSize: Qt.size(48, 48)
                             smooth: false
                             mipmap: false
                             opacity: 0.85

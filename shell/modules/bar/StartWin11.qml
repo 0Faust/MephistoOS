@@ -511,25 +511,33 @@ PxBox {
                 }
             }
 
-            // Cozy Sheet 1: visibly framed sunken dark card cleanly enclosing pinned grid (zero overlap!)
-            PxBox {
+            // Classic 16-bit Hybrid Aseprite 9-slice card enclosing pinned grid
+            Item {
                 visible: root.cozyLook && !root.showAll && !root.searching
                 x: -root.cardPad
                 y: -(root.headH + root.sectionGap + root.cardPad)
                 width: parent.width + root.cardPad * 2
                 height: grid.height + root.headH + root.sectionGap + root.cardPad * 2
-                flat: true
-                outline: true
-                edgeColor: Theme.edge
-                color: Theme.mix(Theme.sunken, "#000000", 0.38)
                 z: -1
                 Rectangle {
-                    color: Qt.rgba(0, 0, 0, 0)
-                    border.width: 1
-                    border.color: Qt.alpha(Theme.text, 0.22)
+                    color: Theme.mix(Theme.sunken, Theme.face, 0.36)
                     anchors {
                         fill: parent
                         margins: 1
+                    }
+                }
+                BorderImage {
+                    anchors.fill: parent
+                    source: parent.visible ? Qt.resolvedUrl("../../assets/classic/card_frame.png") : ""
+                    horizontalTileMode: BorderImage.Stretch
+                    verticalTileMode: BorderImage.Stretch
+                    smooth: false
+                    asynchronous: true
+                    border {
+                        left: 6
+                        right: 6
+                        top: 6
+                        bottom: 6
                     }
                 }
             }
@@ -555,25 +563,33 @@ PxBox {
                 width: parent.width
                 height: recCol.implicitHeight
 
-                // Cozy Sheet 1: visibly framed sunken dark card cleanly enclosing "Рекомендуем" + 2-column grid
-                PxBox {
+                // Classic 16-bit Hybrid Aseprite 9-slice card enclosing "Рекомендуем"
+                Item {
                     visible: root.cozyLook
                     x: -root.cardPad
                     y: -root.cardPad
                     width: parent.width + root.cardPad * 2
                     height: parent.height + root.cardPad * 2
-                    flat: true
-                    outline: true
-                    edgeColor: Theme.edge
-                    color: Theme.mix(Theme.sunken, "#000000", 0.38)
                     z: -1
                     Rectangle {
-                        color: Qt.rgba(0, 0, 0, 0)
-                        border.width: 1
-                        border.color: Qt.alpha(Theme.text, 0.22)
+                        color: Theme.mix(Theme.sunken, Theme.face, 0.36)
                         anchors {
                             fill: parent
                             margins: 1
+                        }
+                    }
+                    BorderImage {
+                        anchors.fill: parent
+                        source: parent.visible ? Qt.resolvedUrl("../../assets/classic/card_frame.png") : ""
+                        horizontalTileMode: BorderImage.Stretch
+                        verticalTileMode: BorderImage.Stretch
+                        smooth: false
+                        asynchronous: true
+                        border {
+                            left: 6
+                            right: 6
+                            top: 6
+                            bottom: 6
                         }
                     }
                 }

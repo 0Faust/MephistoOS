@@ -31,7 +31,7 @@ Item {
     implicitWidth: mephistoLook ? mephistoBtn.implicitWidth : cozyStart ? cozyBtn.implicitWidth : (capsule ? cap.implicitWidth : btn.implicitWidth)
     implicitHeight: mephistoLook ? mephistoBtn.implicitHeight : cozyStart ? cozyBtn.implicitHeight : btn.implicitHeight
 
-    // Classic Cozy stepped-corner Start button (matches approved taskbar reference)
+    // Classic Cozy 16-bit keycap Start button with Hi-Bit astral medallion
     PxButton {
         id: cozyBtn
         visible: root.cozyStart
@@ -41,6 +41,8 @@ Item {
         checked: root.open
         hpad: Theme.u * 5
         icon: "sparkle"
+        iconSource: Qt.resolvedUrl("../../../assets/classic/set_home.png")
+        iconSourceSize: 20
         iconPixel: Math.max(1, Theme.u)
         text: root.small || Config.bar.logoText === false ? "" : (Config.bar.startLabel && Config.bar.startLabel !== "MephistoOS" && Config.bar.startLabel !== "angelOS" ? Config.bar.startLabel : I18n.t("пуск", "start"))
         kind: root.small ? "body" : "title"

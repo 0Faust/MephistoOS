@@ -471,7 +471,7 @@ PanelWindow {
                     width: Theme.u * 32
                     height: Theme.u * 36
                     source: visible ? Qt.resolvedUrl("../../assets/classic/clipboard_empty.png") : ""
-                    sourceSize: Qt.size(32, 36)
+                    sourceSize: Qt.size(64, 72)
                     smooth: false
                     mipmap: false
                 }
@@ -479,7 +479,7 @@ PanelWindow {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.Wrap
-                    text: win.kind === "fav" ? I18n.t("здесь живут записи со звёздочкой — нажми ★ у записи или Ctrl+D", "Starred entries live here: press ★ on an entry or Ctrl+D") : I18n.t("пусто… скопируй что-нибудь ♡", "Nothing here… copy something ♡")
+                    text: win.kind === "fav" ? I18n.t("здесь живут записи со звёздочкой — нажми ★ у записи или Ctrl+D", "Starred entries live here: press ★ on an entry or Ctrl+D") : I18n.t("пусто… скопируй что-нибудь", "Nothing here… copy something")
                     dim: true
                 }
             }

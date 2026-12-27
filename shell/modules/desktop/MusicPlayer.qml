@@ -67,7 +67,7 @@ Item {
             width: Theme.u * 40
             height: Theme.u * 26
             source: visible ? Qt.resolvedUrl("../../assets/classic/" + (idleCassetteHover.containsMouse ? root.cassetteFrames[root.reelFrame] : "cassette_idle.png")) : ""
-            sourceSize: Qt.size(40, 26)
+            sourceSize: Qt.size(80, 52)
             smooth: false
             mipmap: false
             MouseArea {
@@ -133,7 +133,7 @@ Item {
                     width: 40
                     height: 26
                     source: visible ? Qt.resolvedUrl("../../assets/classic/" + (root.playing ? root.cassetteFrames[root.reelFrame] : "cassette_idle.png")) : ""
-                    sourceSize: Qt.size(40, 26)
+                    sourceSize: Qt.size(80, 52)
                     smooth: false
                     mipmap: false
                 }

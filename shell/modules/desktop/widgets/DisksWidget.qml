@@ -145,7 +145,7 @@ Item {
                         width: 24
                         height: 24
                         source: visible ? Qt.resolvedUrl("../../../assets/classic/hdd_drive.png") : ""
-                        sourceSize: Qt.size(24, 24)
+                        sourceSize: Qt.size(48, 48)
                         smooth: false
                         mipmap: false
                     }

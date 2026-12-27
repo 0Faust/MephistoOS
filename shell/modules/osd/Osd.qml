@@ -238,10 +238,10 @@ PanelWindow {
             Image {
                 visible: box.cozyOsdArt
                 anchors.verticalCenter: parent.verticalCenter
-                width: 24
-                height: 24
+                width: 32
+                height: 32
                 source: visible ? Qt.resolvedUrl("../../assets/classic/" + box.osdArtFile) : ""
-                sourceSize: Qt.size(24, 24)
+                sourceSize: Qt.size(48, 48)
                 smooth: false
                 mipmap: false
             }

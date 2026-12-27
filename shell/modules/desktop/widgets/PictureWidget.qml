@@ -322,7 +322,7 @@ Item {
             width: Theme.u * 40
             height: Theme.u * 32
             source: visible ? Qt.resolvedUrl("../../../assets/classic/picture_idle.png") : ""
-            sourceSize: Qt.size(40, 32)
+            sourceSize: Qt.size(80, 64)
             smooth: false
             mipmap: false
         }
