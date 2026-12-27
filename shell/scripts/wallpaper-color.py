@@ -85,8 +85,8 @@ def extract_palette(image: Image.Image) -> dict[str, str]:
 
     if not clusters:
         return {
-            "accent": _to_hex(oklch_to_rgb(0.72, 0.12, FALLBACK_ACCENT_H)),
-            "accent2": _to_hex(oklch_to_rgb(0.74, 0.10, FALLBACK_COOL_H)),
+            "accent": _to_hex(oklch_to_rgb(0.73, 0.095, FALLBACK_ACCENT_H)),
+            "accent2": _to_hex(oklch_to_rgb(0.75, 0.085, FALLBACK_COOL_H)),
         }
 
     # Prefer colourful clusters that are neither near-black nor blown-out white
@@ -94,36 +94,45 @@ def extract_palette(image: Image.Image) -> dict[str, str]:
     if not colorful:
         # Monochrome / grey wallpaper: clean, restrained fallback
         return {
-            "accent": _to_hex(oklch_to_rgb(0.72, 0.11, FALLBACK_ACCENT_H)),
-            "accent2": _to_hex(oklch_to_rgb(0.75, 0.09, FALLBACK_COOL_H)),
+            "accent": _to_hex(oklch_to_rgb(0.73, 0.095, FALLBACK_ACCENT_H)),
+            "accent2": _to_hex(oklch_to_rgb(0.75, 0.085, FALLBACK_COOL_H)),
         }
 
     def _primary_score(item: tuple[int, float, float, float]) -> float:
         count, L, C, _ = item
         l_weight = 1.0 if 0.22 <= L <= 0.86 else 0.28
-        return (C ** 1.35) * math.log1p(count) * l_weight
+        # Balance area (count^0.55) against capped chroma so tiny neon highlights
+        # cannot overpower the wallpaper's actual dominant mood.
+        return (min(C, 0.14) ** 0.85) * (count ** 0.55) * l_weight
 
     primary = max(colorful, key=_primary_score)
     _, p_L, p_C, p_H = primary
-    accent_L = max(0.65, min(0.78, p_L if 0.55 <= p_L <= 0.78 else 0.72))
-    accent_C = max(0.10, min(0.165, p_C * 1.15))
+    accent_L = max(0.68, min(0.77, p_L if 0.58 <= p_L <= 0.77 else 0.73))
+    accent_C = max(0.082, min(0.105, p_C * 0.72))
 
-    # Secondary accent: most vibrant cluster at least 50° away in OKLCH hue
-    distant = [c for c in colorful if _hue_dist(c[3], p_H) >= 50.0 and c[2] >= 0.045]
+    # Secondary accent: only pick a distant hue if it genuinely covers >= 4% of the wallpaper;
+    # otherwise stay harmonious with an analogous shift (+28° in OKLCH) instead of inventing
+    # an unrelated complementary acid colour out of thin air.
+    total_px = sum(c[0] for c in clusters) or 1
+    min_secondary_px = total_px * 0.04
+    distant = [
+        c for c in colorful
+        if _hue_dist(c[3], p_H) >= 50.0 and c[2] >= 0.045 and c[0] >= min_secondary_px
+    ]
     if distant:
         secondary = max(
             distant,
-            key=lambda item: (item[2] ** 1.4) * math.log1p(item[0]) * (1.0 if 0.22 <= item[1] <= 0.90 else 0.35),
+            key=lambda item: (min(item[2], 0.13) ** 0.85) * (item[0] ** 0.55) * (1.0 if 0.22 <= item[1] <= 0.90 else 0.35),
         )
         s_H = secondary[3]
-        s_C = max(0.09, min(0.145, secondary[2] * 1.1))
+        s_C = max(0.072, min(0.095, secondary[2] * 0.68))
     else:
-        s_H = (p_H + 155.0) % 360.0
-        s_C = 0.10
+        s_H = (p_H + 28.0) % 360.0
+        s_C = max(0.072, min(0.090, accent_C * 0.88))
 
     return {
         "accent": _to_hex(oklch_to_rgb(accent_L, accent_C, p_H)),
-        "accent2": _to_hex(oklch_to_rgb(0.74, s_C, s_H)),
+        "accent2": _to_hex(oklch_to_rgb(0.75, s_C, s_H)),
     }
 
 

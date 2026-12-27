@@ -163,20 +163,20 @@ Singleton {
         // colours come through Theme.hell*)
         const seed = Qt.color(root.hell ? HellLook.fallback.palette.accent : Config.appearance.customAccent || "#b3262e");
         if (!isDark) {
-            // the paper and the ink stay; the wallpaper gives the spot colour (a grey one stays grey)
-            const sat = seed.hslSaturation < 0.1 ? seed.hslSaturation : 0.95;
-            const spot = hex(Qt.hsla(seed.hslHue, sat, 0.62, 1));
+            // the paper and the ink stay; the wallpaper gives a calm spot colour (a grey one stays grey)
+            const sat = seed.hslSaturation < 0.1 ? seed.hslSaturation : Math.min(seed.hslSaturation, 0.55);
+            const spot = hex(Qt.hsla(seed.hslHue, sat, 0.56, 1));
             return Object.assign({}, zinePaper, {
                 accent: spot,
-                accent2: hex(Qt.hsla(seed.hslHue, sat * 0.9, 0.4, 1)),
+                accent2: hex(Qt.hsla(seed.hslHue, sat * 0.85, 0.42, 1)),
                 title1: spot,
                 title2: spot
             });
         }
         const floor = Qt.color(isDark ? "#12141a" : "#fffdf8");
         const ink = Qt.color(isDark ? "#fafafa" : "#202126");
-        const faceCol = mix(floor, seed, 0.12);
-        const faceAltCol = mix(floor, seed, 0.2);
+        const faceCol = mix(floor, seed, 0.07);
+        const faceAltCol = mix(floor, seed, 0.12);
         // WCAG 2.1 contrast guarantee: lift foreground toward ink until ratio >= minRatio
         const ensureContrast = (fg, bg, minRatio) => {
             let col = Qt.color(fg);

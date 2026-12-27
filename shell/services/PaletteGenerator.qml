@@ -166,13 +166,13 @@ Singleton {
                 best = {
                     "score": score,
                     "h": Math.max(0, c.hsvHue),
-                    "s": Math.max(0.35, s),
-                    "v": Math.max(0.6, v)
+                    "s": Math.max(0.24, s * 0.72),
+                    "v": Math.max(0.62, v)
                 };
         }
         if (!best)
             return "";
-        return Qt.hsva(best.h, Math.min(best.s, 0.8), Math.min(best.v, 0.9), 1).toString();
+        return Qt.hsva(best.h, Math.min(best.s, 0.48), Math.min(best.v, 0.86), 1).toString();
     }
     function quantize() {
         const r = pixelRect(_source, _rect);
