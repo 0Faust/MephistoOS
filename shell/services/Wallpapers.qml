@@ -229,8 +229,38 @@ Singleton {
         const p = typeof path === "string" ? Config.expand(path) : "";
         return !p || desktop10Missing.includes(p) || fitFailed.includes(p) ? desktop10Default : p;
     }
+    // MephistoOS Classic — Adaptive Hi-Bit Pixel Room wallpaper active state & current image path
+    readonly property bool classicRoomActive: Config.ready && Config.wallpaper.classicRoom && !hellOn && !Config.mephistoSkin && !Config.relicSkin && !Config.serpSkin
+    function classicRoomImage() {
+        const dir = Quickshell.shellDir + "/assets/classic/";
+        if (Config.wallpaper.classicRoomBlinds || Timers.focusActive)
+            return dir + "classic_room_closed.png";
+        const mode = Config.wallpaper.classicRoomTime || "auto";
+        if (mode === "day")
+            return dir + "classic_room_day.png";
+        if (mode === "night")
+            return dir + "classic_room_night.png";
+        if (mode === "sunset" || mode === "dawn")
+            return dir + "classic_room_base.png";
+        const h = new Date().getHours();
+        if (h >= 8 && h < 17)
+            return dir + "classic_room_day.png";
+        if (h >= 6 && h < 8 || h >= 17 && h < 20)
+            return dir + "classic_room_base.png";
+        return dir + "classic_room_night.png";
+    }
+    function enableClassicRoom() {
+        // Clear static wallpaper assignments so Classic Room cleanly owns the desktop & UI accent
+        heavenWall.fallback = "";
+        heavenWall.outputs = ({});
+        heavenWall.workspaces = ({});
+        Config.wallpaper.classicRoom = true;
+    }
+
     // … and the file of it the screen shows (its pixel copy when pixel wallpapers are on)
     function resolve(output, idx) {
+        if (classicRoomActive)
+            return classicRoomImage();
         return pixel(pick(raw(output, idx), output), output);
     }
     // the picker's look before a pick (services/WallPicker): only drawn (WallpaperView), never
@@ -677,12 +707,16 @@ Singleton {
         Achievements.note("wallpaper.set");
         if (hellOn)
             return _hellEdit(w => path ? w.outputs[output] = path : delete w.outputs[output]);
+        if (path && Config.wallpaper.classicRoom)
+            Config.wallpaper.classicRoom = false;
         Config.setIn(heavenWall, "outputs", output, checkPick(path));
     }
     function setForWorkspace(output, idx, path) {
         Achievements.note("wallpaper.set");
         if (hellOn)
             return _hellEdit(w => path ? w.workspaces[key(output, idx)] = path : delete w.workspaces[key(output, idx)]);
+        if (path && Config.wallpaper.classicRoom)
+            Config.wallpaper.classicRoom = false;
         Config.setIn(heavenWall, "workspaces", key(output, idx), checkPick(path));
     }
     // one picture for another wherever it is put up (heaven's: everywhere, a monitor, a desk) —
@@ -716,6 +750,8 @@ Singleton {
                 w.outputs = {};
                 w.workspaces = {};
             });
+        if (path && Config.wallpaper.classicRoom)
+            Config.wallpaper.classicRoom = false;
         heavenWall.fallback = checkPick(path);
         heavenWall.outputs = ({});
         heavenWall.workspaces = ({});

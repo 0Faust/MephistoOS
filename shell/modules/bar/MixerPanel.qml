@@ -88,22 +88,13 @@ BarPopup {
                     spacing: Theme.u * 3
                     PxButton {
                         compact: true
+                        quietChecked: root.cozyCards
                         width: root.cozyCards ? 28 : implicitWidth
                         height: root.cozyCards ? 26 : implicitHeight
                         anchors.verticalCenter: parent.verticalCenter
-                        icon: root.cozyCards ? "" : (Audio.muted ? "speakerMute" : "speaker")
+                        icon: Audio.muted ? "speakerMute" : "speaker"
                         checked: Audio.muted
                         onClicked: Audio.toggleMute()
-                        Image {
-                            visible: root.cozyCards
-                            anchors.centerIn: parent
-                            width: 28
-                            height: 28
-                            source: visible ? Qt.resolvedUrl("../../assets/classic/" + (Audio.muted ? "osd_mute.png" : "osd_volume.png")) : ""
-                            sourceSize: Qt.size(48, 48)
-                            smooth: false
-                            mipmap: false
-                        }
                     }
                     PxSlider {
                         width: parent.width - Theme.u * 20
@@ -183,22 +174,13 @@ BarPopup {
                     spacing: Theme.u * 3
                     PxButton {
                         compact: true
+                        quietChecked: root.cozyCards
                         width: root.cozyCards ? 28 : implicitWidth
                         height: root.cozyCards ? 26 : implicitHeight
                         anchors.verticalCenter: parent.verticalCenter
-                        icon: root.cozyCards ? "" : (Audio.micMuted ? "micMute" : "mic")
+                        icon: Audio.micMuted ? "micMute" : "mic"
                         checked: Audio.micMuted
                         onClicked: Audio.toggleMic()
-                        Image {
-                            visible: root.cozyCards
-                            anchors.centerIn: parent
-                            width: 28
-                            height: 28
-                            source: visible ? Qt.resolvedUrl("../../assets/classic/" + (Audio.micMuted ? "osd_mic_mute.png" : "osd_mic.png")) : ""
-                            sourceSize: Qt.size(48, 48)
-                            smooth: false
-                            mipmap: false
-                        }
                     }
                     PxSlider {
                         width: parent.width - Theme.u * 20
@@ -311,7 +293,9 @@ BarPopup {
                             spacing: Theme.u * 3
                             PxButton {
                                 compact: true
+                                quietChecked: root.cozyCards
                                 anchors.verticalCenter: parent.verticalCenter
+                                checked: !!(s.modelData.audio && s.modelData.audio.muted)
                                 icon: s.modelData.audio && s.modelData.audio.muted ? "speakerMute" : "speaker"
                                 onClicked: if (s.modelData.audio)
                                     s.modelData.audio.muted = !s.modelData.audio.muted

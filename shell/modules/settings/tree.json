@@ -89,7 +89,7 @@
           },
           "blocks": [
             "wallpaper/@",
-            "wallpaper/editor",
+            "wallpaper/classicRoom",
             "wallpaper/images",
             "wallpaper/destination",
             "wallpaper/live"

@@ -32,6 +32,7 @@ Item {
     property bool barInk: false
     property bool pixelBar: false
     readonly property bool pixelTasks: !barInk && pixelBar
+    readonly property bool cozyTask: !Theme.mephisto && !Theme.relic && !Theme.hell && !Theme.zine && !Serp.on && !barInk && Theme.dark
     readonly property var ws: Niri.activeWorkspace(screenName)
     // the windows of the desktop in front, and the ones minimized on this screen (dimmed, a click
     // brings one back — as Windows' taskbar keeps them); in Desktop every desk's of this screen;
@@ -431,24 +432,51 @@ Item {
                     width: root.buttonWidth
                     height: root.vertical ? root.cellH : flick.height
                     barInk: root.barInk
+                    bare: root.cozyTask
                     flat: Theme.mephisto && !root.barInk
                     quietChecked: !Theme.mephisto && !Theme.relic && !Theme.hell && !Theme.zine
                     checked: !!win && win.is_focused
-                    // Cozy hardware LED indicator (focused: wide glowing bar w/ bright core; open: subtle dot)
+                    // Classic 16-bit Cartridge / Dock-Slot socket (matches brass-trimmed Start button)
                     Rectangle {
-                        visible: !Theme.mephisto && !Theme.relic && !Theme.hell && !Theme.zine && !root.barInk && !btn.ghost
-                        width: root.vertical ? Theme.u : (btn.checked ? Math.max(Theme.u * 6, Math.round(btn.width * 0.44)) : Theme.u * 3)
-                        height: root.vertical ? (btn.checked ? Math.max(Theme.u * 6, Math.round(btn.height * 0.44)) : Theme.u * 3) : Theme.u
-                        x: root.vertical ? Theme.u * 2 : Math.round((btn.width - width) / 2)
-                        y: root.vertical ? Math.round((btn.height - height) / 2) : btn.height - Theme.u * 2
-                        color: btn.checked ? Theme.accent : Qt.alpha(Theme.textDim, 0.45)
+                        visible: root.cozyTask
+                        z: -2
+                        anchors.fill: parent
+                        anchors.margins: 1
+                        opacity: btn.ghost && !btn.hovered ? 0.55 : 1.0
+                        color: btn.checked ? Theme.mix(Theme.face, Theme.accent, 0.16) : btn.hovered ? Theme.mix(Theme.face, Theme.accent, 0.09) : Theme.mix(Theme.sunken, "#000000", 0.28)
+                    }
+                    BorderImage {
+                        visible: root.cozyTask
+                        z: -1
+                        anchors.fill: parent
+                        opacity: btn.ghost && !btn.hovered ? 0.65 : 1.0
+                        source: visible ? Qt.resolvedUrl("../../../assets/classic/" + (btn.checked ? "task_active.png" : btn.hovered ? "task_hover.png" : "task_idle.png")) : ""
+                        horizontalTileMode: BorderImage.Stretch
+                        verticalTileMode: BorderImage.Stretch
+                        smooth: false
+                        asynchronous: true
+                        border {
+                            left: 6
+                            right: 6
+                            top: 6
+                            bottom: 6
+                        }
+                    }
+                    // Cozy hardware LED indicator (focused: wide glowing warm-brass bar w/ bright core; open: crisp pip)
+                    Rectangle {
+                        visible: !Theme.mephisto && !Theme.relic && !Theme.hell && !Theme.zine && !root.barInk && !btn.ghost && (!btn.group || root.labels)
+                        width: root.vertical ? 2 : (btn.checked ? Math.max(Theme.u * 6, Math.round(btn.width * 0.42)) : Theme.u * 3)
+                        height: root.vertical ? (btn.checked ? Math.max(Theme.u * 6, Math.round(btn.height * 0.42)) : Theme.u * 3) : 2
+                        x: root.vertical ? 3 : Math.round((btn.width - width) / 2)
+                        y: root.vertical ? Math.round((btn.height - height) / 2) : btn.height - 4
+                        color: btn.checked ? (root.cozyTask ? Theme.mix("#dba03c", Theme.accent, 0.25) : Theme.accent) : Qt.alpha(Theme.textDim, 0.55)
                         Rectangle {
                             visible: btn.checked
                             anchors.centerIn: parent
                             width: root.vertical ? 1 : Math.max(4, Math.round(parent.width * 0.45))
                             height: root.vertical ? Math.max(4, Math.round(parent.height * 0.45)) : 1
                             color: "#fff6d8"
-                            opacity: 0.75
+                            opacity: 0.85
                         }
                     }
                     // Noble forged-iron socket for Mephisto task buttons (matches Start button, no loud orange box)
@@ -592,13 +620,13 @@ Item {
 
                     AppIcon {
                         id: ico
-                        x: (root.labels ? Theme.u * 4 : (btn.width - width) / 2) + ((btn.bare ? btn.pressed : btn.down) && !root.barInk ? Theme.u : 0)
+                        x: (root.labels ? Theme.u * 4 : Math.round((btn.width - width) / 2)) + (root.cozyTask ? 0 : ((btn.bare ? btn.pressed : btn.down) && !root.barInk ? Theme.u : 0))
                         anchors.verticalCenter: parent ? parent.verticalCenter : undefined
-                        anchors.verticalCenterOffset: ((root.pixelTasks ? btn.pressed : btn.down) && !root.barInk ? Theme.u : 0) - (root.pixelTasks && btn.group && !root.labels ? Theme.u * 2 : 0)
+                        anchors.verticalCenterOffset: root.cozyTask ? (btn.pressed ? 1 : (!root.labels && !btn.ghost ? -1 : 0)) : (((root.pixelTasks ? btn.pressed : btn.down) && !root.barInk ? Theme.u : 0) - (root.pixelTasks && btn.group && !root.labels ? Theme.u * 2 : 0))
                         appId: btn.win ? btn.win.app_id || "" : btn.appKey
                         pid: btn.win ? btn.win.pid || 0 : 0
                         size: root.labels ? Theme.u * 8 : Math.max(Theme.u * 8, btn.height - Theme.u * 6)
-                        opacity: root.pixelTasks && btn.minimized ? 0.55 : 1
+                        opacity: (root.pixelTasks || root.cozyTask) && btn.minimized ? 0.55 : 1
                         tint: Config.bar.tintTasks && !btn.checked ? Config.bar.trayTint : "off"
                         hellBar: root.barInk
                     }

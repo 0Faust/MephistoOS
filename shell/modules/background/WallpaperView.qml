@@ -30,6 +30,8 @@ Item {
     property string verdictWord: ""
     // the layered scene on show (widgets/SceneWall), for the desktop widgets to stand in; else null
     readonly property Item sceneItem: sceneWall.covers ? sceneWall : null
+    // MephistoOS Classic adaptive Hi-Bit pixel room wallpaper (widgets/ClassicRoomWall)
+    readonly property bool classicRoomOn: Config.wallpaper.classicRoom && !Theme.hell && !Theme.mephisto && !Theme.relic && !Serp.on
 
     // the part of a scene's picture SceneWall shows (its canvas inside the margin), or null
     function sceneView(p) {
@@ -300,7 +302,7 @@ Item {
             asynchronous: true
             cache: true
             smooth: !sceneRect
-            visible: root.progress >= 1 && !live.visible && !sceneWall.covers
+            visible: !root.classicRoomOn && root.progress >= 1 && !live.visible && !sceneWall.covers
             onStatusChanged: {
                 if (status === Image.Error)
                     Wallpapers.fit(path);
@@ -339,7 +341,7 @@ Item {
             screenName: root.screenName
             path: Wallpapers.sceneOf(root.shown) ? "" : root.shown
             picture: toSrc
-            allowed: root.crop && root.progress >= 1 && !anim.running
+            allowed: !root.classicRoomOn && root.crop && root.progress >= 1 && !anim.running
             levels: hearing.item ? hearing.item.levels : []
         }
         // a layered scene (widgets/SceneWall: parallax, wind, frames) over its still once the
@@ -350,7 +352,7 @@ Item {
             readonly property string folder: Wallpapers.sceneOf(root.shown)
             readonly property bool covers: visible && scene !== null && loadedOnce  // once its layers have loaded: no black flash
             anchors.fill: parent
-            visible: root.crop && folder !== "" && root.progress >= 1 && !anim.running && !Theme.hell
+            visible: !root.classicRoomOn && root.crop && folder !== "" && root.progress >= 1 && !anim.running && !Theme.hell
             dir: visible ? folder : ""
             still: Motion.still || !StreamMode.effectsOn(root.screenName) || (StreamMode.onAir && StreamMode.screens.length > 0 && !StreamMode.screens.includes(root.screenName))
             wind: SceneWind.strength
@@ -451,6 +453,16 @@ Item {
                 id: clock
                 enabled: sceneWall.visible && Wallpapers.own(sceneWall.folder, "sceneDepth") === "clock"
                 precision: SystemClock.Minutes
+            }
+        }
+        // MephistoOS Classic — Adaptive Hi-Bit Pixel Room wallpaper (loaded only when enabled)
+        Loader {
+            id: classicRoomLoader
+            anchors.fill: parent
+            active: root.classicRoomOn
+            visible: active
+            sourceComponent: ClassicRoomWall {
+                screenName: root.screenName
             }
         }
         // the cava behind the wallpaper's music lines: only while a picture with a place for

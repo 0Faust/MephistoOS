@@ -15,8 +15,8 @@ BarPopup {
 
     readonly property int gap: Theme.u * 2
     readonly property int cardPad: Theme.u * 4
-    readonly property int btnH: Theme.u * 13
-    readonly property int tileH: Theme.u * 26
+    readonly property int btnH: Theme.u * 15
+    readonly property int tileH: Theme.u * 31
     readonly property int smallIcon: Math.max(1, Theme.u - 1)
     readonly property color cardBg: Theme.dark ? Theme.mix(Theme.sunken, Theme.face, 0.28) : Theme.mix(Theme.face, Theme.bg, 0.16)
     readonly property color dividerColor: Qt.alpha(Theme.edge, Theme.dark ? 0.45 : 0.25)
@@ -24,26 +24,36 @@ BarPopup {
 
     title: I18n.exe(I18n.t("быстро", "quick"))
     icon: "sparkle"
-    contentWidth: Theme.u * 196
+    contentWidth: Theme.u * 204
     contentHeight: col.implicitHeight
     onVisibleChanged: if (visible)
         ScreenTime.refresh()
 
-    // Reusable 16-bit Control Tile with LED indicator, icon/sprite, title, and live sub-label
+    // Reusable Hi-Bit Control Tile: sculpted 16-bit keycap, 28x28 Hi-Bit icon, hardware LED & 2px accent bar
     component ControlTile: Item {
         id: tile
 
         property string titleText: ""
         property string subText: ""
         property string iconName: ""
+        property string artFile: ""
         property bool active: false
         property bool danger: false
+        readonly property color ledTint: danger ? Theme.danger : Theme.accent
+        readonly property bool useHiBit: root.cozyCards && artFile !== ""
         signal clicked
 
         height: root.tileH
 
         Rectangle {
             color: {
+                if (root.cozyCards) {
+                    if (tileMa.pressed)
+                        return Theme.sunken;
+                    if (tile.active)
+                        return Theme.mix(Theme.face, tile.ledTint, tile.danger ? 0.26 : 0.18);
+                    return tileMa.containsMouse ? Theme.pixelHover : Theme.face;
+                }
                 if (tile.danger && tile.active)
                     return Theme.danger;
                 if (tile.active)
@@ -54,10 +64,10 @@ BarPopup {
             }
             anchors {
                 fill: parent
-                margins: root.cozyCards ? Theme.u : 0
+                margins: root.cozyCards ? 1 : 0
             }
             border.width: root.cozyCards ? 0 : 1
-            border.color: tile.active ? Theme.accent : Theme.edge
+            border.color: tile.active ? tile.ledTint : Theme.edge
         }
 
         BorderImage {
@@ -67,53 +77,112 @@ BarPopup {
             asynchronous: true
             anchors.fill: parent
             border {
-                left: 6
-                right: 6
-                top: 6
-                bottom: 6
+                left: 5
+                right: 5
+                top: 5
+                bottom: 5
             }
         }
 
-        // Top row: icon on left + live status LED dot on right
+        // Active Hi-Bit highlight rim + 2px bottom LED bar
+        Rectangle {
+            visible: root.cozyCards && tile.active
+            color: Qt.rgba(0, 0, 0, 0)
+            border.width: 1
+            border.color: Qt.alpha(tile.ledTint, 0.80)
+            anchors {
+                fill: parent
+                margins: 1
+            }
+            Rectangle {
+                height: 2
+                color: tile.ledTint
+                anchors {
+                    left: parent.left
+                    right: parent.right
+                    bottom: parent.bottom
+                }
+            }
+        }
+
+        // Top row: crisp recessed 16-bit icon socket on left + hardware status LED on right
         Item {
-            height: Theme.u * 9
+            height: 26
             anchors {
                 left: parent.left
                 right: parent.right
                 top: parent.top
                 leftMargin: Theme.u * 3
                 rightMargin: Theme.u * 3
-                topMargin: Theme.u * 3
+                topMargin: Theme.u * 2
             }
 
-            PxIcon {
-                name: tile.iconName
-                pixel: root.smallIcon
-                ink: tile.active ? Theme.sunken : Theme.text
+            Item {
+                width: 26
+                height: 26
                 anchors {
                     left: parent.left
                     verticalCenter: parent.verticalCenter
                 }
+                Rectangle {
+                    visible: root.cozyCards
+                    color: tile.active ? Theme.mix(Theme.sunken, tile.ledTint, 0.22) : Theme.sunken
+                    anchors {
+                        fill: parent
+                        margins: 1
+                    }
+                }
+                BorderImage {
+                    visible: root.cozyCards
+                    anchors.fill: parent
+                    source: visible ? Qt.resolvedUrl("../../assets/classic/input_frame.png") : ""
+                    horizontalTileMode: BorderImage.Stretch
+                    verticalTileMode: BorderImage.Stretch
+                    smooth: false
+                    asynchronous: true
+                    border {
+                        left: 4
+                        right: 4
+                        top: 4
+                        bottom: 4
+                    }
+                }
+                PxIcon {
+                    name: tile.iconName
+                    pixel: Theme.u
+                    ink: tile.active ? (root.cozyCards ? tile.ledTint : Theme.sunken) : (tileMa.containsMouse ? Theme.text : Theme.mix(Theme.text, Theme.textDim, 0.35))
+                    anchors.centerIn: parent
+                }
             }
 
-            // Crisp 16-bit LED status dot
+            // Crisp 16-bit hardware LED pip
             Rectangle {
                 width: Theme.u * 3
                 height: Theme.u * 3
-                color: tile.danger && tile.active ? Theme.text : tile.active ? Theme.sunken : Theme.sunken
+                color: Theme.sunken
                 border.width: 1
-                border.color: tile.active ? Qt.alpha(Theme.sunken, 0.6) : Theme.edge
+                border.color: Qt.rgba(8 / 255, 6 / 255, 14 / 255, 0.85)
                 anchors {
                     right: parent.right
-                    verticalCenter: parent.verticalCenter
+                    top: parent.top
+                    topMargin: Theme.u
                 }
 
                 Rectangle {
                     visible: tile.active
-                    color: tile.danger ? Theme.text : Theme.accent2
+                    color: tile.danger ? Theme.danger : Theme.accent
                     anchors {
                         fill: parent
                         margins: 1
+                    }
+                    Rectangle {
+                        width: 1
+                        height: 1
+                        color: "#fff8e8"
+                        anchors {
+                            left: parent.left
+                            top: parent.top
+                        }
                     }
                 }
             }
@@ -135,7 +204,7 @@ BarPopup {
                 width: parent.width
                 kind: "tiny"
                 elide: Text.ElideRight
-                color: tile.active ? Theme.sunken : Theme.text
+                color: !root.cozyCards && tile.active ? Theme.sunken : Theme.text
                 font.bold: true
                 text: tile.titleText
             }
@@ -144,8 +213,8 @@ BarPopup {
                 width: parent.width
                 kind: "tiny"
                 elide: Text.ElideRight
-                opacity: tile.active ? 0.85 : 0.72
-                color: tile.active ? Theme.sunken : Theme.textDim
+                opacity: tile.active ? 0.92 : 0.72
+                color: !root.cozyCards && tile.active ? Theme.sunken : (tile.active ? tile.ledTint : Theme.textDim)
                 text: tile.subText
             }
         }
@@ -216,19 +285,7 @@ BarPopup {
                         spacing: Theme.u * 2
                         anchors.centerIn: parent
 
-                        Image {
-                            visible: root.cozyCards
-                            width: 18
-                            height: 18
-                            anchors.verticalCenter: parent.verticalCenter
-                            source: visible ? Qt.resolvedUrl("../../assets/classic/set_battery.png") : ""
-                            sourceSize: Qt.size(48, 48)
-                            smooth: false
-                            mipmap: false
-                            asynchronous: true
-                        }
                         PxIcon {
-                            visible: !root.cozyCards
                             name: Power.plugged ? "bolt" : "battery"
                             pixel: root.smallIcon
                             ink: Power.percent <= 20 && !Power.plugged ? Theme.danger : Theme.accent
@@ -331,6 +388,7 @@ BarPopup {
                     hpad: 0
                     icon: "sparkle"
                     iconPixel: root.smallIcon
+                    quietChecked: root.cozyCards
                     checked: ColorPicker.busy
                     onClicked: {
                         PopupManager.close(root);
@@ -344,20 +402,10 @@ BarPopup {
                     compact: true
                     hpad: 0
                     iconPixel: root.smallIcon
-                    icon: root.cozyCards ? "" : "lock"
+                    icon: "lock"
                     onClicked: {
                         PopupManager.close(root);
                         Shell.lock();
-                    }
-                    Image {
-                        visible: root.cozyCards
-                        width: 16
-                        height: 16
-                        source: visible ? Qt.resolvedUrl("../../assets/classic/power_lock.png") : ""
-                        sourceSize: Qt.size(32, 32)
-                        smooth: false
-                        mipmap: false
-                        anchors.centerIn: parent
                     }
                 }
             }
@@ -378,6 +426,7 @@ BarPopup {
                 titleText: "Wi-Fi"
                 subText: !Wifi.enabled ? I18n.t("Выкл", "Off") : Wifi.connected ? Wifi.connected.name : I18n.t("Поиск…", "Ready")
                 iconName: Wifi.enabled ? "wifi" : "wifiOff"
+                artFile: "set_network.png"
                 active: Wifi.enabled
                 onClicked: Wifi.setEnabled(!Wifi.enabled)
             }
@@ -387,6 +436,7 @@ BarPopup {
                 titleText: "Bluetooth"
                 subText: !Bt.enabled ? I18n.t("Выкл", "Off") : Bt.connectedDevices.length > 0 ? I18n.t(Bt.connectedDevices.length + " подкл.", Bt.connectedDevices.length + " conn.") : I18n.t("Вкл", "On")
                 iconName: Bt.enabled ? "bluetooth" : "bluetoothOff"
+                artFile: "set_bluetooth.png"
                 active: Bt.enabled
                 onClicked: Bt.setEnabled(!Bt.enabled)
             }
@@ -396,6 +446,7 @@ BarPopup {
                 titleText: I18n.t("Тишина", "DND")
                 subText: Config.notifications.dnd ? I18n.t("Вкл", "On") : I18n.t("Обычный", "Normal")
                 iconName: "bell"
+                artFile: "set_bell.png"
                 active: Config.notifications.dnd
                 onClicked: Config.notifications.dnd = !Config.notifications.dnd
             }
@@ -405,6 +456,7 @@ BarPopup {
                 titleText: I18n.t("Не спать", "Awake")
                 subText: Awake.active ? I18n.t("Активно", "Active") : I18n.t("Авто", "Auto")
                 iconName: "sun"
+                artFile: "osd_bright.png"
                 active: Awake.active
                 onClicked: Awake.set("toggle")
             }
@@ -414,6 +466,7 @@ BarPopup {
                 titleText: I18n.t("Авто-ночь", "Auto Night")
                 subText: Config.umbriel.autoNight ? I18n.t("По часам", "Scheduled") : I18n.t("Выкл", "Off")
                 iconName: "moon"
+                artFile: "set_night.png"
                 active: Config.umbriel.autoNight
                 onClicked: {
                     Config.umbriel.autoNight = !Config.umbriel.autoNight;
@@ -426,6 +479,7 @@ BarPopup {
                 titleText: I18n.t("Запись", "Record")
                 subText: Capture.recording ? I18n.t("Идёт…", "REC") : I18n.t("Экран", "Screen")
                 iconName: "monitor"
+                artFile: "set_camera.png"
                 active: Capture.recording
                 danger: true
                 onClicked: {
@@ -511,20 +565,11 @@ BarPopup {
                             height: root.btnH
                             compact: true
                             hpad: 0
-                            iconPixel: root.smallIcon
+                            iconPixel: Theme.u
+                            quietChecked: root.cozyCards
                             checked: Audio.muted
-                            icon: root.cozyCards ? "" : (Audio.muted ? "speakerMute" : "speaker")
+                            icon: Audio.muted ? "speakerMute" : "speaker"
                             onClicked: Audio.toggleMute()
-                            Image {
-                                visible: root.cozyCards
-                                width: 28
-                                height: 28
-                                source: visible ? Qt.resolvedUrl("../../assets/classic/" + (Audio.muted ? "osd_mute.png" : "osd_volume.png")) : ""
-                                sourceSize: Qt.size(48, 48)
-                                smooth: false
-                                mipmap: false
-                                anchors.centerIn: parent
-                            }
                         }
 
                         PxSlider {
@@ -542,21 +587,13 @@ BarPopup {
                             height: root.btnH
                             compact: true
                             hpad: 0
-                            iconPixel: root.smallIcon
+                            iconPixel: Theme.u
+                            quietChecked: root.cozyCards
                             checked: Audio.micMuted
-                            danger: Audio.micMuted
-                            icon: root.cozyCards ? "" : (Audio.micMuted ? "micOff" : "mic")
+                            danger: Audio.micMuted && !root.cozyCards
+                            tint: Audio.micMuted ? Theme.danger : Theme.accent
+                            icon: Audio.micMuted ? "micMute" : "mic"
                             onClicked: Audio.toggleMic()
-                            Image {
-                                visible: root.cozyCards
-                                width: 28
-                                height: 28
-                                source: visible ? Qt.resolvedUrl("../../assets/classic/" + (Audio.micMuted ? "osd_mic_mute.png" : "osd_mic.png")) : ""
-                                sourceSize: Qt.size(48, 48)
-                                smooth: false
-                                mipmap: false
-                                anchors.centerIn: parent
-                            }
                         }
                     }
                 }
@@ -602,19 +639,9 @@ BarPopup {
                             height: root.btnH
                             compact: true
                             hpad: 0
-                            iconPixel: root.smallIcon
-                            icon: root.cozyCards ? "" : "sun"
+                            iconPixel: Theme.u
+                            icon: "sun"
                             onClicked: Backlight.set(Backlight.level > 0.65 ? 0.45 : 1.0)
-                            Image {
-                                visible: root.cozyCards
-                                width: 28
-                                height: 28
-                                source: visible ? Qt.resolvedUrl("../../assets/classic/osd_bright.png") : ""
-                                sourceSize: Qt.size(48, 48)
-                                smooth: false
-                                mipmap: false
-                                anchors.centerIn: parent
-                            }
                         }
 
                         PxSlider {
@@ -642,6 +669,7 @@ BarPopup {
                 width: tabRow.tabW
                 height: root.btnH
                 compact: true
+                quietChecked: root.cozyCards
                 checked: root.activeTab === 0
                 text: I18n.t("Система", "System")
                 onClicked: root.activeTab = 0
@@ -651,6 +679,7 @@ BarPopup {
                 width: tabRow.tabW
                 height: root.btnH
                 compact: true
+                quietChecked: root.cozyCards
                 checked: root.activeTab === 1
                 text: Timers.focusActive ? I18n.t("Фокус ●", "Focus ●") : I18n.t("Фокус", "Focus")
                 onClicked: root.activeTab = 1
@@ -660,6 +689,7 @@ BarPopup {
                 width: tabRow.width - tabRow.tabW * 2 - tabRow.spacing * 2
                 height: root.btnH
                 compact: true
+                quietChecked: root.cozyCards
                 checked: root.activeTab === 2
                 text: I18n.t("Эффекты", "GPU FX")
                 onClicked: root.activeTab = 2
@@ -736,6 +766,7 @@ BarPopup {
                                 width: powerRow.cellW
                                 height: root.btnH
                                 compact: true
+                                quietChecked: root.cozyCards
                                 checked: Power.profile === "power-saver"
                                 text: I18n.t("Эко", "Eco")
                                 onClicked: Power.setProfile("power-saver")
@@ -744,6 +775,7 @@ BarPopup {
                                 width: powerRow.cellW
                                 height: root.btnH
                                 compact: true
+                                quietChecked: root.cozyCards
                                 checked: Power.profile === "balanced"
                                 text: I18n.t("Баланс", "Balanced")
                                 onClicked: Power.setProfile("balanced")
@@ -752,6 +784,7 @@ BarPopup {
                                 width: powerRow.width - powerRow.cellW * 2 - powerRow.spacing * 2
                                 height: root.btnH
                                 compact: true
+                                quietChecked: root.cozyCards
                                 checked: Power.profile === "performance"
                                 text: I18n.t("Макс", "Perf")
                                 onClicked: Power.setProfile("performance")
@@ -786,6 +819,7 @@ BarPopup {
                                 width: modesRow.cellW
                                 height: root.btnH
                                 compact: true
+                                quietChecked: root.cozyCards
                                 hpad: Theme.u * 2
                                 checked: Modes.activeId === "work"
                                 text: I18n.t("Работа", "Work")
@@ -795,6 +829,7 @@ BarPopup {
                                 width: modesRow.cellW
                                 height: root.btnH
                                 compact: true
+                                quietChecked: root.cozyCards
                                 hpad: Theme.u * 2
                                 checked: Modes.activeId === "code"
                                 text: I18n.t("Код", "Code")
@@ -804,6 +839,7 @@ BarPopup {
                                 width: modesRow.cellW
                                 height: root.btnH
                                 compact: true
+                                quietChecked: root.cozyCards
                                 hpad: Theme.u * 2
                                 checked: Modes.activeId === "night"
                                 text: I18n.t("Ночь", "Night")
@@ -813,6 +849,7 @@ BarPopup {
                                 width: modesRow.cellW
                                 height: root.btnH
                                 compact: true
+                                quietChecked: root.cozyCards
                                 hpad: Theme.u * 2
                                 checked: Modes.activeId === "cinema"
                                 text: I18n.t("Кино", "Cinema")
@@ -822,6 +859,7 @@ BarPopup {
                                 width: modesRow.width - modesRow.cellW * 4 - modesRow.spacing * 4
                                 height: root.btnH
                                 compact: true
+                                quietChecked: root.cozyCards
                                 hpad: Theme.u * 2
                                 checked: Modes.activeId === "stream"
                                 text: I18n.t("Стрим", "Stream")
@@ -871,6 +909,7 @@ BarPopup {
                                 width: focusRow.cellW
                                 height: root.btnH
                                 compact: true
+                                quietChecked: root.cozyCards
                                 checked: Timers.focusActive
                                 text: "25 / 5"
                                 onClicked: Timers.startFocus(25, 5)
@@ -920,6 +959,7 @@ BarPopup {
                                 width: ambientRow.cellW
                                 height: root.btnH
                                 compact: true
+                                quietChecked: root.cozyCards
                                 hpad: Theme.u * 2
                                 checked: Timers.focusAmbient === "rain"
                                 text: I18n.t("Дождь", "Rain")
@@ -929,6 +969,7 @@ BarPopup {
                                 width: ambientRow.cellW
                                 height: root.btnH
                                 compact: true
+                                quietChecked: root.cozyCards
                                 hpad: Theme.u * 2
                                 checked: Timers.focusAmbient === "fire"
                                 text: I18n.t("Камин", "Fire")
@@ -938,6 +979,7 @@ BarPopup {
                                 width: ambientRow.width - ambientRow.cellW * 2 - ambientRow.spacing * 2
                                 height: root.btnH
                                 compact: true
+                                quietChecked: root.cozyCards
                                 hpad: Theme.u * 2
                                 checked: Timers.focusAmbient === "brown"
                                 text: I18n.t("Шум", "Noise")
@@ -1004,6 +1046,7 @@ BarPopup {
                                 width: screenRow.cellW
                                 height: root.btnH
                                 compact: true
+                                quietChecked: root.cozyCards
                                 hpad: Theme.u * 2
                                 checked: Niri.activeScreenEffect === ""
                                 text: I18n.t("Обычный", "Off")
@@ -1013,6 +1056,7 @@ BarPopup {
                                 width: screenRow.cellW
                                 height: root.btnH
                                 compact: true
+                                quietChecked: root.cozyCards
                                 hpad: Theme.u * 2
                                 checked: Niri.activeScreenEffect === "mephisto_night"
                                 text: I18n.t("Ночь", "Night")
@@ -1022,6 +1066,7 @@ BarPopup {
                                 width: screenRow.cellW
                                 height: root.btnH
                                 compact: true
+                                quietChecked: root.cozyCards
                                 hpad: Theme.u * 2
                                 checked: Niri.activeScreenEffect === "mephisto_cinema"
                                 text: I18n.t("Кино", "Cinema")
@@ -1031,6 +1076,7 @@ BarPopup {
                                 width: screenRow.width - screenRow.cellW * 3 - screenRow.spacing * 3
                                 height: root.btnH
                                 compact: true
+                                quietChecked: root.cozyCards
                                 hpad: Theme.u * 2
                                 checked: Niri.activeScreenEffect === "mephisto_crt"
                                 text: "CRT"
@@ -1071,6 +1117,7 @@ BarPopup {
                                     width: borderRow.cellW
                                     height: root.btnH
                                     compact: true
+                                    quietChecked: root.cozyCards
                                     hpad: Theme.u * 2
                                     checked: Niri.activeBorderEffect === "mephisto_border"
                                     text: "Glow"
@@ -1080,6 +1127,7 @@ BarPopup {
                                     width: borderRow.width - borderRow.cellW - borderRow.spacing
                                     height: root.btnH
                                     compact: true
+                                    quietChecked: root.cozyCards
                                     hpad: Theme.u * 2
                                     checked: Niri.activeBorderEffect === "mephisto_border_pulse"
                                     text: I18n.t("Пульс", "Pulse")
@@ -1107,6 +1155,7 @@ BarPopup {
                                     width: blurRow.cellW
                                     height: root.btnH
                                     compact: true
+                                    quietChecked: root.cozyCards
                                     hpad: Theme.u * 2
                                     checked: Niri.activeBlurPreset === "off"
                                     text: I18n.t("Выкл", "Off")
@@ -1116,6 +1165,7 @@ BarPopup {
                                     width: blurRow.cellW
                                     height: root.btnH
                                     compact: true
+                                    quietChecked: root.cozyCards
                                     hpad: Theme.u * 2
                                     checked: Niri.activeBlurPreset === "standard"
                                     text: I18n.t("Норм", "Std")
@@ -1125,6 +1175,7 @@ BarPopup {
                                     width: blurRow.width - blurRow.cellW * 2 - blurRow.spacing * 2
                                     height: root.btnH
                                     compact: true
+                                    quietChecked: root.cozyCards
                                     hpad: Theme.u * 2
                                     checked: Niri.activeBlurPreset === "strong"
                                     text: I18n.t("Макс", "Max")
@@ -1192,6 +1243,7 @@ BarPopup {
                 width: footerRow.width - footerRow.mainW - footerRow.sideW * 2 - footerRow.spacing * 3
                 height: root.btnH
                 compact: true
+                quietChecked: root.cozyCards
                 hpad: Theme.u * 2
                 checked: KeyCast.on
                 text: "KeyCast"

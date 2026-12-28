@@ -22,6 +22,7 @@ Item {
     // (services/AppLookup: the one resolver, kept per app — the entries may come after the icon
     // at a restart: it looks again once they're in)
     readonly property string resolved: AppLookup.icon(appId, pid, iconName)
+    readonly property bool classicDefaultArt: root.resolved === "" && root.size >= 24 && !root.hellBar && !Theme.mephisto && !Theme.relic && !Theme.hell && !Theme.zine && !Serp.on && Theme.dark
 
     implicitWidth: size
     implicitHeight: size
@@ -33,9 +34,19 @@ Item {
         size: root.size
         mode: root.hellBar ? "off" : root.tint
     }
+    Image {
+        anchors.centerIn: parent
+        visible: root.classicDefaultArt
+        width: 24
+        height: 24
+        source: visible ? Qt.resolvedUrl("../assets/classic/task_app_default.png") : ""
+        sourceSize: Qt.size(24, 24)
+        smooth: false
+        mipmap: false
+    }
     PxIcon {
         anchors.centerIn: parent
-        visible: root.resolved === ""
+        visible: root.resolved === "" && !root.classicDefaultArt
         name: "window"
         pixel: Math.max(1, Math.floor(root.size / 10))
     }

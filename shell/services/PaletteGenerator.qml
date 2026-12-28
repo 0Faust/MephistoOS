@@ -39,12 +39,37 @@ Singleton {
     readonly property var workspace: Niri.activeWorkspace(screenName)
     // the picture itself, not its pixel copy (services/Wallpapers: pixel): the colours stay put
     // while the pixels are switched on and off or a slider is moved
-    readonly property string wallpaper: Wallpapers.origin(Wallpapers.resolve(screenName, workspace ? workspace.idx : 1))
+    readonly property string wallpaper: Wallpapers.classicRoomActive
+        ? Wallpapers.classicRoomImage()
+        : Wallpapers.origin(Wallpapers.resolve(screenName, workspace ? workspace.idx : 1))
     // never in hell: there the colours are the circle's (Theme.generated), whatever the picture
     readonly property bool auto: Config.ready && Config.appearance.flavor === "wallpaper" && Config.appearance.autoWallpaperColors && !Wallpapers.hellOn
     readonly property bool macAuto: false
     onMacAutoChanged: if (macAuto)
         autoTimer.restart()
+
+    Connections {
+        target: Config.wallpaper
+        function onClassicRoomChanged() {
+            if (root.auto || root.macAuto)
+                autoTimer.restart();
+        }
+        function onClassicRoomTimeChanged() {
+            if (Wallpapers.classicRoomActive && (root.auto || root.macAuto))
+                autoTimer.restart();
+        }
+        function onClassicRoomBlindsChanged() {
+            if (Wallpapers.classicRoomActive && (root.auto || root.macAuto))
+                autoTimer.restart();
+        }
+    }
+    Connections {
+        target: Timers
+        function onFocusActiveChanged() {
+            if (Wallpapers.classicRoomActive && (root.auto || root.macAuto))
+                autoTimer.restart();
+        }
+    }
 
     onWallpaperChanged: if (auto || macAuto)
         autoTimer.restart()
@@ -59,6 +84,8 @@ Singleton {
     onWallNightChanged: if (auto || macAuto)
         autoTimer.restart()
     onAutoChanged: if (auto)
+        autoTimer.restart()
+    Component.onCompleted: if ((auto || macAuto) && wallpaper)
         autoTimer.restart()
     Connections {
         target: WallPicker

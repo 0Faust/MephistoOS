@@ -133,8 +133,8 @@ PxButton {
                             }
                             Image {
                                 visible: btHdrCard.cozyCard
-                                width: 28
-                                height: 28
+                                width: 48
+                                height: 48
                                 anchors.verticalCenter: parent.verticalCenter
                                 source: visible ? Qt.resolvedUrl("../../../assets/classic/set_bluetooth.png") : ""
                                 sourceSize: Qt.size(48, 48)

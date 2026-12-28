@@ -154,6 +154,12 @@ JsonAdapter {
         property string sceneDepthStyle: "neon"     // outline | neon | chrome | cutout (widgets/SceneDepthText)
         property bool sceneDepthTexture: true       // the text takes the picture's grain
         property string sceneTime: "auto"           // auto (the clock) | day | night: a scene with a night of its own (scripts/scene-night.py)
+        // MephistoOS Classic — Adaptive Hi-Bit Pixel Room wallpaper (widgets/ClassicRoomWall)
+        property bool classicRoom: false
+        property string classicRoomTime: "auto"     // auto | dawn | day | sunset | night
+        property string classicRoomWeather: "auto"  // auto | clear | cloudy | fog | rain | snow | storm
+        property bool classicRoomBlinds: false
+        property bool classicRoomMonitor: true
         // a scene's sounds (services/SceneSound, scene.json "sounds"): on, the air's and the event's
         // levels (%, per wallpaper), and how far the air gives way to music (%, every scene)
         property bool sceneSounds: true
