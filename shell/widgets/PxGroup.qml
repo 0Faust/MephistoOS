@@ -263,6 +263,7 @@ Item {
                 case "bell": return "set_bell.png";
                 case "eye": return "set_eye.png";
                 case "user": case "account": return "set_account.png";
+                case "search": return "launcher_search.png";
                 default: return "";
                 }
             }
@@ -271,9 +272,9 @@ Item {
             height: 16
             anchors.verticalCenter: parent.verticalCenter
             source: visible ? Qt.resolvedUrl("../assets/classic/" + art) : ""
-            sourceSize: Qt.size(art === "power_lock.png" ? 64 : 32, art === "power_lock.png" ? 64 : 32)
-            smooth: false
-            mipmap: false
+            sourceSize: Qt.size(art === "power_lock.png" ? 64 : art === "launcher_search.png" ? 32 : 48, art === "power_lock.png" ? 64 : art === "launcher_search.png" ? 32 : 48)
+            smooth: true
+            mipmap: true
             asynchronous: true
         }
         PxIcon {

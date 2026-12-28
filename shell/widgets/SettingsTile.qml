@@ -159,8 +159,8 @@ Rectangle {
         height: root.artPx
         source: visible ? Qt.resolvedUrl("../assets/classic/" + root.hiBitArt) : ""
         sourceSize: Qt.size(root.artSrcPx, root.artSrcPx)
-        smooth: false
-        mipmap: false
+        smooth: root.artPx !== root.artSrcPx
+        mipmap: root.artPx !== root.artSrcPx
         asynchronous: true
     }
 

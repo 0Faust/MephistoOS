@@ -86,6 +86,8 @@ Item {
         case "camera": return "set_camera.png";
         case "bell": return "set_bell.png";
         case "eye": return "set_eye.png";
+        case "user": case "account": return "set_account.png";
+        case "search": return "launcher_search.png";
         default: return "";
         }
     }
@@ -304,8 +306,8 @@ Item {
                     height: 32
                     source: visible ? Qt.resolvedUrl("../../../assets/classic/set_account.png") : ""
                     sourceSize: Qt.size(48, 48)
-                    smooth: false
-                    mipmap: false
+                    smooth: true
+                    mipmap: true
                     asynchronous: true
                 }
                 PxIcon {
@@ -558,9 +560,9 @@ Item {
                                                 height: 24
                                                 anchors.verticalCenter: parent.verticalCenter
                                                 source: visible ? Qt.resolvedUrl("../../../assets/classic/" + art) : ""
-                                                sourceSize: Qt.size(art === "power_lock.png" ? 64 : 48, art === "power_lock.png" ? 64 : 48)
-                                                smooth: false
-                                                mipmap: false
+                                                sourceSize: Qt.size(art === "power_lock.png" ? 64 : art === "launcher_search.png" ? 32 : 48, art === "power_lock.png" ? 64 : art === "launcher_search.png" ? 32 : 48)
+                                                smooth: true
+                                                mipmap: true
                                                 asynchronous: true
                                             }
                                             PxIcon {

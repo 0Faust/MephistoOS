@@ -120,9 +120,23 @@ Item {
         }
     }
 
+    Image {
+        id: cozySearchIco
+        visible: Theme.classic && !root.p5 && root.icon === "search"
+        x: Theme.u * 4
+        width: 20
+        height: 20
+        anchors.verticalCenter: parent.verticalCenter
+        source: visible ? Qt.resolvedUrl("../assets/classic/launcher_search.png") : ""
+        sourceSize: Qt.size(32, 32)
+        smooth: true
+        mipmap: true
+        asynchronous: true
+    }
+
     PxIcon {
         id: ico
-        visible: root.icon !== ""
+        visible: root.icon !== "" && !cozySearchIco.visible
         name: root.icon || "search"
         x: Theme.u * 5
         anchors.verticalCenter: parent.verticalCenter
@@ -131,21 +145,23 @@ Item {
 
     TextInput {
         id: input
-        Accessible.name: A11y.name(A11y.rowLabel(root), null, root.placeholder)
-        anchors.left: ico.visible ? ico.right : parent.left
-        anchors.right: parent.right
-        anchors.leftMargin: Theme.u * 5
-        anchors.rightMargin: Theme.u * 5
-        anchors.verticalCenter: parent.verticalCenter
+        // handwritten in the grimoire (Theme.scriptWindows), like PxText
+        readonly property bool script: Theme.scriptWindows.length > 0 && Theme.scriptWindows.includes(Window.window)
         clip: true
         color: Theme.toneOf(root.settingsSkin, "text")
         selectionColor: Theme.select
         selectedTextColor: Theme.selectText
-        // handwritten in the grimoire (Theme.scriptWindows), like PxText
-        readonly property bool script: Theme.scriptWindows.length > 0 && Theme.scriptWindows.includes(Window.window)
         font.family: script ? Theme.fontScript : root.kind === "title" ? Theme.fontTitle : Theme.fontBody
         font.pixelSize: script ? Theme.scriptPx(root.kind === "title" ? Theme.sizeTitle : Theme.sizeBody) : root.kind === "title" ? Theme.sizeTitle : Theme.sizeBody
         font.hintingPreference: Font.PreferFullHinting
+        Accessible.name: A11y.name(A11y.rowLabel(root), null, root.placeholder)
+        anchors {
+            left: cozySearchIco.visible ? cozySearchIco.right : ico.visible ? ico.right : parent.left
+            right: parent.right
+            leftMargin: Theme.u * 5
+            rightMargin: Theme.u * 5
+            verticalCenter: parent.verticalCenter
+        }
         renderType: script ? Text.QtRendering : Text.NativeRendering
         echoMode: root.password ? TextInput.Password : TextInput.Normal
         passwordCharacter: "♥"
