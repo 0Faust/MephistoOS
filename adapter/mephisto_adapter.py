@@ -199,6 +199,46 @@ ALLOWED_ACTIONS = {
     "effect-screen-toggle",
     "session-quit",
     "keyboard-layout-next",
+    # Umbriel 1.1.0 full parity actions
+    "window-focus-warp",
+    "layout-scroll-drag",
+    "window-consume-from-left",
+    "window-consume-from-right",
+    "window-consume-left",
+    "window-consume-or-expel-left",
+    "window-consume-or-expel-right",
+    "window-consume-right",
+    "window-modify-height-up",
+    "window-modify-width-left",
+    "window-modify-primary-extent",
+    "window-modify-secondary-extent",
+    "window-set-primary-extent",
+    "window-set-secondary-extent",
+    "window-move-by",
+    "column-set-display",
+    "column-move-to-workspace",
+    "scratchpad-focus-next",
+    "scratchpad-window-cycle",
+    "scratchpad-window-cycle-previous",
+    "scratchpad-window-show-next",
+    "scratchpad-window-show-previous",
+    "window-move-to-workspace-silent",
+    "window-move-to-workspace-silent-next",
+    "window-move-to-workspace-silent-previous",
+    "workspace-move-to-output",
+    "workspace-move-to-output-down",
+    "workspace-move-to-output-left",
+    "workspace-move-to-output-next",
+    "workspace-move-to-output-previous",
+    "workspace-move-to-output-right",
+    "workspace-move-to-output-up",
+    "workspace-swap-active-output-down",
+    "workspace-swap-active-output-left",
+    "workspace-swap-active-output-next",
+    "workspace-swap-active-output-previous",
+    "workspace-swap-active-output-right",
+    "workspace-swap-active-output-up",
+    "config-reload",
 }
 
 FOCUSED_WINDOW_ACTIONS = {
@@ -217,8 +257,16 @@ FOCUSED_WINDOW_ACTIONS = {
     "window-move-to-output-down",
     "window-move-to-workspace-next",
     "window-move-to-workspace-previous",
+    "window-move-to-workspace-silent-next",
+    "window-move-to-workspace-silent-previous",
     "window-move-to-scratchpad",
     "window-restore-from-scratchpad",
+    "window-consume-from-left",
+    "window-consume-from-right",
+    "window-consume-left",
+    "window-consume-or-expel-left",
+    "window-consume-or-expel-right",
+    "window-consume-right",
 }
 
 
@@ -556,7 +604,7 @@ class Adapter:
             raise ValueError(f"action not allowed: {action}")
         request: dict[str, Any] = {"cmd": "action", "action": action}
 
-        if action in ("workspace-switch", "window-move-to-workspace"):
+        if action in ("workspace-switch", "window-move-to-workspace", "window-move-to-workspace-silent", "column-move-to-workspace"):
             workspace = message.get("workspace")
             if isinstance(workspace, bool) or not isinstance(workspace, (int, str)):
                 raise ValueError(f"{action} needs workspace")
@@ -567,7 +615,7 @@ class Adapter:
             if isinstance(workspace, int) and not 1 <= workspace <= 64:
                 raise ValueError("workspace position must be 1 to 64")
             request["workspace"] = workspace
-            if action == "window-move-to-workspace" and message.get("window") is not None:
+            if action in ("window-move-to-workspace", "window-move-to-workspace-silent") and message.get("window") is not None:
                 # Umbriel moves the focused window. Select and verify the dragged card first.
                 target = str(message["window"])
                 if not self._known_window(target):
@@ -576,7 +624,7 @@ class Adapter:
                 focused = await self._request({"cmd": "focused-window"})
                 if not isinstance(focused, dict) or focused.get("id") != target:
                     raise ValueError("window lost focus before workspace move")
-        elif action in ("window-focus", "window-close", "window-kill", "window-minimize", "window-toggle-floating"):
+        elif action in ("window-focus", "window-focus-warp", "window-close", "window-kill", "window-minimize", "window-toggle-floating"):
             window_id = message.get("window")
             if window_id is None and action in ("window-close", "window-toggle-floating"):
                 focused = self.snapshot().get("focused_window")
@@ -671,10 +719,62 @@ class Adapter:
             if layout not in ("scrolling", "dwindle", "master", "stacking", "toggle"):
                 raise ValueError(f"unknown layout: {layout}")
             request["layout"] = layout
-        elif action in ("scratchpad-toggle", "window-toggle-scratchpad"):
+        elif action in (
+            "scratchpad-toggle",
+            "window-toggle-scratchpad",
+            "scratchpad-focus-next",
+            "scratchpad-window-cycle",
+            "scratchpad-window-cycle-previous",
+            "scratchpad-window-show-next",
+            "scratchpad-window-show-previous",
+        ):
             pad = message.get("scratchpad")
             if isinstance(pad, str) and pad.strip():
                 request["scratchpad"] = pad.strip()
+        elif action == "column-set-display":
+            display = str(message.get("display", "")).strip()
+            if display not in ("normal", "tabbed"):
+                raise ValueError(f"unknown column display: {display}")
+            request["args"] = [display]
+        elif action in ("window-modify-width-left", "window-modify-height-up", "window-modify-primary-extent", "window-modify-secondary-extent"):
+            try:
+                delta = float(message.get("delta"))
+            except (TypeError, ValueError):
+                raise ValueError(f"{action} needs numeric delta")
+            request["delta"] = round(max(-0.9, min(0.9, delta)), 6)
+        elif action in ("window-set-primary-extent", "window-set-secondary-extent"):
+            try:
+                frac = float(message.get("fraction"))
+            except (TypeError, ValueError):
+                raise ValueError(f"{action} needs numeric fraction")
+            if not 0.05 <= frac <= 1.0:
+                raise ValueError(f"{action} fraction must be 0.05 to 1.0")
+            request["args"] = [str(round(frac, 4))]
+        elif action == "window-move-by":
+            try:
+                dx = int(message.get("dx", 0))
+                dy = int(message.get("dy", 0))
+            except (TypeError, ValueError):
+                raise ValueError("window-move-by needs integer dx and dy")
+            args = [str(dx), str(dy)]
+            wid = str(message.get("window") or "")
+            if wid:
+                if not self._known_window(wid):
+                    raise ValueError(f"unknown window: {wid}")
+                args.extend(["--window", wid])
+            request["args"] = args
+        elif action == "workspace-move-to-output":
+            dest = str(message.get("destination") or message.get("output") or "").strip()
+            if not dest:
+                raise ValueError("workspace-move-to-output needs destination")
+            args = [dest]
+            ws = message.get("workspace")
+            if ws is not None and str(ws).strip():
+                if isinstance(ws, int) or (isinstance(ws, str) and ws.isdecimal()):
+                    args.extend(["--index", str(int(ws))])
+                else:
+                    args.append(str(ws).strip())
+            request["args"] = args
         elif action == "submap":
             name = str(message.get("name") or message.get("submap") or "reset").strip() or "reset"
             request["submap"] = name
@@ -766,7 +866,7 @@ class Adapter:
             except (TimeoutError, RuntimeError, OSError, ValueError):
                 pass
             with contextlib.suppress(asyncio.TimeoutError):
-                await asyncio.wait_for(self.stop_event.wait(), 2.0)
+                await asyncio.wait_for(self.stop_event.wait(), 15.0)
 
     # --------------------------------------------------------------- control
     async def _send(self, writer: asyncio.StreamWriter, message: dict[str, Any]) -> None:
@@ -861,6 +961,49 @@ class Adapter:
                 await self._send(writer, {"type": "error", "request": "output-create", "error": str(error)})
                 return
             await self._send(writer, {"type": "ack", "request": "output-create", "name": name})
+        elif kind == "config-get":
+            key = str(message.get("key", "")).strip()
+            if not key:
+                await self._send(writer, {"type": "error", "request": "config-get", "error": "key required"})
+                return
+            try:
+                data = await self._request({"cmd": "config-get", "args": [key]})
+            except (TimeoutError, ValueError, RuntimeError, OSError) as error:
+                await self._send(writer, {"type": "error", "request": "config-get", "error": str(error)})
+                return
+            await self._send(writer, {"type": "ack", "request": "config-get", "key": key, "data": data})
+        elif kind in ("color-status", "tearing-status", "effects-status", "global-shortcuts", "input-capture-permissions"):
+            cmd_map = {
+                "color-status": "color",
+                "tearing-status": "tearing",
+                "effects-status": "effects",
+                "global-shortcuts": "global-shortcuts",
+                "input-capture-permissions": "input-capture-permissions",
+            }
+            try:
+                data = await self._request({"cmd": cmd_map[kind]})
+            except (TimeoutError, ValueError, RuntimeError, OSError) as error:
+                await self._send(writer, {"type": "error", "request": kind, "error": str(error)})
+                return
+            await self._send(writer, {"type": "ack", "request": kind, "data": data})
+        elif kind == "global-shortcuts-configure":
+            try:
+                await self._request({"cmd": "global-shortcuts-configure"})
+            except (TimeoutError, ValueError, RuntimeError, OSError) as error:
+                await self._send(writer, {"type": "error", "request": kind, "error": str(error)})
+                return
+            await self._send(writer, {"type": "ack", "request": kind})
+        elif kind in ("global-shortcuts-revoke", "input-capture-revoke"):
+            target = str(message.get("target") or message.get("application") or message.get("id") or "").strip()
+            if not target:
+                await self._send(writer, {"type": "error", "request": kind, "error": "target required"})
+                return
+            try:
+                await self._request({"cmd": kind, "args": [target]})
+            except (TimeoutError, ValueError, RuntimeError, OSError) as error:
+                await self._send(writer, {"type": "error", "request": kind, "error": str(error)})
+                return
+            await self._send(writer, {"type": "ack", "request": kind, "target": target})
         elif kind == "output-destroy":
             name = str(message.get("name", "")).strip()
             if not name:

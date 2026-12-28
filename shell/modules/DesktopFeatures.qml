@@ -30,6 +30,12 @@ import qs.modules.workspace
 import qs.modules.y2k
 
 Scope {
+    id: scope
+
+    // Smart Focus Mode (Umbriel runtime dim_unfocused) & Laptop Battery Autonomy (pause 144Hz screen FX)
+    property bool _focusDimApplied: false
+    property string _batterySavedFx: ""
+
     LazyLoader {
         active: Sidebar.enabled
         SidebarHost {}
@@ -177,6 +183,42 @@ Scope {
     Component {
         id: setupFxTypeAnchor
         SetupFx {}
+    }
+
+    Connections {
+        target: Timers
+        function onFocusActiveChanged() {
+            if (!Niri.ready)
+                return;
+            if (Timers.focusActive) {
+                if (Config.umbriel.dimUnfocused < 0.55) {
+                    scope._focusDimApplied = true;
+                    Niri.configSet("animation.dim_unfocused.dim", "0.55");
+                }
+            } else if (scope._focusDimApplied) {
+                scope._focusDimApplied = false;
+                Niri.setDimUnfocused(Config.umbriel.dimUnfocused, true);
+            }
+        }
+    }
+
+    Connections {
+        target: Power
+        function onDischargingChanged() {
+            if (!Niri.ready)
+                return;
+            if (Power.discharging) {
+                if (Niri.activeScreenEffect !== "") {
+                    scope._batterySavedFx = Niri.activeScreenEffect;
+                    Niri.effectScreenReset(true);
+                }
+            } else if (scope._batterySavedFx !== "") {
+                const fx = scope._batterySavedFx;
+                scope._batterySavedFx = "";
+                if (Niri.activeScreenEffect === "")
+                    Niri.effectScreenSet(fx, true);
+            }
+        }
     }
 
     Component.onCompleted: {

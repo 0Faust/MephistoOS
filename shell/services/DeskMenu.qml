@@ -296,6 +296,11 @@ Singleton {
                 "icon": "grid",
                 "on": ["task"]
             },
+            "scratchpad": {
+                "label": I18n.t("В карман (Scratchpad)", "To scratchpad"),
+                "icon": "layers",
+                "on": ["task"]
+            },
             "toMonitor": {
                 "label": I18n.t("На другой монитор", "To another monitor"),
                 "icon": "monitor",
@@ -408,7 +413,7 @@ Singleton {
             },
             "task": {
                 "quick": ["minimize", "maximize", "float", "close"],
-                "items": ["shade", "onTop", "sticky", "toDesk", "toMonitor", "pinTask", "shotWindow", "kill"]
+                "items": ["shade", "onTop", "sticky", "scratchpad", "toDesk", "toMonitor", "pinTask", "shotWindow", "kill"]
             },
             "widget": {
                 "quick": ["size", "depth", "widgetSettings", "removeWidget"],
@@ -730,6 +735,13 @@ Singleton {
         case "fullscreen":
             return with_({
                 "run": () => Niri.fullscreenWindow(w.id)
+            });
+        case "scratchpad":
+            return with_({
+                "run": () => {
+                    Niri.focusWindow(w.id);
+                    Niri.toggleWindowScratchpad();
+                }
             });
         case "float":
             // Desktop: every window floats already (WindowConfig)

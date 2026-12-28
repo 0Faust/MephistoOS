@@ -124,6 +124,7 @@ natural_scroll = true
 "Mod+Ctrl+Shift+M" = { action = "workspace-set-layout toggle scrolling dwindle master stacking", repeat = false }
 "Mod+Grave" = { action = "scratchpad-toggle main", repeat = false }
 "Mod+Shift+Grave" = { action = "window-toggle-scratchpad main", repeat = false }
+"Mod+Ctrl+Grave" = { action = "scratchpad-window-cycle main", repeat = false }
 "Mod+Alt+Grave" = { action = "scratchpad-toggle terminal", repeat = false }
 "Mod+Ctrl+Equal" = "zoom-in"
 "Mod+Ctrl+Minus" = "zoom-out"

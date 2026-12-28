@@ -523,6 +523,62 @@ CatPage {
     CatCustom {
         wide: true
         CatBox {
+            Column {
+                width: parent.width
+                spacing: Theme.u * 3
+                PxText {
+                    text: I18n.t("Виртуальные мониторы (Umbriel 1.1)", "Virtual displays (Umbriel 1.1)")
+                    font.bold: true
+                }
+                PxText {
+                    width: parent.width
+                    wrapMode: Text.Wrap
+                    dim: true
+                    kind: "tiny"
+                    text: I18n.t("Создаёт виртуальный Wayland-монитор VIRTUAL-1 для Sunshine/Moonlight, планшета или захвата в OBS без физического кабеля.", "Creates a virtual Wayland output VIRTUAL-1 for Sunshine/Moonlight, tablet second screens, or OBS capture without a physical cable.")
+                }
+                Flow {
+                    width: parent.width
+                    spacing: Theme.u * 3
+                    PxButton {
+                        compact: true
+                        icon: "monitor"
+                        text: I18n.t("+ VIRTUAL-1 (1080p)", "+ VIRTUAL-1 (1080p)")
+                        onClicked: {
+                            Niri.createVirtualOutput("VIRTUAL-1", "1920x1080@60");
+                            virtualRefresh.restart();
+                        }
+                    }
+                    PxButton {
+                        compact: true
+                        icon: "monitor"
+                        text: I18n.t("+ VIRTUAL-1 (1440p)", "+ VIRTUAL-1 (1440p)")
+                        onClicked: {
+                            Niri.createVirtualOutput("VIRTUAL-1", "2560x1440@60");
+                            virtualRefresh.restart();
+                        }
+                    }
+                    PxButton {
+                        compact: true
+                        icon: "close"
+                        text: I18n.t("Удалить VIRTUAL-1", "Destroy VIRTUAL-1")
+                        onClicked: {
+                            Niri.destroyVirtualOutput("VIRTUAL-1");
+                            virtualRefresh.restart();
+                        }
+                    }
+                }
+                Timer {
+                    id: virtualRefresh
+                    interval: 450
+                    onTriggered: Outputs.refresh()
+                }
+            }
+        }
+    }
+    CatCustom {
+        wide: true
+        CatBox {
             Flow {
                 width: parent.width
                 spacing: Theme.u * 4
@@ -545,6 +601,11 @@ CatPage {
                     text: I18n.t("Сбросить", "Reset")
                     icon: "refresh"
                     onClicked: Outputs.refresh()
+                }
+                PxButton {
+                    text: I18n.t("Перезагрузить Umbriel", "Reload Umbriel")
+                    icon: "sparkle"
+                    onClicked: Niri.reloadConfig()
                 }
             }
         }

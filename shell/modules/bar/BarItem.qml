@@ -228,6 +228,8 @@ Loader {
             return awakeC;
         case "winmode":
             return winModeC;
+        case "scratchpad":
+            return scratchpadC;
         case "showdesk":
             return showDeskC;
         case "wifi":
@@ -400,6 +402,12 @@ Loader {
     Component {
         id: quickC
         QuickButton {
+            above: root.bar.above
+        }
+    }
+    Component {
+        id: scratchpadC
+        ScratchpadButton {
             above: root.bar.above
         }
     }

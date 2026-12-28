@@ -79,6 +79,32 @@ def main() -> int:
     theme = sub.add_parser("theme", help="set the shell theme")
     theme.add_argument("name", choices=("classic", "relic", "mephisto", "serp"))
     sub.add_parser("theme-toggle", help="cycle classic -> relic -> mephisto -> serp")
+
+    cset = sub.add_parser("config-set", help="override an Umbriel config key at runtime")
+    cset.add_argument("key")
+    cset.add_argument("value")
+    cget = sub.add_parser("config-get", help="read active value of an Umbriel config key")
+    cget.add_argument("key")
+    cunset = sub.add_parser("config-unset", help="drop runtime override for an Umbriel config key")
+    cunset.add_argument("key")
+
+    ocreate = sub.add_parser("output-create", help="create a virtual Wayland output")
+    ocreate.add_argument("name")
+    ocreate.add_argument("mode", nargs="?", default="")
+    odestroy = sub.add_parser("output-destroy", help="destroy a virtual Wayland output")
+    odestroy.add_argument("name")
+
+    sub.add_parser("color", help="inspect Umbriel color management / HDR state")
+    sub.add_parser("tearing", help="inspect Umbriel tearing / VRR control state")
+    sub.add_parser("effects", help="inspect compiled UmbrielFX presets and pools")
+    sub.add_parser("global-shortcuts", help="inspect Wayland global shortcuts grants")
+    sub.add_parser("global-shortcuts-configure", help="open Umbriel global shortcuts editor")
+    gs_rev = sub.add_parser("global-shortcuts-revoke", help="revoke global shortcuts permission")
+    gs_rev.add_argument("target", nargs="?", default="all")
+    sub.add_parser("input-capture", help="inspect Wayland input-capture (KVM) permissions")
+    ic_rev = sub.add_parser("input-capture-revoke", help="revoke input-capture permission")
+    ic_rev.add_argument("target", nargs="?", default="all")
+
     action = sub.add_parser("action", help="forward an allowed compositor action")
     action.add_argument("name")
     action.add_argument("value", nargs="?")
@@ -100,6 +126,35 @@ def main() -> int:
         return exchange(args.socket, [{"type": "theme-set", "theme": args.name}], False)
     if args.command == "theme-toggle":
         return exchange(args.socket, [{"type": "theme-toggle"}], False)
+    if args.command == "config-set":
+        return exchange(args.socket, [{"type": "config-set", "key": args.key, "value": args.value}], False)
+    if args.command == "config-get":
+        return exchange(args.socket, [{"type": "config-get", "key": args.key}], False)
+    if args.command == "config-unset":
+        return exchange(args.socket, [{"type": "config-unset", "key": args.key}], False)
+    if args.command == "output-create":
+        msg = {"type": "output-create", "name": args.name}
+        if args.mode:
+            msg["mode"] = args.mode
+        return exchange(args.socket, [msg], False)
+    if args.command == "output-destroy":
+        return exchange(args.socket, [{"type": "output-destroy", "name": args.name}], False)
+    if args.command == "color":
+        return exchange(args.socket, [{"type": "color-status"}], False)
+    if args.command == "tearing":
+        return exchange(args.socket, [{"type": "tearing-status"}], False)
+    if args.command == "effects":
+        return exchange(args.socket, [{"type": "effects-status"}], False)
+    if args.command == "global-shortcuts":
+        return exchange(args.socket, [{"type": "global-shortcuts"}], False)
+    if args.command == "global-shortcuts-configure":
+        return exchange(args.socket, [{"type": "global-shortcuts-configure"}], False)
+    if args.command == "global-shortcuts-revoke":
+        return exchange(args.socket, [{"type": "global-shortcuts-revoke", "target": args.target}], False)
+    if args.command == "input-capture":
+        return exchange(args.socket, [{"type": "input-capture-permissions"}], False)
+    if args.command == "input-capture-revoke":
+        return exchange(args.socket, [{"type": "input-capture-revoke", "target": args.target}], False)
 
     message = {"type": "action", "action": args.name}
     if args.window is not None:
@@ -107,15 +162,33 @@ def main() -> int:
     if args.spawn_command is not None:
         message["command"] = args.spawn_command
     if args.value is not None:
-        if args.name in ("workspace-switch", "window-move-to-workspace"):
+        if args.name in ("workspace-switch", "window-move-to-workspace", "window-move-to-workspace-silent", "column-move-to-workspace"):
             try:
                 message["workspace"] = int(args.value)
             except ValueError:
                 message["workspace"] = args.value
         elif args.name == "workspace-set-layout":
             message["layout"] = args.value
-        elif args.name in ("scratchpad-toggle", "window-toggle-scratchpad"):
+        elif args.name == "column-set-display":
+            message["display"] = args.value
+        elif args.name in (
+            "scratchpad-toggle",
+            "window-toggle-scratchpad",
+            "scratchpad-focus-next",
+            "scratchpad-window-cycle",
+            "scratchpad-window-cycle-previous",
+            "scratchpad-window-show-next",
+            "scratchpad-window-show-previous",
+        ):
             message["scratchpad"] = args.value
+        elif args.name in ("window-set-primary-extent", "window-set-secondary-extent"):
+            try:
+                message["fraction"] = float(args.value)
+            except ValueError:
+                print(f"{args.name} needs numeric fraction (0.05..1.0)", file=sys.stderr)
+                return 2
+        elif args.name == "workspace-move-to-output":
+            message["destination"] = args.value
         elif args.name == "window-move-to":
             parts = args.value.split()
             if len(parts) != 3:

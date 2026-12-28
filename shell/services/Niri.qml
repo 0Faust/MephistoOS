@@ -956,6 +956,53 @@ Singleton {
     function toggleWindowScratchpad(name) {
         _action("window-toggle-scratchpad", name ? { "scratchpad": String(name) } : {});
     }
+    function cycleScratchpad(prev, name) {
+        _action(prev ? "scratchpad-window-cycle-previous" : "scratchpad-window-cycle", name ? { "scratchpad": String(name) } : {});
+    }
+    function focusNextScratchpad(name) {
+        _action("scratchpad-focus-next", name ? { "scratchpad": String(name) } : {});
+    }
+    function moveWindowToWorkspaceSilent(windowId, workspace) {
+        const extra = { "workspace": workspace };
+        if (windowId !== undefined && windowId !== null && windowId !== "" && windowId >= 0)
+            extra.window = String(windowId);
+        _action("window-move-to-workspace-silent", extra);
+    }
+    function consumeOrExpel(right) {
+        _action(right ? "window-consume-or-expel-right" : "window-consume-or-expel-left");
+    }
+    function setColumnDisplay(display) {
+        _action("column-set-display", { "display": display === "tabbed" ? "tabbed" : "normal" });
+    }
+    function moveWorkspaceToOutput(dest, workspace) {
+        const extra = { "destination": String(dest) };
+        if (workspace !== undefined && workspace !== null && String(workspace).trim() !== "")
+            extra.workspace = workspace;
+        _action("workspace-move-to-output", extra);
+    }
+    function swapActiveOutput(dir) {
+        const d = String(dir || "next");
+        if (["next", "previous", "left", "right", "up", "down"].includes(d))
+            _action("workspace-swap-active-output-" + d);
+    }
+    function reloadConfig() {
+        _action("config-reload");
+    }
+    function configSet(key, value) {
+        _send({ "type": "config-set", "key": String(key), "value": String(value) });
+    }
+    function configUnset(key) {
+        _send({ "type": "config-unset", "key": String(key) });
+    }
+    function configureGlobalShortcuts() {
+        _send({ "type": "global-shortcuts-configure" });
+    }
+    function revokeGlobalShortcuts(target) {
+        _send({ "type": "global-shortcuts-revoke", "target": String(target || "all") });
+    }
+    function revokeInputCapture(target) {
+        _send({ "type": "input-capture-revoke", "target": String(target || "all") });
+    }
     function switchLayout(next) {
         _action("keyboard-layout-next");
     }

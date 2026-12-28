@@ -450,7 +450,7 @@ CatPage {
                             PxButton {
                                 compact: true
                                 text: I18n.t("Редактор Umbriel…", "Umbriel Editor…")
-                                onClicked: Quickshell.execDetached(["umbriel", "global-shortcuts-configure"])
+                                onClicked: Niri.configureGlobalShortcuts()
                             }
                             PxButton {
                                 compact: true
@@ -462,6 +462,14 @@ CatPage {
                                 danger: true
                                 text: I18n.t("Отозвать все", "Revoke all")
                                 onClicked: page.revokeGlobalShortcuts("all")
+                            }
+                            PxButton {
+                                compact: true
+                                text: I18n.t("Сбросить Input Capture", "Revoke Input Capture")
+                                onClicked: {
+                                    Niri.revokeInputCapture("all");
+                                    page.globalShortcutsStatus = I18n.t("Разрешения Input Capture отозваны", "Input Capture permissions revoked");
+                                }
                             }
                         }
                         PxText {

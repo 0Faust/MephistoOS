@@ -498,13 +498,31 @@ def focus_watch() -> None:
         signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
         signal.signal(signal.SIGINT, lambda *_: sys.exit(0))
     try:
+        import socket as _socket
         while True:
-            try:
-                proc = subprocess.Popen(["umbriel", "subscribe", "windows"], stdout=subprocess.PIPE,
-                                        stderr=subprocess.DEVNULL, text=True, bufsize=1)
-            except OSError:
-                time.sleep(2)
-                continue
+            sock_path = Path(os.environ.get("MEPHISTO_ADAPTER_SOCKET") or (
+                Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp")) / "mephistoos-adapter" / "control.sock"
+            ))
+            proc = None
+            sock = None
+            reader = None
+            if sock_path.exists():
+                try:
+                    sock = _socket.socket(_socket.AF_UNIX, _socket.SOCK_STREAM)
+                    sock.connect(str(sock_path))
+                    reader = sock.makefile("r", encoding="utf-8")
+                except OSError:
+                    if sock is not None:
+                        sock.close()
+                    sock = None
+                    reader = None
+            if sock is None:
+                try:
+                    proc = subprocess.Popen(["umbriel", "subscribe", "windows"], stdout=subprocess.PIPE,
+                                            stderr=subprocess.DEVNULL, text=True, bufsize=1)
+                except OSError:
+                    time.sleep(2)
+                    continue
             last: list = []
             last_win_id = None
             last_enabled = None
@@ -512,20 +530,25 @@ def focus_watch() -> None:
             settings_mtime = -1
             enabled = True
             try:
-                while proc.poll() is None:
-                    ready, _, _ = select.select([proc.stdout], [], [], 5.0)
+                while (sock is not None) or (proc is not None and proc.poll() is None):
+                    watch_fd = sock if sock is not None else proc.stdout
+                    ready, _, _ = select.select([watch_fd], [], [], 5.0)
                     changed = False
                     if ready:
-                        line = proc.stdout.readline()
+                        line = reader.readline() if reader is not None else proc.stdout.readline()
                         if not line:
                             break
                         try:
                             msg = json.loads(line)
                         except ValueError:
                             continue
-                        if isinstance(msg, dict) and isinstance(msg.get("data"), list) and msg.get("event") == "windows":
-                            last = msg["data"]
-                            changed = True
+                        if isinstance(msg, dict):
+                            if sock is not None and msg.get("type") == "state" and isinstance(msg.get("windows"), list):
+                                last = msg["windows"]
+                                changed = True
+                            elif sock is None and isinstance(msg.get("data"), list) and msg.get("event") == "windows":
+                                last = msg["data"]
+                                changed = True
                     try:
                         st_m = SETTINGS.stat().st_mtime_ns
                     except OSError:
@@ -549,11 +572,22 @@ def focus_watch() -> None:
                         last_boost_at = now
                         focus.move(boost_pids(win) if win else ())
             finally:
-                try:
-                    proc.terminate()
-                    proc.wait(timeout=1)
-                except Exception:
-                    proc.kill()
+                if reader is not None:
+                    try:
+                        reader.close()
+                    except Exception:
+                        pass
+                if sock is not None:
+                    try:
+                        sock.close()
+                    except Exception:
+                        pass
+                if proc is not None:
+                    try:
+                        proc.terminate()
+                        proc.wait(timeout=1)
+                    except Exception:
+                        proc.kill()
             time.sleep(2)
     finally:
         focus.restore()

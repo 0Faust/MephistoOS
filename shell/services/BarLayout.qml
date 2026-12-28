@@ -26,7 +26,7 @@ Singleton {
     readonly property var defaults: ({
             "left": ["start", "workspaces", "tasks"],
             "center": ["runner", "lyrics"],
-            "right": ["aiGroup", "media", "tray", "layout", "wired", "wifi", "bluetooth", "battery", "peripherals", "eq", "winmode", "awake", "volume", "bell", "quick", "clock", "showdesk"]
+            "right": ["aiGroup", "media", "tray", "layout", "wired", "wifi", "bluetooth", "battery", "peripherals", "eq", "winmode", "awake", "volume", "bell", "scratchpad", "quick", "clock", "showdesk"]
         })
     readonly property var meta: ({
             "start": {
@@ -93,6 +93,11 @@ Singleton {
                 "label": I18n.t("Режим окон", "Window mode"),
                 "icon": "layers",
                 "before": "awake"
+            },
+            "scratchpad": {
+                "label": I18n.t("Карман окон", "Scratchpad"),
+                "icon": "layers",
+                "before": "quick"
             },
             // the thin strip at the very end: show the desktop (services/DeskMenu.showDesktop)
             "showdesk": {

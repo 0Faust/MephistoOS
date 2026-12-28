@@ -98,7 +98,9 @@ Item {
         ? Qt.vector2d(screenAspect / artAspect, 1.0)
         : Qt.vector2d(1.0, artAspect / screenAspect)
     readonly property vector2d coverOffset: Qt.vector2d((1.0 - coverScale.x) * 0.5, (1.0 - coverScale.y) * 0.5)
-    readonly property bool timed: DeskClock.sceneFps > 0 && visible && !paused
+    readonly property bool shaderAnimNeeded: root.flash > 0.001 || root.wRain > 0.01 || root.wSnow > 0.01 || root.wFog > 0.01 || root.wCloud > 0.01 || root.mood.stars > 0.01
+    readonly property bool starsOnlyAnim: root.shaderAnimNeeded && root.flash <= 0.001 && root.wRain <= 0.01 && root.wSnow <= 0.01 && root.wFog <= 0.01 && root.wCloud <= 0.01
+    readonly property bool timed: DeskClock.sceneFps > 0 && DeskClock.sceneFps <= 24 && visible && !paused && shaderAnimNeeded && !starsOnlyAnim
     property bool counted: false
     property int _flashStep: 0
     property int _stormInterval: 4200
@@ -251,12 +253,17 @@ Item {
                 root.flash = Math.max(0, root.flash - dt * 2.2);
         }
     }
-    FrameAnimation {
-        running: DeskClock.sceneFps <= 0 && root.visible && !root.paused
+    // Adaptive low-CPU animation timer: 0 Hz on clear daytime, 12 FPS for gentle night stars,
+    // 24 FPS for crisp pixel-art rain/snow/fog (avoids burning 144Hz VSync on static wallpaper)
+    Timer {
+        running: !root.timed && root.visible && !root.paused && root.shaderAnimNeeded && !Motion.still
+        interval: root.starsOnlyAnim ? 83 : 42
+        repeat: true
         onTriggered: {
-            root.time = (root.time + Math.min(frameTime, 0.1)) % 3600;
+            const dt = interval / 1000.0;
+            root.time = (root.time + dt) % 3600;
             if (root.flash > 0)
-                root.flash = Math.max(0, root.flash - frameTime * 2.2);
+                root.flash = Math.max(0, root.flash - dt * 2.2);
         }
     }
 
@@ -316,7 +323,7 @@ Item {
     Image {
         id: closedImg
         visible: false
-        source: Qt.resolvedUrl("../assets/classic/classic_room_closed.png")
+        source: root.curtainsLevel > 0.001 ? Qt.resolvedUrl("../assets/classic/classic_room_closed.png") : ""
         sourceSize: Qt.size(1344, 756)
         smooth: false
         asynchronous: true
@@ -324,7 +331,7 @@ Item {
     Image {
         id: snowImg
         visible: false
-        source: Qt.resolvedUrl("../assets/classic/classic_room_snow.png")
+        source: root.wSnow > 0.001 ? Qt.resolvedUrl("../assets/classic/classic_room_snow.png") : ""
         sourceSize: Qt.size(1344, 756)
         smooth: false
         asynchronous: true
@@ -332,7 +339,7 @@ Item {
     Image {
         id: rainImg
         visible: false
-        source: Qt.resolvedUrl("../assets/classic/classic_room_rain.png")
+        source: root.wRain > 0.001 ? Qt.resolvedUrl("../assets/classic/classic_room_rain.png") : ""
         sourceSize: Qt.size(1344, 756)
         smooth: false
         asynchronous: true
@@ -340,7 +347,7 @@ Item {
     Image {
         id: fogImg
         visible: false
-        source: Qt.resolvedUrl("../assets/classic/classic_room_fog.png")
+        source: root.wFog > 0.001 ? Qt.resolvedUrl("../assets/classic/classic_room_fog.png") : ""
         sourceSize: Qt.size(1344, 756)
         smooth: false
         asynchronous: true
@@ -348,7 +355,7 @@ Item {
     Image {
         id: cloudyImg
         visible: false
-        source: Qt.resolvedUrl("../assets/classic/classic_room_cloudy.png")
+        source: root.wCloud > 0.001 ? Qt.resolvedUrl("../assets/classic/classic_room_cloudy.png") : ""
         sourceSize: Qt.size(1344, 756)
         smooth: false
         asynchronous: true
@@ -359,11 +366,11 @@ Item {
         property Item maskTex: maskImg
         property Item dayTex: dayImg
         property Item nightTex: nightImg
-        property Item closedTex: closedImg
-        property Item snowTex: snowImg
-        property Item rainTex: rainImg
-        property Item fogTex: fogImg
-        property Item cloudyTex: cloudyImg
+        property Item closedTex: closedImg.status === Image.Ready ? closedImg : baseImg
+        property Item snowTex: snowImg.status === Image.Ready ? snowImg : baseImg
+        property Item rainTex: rainImg.status === Image.Ready ? rainImg : baseImg
+        property Item fogTex: fogImg.status === Image.Ready ? fogImg : baseImg
+        property Item cloudyTex: cloudyImg.status === Image.Ready ? cloudyImg : baseImg
         property real time: root.time
         property real dayW: root.mood.day
         property real nightW: root.mood.night
@@ -378,7 +385,7 @@ Item {
         property vector2d coverScale: root.coverScale
         property vector2d coverOffset: root.coverOffset
         anchors.fill: parent
-        visible: baseImg.status === Image.Ready && maskImg.status === Image.Ready && dayImg.status === Image.Ready && nightImg.status === Image.Ready && closedImg.status === Image.Ready && snowImg.status === Image.Ready && rainImg.status === Image.Ready && fogImg.status === Image.Ready && cloudyImg.status === Image.Ready
+        visible: baseImg.status === Image.Ready && maskImg.status === Image.Ready && dayImg.status === Image.Ready && nightImg.status === Image.Ready
         fragmentShader: Qt.resolvedUrl("../shaders/classic_room.frag.qsb")
     }
 

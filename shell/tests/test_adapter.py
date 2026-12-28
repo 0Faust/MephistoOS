@@ -235,6 +235,69 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(sent[5], {"cmd": "output-destroy", "args": ["VIRTUAL-1"]})
         self.assertEqual(len(sent), 6)
 
+    def test_umbriel_1_1_full_parity_actions_and_inspect(self):
+        class FakeWriter:
+            def __init__(self):
+                self.messages = []
+
+            def write(self, data):
+                self.messages.extend(json.loads(line) for line in data.decode().splitlines())
+
+            async def drain(self):
+                pass
+
+        sent = []
+
+        async def fake_request(req, timeout=ma.IPC_TIMEOUT):
+            sent.append(req)
+            if req.get("cmd") == "focused-window":
+                return {"id": "w1"}
+            return {"status": "ok"}
+
+        self.adapter._request = fake_request
+        self.adapter.windows = [{"id": "w1"}]
+
+        async def control(message):
+            writer = FakeWriter()
+            await self.adapter._handle_control(message, writer)
+            return writer.messages
+
+        async def run():
+            await self.adapter._run_action({"action": "window-focus-warp", "window": "w1"})
+            await self.adapter._run_action({"action": "window-move-to-workspace-silent", "workspace": "3", "window": "w1"})
+            await self.adapter._run_action({"action": "column-set-display", "display": "tabbed"})
+            await self.adapter._run_action({"action": "scratchpad-window-cycle", "scratchpad": "term"})
+            await self.adapter._run_action({"action": "window-set-primary-extent", "fraction": 0.5})
+            await self.adapter._run_action({"action": "window-move-by", "dx": 10, "dy": -20, "window": "w1"})
+            await self.adapter._run_action({"action": "workspace-move-to-output", "destination": "HDMI-A-1", "workspace": 2})
+            await self.adapter._run_action({"action": "config-reload"})
+            with self.assertRaises(ValueError):
+                await self.adapter._run_action({"action": "column-set-display", "display": "grid"})
+            with self.assertRaises(ValueError):
+                await self.adapter._run_action({"action": "window-set-primary-extent", "fraction": 2.5})
+
+            self.assertEqual((await control({"type": "config-get", "key": "appearance.gap"}))[0]["type"], "ack")
+            self.assertEqual((await control({"type": "color-status"}))[0]["type"], "ack")
+            self.assertEqual((await control({"type": "tearing-status"}))[0]["type"], "ack")
+            self.assertEqual((await control({"type": "effects-status"}))[0]["type"], "ack")
+            self.assertEqual((await control({"type": "global-shortcuts"}))[0]["type"], "ack")
+            self.assertEqual((await control({"type": "global-shortcuts-revoke", "target": "all"}))[0]["type"], "ack")
+            self.assertEqual((await control({"type": "input-capture-permissions"}))[0]["type"], "ack")
+            self.assertEqual((await control({"type": "input-capture-revoke", "target": "all"}))[0]["type"], "ack")
+
+        asyncio.run(run())
+        self.assertIn({"cmd": "action", "action": "window-focus-warp", "window": "w1"}, sent)
+        self.assertIn({"cmd": "action", "action": "window-move-to-workspace-silent", "workspace": 3}, sent)
+        self.assertIn({"cmd": "action", "action": "column-set-display", "args": ["tabbed"]}, sent)
+        self.assertIn({"cmd": "action", "action": "scratchpad-window-cycle", "scratchpad": "term"}, sent)
+        self.assertIn({"cmd": "action", "action": "window-move-by", "args": ["10", "-20", "--window", "w1"]}, sent)
+        self.assertIn({"cmd": "action", "action": "workspace-move-to-output", "args": ["HDMI-A-1", "--index", "2"]}, sent)
+        self.assertIn({"cmd": "color"}, sent)
+        self.assertIn({"cmd": "tearing"}, sent)
+        self.assertIn({"cmd": "effects"}, sent)
+        self.assertIn({"cmd": "global-shortcuts-revoke", "args": ["all"]}, sent)
+        self.assertIn({"cmd": "input-capture-revoke", "args": ["all"]}, sent)
+
     def test_submap_and_screencast_events(self):
         async def run():
             self.adapter._handle_ipc_line(json.dumps({"event": "submap", "data": "resize"}).encode())
