@@ -159,80 +159,113 @@ PanelWindow {
                 kind: "title"
             }
 
-            Row {
-                id: row
-                spacing: Theme.u * 4
-                Repeater {
-                    model: win.actions
-                    PxButton {
-                        id: b
-                        required property var modelData
-                        required property int index
-                        readonly property bool selected: win.current === index
-                        // Uniform equal width across all 6 cards so the grid is 100% symmetrical
-                        width: Theme.u * 58
-                        height: Theme.u * 60
-                        checked: !dialog.cozy && selected
-                        danger: modelData.id === "poweroff" && !dialog.cozy
-                        tint: modelData.id === "poweroff" ? Theme.danger : Theme.accent
-                        onClicked: win.run(modelData.id)
-                        onHoveredChanged: if (hovered)
-                            win.current = index
-                        // Crisp raised active frame on the currently focused card in Classic
-                        Rectangle {
-                            visible: dialog.cozy && b.selected
-                            z: 2
-                            color: Qt.alpha(b.tint, 0.08)
-                            border.width: 1
-                            border.color: Qt.alpha(b.tint, 0.85)
-                            anchors {
-                                fill: parent
-                                margins: 1
-                            }
+            Item {
+                width: row.implicitWidth + (dialog.cozy ? 16 : 0)
+                height: row.implicitHeight + (dialog.cozy ? 16 : 0)
+                BorderImage {
+                    visible: dialog.cozy
+                    anchors.fill: parent
+                    source: visible ? Qt.resolvedUrl("../../assets/classic/input_frame.png") : ""
+                    horizontalTileMode: BorderImage.Stretch
+                    verticalTileMode: BorderImage.Stretch
+                    smooth: false
+                    border {
+                        left: 5
+                        right: 5
+                        top: 5
+                        bottom: 5
+                    }
+                }
+                Row {
+                    id: row
+                    anchors.centerIn: parent
+                    spacing: Theme.u * 4
+                    Repeater {
+                        model: win.actions.length
+                        PxButton {
+                            id: b
+                            required property int index
+                            readonly property string actionId: win.actions[index].id
+                            readonly property string actionLabel: win.actions[index].label
+                            readonly property string actionIcon: win.actions[index].icon
+                            readonly property string actionKey: win.actions[index].key
+                            readonly property bool selected: win.current === index
+                            readonly property bool dangerAction: actionId === "poweroff" || actionId === "reboot"
+                            // Uniform equal width across all 6 cards so the grid is 100% symmetrical
+                            width: Theme.u * 58
+                            height: Theme.u * 62
+                            checked: !dialog.cozy && selected
+                            danger: actionId === "poweroff" && !dialog.cozy
+                            tint: actionId === "poweroff" ? Theme.danger : actionId === "reboot" ? "#f0c45e" : Theme.accent
+                            onClicked: win.run(actionId)
+                            onHoveredChanged: if (hovered)
+                                win.current = index
+                            // Crisp raised studio frame on the currently focused card in Classic
                             Rectangle {
-                                height: 2
-                                color: b.tint
+                                visible: dialog.cozy && b.selected
+                                z: 2
+                                color: Qt.alpha(b.tint, 0.10)
+                                border.width: 1
+                                border.color: Qt.alpha(b.tint, 0.85)
                                 anchors {
-                                    left: parent.left
-                                    right: parent.right
-                                    bottom: parent.bottom
+                                    fill: parent
+                                    margins: 1
+                                }
+                                Rectangle {
+                                    height: 2
+                                    color: b.tint
+                                    anchors {
+                                        left: parent.left
+                                        right: parent.right
+                                        bottom: parent.bottom
+                                    }
                                 }
                             }
-                        }
-                        Column {
-                            id: btnCol
-                            readonly property bool cozyArt: dialog.cozy
-                            readonly property string artFile: b.modelData.id === "poweroff" ? "power_off.png" : "power_" + b.modelData.id + ".png"
-                            anchors.centerIn: parent
-                            spacing: Theme.u * 3
-                            Image {
-                                visible: btnCol.cozyArt
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                width: Theme.u * 32
-                                height: Theme.u * 32
-                                source: visible ? Qt.resolvedUrl("../../assets/classic/" + btnCol.artFile) : ""
-                                sourceSize: Qt.size(64, 64)
-                                smooth: false
-                                mipmap: false
-                            }
-                            PxIcon {
-                                visible: !btnCol.cozyArt
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                name: b.modelData.icon
-                                pixel: Theme.u * 2
-                            }
-                            PxText {
-                                id: lbl
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                text: b.modelData.label
-                                color: Theme.text
-                            }
-                            PxText {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                text: "[" + b.modelData.key + "]"
-                                kind: "tiny"
-                                dim: !b.selected
-                                color: b.selected ? b.tint : Theme.textDim
+                            Column {
+                                id: btnCol
+                                readonly property bool cozyArt: dialog.cozy
+                                readonly property int iconPx: Theme.u * 32
+                                readonly property string artFile: b.actionId === "poweroff" ? "power_off.png" : "power_" + b.actionId + ".png"
+                                anchors.centerIn: parent
+                                spacing: Theme.u * 3
+                                Image {
+                                    visible: btnCol.cozyArt
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    width: btnCol.iconPx
+                                    height: btnCol.iconPx
+                                    source: visible ? Qt.resolvedUrl("../../assets/classic/" + btnCol.artFile) : ""
+                                    sourceSize: Qt.size(64, 64)
+                                    smooth: btnCol.iconPx !== 64
+                                    mipmap: btnCol.iconPx !== 64
+                                }
+                                PxIcon {
+                                    visible: !btnCol.cozyArt
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    name: b.actionIcon
+                                    pixel: Theme.u * 2
+                                }
+                                PxText {
+                                    id: lbl
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    text: b.actionLabel
+                                    color: Theme.text
+                                }
+                                Rectangle {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    width: keyLbl.implicitWidth + (dialog.cozy ? 12 : 4)
+                                    height: keyLbl.implicitHeight + (dialog.cozy ? 4 : 0)
+                                    color: dialog.cozy ? (b.selected ? Qt.alpha(b.tint, 0.22) : Qt.rgba(0, 0, 0, 0.35)) : Qt.rgba(0, 0, 0, 0)
+                                    border.width: dialog.cozy ? 1 : 0
+                                    border.color: b.selected ? Qt.alpha(b.tint, 0.75) : Qt.rgba(1, 1, 1, 0.12)
+                                    PxText {
+                                        id: keyLbl
+                                        anchors.centerIn: parent
+                                        text: dialog.cozy ? b.actionKey : "[" + b.actionKey + "]"
+                                        kind: "tiny"
+                                        dim: !b.selected
+                                        color: b.selected ? b.tint : Theme.textDim
+                                    }
+                                }
                             }
                         }
                     }

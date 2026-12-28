@@ -122,7 +122,7 @@ Item {
 
     Image {
         id: cozySearchIco
-        visible: Theme.classic && !root.p5 && root.icon === "search"
+        visible: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !root.p5 && root.icon === "search"
         x: Theme.u * 4
         width: 20
         height: 20

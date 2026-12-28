@@ -78,10 +78,18 @@ PxWindow {
             width: parent.width
             spacing: Theme.u * 4
 
+            Rectangle {
+                visible: root.cozyLook && Theme.dark
+                width: 2
+                height: Math.max(iconBox.height, notifTextCol.implicitHeight)
+                color: root.critical ? Theme.danger : Theme.accent
+            }
+
             Item {
                 id: iconBox
                 readonly property string img: Notifs.iconFor(root.notification)
-                visible: img !== ""
+                readonly property bool useCozyBell: root.cozyLook && (img === "" || iconImage.status === Image.Error)
+                visible: img !== "" || root.cozyLook
                 width: Theme.u * 24
                 height: width
                 PxBox {
@@ -107,18 +115,31 @@ PxWindow {
                     }
                     Image {
                         id: iconImage
-                        anchors.fill: parent
-                        anchors.margins: root.cozyLook && Theme.dark ? 2 : 0
                         source: iconBox.img
                         fillMode: Image.PreserveAspectCrop
                         sourceSize: Qt.size(width * 2, height * 2)
                         asynchronous: true
-                        visible: status !== Image.Error
+                        visible: iconBox.img !== "" && status !== Image.Error
+                        anchors {
+                            fill: parent
+                            margins: root.cozyLook && Theme.dark ? 4 : 0
+                        }
+                    }
+                    Image {
+                        visible: iconBox.useCozyBell
+                        width: 32
+                        height: 32
+                        anchors.centerIn: parent
+                        source: visible ? Qt.resolvedUrl("../../assets/classic/notif_bell.png") : ""
+                        sourceSize: Qt.size(48, 48)
+                        smooth: true
+                        mipmap: true
+                        asynchronous: true
                     }
                     // a name the icon theme can't draw (Qt doesn't follow every inherited
                     // theme GTK does): a bell, not the pink-and-black checkerboard (#47)
                     PxIcon {
-                        visible: iconImage.status === Image.Error
+                        visible: !root.cozyLook && iconImage.status === Image.Error
                         anchors.centerIn: parent
                         name: "bell"
                     }
@@ -126,7 +147,8 @@ PxWindow {
             }
 
             Column {
-                width: parent.width - (iconBox.visible ? iconBox.width + Theme.u * 4 : 0)
+                id: notifTextCol
+                width: parent.width - (iconBox.visible ? iconBox.width + Theme.u * 4 : 0) - (root.cozyLook && Theme.dark ? Theme.u * 4 + 2 : 0)
                 spacing: Theme.u * 2
                 PxText {
                     width: parent.width

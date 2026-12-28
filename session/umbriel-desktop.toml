@@ -188,8 +188,8 @@ natural_scroll = true
 "XF86AudioPlay" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos media toggle', repeat = false }
 "XF86AudioPause" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos media pause', repeat = false }
 "XF86AudioStop" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos media pause', repeat = false }
-"XF86MonBrightnessUp" = "spawn brightnessctl set 5%+"
-"XF86MonBrightnessDown" = "spawn brightnessctl set 5%-"
+"XF86MonBrightnessUp" = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos brightness up'
+"XF86MonBrightnessDown" = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos brightness down'
 
 # ─── UmbrielFX GPU Effect Pools ───
 "Mod+Alt+F8" = { action = "effect-border-cycle border_fx", repeat = false }

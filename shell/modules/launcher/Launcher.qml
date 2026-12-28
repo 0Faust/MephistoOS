@@ -397,7 +397,7 @@ PanelWindow {
         BorderImage {
             visible: launcherFrame.cozyLook
             anchors.fill: parent
-            source: visible ? Qt.resolvedUrl("../../assets/classic/window_frame.png") : ""
+            source: visible ? Qt.resolvedUrl("../../assets/classic/menu_frame.png") : ""
             horizontalTileMode: BorderImage.Stretch
             verticalTileMode: BorderImage.Stretch
             smooth: false
@@ -414,10 +414,10 @@ PanelWindow {
                 fillMode: Image.Tile
                 smooth: false
                 mipmap: false
-                opacity: 0.72
+                opacity: 0.42
                 anchors {
                     fill: parent
-                    margins: 5
+                    margins: 4
                 }
             }
         }
@@ -453,7 +453,7 @@ PanelWindow {
                 color: Theme.relicGold
             }
             Repeater {
-                model: 7
+                model: launcherFrame.cozyLook ? 0 : 7
                 Rectangle {
                     required property int index
                     width: Theme.u
@@ -521,9 +521,9 @@ PanelWindow {
                     width: 24
                     height: 24
                     source: visible ? Qt.resolvedUrl("../../assets/classic/" + (win.command ? "launcher_term.png" : "launcher_search.png")) : ""
-                    sourceSize: Qt.size(24, 24)
-                    smooth: false
-                    mipmap: false
+                    sourceSize: Qt.size(32, 32)
+                    smooth: true
+                    mipmap: true
                 }
                 PxIcon {
                     id: lensIcon
@@ -677,13 +677,13 @@ PanelWindow {
                         height: body.rowHeight
                         Rectangle {
                             anchors.fill: parent
-                            color: Theme.relic ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.55) : list.cozySelect ? Theme.mix(Theme.face, Theme.accent, 0.22) : Theme.select
+                            color: Theme.relic ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.55) : list.cozySelect ? Qt.alpha(Theme.accent, 0.16) : Theme.select
                             border.width: Theme.relic ? Theme.u : list.cozySelect ? 1 : 0
-                            border.color: Theme.relic ? Theme.relicGold : Qt.alpha(Theme.accent, 0.65)
+                            border.color: Theme.relic ? Theme.relicGold : Qt.alpha(Theme.accent, 0.60)
                         }
                         Rectangle {
                             visible: list.cozySelect
-                            width: Math.max(2, Theme.u)
+                            width: 2
                             height: parent.height
                             color: Theme.accent
                         }
@@ -770,15 +770,29 @@ PanelWindow {
                                 color: item.sel ? (list.cozySelect ? Theme.textDim : Theme.selectText) : Theme.textDim
                             }
                         }
-                        PxText {
+                        Rectangle {
                             id: badge
-                            anchors.right: parent.right
-                            anchors.rightMargin: Theme.u * 4
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: Math.min(implicitWidth, parent.width / 3)
-                            elide: Text.ElideRight
-                            text: item.isApp ? "" : win.kindOf(item.modelData)
-                            color: item.sel ? (list.cozySelect ? Theme.accent2 : Theme.selectText) : Theme.textDim
+                            readonly property string kindText: item.isApp ? "" : win.kindOf(item.modelData)
+                            visible: kindText !== ""
+                            width: Math.min(badgeText.implicitWidth + (list.cozySelect ? 12 : 0), parent.width / 3)
+                            height: badgeText.implicitHeight + (list.cozySelect ? 4 : 0)
+                            color: list.cozySelect ? (item.sel ? Qt.alpha(Theme.accent, 0.18) : Qt.rgba(0, 0, 0, 0.30)) : Qt.rgba(0, 0, 0, 0)
+                            border.width: list.cozySelect ? 1 : 0
+                            border.color: item.sel ? Qt.alpha(Theme.accent, 0.55) : Qt.rgba(1, 1, 1, 0.10)
+                            anchors {
+                                right: parent.right
+                                rightMargin: Theme.u * 4
+                                verticalCenter: parent.verticalCenter
+                            }
+                            PxText {
+                                id: badgeText
+                                width: Math.min(implicitWidth, parent.width - (list.cozySelect ? 8 : 0))
+                                anchors.centerIn: parent
+                                elide: Text.ElideRight
+                                text: badge.kindText
+                                kind: list.cozySelect ? "tiny" : "body"
+                                color: item.sel ? (list.cozySelect ? Theme.accent2 : Theme.selectText) : Theme.textDim
+                            }
                         }
                         MouseArea {
                             id: m
