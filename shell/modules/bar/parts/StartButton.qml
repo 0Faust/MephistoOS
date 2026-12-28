@@ -77,26 +77,6 @@ Item {
                     bottom: 4
                 }
             }
-            // Crisp pixel hover sheen sweep across ribbon
-            Rectangle {
-                id: cozyGlint
-                visible: cozyRibbon.visible && !Motion.still && cozyGlintAnim.running
-                width: 4
-                height: parent.height - 6
-                y: 3
-                x: 10
-                color: "#fff4d6"
-                opacity: 0.24
-                NumberAnimation {
-                    id: cozyGlintAnim
-                    target: cozyGlint
-                    property: "x"
-                    from: 10
-                    to: Math.max(10, cozyRibbon.width - 18)
-                    duration: 240
-                    easing.type: Easing.OutCubic
-                }
-            }
             // Bold title label with crisp 1px dark drop shadow
             Item {
                 x: 16
@@ -151,8 +131,6 @@ Item {
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onEntered: if (!Motion.still && !root.open)
-                cozyGlintAnim.restart()
             onClicked: Shell.toggleStart(root.screenName)
         }
     }

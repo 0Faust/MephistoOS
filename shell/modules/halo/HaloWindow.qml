@@ -170,11 +170,37 @@ PanelWindow {
     readonly property bool relicPlaque: Theme.relic && rest && !expanded && !earsRest
     // Mephisto's closed bar: forged obsidian & gargoyle-wing plaque kept across rest, music, volume, seek and notifications
     readonly property bool mephistoPlaque: Theme.mephisto && !hell && open && !expanded && !earsRest
+    // Classic Studio Hi-Bit matte retro CRT desk-clock skin (closed plaque + expanded card interior)
+    readonly property bool studioCard: skin === "studio" && !hell && !Theme.relic && !Theme.mephisto && !serp && Theme.dark
+    readonly property bool studioPlaque: studioCard && open && !expanded && !earsRest
+    property int studioAnimStep: 0
+    property bool studioCardPet: false
+    readonly property string studioCatMode: dozing ? "sleep" : (lifted || musicEar || studioCardPet) ? "happy" : "idle"
+    readonly property int studioCatFrames: studioCatMode === "idle" ? 6 : 4
+    readonly property int studioCatFrame: {
+        if (studioCatMode === "idle")
+            return [0, 0, 0, 0, 1, 1, 0, 0, 2, 3, 2, 0, 0, 4, 0, 5][studioAnimStep % 16];
+        return studioAnimStep % 4;
+    }
+    readonly property string studioCatSheet: studioCatMode === "sleep" ? "halo_cat_sleep_sheet.png" : studioCatMode === "happy" ? "halo_cat_happy_sheet.png" : "halo_cat_idle_sheet.png"
     readonly property real mephistoPs: Theme.artScaleV5(Screen.devicePixelRatio)
     readonly property real mephistoWingW: Theme.snapPx(50 * mephistoPs, Screen.devicePixelRatio)
     readonly property real mephistoDemonW: Theme.snapPx(72 * mephistoPs, Screen.devicePixelRatio)
     readonly property real mephistoDemonH: Theme.snapPx(56 * mephistoPs, Screen.devicePixelRatio)
     readonly property bool mephistoDemonOn: mephistoPlaque && Config.halo.idleMiddle !== "none"
+    Timer {
+        interval: win.studioCatMode === "sleep" ? 460 : win.studioCatMode === "happy" ? 190 : 140
+        repeat: true
+        running: win.shown && win.studioCard && ((win.rest && win.restCat) || win.expanded) && !Motion.still && !Shell.locked
+        onRunningChanged: if (!running)
+            win.studioAnimStep = 0
+        onTriggered: win.studioAnimStep = (win.studioAnimStep + 1) % 16
+    }
+    Timer {
+        id: studioPetTimer
+        interval: 900
+        onTriggered: win.studioCardPet = false
+    }
     Timer {
         interval: Math.max(3, Config.halo.idleRotate) * 1000
         repeat: true
@@ -591,7 +617,7 @@ PanelWindow {
     readonly property int notch: Math.ceil(closedW + u * 8)
     onNotchChanged: Halo.notch = notch
     // the closed pill's height, the one wantH draws (the menu bar is as tall: Halo.pillHeight)
-    readonly property int closedH: serp && !earsRest ? Serp.barHeight : Theme.mephisto && !hell && !earsRest ? Math.max(px(skin === "tamagotchi" ? 20 : 16), Math.ceil(32 * mephistoPs)) : px(skin === "tamagotchi" ? 20 : 16)
+    readonly property int closedH: serp && !earsRest ? Serp.barHeight : Theme.mephisto && !hell && !earsRest ? Math.max(px(skin === "tamagotchi" ? 20 : 16), Math.ceil(32 * mephistoPs)) : studioPlaque ? Math.max(px(16), 34) : px(skin === "tamagotchi" ? 20 : 16)
     onClosedHChanged: Halo.pillHeight = closedH
     Component.onCompleted: {
         Halo.strip = strip;
@@ -1032,10 +1058,47 @@ PanelWindow {
             smooth: false
         }
 
+        // Classic Studio matte retro CRT desk-clock plaque (160x32, 9-slice border 18/18/7/7)
+        Item {
+            visible: win.studioPlaque
+            x: pill.x
+            y: pill.y
+            width: pill.width
+            height: pill.height
+
+            BorderImage {
+                anchors.fill: parent
+                source: parent.visible ? Qt.resolvedUrl("../../assets/classic/halo_studio_plaque.png") : ""
+                horizontalTileMode: BorderImage.Stretch
+                verticalTileMode: BorderImage.Stretch
+                smooth: false
+                asynchronous: true
+                border {
+                    left: 18
+                    right: 18
+                    top: 7
+                    bottom: 7
+                }
+            }
+            // Subtle warm amber-cream LED strip along bottom inner bezel on hover or active event
+            Rectangle {
+                visible: win.lifted || !!win.main || win.vol || win.seeking
+                width: Math.max(20, Math.min(parent.width - 36, 56))
+                height: 1
+                color: win.lifted ? "#e2b25c" : Theme.accent
+                opacity: 0.78
+                anchors {
+                    horizontalCenter: parent.horizontalCenter
+                    bottom: parent.bottom
+                    bottomMargin: 4
+                }
+            }
+        }
+
         // closed: the widgets' hard pixel shadow down-right (the notch hangs from the edge: none);
         // open, the window has its own. The Relic's plaque sits flat, as the reference's bar does
         PxPill {
-            visible: win.open && !win.glued && !win.earsRest && !win.expanded && !win.relicPlaque && !win.mephistoPlaque && !win.serp && Config.appearance.shadows
+            visible: win.open && !win.glued && !win.earsRest && !win.expanded && !win.relicPlaque && !win.mephistoPlaque && !win.studioPlaque && !win.serp && Config.appearance.shadows
             width: pill.width
             height: pill.height
             radius: pill.radius
@@ -1057,8 +1120,8 @@ PanelWindow {
             flatTop: win.glued
             // ears at rest: the pill itself is see-through, its three pieces have their own; open:
             // the window draws it
-            color: win.earsRest || win.expanded || win.relicPlaque || win.mephistoPlaque || win.serp ? "transparent" : win.face
-            edge: win.earsRest || win.expanded || win.relicPlaque || win.mephistoPlaque || win.serp ? "transparent" : win.edgeColor
+            color: win.earsRest || win.expanded || win.relicPlaque || win.mephistoPlaque || win.studioPlaque || win.serp ? "transparent" : win.face
+            edge: win.earsRest || win.expanded || win.relicPlaque || win.mephistoPlaque || win.studioPlaque || win.serp ? "transparent" : win.edgeColor
 
             // Serpantinum liquid-glass pill and expanded card surface
             SGlass {
@@ -1091,7 +1154,7 @@ PanelWindow {
 
             // Classic 16-bit woven pixel-grain texture across the Halo capsule (wallpaper-adaptive)
             Image {
-                visible: !win.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Serp.on && Theme.dark && !win.earsRest
+                visible: !win.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Serp.on && Theme.dark && !win.earsRest && !win.studioPlaque
                 source: visible ? Qt.resolvedUrl("../../assets/classic/surface_grain.png") : ""
                 sourceSize: Qt.size(16, 16)
                 fillMode: Image.Tile
@@ -1377,7 +1440,7 @@ PanelWindow {
                 decor: false
                 closable: false
                 titleRow: false
-                bodyColor: Qt.alpha(Theme.face, Math.max(0.92, Theme.panelAlpha))
+                bodyColor: win.studioCard ? Qt.alpha("#181520", Math.max(0.95, Theme.panelAlpha)) : Qt.alpha(Theme.face, Math.max(0.92, Theme.panelAlpha))
                 active: true
                 // the window's own title strip: the cat (a click — it purrs), the page's name,
                 // the pages' dots on the right
@@ -1389,35 +1452,69 @@ PanelWindow {
                         anchors.leftMargin: win.u * 3
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: win.u * 3
+                        // Classic Studio full-body 32-bit purple tabby cat in expanded header (GPU sprite sheet, click to pet!)
+                        Item {
+                            visible: win.studioCard
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 34
+                            height: 21
+                            Image {
+                                readonly property bool hdrHappy: win.studioCardPet || hdrCatHov.hovered
+                                readonly property string sheetFile: hdrHappy ? "halo_cat_happy_sheet.png" : win.studioCatSheet
+                                readonly property int fCount: hdrHappy ? 4 : win.studioCatFrames
+                                readonly property int fIdx: hdrHappy ? (win.studioAnimStep % 4) : win.studioCatFrame
+                                anchors.fill: parent
+                                source: parent.visible ? Qt.resolvedUrl("../../assets/classic/" + sheetFile) : ""
+                                sourceSize: Qt.size(68 * fCount, 42)
+                                sourceClipRect: Qt.rect(fIdx * 68, 0, 68, 42)
+                                fillMode: Image.Stretch
+                                smooth: false
+                                mipmap: false
+                                asynchronous: true
+                            }
+                            HoverHandler {
+                                id: hdrCatHov
+                                cursorShape: Qt.PointingHandCursor
+                            }
+                            TapHandler {
+                                onTapped: {
+                                    win.studioCardPet = true;
+                                    studioPetTimer.restart();
+                                }
+                            }
+                        }
                         RestCat {
                             id: cardCat
+                            visible: !win.studioCard
                             anchors.verticalCenter: parent.verticalCenter
                             pixel: Math.max(1, win.u / 2)
                             petable: true
                         }
                         PxText {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: win.headName
+                            text: win.studioCard ? "✦ " + win.headName : win.headName
                             font.family: win.hell && Theme.latin(text) ? Theme.fontHell : Theme.fontBody
                             font.pixelSize: win.hell && Theme.latin(text) ? Theme.hellPx(Theme.fs) : Theme.sizeBody
-                            color: win.hell ? Theme.hellText : Theme.zine ? Theme.titleText : Theme.text
+                            font.bold: win.studioCard
+                            color: win.hell ? Theme.hellText : win.studioCard ? "#ebd8b0" : Theme.zine ? Theme.titleText : Theme.text
                         }
                     }
                     Rectangle {
-                        visible: Theme.relic
+                        visible: Theme.relic || win.studioCard
                         anchors.left: parent.left
                         anchors.right: parent.right
                         anchors.bottom: parent.bottom
                         anchors.leftMargin: win.u * 2
                         anchors.rightMargin: win.u * 2
                         height: 1
-                        color: Theme.edge
-                        opacity: 0.8
+                        color: Theme.relic ? Theme.edge : Qt.rgba(10 / 255, 8 / 255, 16 / 255, 0.85)
+                        opacity: Theme.relic ? 0.8 : 1.0
                         Rectangle {
                             anchors.centerIn: parent
-                            width: win.u * 5
+                            width: win.studioCard ? win.u * 10 : win.u * 5
                             height: 1
-                            color: Theme.relicCrimson
+                            color: Theme.relic ? Theme.relicCrimson : "#d4a44e"
+                            opacity: win.studioCard ? 0.72 : 1.0
                         }
                     }
                     Row {
@@ -1426,31 +1523,43 @@ PanelWindow {
                         anchors.right: parent.right
                         anchors.rightMargin: win.u * 3
                         anchors.verticalCenter: parent.verticalCenter
-                        spacing: win.u
+                        spacing: win.studioCard ? win.u * 2 : win.u
                         Repeater {
                             model: win.pages.length
                             Item {
                                 id: dot
                                 required property int index
-                                width: win.u * 6
+                                readonly property bool activeDot: dot.index === win.page
+                                readonly property bool alertDot: win.pages[dot.index] === "events" && win.eventsNew
+                                width: win.studioCard ? (activeDot ? win.u * 6 : win.u * 3) : win.u * 6
                                 height: win.u * 6
                                 Image {
                                     visible: Theme.relic
                                     anchors.centerIn: parent
                                     width: win.u * 6
                                     height: win.u * 6
-                                    source: visible ? Qt.resolvedUrl(dot.index === win.page || (win.pages[dot.index] === "events" && win.eventsNew) ? "../../assets/relic/halo_page_dot_active_12x12.png" : "../../assets/relic/halo_page_dot_idle_12x12.png") : ""
+                                    source: visible ? Qt.resolvedUrl(dot.activeDot || dot.alertDot ? "../../assets/relic/halo_page_dot_active_12x12.png" : "../../assets/relic/halo_page_dot_idle_12x12.png") : ""
                                     smooth: false
                                     mipmap: false
                                     fillMode: Image.Stretch
-                                    opacity: dotHover.hovered && dot.index !== win.page ? 0.85 : 1.0
+                                    opacity: dotHover.hovered && !dot.activeDot ? 0.85 : 1.0
+                                }
+                                // Classic Studio: recessed matte LED page pill
+                                Rectangle {
+                                    visible: win.studioCard
+                                    anchors.centerIn: parent
+                                    width: dot.activeDot ? win.u * 5 : win.u * 2
+                                    height: win.u * 2
+                                    color: dot.activeDot ? "#e2b25c" : dot.alertDot ? win.accent : dotHover.hovered ? "#b89ec9" : "#3a3446"
+                                    border.width: 1
+                                    border.color: Qt.rgba(10 / 255, 8 / 255, 16 / 255, 0.85)
                                 }
                                 Rectangle {
-                                    visible: !Theme.relic
+                                    visible: !Theme.relic && !win.studioCard
                                     anchors.centerIn: parent
-                                    width: dot.index === win.page ? win.u * 4 : win.u * 2
+                                    width: dot.activeDot ? win.u * 4 : win.u * 2
                                     height: width
-                                    color: dot.index === win.page || (win.pages[dot.index] === "events" && win.eventsNew) || dotHover.hovered ? win.accent : win.hell ? Theme.hellTextDim : Theme.textDim
+                                    color: dot.activeDot || dot.alertDot || dotHover.hovered ? win.accent : win.hell ? Theme.hellTextDim : Theme.textDim
                                 }
                                 HoverHandler {
                                     id: dotHover
@@ -1630,7 +1739,7 @@ PanelWindow {
             // the content shows through the growing pill, inside its round ends
             Item {
                 id: pillContent
-                readonly property real sidePad: win.u * (win.relicPlaque ? 12 : 4)
+                readonly property real sidePad: win.u * (win.relicPlaque ? 12 : win.studioPlaque ? 9 : 4)
                 readonly property real mephistoLeftX: Math.max(0, win.mephistoWingW - sidePad + 2)
                 readonly property real mephistoDemonL: Math.round((pill.width - win.mephistoDemonW) / 2) - sidePad
                 readonly property real mephistoDemonR: mephistoDemonL + win.mephistoDemonW
@@ -1735,8 +1844,8 @@ PanelWindow {
                     Item {
                         id: restMid
                         // the demon hangs here: as wide as it, so the clock and the weather clear its face
-                        width: win.mephistoPlaque ? win.mephistoDemonW : (win.restCat ? restSprite.width : restArc.width)
-                        height: win.mephistoPlaque ? 28 : (win.restCat ? restSprite.height : restArc.height)
+                        width: win.mephistoPlaque ? win.mephistoDemonW : win.studioPlaque && win.restCat ? 46 : (win.restCat ? restSprite.width : restArc.width)
+                        height: win.mephistoPlaque ? 28 : win.studioPlaque && win.restCat ? 28 : (win.restCat ? restSprite.height : restArc.height)
                         x: win.mephistoPlaque ? pillContent.mephistoDemonL : (restRow.inRow ? (parent.width - restRow.implicitWidth) / 2 + restRow.leftW : (parent.width - width) / 2)
                         anchors.verticalCenter: parent.verticalCenter
                         Arc {
@@ -1744,9 +1853,23 @@ PanelWindow {
                             visible: !win.restCat && !win.mephistoPlaque
                             cols: 18
                         }
+                        // Classic Studio full-body 32-bit Hi-Bit purple tabby cat mascot (GPU sprite sheet)
+                        Image {
+                            visible: win.restCat && win.studioPlaque
+                            anchors.centerIn: parent
+                            width: 46
+                            height: 28
+                            source: visible ? Qt.resolvedUrl("../../assets/classic/" + win.studioCatSheet) : ""
+                            sourceSize: Qt.size(68 * win.studioCatFrames, 42)
+                            sourceClipRect: Qt.rect(win.studioCatFrame * 68, 0, 68, 42)
+                            fillMode: Image.Stretch
+                            smooth: false
+                            mipmap: false
+                            asynchronous: true
+                        }
                         RestCat {
                             id: restSprite
-                            visible: win.restCat && !Theme.relic && !win.mephistoPlaque
+                            visible: win.restCat && !Theme.relic && !win.mephistoPlaque && !win.studioPlaque
                             ink: win.earsRest || String(win.face) === "#000000" ? "#efe9ff" : win.inkColor
                         }
                     }
@@ -3139,8 +3262,8 @@ PanelWindow {
         sunken: !Theme.relic && !useClassicTile
         outline: !useRelicTile && !useClassicTile
         flat: Theme.relic || useClassicTile
-        readonly property color base: win.hell ? Theme.hellSunken : Theme.sunken
-        color: useRelicTile ? "transparent" : Theme.relic ? (lit ? (Theme.relicDark ? Theme.relicCrimson : Theme.mix(Theme.face, Theme.relicCrimson, 0.22)) : clickable && wellHov.hovered ? (Theme.relicDark ? "#261318" : Theme.faceAlt) : (Theme.relicDark ? "#1c0b10" : Theme.sunken)) : (lit || (clickable && wellHov.hovered) ? Theme.mix(base, win.accent, 0.22) : base)
+        readonly property color base: win.hell ? Theme.hellSunken : win.studioCard ? Theme.mix(Theme.sunken, "#000000", 0.28) : Theme.sunken
+        color: useRelicTile ? "transparent" : Theme.relic ? (lit ? (Theme.relicDark ? Theme.relicCrimson : Theme.mix(Theme.face, Theme.relicCrimson, 0.22)) : clickable && wellHov.hovered ? (Theme.relicDark ? "#261318" : Theme.faceAlt) : (Theme.relicDark ? "#1c0b10" : Theme.sunken)) : (lit || (clickable && wellHov.hovered) ? Theme.mix(base, win.accent, 0.18) : base)
         edgeColor: Theme.relic ? (lit || (clickable && wellHov.hovered) ? Theme.relicGold : Theme.edge) : (lit ? win.accent : win.hell ? Theme.hellEdge : Theme.edge)
         BorderImage {
             visible: well.useClassicTile
@@ -3155,6 +3278,32 @@ PanelWindow {
                 right: 6
                 top: 6
                 bottom: 6
+            }
+        }
+        // Classic Studio: subtle 1px inner top shadow + warm amber/accent LED bar when hovered or active
+        Rectangle {
+            visible: well.useClassicTile && win.studioCard
+            height: 1
+            color: Qt.rgba(0, 0, 0, 0.36)
+            anchors {
+                left: parent.left
+                right: parent.right
+                top: parent.top
+                leftMargin: 3
+                rightMargin: 3
+                topMargin: 2
+            }
+        }
+        Rectangle {
+            visible: well.useClassicTile && win.studioCard && (well.lit || (well.clickable && well.hovered))
+            width: Math.max(16, Math.min(parent.width - 16, 42))
+            height: 2
+            color: well.lit ? "#e2b25c" : win.accent
+            opacity: 0.88
+            anchors {
+                horizontalCenter: parent.horizontalCenter
+                bottom: parent.bottom
+                bottomMargin: 2
             }
         }
         BorderImage {
@@ -3595,18 +3744,87 @@ PanelWindow {
             id: bigTile
             width: tc.colW * 2 + tc.gap
             height: tc.rowH * 2 + tc.gap
+
+            // Classic Studio: live atmospheric mini-window sky backdrop behind weather readout
+            Item {
+                readonly property bool isNight: !Forecast.ok || (!!Forecast.now && Forecast.now.day === false)
+                visible: win.studioCard && !tc.song
+                anchors {
+                    fill: parent
+                    margins: 4
+                }
+                Rectangle {
+                    anchors.fill: parent
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: parent.parent.isNight ? "#120f24" : "#243048" }
+                        GradientStop { position: 0.65; color: parent.parent.isNight ? "#1d1834" : "#324058" }
+                        GradientStop { position: 1.0; color: parent.parent.isNight ? "#2a2038" : "#3a3448" }
+                    }
+                }
+                // Subtle twinkling pixel stars in the mini sky window at night
+                Repeater {
+                    model: 7
+                    Rectangle {
+                        required property int index
+                        readonly property real rx: [0.14, 0.28, 0.72, 0.85, 0.18, 0.80, 0.56][index]
+                        readonly property real ry: [0.18, 0.34, 0.16, 0.30, 0.76, 0.72, 0.22][index]
+                        visible: parent.isNight
+                        x: Math.round(parent.width * rx)
+                        y: Math.round(parent.height * ry)
+                        width: (index % 3 === 0) ? 2 : 1
+                        height: width
+                        color: (index % 2 === 0) ? "#f2d896" : "#d8c6f0"
+                        opacity: ((win.studioAnimStep + index) % 5 === 0) ? 0.92 : 0.42
+                    }
+                }
+                // Subtle CRT glass scanlines
+                Column {
+                    anchors.fill: parent
+                    spacing: 2
+                    opacity: 0.14
+                    Repeater {
+                        model: Math.floor(parent.height / 3)
+                        Rectangle {
+                            width: parent.width
+                            height: 1
+                            color: "#000000"
+                        }
+                    }
+                }
+            }
+            // Classic Studio micro-header tag inside hero tile
+            Row {
+                visible: win.studioCard
+                x: win.u * 4
+                y: win.u * 3
+                spacing: win.u * 2
+                z: 2
+                Rectangle {
+                    width: 4
+                    height: 4
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: tc.song ? "#e2b25c" : (Forecast.ok && Forecast.now.day === false ? "#b89ec9" : "#e2b25c")
+                }
+                PxText {
+                    text: tc.song ? I18n.t("СЕЙЧАС ИГРАЕТ", "NOW PLAYING") : I18n.t("ОКНО · ПОГОДА", "WINDOW · WEATHER")
+                    kind: "tiny"
+                    color: "#a89882"
+                }
+            }
+
             Player {
                 visible: tc.song
                 x: win.u * 4
-                y: win.u * 4
+                y: win.studioCard ? win.u * 10 : win.u * 4
                 width: parent.width - win.u * 8
                 // the cassette is half as wide again as the cover: the same share of the tile
-                art: Math.round(Math.min((parent.width - win.u * 8) * 0.42 / ((Config.halo.musicView || "cover") === "cassette" ? 1.5 : 1), parent.height - win.u * 10 - (tileSpec.visible ? tileSpec.height : 0)) / win.u) * win.u
+                art: Math.round(Math.min((parent.width - win.u * 8) * 0.42 / ((Config.halo.musicView || "cover") === "cassette" ? 1.5 : 1), parent.height - win.u * (win.studioCard ? 16 : 10) - (tileSpec.visible ? tileSpec.height : 0)) / win.u) * win.u
             }
             Spectrum {
                 id: tileSpec
                 visible: tc.song && win.expanded && tc.visible && Lyrics.playing
                 anchors.bottom: parent.bottom
+                anchors.bottomMargin: win.studioCard ? win.u * 2 : 0
                 anchors.horizontalCenter: parent.horizontalCenter
                 fitWidth: parent.width - win.u * 8
                 rows: 3
@@ -3615,33 +3833,57 @@ PanelWindow {
             Column {
                 visible: !tc.song
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: win.studioCard ? win.u * 3 : 0
                 spacing: win.u * 2
                 PxIcon {
                     anchors.horizontalCenter: parent.horizontalCenter
                     name: Forecast.ok ? Forecast.icon(Forecast.now.code, Forecast.now.day) : "sun"
                     pixel: win.u * 2
+                    ink: win.studioCard ? "#f0d494" : Theme.text
                 }
                 PxText {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: Forecast.ok ? Forecast.deg(Forecast.now.temp) : "—"
                     kind: "big"
+                    font.bold: win.studioCard
+                    color: win.studioCard ? "#f2c86e" : Theme.text
                 }
                 RunText {
                     width: bigTile.width - win.u * 10
                     anchors.horizontalCenter: parent.horizontalCenter
                     align: Text.AlignHCenter
                     text: Forecast.ok ? Forecast.words(Forecast.now.code) : I18n.t("Погода ещё не пришла", "No weather yet")
-                    dim: true
+                    dim: !win.studioCard
+                    color: win.studioCard ? "#d8cee6" : Theme.textDim
                 }
             }
         }
-        // the clock, the date and the weather
+        // the clock, the date and the weather (Classic Studio: warm amber desk-clock LCD readout)
         Well {
             x: (tc.colW + tc.gap) * 2
             width: tc.colW * 2 + tc.gap
             height: tc.rowH
             Row {
+                visible: win.studioCard
+                x: win.u * 4
+                y: win.u * 3
+                spacing: win.u * 2
+                Rectangle {
+                    width: 4
+                    height: 4
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: "#e2b25c"
+                    opacity: (Math.floor(win.now / 1000) % 2 === 0) ? 1.0 : 0.35
+                }
+                PxText {
+                    text: "CLOCK · CRT"
+                    kind: "tiny"
+                    color: "#a89882"
+                }
+            }
+            Row {
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: win.studioCard ? win.u * 3 : 0
                 x: win.u * 5
                 spacing: win.u * 4
                 PxText {
@@ -3649,6 +3891,8 @@ PanelWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     text: Qt.formatTime(new Date(win.now), "hh:mm")
                     kind: "big"
+                    font.bold: win.studioCard
+                    color: win.studioCard ? "#f2c86e" : Theme.text
                 }
                 Column {
                     anchors.verticalCenter: parent.verticalCenter
@@ -3657,39 +3901,69 @@ PanelWindow {
                     RunText {
                         width: parent.room
                         text: Qt.locale(I18n.english ? "en_US" : "ru_RU").toString(new Date(win.now), "dddd, d MMMM")
+                        color: win.studioCard ? "#efe8dc" : Theme.text
                     }
                     RunText {
                         visible: Forecast.ok && tc.song
                         width: parent.room
                         text: Forecast.ok ? Forecast.deg(Forecast.now.temp) + " " + Forecast.words(Forecast.now.code) : ""
-                        dim: true
+                        dim: !win.studioCard
+                        color: win.studioCard ? "#b8aec8" : Theme.textDim
                     }
                 }
             }
         }
-        // the screen time today
+        // the screen time today (Classic Studio: PVM studio meter with 6-segment pixel activity bar)
         Well {
             x: (tc.colW + tc.gap) * 2
             y: tc.rowH + tc.gap
             width: tc.colW
             height: tc.rowH
+            PxText {
+                visible: win.studioCard
+                x: win.u * 4
+                y: win.u * 3
+                text: I18n.t("ЭКРАН", "SCREEN")
+                kind: "tiny"
+                color: "#a89882"
+            }
             Column {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: win.studioCard ? win.u * 2 : 0
                 spacing: win.u * 2
                 PxIcon {
                     anchors.horizontalCenter: parent.horizontalCenter
                     name: "monitor"
+                    ink: win.studioCard ? "#c4b0dc" : Theme.text
                 }
                 PxText {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: Config.wellbeing.track ? Wellbeing.fmt(Wellbeing.todaySeconds) : "—"
+                    font.bold: win.studioCard
+                    color: win.studioCard ? "#efe8dc" : Theme.text
+                }
+                // 6-segment PVM studio activity bar (each block ≈ 1.5h of screen time)
+                Row {
+                    visible: win.studioCard && Config.wellbeing.track
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    spacing: 2
+                    Repeater {
+                        model: 6
+                        Rectangle {
+                            required property int index
+                            readonly property int filled: Math.max(1, Math.min(6, Math.ceil(Wellbeing.todaySeconds / 5400)))
+                            width: 6
+                            height: 3
+                            color: index < filled ? (index >= 4 ? "#e2905c" : "#b89ec9") : "#2a2534"
+                        }
+                    }
                 }
             }
             HoverHandler {
                 onHoveredChanged: win.hint(parent, I18n.t("За экраном сегодня", "Screen time today"), hovered)
             }
         }
-        // the timer that runs (a click pauses it), else the pomodoro's button
+        // the timer that runs (a click pauses it), else the pomodoro's button (Classic Studio: FOCUS key)
         Well {
             id: timerTile
             x: (tc.colW + tc.gap) * 3
@@ -3699,17 +3973,38 @@ PanelWindow {
             clickable: true
             lit: !!tc.timer && win.running(tc.timer)
             onClicked: tc.timer ? Timers.toggle(tc.timer.id) : HaloButtons.run("pomodoro")
+            Row {
+                visible: win.studioCard
+                x: win.u * 4
+                y: win.u * 3
+                spacing: win.u
+                Rectangle {
+                    width: 4
+                    height: 4
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: timerTile.lit ? "#e2b25c" : "#564e64"
+                }
+                PxText {
+                    text: tc.timer ? I18n.t("ТАЙМЕР", "TIMER") : I18n.t("ФОКУС", "FOCUS")
+                    kind: "tiny"
+                    color: timerTile.lit ? "#f0d494" : "#a89882"
+                }
+            }
             Column {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: win.studioCard ? win.u * 2 : 0
                 spacing: win.u * 2
                 PxIcon {
                     anchors.horizontalCenter: parent.horizontalCenter
                     name: tc.timer && tc.timer.kind === "pomodoro" && tc.timer.phase === "rest" ? "coffee" : tc.timer ? "clock" : "coffee"
+                    ink: win.studioCard ? (timerTile.lit ? "#f2c86e" : "#e2b25c") : Theme.text
                 }
                 PxText {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: tc.timer ? win.timerText(tc.timer) : I18n.t("Помодоро", "Pomodoro")
-                    dim: !!tc.timer && !win.running(tc.timer)
+                    font.bold: win.studioCard
+                    dim: !win.studioCard && !!tc.timer && !win.running(tc.timer)
+                    color: win.studioCard ? (timerTile.lit ? "#f2c86e" : "#efe8dc") : Theme.text
                 }
             }
             HoverHandler {
@@ -4978,9 +5273,49 @@ PanelWindow {
         property int gap
         readonly property var b: modelData.b
         readonly property bool on: b.kind === "toggle" && HaloButtons.on(b.id)
+        readonly property bool studioTile: win.studioCard
         width: b.wide ? cell * 2 + gap : cell
 
+        // Classic Studio: matte recessed studio key with warm amber/accent LED (no blinding solid accent box!)
+        Item {
+            visible: qt.studioTile
+            anchors.fill: parent
+            Rectangle {
+                color: qt.on ? Theme.mix(Theme.sunken, win.accent, 0.24) : qtHover.hovered ? Theme.mix(Theme.sunken, Theme.faceAlt, 0.55) : Theme.mix(Theme.sunken, "#000000", 0.26)
+                anchors {
+                    fill: parent
+                    margins: 1
+                }
+            }
+            BorderImage {
+                anchors.fill: parent
+                source: parent.visible ? Qt.resolvedUrl("../../assets/classic/input_frame.png") : ""
+                horizontalTileMode: BorderImage.Stretch
+                verticalTileMode: BorderImage.Stretch
+                smooth: false
+                asynchronous: true
+                border {
+                    left: 5
+                    right: 5
+                    top: 5
+                    bottom: 5
+                }
+            }
+            Rectangle {
+                visible: qt.on || qtHover.hovered
+                width: Math.max(12, Math.min(parent.width - 14, 28))
+                height: 2
+                color: qt.on ? "#e2b25c" : win.accent
+                opacity: qt.on ? 0.95 : 0.65
+                anchors {
+                    horizontalCenter: parent.horizontalCenter
+                    bottom: parent.bottom
+                    bottomMargin: 2
+                }
+            }
+        }
         PxBox {
+            visible: !qt.studioTile
             anchors.fill: parent
             hell: win.hell
             sunken: qtTap.pressed || qt.on
@@ -4993,13 +5328,13 @@ PanelWindow {
             PxIcon {
                 anchors.horizontalCenter: parent.horizontalCenter
                 name: qt.b.icon
-                ink: qt.on ? Theme.selectText : (Theme.dark ? Theme.text : Theme.edge)
+                ink: qt.studioTile ? (qt.on ? "#f0d494" : qtHover.hovered ? "#fff4dc" : Theme.text) : (qt.on ? Theme.selectText : (Theme.dark ? Theme.text : Theme.edge))
             }
             RunText {
                 width: qt.width - win.u * 6
                 align: Text.AlignHCenter
                 text: HaloButtons.label(qt.b)
-                color: qt.on ? Theme.selectText : Theme.text
+                color: qt.studioTile ? (qt.on ? "#fff4dc" : Theme.text) : (qt.on ? Theme.selectText : Theme.text)
             }
         }
         HoverHandler {

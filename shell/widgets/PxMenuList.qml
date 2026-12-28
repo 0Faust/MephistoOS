@@ -172,14 +172,15 @@ Item {
     }
     transformOrigin: Item.TopLeft
     scale: popAnim.running ? popAnim.v : 1
+    opacity: popAnim.running ? Math.min(1, (popAnim.v - 0.93) / 0.05) : 1
     NumberAnimation {
         id: popAnim
         property real v: 1
         target: popAnim
         property: "v"
-        from: 0.92
+        from: 0.94
         to: 1
-        duration: Motion.ms(120)
+        duration: Motion.ms(110)
         easing.type: Easing.OutCubic
     }
 
@@ -187,15 +188,16 @@ Item {
         id: frame
         readonly property bool isMephistoScroll: Theme.mephisto && !list.t.hellBox
         readonly property bool cozyMenu: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !list.t.hellBox
+        readonly property bool cozyDark: cozyMenu && Theme.dark
         readonly property int scrollPadX: isMephistoScroll ? Math.round(11 * Theme.artScaleV5(Screen.devicePixelRatio)) : 0
-        readonly property int scrollPadY: isMephistoScroll ? Math.round(18 * Theme.artScaleV5(Screen.devicePixelRatio)) : 0
-        readonly property real natural: Math.max(list.minWidth, titleNeed, quickRow.visible ? quickRow.implicitWidth + Theme.u * 4 : 0, ...rowCol.children.map(list.need), ...headCol.children.map(list.need), ...footCol.children.map(list.need))
+        readonly property int scrollPadY: isMephistoScroll ? Math.round(18 * Theme.artScaleV5(Screen.devicePixelRatio)) : cozyDark ? Theme.u * 2 : 0
+        readonly property real natural: Math.max(list.minWidth, titleNeed, quickRow.visible ? quickRow.implicitWidth + Theme.u * (cozyDark ? 10 : 4) : 0, ...rowCol.children.map(list.need), ...headCol.children.map(list.need), ...footCol.children.map(list.need))
         readonly property real titleNeed: list.title === "" ? 0 : plainText.implicitWidth + Theme.u * 8
         // the scroll bar's room on top of the widest row
         width: Math.min(list.maxWidth, Math.ceil(natural)) + inset * 2 + scrollPadX * 2 + (scroll.barVisible ? Theme.u * 11 : 0)
         height: col.implicitHeight + inset * 2 + scrollPadY * 2
         // everything but the rows: what a limited height leaves them
-        readonly property real chrome: (plainText.visible ? plainText.height : 0) + (quickRow.visible ? quickRow.height + quickLine.height : 0) + headCol.height + footCol.height + inset * 2 + scrollPadY * 2
+        readonly property real chrome: (plainText.visible ? plainText.height : 0) + (quickHolder.visible ? quickHolder.height + quickLine.height : 0) + headCol.height + footCol.height + inset * 2 + scrollPadY * 2
         largeRelicFrame: list.minWidth >= Theme.u * 60
         hell: list.t.hellBox
         color: isMephistoScroll || (cozyMenu && Theme.dark) ? Qt.rgba(0, 0, 0, 0) : cozyMenu ? Theme.panel : list.t.face
@@ -209,9 +211,9 @@ Item {
         shadowColor: list.t.shadowColor
         shadowSize: Theme.u * list.t.shadowU
 
-        // Wallpaper-adaptive base fill inset 1px so 16-bit notched corners stay crisp
+        // Wallpaper-adaptive base fill inset 1px so 32-bit chamfered corners stay crisp
         Rectangle {
-            visible: frame.cozyMenu && Theme.dark
+            visible: frame.cozyDark
             color: Theme.panel
             z: -2
             anchors {
@@ -219,10 +221,10 @@ Item {
                 margins: 1 - frame.inset
             }
         }
-        // Classic 16-bit Hybrid Aseprite 9-slice menu frame + woven pixel grain + top accent hairline
+        // Classic 32-bit Hi-Bit sculpted brass-cornered menu frame + subtle woven grain
         BorderImage {
-            visible: frame.cozyMenu && Theme.dark
-            source: visible ? Qt.resolvedUrl("../assets/classic/window_frame.png") : ""
+            visible: frame.cozyDark
+            source: visible ? Qt.resolvedUrl("../assets/classic/menu_frame.png") : ""
             horizontalTileMode: BorderImage.Stretch
             verticalTileMode: BorderImage.Stretch
             smooth: false
@@ -244,23 +246,10 @@ Item {
                 fillMode: Image.Tile
                 smooth: false
                 mipmap: false
-                opacity: 0.72
+                opacity: 0.65
                 anchors {
                     fill: parent
-                    margins: 5
-                }
-            }
-            Rectangle {
-                height: 1
-                color: Theme.accent
-                opacity: 0.45
-                anchors {
-                    left: parent.left
-                    right: parent.right
-                    top: parent.top
-                    leftMargin: 3
-                    rightMargin: 3
-                    topMargin: 2
+                    margins: 4
                 }
             }
         }
@@ -293,7 +282,7 @@ Item {
             y: frame.scrollPadY
             width: parent.width - frame.scrollPadX * 2
 
-            // the title: small and dim
+            // the title: small and dim (Classic Dark: warm antique-brass star prefix)
             PxText {
                 id: plainText
                 visible: list.title !== ""
@@ -303,43 +292,94 @@ Item {
                 width: col.width - Theme.u * 8
                 elide: Text.ElideRight
                 kind: "tiny"
-                dim: true
-                color: list.t.headText
-                text: list.title
+                dim: !frame.cozyDark
+                font.bold: frame.cozyDark
+                color: frame.cozyDark ? "#f0c45e" : list.t.headText
+                text: frame.cozyDark && list.title !== "" ? "✦ " + list.title : list.title
             }
             // the menu's own parts on top (a task's window and its name)
             Column {
                 id: headCol
                 width: parent.width
             }
-            // the everyday actions: signed icons in a row
-            Row {
-                id: quickRow
+            // the everyday actions: signed icons in a recessed 16-bit studio bay (Classic Dark)
+            Item {
+                id: quickHolder
                 visible: list.quick.length > 0
-                anchors.horizontalCenter: parent.horizontalCenter
-                topPadding: Theme.u * 2
-                bottomPadding: Theme.u * 2
-                spacing: Theme.u
-                Repeater {
-                    model: list.quick
-                    PxMenuTile {
-                        required property var modelData
-                        required property int index
-                        entry: modelData
-                        scale_: list.tileScale
-                        highlighted: list.qcurrent === index
-                        onTriggered: if (list.menu)
-                            list.menu.activateQuick(list, index, -1)
-                        onChoiceTriggered: j => {
-                            if (list.menu)
-                                list.menu.activateQuick(list, index, j);
+                width: parent.width
+                height: quickRow.implicitHeight + (frame.cozyDark ? Theme.u * 4 : 0)
+
+                Item {
+                    visible: frame.cozyDark
+                    anchors {
+                        fill: parent
+                        leftMargin: Theme.u * 3
+                        rightMargin: Theme.u * 3
+                        topMargin: Theme.u
+                        bottomMargin: Theme.u
+                    }
+                    Rectangle {
+                        color: Theme.mix(Theme.sunken, "#000000", 0.28)
+                        anchors {
+                            fill: parent
+                            margins: 1
+                        }
+                    }
+                    BorderImage {
+                        anchors.fill: parent
+                        source: parent.visible ? Qt.resolvedUrl("../assets/classic/input_frame.png") : ""
+                        horizontalTileMode: BorderImage.Stretch
+                        verticalTileMode: BorderImage.Stretch
+                        smooth: false
+                        asynchronous: true
+                        border {
+                            left: 4
+                            right: 4
+                            top: 4
+                            bottom: 4
+                        }
+                    }
+                    Rectangle {
+                        height: 1
+                        color: Qt.rgba(0, 0, 0, 0.32)
+                        anchors {
+                            left: parent.left
+                            right: parent.right
+                            top: parent.top
+                            leftMargin: 3
+                            rightMargin: 3
+                            topMargin: 2
+                        }
+                    }
+                }
+
+                Row {
+                    id: quickRow
+                    visible: list.quick.length > 0
+                    anchors.centerIn: parent
+                    topPadding: frame.cozyDark ? Theme.u : Theme.u * 2
+                    bottomPadding: frame.cozyDark ? Theme.u : Theme.u * 2
+                    spacing: Theme.u
+                    Repeater {
+                        model: list.quick.length
+                        PxMenuTile {
+                            required property int index
+                            entry: list.quick[index]
+                            scale_: list.tileScale
+                            highlighted: list.qcurrent === index
+                            onTriggered: if (list.menu)
+                                list.menu.activateQuick(list, index, -1)
+                            onChoiceTriggered: j => {
+                                if (list.menu)
+                                    list.menu.activateQuick(list, index, j);
+                            }
                         }
                     }
                 }
             }
             PxMenuItem {
                 id: quickLine
-                visible: quickRow.visible && list.items.length > 0
+                visible: quickHolder.visible && list.items.length > 0
                 separator: true
             }
 

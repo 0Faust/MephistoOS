@@ -27,6 +27,14 @@ CatPage {
                     Repeater {
                         model: [
                             {
+                                id: "studio",
+                                label: I18n.t("Классик · Студия", "Classic · Studio"),
+                                face: "#14121a",
+                                edge: "#4a4452",
+                                ink: "#ebd8b0",
+                                shadow: true
+                            },
+                            {
                                 id: "ears",
                                 label: I18n.t("Ушки iPhone", "iPhone ears"),
                                 face: Theme.panel,

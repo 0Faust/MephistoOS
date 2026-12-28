@@ -199,9 +199,9 @@ Item {
                     width: cell.cozyTileSz
                     height: cell.cozyTileSz
                     source: visible ? Qt.resolvedUrl("../../../assets/classic/" + spriteFile) : ""
-                    sourceSize: Qt.size(26, 26)
-                    smooth: false
-                    mipmap: false
+                    sourceSize: Qt.size(52, 52)
+                    smooth: true
+                    mipmap: true
                     asynchronous: true
                     scale: cell.lit ? 1.0 : mouse.containsMouse ? 1.06 : 0.94
                     Behavior on scale {

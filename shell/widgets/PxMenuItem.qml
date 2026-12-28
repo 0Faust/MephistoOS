@@ -28,6 +28,7 @@ Item {
     property real iconScale: 1              // bigger or smaller icons (Start → Fine-tune → Icons)
     readonly property bool hovered: mouse.containsMouse
     readonly property bool lit: ((hoverLights && mouse.containsMouse) || highlighted) && enabled
+    readonly property bool cozyDark: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !root.t.hellBox && Theme.dark
     readonly property string keyText: MenuLook.keyText(keys)
     signal triggered
 
@@ -45,7 +46,7 @@ Item {
     opacity: enabled ? 1 : 0.45
 
     Rectangle {
-        visible: root.separator
+        visible: root.separator && !root.cozyDark
         anchors.verticalCenter: parent.verticalCenter
         x: Theme.u * 2
         width: parent.width - Theme.u * 4
@@ -58,10 +59,73 @@ Item {
             color: root.t.sepHi
         }
     }
+    // Classic Dark: 2px engraved studio groove with subtle antique-brass center diamond pip
+    Item {
+        visible: root.separator && root.cozyDark
+        anchors.verticalCenter: parent.verticalCenter
+        x: Theme.u * 4
+        width: parent.width - Theme.u * 8
+        height: 4
+        Rectangle {
+            y: 1
+            width: parent.width
+            height: 1
+            color: Qt.rgba(8 / 255, 6 / 255, 14 / 255, 0.78)
+        }
+        Rectangle {
+            y: 2
+            width: parent.width
+            height: 1
+            color: Qt.rgba(255 / 255, 246 / 255, 224 / 255, 0.14)
+        }
+        Rectangle {
+            anchors.centerIn: parent
+            width: 3
+            height: 3
+            color: "#d4a046"
+            opacity: 0.78
+        }
+    }
 
-    // the highlight (clean single-hue accent bar in Classic; Mephisto: forged crimson plate)
+    // Classic Dark: refined inset studio row highlight (warm dark accent plate + 2px brass/accent left bar)
     Rectangle {
-        visible: !root.separator && (!Theme.mephisto || !root.lit)
+        visible: !root.separator && root.cozyDark && root.lit
+        color: Theme.mix(Theme.faceAlt, Theme.accent, 0.22)
+        border.width: 1
+        border.color: Qt.alpha(Theme.accent, 0.58)
+        anchors {
+            fill: parent
+            leftMargin: Theme.u * 2
+            rightMargin: Theme.u * 2
+            topMargin: 1
+            bottomMargin: 1
+        }
+        Rectangle {
+            height: 1
+            color: "#fff8e6"
+            opacity: 0.18
+            anchors {
+                left: parent.left
+                right: parent.right
+                top: parent.top
+                margins: 1
+            }
+        }
+        Rectangle {
+            width: 2
+            color: "#f0c45e"
+            anchors {
+                left: parent.left
+                top: parent.top
+                bottom: parent.bottom
+                margins: 1
+            }
+        }
+    }
+
+    // the highlight (other themes; Mephisto: forged crimson plate)
+    Rectangle {
+        visible: !root.separator && !root.cozyDark && (!Theme.mephisto || !root.lit)
         anchors.fill: parent
         color: root.lit ? root.t.lit : Qt.rgba(0, 0, 0, 0)
     }
@@ -116,13 +180,13 @@ Item {
                 exactPixel: root.iconScale !== 1 ? Theme.u * root.iconScale : 0
                 visible: root.icon !== ""
                 name: root.icon || "heart"
-                ink: root.lit ? root.t.litInk : root.t.ink
+                ink: root.cozyDark ? (root.lit ? "#ffe6a6" : root.t.ink) : (root.lit ? root.t.litInk : root.t.ink)
             }
         }
         PxText {
             id: label
             text: root.text
-            color: root.lit ? root.t.litText : root.t.text
+            color: root.cozyDark ? (root.lit ? "#fff6e6" : root.t.text) : (root.lit ? root.t.litText : root.t.text)
             style: root.t.outlineText !== "transparent" ? Text.Outline : Text.Normal
             styleColor: root.t.outlineText
             anchors.verticalCenter: parent.verticalCenter
@@ -132,15 +196,16 @@ Item {
         }
     }
     // the right side: the submenu's arrow, else a check-box entry's tick (room kept for it
-    // unticked), else the shortcut or the hint
+    // unticked), else the shortcut keycap pill or the hint
     Item {
         id: side
         readonly property bool tick: root.checkable && !root.submenu
+        readonly property bool keyPill: root.cozyDark && !tick && !root.submenu && root.keyText !== ""
         visible: !root.separator && !choiceRow.visible && (root.submenu || tick || hintText.text !== "")
         anchors.right: parent.right
         anchors.rightMargin: Theme.u * 5
         anchors.verticalCenter: parent.verticalCenter
-        implicitWidth: tick ? check.width : hintText.implicitWidth
+        implicitWidth: tick ? check.width : keyPill ? (hintText.implicitWidth + Theme.u * 4) : hintText.implicitWidth
         implicitHeight: parent.height
         PxIcon {
             id: check
@@ -148,17 +213,30 @@ Item {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             name: "check"
-            ink: root.lit ? root.t.litInk : root.t.ink
+            ink: root.cozyDark ? "#f0c45e" : (root.lit ? root.t.litInk : root.t.ink)
+        }
+        // Classic Dark: miniature recessed pixel keycap pill for keyboard shortcuts
+        Rectangle {
+            visible: side.keyPill
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            width: hintText.implicitWidth + Theme.u * 4
+            height: hintText.implicitHeight + Theme.u * 2
+            color: root.lit ? Theme.mix(Theme.sunken, Theme.accent, 0.22) : Theme.mix(Theme.sunken, "#000000", 0.25)
+            border.width: 1
+            border.color: root.lit ? Qt.alpha("#f0c45e", 0.55) : Qt.alpha(Theme.text, 0.16)
         }
         PxText {
             id: hintText
             visible: !side.tick
             text: root.submenu ? "▸" : root.keyText || root.hint
-            dim: !root.lit
-            color: root.lit ? root.t.litText : root.t.dim
+            kind: side.keyPill ? "tiny" : "body"
+            dim: !root.lit && !side.keyPill
+            color: root.cozyDark ? (root.submenu ? (root.lit ? "#f0c45e" : Theme.textDim) : root.lit ? "#fff0c8" : Theme.textDim) : (root.lit ? root.t.litText : root.t.dim)
             style: root.t.outlineText !== "transparent" ? Text.Outline : Text.Normal
             styleColor: root.t.outlineText
             anchors.right: parent.right
+            anchors.rightMargin: side.keyPill ? Theme.u * 2 : 0
             anchors.verticalCenter: parent.verticalCenter
         }
     }

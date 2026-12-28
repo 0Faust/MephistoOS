@@ -358,6 +358,11 @@ def png_half_blocks(png_path):
     if not png_path.is_file():
         return None
     im = Image.open(png_path).convert("RGBA")
+    if im.width > 42:
+        nh = max(2, int(round(im.height * (38.0 / im.width))))
+        if nh % 2:
+            nh += 1
+        im = im.resize((38, nh), Image.LANCZOS)
     w, h = im.size
     lines = []
     for y in range(0, h, 2):
