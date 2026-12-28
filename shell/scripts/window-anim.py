@@ -20,11 +20,14 @@ import toml_txn
 TARGET = toml_txn.desktop_toml_path()
 SECTIONS = {"open": "animation.windows_in", "close": "animation.windows_out"}
 PRESETS = {
-    "open": ["mephisto", "default", "off", "popin", "zoom", "slide", "fade"],
-    "close": ["mephisto", "default", "off", "fade", "slide", "popin", "zoom"],
+    "open": ["classic", "mephisto", "default", "off", "popin", "zoom", "slide", "fade"],
+    "close": ["classic", "mephisto", "default", "off", "fade", "slide", "popin", "zoom"],
 }
-BASE_MS = {"open": 260, "close": 240}
-MEPHISTO_EFFECTS = {"open": "mephisto_win_in", "close": "mephisto_win_out"}
+BASE_MS = {"open": 220, "close": 210}
+SHADER_EFFECTS = {
+    "classic": {"open": "classic_win_in", "close": "classic_win_out"},
+    "mephisto": {"open": "mephisto_win_in", "close": "mephisto_win_out"},
+}
 
 
 def clamp_speed(speed: float) -> float:
@@ -39,10 +42,12 @@ def read_state() -> dict:
         sec = anim.get(key) or {}
         if sec.get("enabled") is False:
             out[kind] = {"preset": "off", "speed": 1.0, "ms": 0}
-        elif str(sec.get("effect", "")) == MEPHISTO_EFFECTS[kind]:
+        elif str(sec.get("effect", "")) in (SHADER_EFFECTS["classic"][kind], SHADER_EFFECTS["mephisto"][kind]):
+            eff = str(sec.get("effect", ""))
+            preset_name = "classic" if eff == SHADER_EFFECTS["classic"][kind] else "mephisto"
             ms = int(sec.get("duration_ms", BASE_MS[kind]))
             speed = round(BASE_MS[kind] / max(1, ms), 2)
-            out[kind] = {"preset": "mephisto", "speed": speed, "ms": ms}
+            out[kind] = {"preset": preset_name, "speed": speed, "ms": ms}
         else:
             style = str(sec.get("style", "default"))
             if style not in PRESETS[kind]:
@@ -59,18 +64,26 @@ def set_anim(kind: str, preset: str, speed: float = 1.0) -> str:
     sp = clamp_speed(speed)
     if preset == "off":
         updates: dict[str, object] = {"enabled": False, "effect": None}
-    elif preset == "mephisto":
-        curve = "ease-out-cubic" if kind == "open" else "ease-out-quad"
-        style = "popin" if kind == "open" else "fade"
+    elif preset in SHADER_EFFECTS:
+        curve = "ease-out-cubic" if kind == "open" else "ease-in-out-sine"
+        style = "fade"
         ms = max(80, round(BASE_MS[kind] / sp))
-        updates = {"enabled": True, "style": style, "effect": MEPHISTO_EFFECTS[kind], "curve": curve, "duration_ms": ms}
+        updates = {"enabled": True, "style": style, "effect": SHADER_EFFECTS[preset][kind], "curve": curve, "duration_ms": ms}
     else:
         style = preset if preset in ("popin", "zoom", "slide", "fade") else ("popin" if kind == "open" else "fade")
         curve = "ease-out-cubic" if kind == "open" else "ease-out-quad"
         ms = max(40, round(BASE_MS[kind] / sp))
         updates = {"enabled": True, "style": style, "effect": None, "curve": curve, "duration_ms": ms}
     text = TARGET.read_text(encoding="utf-8") if TARGET.exists() else ""
-    updated = toml_txn.upsert_section_keys(text, SECTIONS[kind], updates)
+    updated = text
+    if preset in SHADER_EFFECTS:
+        eff_name = SHADER_EFFECTS[preset][kind]
+        updated = toml_txn.upsert_section_keys(
+            updated,
+            f"effects.preset.{eff_name}",
+            {"kind": "animation", "shader": f"shaders/{eff_name}/shader.glsl", "palette": True},
+        )
+    updated = toml_txn.upsert_section_keys(updated, SECTIONS[kind], updates)
     if updated == text:
         return "Unchanged"
     res = toml_txn.apply_config(TARGET, updated)

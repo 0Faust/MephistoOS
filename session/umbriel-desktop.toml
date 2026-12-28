@@ -239,6 +239,21 @@ kind = "animation"
 shader = "shaders/mephisto_win_out/shader.glsl"
 palette = true
 
+[effects.preset.classic_win_in]
+kind = "animation"
+shader = "shaders/classic_win_in/shader.glsl"
+palette = true
+
+[effects.preset.classic_win_out]
+kind = "animation"
+shader = "shaders/classic_win_out/shader.glsl"
+palette = true
+
+[effects.preset.classic_ws_switch]
+kind = "animation"
+shader = "shaders/classic_ws_switch/shader.glsl"
+palette = true
+
 [effects.preset.mephisto_border]
 kind = "border"
 shader = "shaders/mephisto_border/shader.glsl"

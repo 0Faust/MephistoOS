@@ -20,6 +20,11 @@ Singleton {
     // picture shows the gear with its price — people giggle at the prices, never hide them
     readonly property var styles: [
         {
+            "id": "classic",
+            "name": I18n.t("Классик · Студия", "Classic · Studio"),
+            "hint": I18n.t("мгновенный (~15 мс) Hi-Bit медальон с котиком и латунно-акцентные карточки системы", "instant (~15 ms) Hi-Bit studio cat medallion with antique-brass & accent telemetry cards")
+        },
+        {
             "id": "compact",
             "name": I18n.t("Компакт", "Compact"),
             "hint": I18n.t("значок с «Пуска» покрупнее, короткие строки, сетап с ценами", "the Start emblem, bigger; short lines and your gear with its prices")

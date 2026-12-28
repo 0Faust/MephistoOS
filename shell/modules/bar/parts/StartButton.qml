@@ -31,106 +31,119 @@ Item {
     implicitWidth: mephistoLook ? mephistoBtn.implicitWidth : cozyStart ? cozyBtn.implicitWidth : (capsule ? cap.implicitWidth : btn.implicitWidth)
     implicitHeight: mephistoLook ? mephistoBtn.implicitHeight : cozyStart ? cozyBtn.implicitHeight : btn.implicitHeight
 
-    // Classic Hi-Bit brass-trimmed Start button with reactive sleeping/awake studio cat mascot
+    // Classic Hi-Bit circular antique-brass cat porthole medallion + tapered plum-enamel ribbon
     Item {
         id: cozyBtn
         readonly property bool showWord: !root.small && Config.bar.logoText !== false
         readonly property string word: Config.bar.startLabel && Config.bar.startLabel !== "MephistoOS" && Config.bar.startLabel !== "angelOS" ? Config.bar.startLabel : I18n.t("пуск", "start")
         readonly property bool awake: cozyMouse.containsMouse || root.open
         readonly property bool down: cozyMouse.pressed || root.open
+        property bool breathe: false
+        readonly property string medallionSprite: root.open ? "start_medallion_open.png" : cozyMouse.containsMouse ? "start_medallion_hover.png" : cozyBtn.breathe ? "start_medallion_idle_1.png" : "start_medallion_idle_0.png"
+        readonly property string ribbonSprite: root.open ? "start_ribbon_open.png" : cozyMouse.containsMouse ? "start_ribbon_hover.png" : "start_ribbon_idle.png"
+        readonly property int ribbonWidth: cozyBtn.showWord ? Math.max(78, cozyWord.implicitWidth + 42) : 0
+
         visible: root.cozyStart
         anchors.fill: parent
-        implicitWidth: cozyRow.implicitWidth + Theme.u * 9
-        implicitHeight: Math.max(cozyRow.implicitHeight + Theme.u * 4, Theme.u * 15)
+        implicitWidth: cozyBtn.showWord ? (26 + ribbonWidth) : 38
+        implicitHeight: 30
 
         Accessible.role: Accessible.Button
         Accessible.name: I18n.t("Пуск", "Start")
         Accessible.focusable: true
         Accessible.onPressAction: Shell.toggleStart(root.screenName)
 
-        Rectangle {
-            color: cozyBtn.down ? Theme.mix(Theme.sunken, Theme.accent, 0.20) : cozyMouse.containsMouse ? Theme.pixelHover : Theme.face
-            anchors {
-                fill: parent
-                margins: 1
-            }
-        }
-        BorderImage {
-            anchors.fill: parent
-            source: cozyBtn.visible ? Qt.resolvedUrl("../../../assets/classic/" + (cozyBtn.down ? "start_btn_open.png" : cozyMouse.containsMouse ? "start_btn_hover.png" : "start_btn_idle.png")) : ""
-            horizontalTileMode: BorderImage.Stretch
-            verticalTileMode: BorderImage.Stretch
-            smooth: false
-            asynchronous: true
-            border {
-                left: 7
-                right: 7
-                top: 7
-                bottom: 7
-            }
-        }
-        Rectangle {
-            visible: cozyBtn.awake && !cozyMouse.pressed
-            height: 1
-            color: Theme.accent
-            opacity: root.open ? 0.95 : 0.72
-            anchors {
-                left: parent.left
-                right: parent.right
-                top: parent.top
-                leftMargin: 4
-                rightMargin: 2
-                topMargin: 1
-            }
-        }
+        // Tapered plum-velvet & brass-filigree ribbon tucking behind the 38x38 circular medallion
+        Item {
+            id: cozyRibbon
+            visible: cozyBtn.showWord
+            x: 26 + (cozyBtn.down ? 1 : 0)
+            y: Math.round((parent.height - height) / 2) + (cozyBtn.down ? 1 : 0)
+            width: cozyBtn.ribbonWidth
+            height: 30
+            z: 1
 
-        Row {
-            id: cozyRow
-            spacing: Theme.u * 3
-            anchors {
-                centerIn: parent
-                horizontalCenterOffset: (cozyBtn.down ? 1 : 0) + 1
-                verticalCenterOffset: cozyBtn.down ? 1 : 0
-            }
-
-            Image {
-                width: 24
-                height: 24
-                anchors.verticalCenter: parent.verticalCenter
-                source: cozyBtn.visible ? Qt.resolvedUrl("../../../assets/classic/" + (cozyBtn.awake ? "start_cat_awake.png" : "start_cat_sleep.png")) : ""
-                sourceSize: Qt.size(32, 32)
+            BorderImage {
+                anchors.fill: parent
+                source: cozyRibbon.visible ? Qt.resolvedUrl("../../../assets/classic/" + cozyBtn.ribbonSprite) : ""
+                horizontalTileMode: BorderImage.Stretch
+                verticalTileMode: BorderImage.Stretch
                 smooth: false
-                mipmap: false
                 asynchronous: true
+                border {
+                    left: 4
+                    right: 14
+                    top: 4
+                    bottom: 4
+                }
             }
-
+            // Crisp pixel hover sheen sweep across ribbon
             Rectangle {
-                visible: cozyBtn.showWord
-                width: 1
-                height: Theme.u * 7
-                anchors.verticalCenter: parent.verticalCenter
-                color: Qt.alpha(Theme.lo, 0.75)
+                id: cozyGlint
+                visible: cozyRibbon.visible && !Motion.still && cozyGlintAnim.running
+                width: 4
+                height: parent.height - 6
+                y: 3
+                x: 10
+                color: "#fff4d6"
+                opacity: 0.24
+                NumberAnimation {
+                    id: cozyGlintAnim
+                    target: cozyGlint
+                    property: "x"
+                    from: 10
+                    to: Math.max(10, cozyRibbon.width - 18)
+                    duration: 240
+                    easing.type: Easing.OutCubic
+                }
             }
+            // Bold title label with crisp 1px dark drop shadow
+            Item {
+                x: 16
+                anchors.verticalCenter: parent.verticalCenter
+                width: cozyWord.implicitWidth + 1
+                height: cozyWord.implicitHeight + 1
 
-            PxText {
-                visible: cozyBtn.showWord
-                anchors.verticalCenter: parent.verticalCenter
-                text: cozyBtn.word
-                kind: root.small ? "body" : "title"
-                font.bold: true
-                color: root.open ? Theme.accent : Theme.text
+                PxText {
+                    x: 1
+                    y: 1
+                    text: cozyBtn.word
+                    kind: "title"
+                    font.bold: true
+                    color: "#0b0812"
+                }
+                PxText {
+                    id: cozyWord
+                    text: cozyBtn.word
+                    kind: "title"
+                    font.bold: true
+                    color: root.open ? "#ffe49e" : cozyMouse.containsMouse ? "#fff4dc" : Theme.text
+                }
             }
+        }
 
-            // Tiny hardware status LED (gleams when Start menu is open)
-            Rectangle {
-                visible: cozyBtn.showWord
-                width: Theme.u * 2
-                height: Theme.u * 2
-                anchors.verticalCenter: parent.verticalCenter
-                color: root.open ? Theme.accent : cozyMouse.containsMouse ? Theme.accent2 : Qt.alpha(Theme.textDim, 0.35)
-                border.width: 1
-                border.color: Qt.rgba(8 / 255, 6 / 255, 14 / 255, 0.85)
-            }
+        // Sculpted 38x38 circular antique-brass porthole medallion with reactive purple tabby cat
+        Image {
+            x: cozyBtn.down ? 1 : 0
+            y: Math.round((parent.height - height) / 2) + (cozyBtn.down ? 1 : 0)
+            width: 38
+            height: 38
+            z: 2
+            source: cozyBtn.visible ? Qt.resolvedUrl("../../../assets/classic/" + cozyBtn.medallionSprite) : ""
+            sourceSize: Qt.size(38, 38)
+            smooth: false
+            mipmap: false
+            asynchronous: true
+        }
+
+        // Gentle idle breathing bob for the resting studio cat
+        Timer {
+            interval: 1300
+            repeat: true
+            running: cozyBtn.visible && !cozyBtn.awake && !Motion.still && !Shell.locked && !Idle.active
+            onRunningChanged: if (!running)
+                cozyBtn.breathe = false
+            onTriggered: cozyBtn.breathe = !cozyBtn.breathe
         }
 
         MouseArea {
@@ -138,6 +151,8 @@ Item {
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
+            onEntered: if (!Motion.still && !root.open)
+                cozyGlintAnim.restart()
             onClicked: Shell.toggleStart(root.screenName)
         }
     }

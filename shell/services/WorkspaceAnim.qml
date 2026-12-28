@@ -23,6 +23,12 @@ Singleton {
     // `fx` is the shader's mode (shaders/ws_transition.frag), `ms` its length at speed 1
     readonly property var styles: [
         {
+            "id": "classic",
+            "niri": "classic",
+            "label": I18n.t("Классик · Пиксельная мозаика", "Classic · Pixel Mosaic"),
+            "hint": I18n.t("волна 16px пиксельных плиток перелистывает столы с тёплым латунно-аметистовым бликом (шейдер Umbriel, 240 мс)", "a directional wave of 16px pixel mosaic tiles flips desks with a warm brass & amethyst glint (native Umbriel shader, 240 ms)")
+        },
+        {
             "id": "burn",
             "niri": "burn",
             "label": I18n.t("Договор сгорает", "Burning contract"),

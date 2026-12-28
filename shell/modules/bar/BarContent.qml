@@ -193,17 +193,75 @@ Item {
         // the middle (they slide there and back); the lyrics then take the room on the left
         readonly property bool centered: Config.bar.taskbarAlign === "center"
 
-        // Classic: soft translucent grouping well behind the right-side tray and clock
-        Rectangle {
-            visible: !Theme.relic && !Theme.mephisto && !Theme.zine && !root.hellInk && right.visible && right.width > 0
-            x: right.x - Theme.u * 2
+        // Classic dark: recessed 16-bit studio tray bay behind right-side utility & status icons
+        // (stops cleanly before the recessed LCD clock and ShowDesktop strip)
+        Item {
+            id: classicTrayBay
+            readonly property bool classicDark: !Theme.relic && !Theme.mephisto && !Theme.zine && !root.hellInk && Theme.dark
+            readonly property real padLeft: Theme.u * 2
+            readonly property real padRight: Math.min(Theme.u * 2, Math.max(Theme.u, Math.floor(right.gap / 2)))
+            readonly property real spanStart: {
+                if (!classicDark || !right.visible || right.width <= 0)
+                    return -1;
+                let a = Infinity;
+                for (const c of right.children) {
+                    if (c.wid === undefined || c.wid === "clock" || c.wid === "showdesk" || !c.visible || c.width <= 0)
+                        continue;
+                    a = Math.min(a, c.x);
+                }
+                return a < Infinity ? a : -1;
+            }
+            readonly property real spanEnd: {
+                if (!classicDark || !right.visible || right.width <= 0)
+                    return -1;
+                let b = -Infinity;
+                for (const c of right.children) {
+                    if (c.wid === undefined || c.wid === "clock" || c.wid === "showdesk" || !c.visible || c.width <= 0)
+                        continue;
+                    b = Math.max(b, c.x + c.width);
+                }
+                return b > -Infinity ? b : -1;
+            }
+            visible: classicDark && spanStart >= 0 && spanEnd > spanStart
+            x: Math.round(right.x + spanStart - padLeft)
             anchors.verticalCenter: right.verticalCenter
-            width: right.width + Theme.u * 4
+            width: Math.round((spanEnd - spanStart) + padLeft + padRight)
             height: root.itemHeight + Theme.u
-            color: Qt.alpha(Theme.sunken, 0.42)
-            border.width: Math.max(1, Theme.u / 2)
-            border.color: Qt.alpha(Theme.text, 0.08)
             z: -1
+
+            Rectangle {
+                color: Theme.mix(Theme.sunken, "#000000", 0.24)
+                anchors {
+                    fill: parent
+                    margins: 1
+                }
+            }
+            BorderImage {
+                anchors.fill: parent
+                source: parent.visible ? Qt.resolvedUrl("../../assets/classic/input_frame.png") : ""
+                horizontalTileMode: BorderImage.Stretch
+                verticalTileMode: BorderImage.Stretch
+                smooth: false
+                asynchronous: true
+                border {
+                    left: 4
+                    right: 4
+                    top: 4
+                    bottom: 4
+                }
+            }
+            Rectangle {
+                height: 1
+                color: Qt.rgba(0, 0, 0, 0.32)
+                anchors {
+                    left: parent.left
+                    right: parent.right
+                    top: parent.top
+                    leftMargin: 3
+                    rightMargin: 3
+                    topMargin: 2
+                }
+            }
         }
         // Recessed Sanctum obsidian-and-bronze system tray well behind right-side indicators
         Rectangle {

@@ -17,6 +17,7 @@ sysfs, ping and scripts/gear.py.
 """
 import argparse
 import base64
+import fcntl
 import glob
 import hashlib
 import json
@@ -434,7 +435,7 @@ def draw(colors, hell):
         head = ("⛧ " + what) if what else "⛧ MephistoOS"
         mark, rest = "⛧", head[1:]
     else:
-        mark, rest = "♥", " %s on %s" % (user, host)
+        mark, rest = "✦", " %s on %s" % (user, host)
     shown = mark + rest
     left = max(0, (W - 4 - len(shown)) // 2)
     right = max(0, W - 4 - len(shown) - left)
@@ -487,20 +488,39 @@ def cache_path(colors, hell):
 
 def screen_lines(colors, hell):
     path = cache_path(colors, hell)
+    lock_path = path.with_suffix(".lock")
     try:
         data = json.loads(path.read_text())
         if isinstance(data.get("lines"), list) and len(data["lines"]) == LINES and time.time() - float(data.get("t", 0)) < CACHE_TTL:
             return data["lines"]
     except (OSError, ValueError, TypeError):
         pass
-    lines = draw(colors, hell)
+    # Serialize parallel fastfetch command workers so only 1 process collects readings instead of 30
+    lock_fh = None
     try:
-        tmp = path.with_name(path.name + ".%d.tmp" % os.getpid())
-        tmp.write_text(json.dumps({"t": time.time(), "lines": lines}, ensure_ascii=False))
-        os.replace(tmp, path)
-    except OSError:
-        pass
-    return lines
+        lock_fh = open(lock_path, "w")
+        fcntl.flock(lock_fh.fileno(), fcntl.LOCK_EX)
+        try:
+            data = json.loads(path.read_text())
+            if isinstance(data.get("lines"), list) and len(data["lines"]) == LINES and time.time() - float(data.get("t", 0)) < CACHE_TTL:
+                return data["lines"]
+        except (OSError, ValueError, TypeError):
+            pass
+        lines = draw(colors, hell)
+        try:
+            tmp = path.with_name(path.name + ".%d.tmp" % os.getpid())
+            tmp.write_text(json.dumps({"t": time.time(), "lines": lines}, ensure_ascii=False))
+            os.replace(tmp, path)
+        except OSError:
+            pass
+        return lines
+    finally:
+        if lock_fh is not None:
+            try:
+                fcntl.flock(lock_fh.fileno(), fcntl.LOCK_UN)
+                lock_fh.close()
+            except OSError:
+                pass
 
 
 def main():

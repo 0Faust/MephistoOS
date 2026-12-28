@@ -96,17 +96,15 @@ Loader {
         return true;
     }
 
-    // Classic dark: a thin seam before the tray keys and before the clock
+    // Classic dark: a thin engraved seam inside the recessed studio tray bay before the system tray
     readonly property bool classicSeparator: {
-        if (!root.bar || !root.bar.pixelBar || !root.section || (root.wid !== "tray" && root.wid !== "clock"))
+        if (!root.bar || !root.bar.pixelBar || !root.section || root.wid !== "tray")
             return false;
         const ids = root.section.ids || [];
         const i = ids.indexOf(root.wid);
         if (i <= 0)
             return false;
-        if (root.wid === "clock")
-            return true;
-        return ids.slice(0, i).some(id => id === "aiGroup" || (id === "media" && Config.bar.showMedia && !!Lyrics.player && Lyrics.title !== ""));
+        return ids.slice(0, i).some(id => id === "aiGroup" || id === "more" || id.startsWith("plugin:") || (id === "media" && Config.bar.showMedia && !!Lyrics.player && Lyrics.title !== ""));
     }
     // Classic 2px engraved pixel groove (dark recess + soft light catchlight)
     Item {

@@ -75,7 +75,7 @@ end
 MARK = "// MephistoOS fastfetch style:"
 # the config the dotfiles shipped before the styles: ours to replace
 SHIPPED = "NEEDY GIRL OVERDOSE: KAngel's winged heart"
-STYLES = ("compact", "angel", "helper", "receipt", "passport", "scroll", "bios", "stream", "window", "panels", "mini")
+STYLES = ("classic", "compact", "angel", "helper", "receipt", "passport", "scroll", "bios", "stream", "window", "panels", "mini")
 PANELS_HEIGHT = 30      # the lines the panels style's boxes take (scripts/fastfetch_panels.py)
 # the styles printed on a sheet the logo draws (paper_picture): fastfetch writes onto it
 PAPERS = ("receipt", "scroll", "bios")
@@ -349,12 +349,57 @@ def paper_picture(style, emblem_rows, emblem_pal, colors, hell, lang, text_rows,
 
 
 
+def png_half_blocks(png_path):
+    """Render an RGBA pixel-art PNG into crisp 24-bit TrueColor ANSI half-block lines."""
+    try:
+        from PIL import Image
+    except ImportError:
+        return None
+    if not png_path.is_file():
+        return None
+    im = Image.open(png_path).convert("RGBA")
+    w, h = im.size
+    lines = []
+    for y in range(0, h, 2):
+        row = []
+        for x in range(w):
+            tr, tg, tb, ta = im.getpixel((x, y))
+            if y + 1 < h:
+                br, bg, bb, ba = im.getpixel((x, y + 1))
+            else:
+                br, bg, bb, ba = 0, 0, 0, 0
+            top_on = ta >= 120
+            bot_on = ba >= 120
+            if not top_on and not bot_on:
+                row.append(" ")
+            elif top_on and bot_on:
+                row.append("\x1b[38;2;%d;%d;%d;48;2;%d;%d;%dm▀\x1b[0m" % (tr, tg, tb, br, bg, bb))
+            elif top_on:
+                row.append("\x1b[38;2;%d;%d;%dm▀\x1b[0m" % (tr, tg, tb))
+            else:
+                row.append("\x1b[38;2;%d;%d;%dm▄\x1b[0m" % (br, bg, bb))
+        lines.append("".join(row))
+    return lines, w, len(lines)
+
+
 def picture(style, emblem_rows, emblem_pal, colors, hell, emblem=""):
     """the logo file's text, width and height for this style, and what moves in it ({"layers",
     "texts"}, positions in the logo) — None: no picture"""
     if style == "mini" or style in PAPERS:
         return None
     accent, title = colors.get("accent", "#ff6fb0"), colors.get("accent2", "#c9b6ff")
+    if style == "classic":
+        medallion = HERE.parent / "assets" / "classic" / "start_medallion_hover.png"
+        rendered = png_half_blocks(medallion)
+        if rendered:
+            art, w, h = rendered
+            brass = "#f0c45e"
+            cap = fg(brass, True) + centred("✦  MephistoOS · Classic  ☾", w) + "\x1b[0m"
+            out = art + [cap]
+            return "\n".join(out) + "\n", w, len(out), {"layers": [], "texts": []}
+        pal = (hell or {}).get("palette") or emblem_pal
+        art, w = half_blocks(scaled(emblem_rows, 2), pal)
+        return logo_text(art, w, [])[:3] + ({"layers": [], "texts": []},)
     if style == "panels":
         # the emblem at twice the size; config() centres it on the boxes' height
         pal = (hell or {}).get("palette") or emblem_pal
@@ -732,7 +777,35 @@ def modules(style, colors, hell):
                 {"type": "custom", "format": bold + tr(lang, "DEL — SETUP, F1 — продолжить", "DEL: SETUP, F1: continue")}]
         return mods
 
-    # compact
+    # compact / classic
+    if style == "classic":
+        brass = "#f0c45e"
+        amethyst = "#b89ec9"
+        cream = colors.get("text", "#f5efe6")
+        lang = colors.get("lang") or (hell or {}).get("lang") or "ru"
+        sys_hdr = tr(lang, "Система", "System")
+        hw_hdr = tr(lang, "Железо", "Hardware")
+        swatches = " ".join("{#%s}██{#}" % sgr(c) for c in ("#1e1928", "#593e6e", amethyst, accent, brass, "#ffe8a6", cream))
+        return [
+            {"type": "title", "format": "{#%s}✦ {#}{#%s}{user-name}{#}{#%s}@{#}{#%s}{host-name}{#}" % (sgr(brass, True), sgr(cream, True), sgr(dim), sgr(accent, True))},
+            {"type": "custom", "format": "{#%s}╭─ ✦ %s %s{#}" % (sgr(brass), sys_hdr, "─" * max(4, 30 - len(sys_hdr)))},
+            {"type": "os", "key": "│ ⌂ os", "format": "{pretty-name}"},
+            {"type": "kernel", "key": "│ ⚙ kernel", "format": "{release}"},
+            {"type": "wm", "key": "│ ▣ wm", "format": "{pretty-name}"},
+            {"type": "shell", "key": "│ ❯ shell", "format": "{pretty-name} {version}"},
+            {"type": "terminal", "key": "│ ▭ term", "format": "{pretty-name}"},
+            {"type": "packages", "key": "│ ◆ pkgs", "format": PKGS},
+            {"type": "uptime", "key": "│ ◷ uptime", "format": UPTIME},
+            {"type": "custom", "format": "{#%s}├─ ☾ %s %s{#}" % (sgr(brass), hw_hdr, "─" * max(4, 30 - len(hw_hdr)))},
+            {"type": "cpu", "key": "│ ✧ cpu", "format": CPU},
+            {"type": "gpu", "key": "│ ▤ gpu", "format": GPU},
+            {"type": "memory", "key": "│ ▦ ram", "format": "{used} / {total} ({percentage})"},
+            {"type": "display", "key": "│ ◍ display", "format": "{width}x{height} @ {refresh-rate}Hz"},
+            {"type": "disk", "key": "│ ◉ disk", "folders": "/", "format": "{size-used} / {size-total} ({size-percentage})"},
+            {"type": "custom", "format": "{#%s}╰%s{#}" % (sgr(brass), "─" * 35)},
+            {"type": "custom", "format": "  " + swatches},
+        ]
+
     mods = [{"type": "title", "format": "{#%s}{user-name}{#}@{#%s}{host-name}{#}" % (sgr(title, True), sgr(title, True))}] + circle + [
         {"type": "os", "key": "os", "format": "{pretty-name}"},
         {"type": "kernel", "key": "kernel", "format": "{release}"},

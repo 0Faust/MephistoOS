@@ -227,6 +227,18 @@ Item {
                 topMargin: 1
             }
         }
+        // Cozy active/open flat button bottom accent LED pip (matches active cartridge task slot)
+        Rectangle {
+            visible: root.cozyFramedActive && !mouse.pressed
+            width: Math.max(Theme.u * 4, Math.min(parent.width - Theme.u * 4, Theme.u * 7))
+            height: 2
+            color: root.tint
+            anchors {
+                horizontalCenter: parent.horizontalCenter
+                bottom: parent.bottom
+                bottomMargin: 1
+            }
+        }
     }
 
     P5Slant {

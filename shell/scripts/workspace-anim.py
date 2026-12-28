@@ -22,6 +22,7 @@ PRESETS = {
     "dash": (460, "ease-out-quint"),
     "snap": (170, "ease-out-expo"),
     "spring": (320, "spring"),
+    "classic": (240, "ease-out-cubic"),
     "burn": (300, "ease-out-cubic"),
     "instant": None,
 }
@@ -40,6 +41,8 @@ def read_state() -> dict:
     curve = str(ws.get("curve", "ease-out-cubic"))
     style = str(ws.get("style", "slide"))
     effect = str(ws.get("effect", ""))
+    if style == "reveal" and effect == "classic_ws_switch":
+        return {"preset": "classic", "routed": False, "slowdown": 1.0, "speed": round(240 / max(1, ms), 2), "ms": ms}
     if style == "reveal" and effect == "mephisto_burn":
         return {"preset": "burn", "routed": False, "slowdown": 1.0, "speed": round(300 / max(1, ms), 2), "ms": ms}
     preset = "custom"
@@ -60,6 +63,9 @@ def apply_preset(preset: str, speed: float) -> str:
     spec = PRESETS[preset]
     if spec is None:
         updates: dict[str, object] = {"enabled": False, "style": "slide", "effect": None}
+    elif preset == "classic":
+        ms = max(140, min(420, round(spec[0] / clamp_speed(speed))))
+        updates = {"enabled": True, "style": "reveal", "effect": "classic_ws_switch", "duration_ms": ms, "curve": spec[1]}
     elif preset == "burn":
         ms = max(180, min(450, round(spec[0] / clamp_speed(speed))))
         updates = {"enabled": True, "style": "reveal", "effect": "mephisto_burn", "duration_ms": ms, "curve": spec[1]}
@@ -69,7 +75,14 @@ def apply_preset(preset: str, speed: float) -> str:
         ms = max(40, round(spec[0] / clamp_speed(speed)))
         updates = {"enabled": True, "style": "slide", "effect": None, "duration_ms": ms, "curve": spec[1]}
     text = TARGET.read_text(encoding="utf-8") if TARGET.exists() else ""
-    updated = toml_txn.upsert_section_keys(text, "animation.workspaces", updates)
+    updated = text
+    if preset == "classic":
+        updated = toml_txn.upsert_section_keys(
+            updated,
+            "effects.preset.classic_ws_switch",
+            {"kind": "animation", "shader": "shaders/classic_ws_switch/shader.glsl", "palette": True},
+        )
+    updated = toml_txn.upsert_section_keys(updated, "animation.workspaces", updates)
     if updated == text:
         return "Unchanged"
     res = toml_txn.apply_config(TARGET, updated)
