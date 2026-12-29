@@ -660,15 +660,15 @@ Item {
         }
     }
 
-    // 1.5. Built-in Main Center CRT Monitor Screen (698..868, 450..576 in 1344x756 art)
-    // Recessed curved green-phosphor CRT glass with inner bezel shadow, radial glow, and glass sheen
+    // 1.5. Built-in Main Center CRT Monitor Screen (704..864, 454..572 in 1344x756 art)
+    // Draws crisp phosphor UI directly onto the artist-drawn clean curved CRT glass (matches SYS.MON!)
     Canvas {
         id: mainCrtCanvas
         visible: root.monitorOn
-        x: Math.round(((698.0 / 1344.0) - root.coverOffset.x) * root.artScaleX)
-        y: Math.round(((450.0 / 756.0) - root.coverOffset.y) * root.artScaleY)
-        width: Math.round((170.0 / 1344.0) * root.artScaleX)
-        height: Math.round((126.0 / 756.0) * root.artScaleY)
+        x: Math.round(((704.0 / 1344.0) - root.coverOffset.x) * root.artScaleX)
+        y: Math.round(((454.0 / 756.0) - root.coverOffset.y) * root.artScaleY)
+        width: Math.round((160.0 / 1344.0) * root.artScaleX)
+        height: Math.round((118.0 / 756.0) * root.artScaleY)
         smooth: false
         onVisibleChanged: if (visible) requestPaint()
         onWidthChanged: if (visible) requestPaint()
@@ -677,41 +677,9 @@ Item {
             const ctx = getContext("2d");
             ctx.clearRect(0, 0, width, height);
 
-            // Clip to curved CRT glass silhouette so it sits naturally behind the painted bezel
-            const r = Math.max(6, Math.round(Math.min(width, height) * 0.065));
-            ctx.save();
-            ctx.beginPath();
-            ctx.moveTo(r, 0);
-            ctx.lineTo(width - r, 0);
-            ctx.quadraticCurveTo(width, 0, width, r);
-            ctx.lineTo(width, height - r);
-            ctx.quadraticCurveTo(width, height, width - r, height);
-            ctx.lineTo(r, height);
-            ctx.quadraticCurveTo(0, height, 0, height - r);
-            ctx.lineTo(0, r);
-            ctx.quadraticCurveTo(0, 0, r, 0);
-            ctx.closePath();
-            ctx.clip();
-
-            // Natural radial CRT phosphor glass gradient (matches right PVM tube depth & warmth)
-            const grad = ctx.createRadialGradient(width * 0.5, height * 0.48, Math.min(width, height) * 0.08, width * 0.5, height * 0.5, Math.max(width, height) * 0.68);
-            grad.addColorStop(0.0, "#162923");
-            grad.addColorStop(0.68, "#101e1a");
-            grad.addColorStop(1.0, "#09110f");
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, width, height);
-
-            // Subtle curved CRT glass highlight along upper dome (matches right PVM glass reflection)
-            const sheen = ctx.createLinearGradient(0, 0, 0, height * 0.34);
-            sheen.addColorStop(0.0, "rgba(180, 225, 205, 0.085)");
-            sheen.addColorStop(0.55, "rgba(180, 225, 205, 0.025)");
-            sheen.addColorStop(1.0, "rgba(180, 225, 205, 0.0)");
-            ctx.fillStyle = sheen;
-            ctx.fillRect(0, 0, width, height * 0.34);
-
             const gridW = 84;
             const gridH = 58;
-            const s = Math.max(2, Math.floor(Math.min((width - 14) / gridW, (height - 14) / gridH)));
+            const s = Math.max(2, Math.floor(Math.min((width - 10) / gridW, (height - 10) / gridH)));
             const ox = Math.floor((width - gridW * s) / 2);
             const oy = Math.floor((height - gridH * s) / 2);
 
@@ -725,24 +693,24 @@ Item {
                 const netTxt = Wifi.connected ? ("WIFI " + Math.round(Wifi.strength * 100) + "%") : (Wifi.wiredDevice ? "ETH OK" : (netOk ? "ONLINE" : "OFFLINE"));
                 const volTxt = Audio.muted ? "MUTE" : (Math.round(Math.max(0, Math.min(1.5, Audio.volume)) * 100) + "%");
 
-                // Header bar (softened vintage phosphor palette matching SYS.MON's luminance)
-                root.drawPxText(ctx, "MEPH.OS", ox + 2 * s, oy + 2 * s, "#6eb88d", s);
+                // Header bar (vintage phosphor palette matching SYS.MON's luminance)
+                root.drawPxText(ctx, "MEPH.OS", ox + 2 * s, oy + 2 * s, "#72be92", s);
                 const wsTxt = "WS " + wsNum + " 1/3";
                 root.drawPxText(ctx, wsTxt, ox + (gridW - root.pxTextWidth(wsTxt) - 2) * s, oy + 2 * s, "#528a6b", s);
                 ctx.fillStyle = "#1d352c";
                 ctx.fillRect(ox + 2 * s, oy + 9 * s, (gridW - 4) * s, s);
 
                 // Clean live terminal readout rows
-                root.drawPxText(ctx, "> APP " + appName, ox + 2 * s, oy + 13 * s, "#9cd6b2", s);
-                root.drawPxText(ctx, "> WIN " + winCount + " OPEN", ox + 2 * s, oy + 22 * s, "#68ad84", s);
-                root.drawPxText(ctx, "> NET " + netTxt, ox + 2 * s, oy + 31 * s, "#68ad84", s);
-                root.drawPxText(ctx, "> VOL " + volTxt, ox + 2 * s, oy + 40 * s, "#68ad84", s);
+                root.drawPxText(ctx, "> APP " + appName, ox + 2 * s, oy + 13 * s, "#a4dcb9", s);
+                root.drawPxText(ctx, "> WIN " + winCount + " OPEN", ox + 2 * s, oy + 22 * s, "#6cb289", s);
+                root.drawPxText(ctx, "> NET " + netTxt, ox + 2 * s, oy + 31 * s, "#6cb289", s);
+                root.drawPxText(ctx, "> VOL " + volTxt, ox + 2 * s, oy + 40 * s, "#6cb289", s);
 
                 // Blinking phosphor prompt at bottom
                 const py = oy + 50 * s;
-                root.drawPxText(ctx, ">", ox + 2 * s, py, "#7ec99b", s);
+                root.drawPxText(ctx, ">", ox + 2 * s, py, "#82ce9f", s);
                 if (root.cursorOn) {
-                    ctx.fillStyle = "#7ec99b";
+                    ctx.fillStyle = "#82ce9f";
                     ctx.fillRect(ox + 7 * s, py, 4 * s, 5 * s);
                 }
             } else if (root.mainMode === "timer") {
@@ -754,7 +722,7 @@ Item {
                 const prog = it ? Math.max(0, Math.min(1, 1.0 - leftSec / Math.max(1, totalSec))) : 0;
 
                 const hdr = !it ? "TIMER" : isRest ? "REST" : "FOCUS";
-                const hdrCol = isRest ? "#7ec99b" : "#dfb462";
+                const hdrCol = isRest ? "#82ce9f" : "#dfb462";
                 root.drawPxText(ctx, hdr, ox + 2 * s, oy + 2 * s, hdrCol, s);
                 root.drawPxText(ctx, "3/3", ox + (gridW - root.pxTextWidth("3/3") - 2) * s, oy + 2 * s, "#528a6b", s);
                 ctx.fillStyle = "#1d352c";
@@ -782,14 +750,14 @@ Item {
             } else {
                 // MEDIA mode: NOW.PLAY + title + 10-bar green phosphor spectrum + progress
                 const isPlay = Lyrics.playing;
-                root.drawPxText(ctx, isPlay ? "NOW.PLAY" : "MEDIA", ox + 2 * s, oy + 2 * s, isPlay ? "#7ec99b" : "#dfb462", s);
+                root.drawPxText(ctx, isPlay ? "NOW.PLAY" : "MEDIA", ox + 2 * s, oy + 2 * s, isPlay ? "#82ce9f" : "#dfb462", s);
                 root.drawPxText(ctx, "2/3", ox + (gridW - root.pxTextWidth("2/3") - 2) * s, oy + 2 * s, "#528a6b", s);
                 ctx.fillStyle = "#1d352c";
                 ctx.fillRect(ox + 2 * s, oy + 9 * s, (gridW - 4) * s, s);
 
                 const rawTitle = root.sanitizePx(Lyrics.title || Lyrics.artist, 15);
                 const tLine = rawTitle !== "" ? rawTitle : (isPlay ? "AUDIO STREAM" : "NO MEDIA");
-                root.drawPxText(ctx, tLine, ox + 2 * s, oy + 13 * s, "#9cd6b2", s);
+                root.drawPxText(ctx, tLine, ox + 2 * s, oy + 13 * s, "#a4dcb9", s);
 
                 // 10-bar green phosphor spectrum
                 const bars = 10;
@@ -801,7 +769,7 @@ Item {
                     const hUnits = Math.max(2, Math.min(maxH, Math.round(lvl * wave * maxH)));
                     const bx = ox + (4 + b * 8) * s;
                     for (let seg = 0; seg < hUnits; seg += 2) {
-                        ctx.fillStyle = seg >= 14 ? "#dfb462" : seg >= 8 ? "#7ec99b" : "#448f68";
+                        ctx.fillStyle = seg >= 14 ? "#dfb462" : seg >= 8 ? "#82ce9f" : "#448f68";
                         ctx.fillRect(bx, barBaseY - (seg + 2) * s, 6 * s, s * 1.5);
                     }
                 }
@@ -811,43 +779,16 @@ Item {
                 const pBarW = (gridW - 4) * s;
                 ctx.fillStyle = "#182e25";
                 ctx.fillRect(ox + 2 * s, oy + 49 * s, pBarW, 4 * s);
-                ctx.fillStyle = "#6eb88d";
+                ctx.fillStyle = "#72be92";
                 ctx.fillRect(ox + 2 * s, oy + 49 * s, Math.round(pBarW * prog), 4 * s);
             }
 
-            // Subtle CRT scanlines across the phosphor glass
+            // Subtle CRT scanlines across the glass (matches SYS.MON)
             ctx.fillStyle = "#000000";
-            ctx.globalAlpha = 0.18;
+            ctx.globalAlpha = 0.16;
             for (let sy = 0; sy < height; sy += Math.max(3, s * 2))
                 ctx.fillRect(0, sy, width, 1);
             ctx.globalAlpha = 1.0;
-
-            // Deep recessed inner bezel shadow (top & left heavier, bottom/right softer) so glass sits INSIDE the monitor
-            const topSh = ctx.createLinearGradient(0, 0, 0, 14);
-            topSh.addColorStop(0.0, "rgba(0, 0, 0, 0.62)");
-            topSh.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
-            ctx.fillStyle = topSh;
-            ctx.fillRect(0, 0, width, 14);
-
-            const botSh = ctx.createLinearGradient(0, height - 10, 0, height);
-            botSh.addColorStop(0.0, "rgba(0, 0, 0, 0.0)");
-            botSh.addColorStop(1.0, "rgba(0, 0, 0, 0.45)");
-            ctx.fillStyle = botSh;
-            ctx.fillRect(0, height - 10, width, 10);
-
-            const leftSh = ctx.createLinearGradient(0, 0, 12, 0);
-            leftSh.addColorStop(0.0, "rgba(0, 0, 0, 0.52)");
-            leftSh.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
-            ctx.fillStyle = leftSh;
-            ctx.fillRect(0, 0, 12, height);
-
-            const rightSh = ctx.createLinearGradient(width - 12, 0, width, 0);
-            rightSh.addColorStop(0.0, "rgba(0, 0, 0, 0.0)");
-            rightSh.addColorStop(1.0, "rgba(0, 0, 0, 0.45)");
-            ctx.fillStyle = rightSh;
-            ctx.fillRect(width - 12, 0, 12, height);
-
-            ctx.restore();
         }
     }
 

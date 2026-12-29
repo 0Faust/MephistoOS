@@ -1466,34 +1466,53 @@ PanelWindow {
                         anchors.leftMargin: win.u * 3
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: win.u * 3
-                        // Classic Studio full-body 32-bit purple tabby cat in expanded header (GPU sprite sheet, click to pet!)
-                        Item {
+                        // Classic Studio compact Hi-Fi cassette deck badge in expanded header
+                        Canvas {
+                            id: studioHdrDeck
+                            property int spinStep: Lyrics.playing ? win.studioAnimStep : 0
                             visible: win.studioCard
                             anchors.verticalCenter: parent.verticalCenter
                             width: 34
-                            height: 21
-                            Image {
-                                readonly property bool hdrHappy: win.studioCardPet || hdrCatHov.hovered
-                                readonly property string sheetFile: hdrHappy ? "halo_cat_happy_sheet.png" : win.studioCatSheet
-                                readonly property int fCount: hdrHappy ? 4 : win.studioCatFrames
-                                readonly property int fIdx: hdrHappy ? (win.studioAnimStep % 4) : win.studioCatFrame
-                                anchors.fill: parent
-                                source: parent.visible ? Qt.resolvedUrl("../../assets/classic/" + sheetFile) : ""
-                                sourceSize: Qt.size(68 * fCount, 42)
-                                sourceClipRect: Qt.rect(fIdx * 68, 0, 68, 42)
-                                fillMode: Image.Stretch
-                                smooth: false
-                                mipmap: false
-                                asynchronous: true
-                            }
-                            HoverHandler {
-                                id: hdrCatHov
-                                cursorShape: Qt.PointingHandCursor
-                            }
-                            TapHandler {
-                                onTapped: {
-                                    win.studioCardPet = true;
-                                    studioPetTimer.restart();
+                            height: 20
+                            smooth: false
+                            onVisibleChanged: if (visible) requestPaint()
+                            onSpinStepChanged: if (visible) requestPaint()
+                            onPaint: {
+                                const ctx = getContext("2d");
+                                ctx.clearRect(0, 0, width, height);
+                                // Dark recessed VFD window
+                                ctx.fillStyle = "#0e1516";
+                                ctx.fillRect(0, 0, width, height);
+                                ctx.strokeStyle = "#3a3248";
+                                ctx.lineWidth = 1;
+                                ctx.strokeRect(0.5, 0.5, width - 1, height - 1);
+                                // Mini cassette shell
+                                ctx.fillStyle = "#262230";
+                                ctx.fillRect(4, 3, 26, 14);
+                                ctx.strokeStyle = "#524864";
+                                ctx.strokeRect(4.5, 3.5, 25, 13);
+                                // Amber top label strip
+                                ctx.fillStyle = Lyrics.playing ? "#e2b25c" : "#8c6d3e";
+                                ctx.fillRect(6, 5, 22, 2);
+                                // Tape window
+                                ctx.fillStyle = "#101618";
+                                ctx.fillRect(7, 8, 20, 6);
+                                // Two rotating reels
+                                const rxs = [11, 23];
+                                const diag = (studioHdrDeck.spinStep % 2) === 1;
+                                for (let i = 0; i < 2; i++) {
+                                    const rx = rxs[i], ry = 11;
+                                    ctx.fillStyle = "#c8984c";
+                                    ctx.fillRect(rx - 2, ry - 2, 5, 5);
+                                    ctx.fillStyle = "#101618";
+                                    ctx.fillRect(rx - 1, ry - 1, 3, 3);
+                                    ctx.fillStyle = Lyrics.playing ? "#f2d896" : "#a07e46";
+                                    if (diag) {
+                                        ctx.fillRect(rx - 1, ry - 1, 1, 1);
+                                        ctx.fillRect(rx + 1, ry + 1, 1, 1);
+                                    } else {
+                                        ctx.fillRect(rx, ry - 1, 1, 3);
+                                    }
                                 }
                             }
                         }
@@ -1858,28 +1877,111 @@ PanelWindow {
                     Item {
                         id: restMid
                         // the demon hangs here: as wide as it, so the clock and the weather clear its face
-                        width: win.mephistoPlaque ? win.mephistoDemonW : win.studioPlaque && win.restCat ? 46 : (win.restCat ? restSprite.width : restArc.width)
-                        height: win.mephistoPlaque ? 28 : win.studioPlaque && win.restCat ? 28 : (win.restCat ? restSprite.height : restArc.height)
+                        width: win.mephistoPlaque ? win.mephistoDemonW : win.studioPlaque ? 66 : (win.restCat ? restSprite.width : restArc.width)
+                        height: win.mephistoPlaque ? 28 : win.studioPlaque ? 24 : (win.restCat ? restSprite.height : restArc.height)
                         x: win.mephistoPlaque ? pillContent.mephistoDemonL : (restRow.inRow ? (parent.width - restRow.implicitWidth) / 2 + restRow.leftW : (parent.width - width) / 2)
                         anchors.verticalCenter: parent.verticalCenter
                         Arc {
                             id: restArc
-                            visible: !win.restCat && !win.mephistoPlaque
+                            visible: !win.restCat && !win.mephistoPlaque && !win.studioPlaque
                             cols: 18
                         }
-                        // Classic Studio full-body 32-bit Hi-Bit purple tabby cat mascot (GPU sprite sheet)
-                        Image {
-                            visible: win.restCat && win.studioPlaque
+                        // Classic Studio Retro Hi-Fi Cassette Deck & Stereo VFD Peak Meter
+                        Canvas {
+                            id: studioVfdDeck
+                            property int deckStep: Lyrics.playing ? win.studioAnimStep : 0
+                            property real bassLvl: Lyrics.playing ? Bass.level : 0
+                            visible: win.studioPlaque
                             anchors.centerIn: parent
-                            width: 46
-                            height: 28
-                            source: visible ? Qt.resolvedUrl("../../assets/classic/" + win.studioCatSheet) : ""
-                            sourceSize: Qt.size(68 * win.studioCatFrames, 42)
-                            sourceClipRect: Qt.rect(win.studioCatFrame * 68, 0, 68, 42)
-                            fillMode: Image.Stretch
+                            width: 66
+                            height: 24
                             smooth: false
-                            mipmap: false
-                            asynchronous: true
+                            onVisibleChanged: if (visible) requestPaint()
+                            onDeckStepChanged: if (visible) requestPaint()
+                            onBassLvlChanged: if (visible) requestPaint()
+                            onPaint: {
+                                const ctx = getContext("2d");
+                                ctx.clearRect(0, 0, width, height);
+
+                                // Recessed dark VFD phosphor display glass
+                                ctx.fillStyle = "#0b1214";
+                                ctx.fillRect(0, 0, width, height);
+                                ctx.fillStyle = "#06090b";
+                                ctx.fillRect(0, 0, width, 1);
+                                ctx.fillRect(0, 0, 1, height);
+                                ctx.fillStyle = "#342d42";
+                                ctx.fillRect(0, height - 1, width, 1);
+                                ctx.fillRect(width - 1, 0, 1, height);
+
+                                // Subtle VFD horizontal scanlines
+                                ctx.fillStyle = "rgba(0, 0, 0, 0.25)";
+                                for (let sy = 2; sy < height - 1; sy += 3)
+                                    ctx.fillRect(1, sy, width - 2, 1);
+
+                                const playing = Lyrics.playing;
+                                const lvl = playing ? Math.max(0.25, studioVfdDeck.bassLvl) : 0.0;
+
+                                // Symmetrical stereo VFD peak meters (left: x=4..14, right: x=52..62)
+                                for (let side = 0; side < 2; side++) {
+                                    const bx = side === 0 ? 4 : 52;
+                                    const wave = playing ? (0.55 + 0.45 * Math.abs(Math.sin(studioVfdDeck.deckStep * 0.9 + side * 1.4))) : 0;
+                                    const lit = playing ? Math.max(1, Math.min(5, Math.round(lvl * wave * 5))) : 1;
+                                    for (let seg = 0; seg < 5; seg++) {
+                                        const sy = height - 4 - seg * 4;
+                                        const active = seg < lit;
+                                        if (!active) {
+                                            ctx.fillStyle = "#182226";
+                                        } else if (!playing) {
+                                            ctx.fillStyle = "#3e6e58";
+                                        } else if (seg === 4) {
+                                            ctx.fillStyle = "#e06c68";
+                                        } else if (seg >= 2) {
+                                            ctx.fillStyle = "#f2c46c";
+                                        } else {
+                                            ctx.fillStyle = "#72be92";
+                                        }
+                                        ctx.fillRect(bx, sy, 10, 2);
+                                    }
+                                }
+
+                                // Center mini retro cassette shell (x=18..48, y=4..20)
+                                ctx.fillStyle = "#221e2c";
+                                ctx.fillRect(18, 4, 30, 16);
+                                ctx.fillStyle = "#483f58";
+                                ctx.fillRect(18, 4, 30, 1);
+                                ctx.fillStyle = "#100d16";
+                                ctx.fillRect(18, 19, 30, 1);
+                                // Warm amber cassette label stripe
+                                ctx.fillStyle = playing ? "#e2b25c" : "#8e6e3f";
+                                ctx.fillRect(21, 6, 24, 2);
+                                // Dark transparent tape window
+                                ctx.fillStyle = "#0e1517";
+                                ctx.fillRect(21, 9, 24, 8);
+
+                                // Two crisp pixel cassette reels with rotating spokes
+                                const diag = playing && ((studioVfdDeck.deckStep % 2) === 1);
+                                const rxs = [26, 40];
+                                for (let i = 0; i < 2; i++) {
+                                    const rx = rxs[i], ry = 13;
+                                    // Outer tape spool ring
+                                    ctx.fillStyle = playing ? "#c8984c" : "#7c6038";
+                                    ctx.fillRect(rx - 2, ry - 2, 5, 5);
+                                    // Inner hub hole
+                                    ctx.fillStyle = "#0e1517";
+                                    ctx.fillRect(rx - 1, ry - 1, 3, 3);
+                                    // Rotating spoke highlight
+                                    ctx.fillStyle = playing ? "#f8e2a8" : "#a8844c";
+                                    if (diag) {
+                                        ctx.fillRect(rx - 1, ry - 1, 1, 1);
+                                        ctx.fillRect(rx + 1, ry + 1, 1, 1);
+                                    } else {
+                                        ctx.fillRect(rx, ry - 1, 1, 3);
+                                    }
+                                }
+                                // Tiny green/amber tape tension bridge between reels
+                                ctx.fillStyle = playing ? "#72be92" : "#2f473e";
+                                ctx.fillRect(31, 12, 4, 2);
+                            }
                         }
                         RestCat {
                             id: restSprite
