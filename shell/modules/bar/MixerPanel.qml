@@ -281,11 +281,23 @@ BarPopup {
                         required property var modelData
                         width: list.width
                         spacing: Theme.u
-                        PxText {
+                        Row {
                             width: parent.width
-                            elide: Text.ElideRight
-                            text: Audio.streamName(s.modelData)
-                            dim: true
+                            spacing: Theme.u * 2
+                            PxText {
+                                width: Audio.sinks.length > 1 ? parent.width - Theme.u * 38 : parent.width
+                                anchors.verticalCenter: parent.verticalCenter
+                                elide: Text.ElideRight
+                                text: Audio.streamName(s.modelData)
+                                dim: true
+                            }
+                            PxButton {
+                                visible: Audio.sinks.length > 1
+                                compact: true
+                                width: Theme.u * 36
+                                text: Audio.nodeName(Audio.sinks[Audio.streamSinkIndex(s.modelData)])
+                                onClicked: Audio.cycleStreamSink(s.modelData)
+                            }
                         }
                         Row {
                             width: parent.width

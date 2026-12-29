@@ -398,6 +398,21 @@ Item {
                                 size: Serp.px(16)
                                 color: root.tint
                             }
+                            SButton {
+                                visible: row.apps && Audio.sinks.length > 1
+                                implicitHeight: Serp.px(24)
+                                flat: false
+                                ground: Serp.surface1
+                                Layout.maximumWidth: Serp.px(130)
+                                onClicked: Audio.cycleStreamSink(row.n)
+                                SText {
+                                    text: Audio.nodeName(Audio.sinks[Audio.streamSinkIndex(row.n)])
+                                    size: Serp.px(10.5)
+                                    color: Serp.subtext1
+                                    elide: Text.ElideRight
+                                    width: Math.min(implicitWidth, Serp.px(116))
+                                }
+                            }
                         }
 
                         RowLayout {

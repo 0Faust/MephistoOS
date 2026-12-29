@@ -38,6 +38,8 @@ Item {
         if (w !== heldWifi) {
             Wifi.scanners += w ? 1 : -1;
             heldWifi = w;
+            if (w)
+                Wifi.refreshVpns();
         }
         if (b !== heldBt) {
             Bt.users += b ? 1 : -1;

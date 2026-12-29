@@ -45,141 +45,69 @@ Scope {
     readonly property var stepList: [
         {
             "id": "hello",
-            "icon": "heart",
-            "title": I18n.t("Привет ♡", "Hello ♡"),
-            "text": I18n.t("Несколько коротких вопросов — и можно работать. Всё, что выберешь, потом меняется в Настройках.", "A few short questions and you're ready. Everything you pick here can be changed in Settings later.")
+            "icon": "sparkle",
+            "short": I18n.t("Приветствие", "Welcome"),
+            "title": I18n.t("Добро пожаловать в MephistoOS", "Welcome to MephistoOS"),
+            "text": I18n.t("Выбери язык интерфейса и переходи к настройке — можно кликать по любым разделам слева.", "Choose your interface language and jump to any section in the left rail.")
         },
         {
-            "id": "from",
-            "icon": "monitor",
-            "title": I18n.t("Какой вид?", "Which look?"),
-            "text": I18n.t("Пиксельный MephistoOS или Golden Gate — как на Mac. Поменять можно в Настройках.", "The pixel MephistoOS or Golden Gate, like a Mac. Settings change it later.")
+            "id": "theme",
+            "icon": "palette",
+            "short": I18n.t("Стиль и тема", "Theme & style"),
+            "title": I18n.t("Стиль, палитра и анимации", "Theme, palette & motion"),
+            "text": I18n.t("Четыре фирменных стиля MephistoOS с мгновенным предпросмотром, режим день/ночь и интенсивность анимаций.", "Four signature MephistoOS themes with instant live preview, day/night mode, and animation level.")
         },
         {
-            "id": "screens",
-            "icon": "monitor",
-            // which one is the main (with more than one) and how each stands: turned on its side,
-            // upside down (SetupAssistant: screens)
-            "title": Shell.screens.length > 1 ? I18n.t("Экраны: какой главный и как стоят?", "Screens: which is the main one, and how do they stand?") : I18n.t("Как стоит монитор?", "How does the monitor stand?"),
-            "text": (Shell.screens.length > 1 ? I18n.t("На главном будут виджеты и заставка, на него Umbriel ставит фокус при входе. ", "The main one gets the widgets and the screensaver; Umbriel focuses it at login. ") : "") + I18n.t("Стоит вертикально или вверх ногами — поверни картинку. Частота: у монитора на 144 Гц и выше выбери самую большую — всё станет плавнее.", "Standing on its side or upside down? Turn the picture. Refresh rate: on a 144 Hz monitor or faster pick the highest, and everything gets smoother."),
-            "when": Shell.screens.length > 0
-        },
-        {
-            "id": "keyboard",
+            "id": "input",
             "icon": "keyboard",
-            "title": I18n.t("Раскладки клавиатуры", "Keyboard layouts"),
-            "text": I18n.t("На каких языках печатаешь и как между ними переключаться.", "The languages you type in, and how to switch between them."),
+            "short": I18n.t("Экран и ввод", "Display & input"),
+            "title": I18n.t("Экран, клавиатура и мышь", "Display, keyboard & mouse"),
+            "text": I18n.t("Ориентация и частота мониторов, раскладки клавиатуры, ускорение мыши и прокрутка.", "Monitor orientation & refresh rate, keyboard layouts, mouse speed, and scrolling."),
             "blocks": ["keyboard/keyboard-layouts"]
         },
         {
-            "id": "mouse",
-            "icon": "mouse",
-            "title": I18n.t("Мышь и тачпад", "Mouse and touchpad"),
-            "text": I18n.t("Как быстро бегает курсор и куда крутится прокрутка.", "How fast the pointer moves, and which way scrolling goes.")
-        },
-        {
-            "id": "windows",
+            "id": "workspace",
             "icon": "window",
-            "title": I18n.t("Как будут жить окна?", "How should windows work?"),
-            "text": I18n.t("Desktop — как в обычной системе: окна поверх друг друга, с заголовком и кнопками. Лента — окна встают слева направо, её листают, как страницы.", "Desktop, as on a usual system: windows over each other, with a title bar and buttons. The Strip: windows line up left to right, scrolled like pages."),
-            // Golden Gate is always Desktop (WindowConfig)
-            "when": Config.settingsUi.skin !== "goldengate"
-        },
-        {
-            "id": "look",
-            "icon": "palette",
-            "title": I18n.t("Светлая или тёмная?", "Light or dark?"),
-            "text": I18n.t("Можно и по времени суток: днём светлая, вечером тёмная.", "Or by the time of day: light in the day, dark in the evening.")
-        },
-        {
-            "id": "wallpaper",
-            "icon": "image",
-            "title": I18n.t("Обои", "Wallpaper"),
-            "text": I18n.t("Что будет на рабочем столе. Первые — обои этого релиза MephistoOS, днём и ночью под твою тему.", "What goes on your desktop. The first ones are this MephistoOS release's wallpapers, day or night to match your theme."),
-            "when": Wallpapers.images.length > 0
-        },
-        {
-            "id": "widgets",
-            "icon": "layers",
-            "title": I18n.t("Что поставить на рабочий стол?", "What goes on the desktop?"),
-            "text": I18n.t("Виджеты живут прямо на обоях. Потом их можно двигать, менять размер и рамку — ПКМ по виджету.", "Widgets live right on the wallpaper. Later you can move them and change their size and frame: right-click a widget.")
-        },
-        {
-            "id": "fastfetch",
-            "icon": "terminal",
-            "title": I18n.t("Что покажет терминал?", "What should the terminal show?"),
-            "text": I18n.t("Каждый новый терминал начинается с fastfetch: что за компьютер и сколько стоит твой сетап. Выбери, как он выглядит, — картинка рядом настоящая.", "Every new terminal starts with fastfetch: what the computer is and what your gear cost. Pick how it looks; the picture next to this is the real thing."),
-            "when": FastfetchLogo.installed
-        },
-        {
-            "id": "motion",
-            "icon": "sparkle",
-            "title": I18n.t("Сколько всего движется?", "How much should move?"),
-            "text": I18n.t("В MephistoOS много анимаций — выбери, сколько движения оставить.", "MephistoOS has plenty of animation: pick how much motion to keep.")
+            "short": I18n.t("Окна и обои", "Windows & desktop"),
+            "title": I18n.t("Окна, обои и виджеты", "Windows, wallpaper & widgets"),
+            "text": I18n.t("Режим окон (Desktop или лента Umbriel), обои рабочего стола, виджеты и стиль fastfetch в терминале.", "Window mode (Desktop or Umbriel strip), wallpaper, desktop widgets, and terminal fastfetch style.")
         },
         {
             "id": "laptop",
             "icon": "battery",
-            "title": I18n.t("Это ноутбук ♡", "This is a laptop ♡"),
-            "text": I18n.t("Батарея — сердечки на панели. На батарее MephistoOS может стихать, чтобы её хватило надольше, а заряжать — бережно. Жесты тачпада и клавиши яркости уже работают.", "The battery shows as hearts on the bar. On battery MephistoOS can quiet down to make it last, and charge gently. The touchpad gestures and the brightness keys work already."),
+            "short": I18n.t("Ноутбук", "Laptop"),
+            "title": I18n.t("Ноутбук и энергосбережение", "Laptop & power"),
+            "text": I18n.t("Авто-экономия на батарее, порог заряда и автоматическое переключение sched_ext в powersave.", "Auto-eco on battery, charge threshold, and automatic sched_ext powersave switching."),
             "blocks": ["battery/eco", "battery/charge-limit"],
-            "attention": "next",
             "when": Laptop.isLaptop
         },
         {
-            "id": "who",
-            "icon": "heart",
-            "title": I18n.t("Кто ты?", "Who are you?"),
-            "text": I18n.t("Подберу программы под то, чем ты занимаешься. На следующем шаге можно поправить список.", "I'll pick apps for what you do. You can change the list on the next step.")
-        },
-        {
-            "id": "browser",
-            "icon": "search",
-            "title": I18n.t("Какой браузер?", "Which browser?"),
-            "text": I18n.t("Он откроется по Mod+B и по ссылкам из программ. Не стоит — поставлю вместе с остальными программами. Потом поменять: Настройки → Приложения → По умолчанию.", "It opens on Mod+B and for links from apps. Not installed yet? It comes with the other apps. To change it later: Settings → Default applications.")
+            "id": "preset",
+            "icon": "layers",
+            "short": I18n.t("Пресет и браузер", "Preset & browser"),
+            "title": I18n.t("Пресет программ и браузер", "App preset & default browser"),
+            "text": I18n.t("Выбери профиль задач для авто-подбора пакетов и основной браузер для Mod+B и ссылок.", "Pick a workflow preset to pre-select packages and choose your default browser for Mod+B and links.")
         },
         {
             "id": "apps",
             "icon": "package",
-            "title": I18n.t("Какие программы поставить?", "Which apps should I install?"),
-            "text": I18n.t("Отмеченные поставятся прямо здесь, когда закончишь: пароль администратора спросят один раз, а полоска покажет, как идёт. Уже стоящие помечены ✓.", "The ticked ones get installed right here when you finish: the admin password is asked once, and a bar shows how it goes. The ones you have are marked ✓.")
-        },
-        {
-            "id": "scripts",
-            "icon": "terminal",
-            "title": I18n.t("Что ещё умеет MephistoOS", "What else MephistoOS can do"),
-            "text": I18n.t("Маленькие программы, которые идут с MephistoOS: что-то работает само, что-то — по клавишам. Включи то, что нужно.", "Little programs that come with MephistoOS: some work by themselves, some on a key. Switch on what you need.")
-        },
-        {
-            "id": "github",
-            "icon": "plug",
-            "title": I18n.t("GitHub — сохранение и восстановление", "GitHub: save and restore"),
-            "text": I18n.t("Войди — и настройки будут храниться в твоём приватном репозитории. Настраивал MephistoOS на другом компьютере? Здесь же вернёшь всё одной кнопкой. Не хочешь — «Пропустить».", "Log in and your settings are kept in a private repository of yours. Set up MephistoOS on another computer before? Bring it all back right here with one button. Don't want to? Skip."),
-            "attention": "next",
-            "when": github.state !== "no-gh"
-        },
-        {
-            // services/Telemetry: a straight yes or no; Continue with neither picked = no
-            "id": "telemetry",
-            "icon": "chip",
-            "title": I18n.t("Помочь автору телеметрией?", "Help the author with telemetry?"),
-            "text": I18n.t("Раз в неделю автору MephistoOS уходят версии и железо: процессор, видеокарта, память, экраны, версии Quickshell и системы. Так видно, на чём MephistoOS живёт и что чинить первым. Имён, файлов и IP — нет. Передумаешь — Настройки → Спонсор.", "Once a week MephistoOS's author gets the versions and the hardware: CPU, graphics, memory, screens, the Quickshell and system versions. That shows what MephistoOS runs on and what to fix first. No names, files or IP. Changed your mind? Settings → Sponsor."),
-            // nowhere to send it yet (data/sponsor.json has no endpoint): not asked, «yes» would do nothing
-            "when": Telemetry.hasEndpoint
+            "short": I18n.t("Пакеты", "Packages"),
+            "title": I18n.t("Выбор программ для установки", "Select packages to install"),
+            "text": I18n.t("Уже установленные пакеты отмечены ✓. Всё выбранное поставится на финальном шаге с одним запросом пароля.", "Already installed packages are marked ✓. Selected items install at the final step with a single password prompt.")
         },
         {
             "id": "ready",
-            "icon": "check",
-            "title": I18n.t("Всё готово ♡", "You're ready ♡"),
-            "text": Config.setup.from === "mac" ? I18n.t("Самое нужное. Mod — это ⌘ Command (на обычной клавиатуре — клавиша Windows).", "The keys you'll need. Mod is ⌘ Command (the Windows key on a PC keyboard).") : I18n.t("Самое нужное. Mod — это клавиша Windows.", "The keys you'll need. Mod is the Windows key."),
-            "attention": "next"
+            "icon": "bolt",
+            "short": I18n.t("Модули и старт", "Modules & launch"),
+            "title": I18n.t("Модули MephistoOS и запуск", "MephistoOS modules & launch"),
+            "text": I18n.t("Включи нужные системные модули, при желании привяжи GitHub и запускай рабочий стол.", "Toggle system modules, optionally link GitHub sync, and launch your desktop.")
         },
         {
             "id": "install",
             "icon": "package",
-            "title": setupInstall.done ? (setupInstall.failed.length || setupInstall.auth ? I18n.t("Почти всё ♡", "Almost there ♡") : I18n.t("Программы стоят ♡", "The apps are in ♡")) : I18n.t("Ставлю программы…", "Installing the apps…"),
+            "short": I18n.t("Установка", "Installing"),
+            "title": setupInstall.done ? (setupInstall.failed.length || setupInstall.auth ? I18n.t("Установка завершена с ошибками", "Installation finished with issues") : I18n.t("Программы установлены", "Apps installed")) : I18n.t("Установка программ…", "Installing apps…"),
             "text": setupInstall.done ? (setupInstall.auth ? I18n.t("Без пароля администратора программы не поставить. Попробуй ещё раз или пропусти — потом: Настройки → Обновления.", "The apps can't go in without the admin password. Try again or skip: later, Settings → Updates.") : setupInstall.failed.length ? I18n.t("Не все поставились — можно повторить, а можно идти дальше.", "Not all of them made it: try again, or go on.") : I18n.t("Всё на месте. Можно начинать.", "Everything is in place. Let's start.")) : I18n.t("Пароль спросят один раз. Рабочий стол откроется, когда всё встанет.", "The password is asked once. The desktop opens when everything is in."),
-            "attention": setupInstall.done ? "next" : "",
             "when": setupInstall.active
         }
     ]
@@ -472,8 +400,8 @@ Scope {
             setFeature("voice", true);
     }
 
-    // what is left to install: ticked and not there yet
-    readonly property var appsToInstall: (Config.setup.apps || []).filter(a => !(appStatus[a] || {}).installed && (!appsChecked || (appStatus[a] || {}).via))
+    // what is left to install: ticked and not there yet (wait until appProbe finishes)
+    readonly property var appsToInstall: appsChecked ? (Config.setup.apps || []).filter(a => !(appStatus[a] || {}).installed && (appStatus[a] || {}).via) : []
     function installApps() {
         const ids = appsToInstall;
         if (Shell.dev || Quickshell.env("MEPHISTO_TEST") === "1")

@@ -347,7 +347,7 @@ Item {
             title: "sohrani_sebya.exe"     // suffix-ok: her machine of 2002, not an MephistoOS window
             Image {
                 anchors.horizontalCenter: parent.horizontalCenter
-                source: Qt.resolvedUrl("../y2k/sprites/angel-ophanim/body.png")
+                source: Qt.resolvedUrl("../y2k/sprites/demon/body.png")
                 smooth: false
                 width: sourceSize.width * 0.66
                 height: sourceSize.height * 0.66

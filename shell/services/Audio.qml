@@ -30,6 +30,8 @@ Singleton {
     // (quickshell's SoundEffect, pw-play): they come and go every click and made the
     // mixer jump. Not virtual-sink plumbing either (loopbacks: node.virtual / link-group).
     readonly property var appStreams: streams.filter(n => isAppStream(n)).sort((a, b) => a.id - b.id)
+    property string _streamOverridesJson: "{}"
+    readonly property var streamOverrides: JSON.parse(_streamOverridesJson)
     function isAppStream(n) {
         const p = n.properties || {};
         if (String(p["node.virtual"]) === "true" || String(p["node.link-group"] || "").startsWith("loopback"))
@@ -83,5 +85,33 @@ Singleton {
     }
     function setDefaultSource(node) {
         Pipewire.preferredDefaultAudioSource = node;
+    }
+    // Route an individual PipeWire app stream to a specific output sink (per-app audio router)
+    function moveStreamToSink(streamNode, sinkNode) {
+        if (!streamNode || !sinkNode)
+            return;
+        const sid = String(streamNode.id);
+        const sname = String(sinkNode.name || "");
+        if (!sid || !sname)
+            return;
+        Quickshell.execDetached(["pw-metadata", "-n", "default", sid, "target.object", sname]);
+        const next = Object.assign({}, streamOverrides);
+        next[sid] = sname;
+        _streamOverridesJson = JSON.stringify(next);
+        changed("route");
+    }
+    function streamSinkIndex(streamNode) {
+        if (!streamNode || sinks.length === 0)
+            return 0;
+        const sid = String(streamNode.id);
+        const target = streamOverrides[sid] || (streamNode.properties && streamNode.properties["target.object"]) || (sink ? sink.name : "");
+        const idx = sinks.findIndex(s => s && s.name === target);
+        return idx >= 0 ? idx : 0;
+    }
+    function cycleStreamSink(streamNode) {
+        if (!streamNode || sinks.length < 2)
+            return;
+        const nextIdx = (streamSinkIndex(streamNode) + 1) % sinks.length;
+        moveStreamToSink(streamNode, sinks[nextIdx]);
     }
 }

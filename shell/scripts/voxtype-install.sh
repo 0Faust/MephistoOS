@@ -47,7 +47,7 @@ binary() {
   # a config of its own when there is none (install.sh renders the dotfiles' one)
   if [[ ! -f "$CONF" ]]; then
     mkdir -p -- "${CONF%/*}"
-    printf '# MephistoOS: voice input (Settings → Sound → Voice typing)\nstate_file = "auto"\n\n[osd]\nenabled = false\n\n[whisper]\nlanguage = "%s"\n' "${1:-en}" >"$CONF"
+    printf '# MephistoOS: voice input (Settings → Sound → Voice typing)\nstate_file = "auto"\n\n[osd]\nenabled = false\n\n[output]\nmode = "paste"\nfallback_to_clipboard = true\npre_type_delay_ms = 20\n\n[whisper]\nlanguage = "%s"\n' "${1:-en}" >"$CONF"
   fi
 }
 

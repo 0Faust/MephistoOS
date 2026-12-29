@@ -5,6 +5,8 @@
   { "id": "foot",      "name": "foot",        "template": "foot.ini",      "target": "~/.config/foot/themes/angelos", "terminal": true },
   { "id": "alacritty", "name": "Alacritty",   "template": "alacritty.toml","target": "~/.config/alacritty/themes/angelos.toml", "terminal": true },
   { "id": "ghostty",   "name": "Ghostty",     "template": "ghostty",       "target": "~/.config/ghostty/themes/angelos", "terminal": true },
+  { "id": "btop",      "name": "btop",        "template": "btop.theme",    "target": "~/.config/btop/themes/mephistoos.theme", "terminal": true },
+  { "id": "cava",      "name": "cava",        "template": "cava.theme",    "target": "~/.config/cava/themes/mephistoos", "reload": "pkill -USR1 -x cava", "terminal": true },
   { "id": "gtk3",      "name": "GTK 3",       "template": "gtk3.css",      "target": "~/.config/gtk-3.0/angelos.css", "apps": true, "variants": { "goldengate": "gtk3-mac.css", "desktop10": "gtk3-desktop10.css" } },
   { "id": "gtk4",      "name": "GTK 4 / libadwaita", "template": "gtk4.css", "target": "~/.config/gtk-4.0/angelos.css", "apps": true, "variants": { "goldengate": "gtk4-mac.css", "desktop10": "gtk4-desktop10.css" } },
   { "id": "gtk-scheme","name": "GTK color-scheme", "apps": true, "command": "gsettings set org.gnome.desktop.interface color-scheme prefer-{{mode}}; [ -n \"{{decorGtk}}\" ] || gsettings set org.gnome.desktop.interface gtk-theme adw-gtk3{{gtkSuffix}}" },

@@ -30,8 +30,9 @@ Item {
     property string verdictWord: ""
     // the layered scene on show (widgets/SceneWall), for the desktop widgets to stand in; else null
     readonly property Item sceneItem: sceneWall.covers ? sceneWall : null
-    // MephistoOS Classic adaptive Hi-Bit pixel room wallpaper (widgets/ClassicRoomWall)
-    readonly property bool classicRoomOn: Config.wallpaper.classicRoom && !Theme.hell && !Theme.mephisto && !Theme.relic && !Serp.on
+    // MephistoOS Adaptive Interactive Scene wallpaper (ClassicRoomWall for classic, ThemeSceneWall for mephisto/relic/serp)
+    readonly property bool classicRoomOn: Config.wallpaper.classicRoom && !Theme.hell
+    readonly property bool classicRoomIsClassic: !Theme.mephisto && !Theme.relic && !Serp.on
     readonly property Item classicRoomItem: classicRoomLoader.item
 
     // the part of a scene's picture SceneWall shows (its canvas inside the margin), or null
@@ -456,13 +457,23 @@ Item {
                 precision: SystemClock.Minutes
             }
         }
-        // MephistoOS Classic — Adaptive Hi-Bit Pixel Room wallpaper (loaded only when enabled)
+        // MephistoOS Adaptive Interactive Scene wallpaper (all 4 themes: classic, mephisto, relic, serp)
         Loader {
             id: classicRoomLoader
             anchors.fill: parent
             active: root.classicRoomOn
             visible: active
-            sourceComponent: ClassicRoomWall {
+            sourceComponent: root.classicRoomIsClassic ? classicRoomComp : themeSceneComp
+        }
+        Component {
+            id: classicRoomComp
+            ClassicRoomWall {
+                screenName: root.screenName
+            }
+        }
+        Component {
+            id: themeSceneComp
+            ThemeSceneWall {
                 screenName: root.screenName
             }
         }

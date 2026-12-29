@@ -22,10 +22,10 @@ Item {
     Keys.onEnterPressed: picked()
 
     readonly property var names: ({
-            "classic": [I18n.t("Классика MephistoOS", "MephistoOS classic"), I18n.t("пиксельные окна Win98", "Win98 pixel windows")],
-            "relic": [I18n.t("Реликвия", "Relic / Sanctum"), I18n.t("кармин, золото и старый пергамент", "crimson, gilding and parchment")],
-            "mephisto": [I18n.t("Мефисто", "Mephisto"), I18n.t("обсидиан, ковка, пергамент и пламя", "obsidian, forged iron, parchment & flame")],
-            "serp": [I18n.t("Serpantinum", "Serpantinum"), I18n.t("острова, жидкое стекло и док (из MephistoOS)", "floating islands, liquid glass & dock (from MephistoOS)")]
+            "classic": [I18n.t("Классика MephistoOS", "MephistoOS Classic"), I18n.t("32-bit Hi-Bit студия и живая комната", "32-bit Hi-Bit studio & adaptive room")],
+            "relic": [I18n.t("Реликвия", "Relic · Cathedral"), I18n.t("кармин, позолота и готический собор", "crimson, antique gold & gothic cathedral")],
+            "mephisto": [I18n.t("Мефисто", "Mephisto · Obsidian"), I18n.t("обсидиан, ковка, лава и санктум", "obsidian, forged iron, lava & sanctum")],
+            "serp": [I18n.t("Serpantinum", "Serpantinum · Glass"), I18n.t("Liquid Glass, плавное размытие и острова", "Liquid Glass, smooth blur & floating islands")]
         })
     implicitWidth: Theme.u * 92
     implicitHeight: pic.height + caption.implicitHeight + hint.implicitHeight + Theme.u * 12

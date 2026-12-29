@@ -108,30 +108,75 @@ Scope {
                 id: scene
                 anchors.fill: parent
 
-                // a calm ground: the theme's desk fading into its accent, a few hearts drifting up
+                // Atmospheric MephistoOS studio backdrop: deep desk gradient with subtle bottom accent wash
                 Rectangle {
                     anchors.fill: parent
                     visible: !still.shown
                     gradient: Gradient {
                         GradientStop {
-                            position: 0
+                            position: 0.0
+                            color: Theme.mix(Theme.desk, "#000000", Theme.dark ? 0.38 : 0.04)
+                        }
+                        GradientStop {
+                            position: 0.6
                             color: Theme.desk
                         }
                         GradientStop {
-                            position: 1
-                            color: Theme.mix(Theme.desk, Theme.accent, Theme.dark ? 0.14 : 0.1)
+                            position: 1.0
+                            color: Theme.mix(Theme.desk, Theme.accent, Theme.dark ? 0.14 : 0.09)
                         }
                     }
                 }
-                FloatingHearts {
-                    id: hearts
-                    anchors.fill: parent
-                    count: 12
-                    maxOpacity: 0.22
-                    // gliding, frame by frame with the screen (render thread)
-                    glide: true
-                    running: !Motion.still && !still.shown
+                // Crisp top accent hairline across the viewport
+                Rectangle {
                     visible: !still.shown
+                    height: 2
+                    color: Qt.alpha(Theme.accent, 0.55)
+                    anchors {
+                        top: parent.top
+                        left: parent.left
+                        right: parent.right
+                    }
+                }
+                // Top brand header bar (MephistoOS identity)
+                Row {
+                    visible: Shell.setupOpen && !still.shown
+                    spacing: Theme.u * 4
+                    anchors {
+                        top: parent.top
+                        left: parent.left
+                        margins: Theme.u * 8
+                    }
+                    PxBox {
+                        height: Theme.u * 13
+                        width: brandRow.implicitWidth + Theme.u * 8
+                        color: Theme.mix(Theme.face, Theme.desk, 0.35)
+                        outline: true
+                        edgeColor: Qt.alpha(Theme.accent, 0.55)
+                        Row {
+                            id: brandRow
+                            anchors.centerIn: parent
+                            spacing: Theme.u * 3
+                            Rectangle {
+                                width: Theme.u * 3
+                                height: Theme.u * 3
+                                radius: width / 2
+                                anchors.verticalCenter: parent.verticalCenter
+                                color: Theme.accent
+                            }
+                            PxText {
+                                anchors.verticalCenter: parent.verticalCenter
+                                font.bold: true
+                                text: "MEPHISTO OS"
+                            }
+                            PxText {
+                                anchors.verticalCenter: parent.verticalCenter
+                                kind: "tiny"
+                                dim: true
+                                text: "·  " + I18n.t("МАСТЕР НАСТРОЙКИ", "SETUP WIZARD")
+                            }
+                        }
+                    }
                 }
                 // the intro alone: the desktop as it was (grim, just before), woken up at the cut
                 Image {

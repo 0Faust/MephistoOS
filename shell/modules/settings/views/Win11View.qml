@@ -214,12 +214,12 @@ Item {
             anchors.fill: parent
             anchors.margins: -Theme.u * 2
             anchors.rightMargin: 0
-            color: Theme.mephisto ? "#140e10" : Theme.relic ? Theme.faceAlt : Theme.mix(Theme.face, Theme.sunken, Theme.dark ? 0.62 : 0.4)
+            color: Theme.serp ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.03) : Qt.rgba(1, 1, 1, 0.45)) : Theme.mephisto ? "#140e10" : Theme.relic ? Theme.faceAlt : Theme.mix(Theme.face, Theme.sunken, Theme.dark ? 0.62 : 0.4)
             Rectangle {
                 anchors.right: parent.right
-                width: Theme.relic ? Theme.u * 3 : Theme.mephisto ? 2 : Theme.u
+                width: Theme.serp ? 1 : Theme.relic ? Theme.u * 3 : Theme.mephisto ? 2 : Theme.u
                 height: parent.height
-                color: Theme.mephisto ? "#5c403c" : Theme.relic ? Theme.relicGold : Theme.pixelDivider
+                color: Theme.serp ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.08)) : Theme.mephisto ? "#5c403c" : Theme.relic ? Theme.relicGold : Theme.pixelDivider
             }
             Rectangle {
                 visible: Theme.mephisto
@@ -417,11 +417,12 @@ Item {
                             readonly property bool picked: cat.open && (!cat.tree || root.here.startsWith("cat:"))
                             width: parent.width
                             height: root.pixelLayout && root.rail ? Theme.u * 17 : (root.cozySidebar ? 44 : Theme.fit(19))
-                            color: Theme.relic && cat.open ? Theme.mix(Theme.relicCrimson, Theme.face, 0.15) : cat.open && root.cozySidebar ? Theme.mix(Theme.face, Theme.accent, picked ? 0.18 : 0.10) : picked ? Theme.mix(Theme.face, Theme.text, Theme.dark ? 0.10 : 0.06) : catMouse.containsMouse ? Theme.pixelHover : (root.cozySidebar ? Theme.mix(Theme.face, Theme.sunken, 0.35) : Qt.rgba(0, 0, 0, 0))
-                            border.width: (root.pixelLayout ? picked : cat.open) && root.view.navActive ? Math.max(1, Theme.u / 2) : (root.cozySidebar ? 1 : 0)
-                            border.color: (root.pixelLayout ? picked : cat.open) && root.view.navActive ? Theme.accent : (root.cozySidebar ? (cat.open ? Qt.alpha(Theme.accent, 0.55) : Qt.alpha(Theme.lo, 0.65)) : Qt.rgba(0, 0, 0, 0))
+                            radius: Theme.serp ? 10 : 0
+                            color: Theme.serp ? (cat.open ? Qt.alpha(Theme.accent, 0.18) : catMouse.containsMouse ? Qt.rgba(1, 1, 1, Theme.dark ? 0.06 : 0.5) : Qt.rgba(0, 0, 0, 0)) : Theme.relic && cat.open ? Theme.mix(Theme.relicCrimson, Theme.face, 0.15) : cat.open && root.cozySidebar ? Theme.mix(Theme.face, Theme.accent, picked ? 0.18 : 0.10) : picked ? Theme.mix(Theme.face, Theme.text, Theme.dark ? 0.10 : 0.06) : catMouse.containsMouse ? Theme.pixelHover : (root.cozySidebar ? Theme.mix(Theme.face, Theme.sunken, 0.35) : Qt.rgba(0, 0, 0, 0))
+                            border.width: Theme.serp ? (cat.open ? 1 : 0) : (root.pixelLayout ? picked : cat.open) && root.view.navActive ? Math.max(1, Theme.u / 2) : (root.cozySidebar ? 1 : 0)
+                            border.color: Theme.serp ? Qt.alpha(Theme.accent, 0.45) : (root.pixelLayout ? picked : cat.open) && root.view.navActive ? Theme.accent : (root.cozySidebar ? (cat.open ? Qt.alpha(Theme.accent, 0.55) : Qt.alpha(Theme.lo, 0.65)) : Qt.rgba(0, 0, 0, 0))
                             SelectionMark {
-                                visible: !Theme.relic && (root.cozySidebar ? cat.open : categoryRow.picked) && (root.pixelLayout || !root.view.navActive)
+                                visible: !Theme.relic && !Theme.serp && (root.cozySidebar ? cat.open : categoryRow.picked) && (root.pixelLayout || !root.view.navActive)
                             }
                             Rectangle {
                                 visible: Theme.relic && cat.open

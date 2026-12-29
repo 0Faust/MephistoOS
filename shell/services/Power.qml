@@ -102,6 +102,13 @@ Singleton {
         if (!discharging)
             _told = 101;
         check();
+        if (_settled && hasBattery)
+            syncSchedExt();
+    }
+    // Automatically align sched_ext (scx_lavd) mode with AC/Battery state if sched_ext is active
+    function syncSchedExt() {
+        const mode = discharging ? "powersave" : "auto";
+        Quickshell.execDetached(["sh", "-c", "[ \"$(cat /sys/kernel/sched_ext/state 2>/dev/null)\" = enabled ] && command -v scxctl >/dev/null && scxctl switch --sched lavd --mode " + mode + " >/dev/null 2>&1 || true"]);
     }
     function check() {
         if (!_settled || !discharging)

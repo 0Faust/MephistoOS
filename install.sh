@@ -90,7 +90,7 @@ if [[ ! -x "$UMBRIEL" ]]; then
     echo "Install the system package first: sudo pacman -Syu umbriel xdg-desktop-portal-umbriel" >&2
     exit 1
 fi
-for cmd in grim slurp wl-copy wl-paste wtype setpriv tesseract wf-recorder; do
+for cmd in grim slurp wl-copy wl-paste wtype setpriv tesseract wf-recorder gh qrencode zbarimg nmcli fastfetch; do
     command -v "$cmd" >/dev/null 2>&1 || missing_optional+=("$cmd")
 done
 if [[ ! -f /usr/share/xdg-desktop-portal/portals/umbriel.portal ]]; then

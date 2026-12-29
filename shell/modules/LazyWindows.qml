@@ -13,6 +13,8 @@ import qs.modules.gametune
 import qs.modules.keycast
 import qs.modules.launcher
 import qs.modules.laptop
+import qs.modules.notes
+import qs.modules.qr
 import qs.modules.reaper
 import qs.modules.session
 import qs.modules.settings
@@ -281,5 +283,13 @@ Scope {
     LazyLoader {
         active: StreamMode.onAir
         ChatRunners {}
+    }
+    LazyLoader {
+        active: Shell.qrOpen
+        QrPopup {}
+    }
+    LazyLoader {
+        active: Shell.notesOpen
+        NotesDrawer {}
     }
 }

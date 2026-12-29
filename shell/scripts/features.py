@@ -27,7 +27,7 @@ BIN = HOME / ".local/bin"
 SCRIPTS = Path(__file__).resolve().parent
 CONFIG_DIR = Path(os.environ.get("MEPHISTO_CONFIG_DIR") or (HOME / ".config" / "mephistoos"))
 SETTINGS = CONFIG_DIR / "settings.json"
-UNITS = {"mouse": ["mouse-coalesce.service"], "voice": ["voxtype.service", "voxtype-indicator.service"]}
+UNITS = {"mouse": ["mouse-coalesce.service"], "voice": ["voxtype.service"]}
 UNIT_TEMPLATE = SCRIPTS / "mouse-coalesce.service"
 
 

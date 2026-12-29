@@ -1065,6 +1065,135 @@ CatPage {
         }
     }
     CatGroup {
+        id: healthGroup
+        property string servicesText: "…"
+        property string scxText: "…"
+        property string procsJson: "[]"
+        name: "system-health"
+        title: I18n.t("Здоровье системы, RAM и sched_ext", "System Health, RAM & sched_ext")
+        icon: "chip"
+        Component.onCompleted: healthProc.refresh()
+        Process {
+            id: healthProc
+            property string _buf: ""
+            command: ["python3", Quickshell.shellDir + "/scripts/mephisto-health.py"]
+            function refresh() {
+                _buf = "";
+                running = true;
+            }
+            stdout: SplitParser {
+                onRead: line => { healthProc._buf += line; }
+            }
+            onExited: code => {
+                if (code === 0 && healthProc._buf.trim().startsWith("{")) {
+                    const d = JSON.parse(healthProc._buf.trim());
+                    healthGroup.servicesText = d.svcs || "";
+                    healthGroup.scxText = d.scx || "";
+                    healthGroup.procsJson = JSON.stringify(d.procs || []);
+                }
+            }
+        }
+        CatNote {
+            text: healthGroup.servicesText + "  ·  " + healthGroup.scxText
+        }
+        CatCustom {
+            wide: true
+            CatBox {
+                Column {
+                    width: parent.width
+                    spacing: Theme.u * 2
+                    Flow {
+                        width: parent.width
+                        spacing: Theme.u * 2
+                        PxButton {
+                            compact: true
+                            icon: "refresh"
+                            text: I18n.t("Обновить", "Refresh")
+                            onClicked: healthProc.refresh()
+                        }
+                        PxButton {
+                            compact: true
+                            icon: "moon"
+                            text: I18n.t("Выгрузить Voxtype (-1.6 ГБ RAM)", "Unload Voxtype (-1.6 GB RAM)")
+                            onClicked: {
+                                Quickshell.execDetached(["systemctl", "--user", "stop", "voxtype.service"]);
+                                healthProc.refresh();
+                            }
+                        }
+                    }
+                    PxText {
+                        kind: "tiny"
+                        dim: true
+                        text: I18n.t("Планировщик ядра sched_ext (scxctl):", "Kernel sched_ext CPU scheduler (scxctl):")
+                    }
+                    Flow {
+                        width: parent.width
+                        spacing: Theme.u * 2
+                        PxButton {
+                            compact: true
+                            text: "BORE (Default)"
+                            onClicked: {
+                                Quickshell.execDetached(["scxctl", "stop"]);
+                                healthProc.refresh();
+                            }
+                        }
+                        PxButton {
+                            compact: true
+                            text: "scx_lavd · Gaming"
+                            onClicked: {
+                                Quickshell.execDetached(["scxctl", "start", "-s", "lavd", "-m", "gaming"]);
+                                healthProc.refresh();
+                            }
+                        }
+                        PxButton {
+                            compact: true
+                            text: "scx_lavd · Powersave"
+                            onClicked: {
+                                Quickshell.execDetached(["scxctl", "start", "-s", "lavd", "-m", "powersave"]);
+                                healthProc.refresh();
+                            }
+                        }
+                        PxButton {
+                            compact: true
+                            text: "scx_bpfland"
+                            onClicked: {
+                                Quickshell.execDetached(["scxctl", "start", "-s", "bpfland"]);
+                                healthProc.refresh();
+                            }
+                        }
+                    }
+                    Repeater {
+                        readonly property var procs: JSON.parse(healthGroup.procsJson || "[]")
+                        model: procs.length
+                        Row {
+                            id: procRow
+                            required property int index
+                            readonly property var entry: parent.parent ? JSON.parse(healthGroup.procsJson || "[]")[index] : null
+                            width: parent.width
+                            spacing: Theme.u * 2
+                            PxText {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: parent.width - Theme.u * 28
+                                elide: Text.ElideRight
+                                text: procRow.entry ? (procRow.entry.name + "  ·  " + procRow.entry.mb + " MB  ·  CPU " + procRow.entry.cpu + "%") : ""
+                            }
+                            PxButton {
+                                compact: true
+                                danger: true
+                                icon: "close"
+                                text: "Kill"
+                                onClicked: if (procRow.entry) {
+                                    Quickshell.execDetached(["kill", "-15", String(procRow.entry.pid)]);
+                                    healthProc.refresh();
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    CatGroup {
         name: "programs"
         title: I18n.t("Свои команды", "Your own commands")
         advanced: true

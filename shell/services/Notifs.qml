@@ -13,6 +13,38 @@ Singleton {
     id: root
 
     property var popups: []      // Notification objects currently on screen
+    property string _mutedAppsJson: "{}"
+    function _mutedMap() {
+        let m = null;
+        if (_mutedAppsJson && _mutedAppsJson.trim().startsWith("{"))
+            m = JSON.parse(_mutedAppsJson);
+        return (m && typeof m === "object") ? m : ({});
+    }
+    function muteAppFor(appName, minutes) {
+        const k = String(appName || "").trim().toLowerCase();
+        if (!k)
+            return;
+        const m = _mutedMap();
+        m[k] = Date.now() + Math.max(1, minutes || 60) * 60000;
+        _mutedAppsJson = JSON.stringify(m);
+    }
+    function isAppMuted(appName) {
+        const k = String(appName || "").trim().toLowerCase();
+        if (!k)
+            return false;
+        const until = _mutedMap()[k] || 0;
+        return until > Date.now();
+    }
+    function appUnreadCount(appName) {
+        const k = String(appName || "");
+        if (!k)
+            return 0;
+        let c = 0;
+        for (let i = 0; i < history.length; i++)
+            if (!history[i].read && String(history[i].appName || "") === k)
+                c++;
+        return c;
+    }
     readonly property var popupTarget: popupScreen(Shell.screens.filter(s => Halo.on(s.name)), Shell.focusedScreen)
     function popupScreen(haloScreens, focused) {
         const selected = Config.notifications.screen === "primary" ? Shell.primaryScreen : Shell.screenByName(Config.notifications.screen);
@@ -315,7 +347,8 @@ Singleton {
                     root.live = k;
                 });
             }
-            const dnd = Config.notifications.dnd && n.urgency !== NotificationUrgency.Critical;
+            const appMuted = root.isAppMuted(entry.appName);
+            const dnd = (Config.notifications.dnd || appMuted) && n.urgency !== NotificationUrgency.Critical;
             const hush = root.privateOnAir(n);
             // the Halo shows it (Settings → Halo → Notifications): no corner popup then, but
             // for a critical one

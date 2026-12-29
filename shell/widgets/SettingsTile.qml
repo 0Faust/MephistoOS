@@ -15,7 +15,7 @@ Rectangle {
     property real iconFill: 1
 
     readonly property string settingsSkin: Theme.settingsSkinFor(root.parent)
-    readonly property bool cozyTile: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && settingsSkin === "classic" && Theme.dark
+    readonly property bool cozyTile: !Theme.relic && !Theme.mephisto && !Theme.serp && !Theme.hell && !Theme.zine && settingsSkin === "classic" && Theme.dark
     readonly property string hiBitArt: {
         if (!cozyTile)
             return "";
@@ -112,10 +112,10 @@ Rectangle {
 
     width: size
     height: size
-    color: root.cozyTile ? Qt.rgba(0, 0, 0, 0) : root.active ? Theme.mix(Theme.sunken, Theme.accent, 0.24) : Theme.mix(Theme.toneOf(settingsSkin, "face"), Theme.toneOf(settingsSkin, "faceAlt"), 0.55)
-    radius: 0
-    border.width: root.cozyTile ? 0 : Math.max(1, Theme.u / 2)
-    border.color: root.active ? Theme.accent : Qt.alpha(Theme.toneOf(settingsSkin, "lo"), Theme.dark ? 0.9 : 0.5)
+    color: Theme.serp ? (root.active ? Qt.alpha(Theme.accent, 0.24) : (Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.06))) : root.cozyTile ? Qt.rgba(0, 0, 0, 0) : root.active ? Theme.mix(Theme.sunken, Theme.accent, 0.24) : Theme.mix(Theme.toneOf(settingsSkin, "face"), Theme.toneOf(settingsSkin, "faceAlt"), 0.55)
+    radius: Theme.serp ? Math.round(size * 0.28) : 0
+    border.width: Theme.serp ? 1 : root.cozyTile ? 0 : Math.max(1, Theme.u / 2)
+    border.color: Theme.serp ? (root.active ? Qt.alpha(Theme.accent, 0.65) : (Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.10))) : root.active ? Theme.accent : Qt.alpha(Theme.toneOf(settingsSkin, "lo"), Theme.dark ? 0.9 : 0.5)
 
     // Classic Hi-Bit recessed 16-bit socket (wallpaper-adaptive)
     Rectangle {
@@ -164,8 +164,47 @@ Rectangle {
         asynchronous: true
     }
 
+    MacIcon {
+        visible: Theme.serp && !root.useHiBit
+        anchors.centerIn: parent
+        name: ({
+                "sparkle": "sparkles",
+                "star": "star",
+                "palette": "palette",
+                "image": "image",
+                "taskbar": "layout",
+                "window": "layout",
+                "layers": "layers",
+                "monitor": "monitor",
+                "speaker": "volume",
+                "wifi": "wifi",
+                "bluetooth": "bluetooth",
+                "keyboard": "keyboard",
+                "mouse": "mouse",
+                "battery": "battery",
+                "bolt": "bolt",
+                "chip": "cpu",
+                "gear": "settings",
+                "package": "package",
+                "plug": "plug",
+                "moon": "moon",
+                "lock": "lock",
+                "cursor": "mouse",
+                "camera": "camera",
+                "bell": "bell",
+                "eye": "eye",
+                "user": "user",
+                "account": "user",
+                "search": "search",
+                "terminal": "terminal",
+                "note": "file"
+            })[root.icon] || "settings"
+        size: Math.max(14, Math.round(root.size * 0.56))
+        color: root.active ? Theme.accent : Theme.text
+    }
+
     PxIcon {
-        visible: !root.useHiBit
+        visible: !Theme.serp && !root.useHiBit
         anchors.centerIn: parent
         name: root.icon
         pixel: Math.max(1, Math.floor((root.size * root.iconFill - Theme.u * 2) / 9))

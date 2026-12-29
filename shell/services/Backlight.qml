@@ -17,15 +17,22 @@ Singleton {
     id: root
 
     readonly property var dev: (Laptop.info.backlights || [])[0] || null
-    readonly property bool available: !!dev
+    readonly property bool available: !!dev || ddcAvailable
+    readonly property bool laptopAvailable: !!dev
     readonly property var kbdDev: (Laptop.info.kbd || [])[0] || null
     readonly property bool kbdAvailable: !!kbdDev
     readonly property string sys: Quickshell.env("MEPHISTO_SYSFS") || "/sys"
 
     property int raw: dev ? dev.value : 0
     readonly property int max: dev ? dev.max : 1
+    property bool ddcAvailable: false
+    property string _ddcDisplaysJson: "[]"
+    readonly property var ddcDisplays: JSON.parse(_ddcDisplaysJson)
+    property bool _ddcScanning: false
+    property int ddcLevel: 50
+    property int _ddcWant: -1
     // 0…1 as the eye sees it
-    readonly property real level: max > 0 ? Math.sqrt(Math.max(0, raw) / max) : 0
+    readonly property real level: dev ? (max > 0 ? Math.sqrt(Math.max(0, raw) / max) : 0) : (ddcAvailable ? Math.max(0, Math.min(1, ddcLevel / 100)) : 0)
     property int kbd: kbdDev ? kbdDev.value : 0
     readonly property int kbdMax: kbdDev ? kbdDev.max : 1
     signal changed(string kind)              // "brightness" | "kbd": the OSD shows it
@@ -35,13 +42,30 @@ Singleton {
         return Math.max(floor, Math.min(max, Math.round(l * l * max)));
     }
     function set(l, quiet) {
-        if (!dev)
+        const clamped = Math.max(0, Math.min(1, l));
+        if (dev) {
+            raw = toRaw(clamped);
+            _want = raw;
+            push.restart();
+        }
+        if (ddcAvailable) {
+            const pct = Math.max(0, Math.min(100, Math.round(clamped * 100)));
+            ddcLevel = pct;
+            _ddcWant = pct;
+            ddcPush.restart();
+        }
+        if (!dev && !ddcAvailable)
             return;
-        raw = toRaw(Math.max(0, Math.min(1, l)));
-        _want = raw;
-        push.restart();
         if (!quiet)
             changed("brightness");
+    }
+    function refreshDdc() {
+        if (!_ddcScanning)
+            _ddcScanning = true;
+    }
+    function setDdc(bus, pct) {
+        const p = Math.max(0, Math.min(100, Math.round(pct)));
+        Quickshell.execDetached(["ddcutil", "--bus", String(bus), "--noverify", "setvcp", "10", String(p)]);
     }
     function step(d) {
         const s = Math.max(1, Config.laptop.brightnessStep || 5) / 100;
@@ -73,6 +97,47 @@ Singleton {
         interval: 16
         onTriggered: if (root.dev && root._want >= 0)
             root.logind(["backlight", root.dev.name, root._want])
+    }
+    Timer {
+        id: ddcPush
+        interval: 250
+        onTriggered: {
+            if (!root.ddcAvailable || root._ddcWant < 0)
+                return;
+            const p = String(root._ddcWant);
+            for (let i = 0; i < root.ddcDisplays.length; i++)
+                Quickshell.execDetached(["ddcutil", "--bus", String(root.ddcDisplays[i].bus), "--noverify", "setvcp", "10", p]);
+        }
+    }
+    Process {
+        id: ddcProbe
+        running: root._ddcScanning
+        command: ["sh", "-c", "command -v ddcutil >/dev/null && ddcutil detect --brief 2>/dev/null || true"]
+        onExited: root._ddcScanning = false
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const lines = text.split("\n");
+                const found = [];
+                let curBus = "";
+                for (let i = 0; i < lines.length; i++) {
+                    const bm = lines[i].match(/\/dev\/i2c-(\d+)/);
+                    if (bm)
+                        curBus = bm[1];
+                    const mm = lines[i].match(/Monitor:\s*(.+)$/);
+                    if (mm && curBus) {
+                        found.push({ "bus": curBus, "model": mm[1].trim() });
+                        curBus = "";
+                    }
+                }
+                root._ddcDisplaysJson = JSON.stringify(found);
+                root.ddcAvailable = found.length > 0;
+            }
+        }
+    }
+    Timer {
+        running: true
+        interval: 6000
+        onTriggered: root.refreshDdc()
     }
     function logind(args) {
         Quickshell.execDetached(["busctl", "call", "--system", "org.freedesktop.login1", "/org/freedesktop/login1/session/auto", "org.freedesktop.login1.Session", "SetBrightness", "ssu", String(args[0]), String(args[1]), String(args[2])]);

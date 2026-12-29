@@ -270,7 +270,7 @@ Item {
                 spacing: root.px * 3
                 Image {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    source: Qt.resolvedUrl("../y2k/sprites/angel-ophanim/body.png")
+                    source: Qt.resolvedUrl("../y2k/sprites/demon/body.png")
                     smooth: false
                     width: sourceSize.width * Math.max(1, Math.round(root.px / 2))
                     height: sourceSize.height * Math.max(1, Math.round(root.px / 2))

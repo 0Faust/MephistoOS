@@ -8,13 +8,14 @@ DRY_RUN=0
 SKIP_PACKAGES=0
 # The default keeps the current display manager: SDDM is only enabled with --enable-sddm.
 INSTALL_ARGS=(--keep-display-manager)
-PACKAGES=(git python python-pillow python-numpy python-evdev python-gobject python-cairo
+PACKAGES=(git github-cli curl python python-pillow python-numpy python-evdev python-gobject python-cairo
     quickshell qt6-multimedia qt6-webengine umbriel
     xdg-desktop-portal xdg-desktop-portal-umbriel
     xdg-desktop-portal-gtk pipewire wireplumber pipewire-pulse brightnessctl upower
-    power-profiles-daemon playerctl sddm foot
-    kitty nautilus firefox grim slurp wl-clipboard wtype util-linux wf-recorder ffmpeg tesseract
-    tesseract-data-eng tesseract-data-rus flatpak polkit xdg-utils xdg-user-dirs
+    power-profiles-daemon playerctl networkmanager bluez bluez-utils sddm foot
+    kitty nautilus firefox fastfetch grim slurp wl-clipboard wtype util-linux iproute2 procps-ng
+    wf-recorder ffmpeg tesseract tesseract-data-eng tesseract-data-rus qrencode zbar
+    flatpak polkit xdg-utils xdg-user-dirs
     fontconfig noto-fonts noto-fonts-cjk noto-fonts-emoji ttf-dejavu gtk3 gtk4
     gsettings-desktop-schemas libnotify)
 

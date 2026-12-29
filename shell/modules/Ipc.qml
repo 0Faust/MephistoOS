@@ -43,6 +43,23 @@ IpcHandler {
             return;
         KeyCast.toggle();
     }
+    // QR code popup from text or clipboard, and screen QR scanner
+    function showQr(text: string): void {
+        if (Shell.setupLocked)
+            return;
+        Shell.showQr(text);
+    }
+    function scanQr(): void {
+        if (Shell.setupLocked)
+            return;
+        Shell.scanQr();
+    }
+    // Quick Notes & Todo side drawer (~/.config/mephistoos/notes.md)
+    function notes(): void {
+        if (Shell.setupLocked)
+            return;
+        Shell.toggleNotes();
+    }
     // the «what's new» paper of this release on the desktop again (Updates.paperShown)
     function paper(): void {
         Updates.paperForced = true;

@@ -28,7 +28,7 @@ Item {
     readonly property int count: wizard ? wizard.steps.length : 1
     // the groups from Settings shown here wear Settings' Windows 11 look: cards
     readonly property bool fluent: true
-    readonly property string settingsSkin: "classic"
+    readonly property string settingsSkin: Skin.settingsSkin
     // the answer on screen (tests look into it)
     readonly property alias answer: body
     // another course's own answers and pictures by step id (modules/installer); a step may also say
@@ -130,32 +130,175 @@ Item {
             readonly property real needs: (root.wide ? 0 : art.height + Theme.u * 8) + page.implicitHeight + Theme.u * 12 + footer.height
             height: Math.min(parent.height - Theme.u * 16, Math.max(root.wide ? Theme.u * 320 : 0, needs))
 
-            // ---- the picture ----
+            // ---- MephistoOS Clickable Navigation Rail + Live Build Summary ----
             PxBox {
                 id: art
-                width: root.wide ? Math.round(block.width * 0.4) : block.width
-                height: root.wide ? block.height : Math.min(Theme.u * 150, Math.round(stage.height * 0.2))
-                color: Theme.mix(Theme.face, Theme.accent, Theme.dark ? 0.08 : 0.12)
+                width: root.wide ? Math.min(Theme.u * 165, Math.round(block.width * 0.27)) : block.width
+                height: root.wide ? block.height : Theme.u * 26
+                color: Theme.mix(Theme.face, Theme.desk, Theme.dark ? 0.55 : 0.25)
                 sunken: true
+                outline: true
+                edgeColor: Qt.alpha(Theme.accent, 0.45)
                 clip: true
-                // the shine passing now and then
-                SetupGloss {
-                    z: 3
+
+                Column {
                     anchors.fill: parent
-                    host: fx
+                    anchors.margins: Theme.u * 5
+                    spacing: Theme.u * 4
+
+                    // Rail Header: MephistoOS Emblem + Live Theme Badge
+                    Row {
+                        width: parent.width
+                        spacing: Theme.u * 3
+                        PxIcon {
+                            anchors.verticalCenter: parent.verticalCenter
+                            name: "sparkle"
+                            pixel: Theme.u * 2
+                        }
+                        Column {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: parent.width - Theme.u * 18
+                            PxText {
+                                font.bold: true
+                                text: "MephistoOS"
+                            }
+                            PxText {
+                                kind: "tiny"
+                                color: Theme.accent
+                                text: (Config.settingsUi.skin || "classic").toUpperCase() + " · " + (Theme.dark ? I18n.t("Тёмная", "Dark") : I18n.t("Светлая", "Light"))
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        visible: root.wide
+                        width: parent.width
+                        height: 1
+                        color: Qt.alpha(Theme.accent, 0.24)
+                    }
+
+                    // Clickable Stepper List (wide mode)
+                    Column {
+                        visible: root.wide
+                        width: parent.width
+                        spacing: Theme.u * 2
+                        Repeater {
+                            model: root.wizard ? root.wizard.steps.length : 0
+                            Item {
+                                id: navItem
+                                required property int index
+                                readonly property var stepItem: root.wizard ? root.wizard.steps[index] : null
+                                readonly property bool active: index === root.shownIndex
+                                readonly property bool passed: index < root.shownIndex
+                                readonly property bool locked: !!(root.wizard && root.wizard.installState && root.wizard.installState.running)
+                                width: parent.width
+                                height: Theme.u * 18
+
+                                PxBox {
+                                    anchors.fill: parent
+                                    flat: !navItem.active
+                                    outline: navItem.active || navMa.containsMouse
+                                    edgeColor: navItem.active ? Theme.accent : Qt.alpha(Theme.accent, 0.35)
+                                    color: navItem.active ? Theme.mix(Theme.face, Theme.accent, 0.22) : navMa.containsMouse ? Theme.mix(Theme.face, Theme.accent, 0.08) : "transparent"
+                                }
+                                Rectangle {
+                                    visible: navItem.active
+                                    width: Theme.u * 1.5
+                                    color: Theme.accent
+                                    anchors {
+                                        left: parent.left
+                                        top: parent.top
+                                        bottom: parent.bottom
+                                        margins: Theme.u
+                                    }
+                                }
+                                Row {
+                                    spacing: Theme.u * 3
+                                    anchors {
+                                        fill: parent
+                                        leftMargin: Theme.u * 4
+                                        rightMargin: Theme.u * 3
+                                    }
+                                    PxText {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        kind: "tiny"
+                                        font.bold: true
+                                        color: navItem.active ? Theme.accent : navItem.passed ? Theme.accent : Theme.textDim
+                                        text: navItem.passed ? "✓" : String(navItem.index + 1).padStart(2, "0")
+                                    }
+                                    PxText {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        width: parent.width - Theme.u * 14
+                                        elide: Text.ElideRight
+                                        font.bold: navItem.active
+                                        color: navItem.active ? Theme.text : navItem.passed ? Theme.text : Theme.textDim
+                                        text: navItem.stepItem ? (navItem.stepItem.short || navItem.stepItem.title) : ""
+                                    }
+                                }
+                                MouseArea {
+                                    id: navMa
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    enabled: !navItem.locked
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: if (root.wizard)
+                                        root.wizard.go(navItem.index)
+                                }
+                            }
+                        }
+                    }
                 }
-                Loader {
-                    anchors.centerIn: parent
-                    readonly property real room: Math.min(art.width, art.height * 1.6)
-                    sourceComponent: !root.shown ? null : root.arts[root.shown.id] || ({
-                            "hello": artHello,
-                            "from": artFrom,
-                            "windows": artWindows,
-                            "look": artLook,
-                            "wallpaper": artWallpaper,
-                            "fastfetch": artFastfetch,
-                            "motion": artMotion
-                        })[root.shown.id] || artIcon
+
+                // Bottom Live Configuration Summary Card (wide mode)
+                PxBox {
+                    visible: root.wide
+                    height: sumCol.implicitHeight + Theme.u * 6
+                    color: Theme.mix(Theme.sunken, Theme.desk, 0.35)
+                    outline: true
+                    edgeColor: Qt.alpha(Theme.accent, 0.25)
+                    anchors {
+                        left: parent.left
+                        right: parent.right
+                        bottom: parent.bottom
+                        margins: Theme.u * 5
+                    }
+                    Column {
+                        id: sumCol
+                        spacing: Theme.u * 1.5
+                        anchors {
+                            left: parent.left
+                            right: parent.right
+                            top: parent.top
+                            margins: Theme.u * 3
+                        }
+                        PxText {
+                            kind: "tiny"
+                            color: Theme.accent
+                            font.bold: true
+                            text: I18n.t("ТЕКУЩАЯ СБОРКА", "CURRENT BUILD")
+                        }
+                        PxText {
+                            width: parent.width
+                            elide: Text.ElideRight
+                            kind: "tiny"
+                            dim: true
+                            text: I18n.t("Язык: ", "Lang: ") + (Config.appearance.language || "ru").toUpperCase() + "  ·  " + I18n.t("Окна: ", "Win: ") + (WindowConfig.floatAll ? "Desktop" : I18n.t("Лента", "Strip"))
+                        }
+                        PxText {
+                            width: parent.width
+                            elide: Text.ElideRight
+                            kind: "tiny"
+                            dim: true
+                            text: I18n.t("Браузер: ", "Browser: ") + (root.wizard ? root.wizard.browser : "—")
+                        }
+                        PxText {
+                            width: parent.width
+                            elide: Text.ElideRight
+                            kind: "tiny"
+                            color: root.wizard && root.wizard.appsToInstall.length > 0 ? Theme.accent : Theme.textDim
+                            text: !root.wizard || !root.wizard.appsChecked ? I18n.t("Пакеты: проверка…", "Packages: checking…") : root.wizard.appsToInstall.length > 0 ? I18n.t("К установке: ", "To install: ") + root.wizard.appsToInstall.length + I18n.t(" прог.", " apps") : I18n.t("Все выбранные пакеты стоят ✓", "All selected packages installed ✓")
+                        }
+                    }
                 }
             }
 
@@ -198,7 +341,7 @@ Item {
                             height: body.height
                             z: 5
                             shown: root.attention === "answer" && body.height > 0 && !root.turning
-                            tag: I18n.t("сюда ♡", "here ♡")
+                            tag: I18n.t("выбор", "pick")
                         }
                         Column {
                             id: col
@@ -322,6 +465,13 @@ Item {
                                 width: parent.width
                                 sourceComponent: !root.shown ? null : root.bodies[root.shown.id] || ({
                                         "hello": hello,
+                                        "theme": themeStep,
+                                        "input": inputStep,
+                                        "workspace": workspaceStep,
+                                        "preset": presetStep,
+                                        "apps": apps,
+                                        "ready": modulesAndReadyStep,
+                                        "install": installStep,
                                         "from": from,
                                         "mouse": mouse,
                                         "windows": windows,
@@ -331,14 +481,11 @@ Item {
                                         "wallpaper": wallpaper,
                                         "who": who,
                                         "browser": browserStep,
-                                        "install": installStep,
                                         "scripts": scriptsStep,
-                                        "apps": apps,
                                         "fastfetch": fastfetch,
                                         "widgets": widgetsStep,
                                         "motion": motion,
-                                        "telemetry": telemetryStep,
-                                        "ready": ready
+                                        "telemetry": telemetryStep
                                     })[root.shown.id] || (root.shown.blocks ? blocks : null)
                             }
                         }
@@ -374,7 +521,7 @@ Item {
                         width: nextButton.width
                         height: nextButton.height
                         shown: root.attention === "next" && !root.turning
-                        tag: I18n.t("дальше ♡", "next ♡")
+                        tag: I18n.t("далее →", "next →")
                     }
                     Row {
                         id: buttons
@@ -437,7 +584,7 @@ Item {
     Component {
         id: artIcon
         PxIcon {
-            name: root.shown ? root.shown.icon : "heart"
+            name: root.shown ? root.shown.icon : "sparkle"
             pixel: Theme.u * 7
         }
     }
@@ -574,7 +721,7 @@ Item {
         PxIcon {
             name: ({
                     "full": "sparkle",
-                    "calm": "heart",
+                    "calm": "moon",
                     "off": "pause"
                 })[Motion.level] || "sparkle"
             pixel: Theme.u * 7
@@ -652,6 +799,8 @@ Item {
             anchors.fill: parent
             color: choice.checked ? Theme.mix(Theme.face, Theme.accent, 0.25) : hover.containsMouse ? Theme.mix(Theme.face, Theme.accent, 0.1) : Theme.face
             sunken: choice.checked
+            outline: true
+            edgeColor: choice.checked ? Theme.accent : hover.containsMouse ? Qt.alpha(Theme.accent, 0.5) : Theme.edge
         }
         // a thin light rim along its top (still), the shine passing now and then and on hover
         Rectangle {
@@ -685,7 +834,8 @@ Item {
             wrapMode: Text.Wrap
             kind: "title"
             font.bold: choice.checked
-            text: (choice.checked ? "♡ " : "") + choice.label
+            color: choice.checked ? Theme.accent : Theme.text
+            text: (choice.checked ? "✓ " : "") + choice.label
         }
         PxText {
             id: about
@@ -748,37 +898,61 @@ Item {
         }
     }
 
-    // the look: classic pixel MephistoOS or Relic
+    // All 4 MephistoOS themes with live preview on click
     Component {
         id: from
-        Column {
+        Grid {
+            id: themeGrid
+            width: parent.width
+            columns: 2
             spacing: Theme.u * 4
-            Choices {
-                width: parent.width
-                n: 2
-                Choice {
-                    width: parent.cardWidth
-                    label: I18n.t("Пиксельный MephistoOS", "The pixel MephistoOS")
-                    hint: I18n.t("панель, Нимб и окна в пикселях", "the bar, the Halo and the windows in pixels")
-                    checked: Config.settingsUi.skin !== "relic"
-                    onPicked: root.pickSkin("classic")
-                    PxIcon {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        name: "window"
-                        pixel: Theme.u * 4
-                    }
+            readonly property int cardWidth: Math.floor((width - spacing) / 2)
+            Choice {
+                width: themeGrid.cardWidth
+                label: "Classic · 32-bit Studio"
+                hint: I18n.t("живая пиксельная комната, тёплый янтарь и hi-bit UI", "live pixel room, warm amber & hi-bit studio UI")
+                checked: !["relic", "mephisto", "serp"].includes(Config.settingsUi.skin)
+                onPicked: root.pickSkin("classic")
+                PxIcon {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    name: "window"
+                    pixel: Theme.u * 4
                 }
-                Choice {
-                    width: parent.cardWidth
-                    label: "Relic"
-                    hint: I18n.t("античная графика и чистые линии", "antique graphics and clean lines")
-                    checked: Config.settingsUi.skin === "relic"
-                    onPicked: root.pickSkin("relic")
-                    PxIcon {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        name: "sparkle"
-                        pixel: Theme.u * 4
-                    }
+            }
+            Choice {
+                width: themeGrid.cardWidth
+                label: "Serp · Liquid Glass"
+                hint: I18n.t("полупрозрачное стекло, плавное размытие и скругления", "translucent liquid glass, smooth blur & soft corners")
+                checked: Config.settingsUi.skin === "serp"
+                onPicked: root.pickSkin("serp")
+                PxIcon {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    name: "layers"
+                    pixel: Theme.u * 4
+                }
+            }
+            Choice {
+                width: themeGrid.cardWidth
+                label: "Mephisto · Obsidian"
+                hint: I18n.t("тёмный обсидиан, лавовые акценты и кованые рамки", "dark obsidian, lava accents & forged frames")
+                checked: Config.settingsUi.skin === "mephisto"
+                onPicked: root.pickSkin("mephisto")
+                PxIcon {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    name: "bolt"
+                    pixel: Theme.u * 4
+                }
+            }
+            Choice {
+                width: themeGrid.cardWidth
+                label: "Relic · Cathedral"
+                hint: I18n.t("античная графика, золотая палитра и чёткие линии", "antique graphics, cathedral gold & crisp lines")
+                checked: Config.settingsUi.skin === "relic"
+                onPicked: root.pickSkin("relic")
+                PxIcon {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    name: "sparkle"
+                    pixel: Theme.u * 4
                 }
             }
         }
@@ -815,7 +989,7 @@ Item {
         PxIcon {
             visible: fp.kind === "linux" || fp.kind === "new"
             anchors.centerIn: parent
-            name: fp.kind === "linux" ? "terminal" : "heart"
+            name: fp.kind === "linux" ? "terminal" : "sparkle"
             pixel: fp.pixel
         }
     }
@@ -1000,17 +1174,25 @@ Item {
 
             PxText {
                 visible: parent.st === ""
-                text: I18n.t("Смотрю, что с GitHub…", "Checking GitHub…")
+                text: I18n.t("Проверяю GitHub CLI (gh)…", "Checking GitHub CLI (gh)…")
                 dim: true
+            }
+            PxText {
+                visible: parent.st === "no-gh"
+                width: parent.width
+                wrapMode: Text.Wrap
+                kind: "tiny"
+                dim: true
+                text: I18n.t("GitHub CLI (gh) не установлен. Поставь пакет github-cli (входит в install-one-command.sh), чтобы синхронизировать настройки с приватным репозиторием.", "GitHub CLI (gh) is not installed. Install github-cli (included in install-one-command.sh) to sync settings with a private repository.")
             }
             PxButton {
                 visible: parent.st === "no-login" || parent.st === "error"
                 kind: "title"
                 icon: "plug"
-                text: parent.st === "error" ? I18n.t("Попробовать ещё раз", "Try again") : I18n.t("Войти через GitHub", "Log in with GitHub")
+                text: parent.st === "error" ? I18n.t("Попробовать ещё раз", "Try again") : I18n.t("Войти через GitHub (gh CLI)", "Sign in with GitHub (gh CLI)")
                 onClicked: {
                     root.touched = true;
-                    parent.gh.state === "error" && parent.gh.login ? parent.gh.fetch() : parent.gh.startLogin();
+                    parent.gh.startLogin();
                 }
             }
             PxText {
@@ -1065,57 +1247,48 @@ Item {
                     }
                 }
             }
-            PxText {
-                visible: parent.st === "access" || parent.st === "no-access" || parent.st === "fetching" || parent.st === "ready"
-                width: parent.width
-                wrapMode: Text.Wrap
-                text: !parent.gh ? "" : parent.st === "no-access" ? I18n.t("Вошли как ", "Logged in as ") + parent.gh.login + " ♡" : parent.st === "access" ? I18n.t("Вошли как ", "Logged in as ") + parent.gh.login + I18n.t(" — тебе открыты инструменты автора.", " — the author's tools are open to you.") : parent.st === "fetching" ? I18n.t("Скачиваю инструменты автора…", "Fetching the author's tools…") : I18n.t("Вошли как ", "Logged in as ") + parent.gh.login + " ♡ " + (Owner.enabled ? I18n.t("Админ-функции включены.", "The admin features are on.") : Owner.check === "denied" ? I18n.t("Инструменты автора на месте, но админ-прав на репозиторий у аккаунта нет.", "The author's tools are here, but this account has no admin rights on the repository.") : I18n.t("Инструменты автора на месте, проверяю админ-права…", "The author's tools are here, checking the admin rights…"))
-            }
-            PxButton {
-                visible: parent.st === "access"
-                kind: "title"
-                accent: true
-                icon: "download"
-                text: I18n.t("Скачать и включить", "Fetch and switch on")
-                onClicked: {
-                    root.touched = true;
-                    parent.gh.fetch();
-                }
-            }
-            // Recovery: a save found on this account → bring it back; none → saving switches on
             Column {
-                readonly property bool loggedIn: ["access", "no-access", "fetching", "ready"].includes(parent.st)
-                visible: loggedIn
+                visible: parent.st === "ready"
                 width: parent.width
                 spacing: Theme.u * 3
-                onLoggedInChanged: if (loggedIn)
-                    Recovery.refresh()
                 PxText {
                     width: parent.width
                     wrapMode: Text.Wrap
-                    color: Recovery.exists ? Theme.accent : Theme.text
-                    text: !Recovery.checked || Recovery.login === "" ? I18n.t("Ищу твоё сохранение MephistoOS…", "Looking for your MephistoOS save…") : Recovery.exists ? I18n.t("Нашёл твоё сохранение: ", "Found your save: ") + (Recovery.last || "?") + I18n.t(". Вернуть прогресс и все настройки?", ". Bring back your progress and every setting?") : I18n.t("Сохранений пока нет. MephistoOS будет сам раз в день сохранять настройки в твой приватный репозиторий — на другом компьютере вернёшь их здесь же.", "No saves yet. MephistoOS will back up your settings into your private repository once a day; on another computer you bring them back right here.")
+                    color: Theme.accent
+                    font.bold: true
+                    text: parent.parent.gh ? ("✓ " + I18n.t("Подключён GitHub: @", "Connected GitHub: @") + parent.parent.gh.login + (parent.parent.gh.repo ? "  ·  " + parent.parent.gh.repo : "")) : ""
                 }
-                PxButton {
-                    visible: Recovery.exists
-                    kind: "title"
-                    accent: true
-                    icon: "download"
-                    enabled: Recovery.busy === ""
-                    text: Recovery.busy === "pull" ? I18n.t("Восстанавливаю…", "Restoring…") : I18n.t("Восстановить и перезапустить", "Restore and restart")
-                    onClicked: {
-                        root.touched = true;
-                        Config.setup.complete = true;
-                        Recovery.pull();
+                Row {
+                    spacing: Theme.u * 3
+                    PxButton {
+                        visible: !!(parent.parent.parent.gh && parent.parent.parent.gh.hasBackup)
+                        accent: true
+                        icon: "download"
+                        enabled: !!(parent.parent.parent.gh && parent.parent.parent.gh.syncBusy === "")
+                        text: parent.parent.parent.gh && parent.parent.parent.gh.syncBusy === "pull" ? I18n.t("Восстанавливаю…", "Restoring…") : I18n.t("Восстановить настройки из GitHub", "Restore settings from GitHub")
+                        onClicked: {
+                            root.touched = true;
+                            parent.parent.parent.gh.syncPull();
+                        }
+                    }
+                    PxButton {
+                        accent: !(parent.parent.parent.gh && parent.parent.parent.gh.hasBackup)
+                        icon: "upload"
+                        enabled: !!(parent.parent.parent.gh && parent.parent.parent.gh.syncBusy === "")
+                        text: parent.parent.parent.gh && parent.parent.parent.gh.syncBusy === "push" ? I18n.t("Сохраняю…", "Saving…") : I18n.t("Сохранить настройки в GitHub", "Save settings to GitHub")
+                        onClicked: {
+                            root.touched = true;
+                            parent.parent.parent.gh.syncPush();
+                        }
                     }
                 }
                 PxText {
-                    visible: Recovery.message !== ""
+                    visible: !!(parent.parent.gh && parent.parent.gh.syncMsg !== "")
                     width: parent.width
                     wrapMode: Text.Wrap
                     kind: "tiny"
-                    color: Recovery.failed ? Theme.danger : Theme.textDim
-                    text: Recovery.message
+                    color: Theme.accent
+                    text: parent.parent.gh ? parent.parent.gh.syncMsg : ""
                 }
             }
             PxText {
@@ -1552,7 +1725,7 @@ Item {
                                 color: Qt.alpha(Theme.panel, 0.92)
                                 PxIcon {
                                     anchors.centerIn: parent
-                                    name: (DesktopWidgets.typeInfo(wbox.modelData[0]) || {}).icon || "heart"
+                                    name: (DesktopWidgets.typeInfo(wbox.modelData[0]) || {}).icon || "sparkle"
                                     pixel: Math.max(1, Math.round(Theme.u / 2))
                                 }
                             }
@@ -1751,12 +1924,13 @@ Item {
             width: parent.width
             spacing: Theme.u * 3
             readonly property var f: root.wizard ? root.wizard.features : ({})
+            readonly property bool fReady: Object.keys(f).length > 0
             readonly property var mice: (f.mouse || {}).devices || []
             FeatureRow {
                 icon: "gamepad"
                 title: I18n.t("Игровой режим", "Game mode")
                 about: I18n.t("Игра на весь экран — Umbriel выключает анимации и эффекты, питание «производительность». Вышел — всё как было.", "A game goes full screen: Umbriel drops its animations and effects, power goes to «performance». Out of it, everything's back.")
-                missing: !((scCol.f.gameMode || {}).installed)
+                missing: scCol.fReady && !((scCol.f.gameMode || {}).installed)
                 PxToggle {
                     checked: !!(scCol.f.gameMode || {}).enabled
                     onToggled: c => {
@@ -1769,7 +1943,7 @@ Item {
                 icon: "mouse"
                 title: I18n.t("Мышь в играх", "The mouse in games")
                 about: I18n.t("Мышь на 4–8 кГц в тяжёлой игре (особенно через Wine/Proton) душит её: камера дёргается и догоняет. В игре MephistoOS прореживает движение до выбранной частоты, клики — сразу. На рабочем столе мышь как есть.", "A 4–8 kHz mouse chokes a heavy game (Wine/Proton most of all): the camera drags, then catches up. In a game MephistoOS thins the motion to the rate you pick; clicks go through at once. On the desktop the mouse is as it is.")
-                missing: !((scCol.f.mouse || {}).installed)
+                missing: scCol.fReady && !((scCol.f.mouse || {}).installed)
                 note: (scCol.f.mouse || {}).uinput === false && Config.gaming.mouseRate > 0 ? I18n.t("заработает после перезахода (группа input)", "works after logging in again (the input group)") : ""
                 PxSegmented {
                     model: [
@@ -1815,9 +1989,10 @@ Item {
                 spacing: Theme.u * 3
                 Repeater {
                     model: [
-                        ["eye", I18n.t("Приватность на стриме", "Privacy on stream"), "Mod+Shift+X", I18n.t("мессенджеры, пароли, браузер — чёрные в эфире, у тебя живые. Список свой: Mod+Ctrl+Shift+X на окне или Настройки → Стрим-режим", "Messengers, passwords, the browser go black on stream, stay live for you. The list is yours: Mod+Ctrl+Shift+X on a window, or Settings → Stream mode"), "privacy"],
-                        ["camera", I18n.t("Скриншот", "Screenshot"), "Mod+Shift+S", I18n.t("экран замирает: кликни окно или картинку, обведи, выдели текст — сохранить, найти, перевести", "the screen freezes: click a window or a picture, circle, pick the text — save, search, translate"), "circle"],
-                        ["play", I18n.t("Запись области", "Region recording"), "Mod+Shift+R", I18n.t("ещё раз — стоп, в Видео", "again to stop; into Videos"), "record"]
+                        ["eye", I18n.t("Приватность на стриме", "Privacy on stream"), "Mod+Shift+X", I18n.t("мессенджеры, пароли, браузер — чёрные в эфире, у тебя живые", "Messengers, passwords, browser go black on stream, stay live for you"), "privacy"],
+                        ["camera", I18n.t("Скриншот и OCR", "Screenshot & OCR"), "Mod+Shift+S / Mod+Shift+O", I18n.t("умный скриншот области или мгновенное распознавание текста (rus+eng) в буфер", "Smart region screenshot or instant rus+eng OCR directly to clipboard"), "circle"],
+                        ["note", I18n.t("Переводчик и Заметки", "Translator & Notes"), "Mod+Shift+Y / Mod+Alt+N", I18n.t("мгновенный перевод EN↔RU выделенного текста и боковая Todo-шторка", "Instant EN↔RU translation of selection and quick Todo/Notes drawer"), ""],
+                        ["play", I18n.t("Запись экрана и QR", "Recording & QR Scan"), "Mod+Shift+R / Mod+Alt+Q", I18n.t("запись выбранной области в Видео или скан QR-кода прямо с экрана", "Record screen region to Videos or scan a QR code directly from screen"), "record"]
                     ]
                     PxBox {
                         id: keyCard
@@ -2004,7 +2179,7 @@ Item {
                 wrapMode: Text.Wrap
                 kind: "tiny"
                 dim: true
-                text: !root.wizard || !root.wizard.appsChecked ? I18n.t("проверяю, что уже стоит…", "checking what you have…") : root.wizard.appsToInstall.length ? I18n.t("поставлю: ", "to install: ") + root.wizard.appsToInstall.length + I18n.t(" — после «Начать работу», прямо здесь, с полоской прогресса. Потом обновления доставят то, что автор добавит в отмеченные группы.", " — after “Start”, right here, with a progress bar. Later, updates bring what the author adds to the ticked groups.") : I18n.t("ставить нечего ♡", "nothing to install ♡")
+                text: !root.wizard || !root.wizard.appsChecked ? I18n.t("проверяю, что уже стоит…", "checking what you have…") : root.wizard.appsToInstall.length ? I18n.t("к установке: ", "to install: ") + root.wizard.appsToInstall.length + I18n.t(" — поставятся прямо здесь после нажатия «Поставить программы».", " — will install right here after clicking “Install the apps”.") : I18n.t("все выбранные программы уже установлены ✓", "all selected apps are already installed ✓")
             }
         }
     }
@@ -2077,7 +2252,7 @@ Item {
         Choices {
             n: 3
             Repeater {
-                model: [["full", "sparkle", I18n.t("Полное", "Full"), I18n.t("всё как задумано: переходы, эффекты, ад во всей красе", "everything as designed: transitions, effects, hell in all its glory")], ["calm", "heart", I18n.t("Спокойное", "Calm"), I18n.t("без вспышек, тряски экрана и резких звуков", "no flashes, screen shaking or sudden loud sounds")], ["off", "pause", I18n.t("Выключено", "Off"), I18n.t("никаких анимаций — для слабых машин и тех, кого укачивает", "no animation at all — for slow machines and anyone motion makes queasy")]]
+                model: [["full", "sparkle", I18n.t("Полное", "Full"), I18n.t("все переходы, шейдеры и эффекты", "all transitions, shaders, and effects")], ["calm", "moon", I18n.t("Спокойное", "Calm"), I18n.t("без вспышек, тряски экрана и резких звуков", "no flashes, screen shaking or sudden loud sounds")], ["off", "pause", I18n.t("Выключено", "Off"), I18n.t("минимум нагрузки — без анимаций", "minimal overhead — animations disabled")]]
                 Choice {
                     required property var modelData
                     width: parent.cardWidth
@@ -2101,7 +2276,7 @@ Item {
         Choices {
             n: 2
             Repeater {
-                model: [["yes", "heart", I18n.t("Да, помогу", "Yes, I'll help"), I18n.t("раз в неделю: версии и железо, без имён и файлов", "once a week: versions and hardware, no names or files")], ["no", "close", I18n.t("Нет, спасибо", "No, thanks"), I18n.t("ничего не собирается и не уходит", "nothing is collected or sent")]]
+                model: [["yes", "check", I18n.t("Да, помогу", "Yes, I'll help"), I18n.t("раз в неделю: версии и железо, без имён и файлов", "once a week: versions and hardware, no names or files")], ["no", "close", I18n.t("Нет, спасибо", "No, thanks"), I18n.t("ничего не собирается и не уходит", "nothing is collected or sent")]]
                 Choice {
                     required property var modelData
                     width: parent.cardWidth
@@ -2203,6 +2378,199 @@ Item {
                 text: I18n.t("Показать после этого, что где на панели", "Then show me what's where on the bar")
                 checked: root.wizard ? root.wizard.tipsAfter : true
                 onToggled: c => root.wizard.tipsAfter = c
+            }
+        }
+    }
+
+    // ---- Consolidated MephistoOS Control-Deck Steps (all 100% live & functional) ----
+
+    Component {
+        id: themeStep
+        Column {
+            width: parent.width
+            spacing: Theme.u * 4
+            PxText {
+                kind: "tiny"
+                color: Theme.accent
+                text: I18n.t("1 · ФИРМЕННАЯ ТЕМА ОБОЛОЧКИ", "1 · SIGNATURE SHELL THEME")
+            }
+            Loader {
+                width: parent.width
+                sourceComponent: from
+            }
+            PxText {
+                kind: "tiny"
+                color: Theme.accent
+                topPadding: Theme.u * 4
+                text: I18n.t("2 · ОСВЕЩЕНИЕ (СВЕТЛАЯ / ТЁМНАЯ / АВТО)", "2 · LIGHTING (LIGHT / DARK / AUTO)")
+            }
+            Loader {
+                width: parent.width
+                sourceComponent: look
+            }
+            PxText {
+                kind: "tiny"
+                color: Theme.accent
+                topPadding: Theme.u * 4
+                text: I18n.t("3 · ИНТЕНСИВНОСТЬ АНИМАЦИЙ", "3 · MOTION & ANIMATIONS")
+            }
+            Loader {
+                width: parent.width
+                sourceComponent: motion
+            }
+        }
+    }
+
+    Component {
+        id: inputStep
+        Column {
+            width: parent.width
+            spacing: Theme.u * 4
+            PxText {
+                kind: "tiny"
+                color: Theme.accent
+                visible: Shell.screens.length > 0
+                text: I18n.t("1 · МОНИТОРЫ И ЧАСТОТА ОБНОВЛЕНИЯ", "1 · DISPLAYS & REFRESH RATE")
+            }
+            Loader {
+                visible: Shell.screens.length > 0
+                width: parent.width
+                sourceComponent: screens
+            }
+            PxText {
+                kind: "tiny"
+                color: Theme.accent
+                topPadding: Theme.u * 4
+                text: I18n.t("2 · РАСКЛАДКИ КЛАВИАТУРЫ", "2 · KEYBOARD LAYOUTS")
+            }
+            Loader {
+                width: parent.width
+                sourceComponent: blocks
+            }
+            PxText {
+                kind: "tiny"
+                color: Theme.accent
+                topPadding: Theme.u * 4
+                text: I18n.t("3 · МЫШЬ И ТАЧПАД", "3 · MOUSE & TOUCHPAD")
+            }
+            Loader {
+                width: parent.width
+                sourceComponent: mouse
+            }
+        }
+    }
+
+    Component {
+        id: workspaceStep
+        Column {
+            width: parent.width
+            spacing: Theme.u * 4
+            PxText {
+                kind: "tiny"
+                color: Theme.accent
+                text: I18n.t("1 · РЕЖИМ ОКОН (DESKTOP / ЛЕНТА)", "1 · WINDOW MODE (DESKTOP / STRIP)")
+            }
+            Loader {
+                width: parent.width
+                sourceComponent: windows
+            }
+            PxText {
+                kind: "tiny"
+                color: Theme.accent
+                topPadding: Theme.u * 4
+                visible: Wallpapers.images.length > 0
+                text: I18n.t("2 · ОБОИ РАБОЧЕГО СТОЛА", "2 · DESKTOP WALLPAPER")
+            }
+            Loader {
+                visible: Wallpapers.images.length > 0
+                width: parent.width
+                sourceComponent: wallpaper
+            }
+            PxText {
+                kind: "tiny"
+                color: Theme.accent
+                topPadding: Theme.u * 4
+                text: I18n.t("3 · ВИДЖЕТЫ РАБОЧЕГО СТОЛА", "3 · DESKTOP WIDGETS")
+            }
+            Loader {
+                width: parent.width
+                sourceComponent: widgetsStep
+            }
+            PxText {
+                kind: "tiny"
+                color: Theme.accent
+                topPadding: Theme.u * 4
+                visible: FastfetchLogo.installed
+                text: I18n.t("4 · СТИЛЬ ТЕРМИНАЛА (FASTFETCH)", "4 · TERMINAL STYLE (FASTFETCH)")
+            }
+            Loader {
+                visible: FastfetchLogo.installed
+                width: parent.width
+                sourceComponent: fastfetch
+            }
+        }
+    }
+
+    Component {
+        id: presetStep
+        Column {
+            width: parent.width
+            spacing: Theme.u * 4
+            PxText {
+                kind: "tiny"
+                color: Theme.accent
+                text: I18n.t("1 · ПРОФИЛЬ ЗАДАЧ (АВТО-ПОДБОР ПАКЕТОВ)", "1 · WORKFLOW PRESET (AUTO-SELECT PACKAGES)")
+            }
+            Loader {
+                width: parent.width
+                sourceComponent: who
+            }
+            PxText {
+                kind: "tiny"
+                color: Theme.accent
+                topPadding: Theme.u * 4
+                text: I18n.t("2 · ОСНОВНОЙ БРАУЗЕР (MOD+B И ССЫЛКИ)", "2 · DEFAULT BROWSER (MOD+B & LINKS)")
+            }
+            Loader {
+                width: parent.width
+                sourceComponent: browserStep
+            }
+        }
+    }
+
+    Component {
+        id: modulesAndReadyStep
+        Column {
+            width: parent.width
+            spacing: Theme.u * 4
+            PxText {
+                kind: "tiny"
+                color: Theme.accent
+                text: I18n.t("1 · СИСТЕМНЫЕ МОДУЛИ MEPHISTOOS", "1 · MEPHISTOOS SYSTEM MODULES")
+            }
+            Loader {
+                width: parent.width
+                sourceComponent: scriptsStep
+            }
+            PxText {
+                kind: "tiny"
+                color: Theme.accent
+                topPadding: Theme.u * 4
+                text: I18n.t("2 · GITHUB СИНХРОНИЗАЦИЯ (GH CLI)", "2 · GITHUB SYNC (GH CLI)")
+            }
+            Loader {
+                width: parent.width
+                sourceComponent: github
+            }
+            PxText {
+                kind: "tiny"
+                color: Theme.accent
+                topPadding: Theme.u * 4
+                text: I18n.t("3 · ОСНОВНЫЕ ГОРЯЧИЕ КЛАВИШИ", "3 · ESSENTIAL SHORTCUTS")
+            }
+            Loader {
+                width: parent.width
+                sourceComponent: ready
             }
         }
     }

@@ -52,6 +52,17 @@ Singleton {
     property string pending: ""          // name of the network being connected
     // Scan-proof Wi-Fi password dialog state: {ssid, network, security, error}
     property var passwordPrompt: null
+    property string _vpnsJson: "[]"
+    readonly property var vpns: JSON.parse(_vpnsJson)                // [{name, type, active}] from NetworkManager
+    property string vpnBusy: ""
+    readonly property var activeVpn: {
+        for (let i = 0; i < vpns.length; i++) {
+            if (vpns[i].active)
+                return vpns[i];
+        }
+        return null;
+    }
+    readonly property bool vpnActive: !!activeVpn
     signal passwordNeeded(var network)
 
     function askPassword(n, errText) {
@@ -146,6 +157,57 @@ Singleton {
         }
     }
 
+    function refreshVpns() {
+        if (!vpnListProc.running)
+            vpnListProc.running = true;
+    }
+    function toggleVpn(name) {
+        if (!name || vpnToggleProc.running)
+            return;
+        const item = vpns.find(v => v.name === name);
+        const down = !!(item && item.active);
+        vpnBusy = name;
+        vpnToggleProc.command = ["nmcli", "connection", down ? "down" : "up", name];
+        vpnToggleProc.running = true;
+    }
+
+    Process {
+        id: vpnListProc
+        command: ["nmcli", "-t", "-f", "NAME,TYPE,ACTIVE", "connection", "show"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const lines = text.trim().split("\n").filter(Boolean);
+                const out = [];
+                for (let i = 0; i < lines.length; i++) {
+                    const parts = lines[i].split(":");
+                    if (parts.length < 3)
+                        continue;
+                    const active = parts[parts.length - 1] === "yes";
+                    const type = parts[parts.length - 2];
+                    const name = parts.slice(0, parts.length - 2).join(":");
+                    if (type === "vpn" || type === "wireguard" || type === "tun")
+                        out.push({ "name": name, "type": type, "active": active });
+                }
+                out.sort((a, b) => (b.active - a.active) || a.name.localeCompare(b.name));
+                root._vpnsJson = JSON.stringify(out);
+            }
+        }
+    }
+    Process {
+        id: vpnToggleProc
+        stderr: StdioCollector {
+            onStreamFinished: {
+                const err = text.trim();
+                if (err)
+                    root.lastError = err.split("\n")[0];
+            }
+        }
+        onExited: {
+            root.vpnBusy = "";
+            root.refreshVpns();
+        }
+    }
+
     Process {
         id: serviceCheck
         command: ["sh", "-c", "[ -e /usr/lib/systemd/system/NetworkManager.service ] || [ -e /lib/systemd/system/NetworkManager.service ] && echo installed; systemctl is-active --quiet NetworkManager.service && echo active; true"]
@@ -161,5 +223,8 @@ Singleton {
         interval: 3000
         onTriggered: serviceCheck.running = true
     }
-    Component.onCompleted: serviceCheck.running = true
+    Component.onCompleted: {
+        serviceCheck.running = true;
+        refreshVpns();
+    }
 }

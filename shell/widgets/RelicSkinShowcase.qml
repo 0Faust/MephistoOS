@@ -48,8 +48,8 @@ Item {
         Repeater {
             model: [
                 { id: "classic", name: "Classic", icon: "window" },
-                { id: "win10", name: "Win10", icon: "grid" },
-                { id: "goldengate", name: "Golden Gate", icon: "home" },
+                { id: "serp", name: "Serpantinum", icon: "layers" },
+                { id: "mephisto", name: "Mephisto", icon: "bolt" },
                 { id: "relic", name: "Relic", icon: "sparkle" }
             ]
             Item {

@@ -17,7 +17,8 @@ PxWindow {
     signal menuAsked(real x, real y)        // a right click: NotificationPopups opens Notifs.menuFor
 
     readonly property bool cozyLook: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.serp
-    title: notification ? (notification.appName || I18n.t("уведомление", "notification")) : ""
+    readonly property int appBadgeCount: notification && notification.appName ? Notifs.appUnreadCount(notification.appName) : 0
+    title: notification ? ((notification.appName || I18n.t("уведомление", "notification")) + (appBadgeCount > 1 ? ("  ×" + appBadgeCount) : "")) : ""
     icon: critical ? "warn" : "bell"
     compact: true
     cozy: cozyLook
@@ -203,6 +204,15 @@ PxWindow {
                 compact: true
                 text: I18n.t("Открыть", "Open")
                 onClicked: Notifs.open(root.notification)
+            }
+            PxButton {
+                visible: !root.critical && !!root.notification && String(root.notification.appName || "") !== ""
+                compact: true
+                text: I18n.t("Тихо 1ч", "Mute 1h")
+                onClicked: {
+                    Notifs.muteAppFor(root.notification.appName, 60);
+                    Notifs.dismissPopup(root.notification);
+                }
             }
         }
 

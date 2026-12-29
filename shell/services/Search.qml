@@ -81,6 +81,10 @@ Singleton {
 
     // ---- learning: the words typed → the row chosen ----
     property var learned: ({})         // words → {id: [times, last ms]}
+    property int sysTick: 0
+    property string _sysKey: ""
+    property string _sysRowsJson: "[]"
+    readonly property var _sysRows: JSON.parse(_sysRowsJson)
     property var _last: ({
             "q": "",
             "at": 0,
@@ -133,6 +137,45 @@ Singleton {
         id: saver
         interval: 1500
         onTriggered: learnFile.setText(JSON.stringify(root.learned))
+    }
+    Process {
+        id: sysSearchProc
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const raw = text.trim();
+                let arr = [];
+                if (raw.startsWith("["))
+                    arr = JSON.parse(raw);
+                root._sysRowsJson = Array.isArray(arr) ? JSON.stringify(arr) : "[]";
+                root.sysTick = root.sysTick + 1;
+            }
+        }
+    }
+    function _requestSys(mode, qstr) {
+        const key = mode + ":" + qstr;
+        if (_sysKey === key)
+            return;
+        _sysKey = key;
+        _sysRowsJson = "[]";
+        sysSearchProc.command = ["python3", Quickshell.shellDir + "/scripts/mephisto-sys-search.py", mode, qstr];
+        sysSearchProc.running = true;
+    }
+    function _genUuid() {
+        return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
+            const r = Math.floor(Math.random() * 16);
+            return (c === "x" ? r : ((r & 3) | 8)).toString(16);
+        });
+    }
+    function _genPass(len) {
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*-_";
+        const n = Math.max(8, Math.min(64, len || 20));
+        let out = "";
+        for (let i = 0; i < n; i++)
+            out += chars[Math.floor(Math.random() * chars.length)];
+        return out;
+    }
+    function _copyText(str) {
+        Quickshell.execDetached(["sh", "-c", "printf '%s' \"$1\" | wl-copy", "_", String(str || "")]);
     }
 
     // ---- actions: Start's power buttons and the niri keys that have a title ----
@@ -300,6 +343,13 @@ Singleton {
     function _raycastCommands() {
         return [
             { "id": "rc:ocr", "words": "ocr текст с экрана распознать text screen", "title": I18n.t("OCR — распознать текст с экрана", "OCR — capture text from screen"), "sub": "Mod+Shift+O · rus+eng → буфер", "icon": "search", "run": () => Quickshell.execDetached([Quickshell.shellDir + "/scripts/mephisto-ocr.sh"]) },
+            { "id": "rc:qr-clip", "words": "qr код буфер телефон ссылка generate", "title": I18n.t("QR-код из буфера обмена", "Generate QR code from clipboard"), "sub": I18n.t("Быстрая передача на телефон", "Instant phone handoff"), "icon": "share", "run": () => Shell.showQr("") },
+            { "id": "rc:qr-scan", "words": "qr скан экран распознать scan camera", "title": I18n.t("Скан QR-кода с экрана", "Scan QR code from screen"), "sub": "slurp + zbarimg → буфер", "icon": "search", "run": () => Shell.scanQr() },
+            { "id": "rc:notes", "words": "заметки блокнот todo чеклист notes scratchpad", "title": I18n.t("Быстрые заметки и Todo-шторка", "Quick Notes & Todo Drawer"), "sub": "~/.config/mephistoos/notes.md", "icon": "note", "run": () => Shell.toggleNotes() },
+            { "id": "rc:tr-sel", "words": "перевод перевести translate en ru текст", "title": I18n.t("Перевести выделенный текст (EN↔RU)", "Translate selection / clipboard (EN↔RU)"), "sub": "Mod+Shift+Y → буфер + уведомление", "icon": "note", "run": () => Quickshell.execDetached(["python3", Quickshell.shellDir + "/scripts/mephisto-translate.py"]) },
+            { "id": "rc:tr-ocr", "words": "перевод экрана ocr translate screen", "title": I18n.t("OCR + перевод области экрана (EN↔RU)", "OCR + translate screen region (EN↔RU)"), "sub": "Mod+Alt+O → буфер + уведомление", "icon": "search", "run": () => Quickshell.execDetached(["python3", Quickshell.shellDir + "/scripts/mephisto-translate.py", "--ocr"]) },
+            { "id": "rc:health", "words": "здоровье диагностика память ram doctor processes", "title": I18n.t("Здоровье системы и процессы (RAM)", "System Health & Top RAM processes"), "sub": I18n.t("Открыть в Настройках", "Open in Settings"), "icon": "chip", "run": () => Shell.openSettings("system") },
+            { "id": "rc:rules", "words": "правила окон window rules umbriel", "title": I18n.t("Правила окон Umbriel", "Umbriel Window Rules"), "sub": I18n.t("Открыть визуальный редактор", "Open visual editor"), "icon": "window", "run": () => Shell.openSettings("windows") },
             { "id": "rc:vox", "words": "voxtype диктовка голос voice dictate", "title": I18n.t("Голосовой ввод (Voxtype)", "Voice dictation (Voxtype)"), "sub": "Mod+Shift+V · авто-загрузка модели", "icon": "mic", "run": () => Quickshell.execDetached([Quickshell.shellDir + "/scripts/voxtype-smart.sh"]) },
             { "id": "rc:curtains", "words": "шторы занавески curtains blinds комната", "title": I18n.t("Переключить шторы в комнате", "Toggle room curtains"), "sub": I18n.t("Classic адаптивная комната", "Classic adaptive room"), "icon": "moon", "run": () => { Config.wallpaper.classicRoomBlinds = !Config.wallpaper.classicRoomBlinds; } },
             { "id": "rc:scratch", "words": "карман скретчпад scratchpad", "title": I18n.t("Показать / скрыть Карман окон", "Toggle Scratchpad"), "sub": "Super+~", "icon": "layers", "run": () => Niri.scratchpadToggle() },
@@ -320,6 +370,9 @@ Singleton {
         Clipboard.history;
         Snippets.revision;
         WorkspaceSnapshots.revision;
+        CalendarEvents.revision;
+        root.sysTick;
+        Wifi.vpns;
         const o = opts || {};
         const raw = String(text || "").trim();
         const q = norm(raw);
@@ -352,6 +405,139 @@ Singleton {
             }
             if (rows.length > 0)
                 return rows;
+        }
+
+        // 1.5. Direct inline translator ("tr <text>" / "перевод <text>")
+        const trM = raw.match(/^(?:tr|перевод|перевести)\s+(.+)$/i);
+        if (trM) {
+            const trPhrase = trM[1].trim();
+            rows.push(row("action", "tr:inline", I18n.t("Перевести (EN↔RU): «", "Translate (EN↔RU): “") + trPhrase.slice(0, 48) + I18n.t("»", "”"), I18n.t("Enter — перевести и скопировать в буфер", "Enter to translate and copy to clipboard"), "note", 2.0, () => Quickshell.execDetached(["python3", Quickshell.shellDir + "/scripts/mephisto-translate.py", "--text", trPhrase])));
+        }
+
+        // 1.7. Local Reminders ("напомни 18:30 Текст", "напомни 20m Текст", "напоминания", "remind ...")
+        const remAddM = raw.match(/^(?:напомни|remind)\s+(?:через\s+|in\s+)?(.+)$/i);
+        if (remAddM) {
+            const spec = remAddM[1].trim();
+            if (/^(\d+\s*(?:m|мин|h|ч)|\d{1,2}:\d{2})\s+.+$/i.test(spec))
+                rows.push(row("action", "rem:add", I18n.t("Напомнить: ", "Remind: ") + spec.slice(0, 52), I18n.t("Enter — поставить напоминание", "Enter to schedule reminder"), "bell", 2.0, () => CalendarEvents.parseAndAdd(spec)));
+        }
+        if (/^(?:напом|remind|календар|cal)/.test(q)) {
+            const ups = CalendarEvents.upcoming();
+            for (let i = 0; i < ups.length; i++) {
+                const u = ups[i];
+                rows.push(row("action", "rem:" + u.id, CalendarEvents.formatAt(u.at) + "  ·  " + u.text.slice(0, 48), I18n.t("Напоминание · Enter — удалить", "Reminder · Enter to remove"), "bell", 1.9 - i * 0.01, () => CalendarEvents.remove(u.id)));
+            }
+        }
+
+        // 1.8. QR generator / scanner ("qr", "qr <text>", "qr scan")
+        if (/^qr(?:\s|$)/i.test(raw)) {
+            const qrArg = raw.slice(2).trim();
+            if (qrArg.toLowerCase() === "scan" || qrArg.toLowerCase() === "скан")
+                return [row("action", "qr:scan", I18n.t("Сканировать QR-код с экрана", "Scan QR code from screen"), "slurp + grim + zbarimg → буфер", "search", 2.0, () => Shell.scanQr())];
+            rows.push(row("action", "qr:gen", qrArg ? I18n.t("QR-код: ", "QR Code: ") + qrArg.slice(0, 48) : I18n.t("QR-код из буфера обмена", "QR Code from clipboard"), I18n.t("Enter — показать QR-карточку", "Enter to show QR popup"), "share", 2.0, () => Shell.showQr(qrArg)));
+            rows.push(row("action", "qr:scan", I18n.t("Сканировать QR-код с экрана", "Scan QR code from screen"), "slurp + zbarimg → буфер", "search", 1.9, () => Shell.scanQr()));
+            return rows;
+        }
+
+        // 1.9. VPN quick toggle ("vpn" / "vpn <name>")
+        if (/^vpn(?:\s|$)/i.test(raw)) {
+            const vq = norm(raw.slice(3));
+            if (Wifi.vpns.length === 0) {
+                Wifi.refreshVpns();
+                rows.push(row("action", "vpn:none", I18n.t("VPN-профили не найдены в NetworkManager", "No NetworkManager VPN profiles found"), I18n.t("Настрой WireGuard/OpenVPN через nmcli", "Configure WireGuard/OpenVPN via nmcli"), "shield", 1.9, () => Wifi.refreshVpns()));
+            } else {
+                for (let i = 0; i < Wifi.vpns.length; i++) {
+                    const v = Wifi.vpns[i];
+                    if (vq && norm(v.name).indexOf(vq) < 0)
+                        continue;
+                    rows.push(row("action", "vpn:" + v.name, (v.active ? "● " : "○ ") + v.name + " (" + v.type + ")", v.active ? I18n.t("Активен · Enter — отключить", "Active · Enter to disconnect") : I18n.t("Отключён · Enter — подключить", "Inactive · Enter to connect"), "shield", 2.0 - i * 0.01, () => Wifi.toggleVpn(v.name)));
+                }
+            }
+            if (rows.length > 0)
+                return rows;
+        }
+
+        // 1.10. Dev & System power commands: kill, port/ports, svc, uuid, pass, ts/epoch, b64
+        if (/^kill(?:\s|$)/i.test(raw)) {
+            const pq = raw.slice(4).trim();
+            _requestSys("procs", pq);
+            if (_sysRows.length === 0)
+                return [row("action", "kill:wait", I18n.t("Поиск процессов…", "Searching processes…"), pq || I18n.t("топ по RAM", "top by RAM"), "chip", 2.0, () => {})];
+            for (let i = 0; i < _sysRows.length; i++) {
+                const p = _sysRows[i];
+                const pid = p.pid;
+                rows.push(row("action", "kill:" + pid, p.name + "  (PID " + pid + ") · " + p.mem_mb + " MB · " + p.cpu + "% CPU", I18n.t("Enter — завершить процесс · ", "Enter to kill · ") + (p.cmd || ""), "close", 2.0 - i * 0.01, () => Quickshell.execDetached(["kill", "-TERM", String(pid)])));
+            }
+            return rows;
+        }
+        if (/^ports?(?:\s|$)/i.test(raw)) {
+            const pq = raw.replace(/^ports?\s*/i, "").trim();
+            _requestSys("ports", pq);
+            if (_sysRows.length === 0)
+                return [row("action", "port:wait", I18n.t("Проверка открытых портов…", "Scanning listening ports…"), pq || "TCP / UDP", "network", 2.0, () => {})];
+            for (let i = 0; i < _sysRows.length; i++) {
+                const p = _sysRows[i];
+                const pid = p.pid;
+                rows.push(row("action", "port:" + p.proto + ":" + p.port, ":" + p.port + "  (" + p.proto + ")  ·  " + p.name + (pid ? " [PID " + pid + "]" : ""), pid ? I18n.t("Enter — освободить порт (SIGTERM)", "Enter to free port (SIGTERM)") : p.local, "network", 2.0 - i * 0.01, () => {
+                    if (pid > 0)
+                        Quickshell.execDetached(["kill", "-TERM", String(pid)]);
+                    else
+                        _copyText(p.local);
+                }));
+            }
+            return rows;
+        }
+        if (/^svc(?:\s|$)/i.test(raw)) {
+            const sq = raw.slice(3).trim();
+            _requestSys("services", sq);
+            if (_sysRows.length === 0)
+                return [row("action", "svc:wait", I18n.t("Поиск systemd-сервисов…", "Searching systemd services…"), sq || "user + system", "gear", 2.0, () => {})];
+            for (let i = 0; i < _sysRows.length; i++) {
+                const sv = _sysRows[i];
+                const unit = sv.unit;
+                const isUser = sv.scope === "user";
+                rows.push(row("action", "svc:" + sv.scope + ":" + unit, (sv.active === "active" ? "● " : "○ ") + unit + "  [" + sv.scope + " · " + sv.sub + "]", I18n.t("Enter — перезапустить · ", "Enter to restart · ") + (sv.desc || ""), "refresh", 2.0 - i * 0.01, () => {
+                    if (isUser)
+                        Quickshell.execDetached(["systemctl", "--user", "restart", unit]);
+                    else
+                        Quickshell.execDetached(["pkexec", "systemctl", "restart", unit]);
+                }));
+            }
+            return rows;
+        }
+        if (q === "uuid") {
+            const u = _genUuid();
+            return [row("action", "dev:uuid", u, I18n.t("UUID v4 · Enter — скопировать", "UUID v4 · Enter to copy"), "note", 2.0, () => _copyText(u))];
+        }
+        const passM = raw.match(/^pass(?:\s+(\d+))?$/i);
+        if (passM) {
+            const plen = passM[1] ? parseInt(passM[1]) : 20;
+            const pw = _genPass(plen);
+            return [row("action", "dev:pass", pw, I18n.t("Пароль (", "Password (") + pw.length + I18n.t(" симв.) · Enter — скопировать", " chars) · Enter to copy"), "lock", 2.0, () => _copyText(pw))];
+        }
+        const tsM = raw.match(/^(?:ts|epoch)(?:\s+(\d+))?$/i);
+        if (tsM) {
+            if (tsM[1]) {
+                const num = parseInt(tsM[1]);
+                const ms = num > 1e12 ? num : num * 1000;
+                const formatted = Qt.formatDateTime(new Date(ms), "yyyy-MM-dd HH:mm:ss");
+                return [row("action", "dev:ts:conv", formatted, "Unix " + num + " · " + I18n.t("Enter — скопировать", "Enter to copy"), "clock", 2.0, () => _copyText(formatted))];
+            }
+            const sec = String(Math.floor(Date.now() / 1000));
+            return [row("action", "dev:ts:now", sec, I18n.t("Текущий Unix timestamp · Enter — скопировать", "Current Unix timestamp · Enter to copy"), "clock", 2.0, () => _copyText(sec))];
+        }
+        const b64M = raw.match(/^b64\s+(.+)$/i);
+        if (b64M) {
+            const payload = b64M[1].trim();
+            const enc = Qt.btoa(payload);
+            const res = [row("action", "dev:b64:enc", enc, I18n.t("Base64 encode · Enter — скопировать", "Base64 encode · Enter to copy"), "note", 2.0, () => _copyText(enc))];
+            if (/^[A-Za-z0-9+/=_-]{4,}$/.test(payload)) {
+                const normB64 = payload.replace(/-/g, "+").replace(/_/g, "/");
+                const dec = Qt.atob(normB64);
+                if (dec)
+                    res.unshift(row("action", "dev:b64:dec", dec, I18n.t("Base64 decode · Enter — скопировать", "Base64 decode · Enter to copy"), "note", 2.05, () => _copyText(dec)));
+            }
+            return res;
         }
 
         // 2. Instant HEX color converter (#ff9900 -> RGB / HSL)

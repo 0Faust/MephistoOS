@@ -73,7 +73,7 @@ Item {
     }
 
     readonly property bool classic: !fluent
-    readonly property bool cozyGroup: !Theme.mephisto && !Theme.relic && !Theme.hell && !Theme.zine && !root.p5 && Theme.dark
+    readonly property bool cozyGroup: !Theme.mephisto && !Theme.relic && !Theme.serp && !Theme.hell && !Theme.zine && !root.p5 && Theme.dark
     readonly property int b: Math.max(1, Theme.u / 2)
     implicitWidth: col.implicitWidth + Theme.pad * 2
     implicitHeight: bare ? col.implicitHeight : fluent ? col.y + col.implicitHeight + Theme.u * (pixelLayout ? 5 : 4) : card.y + col.implicitHeight + Theme.pad * 2
@@ -141,8 +141,42 @@ Item {
             }
         }
     }
+    // Serp: native Liquid Glass rounded card with subtle specular top highlight
+    Rectangle {
+        visible: Theme.serp && root.angel && !root.bare && root.outlined
+        width: root.width
+        height: root.height
+        radius: 16
+        color: Theme.dark ? Qt.rgba(1, 1, 1, 0.045) : Qt.rgba(1, 1, 1, 0.68)
+        border.width: 1
+        border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(0, 0, 0, 0.09)
+        Rectangle {
+            height: 1
+            color: Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(1, 1, 1, 0.90)
+            anchors {
+                top: parent.top
+                left: parent.left
+                right: parent.right
+                leftMargin: 16
+                rightMargin: 16
+                topMargin: 1
+            }
+        }
+        Rectangle {
+            visible: head.visible
+            y: head.y + head.height + Theme.u * 2
+            height: 1
+            color: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.07)
+            anchors {
+                left: parent.left
+                right: parent.right
+                leftMargin: 16
+                rightMargin: 16
+            }
+        }
+    }
     PxBox {
-        visible: !Theme.mephisto && !root.cozyGroup && root.angel && !root.bare && root.outlined
+        visible: !Theme.mephisto && !Theme.serp && !root.cozyGroup && root.angel && !root.bare && root.outlined
         width: root.width
         height: root.height
         color: Theme.mix(Theme.toneOf(root.settingsSkin, "face"), Theme.toneOf(root.settingsSkin, "faceAlt"), 0.6)

@@ -11,7 +11,7 @@ Item {
     id: root
 
     required property string screenName
-    readonly property bool paused: Motion.still || Shell.stillScreen(screenName)
+    readonly property bool paused: Motion.still || Power.eco || Shell.stillScreen(screenName)
 
     property real time: 0
     property real flash: 0

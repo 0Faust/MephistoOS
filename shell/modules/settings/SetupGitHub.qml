@@ -6,29 +6,28 @@ import Quickshell.Io
 import qs.config
 import qs.services
 
-// The wizard's GitHub step (SetupFlow keeps it, so a login goes on while the steps change):
-// gh's own login, the device way — the wizard covers every screen, so the code is shown big
-// with a QR of github.com/login/device for a phone. Then the author's tools
-// (scripts/author-tools.sh: owner/ from the private repo, only for an account GitHub lets
-// in) and the owner check (services/Owner). MephistoOS keeps no token: gh does.
+// First-run GitHub CLI (`gh`) login & private settings sync (scripts/mephisto-gh-sync.py).
+// Uses `gh auth login --web` with device code + QR code (qrencode) right inside SetupWizard.
 Scope {
     id: root
 
-    // "" asking | no-gh | no-login | waiting (the code is up) | access | no-access |
-    // fetching | ready (the tools are here) | error
+    // "" asking | no-gh | no-login | waiting | ready | error
     property string state: ""
     property string login: ""
+    property string repo: ""
+    property bool hasBackup: false
     property string code: ""
     property string error: ""
+    property string syncBusy: ""      // "" | "push" | "pull"
+    property string syncMsg: ""
     readonly property string deviceUrl: "https://github.com/login/device"
     readonly property string qrPath: Config.cacheDir + "/github-device-qr.png"
     property bool qrReady: false
-    readonly property string script: Quickshell.shellDir + "/scripts/author-tools.sh"
-    // nothing more to do here: the step's button says "Continue", not "Skip"
-    readonly property bool settled: state === "ready" || state === "no-access"
+    readonly property string script: Quickshell.shellDir + "/scripts/mephisto-gh-sync.py"
+    readonly property bool settled: state === "ready"
 
     function refresh() {
-        if (signIn.running || fetcher.running)
+        if (signIn.running || syncProc.running)
             return;
         status.running = false;
         status.running = true;
@@ -36,6 +35,7 @@ Scope {
     function startLogin() {
         error = "";
         code = "";
+        syncMsg = "";
         state = "waiting";
         if (!qrReady)
             qr.running = true;
@@ -46,35 +46,52 @@ Scope {
         code = "";
         state = "no-login";
     }
-    function fetch() {
+    function syncPush() {
+        if (syncProc.running)
+            return;
         error = "";
-        state = "fetching";
-        fetcher.running = true;
+        syncBusy = "push";
+        syncMsg = I18n.t("Сохраняю настройки в приватный репозиторий…", "Pushing settings to private repository…");
+        syncProc.command = ["python3", root.script, "push"];
+        syncProc.running = true;
+    }
+    function syncPull() {
+        if (syncProc.running)
+            return;
+        error = "";
+        syncBusy = "pull";
+        syncMsg = I18n.t("Восстанавливаю настройки из GitHub…", "Restoring settings from GitHub…");
+        syncProc.command = ["python3", root.script, "pull"];
+        syncProc.running = true;
     }
 
-    // "here|partial|absent access|no-access|no-login|no-gh <login>" (partial: fetch adds the rest)
     Process {
         id: status
-        command: ["sh", root.script, "status"]
+        command: ["python3", root.script, "status"]
         stdout: StdioCollector {
             onStreamFinished: {
-                // split on spaces without a RegExp: a regex argument here reached a QString
-                // overload ("Cannot assign QRegularExpression to QString")
-                const parts = String(text || "").replace(/\n/g, " ").trim().split(" ").filter(x => x !== "");
-                const here = parts[0] || "", st = parts[1] || "", who = parts[2] || "";
-                root.login = who || "";
-                if (st === "access" && here === "here") {
-                    root.state = "ready";
-                    Owner.refresh();
-                } else
-                    root.state = st || "error";
+                const raw = String(text || "").trim();
+                let d = null;
+                if (raw.startsWith("{"))
+                    d = JSON.parse(raw);
+                if (!d) {
+                    root.state = "no-gh";
+                    return;
+                }
+                if (!d.gh) {
+                    root.state = "no-gh";
+                    return;
+                }
+                root.login = String(d.login || "");
+                root.repo = String(d.repo || "");
+                root.hasBackup = !!d.has_backup;
+                root.state = root.login ? "ready" : "no-login";
             }
         }
     }
     Process {
         id: signIn
         command: ["gh", "auth", "login", "--hostname", "github.com", "--git-protocol", "https", "--web"]
-        // no browser behind the cover: the code and the QR are on screen
         environment: ({
                 "BROWSER": "true",
                 "GH_PROMPT_DISABLED": "1"
@@ -95,7 +112,7 @@ Scope {
         }
         onExited: code => {
             if (root.state !== "waiting")
-                return;     // cancelled
+                return;
             if (code === 0) {
                 root.state = "";
                 root.refresh();
@@ -106,18 +123,26 @@ Scope {
         }
     }
     Process {
-        id: fetcher
-        command: ["sh", root.script, "fetch"]
-        stderr: StdioCollector {
-            onStreamFinished: if (text.trim())
-                root.error = text.trim().split("\n").pop()
-        }
-        onExited: code => {
-            if (code === 0) {
-                root.state = "ready";
-                Owner.refresh();
-            } else
-                root.state = "error";
+        id: syncProc
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const raw = String(text || "").trim();
+                let d = null;
+                if (raw.startsWith("{"))
+                    d = JSON.parse(raw);
+                const mode = root.syncBusy;
+                root.syncBusy = "";
+                if (d && d.ok) {
+                    root.hasBackup = true;
+                    const cnt = Array.isArray(d.files) ? d.files.length : 0;
+                    root.syncMsg = mode === "push"
+                        ? I18n.t("Сохранено в ", "Saved to ") + (d.repo || root.repo) + " (" + cnt + I18n.t(" файлов) ✓", " files) ✓")
+                        : I18n.t("Восстановлено из ", "Restored from ") + (d.repo || root.repo) + " (" + cnt + I18n.t(" файлов) ✓", " files) ✓");
+                } else {
+                    root.error = (d && d.error) ? String(d.error) : I18n.t("Ошибка синхронизации GitHub", "GitHub sync error");
+                    root.syncMsg = "";
+                }
+            }
         }
     }
     Process {

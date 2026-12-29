@@ -123,7 +123,7 @@
       "id": "extra",
       "ru": "Дополнительно",
       "en": "More",
-      "icon": "heart",
+      "icon": "package",
       "default": false,
       "apps": [
         "libreoffice",
@@ -681,7 +681,7 @@
       "en": "Like the author's",
       "hintRu": "всё, что стоит у автора MephistoOS",
       "hintEn": "everything MephistoOS's author has",
-      "icon": "heart",
+      "icon": "sparkle",
       "groups": [
         "games",
         "media",
@@ -733,7 +733,7 @@
       "en": "Just a person",
       "hintRu": "общаться, играть, смотреть, слушать",
       "hintEn": "chat, play, watch, listen",
-      "icon": "heart",
+      "icon": "window",
       "apps": [
         "telegram",
         "steam",

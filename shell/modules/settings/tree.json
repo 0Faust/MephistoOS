@@ -232,6 +232,7 @@
             "windows/window-places",
             "windows/background-apps",
             "windows/umbriel-rules",
+            "windows/umbriel-window-rules",
             "windows/umbriel-tools",
             "windows/@"
           ]
@@ -562,6 +563,7 @@
           ],
           "more": [
             "system/memory",
+            "system/system-health",
             "system/your-setup",
             "updates/log",
             "system/development",

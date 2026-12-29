@@ -55,6 +55,7 @@ PxButton {
             onVisibleChanged: {
                 if (visible) {
                     Wifi.scanners++;
+                    Wifi.refreshVpns();
                     settle.stop();
                     panel.sync();
                 } else {
@@ -242,6 +243,58 @@ PxButton {
                         text: Wifi.lastError
                         kind: "tiny"
                         color: Theme.danger
+                    }
+
+                    // Optional VPN card (only shown when NetworkManager has VPN/WireGuard profiles)
+                    PxBox {
+                        visible: Wifi.vpns.length > 0
+                        width: parent.width
+                        height: vpnCol.implicitHeight + Theme.u * 4
+                        flat: true
+                        outline: true
+                        edgeColor: Wifi.vpnActive ? Theme.accent : Theme.edge
+                        color: Theme.mix(Theme.sunken, Theme.face, 0.35)
+                        Column {
+                            id: vpnCol
+                            spacing: Theme.u * 2
+                            anchors {
+                                left: parent.left
+                                right: parent.right
+                                top: parent.top
+                                margins: Theme.u * 2
+                            }
+                            PxText {
+                                kind: "tiny"
+                                color: Wifi.vpnActive ? Theme.accent : Theme.textDim
+                                text: "VPN" + (Wifi.activeVpn ? " · " + Wifi.activeVpn.name : "")
+                            }
+                            Repeater {
+                                model: Wifi.vpns.length
+                                Row {
+                                    id: vpnRow
+                                    required property int index
+                                    readonly property var item: Wifi.vpns[index]
+                                    width: vpnCol.width
+                                    spacing: Theme.u * 2
+                                    PxText {
+                                        width: parent.width - Theme.u * 28
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        elide: Text.ElideRight
+                                        text: vpnRow.item ? (vpnRow.item.name + " (" + vpnRow.item.type + ")") : ""
+                                        color: vpnRow.item && vpnRow.item.active ? Theme.accent : Theme.text
+                                    }
+                                    PxButton {
+                                        compact: true
+                                        width: Theme.u * 24
+                                        accent: !!(vpnRow.item && vpnRow.item.active)
+                                        enabled: !!vpnRow.item && Wifi.vpnBusy !== vpnRow.item.name
+                                        text: !vpnRow.item ? "" : Wifi.vpnBusy === vpnRow.item.name ? "…" : vpnRow.item.active ? I18n.t("Откл", "Off") : I18n.t("Вкл", "On")
+                                        onClicked: if (vpnRow.item)
+                                            Wifi.toggleVpn(vpnRow.item.name)
+                                    }
+                                }
+                            }
+                        }
                     }
 
                     // Sheet 2: framed sunken dark network list card

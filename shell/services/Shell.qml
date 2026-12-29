@@ -74,7 +74,47 @@ Singleton {
             onStreamFinished: root.pid = parseInt(text) || 0
         }
     }
+    property Process qrGenProc: Process {
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const raw = text.trim();
+                if (!raw)
+                    return;
+                let data = null;
+                try {
+                    data = JSON.parse(raw);
+                } catch (e) {
+                    data = null;
+                }
+                if (data && data.ok && data.path) {
+                    root.qrPath = String(data.path);
+                    root.qrText = String(data.text || "");
+                    root.closeTransient("qr");
+                    root.qrOpen = true;
+                }
+            }
+        }
+    }
+    function showQr(text) {
+        const cmd = ["python3", Quickshell.shellDir + "/scripts/mephisto-qr.py", "gen"];
+        if (text && String(text).trim() !== "")
+            cmd.push(String(text).trim());
+        qrGenProc.command = cmd;
+        qrGenProc.running = true;
+    }
+    function scanQr() {
+        Quickshell.execDetached(["python3", Quickshell.shellDir + "/scripts/mephisto-qr.py", "scan"]);
+    }
+    function toggleNotes() {
+        if (!notesOpen)
+            closeTransient("notes");
+        notesOpen = !notesOpen;
+    }
     property bool clipboardOpen: false
+    property bool qrOpen: false
+    property string qrPath: ""
+    property string qrText: ""
+    property bool notesOpen: false
     property bool skinPickerOpen: false
     property bool diaryOpen: false          // the Angel's diary (services/Diary, modules/diary/DiaryBook)
     property bool gameOpen: false            // osu!mini window (plugin osu-mini)
@@ -132,6 +172,10 @@ Singleton {
             launcherOpen = false;
         if (keep !== "clipboard")
             clipboardOpen = false;
+        if (keep !== "qr")
+            qrOpen = false;
+        if (keep !== "notes")
+            notesOpen = false;
         if (keep !== "skinpicker")
             skinPickerOpen = false;
         if (keep !== "session")
