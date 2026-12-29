@@ -316,6 +316,30 @@ Variants {
                 }
             }
 
+            // Interactive CRT monitor hotspots for Classic Adaptive Room (mephistoos-wallpaper has mask: Region{})
+            MouseArea {
+                readonly property Item rm: wallpaper.classicRoomItem
+                visible: wallpaper.classicRoomOn && !scope.happinessHere && !DesktopWidgets.editMode && !Niri.overviewOpen && !!rm && rm.monitorOn
+                x: visible ? rm.mainCrtRect.x : 0
+                y: visible ? rm.mainCrtRect.y : 0
+                width: visible ? rm.mainCrtRect.width : 0
+                height: visible ? rm.mainCrtRect.height : 0
+                acceptedButtons: Qt.LeftButton
+                cursorShape: Qt.PointingHandCursor
+                onClicked: if (rm) rm.handleMainClick()
+            }
+            MouseArea {
+                readonly property Item rm: wallpaper.classicRoomItem
+                visible: wallpaper.classicRoomOn && !scope.happinessHere && !DesktopWidgets.editMode && !Niri.overviewOpen && !!rm && rm.monitorOn
+                x: visible ? rm.pvmCrtRect.x : 0
+                y: visible ? rm.pvmCrtRect.y : 0
+                width: visible ? rm.pvmCrtRect.width : 0
+                height: visible ? rm.pvmCrtRect.height : 0
+                acceptedButtons: Qt.LeftButton
+                cursorShape: Qt.PointingHandCursor
+                onClicked: if (rm) rm.handlePvmClick()
+            }
+
             // The room only takes left presses on interactive pixels. Widgets above it,
             // the desktop's other buttons and blank wallpaper keep their usual input.
             MouseArea {

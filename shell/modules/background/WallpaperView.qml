@@ -32,6 +32,7 @@ Item {
     readonly property Item sceneItem: sceneWall.covers ? sceneWall : null
     // MephistoOS Classic adaptive Hi-Bit pixel room wallpaper (widgets/ClassicRoomWall)
     readonly property bool classicRoomOn: Config.wallpaper.classicRoom && !Theme.hell && !Theme.mephisto && !Theme.relic && !Serp.on
+    readonly property Item classicRoomItem: classicRoomLoader.item
 
     // the part of a scene's picture SceneWall shows (its canvas inside the margin), or null
     function sceneView(p) {

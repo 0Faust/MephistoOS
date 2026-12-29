@@ -106,6 +106,28 @@ Item {
     property int _stormInterval: 4200
     readonly property bool monitorOn: Config.wallpaper.classicRoomMonitor && baseImg.status === Image.Ready
     readonly property bool statsActive: root.visible && !root.paused && monitorOn
+    readonly property rect mainCrtRect: Qt.rect(mainCrtCanvas.x, mainCrtCanvas.y, mainCrtCanvas.width, mainCrtCanvas.height)
+    readonly property rect pvmCrtRect: Qt.rect(deskTelemetryCanvas.x, deskTelemetryCanvas.y, deskTelemetryCanvas.width, deskTelemetryCanvas.height)
+    function handleMainClick() {
+        if (!root.monitorOn)
+            return;
+        if (root.mainMode === "timer" && root.hasTimer) {
+            Timers.toggle(Timers.items[0].id);
+        } else if (root.mainMode === "media" && Lyrics.player) {
+            Lyrics.player.togglePlaying();
+        } else {
+            root.mainOverride = (root.mainOverride + 1) % 4;
+        }
+        if (mainCrtCanvas.visible)
+            mainCrtCanvas.requestPaint();
+    }
+    function handlePvmClick() {
+        if (!root.monitorOn)
+            return;
+        root.pvmPage = (root.pvmPage + 1) % 3;
+        if (deskTelemetryCanvas.visible)
+            deskTelemetryCanvas.requestPaint();
+    }
     readonly property real artScaleX: root.width / Math.max(0.001, root.coverScale.x)
     readonly property real artScaleY: root.height / Math.max(0.001, root.coverScale.y)
     readonly property string wxTempText: Forecast.now ? Forecast.deg(Forecast.now.temp).replace("−", "-") : ""
@@ -139,7 +161,23 @@ Item {
         "Y": ["1001","1001","0110","0010","0010"],
         "O": ["0110","1001","1001","1001","0110"],
         "N": ["1001","1101","1011","1001","1001"],
-        "Z": ["1111","0010","0100","1000","1111"]
+        "Z": ["1111","0010","0100","1000","1111"],
+        "B": ["1110","1001","1110","1001","1110"],
+        "E": ["1111","1000","1110","1000","1111"],
+        "F": ["1111","1000","1110","1000","1000"],
+        "H": ["1001","1001","1111","1001","1001"],
+        "I": ["111","010","010","010","111"],
+        "J": ["0011","0001","0001","1001","0110"],
+        "K": ["1001","1010","1100","1010","1001"],
+        "L": ["1000","1000","1000","1000","1111"],
+        "Q": ["0110","1001","1001","1011","0111"],
+        "T": ["111","010","010","010","010"],
+        "V": ["1001","1001","1001","0110","0110"],
+        "W": ["10001","10001","10101","11011","10001"],
+        "X": ["1001","0110","0110","0110","1001"],
+        "/": ["001","001","010","100","100"],
+        ">": ["100","010","001","010","100"],
+        "_": ["0000","0000","0000","0000","1111"]
     })
     readonly property var wxGlyphs: ({
         "sun":   ["00100","10101","01110","10101","00100"],
@@ -159,6 +197,36 @@ Item {
     property string ssdLabel: "0G"
     property real _cpuPrevTotal: 0
     property real _cpuPrevIdle: 0
+    property int pvmPage: 0          // 0 = SYS.MON, 1 = NET.MON, 2 = AUD.MON
+    property int mainOverride: 0     // 0 = AUTO, 1 = TERM, 2 = MEDIA, 3 = TIMER
+    property int crtTick: 0
+    property bool cursorOn: true
+    property real netRxRate: 0
+    property real netTxRate: 0
+    property string netRxLabel: "0K"
+    property string netTxLabel: "0K"
+    property real _netPrevRx: 0
+    property real _netPrevTx: 0
+    property real _netPrevMs: 0
+    readonly property bool hasTimer: Timers.items.length > 0
+    readonly property bool hasMusic: Lyrics.playing || (!!Lyrics.player && Lyrics.title !== "")
+    readonly property string mainMode: mainOverride === 1 ? "term" : mainOverride === 2 ? "media" : mainOverride === 3 ? "timer" : (hasTimer ? "timer" : Lyrics.playing ? "media" : "term")
+    readonly property bool crtFastTick: root.monitorOn && root.visible && !root.paused && !Motion.still && ((mainMode === "media" && Lyrics.playing) || (pvmPage === 2 && Lyrics.playing))
+    function fmtRate(bytesPerSec) {
+        if (bytesPerSec >= 1048576)
+            return (bytesPerSec / 1048576).toFixed(1) + "M";
+        return Math.round(bytesPerSec / 1024) + "K";
+    }
+    function sanitizePx(str, maxChars) {
+        const up = String(str || "").toUpperCase().replace(/[^A-Z0-9 .:+/\-_°%]/g, " ").replace(/\s+/g, " ").trim();
+        return up.length > maxChars ? up.slice(0, maxChars) : up;
+    }
+    function fmtTimerSec(sec) {
+        const s = Math.max(0, Math.ceil(sec));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return (m < 10 ? "0" : "") + m + ":" + (r < 10 ? "0" : "") + r;
+    }
 
     function count(on) {
         if (on === counted)
@@ -219,6 +287,16 @@ Item {
     onRamRatioChanged: if (deskTelemetryCanvas.visible) deskTelemetryCanvas.requestPaint()
     onSsdPctChanged: if (deskTelemetryCanvas.visible) deskTelemetryCanvas.requestPaint()
     onSsdLabelChanged: if (deskTelemetryCanvas.visible) deskTelemetryCanvas.requestPaint()
+    onPvmPageChanged: {
+        if (pvmPage === 1 && root.statsActive)
+            netFile.reload();
+        if (deskTelemetryCanvas.visible)
+            deskTelemetryCanvas.requestPaint();
+    }
+    onMainModeChanged: if (mainCrtCanvas.visible) mainCrtCanvas.requestPaint()
+    onMainOverrideChanged: if (mainCrtCanvas.visible) mainCrtCanvas.requestPaint()
+    onNetRxLabelChanged: if (deskTelemetryCanvas.visible && root.pvmPage === 1) deskTelemetryCanvas.requestPaint()
+    onNetTxLabelChanged: if (deskTelemetryCanvas.visible && root.pvmPage === 1) deskTelemetryCanvas.requestPaint()
 
     // Update solar elevation & windowsill clock every minute
     SystemClock {
@@ -397,6 +475,89 @@ Item {
         onTriggered: {
             cpuFile.reload();
             memFile.reload();
+            if (root.pvmPage === 1)
+                netFile.reload();
+        }
+    }
+    // 1 Hz slow tick for blinking terminal cursor & timer countdown (0% CPU)
+    Timer {
+        interval: 1000
+        running: root.monitorOn && root.visible && !root.paused && !Motion.still
+        repeat: true
+        onTriggered: {
+            root.cursorOn = !root.cursorOn;
+            if (mainCrtCanvas.visible && (root.mainMode === "term" || root.mainMode === "timer"))
+                mainCrtCanvas.requestPaint();
+        }
+    }
+    // 10 FPS gentle tick ONLY while music is actively playing on a spectrum screen
+    Timer {
+        interval: 100
+        running: root.crtFastTick
+        repeat: true
+        onTriggered: {
+            root.crtTick = (root.crtTick + 1) % 1000;
+            if (mainCrtCanvas.visible && root.mainMode === "media")
+                mainCrtCanvas.requestPaint();
+            if (deskTelemetryCanvas.visible && root.pvmPage === 2)
+                deskTelemetryCanvas.requestPaint();
+        }
+    }
+    Connections {
+        target: Audio
+        function onVolumeChanged() {
+            if (deskTelemetryCanvas.visible && root.pvmPage === 2)
+                deskTelemetryCanvas.requestPaint();
+        }
+        function onMutedChanged() {
+            if (deskTelemetryCanvas.visible && root.pvmPage === 2)
+                deskTelemetryCanvas.requestPaint();
+        }
+        function onMicMutedChanged() {
+            if (deskTelemetryCanvas.visible && root.pvmPage === 2)
+                deskTelemetryCanvas.requestPaint();
+        }
+    }
+    Connections {
+        target: Lyrics
+        function onTitleChanged() {
+            if (mainCrtCanvas.visible)
+                mainCrtCanvas.requestPaint();
+        }
+        function onPlayingChanged() {
+            if (mainCrtCanvas.visible)
+                mainCrtCanvas.requestPaint();
+            if (deskTelemetryCanvas.visible && root.pvmPage === 2)
+                deskTelemetryCanvas.requestPaint();
+        }
+    }
+    FileView {
+        id: netFile
+        path: "/proc/net/dev"
+        onLoaded: {
+            const lines = text().split("\n");
+            let rx = 0, tx = 0;
+            for (let i = 2; i < lines.length; i++) {
+                const ln = lines[i].trim();
+                if (!ln || ln.startsWith("lo:"))
+                    continue;
+                const parts = ln.split(/[:\s]+/);
+                if (parts.length >= 10) {
+                    rx += Number(parts[1]) || 0;
+                    tx += Number(parts[9]) || 0;
+                }
+            }
+            const nowMs = Date.now();
+            if (root._netPrevMs > 0 && nowMs > root._netPrevMs) {
+                const dt = (nowMs - root._netPrevMs) / 1000.0;
+                root.netRxRate = Math.max(0, (rx - root._netPrevRx) / dt);
+                root.netTxRate = Math.max(0, (tx - root._netPrevTx) / dt);
+                root.netRxLabel = root.fmtRate(root.netRxRate);
+                root.netTxLabel = root.fmtRate(root.netTxRate);
+            }
+            root._netPrevRx = rx;
+            root._netPrevTx = tx;
+            root._netPrevMs = nowMs;
         }
     }
     Timer {
@@ -499,7 +660,199 @@ Item {
         }
     }
 
+    // 1.5. Built-in Main Center CRT Monitor Screen (698..868, 450..576 in 1344x756 art)
+    // Recessed curved green-phosphor CRT glass with inner bezel shadow, radial glow, and glass sheen
+    Canvas {
+        id: mainCrtCanvas
+        visible: root.monitorOn
+        x: Math.round(((698.0 / 1344.0) - root.coverOffset.x) * root.artScaleX)
+        y: Math.round(((450.0 / 756.0) - root.coverOffset.y) * root.artScaleY)
+        width: Math.round((170.0 / 1344.0) * root.artScaleX)
+        height: Math.round((126.0 / 756.0) * root.artScaleY)
+        smooth: false
+        onVisibleChanged: if (visible) requestPaint()
+        onWidthChanged: if (visible) requestPaint()
+        onHeightChanged: if (visible) requestPaint()
+        onPaint: {
+            const ctx = getContext("2d");
+            ctx.clearRect(0, 0, width, height);
+
+            // Clip to curved CRT glass silhouette so it sits naturally behind the painted bezel
+            const r = Math.max(6, Math.round(Math.min(width, height) * 0.065));
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(r, 0);
+            ctx.lineTo(width - r, 0);
+            ctx.quadraticCurveTo(width, 0, width, r);
+            ctx.lineTo(width, height - r);
+            ctx.quadraticCurveTo(width, height, width - r, height);
+            ctx.lineTo(r, height);
+            ctx.quadraticCurveTo(0, height, 0, height - r);
+            ctx.lineTo(0, r);
+            ctx.quadraticCurveTo(0, 0, r, 0);
+            ctx.closePath();
+            ctx.clip();
+
+            // Natural radial CRT phosphor glass gradient (matches right PVM tube depth & warmth)
+            const grad = ctx.createRadialGradient(width * 0.5, height * 0.48, Math.min(width, height) * 0.08, width * 0.5, height * 0.5, Math.max(width, height) * 0.68);
+            grad.addColorStop(0.0, "#162923");
+            grad.addColorStop(0.68, "#101e1a");
+            grad.addColorStop(1.0, "#09110f");
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, width, height);
+
+            // Subtle curved CRT glass highlight along upper dome (matches right PVM glass reflection)
+            const sheen = ctx.createLinearGradient(0, 0, 0, height * 0.34);
+            sheen.addColorStop(0.0, "rgba(180, 225, 205, 0.085)");
+            sheen.addColorStop(0.55, "rgba(180, 225, 205, 0.025)");
+            sheen.addColorStop(1.0, "rgba(180, 225, 205, 0.0)");
+            ctx.fillStyle = sheen;
+            ctx.fillRect(0, 0, width, height * 0.34);
+
+            const gridW = 84;
+            const gridH = 58;
+            const s = Math.max(2, Math.floor(Math.min((width - 14) / gridW, (height - 14) / gridH)));
+            const ox = Math.floor((width - gridW * s) / 2);
+            const oy = Math.floor((height - gridH * s) / 2);
+
+            if (root.mainMode === "term") {
+                const wsNum = Niri.activeWorkspaceIndex >= 0 ? (Niri.activeWorkspaceIndex + 1) : 1;
+                const winCount = Niri.windows ? Niri.windows.length : 0;
+                const foc = Niri.focusedWindow;
+                const appRaw = foc && foc.app_id ? String(foc.app_id).split(".").pop() : "DESKTOP";
+                const appName = root.sanitizePx(appRaw, 11) || "DESKTOP";
+                const netOk = Wifi.online || !!Wifi.connected || !!Wifi.wiredDevice;
+                const netTxt = Wifi.connected ? ("WIFI " + Math.round(Wifi.strength * 100) + "%") : (Wifi.wiredDevice ? "ETH OK" : (netOk ? "ONLINE" : "OFFLINE"));
+                const volTxt = Audio.muted ? "MUTE" : (Math.round(Math.max(0, Math.min(1.5, Audio.volume)) * 100) + "%");
+
+                // Header bar (softened vintage phosphor palette matching SYS.MON's luminance)
+                root.drawPxText(ctx, "MEPH.OS", ox + 2 * s, oy + 2 * s, "#6eb88d", s);
+                const wsTxt = "WS " + wsNum + " 1/3";
+                root.drawPxText(ctx, wsTxt, ox + (gridW - root.pxTextWidth(wsTxt) - 2) * s, oy + 2 * s, "#528a6b", s);
+                ctx.fillStyle = "#1d352c";
+                ctx.fillRect(ox + 2 * s, oy + 9 * s, (gridW - 4) * s, s);
+
+                // Clean live terminal readout rows
+                root.drawPxText(ctx, "> APP " + appName, ox + 2 * s, oy + 13 * s, "#9cd6b2", s);
+                root.drawPxText(ctx, "> WIN " + winCount + " OPEN", ox + 2 * s, oy + 22 * s, "#68ad84", s);
+                root.drawPxText(ctx, "> NET " + netTxt, ox + 2 * s, oy + 31 * s, "#68ad84", s);
+                root.drawPxText(ctx, "> VOL " + volTxt, ox + 2 * s, oy + 40 * s, "#68ad84", s);
+
+                // Blinking phosphor prompt at bottom
+                const py = oy + 50 * s;
+                root.drawPxText(ctx, ">", ox + 2 * s, py, "#7ec99b", s);
+                if (root.cursorOn) {
+                    ctx.fillStyle = "#7ec99b";
+                    ctx.fillRect(ox + 7 * s, py, 4 * s, 5 * s);
+                }
+            } else if (root.mainMode === "timer") {
+                const it = Timers.items.length > 0 ? Timers.items[0] : null;
+                const isRest = !!it && it.kind === "pomodoro" && it.phase === "rest";
+                const isRun = !!it && it.end > 0;
+                const leftSec = !it ? 0 : isRun ? Math.max(0, (it.end - Date.now()) / 1000.0) : Math.max(0, (it.left || 0) / 1000.0);
+                const totalSec = it && it.total > 0 ? (it.total / 1000.0) : 1500;
+                const prog = it ? Math.max(0, Math.min(1, 1.0 - leftSec / Math.max(1, totalSec))) : 0;
+
+                const hdr = !it ? "TIMER" : isRest ? "REST" : "FOCUS";
+                const hdrCol = isRest ? "#7ec99b" : "#dfb462";
+                root.drawPxText(ctx, hdr, ox + 2 * s, oy + 2 * s, hdrCol, s);
+                root.drawPxText(ctx, "3/3", ox + (gridW - root.pxTextWidth("3/3") - 2) * s, oy + 2 * s, "#528a6b", s);
+                ctx.fillStyle = "#1d352c";
+                ctx.fillRect(ox + 2 * s, oy + 9 * s, (gridW - 4) * s, s);
+
+                // Large 2x pixel countdown
+                const bigTxt = it ? root.fmtTimerSec(leftSec) : "25:00";
+                const bw = root.pxTextWidth(bigTxt) * 2;
+                const bx = ox + Math.floor((gridW - bw) / 2) * s;
+                const by = oy + 18 * s;
+                root.drawPxText(ctx, bigTxt, bx, by + s, "#132921", s * 2);
+                root.drawPxText(ctx, bigTxt, bx, by, isRun ? hdrCol : "#68987c", s * 2);
+
+                // Progress bar
+                const barY = oy + 36 * s;
+                const barW = (gridW - 8) * s;
+                ctx.fillStyle = "#182e25";
+                ctx.fillRect(ox + 4 * s, barY, barW, 5 * s);
+                ctx.fillStyle = hdrCol;
+                ctx.fillRect(ox + 4 * s, barY, Math.round(barW * prog), 5 * s);
+
+                const sub = !it ? "NO TIMER" : isRun ? "CLICK PAUSE" : "PAUSED";
+                const sw = root.pxTextWidth(sub);
+                root.drawPxText(ctx, sub, ox + Math.floor((gridW - sw) / 2) * s, oy + 47 * s, "#528a6b", s);
+            } else {
+                // MEDIA mode: NOW.PLAY + title + 10-bar green phosphor spectrum + progress
+                const isPlay = Lyrics.playing;
+                root.drawPxText(ctx, isPlay ? "NOW.PLAY" : "MEDIA", ox + 2 * s, oy + 2 * s, isPlay ? "#7ec99b" : "#dfb462", s);
+                root.drawPxText(ctx, "2/3", ox + (gridW - root.pxTextWidth("2/3") - 2) * s, oy + 2 * s, "#528a6b", s);
+                ctx.fillStyle = "#1d352c";
+                ctx.fillRect(ox + 2 * s, oy + 9 * s, (gridW - 4) * s, s);
+
+                const rawTitle = root.sanitizePx(Lyrics.title || Lyrics.artist, 15);
+                const tLine = rawTitle !== "" ? rawTitle : (isPlay ? "AUDIO STREAM" : "NO MEDIA");
+                root.drawPxText(ctx, tLine, ox + 2 * s, oy + 13 * s, "#9cd6b2", s);
+
+                // 10-bar green phosphor spectrum
+                const bars = 10;
+                const barBaseY = oy + 44 * s;
+                const maxH = 18;
+                const lvl = isPlay ? Math.max(0.24, Bass.level) : 0.10;
+                for (let b = 0; b < bars; b++) {
+                    const wave = isPlay ? (0.45 + 0.55 * Math.abs(Math.sin(root.crtTick * 0.42 + b * 0.85))) : 0.12;
+                    const hUnits = Math.max(2, Math.min(maxH, Math.round(lvl * wave * maxH)));
+                    const bx = ox + (4 + b * 8) * s;
+                    for (let seg = 0; seg < hUnits; seg += 2) {
+                        ctx.fillStyle = seg >= 14 ? "#dfb462" : seg >= 8 ? "#7ec99b" : "#448f68";
+                        ctx.fillRect(bx, barBaseY - (seg + 2) * s, 6 * s, s * 1.5);
+                    }
+                }
+
+                // Track progress bar
+                const prog = (Lyrics.length > 0 && Lyrics.position >= 0) ? Math.max(0, Math.min(1, Lyrics.position / Lyrics.length)) : 0;
+                const pBarW = (gridW - 4) * s;
+                ctx.fillStyle = "#182e25";
+                ctx.fillRect(ox + 2 * s, oy + 49 * s, pBarW, 4 * s);
+                ctx.fillStyle = "#6eb88d";
+                ctx.fillRect(ox + 2 * s, oy + 49 * s, Math.round(pBarW * prog), 4 * s);
+            }
+
+            // Subtle CRT scanlines across the phosphor glass
+            ctx.fillStyle = "#000000";
+            ctx.globalAlpha = 0.18;
+            for (let sy = 0; sy < height; sy += Math.max(3, s * 2))
+                ctx.fillRect(0, sy, width, 1);
+            ctx.globalAlpha = 1.0;
+
+            // Deep recessed inner bezel shadow (top & left heavier, bottom/right softer) so glass sits INSIDE the monitor
+            const topSh = ctx.createLinearGradient(0, 0, 0, 14);
+            topSh.addColorStop(0.0, "rgba(0, 0, 0, 0.62)");
+            topSh.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
+            ctx.fillStyle = topSh;
+            ctx.fillRect(0, 0, width, 14);
+
+            const botSh = ctx.createLinearGradient(0, height - 10, 0, height);
+            botSh.addColorStop(0.0, "rgba(0, 0, 0, 0.0)");
+            botSh.addColorStop(1.0, "rgba(0, 0, 0, 0.45)");
+            ctx.fillStyle = botSh;
+            ctx.fillRect(0, height - 10, width, 10);
+
+            const leftSh = ctx.createLinearGradient(0, 0, 12, 0);
+            leftSh.addColorStop(0.0, "rgba(0, 0, 0, 0.52)");
+            leftSh.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
+            ctx.fillStyle = leftSh;
+            ctx.fillRect(0, 0, 12, height);
+
+            const rightSh = ctx.createLinearGradient(width - 12, 0, width, 0);
+            rightSh.addColorStop(0.0, "rgba(0, 0, 0, 0.0)");
+            rightSh.addColorStop(1.0, "rgba(0, 0, 0, 0.45)");
+            ctx.fillStyle = rightSh;
+            ctx.fillRect(width - 12, 0, 12, height);
+
+            ctx.restore();
+        }
+    }
+
     // 2. Built-in Second PVM Studio Monitor Screen (right of main CRT: 946..1076, 488..585)
+    // Click cycles: SYS.MON (1/3) -> NET.MON (2/3) -> AUD.MON (3/3)
     Canvas {
         id: deskTelemetryCanvas
         visible: root.monitorOn
@@ -515,13 +868,6 @@ Item {
             const ctx = getContext("2d");
             ctx.clearRect(0, 0, width, height);
 
-            const rows = [
-                { "lbl": "CPU", "val": root.cpuLoad, "txt": Math.round(root.cpuLoad * 100) + "%", "col": root.cpuLoad > 0.8 ? "#e06c68" : "#e09c50" },
-                { "lbl": "GPU", "val": root.gpuLoad, "txt": root.gpuTemp >= 0 ? (root.gpuTemp + "°") : (Math.round(root.gpuLoad * 100) + "%"), "col": root.gpuTemp >= 80 ? "#e06c68" : "#7ec2a0" },
-                { "lbl": "RAM", "val": root.ramRatio, "txt": root.ramLabel, "col": "#b896d8" },
-                { "lbl": "SSD", "val": root.ssdPct / 100.0, "txt": root.ssdLabel, "col": "#d4846c" }
-            ];
-
             // Compact pixel grid tailored to the square PVM glass (66 x 39 logical art pixels)
             const gridW = 66;
             const gridH = 39;
@@ -529,35 +875,82 @@ Item {
             const ox = Math.floor((width - gridW * s) / 2);
             const oy = Math.floor((height - gridH * s) / 2);
 
-            // Tiny retro header inside the PVM screen
-            root.drawPxText(ctx, "SYS.MON", ox, oy, "#8e7868", s);
-            ctx.fillStyle = "#7ec2a0";
-            ctx.fillRect(ox + (gridW - 3) * s, oy + s, 2 * s, 2 * s);
+            const hdrTitle = root.pvmPage === 1 ? "NET.MON" : root.pvmPage === 2 ? "AUD.MON" : "SYS.MON";
+            const pageTxt = (root.pvmPage + 1) + "/3";
+            root.drawPxText(ctx, hdrTitle, ox, oy, "#8e7868", s);
+            const pw = root.pxTextWidth(pageTxt);
+            root.drawPxText(ctx, pageTxt, ox + (gridW - pw) * s, oy, "#7ec2a0", s);
             // Subtle 1-unit horizontal divider
             ctx.fillStyle = "#2b2638";
             ctx.fillRect(ox, oy + 7 * s, gridW * s, s);
 
-            for (let i = 0; i < rows.length; i++) {
-                const row = rows[i];
-                const y = oy + (10 + i * 7) * s;
-                // Label (0..14)
-                root.drawPxText(ctx, row.lbl, ox, y, row.col, s);
-                // 6 chunky 3x5 LED blocks (x = 18..42, 1-unit spacing)
-                const lit = Math.max(0, Math.min(6, Math.round(row.val * 6)));
-                for (let b = 0; b < 6; b++) {
-                    const bx = ox + (18 + b * 4) * s;
-                    ctx.fillStyle = b < lit ? row.col : "#221e2e";
-                    ctx.fillRect(bx, y, 3 * s, 5 * s);
-                    if (b < lit) {
-                        ctx.fillStyle = "#fff4dc";
-                        ctx.globalAlpha = 0.25;
-                        ctx.fillRect(bx, y, 3 * s, s);
-                        ctx.globalAlpha = 1.0;
+            if (root.pvmPage === 2) {
+                // AUD.MON: VOL + MIC + 8-bar amber spectrum
+                const volPct = Math.round(Math.max(0, Math.min(1.5, Audio.volume)) * 100);
+                const volRows = [
+                    { "lbl": "VOL", "val": Math.min(1, Audio.volume), "txt": Audio.muted ? "MUTE" : (volPct + "%"), "col": Audio.muted ? "#e06c68" : "#f2c46c" },
+                    { "lbl": "MIC", "val": Audio.micMuted ? 0 : 1, "txt": Audio.micMuted ? "OFF" : "ON", "col": Audio.micMuted ? "#8e7868" : "#7ec2a0" }
+                ];
+                for (let i = 0; i < volRows.length; i++) {
+                    const row = volRows[i];
+                    const y = oy + (10 + i * 7) * s;
+                    root.drawPxText(ctx, row.lbl, ox, y, row.col, s);
+                    const lit = Math.max(0, Math.min(6, Math.round(row.val * 6)));
+                    for (let b = 0; b < 6; b++) {
+                        const bx = ox + (18 + b * 4) * s;
+                        ctx.fillStyle = b < lit ? row.col : "#221e2e";
+                        ctx.fillRect(bx, y, 3 * s, 5 * s);
                     }
+                    const vw = root.pxTextWidth(row.txt);
+                    root.drawPxText(ctx, row.txt, ox + (gridW - vw) * s, y, "#e2d6c8", s);
                 }
-                // Right-aligned crisp bitmap value (x = 46..66)
-                const vw = root.pxTextWidth(row.txt);
-                root.drawPxText(ctx, row.txt, ox + (gridW - vw) * s, y, "#e2d6c8", s);
+                // 8-bar warm amber audio spectrum
+                const isPlay = Lyrics.playing;
+                const lvl = isPlay ? Math.max(0.25, Bass.level) : 0.08;
+                for (let b = 0; b < 8; b++) {
+                    const wave = isPlay ? (0.4 + 0.6 * Math.abs(Math.sin(root.crtTick * 0.45 + b * 0.9))) : 0.15;
+                    const hUnits = Math.max(1, Math.min(11, Math.round(lvl * wave * 11)));
+                    const bx = ox + (2 + b * 8) * s;
+                    ctx.fillStyle = hUnits > 8 ? "#e06c68" : "#f2c46c";
+                    ctx.fillRect(bx, oy + (38 - hUnits) * s, 6 * s, hUnits * s);
+                }
+            } else {
+                const netOk = Wifi.online || !!Wifi.connected || !!Wifi.wiredDevice;
+                const netSig = Wifi.connected ? Math.round(Wifi.strength * 100) : (Wifi.wiredDevice ? 100 : 0);
+                const rows = root.pvmPage === 1 ? [
+                    { "lbl": "DL",  "val": Math.min(1, root.netRxRate / 2097152), "txt": root.netRxLabel, "col": "#7ec2a0" },
+                    { "lbl": "UL",  "val": Math.min(1, root.netTxRate / 1048576), "txt": root.netTxLabel, "col": "#b896d8" },
+                    { "lbl": "NET", "val": netSig / 100.0, "txt": Wifi.connected ? (netSig + "%") : (Wifi.wiredDevice ? "ETH" : (netOk ? "OK" : "OFF")), "col": netOk ? "#e09c50" : "#e06c68" },
+                    { "lbl": "BAT", "val": Power.percent / 100.0, "txt": Power.hasBattery ? (Power.percent + "%") : "AC", "col": Power.percent <= 20 && Power.discharging ? "#e06c68" : "#7ec2a0" }
+                ] : [
+                    { "lbl": "CPU", "val": root.cpuLoad, "txt": Math.round(root.cpuLoad * 100) + "%", "col": root.cpuLoad > 0.8 ? "#e06c68" : "#e09c50" },
+                    { "lbl": "GPU", "val": root.gpuLoad, "txt": root.gpuTemp >= 0 ? (root.gpuTemp + "°") : (Math.round(root.gpuLoad * 100) + "%"), "col": root.gpuTemp >= 80 ? "#e06c68" : "#7ec2a0" },
+                    { "lbl": "RAM", "val": root.ramRatio, "txt": root.ramLabel, "col": "#b896d8" },
+                    { "lbl": "SSD", "val": root.ssdPct / 100.0, "txt": root.ssdLabel, "col": "#d4846c" }
+                ];
+
+                for (let i = 0; i < rows.length; i++) {
+                    const row = rows[i];
+                    const y = oy + (10 + i * 7) * s;
+                    // Label (0..14)
+                    root.drawPxText(ctx, row.lbl, ox, y, row.col, s);
+                    // 6 chunky 3x5 LED blocks (x = 18..42, 1-unit spacing)
+                    const lit = Math.max(0, Math.min(6, Math.round(row.val * 6)));
+                    for (let b = 0; b < 6; b++) {
+                        const bx = ox + (18 + b * 4) * s;
+                        ctx.fillStyle = b < lit ? row.col : "#221e2e";
+                        ctx.fillRect(bx, y, 3 * s, 5 * s);
+                        if (b < lit) {
+                            ctx.fillStyle = "#fff4dc";
+                            ctx.globalAlpha = 0.25;
+                            ctx.fillRect(bx, y, 3 * s, s);
+                            ctx.globalAlpha = 1.0;
+                        }
+                    }
+                    // Right-aligned crisp bitmap value (x = 46..66)
+                    const vw = root.pxTextWidth(row.txt);
+                    root.drawPxText(ctx, row.txt, ox + (gridW - vw) * s, y, "#e2d6c8", s);
+                }
             }
 
             // Subtle CRT scanlines across the PVM glass
