@@ -87,7 +87,7 @@ PanelWindow {
         id: glassBack
         screenName: win.screenName
     }
-    // an island: Serpantinum's liquid glass, or the flat plate with the glass off (SGlass)
+    // an island: Serpantinum's liquid glass with crisp specular top-glass rim and inner depth
     component Island: SGlass {
         id: isl
         backdrop: glassBack
@@ -109,6 +109,47 @@ PanelWindow {
             NumberAnimation {
                 duration: Serp.normal
                 easing.type: Easing.OutCubic
+            }
+        }
+        // Specular Liquid Glass rim + top refraction highlight
+        Rectangle {
+            z: 5
+            radius: isl.radius
+            color: Qt.rgba(0, 0, 0, 0)
+            border.width: 1
+            border.color: Qt.alpha(Serp.text, islHover.hovered ? 0.24 : 0.13)
+            anchors.fill: parent
+            Behavior on border.color {
+                ColorAnimation {
+                    duration: Serp.quick
+                }
+            }
+        }
+        Rectangle {
+            z: 5
+            height: 1
+            radius: 1
+            color: Qt.rgba(1, 1, 1, islHover.hovered ? 0.34 : 0.22)
+            anchors {
+                left: parent.left
+                right: parent.right
+                top: parent.top
+                leftMargin: Math.max(8, Math.round(isl.radius * 0.7))
+                rightMargin: Math.max(8, Math.round(isl.radius * 0.7))
+                topMargin: 1
+            }
+        }
+        Rectangle {
+            z: 5
+            height: 1
+            color: Qt.rgba(0, 0, 0, 0.20)
+            anchors {
+                left: parent.left
+                right: parent.right
+                bottom: parent.bottom
+                leftMargin: Math.max(8, Math.round(isl.radius * 0.7))
+                rightMargin: Math.max(8, Math.round(isl.radius * 0.7))
+                bottomMargin: 1
             }
         }
     }
@@ -137,6 +178,22 @@ PanelWindow {
                 id: startBtn
                 anchors.verticalCenter: parent.verticalCenter
                 active: Shell.startScreen === win.screenName
+                Rectangle {
+                    z: -1
+                    radius: Math.min(Serp.radius, parent.height / 2)
+                    color: Qt.alpha(Serp.accent, startBtn.active ? 0.26 : startBtn.hovered ? 0.20 : 0.12)
+                    border.width: 1
+                    border.color: Qt.alpha(Serp.accent, startBtn.active ? 0.62 : 0.32)
+                    anchors {
+                        fill: parent
+                        margins: 1
+                    }
+                    Behavior on color {
+                        ColorAnimation {
+                            duration: Serp.quick
+                        }
+                    }
+                }
                 SIcon {
                     name: Angel.demon || Story.marked ? "angel-horns" : "angel"
                     size: Serp.px(17)
@@ -906,7 +963,7 @@ PanelWindow {
                 readonly property var devs: Config.ready && Config.peripherals.show ? Peripherals.onBar : []
                 visible: devs.length > 0
                 anchors.verticalCenter: parent.verticalCenter
-                active: devPop.visible
+                active: Serp.isOpen("devices", win.screenName)
                 Row {
                     spacing: Serp.px(8)
                     Repeater {
@@ -947,14 +1004,14 @@ PanelWindow {
                     if (m.button === Qt.RightButton)
                         Peripherals.refresh();
                     else
-                        devPop.toggle();
+                        Serp.togglePanel("devices", win.screenName);
                 }
             }
             Connections {
                 target: Serp
                 function onDevicesToggled(screen) {
                     if (screen === win.screenName && devBtn.visible)
-                        devPop.toggle();
+                        Serp.togglePanel("devices", win.screenName);
                 }
             }
             Sep {
@@ -989,16 +1046,55 @@ PanelWindow {
                 }
                 onClicked: Serp.togglePanel("net", win.screenName, "bt")
             }
-            // angelOS's two window modes: the Strip (columns) and Desktop (stacking, title bars) —
-            // the classic bar's «winmode» button; stack-memory keeps each side as it was
+            // Umbriel workspace layout switcher (left: cycle scrolling/dwindle/master/stacking, right: floatAll)
             SButton {
+                id: layoutBtn
+                readonly property string curLayout: Niri.state && Niri.state.active_workspace && Niri.state.active_workspace.layout ? String(Niri.state.active_workspace.layout) : "scrolling"
                 anchors.verticalCenter: parent.verticalCenter
                 active: WindowConfig.floatAll
                 SIcon {
-                    name: WindowConfig.floatAll ? "app-window" : "panel-left"
+                    name: WindowConfig.floatAll ? "app-window" : layoutBtn.curLayout === "dwindle" ? "layout-grid" : layoutBtn.curLayout === "master" ? "layout-dashboard" : layoutBtn.curLayout === "stacking" ? "layers" : "panel-left"
                     color: WindowConfig.floatAll ? Serp.accent : Serp.text
                 }
-                onClicked: WindowConfig.setFloatAll(!Config.windows.floatAll)
+                onClicked: m => {
+                    if (m.button === Qt.RightButton) {
+                        WindowConfig.setFloatAll(!Config.windows.floatAll);
+                        return;
+                    }
+                    const modes = ["scrolling", "dwindle", "master", "stacking"];
+                    const idx = modes.indexOf(layoutBtn.curLayout);
+                    Niri.setWorkspaceLayout(modes[(idx + 1) % modes.length]);
+                }
+            }
+            // Clipboard history (Mod+V)
+            SButton {
+                anchors.verticalCenter: parent.verticalCenter
+                active: Shell.clipboardOpen
+                onClicked: Shell.clipboardOpen = !Shell.clipboardOpen
+                SIcon {
+                    name: "clipboard-paste"
+                    color: Shell.clipboardOpen ? Serp.accent : Serp.text
+                }
+            }
+            // Stay Awake (prevent idle/sleep)
+            SButton {
+                anchors.verticalCenter: parent.verticalCenter
+                active: Awake.active
+                onClicked: Awake.set("toggle")
+                SIcon {
+                    name: "zap"
+                    color: Awake.active ? Serp.accent : Qt.alpha(Serp.text, 0.72)
+                }
+            }
+            // AI Hub quick panel (native Liquid Glass)
+            SButton {
+                anchors.verticalCenter: parent.verticalCenter
+                active: Serp.isOpen("ai", win.screenName) || AiHub.open
+                onClicked: Serp.togglePanel("ai", win.screenName)
+                SIcon {
+                    name: "sparkles"
+                    color: Serp.isOpen("ai", win.screenName) || AiHub.open ? Serp.accent : Serp.text
+                }
             }
             // angelOS's equalizer (EasyEffects): its panel; the accent while it is on
             SButton {
@@ -1069,6 +1165,23 @@ PanelWindow {
                 onClicked: Serp.togglePanel("notifs", win.screenName)
             }
             SButton {
+                id: scratchBtn
+                anchors.verticalCenter: parent.verticalCenter
+                active: Serp.isOpen("scratchpad", win.screenName)
+                SIcon {
+                    name: "layers"
+                    color: Serp.isOpen("scratchpad", win.screenName) ? Serp.accent : Serp.text
+                }
+                onClicked: m => {
+                    if (m.button === Qt.RightButton)
+                        Niri.toggleWindowScratchpad("main");
+                    else if (m.button === Qt.MiddleButton)
+                        Niri.cycleScratchpad(false, "main");
+                    else
+                        Serp.togglePanel("scratchpad", win.screenName);
+                }
+            }
+            SButton {
                 anchors.verticalCenter: parent.verticalCenter
                 active: Serp.isOpen("quick", win.screenName)
                 SIcon {
@@ -1084,98 +1197,6 @@ PanelWindow {
         id: trayMenu
         anchorItem: rightIsland
         above: Serp.cfg.barPosition === "bottom"
-    }
-
-    // the devices' panel: every one with its name, the charge large, how it stands
-    BarPopup {
-        id: devPop
-        panelId: "peripherals"
-        anchorItem: devBtn
-        above: Serp.cfg.barPosition === "bottom"
-        title: I18n.t("Заряд устройств", "Device charge")
-        icon: "battery"
-        contentWidth: Serp.px(330)
-        contentHeight: devList.implicitHeight + Serp.px(8)
-        Column {
-            id: devList
-            width: parent.width
-            spacing: Serp.px(10)
-            Repeater {
-                model: Peripherals.shown
-                Row {
-                    id: drow
-                    required property var modelData
-                    width: devList.width
-                    spacing: Serp.px(12)
-                    Rectangle {
-                        width: Serp.px(40)
-                        height: width
-                        radius: width / 2
-                        color: Qt.alpha(Serp.text, 0.07)
-                        SerpDeviceGlyph {
-                            anchors.centerIn: parent
-                            kind: drow.modelData.kind
-                            size: Serp.px(20)
-                            color: Serp.text
-                        }
-                    }
-                    Column {
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: drow.width - Serp.px(52)
-                        spacing: Serp.px(5)
-                        Item {
-                            width: parent.width
-                            height: nameText.implicitHeight
-                            SText {
-                                id: nameText
-                                width: parent.width - pctText.implicitWidth - Serp.px(8)
-                                text: drow.modelData.name
-                                size: Serp.px(12.5)
-                                bold: true
-                            }
-                            SText {
-                                id: pctText
-                                anchors.right: parent.right
-                                text: drow.modelData.percent + "%"
-                                size: Serp.px(12.5)
-                                bold: true
-                                color: drow.modelData.level === "veryLow" && !drow.modelData.charging ? Serp.red : Serp.text
-                            }
-                        }
-                        SerpCharge {
-                            w: parent.width - Serp.px(4)
-                            h: Serp.px(9)
-                            percent: drow.modelData.percent
-                            level: drow.modelData.level
-                            charging: drow.modelData.charging
-                            asleep: drow.modelData.asleep
-                        }
-                        SText {
-                            text: Peripherals.kindLabel(drow.modelData.kind) + (drow.modelData.charging ? I18n.t(" · заряжается", " · charging") : drow.modelData.asleep ? I18n.t(" · спит, последний заряд", " · asleep, last charge") : "")
-                            size: Serp.px(10.5)
-                            color: Serp.subtext
-                        }
-                    }
-                }
-            }
-            SButton {
-                anchors.right: parent.right
-                Row {
-                    spacing: Serp.px(5)
-                    SIcon {
-                        anchors.verticalCenter: parent.verticalCenter
-                        name: "refresh-cw"
-                        size: Serp.px(12)
-                    }
-                    SText {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: I18n.t("Спросить устройства", "Ask the devices")
-                        size: Serp.px(11)
-                    }
-                }
-                onClicked: Peripherals.refresh()
-            }
-        }
     }
 
     // a press on the bar closes the classic popups (tray menus) the way the classic bar does

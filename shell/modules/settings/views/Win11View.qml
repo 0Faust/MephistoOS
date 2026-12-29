@@ -32,7 +32,7 @@ Item {
     readonly property real navWidth: rail ? railWidth : narrow ? Math.min(Theme.u * 170, width - railWidth) : Math.floor(Math.min(Theme.u * 128, width * (Theme.relic ? 0.27 : 0.29)))
     readonly property string here: root.view.settingsNav.settingsPage
     readonly property string hereSection: root.view.sectionOf(here)
-    readonly property bool cozySidebar: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && Theme.dark
+    readonly property bool cozySidebar: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !Theme.serp && Theme.dark
 
     function groupHeaderFor(sectionId) {
         if (sectionId === "personal")

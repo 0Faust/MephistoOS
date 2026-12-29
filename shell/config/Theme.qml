@@ -548,6 +548,7 @@ Singleton {
     // cold hues on blue/green wallpapers) and switches between black basalt (night) and
     // scorched ash stone (day). Every text surface is verified >= 4.61:1 WCAG 2.1.
     readonly property bool mephisto: Config.mephistoSkin && realm !== "hell"
+    readonly property bool serp: Config.serpSkin && realm !== "hell"
     readonly property color mephistoParchment: "#b3835a"
     readonly property color mephistoParchmentHi: "#c4966c"
     readonly property color mephistoParchmentLo: "#875634"
@@ -957,9 +958,9 @@ Singleton {
     readonly property int barHeight: fit(20)
 
     // ---- fonts (sizes are native multiples so glyphs stay crisp) ----
-    readonly property string defaultTitleFont: mephisto ? fontHell : "Pixeloid Sans"
-    readonly property string defaultBodyFont: mephisto ? "CozetteVectorBold" : "CozetteVector"
-    readonly property string defaultMonoFont: mephisto ? fontHellText : "Pixeloid Mono"
+    readonly property string defaultTitleFont: serp ? "Adwaita Mono" : mephisto ? fontHell : "Pixeloid Sans"
+    readonly property string defaultBodyFont: serp ? "Adwaita Mono" : mephisto ? "CozetteVectorBold" : "CozetteVector"
+    readonly property string defaultMonoFont: serp ? "Adwaita Mono" : mephisto ? fontHellText : "Pixeloid Mono"
     readonly property string fontTitle: Config.appearance.fontTitle || defaultTitleFont
     readonly property string fontBody: Config.appearance.fontBody || defaultBodyFont
     readonly property string fontMono: Config.appearance.fontMono || defaultMonoFont

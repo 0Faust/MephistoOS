@@ -55,17 +55,60 @@ Scope {
 
             PxBox {
                 id: sheet
-                readonly property bool cozySheet: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
+                readonly property bool serpSheet: Theme.serp && !Theme.hell
+                readonly property bool cozySheet: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.serp && Theme.dark
                 anchors.centerIn: parent
                 width: Math.min(parent.width - win.u * 16, win.u * 460)
                 height: Math.min(parent.height - win.u * 20, win.u * 290)
-                flat: cozySheet
-                outline: !cozySheet
+                color: serpSheet ? Qt.rgba(0, 0, 0, 0) : Theme.mephisto ? "#160e10" : Theme.relic ? Theme.desk : Theme.panel
+                flat: cozySheet || serpSheet
+                outline: !cozySheet && !serpSheet
                 prominent: Theme.relic
-                shadow: true
+                shadow: !serpSheet
                 focus: true
                 transform: Translate {
                     id: sheetSlide
+                }
+                // Serpantinum Specular Liquid Glass AI Hub sheet
+                Rectangle {
+                    visible: sheet.serpSheet
+                    radius: 20
+                    color: Qt.rgba(Theme.panel.r, Theme.panel.g, Theme.panel.b, 0.94)
+                    border.width: 1
+                    border.color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.16)
+                    anchors.fill: parent
+                    Rectangle {
+                        height: 1
+                        radius: 1
+                        color: Qt.rgba(1, 1, 1, 0.15)
+                        anchors {
+                            left: parent.left
+                            right: parent.right
+                            top: parent.top
+                            leftMargin: 20
+                            rightMargin: 20
+                            topMargin: 1
+                        }
+                    }
+                }
+                // Mephisto Obsidian & Molten-Ember rim
+                Rectangle {
+                    visible: Theme.mephisto && !Theme.hell
+                    color: Qt.rgba(0, 0, 0, 0)
+                    border.width: 1
+                    border.color: "#8a2b25"
+                    anchors.fill: parent
+                    Rectangle {
+                        height: 1
+                        color: "#c94a1f"
+                        opacity: 0.85
+                        anchors {
+                            left: parent.left
+                            right: parent.right
+                            top: parent.top
+                            margins: 1
+                        }
+                    }
                 }
                 BorderImage {
                     visible: sheet.cozySheet
@@ -172,11 +215,22 @@ Scope {
                     anchors.left: parent.left
                     anchors.top: head.bottom
                     anchors.bottom: parent.bottom
-                    anchors.leftMargin: win.u * 5
-                    anchors.topMargin: win.u * 4
-                    anchors.bottomMargin: win.u * 5
+                    anchors.leftMargin: sheet.serpSheet ? 14 : win.u * 5
+                    anchors.topMargin: sheet.serpSheet ? 12 : win.u * 4
+                    anchors.bottomMargin: sheet.serpSheet ? 14 : win.u * 5
                     width: win.u * 145
-                    sunken: true
+                    sunken: !sheet.serpSheet
+                    flat: sheet.serpSheet
+                    outline: !sheet.serpSheet
+                    color: sheet.serpSheet ? Qt.rgba(0, 0, 0, 0) : Theme.sunken
+                    Rectangle {
+                        visible: sheet.serpSheet
+                        radius: 14
+                        color: Qt.rgba(Theme.sunken.r, Theme.sunken.g, Theme.sunken.b, 0.55)
+                        border.width: 1
+                        border.color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.10)
+                        anchors.fill: parent
+                    }
 
                     Flickable {
                         anchors.fill: parent
@@ -323,11 +377,22 @@ Scope {
                     anchors.right: parent.right
                     anchors.top: head.bottom
                     anchors.bottom: parent.bottom
-                    anchors.leftMargin: win.u * 4
-                    anchors.rightMargin: win.u * 5
-                    anchors.topMargin: win.u * 4
-                    anchors.bottomMargin: win.u * 5
-                    sunken: true
+                    anchors.leftMargin: sheet.serpSheet ? 10 : win.u * 4
+                    anchors.rightMargin: sheet.serpSheet ? 14 : win.u * 5
+                    anchors.topMargin: sheet.serpSheet ? 12 : win.u * 4
+                    anchors.bottomMargin: sheet.serpSheet ? 14 : win.u * 5
+                    sunken: !sheet.serpSheet
+                    flat: sheet.serpSheet
+                    outline: !sheet.serpSheet
+                    color: sheet.serpSheet ? Qt.rgba(0, 0, 0, 0) : Theme.sunken
+                    Rectangle {
+                        visible: sheet.serpSheet
+                        radius: 14
+                        color: Qt.rgba(Theme.sunken.r, Theme.sunken.g, Theme.sunken.b, 0.55)
+                        border.width: 1
+                        border.color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.10)
+                        anchors.fill: parent
+                    }
 
                     PxScroll {
                         id: mainScroll

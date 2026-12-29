@@ -16,7 +16,7 @@ PxWindow {
     property real remaining: 1
     signal menuAsked(real x, real y)        // a right click: NotificationPopups opens Notifs.menuFor
 
-    readonly property bool cozyLook: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine
+    readonly property bool cozyLook: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.serp
     title: notification ? (notification.appName || I18n.t("уведомление", "notification")) : ""
     icon: critical ? "warn" : "bell"
     compact: true

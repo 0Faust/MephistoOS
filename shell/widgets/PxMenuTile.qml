@@ -16,7 +16,8 @@ Item {
     readonly property bool on: !!entry && MenuLook.on(entry.checked, false)
     readonly property bool usable: !!entry && MenuLook.on(entry.enabled, true)
     readonly property bool lit: (mouse.containsMouse || highlighted) && usable
-    readonly property bool cozyDark: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !root.t.hellBox && Theme.dark
+    readonly property bool serpMenu: Theme.serp && !Theme.hell && !root.t.hellBox
+    readonly property bool cozyDark: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.serp && !root.t.hellBox && Theme.dark
     signal triggered
     signal choiceTriggered(int index)
 
@@ -64,9 +65,21 @@ Item {
             }
         }
     }
+    // Serpantinum Liquid Glass rounded quick-action tile
+    Rectangle {
+        visible: root.serpMenu && (root.lit || root.on)
+        radius: 10
+        color: root.on ? Qt.alpha(Theme.accent, 0.24) : Qt.alpha(Theme.text, 0.08)
+        border.width: 1
+        border.color: root.on ? Qt.alpha(Theme.accent, 0.58) : Qt.alpha(Theme.text, 0.14)
+        anchors {
+            fill: parent
+            margins: 1
+        }
+    }
     PxBox {
         anchors.fill: parent
-        visible: !root.cozyDark && (root.lit || root.on)
+        visible: !root.cozyDark && !root.serpMenu && (root.lit || root.on)
         sunken: mouse.pressed || root.on
         hell: root.t.hellBox
         color: root.on ? Theme.mix(root.t.tileBg, Theme.accent, 0.35) : root.t.tileBg

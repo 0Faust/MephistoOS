@@ -31,7 +31,8 @@ Item {
     property bool maximizable: false
     property bool translucent: true
     property bool compact: false
-    property bool cozy: !root.hell && !root.relic && !root.mephisto && !root.zine && Theme.dark
+    readonly property bool serpWin: Theme.serp && !root.hell
+    property bool cozy: !root.hell && !root.relic && !root.mephisto && !root.zine && !Theme.serp && Theme.dark
     property bool popupChrome: false
     property int cornerStep: 0
     property bool decor: true
@@ -54,11 +55,11 @@ Item {
     signal maximizeClicked
     signal titlePressed(var mouse)
 
-    readonly property bool classic9Slice: root.cozy && !root.relic && !root.mephisto && !root.hell && !root.zine && root.bodyColor.a > 0
+    readonly property bool classic9Slice: root.cozy && !root.relic && !root.mephisto && !root.hell && !root.zine && !Theme.serp && root.bodyColor.a > 0
 
     PxBox {
         id: frame
-        visible: !widgetFrame9Slice.visible && !root.mephisto && !root.classic9Slice
+        visible: !widgetFrame9Slice.visible && !root.mephisto && !root.classic9Slice && !root.serpWin
         anchors.fill: parent
         cornerStep: root.cornerStep
         prominent: root.active && (!root.compact || root.relic)
@@ -70,6 +71,29 @@ Item {
         loColor: root.hell ? Theme.hellLo : Theme.lo
         shadow: root.shadow
         shadowColor: root.hell ? Qt.alpha(Theme.shadow, Theme.shadowAlpha) : Theme.popShadow
+    }
+    // Serpantinum Specular Liquid Glass window frame (Notifications, Alt+Tab, AI Hub, Clipboard, etc.)
+    Rectangle {
+        id: serpFrame
+        visible: root.serpWin && root.bodyColor.a > 0
+        radius: root.compact ? 16 : 20
+        color: Qt.rgba(Theme.panel.r, Theme.panel.g, Theme.panel.b, 0.92)
+        border.width: 1
+        border.color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, root.active ? 0.16 : 0.10)
+        anchors.fill: parent
+        Rectangle {
+            height: 1
+            radius: 1
+            color: Qt.rgba(1, 1, 1, root.active ? 0.15 : 0.08)
+            anchors {
+                left: parent.left
+                right: parent.right
+                top: parent.top
+                leftMargin: serpFrame.radius
+                rightMargin: serpFrame.radius
+                topMargin: 1
+            }
+        }
     }
     // Wallpaper-adaptive base panel behind Classic 16-bit neutral-alpha window frame
     Rectangle {
@@ -144,17 +168,29 @@ Item {
 
     Rectangle {
         id: bar
-        x: root.mephisto ? root.mephistoInset : root.cozy ? 4 : frame.inset + Theme.u * (root.gilded ? 4 : 1) + (widgetFrame9Slice.visible ? Theme.u * (root.gilded ? 4 : 3) : 0)
-        y: root.mephisto ? root.mephistoInset : root.cozy ? 4 : frame.inset + Theme.u * (root.gilded ? 4 : 1) + (widgetFrame9Slice.visible ? Theme.u * (root.gilded ? 3 : 2) : 0)
+        x: root.mephisto ? root.mephistoInset : (root.cozy || root.serpWin) ? 4 : frame.inset + Theme.u * (root.gilded ? 4 : 1) + (widgetFrame9Slice.visible ? Theme.u * (root.gilded ? 4 : 3) : 0)
+        y: root.mephisto ? root.mephistoInset : (root.cozy || root.serpWin) ? 4 : frame.inset + Theme.u * (root.gilded ? 4 : 1) + (widgetFrame9Slice.visible ? Theme.u * (root.gilded ? 3 : 2) : 0)
         width: root.width - 2 * x
         height: root.titleHeight
-        color: widgetFrame9Slice.visible ? Qt.rgba(0, 0, 0, 0) : root.hell ? (root.active ? Theme.mix(Theme.hellFaceAlt, Theme.hellRim, 0.25) : Theme.hellFace) : root.mephisto ? (root.active ? "#25191b" : "#1c1416") : root.relic ? (root.active ? (Theme.relicDark ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.22) : Theme.title1) : Theme.face) : root.cozy ? Theme.mix(Theme.faceAlt, Theme.accent, root.active ? 0.20 : 0.07) : root.active ? (root.zine ? Theme.title1 : Theme.menuHeader) : Theme.faceAlt
-        // Relic: crimson-to-obsidian (dark) or calm vellum-stone (light); Classic cozy stays flat crisp pixel-art (no smooth gradient)
+        color: (widgetFrame9Slice.visible || root.serpWin) ? Qt.rgba(0, 0, 0, 0) : root.hell ? (root.active ? Theme.mix(Theme.hellFaceAlt, Theme.hellRim, 0.25) : Theme.hellFace) : root.mephisto ? (root.active ? "#25191b" : "#1c1416") : root.relic ? (root.active ? (Theme.relicDark ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.22) : Theme.title1) : Theme.face) : root.cozy ? Theme.mix(Theme.faceAlt, Theme.accent, root.active ? 0.20 : 0.07) : root.active ? (root.zine ? Theme.title1 : Theme.menuHeader) : Theme.faceAlt
+        // Relic: crimson-to-obsidian (dark) or calm vellum-stone (light); Classic cozy & Serp stay flat
         gradient: (root.relic && root.active && !widgetFrame9Slice.visible)
             ? (Theme.relicDark ? relicGrad : relicLightGrad)
-            : (!root.relic && !root.mephisto && !root.hell && !root.zine && !root.cozy && root.active && !widgetFrame9Slice.visible)
+            : (!root.relic && !root.mephisto && !root.hell && !root.zine && !root.cozy && !root.serpWin && root.active && !widgetFrame9Slice.visible)
                 ? classicGrad
                 : null
+        Rectangle {
+            visible: root.serpWin && root.titleRow
+            height: 1
+            color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.08)
+            anchors {
+                left: parent.left
+                right: parent.right
+                bottom: parent.bottom
+                leftMargin: 10
+                rightMargin: 10
+            }
+        }
         // Classic 16-bit ordered Bayer 2x2 dithered titlebar (seamless 0% -> 100% dark fade, zero seams)
         Image {
             id: classicTitleDither

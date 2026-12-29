@@ -18,9 +18,10 @@ Item {
 
     PxWindow {
         id: frame
-        readonly property bool cozyLook: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine
+        readonly property bool serpLook: Theme.serp && !Theme.hell
+        readonly property bool cozyLook: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.serp
         anchors.fill: parent
-        title: Theme.relic ? "Alt+Tab" : I18n.exe("alt+tab")
+        title: Theme.relic || serpLook ? "Alt+Tab" : I18n.exe("alt+tab")
         icon: "layers"
         active: true
         compact: true
@@ -99,9 +100,21 @@ Item {
                                     }
                                 }
                             }
+                            // Serpantinum Liquid Glass selection card
+                            Rectangle {
+                                visible: frame.serpLook && (card.picked || mouse.containsMouse)
+                                radius: 14
+                                color: card.picked ? Qt.alpha(Theme.accent, 0.22) : Qt.alpha(Theme.text, 0.08)
+                                border.width: 1
+                                border.color: card.picked ? Qt.alpha(Theme.accent, 0.72) : Qt.alpha(Theme.text, 0.14)
+                                anchors {
+                                    fill: parent
+                                    margins: 1
+                                }
+                            }
                             PxBox {
                                 anchors.fill: parent
-                                visible: !Theme.mephisto && !(frame.cozyLook && Theme.dark)
+                                visible: !Theme.mephisto && !frame.serpLook && !(frame.cozyLook && Theme.dark)
                                 cornerStep: frame.cozyLook && (card.picked || mouse.containsMouse) ? Theme.u : 0
                                 sunken: card.picked && !Theme.relic && !frame.cozyLook
                                 prominent: Theme.relic && card.picked
@@ -132,7 +145,7 @@ Item {
                                 }
                             }
                             WsSprite {
-                                visible: card.picked && !Theme.mephisto && !frame.cozyLook
+                                visible: card.picked && !Theme.mephisto && !frame.cozyLook && !frame.serpLook
                                 lit: true
                                 pixel: Theme.u
                                 anchors {

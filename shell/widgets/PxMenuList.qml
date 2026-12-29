@@ -187,10 +187,11 @@ Item {
     PxBox {
         id: frame
         readonly property bool isMephistoScroll: Theme.mephisto && !list.t.hellBox
-        readonly property bool cozyMenu: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !list.t.hellBox
+        readonly property bool isSerpMenu: Theme.serp && !list.t.hellBox
+        readonly property bool cozyMenu: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.serp && !list.t.hellBox
         readonly property bool cozyDark: cozyMenu && Theme.dark
-        readonly property int scrollPadX: isMephistoScroll ? Math.round(11 * Theme.artScaleV5(Screen.devicePixelRatio)) : 0
-        readonly property int scrollPadY: isMephistoScroll ? Math.round(18 * Theme.artScaleV5(Screen.devicePixelRatio)) : cozyDark ? Theme.u * 2 : 0
+        readonly property int scrollPadX: isMephistoScroll ? Math.round(11 * Theme.artScaleV5(Screen.devicePixelRatio)) : isSerpMenu ? 4 : 0
+        readonly property int scrollPadY: isMephistoScroll ? Math.round(18 * Theme.artScaleV5(Screen.devicePixelRatio)) : (cozyDark || isSerpMenu) ? Theme.u * 2 : 0
         readonly property real natural: Math.max(list.minWidth, titleNeed, quickRow.visible ? quickRow.implicitWidth + Theme.u * (cozyDark ? 10 : 4) : 0, ...rowCol.children.map(list.need), ...headCol.children.map(list.need), ...footCol.children.map(list.need))
         readonly property real titleNeed: list.title === "" ? 0 : plainText.implicitWidth + Theme.u * 8
         // the scroll bar's room on top of the widest row
@@ -200,16 +201,43 @@ Item {
         readonly property real chrome: (plainText.visible ? plainText.height : 0) + (quickHolder.visible ? quickHolder.height + quickLine.height : 0) + headCol.height + footCol.height + inset * 2 + scrollPadY * 2
         largeRelicFrame: list.minWidth >= Theme.u * 60
         hell: list.t.hellBox
-        color: isMephistoScroll || (cozyMenu && Theme.dark) ? Qt.rgba(0, 0, 0, 0) : cozyMenu ? Theme.panel : list.t.face
-        outline: isMephistoScroll || (cozyMenu && Theme.dark) ? false : list.t.outline
+        color: isMephistoScroll || isSerpMenu || (cozyMenu && Theme.dark) ? Qt.rgba(0, 0, 0, 0) : cozyMenu ? Theme.panel : list.t.face
+        outline: isMephistoScroll || isSerpMenu || (cozyMenu && Theme.dark) ? false : list.t.outline
         cornerStep: cozyMenu && !Theme.dark ? Theme.u * 2 : 0
-        flat: isMephistoScroll || cozyMenu ? true : list.t.flat
+        flat: isMephistoScroll || isSerpMenu || cozyMenu ? true : list.t.flat
         hiColor: list.t.hi
         loColor: list.t.lo
         edgeColor: cozyMenu ? Theme.edge : list.t.edge
-        shadow: Config.appearance.shadows && list.t.shadow && !isMephistoScroll
+        shadow: Config.appearance.shadows && list.t.shadow && !isMephistoScroll && !isSerpMenu
         shadowColor: list.t.shadowColor
         shadowSize: Theme.u * list.t.shadowU
+
+        // Serpantinum Specular Liquid Glass context menu surface (Halo, desktop, tray)
+        Rectangle {
+            visible: frame.isSerpMenu
+            radius: 14
+            color: Qt.rgba(Theme.panel.r, Theme.panel.g, Theme.panel.b, 0.92)
+            border.width: 1
+            border.color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.14)
+            z: -2
+            anchors {
+                fill: parent
+                margins: -frame.inset
+            }
+            Rectangle {
+                height: 1
+                radius: 1
+                color: Qt.rgba(1, 1, 1, 0.12)
+                anchors {
+                    left: parent.left
+                    right: parent.right
+                    top: parent.top
+                    leftMargin: 12
+                    rightMargin: 12
+                    topMargin: 1
+                }
+            }
+        }
 
         // Wallpaper-adaptive base fill inset 1px so 32-bit chamfered corners stay crisp
         Rectangle {

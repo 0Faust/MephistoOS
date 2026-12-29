@@ -68,15 +68,38 @@ Scope {
 
             PxBox {
                 id: sheet
-                readonly property bool cozySheet: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
+                readonly property bool serpSheet: Theme.serp && !Theme.hell
+                readonly property bool cozySheet: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.serp && Theme.dark
                 anchors.centerIn: parent
                 width: Math.min(parent.width - win.u * 24, win.u * 420)
                 height: Math.min(parent.height - win.u * 24, head.height + flick.contentHeight + win.u * 14)
                 prominent: Theme.relic
-                flat: cozySheet
-                outline: !Theme.mephisto && !cozySheet
-                color: Theme.mephisto ? Qt.rgba(0, 0, 0, 0) : Theme.face
-                shadow: !Theme.mephisto && !cozySheet
+                flat: cozySheet || serpSheet
+                outline: !Theme.mephisto && !cozySheet && !serpSheet
+                color: (Theme.mephisto || serpSheet) ? Qt.rgba(0, 0, 0, 0) : Theme.face
+                shadow: !Theme.mephisto && !cozySheet && !serpSheet
+
+                Rectangle {
+                    visible: sheet.serpSheet
+                    radius: 20
+                    color: Qt.rgba(Theme.panel.r, Theme.panel.g, Theme.panel.b, 0.94)
+                    border.width: 1
+                    border.color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.16)
+                    anchors.fill: parent
+                    Rectangle {
+                        height: 1
+                        radius: 1
+                        color: Qt.rgba(1, 1, 1, 0.15)
+                        anchors {
+                            left: parent.left
+                            right: parent.right
+                            top: parent.top
+                            leftMargin: 20
+                            rightMargin: 20
+                            topMargin: 1
+                        }
+                    }
+                }
 
                 BorderImage {
                     visible: sheet.cozySheet

@@ -13,7 +13,7 @@ import qs.modules.settings.kit
 CatPage {
     id: page
 
-    readonly property bool cozyRoom: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && Theme.dark
+    readonly property bool cozyRoom: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !Theme.serp && Theme.dark
     readonly property string greeting: {
         const h = new Date().getHours();
         if (h < 6)

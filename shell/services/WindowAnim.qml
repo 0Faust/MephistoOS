@@ -20,6 +20,11 @@ Singleton {
             "hint": I18n.t("окно мягко собирается из 10px пиксельных блоков с тёплой латунной подсветкой (шейдер Umbriel, 144 Гц)", "assembles smoothly from 10px pixel mosaic tiles with a warm brass/accent glint (native Umbriel shader)")
         },
         {
+            "id": "mephisto",
+            "label": I18n.t("Мефисто · Огненная вспышка", "Mephisto · Infernal Forge"),
+            "hint": I18n.t("окно вспыхивает из обсидиана и раскалённых углей (нативный шейдер Umbriel, 144 Гц)", "forges into view from obsidian and glowing embers (native Umbriel shader, 144 Hz)")
+        },
+        {
             "id": "default",
             "label": I18n.t("Обычная", "Default"),
             "hint": I18n.t("как у niri: окно проявляется и чуть подрастает", "niri's own: the window fades in and grows a little")
@@ -85,6 +90,11 @@ Singleton {
             "id": "classic",
             "label": I18n.t("Классик · Пиксельная мозаика", "Classic · Pixel Mosaic"),
             "hint": I18n.t("окно мягко рассыпается 10px пиксельными блоками с тёплой латунной подсветкой (шейдер Umbriel, 144 Гц)", "dissolves smoothly into 10px pixel mosaic tiles with a warm brass/amethyst glint (native Umbriel shader)")
+        },
+        {
+            "id": "mephisto",
+            "label": I18n.t("Мефисто · Сгорание в пепел", "Mephisto · Infernal Burn"),
+            "hint": I18n.t("окно сгорает с багрово-золотой огненной кромкой (нативный шейдер Umbriel, 144 Гц)", "burns away with a molten crimson-gold edge (native Umbriel shader, 144 Hz)")
         },
         {
             "id": "default",

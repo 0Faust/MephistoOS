@@ -25,6 +25,21 @@ Singleton {
             "hint": I18n.t("мгновенный (~15 мс) Hi-Bit медальон с котиком и латунно-акцентные карточки системы", "instant (~15 ms) Hi-Bit studio cat medallion with antique-brass & accent telemetry cards")
         },
         {
+            "id": "mephisto",
+            "name": I18n.t("Мефисто · Инферно", "Mephisto · Infernal"),
+            "hint": I18n.t("мгновенный (~15 мс) стиль с демонической маской и багрово-огненной рамкой", "instant (~15 ms) infernal mask emblem with crimson-ember double-line frame")
+        },
+        {
+            "id": "relic",
+            "name": I18n.t("Реликвия · Собор", "Relic · Sanctum"),
+            "hint": I18n.t("мгновенный (~15 мс) готический герб с рубиново-золотой палитрой", "instant (~15 ms) gothic sanctum emblem with antique-gold & ruby palette")
+        },
+        {
+            "id": "serp",
+            "name": I18n.t("Серп · Стекло", "Serp · Glass"),
+            "hint": I18n.t("мгновенный (~15 мс) минималистичный стиль в холодных стеклянных тонах", "instant (~15 ms) minimal frosted-glass telemetry layout")
+        },
+        {
             "id": "compact",
             "name": I18n.t("Компакт", "Compact"),
             "hint": I18n.t("значок с «Пуска» покрупнее, короткие строки, сетап с ценами", "the Start emblem, bigger; short lines and your gear with its prices")

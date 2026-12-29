@@ -37,8 +37,9 @@ Item {
     readonly property bool p5: settingsSkin === "p5" && !root.barInk && !root.hell
     readonly property bool relic: Theme.relic && !root.hell && !p5 && !root.barInk
     readonly property bool mephisto: Theme.mephisto && !root.hell && !p5 && !root.barInk
+    readonly property bool serpBtn: Theme.serp && !root.hell && !p5 && !root.barInk && !root.bare && !root.flatChrome
     readonly property bool pixelClassic: settingsSkin === "classic" || settingsSkin === "relic"
-    readonly property bool cozy: !root.mephisto && !root.relic && !root.hell && !root.p5 && !Theme.zine && !root.flatChrome && !root.barInk && !root.bare && root.pixelClassic
+    readonly property bool cozy: !root.mephisto && !root.relic && !root.serpBtn && !root.hell && !root.p5 && !Theme.zine && !root.flatChrome && !root.barInk && !root.bare && root.pixelClassic
     readonly property bool cozyLit: root.cozy && (root.accent || (!root.quietChecked && !root.flat && root.checked))
     readonly property bool cozyFramedActive: root.cozy && root.checked && (root.quietChecked || root.flat)
     readonly property bool cozyKeycap: root.cozy && !root.flat && !root.danger && !root.cozyLit && Theme.dark
@@ -84,7 +85,7 @@ Item {
     // at most this wide (0: as wide as the words): past it the words elide
     property real maxWidth: 0
     implicitWidth: row.implicitWidth + pads
-    implicitHeight: Math.max(row.implicitHeight + Theme.u * (compact ? 5 : 8), Theme.u * (compact ? 11 : 15))
+    implicitHeight: root.serpBtn ? (compact ? 30 : 36) : Math.max(row.implicitHeight + Theme.u * (compact ? 5 : 8), Theme.u * (compact ? 11 : 15))
     opacity: enabled ? 1 : 0.45
     Rectangle {
         anchors.fill: parent
@@ -159,9 +160,93 @@ Item {
             }
         }
     }
+    // Serpantinum Liquid Glass rounded button pill
+    readonly property string serpIconName: ({
+        "image": "image",
+        "picture": "image",
+        "search": "search",
+        "monitor": "monitor",
+        "gear": "settings",
+        "settings": "settings",
+        "close": "x",
+        "x": "x",
+        "check": "check",
+        "star": "star",
+        "music": "music",
+        "folder": "folder",
+        "plus": "plus",
+        "minus": "minus",
+        "layers": "layers",
+        "power": "power",
+        "lock": "lock",
+        "refresh": "refresh-cw",
+        "refresh-cw": "refresh-cw",
+        "rotate": "refresh-cw",
+        "copy": "copy",
+        "trash": "trash-2",
+        "trash-2": "trash-2",
+        "eye": "eye",
+        "sparkle": "sparkles",
+        "sparkles": "sparkles",
+        "sparkleStar": "sparkles",
+        "package": "layers",
+        "maximize": "maximize-2",
+        "maximize-2": "maximize-2",
+        "minimize": "minus",
+        "play": "play",
+        "pause": "pause",
+        "next": "skip-forward",
+        "prev": "skip-back",
+        "skip-forward": "skip-forward",
+        "skip-back": "skip-back",
+        "info": "info",
+        "bell": "bell",
+        "logout": "log-out",
+        "moon": "moon",
+        "sun": "sun",
+        "clock": "clock",
+        "coffee": "timer",
+        "camera": "camera",
+        "drop": "palette",
+        "palette": "palette",
+        "note": "file-text",
+        "document": "file-text",
+        "skull": "zap",
+        "bolt": "zap",
+        "terminal": "terminal",
+        "wifi": "wifi",
+        "bluetooth": "bluetooth",
+        "volume": "volume-2",
+        "speaker": "volume-2",
+        "volume-2": "volume-2",
+        "arrowLeft": "chevron-left",
+        "arrowRight": "chevron-right",
+        "window": "app-window",
+        "app-window": "app-window",
+        "grid": "layout-grid",
+        "layout-grid": "layout-grid"
+    })[root.icon] || ""
+
+    Rectangle {
+        visible: root.serpBtn && (!root.flat || mouse.containsMouse || root.checked)
+        radius: root.compact ? 8 : 10
+        color: root.danger ? Qt.alpha(Theme.danger, mouse.pressed ? 0.85 : mouse.containsMouse ? 0.78 : 0.65)
+            : root.accent ? (mouse.pressed ? Qt.darker(root.tint, 1.12) : mouse.containsMouse ? Qt.lighter(root.tint, 1.08) : root.tint)
+            : root.checked ? Qt.alpha(root.tint, mouse.pressed ? 0.30 : mouse.containsMouse ? 0.26 : 0.20)
+            : mouse.pressed ? Qt.alpha(Theme.text, 0.16)
+            : mouse.containsMouse ? Qt.alpha(Theme.text, 0.11)
+            : Qt.alpha(Theme.face, 0.72)
+        border.width: 1
+        border.color: root.danger ? Theme.danger
+            : root.accent ? root.tint
+            : root.checked ? Qt.alpha(root.tint, 0.65)
+            : mouse.containsMouse ? Qt.alpha(root.tint, 0.40)
+            : Qt.alpha(Theme.text, 0.12)
+        anchors.fill: parent
+    }
     PxBox {
         anchors.fill: parent
-        visible: !root.cozyKeycap && !root.mephisto && !root.flatChrome && !root.barInk && !root.bare && root.pixelClassic && (!root.flat || mouse.containsMouse || root.checked)
+        visible: !root.cozyKeycap && !root.serpBtn && !root.mephisto && !root.flatChrome && !root.barInk && !root.bare && root.pixelClassic && (!root.flat || mouse.containsMouse || root.checked)
         cornerStep: root.cozy && !(root.cozyLit && Theme.dark) ? Theme.u : 0
         sunken: root.cozy ? mouse.pressed : root.down
         flat: root.cozy
@@ -255,9 +340,17 @@ Item {
         anchors.verticalCenterOffset: (root.cozy ? mouse.pressed : root.down) && !root.flatChrome && !root.barInk ? Theme.u : 0
         spacing: Theme.u * 3
 
+        MacIcon {
+            id: serpGlyph
+            visible: root.serpBtn && root.serpIconName !== "" && root.iconSource.toString() === ""
+            name: root.serpIconName || "sparkles"
+            size: root.compact ? 14 : 16
+            anchors.verticalCenter: parent.verticalCenter
+            color: root.accent ? Theme.selectText : root.danger ? "#ffffff" : root.checked ? root.tint : Theme.text
+        }
         PxIcon {
             id: glyph
-            visible: root.icon !== "" && root.iconSource.toString() === ""
+            visible: root.icon !== "" && root.iconSource.toString() === "" && !serpGlyph.visible
             name: root.icon || "heart"
             pixel: root.iconPixel
             anchors.verticalCenter: parent.verticalCenter
@@ -293,13 +386,13 @@ Item {
         }
         PxText {
             visible: root.text !== ""
-            width: root.maxWidth > 0 ? Math.max(0, Math.min(implicitWidth, root.maxWidth - root.pads - (glyph.visible ? glyph.width + row.spacing : customGlyph.visible ? customGlyph.width + row.spacing : 0))) : implicitWidth
+            width: root.maxWidth > 0 ? Math.max(0, Math.min(implicitWidth, root.maxWidth - root.pads - (glyph.visible ? glyph.width + row.spacing : serpGlyph.visible ? serpGlyph.width + row.spacing : customGlyph.visible ? customGlyph.width + row.spacing : 0))) : implicitWidth
             elide: Text.ElideRight
             text: root.text
             kind: root.kind
             anchors.verticalCenter: parent.verticalCenter
-            color: root.barInk ? (root.checked ? Theme.hellAccent : Theme.hellText) : root.hell ? Theme.hellText : root.p5 ? (root.checked || root.danger ? Theme.p5Paper : Theme.p5Black) : !root.pixelClassic ? (root.danger ? "#ffffff" : root.accent || root.checked ? Theme.selectText : Theme.text) : root.mephisto && (root.accent || root.checked) ? "#fff2e2" : root.cozyLit ? Theme.selectText : root.accent ? Theme.selectText : root.danger && mouse.containsMouse ? "#ffffff" : Theme.text
-            font.bold: root.checked || root.p5
+            color: root.serpBtn ? (root.accent ? Theme.selectText : root.danger ? "#ffffff" : Theme.text) : root.barInk ? (root.checked ? Theme.hellAccent : Theme.hellText) : root.hell ? Theme.hellText : root.p5 ? (root.checked || root.danger ? Theme.p5Paper : Theme.p5Black) : !root.pixelClassic ? (root.danger ? "#ffffff" : root.accent || root.checked ? Theme.selectText : Theme.text) : root.mephisto && (root.accent || root.checked) ? "#fff2e2" : root.cozyLit ? Theme.selectText : root.accent ? Theme.selectText : root.danger && mouse.containsMouse ? "#ffffff" : Theme.text
+            font.bold: root.checked || root.accent || root.p5
         }
     }
 

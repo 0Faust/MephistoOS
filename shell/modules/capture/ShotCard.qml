@@ -14,7 +14,7 @@ PxBox {
     id: card
 
     readonly property int u: Theme.u
-    readonly property bool cozyCard: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
+    readonly property bool cozyCard: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.serp && Theme.dark
     readonly property bool held: hover.hovered || drag.active
     readonly property var scan: ShotEdit.privacyScan
     readonly property bool found: !!scan && scan.boxes.length > 0

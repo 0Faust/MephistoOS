@@ -63,17 +63,56 @@ Scope {
 
             PxBox {
                 id: sheet
-                readonly property bool cozySheet: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
+                readonly property bool serpSheet: Theme.serp && !Theme.hell
+                readonly property bool cozySheet: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.serp && Theme.dark
                 anchors.centerIn: parent
                 width: Math.min(parent.width - win.u * 16, win.u * 460)
                 height: Math.min(parent.height - win.u * 20, win.u * 280)
-                flat: cozySheet
-                outline: !cozySheet
+                color: (Theme.mephisto || serpSheet) ? Qt.rgba(0, 0, 0, 0) : Theme.relic ? Theme.desk : Theme.face
+                flat: cozySheet || serpSheet
+                outline: !Theme.mephisto && !cozySheet && !serpSheet
                 prominent: Theme.relic
-                shadow: true
+                shadow: !Theme.mephisto && !serpSheet
                 focus: true
                 transform: Translate {
                     id: sheetSlide
+                }
+                Rectangle {
+                    visible: sheet.serpSheet
+                    radius: 20
+                    color: Qt.rgba(Theme.panel.r, Theme.panel.g, Theme.panel.b, 0.94)
+                    border.width: 1
+                    border.color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.16)
+                    anchors.fill: parent
+                    Rectangle {
+                        height: 1
+                        radius: 1
+                        color: Qt.rgba(1, 1, 1, 0.15)
+                        anchors {
+                            left: parent.left
+                            right: parent.right
+                            top: parent.top
+                            leftMargin: 20
+                            rightMargin: 20
+                            topMargin: 1
+                        }
+                    }
+                }
+                MephistoFrame {
+                    visible: Theme.mephisto && !Theme.hell
+                    anchors.fill: parent
+                    anchors.margins: -win.u * 3
+                    active: true
+                }
+                Image {
+                    visible: Theme.relic && !Theme.hell
+                    anchors.fill: parent
+                    source: visible ? Qt.resolvedUrl("../../assets/relic/sanctum_damask_64x64.png") : ""
+                    sourceSize: Qt.size(64, 64)
+                    fillMode: Image.Tile
+                    opacity: 0.35
+                    smooth: false
+                    asynchronous: true
                 }
                 BorderImage {
                     visible: sheet.cozySheet

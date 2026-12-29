@@ -121,17 +121,41 @@ Scope {
 
             PxBox {
                 id: sheet
-                readonly property bool cozySheet: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
+                readonly property bool serpSheet: Theme.serp && !Theme.hell
+                readonly property bool cozySheet: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.serp && Theme.dark
                 anchors.centerIn: parent
-                width: Math.min(parent.width - win.u * 20, grid.implicitWidth + win.u * 12)
-                height: Math.min(parent.height - win.u * 20, head.height + grid.implicitHeight + win.u * 16)
+                width: Math.min(parent.width - win.u * 20, grid.implicitWidth + (serpSheet ? 28 : win.u * 12))
+                height: Math.min(parent.height - win.u * 20, head.height + grid.implicitHeight + (serpSheet ? 36 : win.u * 16))
                 prominent: Theme.relic
-                flat: cozySheet
-                outline: !Theme.mephisto && !cozySheet
-                color: Theme.mephisto ? Qt.rgba(0, 0, 0, 0) : Theme.face
-                shadow: !Theme.mephisto && !cozySheet
+                flat: cozySheet || serpSheet
+                outline: !Theme.mephisto && !cozySheet && !serpSheet
+                color: (Theme.mephisto || serpSheet) ? Qt.rgba(0, 0, 0, 0) : Theme.face
+                shadow: !Theme.mephisto && !cozySheet && !serpSheet
                 transform: Translate {
                     id: sheetRise
+                }
+
+                // Serpantinum Specular Liquid Glass sheet
+                Rectangle {
+                    visible: sheet.serpSheet
+                    radius: 22
+                    color: Qt.rgba(Theme.panel.r, Theme.panel.g, Theme.panel.b, 0.94)
+                    border.width: 1
+                    border.color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.16)
+                    anchors.fill: parent
+                    Rectangle {
+                        height: 1
+                        radius: 1
+                        color: Qt.rgba(1, 1, 1, 0.16)
+                        anchors {
+                            left: parent.left
+                            right: parent.right
+                            top: parent.top
+                            leftMargin: 22
+                            rightMargin: 22
+                            topMargin: 1
+                        }
+                    }
                 }
 
                 BorderImage {
@@ -266,8 +290,9 @@ Scope {
                             Rectangle {
                                 visible: cell.focused
                                 anchors.fill: parent
+                                radius: sheet.serpSheet ? 10 : 0
                                 color: "transparent"
-                                border.width: win.u * 2
+                                border.width: sheet.serpSheet ? 2 : win.u * 2
                                 border.color: Theme.relic ? Theme.relicGold : Theme.accent
                             }
                             Rectangle {
@@ -276,6 +301,7 @@ Scope {
                                 anchors.margins: win.u * 2
                                 width: win.u * 9
                                 height: win.u * 9
+                                radius: sheet.serpSheet ? 6 : 0
                                 color: Qt.alpha(Theme.face, 0.88)
                                 border.width: sheet.cozySheet ? 0 : 1
                                 border.color: cell.focused ? (Theme.relic ? Theme.relicGold : Theme.accent) : Theme.edge

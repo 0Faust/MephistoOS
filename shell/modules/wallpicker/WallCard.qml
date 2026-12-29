@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import qs.config
 import qs.services
 import qs.widgets
@@ -24,16 +25,25 @@ Item {
     readonly property int u: Theme.u
     height: Math.round(width * 9 / 16)
 
-    readonly property bool cozyCard: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
+    readonly property bool serpCard: Theme.serp && !Theme.hell
+    readonly property bool cozyCard: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.serp && Theme.dark
 
     PxBox {
         anchors.fill: parent
         anchors.margins: card.u
-        sunken: !card.cozyCard
-        flat: card.cozyCard
-        outline: !card.cozyCard
-        color: Theme.sunken
+        sunken: !card.cozyCard && !card.serpCard
+        flat: card.cozyCard || card.serpCard
+        outline: !card.cozyCard && !card.serpCard
+        color: card.serpCard ? Qt.rgba(0, 0, 0, 0) : Theme.sunken
         edgeColor: card.picked || mouse.containsMouse ? (Theme.relic ? Theme.relicGold : Theme.accent) : (Theme.relic ? Theme.relicBronze : Theme.edge)
+        Rectangle {
+            visible: card.serpCard
+            radius: 10
+            color: Qt.rgba(Theme.sunken.r, Theme.sunken.g, Theme.sunken.b, 0.72)
+            border.width: card.picked ? 2 : 1
+            border.color: card.picked ? Theme.accent : mouse.containsMouse ? Qt.alpha(Theme.accent, 0.55) : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.14)
+            anchors.fill: parent
+        }
         BorderImage {
             visible: card.cozyCard
             anchors.fill: parent
@@ -49,7 +59,16 @@ Item {
                 bottom: 6
             }
         }
+        Rectangle {
+            id: serpThumbMask
+            anchors.fill: parent
+            anchors.margins: 1
+            radius: 10
+            visible: false
+            layer.enabled: card.serpCard
+        }
         Image {
+            id: thumbImg
             anchors.fill: parent
             anchors.margins: card.cozyCard ? 2 : 1
             readonly property string full: Wallpapers.display(Wallpapers.pick(card.picture, WallPicker.screenName))
@@ -61,22 +80,59 @@ Item {
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
             cache: true
+            layer.enabled: card.serpCard
+            layer.effect: MultiEffect {
+                maskEnabled: true
+                maskSource: serpThumbMask
+                maskThresholdMin: 0.5
+                maskSpreadAtMin: 0.5
+            }
             // too big for Qt: a fitted copy (Wallpapers.fit), as the settings' grid did
             onStatusChanged: if (status === Image.Error && shown === full)
                 Wallpapers.fit(Wallpapers.pick(card.picture, WallPicker.screenName))
         }
+        // Serpantinum crisp rounded selection ring over masked thumbnail
         Rectangle {
+            visible: card.serpCard
+            anchors.fill: parent
+            radius: 10
+            color: Qt.rgba(0, 0, 0, 0)
+            border.width: card.picked ? 2 : 1
+            border.color: card.picked ? Theme.accent : mouse.containsMouse ? Qt.alpha(Theme.accent, 0.55) : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.14)
+        }
+        Rectangle {
+            visible: !card.serpCard
             anchors.fill: parent
             color: "transparent"
             border.width: card.picked ? card.u * 2 : mouse.containsMouse ? card.u : (Theme.mephisto ? 1 : 0)
             border.color: Theme.mephisto ? (card.picked ? "#ff9838" : mouse.containsMouse ? "#b86430" : "#4a383b") : (Theme.relic ? Theme.relicGold : Theme.accent)
         }
         PxIcon {
-            visible: card.up
+            visible: card.up && !card.serpCard
             anchors.right: parent.right
             anchors.top: parent.top
             anchors.margins: card.u * 2
             name: "star"
+        }
+        Rectangle {
+            visible: card.up && card.serpCard
+            width: 22
+            height: 22
+            radius: 11
+            color: Qt.rgba(0, 0, 0, 0.65)
+            border.width: 1
+            border.color: Qt.alpha(Theme.accent, 0.65)
+            anchors {
+                right: parent.right
+                top: parent.top
+                margins: 6
+            }
+            MacIcon {
+                anchors.centerIn: parent
+                name: "star"
+                size: 12
+                color: Theme.accent
+            }
         }
         // its effects in words (the pixel font has no ✂ ◈): a hand-made scene, the ones the networks
         // made (the recent card: the one it was put up with)

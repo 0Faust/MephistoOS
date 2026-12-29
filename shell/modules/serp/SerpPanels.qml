@@ -214,6 +214,24 @@ PanelWindow {
                 // under the clock: the left island's while the Halo holds the centre, else the centre's
                 "x": Halo.on(win.screenName) ? win.padLeft : Math.round((win.width - Math.min(win.width - edge * 4, Serp.px(940))) / 2),
                 "from": "top"
+            },
+            "scratchpad": {
+                "w": Serp.px(350),
+                "h": Serp.px(330),
+                "x": win.width - Serp.px(350) - win.padRight,
+                "from": "top"
+            },
+            "devices": {
+                "w": Serp.px(360),
+                "h": Serp.px(310),
+                "x": win.width - Serp.px(360) - win.padRight,
+                "from": "top"
+            },
+            "ai": {
+                "w": Serp.px(360),
+                "h": Serp.px(235),
+                "x": win.width - Serp.px(360) - win.padRight,
+                "from": "top"
             }
         })
     readonly property var g: geo[shown] || geo.quick
@@ -248,6 +266,28 @@ PanelWindow {
             backdrop: glassBack
             radius: Math.min(Serp.radius * 1.4, 24)
             bezel: Serp.px(12)  // the islands' thin lens edge (a 26 px one framed the panel and streaked)
+        }
+        // Specular Liquid Glass crystal rim + top refraction highlight across ALL Serp taskbar popups
+        Rectangle {
+            z: 20
+            radius: Math.min(Serp.radius * 1.4, 24)
+            color: Qt.rgba(0, 0, 0, 0)
+            border.width: 1
+            border.color: Qt.alpha(Serp.text, 0.16)
+            anchors.fill: parent
+        }
+        Rectangle {
+            z: 20
+            height: 1
+            color: Qt.rgba(1, 1, 1, 0.28)
+            anchors {
+                left: parent.left
+                right: parent.right
+                top: parent.top
+                leftMargin: Math.max(14, Math.round(Math.min(Serp.radius * 1.4, 24) * 0.8))
+                rightMargin: Math.max(14, Math.round(Math.min(Serp.radius * 1.4, 24) * 0.8))
+                topMargin: 1
+            }
         }
         Loader {
             anchors.fill: parent
@@ -310,6 +350,30 @@ PanelWindow {
             anchors.fill: parent
             active: win.shown === "calendar" && box.visible
             sourceComponent: SerpCalendarPanel {
+                screenName: win.screenName
+                progress: win.progress
+            }
+        }
+        Loader {
+            anchors.fill: parent
+            active: win.shown === "scratchpad" && box.visible
+            sourceComponent: SerpScratchpadPanel {
+                screenName: win.screenName
+                progress: win.progress
+            }
+        }
+        Loader {
+            anchors.fill: parent
+            active: win.shown === "devices" && box.visible
+            sourceComponent: SerpDevicesPanel {
+                screenName: win.screenName
+                progress: win.progress
+            }
+        }
+        Loader {
+            anchors.fill: parent
+            active: win.shown === "ai" && box.visible
+            sourceComponent: SerpAiPanel {
                 screenName: win.screenName
                 progress: win.progress
             }

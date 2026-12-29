@@ -1150,6 +1150,20 @@ PanelWindow {
                         ? Qt.alpha(win.edgeColor, 0.78)
                         : win.line
                 }
+                // Specular Liquid Glass 1px crystal top highlight rim
+                Rectangle {
+                    height: 1
+                    radius: 1
+                    color: Qt.rgba(1, 1, 1, hover.hovered || win.expanded ? 0.16 : 0.11)
+                    anchors {
+                        left: parent.left
+                        right: parent.right
+                        top: parent.top
+                        leftMargin: Math.min(serpPillGlass.radius, 18)
+                        rightMargin: Math.min(serpPillGlass.radius, 18)
+                        topMargin: 1
+                    }
+                }
             }
 
             // Classic 16-bit woven pixel-grain texture across the Halo capsule (wallpaper-adaptive)
@@ -3258,13 +3272,37 @@ PanelWindow {
         hell: win.hell
         readonly property bool useRelicTile: Theme.relicDark && width >= 40 && height >= 32
         readonly property bool useCompactAction: useRelicTile && height < 48
+        readonly property bool useSerpTile: win.serp
         readonly property bool useClassicTile: !win.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Serp.on && Theme.dark
-        sunken: !Theme.relic && !useClassicTile
-        outline: !useRelicTile && !useClassicTile
-        flat: Theme.relic || useClassicTile
+        sunken: !Theme.relic && !useClassicTile && !useSerpTile
+        outline: !useRelicTile && !useClassicTile && !useSerpTile
+        flat: Theme.relic || useClassicTile || useSerpTile
         readonly property color base: win.hell ? Theme.hellSunken : win.studioCard ? Theme.mix(Theme.sunken, "#000000", 0.28) : Theme.sunken
-        color: useRelicTile ? "transparent" : Theme.relic ? (lit ? (Theme.relicDark ? Theme.relicCrimson : Theme.mix(Theme.face, Theme.relicCrimson, 0.22)) : clickable && wellHov.hovered ? (Theme.relicDark ? "#261318" : Theme.faceAlt) : (Theme.relicDark ? "#1c0b10" : Theme.sunken)) : (lit || (clickable && wellHov.hovered) ? Theme.mix(base, win.accent, 0.18) : base)
+        color: (useRelicTile || useSerpTile) ? "transparent" : Theme.relic ? (lit ? (Theme.relicDark ? Theme.relicCrimson : Theme.mix(Theme.face, Theme.relicCrimson, 0.22)) : clickable && wellHov.hovered ? (Theme.relicDark ? "#261318" : Theme.faceAlt) : (Theme.relicDark ? "#1c0b10" : Theme.sunken)) : (lit || (clickable && wellHov.hovered) ? Theme.mix(base, win.accent, 0.18) : base)
         edgeColor: Theme.relic ? (lit || (clickable && wellHov.hovered) ? Theme.relicGold : Theme.edge) : (lit ? win.accent : win.hell ? Theme.hellEdge : Theme.edge)
+        // Serpantinum Liquid Glass inner tile card
+        Rectangle {
+            visible: well.useSerpTile
+            radius: Serp.radiusSmall
+            color: well.lit ? Qt.alpha(Serp.accent, 0.20) : well.clickable && well.hovered ? Serp.hover : Qt.alpha(Serp.surface0, Serp.glassOn ? 0.55 : 0.85)
+            border.width: 1
+            border.color: well.lit ? Qt.alpha(Serp.accent, 0.58) : well.clickable && well.hovered ? Qt.alpha(Serp.accent, 0.36) : Qt.alpha(Serp.text, 0.08)
+            z: -1
+            anchors.fill: parent
+            Rectangle {
+                height: 1
+                radius: 1
+                color: Qt.rgba(1, 1, 1, well.lit || well.hovered ? 0.12 : 0.07)
+                anchors {
+                    left: parent.left
+                    right: parent.right
+                    top: parent.top
+                    leftMargin: 8
+                    rightMargin: 8
+                    topMargin: 1
+                }
+            }
+        }
         BorderImage {
             visible: well.useClassicTile
             anchors.fill: parent
@@ -3375,8 +3413,32 @@ PanelWindow {
                 }
             }
         }
+        // Serpantinum Liquid Glass smooth progress track
+        Rectangle {
+            visible: win.serp && bb.value >= 0
+            height: 5
+            radius: 3
+            color: Qt.alpha(Serp.text, 0.14)
+            anchors {
+                left: parent.left
+                right: parent.right
+                verticalCenter: parent.verticalCenter
+            }
+            Rectangle {
+                width: Math.max(0, Math.round(parent.width * Math.max(0, Math.min(1, bb.value))))
+                height: parent.height
+                radius: 3
+                color: bb.paused ? Serp.subtext0 : win.accent
+                Behavior on width {
+                    NumberAnimation {
+                        duration: Serp.quick
+                        easing.type: Easing.OutCubic
+                    }
+                }
+            }
+        }
         Row {
-            visible: !(Theme.relic && bb.value >= 0)
+            visible: !(Theme.relic && bb.value >= 0) && !(win.serp && bb.value >= 0)
             spacing: bb.gap
             Repeater {
                 model: bb.n
@@ -3416,11 +3478,12 @@ PanelWindow {
         clip: true
         PxText {
             id: t
-            x: Math.round(rt.off / win.u) * win.u
+            x: win.serp ? rt.off : Math.round(rt.off / win.u) * win.u
             width: rt.running ? implicitWidth : rt.width
             text: rt.text
             kind: rt.kind
             color: rt.color
+            font.family: win.serp ? Serp.font : Theme.fontBody
             font.bold: rt.bold
             elide: rt.running ? Text.ElideNone : Text.ElideRight
             horizontalAlignment: rt.running ? Text.AlignLeft : rt.align
@@ -3836,25 +3899,37 @@ PanelWindow {
                 anchors.verticalCenterOffset: win.studioCard ? win.u * 3 : 0
                 spacing: win.u * 2
                 PxIcon {
+                    visible: !win.serp
                     anchors.horizontalCenter: parent.horizontalCenter
                     name: Forecast.ok ? Forecast.icon(Forecast.now.code, Forecast.now.day) : "sun"
                     pixel: win.u * 2
                     ink: win.studioCard ? "#f0d494" : Theme.text
                 }
+                MacIcon {
+                    visible: win.serp
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    name: Forecast.ok ? SerpIcons.weather(Forecast.now) : "sun"
+                    size: Serp.px(26)
+                    color: Serp.accent
+                }
                 PxText {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: Forecast.ok ? Forecast.deg(Forecast.now.temp) : "—"
                     kind: "big"
-                    font.bold: win.studioCard
-                    color: win.studioCard ? "#f2c86e" : Theme.text
+                    color: win.serp ? Serp.text : win.studioCard ? "#f2c86e" : Theme.text
+                    font {
+                        family: win.serp ? Serp.font : Theme.fontBody
+                        pixelSize: win.serp ? Serp.px(22) : Theme.sizeBig
+                        bold: win.studioCard || win.serp
+                    }
                 }
                 RunText {
                     width: bigTile.width - win.u * 10
                     anchors.horizontalCenter: parent.horizontalCenter
                     align: Text.AlignHCenter
                     text: Forecast.ok ? Forecast.words(Forecast.now.code) : I18n.t("Погода ещё не пришла", "No weather yet")
-                    dim: !win.studioCard
-                    color: win.studioCard ? "#d8cee6" : Theme.textDim
+                    dim: !win.studioCard && !win.serp
+                    color: win.serp ? Serp.subtext0 : win.studioCard ? "#d8cee6" : Theme.textDim
                 }
             }
         }
@@ -3891,8 +3966,12 @@ PanelWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     text: Qt.formatTime(new Date(win.now), "hh:mm")
                     kind: "big"
-                    font.bold: win.studioCard
-                    color: win.studioCard ? "#f2c86e" : Theme.text
+                    color: win.serp ? Serp.text : win.studioCard ? "#f2c86e" : Theme.text
+                    font {
+                        family: win.serp ? Serp.font : Theme.fontBody
+                        pixelSize: win.serp ? Serp.px(22) : Theme.sizeBig
+                        bold: win.studioCard || win.serp
+                    }
                 }
                 Column {
                     anchors.verticalCenter: parent.verticalCenter
@@ -3901,14 +3980,14 @@ PanelWindow {
                     RunText {
                         width: parent.room
                         text: Qt.locale(I18n.english ? "en_US" : "ru_RU").toString(new Date(win.now), "dddd, d MMMM")
-                        color: win.studioCard ? "#efe8dc" : Theme.text
+                        color: win.serp ? Serp.text : win.studioCard ? "#efe8dc" : Theme.text
                     }
                     RunText {
                         visible: Forecast.ok && tc.song
                         width: parent.room
                         text: Forecast.ok ? Forecast.deg(Forecast.now.temp) + " " + Forecast.words(Forecast.now.code) : ""
-                        dim: !win.studioCard
-                        color: win.studioCard ? "#b8aec8" : Theme.textDim
+                        dim: !win.studioCard && !win.serp
+                        color: win.serp ? Serp.subtext0 : win.studioCard ? "#b8aec8" : Theme.textDim
                     }
                 }
             }
@@ -3932,15 +4011,27 @@ PanelWindow {
                 anchors.verticalCenterOffset: win.studioCard ? win.u * 2 : 0
                 spacing: win.u * 2
                 PxIcon {
+                    visible: !win.serp
                     anchors.horizontalCenter: parent.horizontalCenter
                     name: "monitor"
                     ink: win.studioCard ? "#c4b0dc" : Theme.text
                 }
+                MacIcon {
+                    visible: win.serp
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    name: "monitor"
+                    size: Serp.px(18)
+                    color: Serp.accent
+                }
                 PxText {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: Config.wellbeing.track ? Wellbeing.fmt(Wellbeing.todaySeconds) : "—"
-                    font.bold: win.studioCard
-                    color: win.studioCard ? "#efe8dc" : Theme.text
+                    color: win.serp ? Serp.text : win.studioCard ? "#efe8dc" : Theme.text
+                    font {
+                        family: win.serp ? Serp.font : Theme.fontBody
+                        pixelSize: win.serp ? Serp.px(12) : Theme.sizeBody
+                        bold: win.studioCard || win.serp
+                    }
                 }
                 // 6-segment PVM studio activity bar (each block ≈ 1.5h of screen time)
                 Row {
@@ -3995,16 +4086,28 @@ PanelWindow {
                 anchors.verticalCenterOffset: win.studioCard ? win.u * 2 : 0
                 spacing: win.u * 2
                 PxIcon {
+                    visible: !win.serp
                     anchors.horizontalCenter: parent.horizontalCenter
                     name: tc.timer && tc.timer.kind === "pomodoro" && tc.timer.phase === "rest" ? "coffee" : tc.timer ? "clock" : "coffee"
                     ink: win.studioCard ? (timerTile.lit ? "#f2c86e" : "#e2b25c") : Theme.text
                 }
+                MacIcon {
+                    visible: win.serp
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    name: tc.timer ? "clock" : "timer"
+                    size: Serp.px(18)
+                    color: timerTile.lit ? Serp.accent : Serp.text
+                }
                 PxText {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: tc.timer ? win.timerText(tc.timer) : I18n.t("Помодоро", "Pomodoro")
-                    font.bold: win.studioCard
-                    dim: !win.studioCard && !!tc.timer && !win.running(tc.timer)
-                    color: win.studioCard ? (timerTile.lit ? "#f2c86e" : "#efe8dc") : Theme.text
+                    dim: !win.studioCard && !win.serp && !!tc.timer && !win.running(tc.timer)
+                    color: win.serp ? (timerTile.lit ? Serp.accent : Serp.text) : win.studioCard ? (timerTile.lit ? "#f2c86e" : "#efe8dc") : Theme.text
+                    font {
+                        family: win.serp ? Serp.font : Theme.fontBody
+                        pixelSize: win.serp ? Serp.px(12) : Theme.sizeBody
+                        bold: win.studioCard || win.serp
+                    }
                 }
             }
             HoverHandler {
@@ -5274,7 +5377,39 @@ PanelWindow {
         readonly property var b: modelData.b
         readonly property bool on: b.kind === "toggle" && HaloButtons.on(b.id)
         readonly property bool studioTile: win.studioCard
+        readonly property bool serpTile: win.serp
+        readonly property string serpIcon: ({
+            "coffee": "timer",
+            "clock": "clock",
+            "camera": "camera",
+            "drop": "palette",
+            "note": "file-text",
+            "skull": "zap"
+        })[b.icon] || "sparkles"
         width: b.wide ? cell * 2 + gap : cell
+
+        // Serpantinum Liquid Glass quick action tile
+        Rectangle {
+            visible: qt.serpTile
+            radius: Serp.radiusSmall
+            color: qt.on ? Qt.alpha(Serp.accent, 0.22) : qtTap.pressed ? Serp.selected : qtHover.hovered ? Serp.hover : Qt.alpha(Serp.surface0, Serp.glassOn ? 0.55 : 0.85)
+            border.width: 1
+            border.color: qt.on ? Qt.alpha(Serp.accent, 0.65) : qtHover.hovered ? Qt.alpha(Serp.accent, 0.40) : Qt.alpha(Serp.text, 0.08)
+            anchors.fill: parent
+            Rectangle {
+                height: 1
+                radius: 1
+                color: Qt.rgba(1, 1, 1, qt.on || qtHover.hovered ? 0.14 : 0.08)
+                anchors {
+                    left: parent.left
+                    right: parent.right
+                    top: parent.top
+                    leftMargin: 8
+                    rightMargin: 8
+                    topMargin: 1
+                }
+            }
+        }
 
         // Classic Studio: matte recessed studio key with warm amber/accent LED (no blinding solid accent box!)
         Item {
@@ -5315,7 +5450,7 @@ PanelWindow {
             }
         }
         PxBox {
-            visible: !qt.studioTile
+            visible: !qt.studioTile && !qt.serpTile
             anchors.fill: parent
             hell: win.hell
             sunken: qtTap.pressed || qt.on
@@ -5323,18 +5458,26 @@ PanelWindow {
         }
         Column {
             anchors.centerIn: parent
-            anchors.horizontalCenterOffset: qtTap.pressed ? win.u : 0
+            anchors.horizontalCenterOffset: qtTap.pressed && !qt.serpTile ? win.u : 0
             spacing: win.u * 2
             PxIcon {
+                visible: !qt.serpTile
                 anchors.horizontalCenter: parent.horizontalCenter
                 name: qt.b.icon
                 ink: qt.studioTile ? (qt.on ? "#f0d494" : qtHover.hovered ? "#fff4dc" : Theme.text) : (qt.on ? Theme.selectText : (Theme.dark ? Theme.text : Theme.edge))
+            }
+            MacIcon {
+                visible: qt.serpTile
+                anchors.horizontalCenter: parent.horizontalCenter
+                name: qt.serpIcon
+                size: Serp.px(16)
+                color: qt.on ? Serp.accent : qtHover.hovered ? Serp.text : Serp.subtext0
             }
             RunText {
                 width: qt.width - win.u * 6
                 align: Text.AlignHCenter
                 text: HaloButtons.label(qt.b)
-                color: qt.studioTile ? (qt.on ? "#fff4dc" : Theme.text) : (qt.on ? Theme.selectText : Theme.text)
+                color: qt.serpTile ? (qt.on ? Serp.accent : Serp.text) : qt.studioTile ? (qt.on ? "#fff4dc" : Theme.text) : (qt.on ? Theme.selectText : Theme.text)
             }
         }
         HoverHandler {

@@ -25,7 +25,7 @@ Item {
     implicitHeight: Theme.u * 65
     implicitWidth: Theme.u * 180
 
-    readonly property bool cozyArea: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !root.p5 && Theme.dark
+    readonly property bool cozyArea: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !Theme.serp && !root.p5 && Theme.dark
 
     PxBox {
         visible: !root.cozyArea

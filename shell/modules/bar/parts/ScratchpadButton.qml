@@ -19,6 +19,7 @@ PxButton {
     compact: true
     flat: true
     icon: "layers"
+    iconSource: Theme.mephisto ? Qt.resolvedUrl("../../../assets/mephisto/tray/layout_scroll.png") : ""
     checked: scratchMenu.visible
     Accessible.name: I18n.t("Карман окон (Scratchpad)", "Scratchpad")
     Accessible.description: I18n.t("Меню скрытых окон · Super+~", "Scratchpad menu · Super+~")

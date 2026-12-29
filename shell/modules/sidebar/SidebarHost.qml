@@ -49,7 +49,7 @@ Scope {
 
                 PxBox {
                     id: sidebarTabBox
-                    readonly property bool cozyTab: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && Theme.dark
+                    readonly property bool cozyTab: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !Theme.serp && Theme.dark
                     visible: !(Theme.relic && scope.vertical)
                     anchors.fill: parent
                     flat: cozyTab

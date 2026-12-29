@@ -37,18 +37,29 @@ Item {
     implicitHeight: Math.max(box.height, label.implicitHeight)
     opacity: enabled ? 1 : 0.45
 
-    readonly property bool cozyCheck: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !root.p5 && Theme.dark
+    readonly property bool serpCheck: Theme.serp && !Theme.hell && !root.p5
+    readonly property bool cozyCheck: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !Theme.serp && !root.p5 && Theme.dark
 
     PxBox {
         id: box
         width: Theme.u * 10
         height: width
-        sunken: !root.cozyCheck
-        flat: root.cozyCheck
-        outline: !root.cozyCheck
-        color: Theme.toneOf(root.settingsSkin, "sunken")
+        sunken: !root.cozyCheck && !root.serpCheck
+        flat: root.cozyCheck || root.serpCheck
+        outline: !root.cozyCheck && !root.serpCheck
+        color: root.serpCheck ? Qt.rgba(0, 0, 0, 0) : Theme.toneOf(root.settingsSkin, "sunken")
         edgeColor: Theme.relic && root.shown ? Theme.relicGold : Theme.toneOf(root.settingsSkin, "edge")
         anchors.verticalCenter: parent.verticalCenter
+
+        // Serpantinum Liquid Glass rounded checkbox
+        Rectangle {
+            visible: root.serpCheck
+            radius: 6
+            color: root.shown ? Qt.alpha(Theme.accent, 0.28) : Qt.rgba(Theme.sunken.r, Theme.sunken.g, Theme.sunken.b, 0.72)
+            border.width: 1
+            border.color: root.shown ? Qt.alpha(Theme.accent, 0.75) : mouse.containsMouse ? Qt.alpha(Theme.accent, 0.45) : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.18)
+            anchors.fill: parent
+        }
 
         // Classic 16-bit Pixelorama recessed checkbox socket (10x10 native at exact Theme.u scale)
         Image {

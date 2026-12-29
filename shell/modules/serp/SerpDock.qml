@@ -191,6 +191,46 @@ PanelWindow {
                 easing.type: Easing.OutCubic
             }
         }
+        // Specular Liquid Glass dock crystal rim + top highlight
+        Rectangle {
+            z: 5
+            radius: slab.radius
+            color: Qt.rgba(0, 0, 0, 0)
+            border.width: 1
+            border.color: Qt.alpha(Serp.text, win.hover ? 0.24 : 0.14)
+            anchors.fill: parent
+            Behavior on border.color {
+                ColorAnimation {
+                    duration: Serp.quick
+                }
+            }
+        }
+        Rectangle {
+            z: 5
+            height: 1
+            color: Qt.rgba(1, 1, 1, 0.28)
+            anchors {
+                left: parent.left
+                right: parent.right
+                top: parent.top
+                leftMargin: Math.max(12, Math.round(slab.radius * 0.8))
+                rightMargin: Math.max(12, Math.round(slab.radius * 0.8))
+                topMargin: 1
+            }
+        }
+        Rectangle {
+            z: 5
+            height: 1
+            color: Qt.rgba(0, 0, 0, 0.24)
+            anchors {
+                left: parent.left
+                right: parent.right
+                bottom: parent.bottom
+                leftMargin: Math.max(12, Math.round(slab.radius * 0.8))
+                rightMargin: Math.max(12, Math.round(slab.radius * 0.8))
+                bottomMargin: 1
+            }
+        }
 
         Row {
             id: row
@@ -228,10 +268,10 @@ PanelWindow {
                         visible: !cell.sep
                         width: win.size
                         height: win.size
-                        // neighbours step aside from the grown one
-                        x: row.hovered < 0 || cell.isHover || !Serp.cfg.dockMagnify ? 0 : (cell.index < row.hovered ? -1 : 1) * Math.min(Serp.px(10), win.size * 0.13) / cell.dist
-                        y: cell.isHover && Serp.cfg.dockMagnify ? -Serp.px(5) : 0
-                        scale: cell.grow * (tma.pressed ? 0.94 : 1)
+                        // neighbours step aside from the grown one with springy tactile lift
+                        x: row.hovered < 0 || cell.isHover || !Serp.cfg.dockMagnify ? 0 : (cell.index < row.hovered ? -1 : 1) * Math.min(Serp.px(11), win.size * 0.14) / cell.dist
+                        y: cell.isHover && Serp.cfg.dockMagnify ? -Serp.px(7) : 0
+                        scale: cell.grow * (tma.pressed ? 0.93 : 1)
                         transformOrigin: Item.Bottom
                         Behavior on x {
                             NumberAnimation {
@@ -241,28 +281,47 @@ PanelWindow {
                         }
                         Behavior on y {
                             NumberAnimation {
-                                duration: Serp.normal
-                                easing.type: Easing.OutCubic
+                                duration: 240
+                                easing.type: Easing.OutBack
+                                easing.overshoot: 1.35
                             }
                         }
                         Behavior on scale {
                             NumberAnimation {
-                                duration: Serp.normal
-                                easing.type: Easing.OutCubic
+                                duration: 240
+                                easing.type: Easing.OutBack
+                                easing.overshoot: 1.25
                             }
                         }
                         Rectangle {
                             anchors.fill: parent
                             radius: win.size * 0.28
-                            // without the glass the slab is the base colour and surface0 nearly the same
-                            // in the wallpaper's palette: the tiles vanished into it. Then a tile is the
-                            // base lit by the text colour, lighter than the slab in any palette
-                            color: Serp.glassOn ? (tma.containsMouse ? Qt.lighter(Serp.surface0, 1.12) : Serp.surface0) : Qt.tint(Serp.base, Qt.alpha(Serp.text, tma.containsMouse ? 0.17 : 0.10))
-                            border.width: Serp.glassOn ? 0 : 1
-                            border.color: Qt.alpha(Serp.text, 0.07)
+                            // Focused app gets luminous accent tint + glass rim; idle tiles keep crisp frosted depth
+                            color: dots.focused
+                                ? Qt.tint(Serp.glassOn ? Serp.surface0 : Serp.base, Qt.alpha(Serp.accent, tma.containsMouse ? 0.26 : 0.18))
+                                : (Serp.glassOn ? (tma.containsMouse ? Qt.lighter(Serp.surface0, 1.16) : Serp.surface0) : Qt.tint(Serp.base, Qt.alpha(Serp.text, tma.containsMouse ? 0.18 : 0.10)))
+                            border.width: 1
+                            border.color: dots.focused ? Qt.alpha(Serp.accent, 0.72) : Qt.alpha(Serp.text, tma.containsMouse ? 0.24 : 0.10)
                             Behavior on color {
                                 ColorAnimation {
                                     duration: Serp.quick
+                                }
+                            }
+                            Behavior on border.color {
+                                ColorAnimation {
+                                    duration: Serp.quick
+                                }
+                            }
+                            Rectangle {
+                                height: 1
+                                color: Qt.rgba(1, 1, 1, dots.focused ? 0.34 : 0.18)
+                                anchors {
+                                    left: parent.left
+                                    right: parent.right
+                                    top: parent.top
+                                    leftMargin: Math.round(parent.radius * 0.5)
+                                    rightMargin: Math.round(parent.radius * 0.5)
+                                    topMargin: 1
                                 }
                             }
                         }
@@ -304,10 +363,16 @@ PanelWindow {
                             model: dots.focused && cell.ws.length === 1 ? 1 : Math.min(3, cell.ws.length)
                             Rectangle {
                                 required property int index
-                                width: dots.focused && cell.ws.length === 1 ? Serp.px(14) : Serp.px(3.5)
-                                height: Serp.px(3.5)
+                                width: dots.focused && cell.ws.length === 1 ? Serp.px(16) : Serp.px(4)
+                                height: Serp.px(4)
                                 radius: height / 2
                                 color: index === 0 && dots.focused ? Serp.accent : index === 0 ? Serp.subtext0 : Serp.surface2
+                                Behavior on width {
+                                    NumberAnimation {
+                                        duration: Serp.normal
+                                        easing.type: Easing.OutCubic
+                                    }
+                                }
                             }
                         }
                     }

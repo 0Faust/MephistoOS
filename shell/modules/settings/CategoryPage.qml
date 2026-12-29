@@ -28,7 +28,7 @@ PxPage {
                 id: card
                 required property string modelData
                 readonly property var entry: SettingsTree.page(modelData)
-                readonly property bool cozyCard: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && Theme.dark
+                readonly property bool cozyCard: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !Theme.serp && Theme.dark
                 width: Math.floor((cards.width - cards.spacing * (cards.cols - 1)) / cards.cols)
                 height: Math.max(cozyCard ? 74 : Theme.fit(28), texts.implicitHeight + Theme.u * 10)
                 color: cozyCard ? Qt.rgba(0, 0, 0, 0) : cardMouse.containsMouse ? Theme.mix(Theme.faceAlt, Theme.accent, 0.12) : Theme.mix(Theme.face, Theme.faceAlt, 0.55)

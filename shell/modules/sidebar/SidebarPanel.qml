@@ -12,7 +12,7 @@ import qs.modules.desktop.widgets
 PxWindow {
     id: root
 
-    readonly property bool cozyLook: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine
+    readonly property bool cozyLook: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.serp
     title: I18n.exe("sidebar")
     icon: "layers"
     compact: true

@@ -125,7 +125,7 @@ Item {
         }
     }
 
-    readonly property bool cozyScroll: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && Theme.dark && !root.compactScrollbar
+    readonly property bool cozyScroll: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !Theme.serp && Theme.dark && !root.compactScrollbar
 
     PxBox {
         id: bar

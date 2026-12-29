@@ -75,7 +75,7 @@ end
 MARK = "// MephistoOS fastfetch style:"
 # the config the dotfiles shipped before the styles: ours to replace
 SHIPPED = "NEEDY GIRL OVERDOSE: KAngel's winged heart"
-STYLES = ("classic", "compact", "angel", "helper", "receipt", "passport", "scroll", "bios", "stream", "window", "panels", "mini")
+STYLES = ("classic", "mephisto", "relic", "serp", "compact", "angel", "helper", "receipt", "passport", "scroll", "bios", "stream", "window", "panels", "mini")
 PANELS_HEIGHT = 30      # the lines the panels style's boxes take (scripts/fastfetch_panels.py)
 # the styles printed on a sheet the logo draws (paper_picture): fastfetch writes onto it
 PAPERS = ("receipt", "scroll", "bios")
@@ -405,6 +405,31 @@ def picture(style, emblem_rows, emblem_pal, colors, hell, emblem=""):
         pal = (hell or {}).get("palette") or emblem_pal
         art, w = half_blocks(scaled(emblem_rows, 2), pal)
         return logo_text(art, w, [])[:3] + ({"layers": [], "texts": []},)
+    if style == "mephisto":
+        mask = HERE.parent / "assets" / "mephisto" / "start_mask.png"
+        rendered = png_half_blocks(mask)
+        if rendered:
+            art, w, h = rendered
+            ember = "#f59e3d"
+            cap = fg(ember, True) + centred("⛧  MephistoOS · Infernal  ⛧", w) + "\x1b[0m"
+            out = art + [cap]
+            return "\n".join(out) + "\n", w, len(out), {"layers": [], "texts": []}
+    if style == "relic":
+        sigil = HERE.parent / "assets" / "relic" / "start-btn-active.png"
+        rendered = png_half_blocks(sigil)
+        if rendered:
+            art, w, h = rendered
+            gold = "#d9b45a"
+            cap = fg(gold, True) + centred("❖  MephistoOS · Sanctum  ❖", w) + "\x1b[0m"
+            out = art + [cap]
+            return "\n".join(out) + "\n", w, len(out), {"layers": [], "texts": []}
+    if style == "serp":
+        pal = (hell or {}).get("palette") or emblem_pal
+        art, w = half_blocks(scaled(emblem_rows, 2), pal)
+        ice = "#88d4f5"
+        cap = fg(ice, True) + centred("○  MephistoOS · Glass  ○", w) + "\x1b[0m"
+        out = art + [cap]
+        return "\n".join(out) + "\n", w, len(out), {"layers": [], "texts": []}
     if style == "panels":
         # the emblem at twice the size; config() centres it on the boxes' height
         pal = (hell or {}).get("palette") or emblem_pal
@@ -782,32 +807,37 @@ def modules(style, colors, hell):
                 {"type": "custom", "format": bold + tr(lang, "DEL — SETUP, F1 — продолжить", "DEL: SETUP, F1: continue")}]
         return mods
 
-    # compact / classic
-    if style == "classic":
-        brass = "#f0c45e"
-        amethyst = "#b89ec9"
+    # compact / classic / mephisto / relic / serp (all pure-C ~15ms fastfetch)
+    if style in ("classic", "mephisto", "relic", "serp"):
+        theme_cfg = {
+            "classic":  ("#f0c45e", "#b89ec9", "✦", "☾", "╭", "├", "╰", "│", "─", "Classic", ("#1e1928", "#593e6e", "#b89ec9", accent, "#f0c45e", "#ffe8a6", colors.get("text", "#f5efe6"))),
+            "mephisto": ("#e0443e", "#f59e3d", "⛧", "◆", "╔", "╠", "╚", "║", "═", "Infernal", ("#140b0e", "#4a1218", "#9e1c22", "#e0443e", "#f59e3d", "#ffd27d", "#f5ebe0")),
+            "relic":    ("#d9b45a", "#a82436", "❖", "◆", "╭", "├", "╰", "│", "─", "Sanctum", ("#160b0f", "#4c101b", "#8f1d2c", "#d9b45a", "#ebd08b", "#f3e6cf", "#ffffff")),
+            "serp":     ("#7cc8f0", "#b4e0fa", "○", "◇", "╭", "├", "╰", "│", "─", "Glass",   ("#101822", "#223447", "#48749c", "#7cc8f0", "#b4e0fa", "#e2f4ff", "#ffffff")),
+        }
+        primary, secondary, g1, g2, tl, ml, bl, vl, hl, _tag, pal_sw = theme_cfg[style]
         cream = colors.get("text", "#f5efe6")
         lang = colors.get("lang") or (hell or {}).get("lang") or "ru"
         sys_hdr = tr(lang, "Система", "System")
         hw_hdr = tr(lang, "Железо", "Hardware")
-        swatches = " ".join("{#%s}██{#}" % sgr(c) for c in ("#1e1928", "#593e6e", amethyst, accent, brass, "#ffe8a6", cream))
+        swatches = " ".join("{#%s}██{#}" % sgr(c) for c in pal_sw)
         return [
-            {"type": "title", "format": "{#%s}✦ {#}{#%s}{user-name}{#}{#%s}@{#}{#%s}{host-name}{#}" % (sgr(brass, True), sgr(cream, True), sgr(dim), sgr(accent, True))},
-            {"type": "custom", "format": "{#%s}╭─ ✦ %s %s{#}" % (sgr(brass), sys_hdr, "─" * max(4, 30 - len(sys_hdr)))},
-            {"type": "os", "key": "│ ⌂ os", "format": "{pretty-name}"},
-            {"type": "kernel", "key": "│ ⚙ kernel", "format": "{release}"},
-            {"type": "wm", "key": "│ ▣ wm", "format": "{pretty-name}"},
-            {"type": "shell", "key": "│ ❯ shell", "format": "{pretty-name} {version}"},
-            {"type": "terminal", "key": "│ ▭ term", "format": "{pretty-name}"},
-            {"type": "packages", "key": "│ ◆ pkgs", "format": PKGS},
-            {"type": "uptime", "key": "│ ◷ uptime", "format": UPTIME},
-            {"type": "custom", "format": "{#%s}├─ ☾ %s %s{#}" % (sgr(brass), hw_hdr, "─" * max(4, 30 - len(hw_hdr)))},
-            {"type": "cpu", "key": "│ ✧ cpu", "format": CPU},
-            {"type": "gpu", "key": "│ ▤ gpu", "format": GPU},
-            {"type": "memory", "key": "│ ▦ ram", "format": "{used} / {total} ({percentage})"},
-            {"type": "display", "key": "│ ◍ display", "format": "{width}x{height} @ {refresh-rate}Hz"},
-            {"type": "disk", "key": "│ ◉ disk", "folders": "/", "format": "{size-used} / {size-total} ({size-percentage})"},
-            {"type": "custom", "format": "{#%s}╰%s{#}" % (sgr(brass), "─" * 35)},
+            {"type": "title", "format": "{#%s}%s {#}{#%s}{user-name}{#}{#%s}@{#}{#%s}{host-name}{#}" % (sgr(primary, True), g1, sgr(cream, True), sgr(dim), sgr(secondary, True))},
+            {"type": "custom", "format": "{#%s}%s%s %s %s %s{#}" % (sgr(primary), tl, hl, g1, sys_hdr, hl * max(4, 30 - len(sys_hdr)))},
+            {"type": "os", "key": f"{vl} ⌂ os", "format": "{pretty-name}"},
+            {"type": "kernel", "key": f"{vl} ⚙ kernel", "format": "{release}"},
+            {"type": "wm", "key": f"{vl} ▣ wm", "format": "{pretty-name}"},
+            {"type": "shell", "key": f"{vl} ❯ shell", "format": "{pretty-name} {version}"},
+            {"type": "terminal", "key": f"{vl} ▭ term", "format": "{pretty-name}"},
+            {"type": "packages", "key": f"{vl} ◆ pkgs", "format": PKGS},
+            {"type": "uptime", "key": f"{vl} ◷ uptime", "format": UPTIME},
+            {"type": "custom", "format": "{#%s}%s%s %s %s %s{#}" % (sgr(primary), ml, hl, g2, hw_hdr, hl * max(4, 30 - len(hw_hdr)))},
+            {"type": "cpu", "key": f"{vl} ✧ cpu", "format": CPU},
+            {"type": "gpu", "key": f"{vl} ▤ gpu", "format": GPU},
+            {"type": "memory", "key": f"{vl} ▦ ram", "format": "{used} / {total} ({percentage})"},
+            {"type": "display", "key": f"{vl} ◍ display", "format": "{width}x{height} @ {refresh-rate}Hz"},
+            {"type": "disk", "key": f"{vl} ◉ disk", "folders": "/", "format": "{size-used} / {size-total} ({size-percentage})"},
+            {"type": "custom", "format": "{#%s}%s%s{#}" % (sgr(primary), bl, hl * 35)},
             {"type": "custom", "format": "  " + swatches},
         ]
 

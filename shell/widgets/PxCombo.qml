@@ -53,13 +53,23 @@ Item {
     implicitWidth: parent && parent.fixedWidth === true ? Math.min(Theme.u * 100, parent.width) : Theme.u * 100
     implicitHeight: Theme.sizeBody + Theme.u * 10
 
-    readonly property bool cozyCombo: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !root.p5 && Theme.dark
+    readonly property bool serpCombo: Theme.serp && !Theme.hell && !root.p5
+    readonly property bool cozyCombo: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !Theme.serp && !root.p5 && Theme.dark
 
     PxBox {
-        visible: !root.cozyCombo
+        visible: !root.cozyCombo && !root.serpCombo
         anchors.fill: parent
         sunken: true
         color: Theme.toneOf(root.settingsSkin, "sunken")
+    }
+    // Serpantinum Liquid Glass rounded dropdown field
+    Rectangle {
+        visible: root.serpCombo
+        radius: 10
+        color: Qt.rgba(Theme.sunken.r, Theme.sunken.g, Theme.sunken.b, 0.72)
+        border.width: 1
+        border.color: (mouse.containsMouse || popup.opened) ? Qt.alpha(Theme.accent, 0.65) : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.14)
+        anchors.fill: parent
     }
     // Wallpaper-adaptive sunken base behind Classic 16-bit 9-slice dropdown field
     Rectangle {
@@ -114,10 +124,10 @@ Item {
         anchors.bottom: parent.bottom
         anchors.margins: Theme.u * 2
         width: height
-        sunken: !root.cozyCombo && mouse.pressed
-        flat: root.cozyCombo
-        outline: !root.cozyCombo
-        color: Theme.toneOf(root.settingsSkin, "face")
+        sunken: !root.cozyCombo && !root.serpCombo && mouse.pressed
+        flat: root.cozyCombo || root.serpCombo
+        outline: !root.cozyCombo && !root.serpCombo
+        color: root.serpCombo ? Qt.rgba(0, 0, 0, 0) : Theme.toneOf(root.settingsSkin, "face")
         edgeColor: Theme.relic ? (mouse.containsMouse || popup.opened ? Theme.relicGold : Theme.relicBronze) : Theme.edge
         BorderImage {
             visible: root.cozyCombo
@@ -167,11 +177,19 @@ Item {
         }
 
         background: PxBox {
-            flat: root.cozyCombo
-            outline: !root.cozyCombo
-            color: root.cozyCombo ? Qt.rgba(0, 0, 0, 0) : Theme.toneOf(root.settingsSkin, "face")
+            flat: root.cozyCombo || root.serpCombo
+            outline: !root.cozyCombo && !root.serpCombo
+            color: (root.cozyCombo || root.serpCombo) ? Qt.rgba(0, 0, 0, 0) : Theme.toneOf(root.settingsSkin, "face")
             edgeColor: Theme.relic ? Theme.relicGold : Theme.edge
-            shadow: !root.cozyCombo
+            shadow: !root.cozyCombo && !root.serpCombo
+            Rectangle {
+                visible: root.serpCombo
+                radius: 12
+                color: Qt.rgba(Theme.panel.r, Theme.panel.g, Theme.panel.b, 0.94)
+                border.width: 1
+                border.color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.14)
+                anchors.fill: parent
+            }
             Rectangle {
                 visible: root.cozyCombo
                 color: Theme.toneOf(root.settingsSkin, "face")

@@ -47,7 +47,7 @@ Scope {
 
             PxBox {
                 id: card
-                readonly property bool cozyAuth: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
+                readonly property bool cozyAuth: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.serp && Theme.dark
                 anchors.centerIn: parent
                 width: Math.min(parent.width - win.u * 16, win.u * 180)
                 height: dlgCol.implicitHeight + win.u * 10

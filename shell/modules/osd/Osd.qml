@@ -133,23 +133,46 @@ PanelWindow {
 
     PxBox {
         id: box
-        readonly property bool cozyLook: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine
+        readonly property bool serpLook: Theme.serp && !Theme.hell
+        readonly property bool cozyLook: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.serp
         readonly property bool cozyOsdArt: cozyLook && win.kind !== "flag" && win.kind !== "hint"
         readonly property bool cozyMuted: (win.kind === "volume" && Audio.muted) || (win.kind === "mic" && Audio.micMuted)
         readonly property color cozyLedColor: cozyMuted || (Audio.volume > 1 && win.kind === "volume") ? Theme.danger : (win.kind === "brightness" || win.kind === "kbd") ? "#f0c45e" : Theme.accent
         readonly property string osdArtFile: win.kind === "brightness" ? "osd_bright.png" : (win.kind === "kbd" || win.kind === "layout") ? "osd_kbd.png" : win.kind === "mic" ? (Audio.micMuted ? "osd_mic_mute.png" : "osd_mic.png") : (Audio.muted ? "osd_mute.png" : "osd_volume.png")
         width: (win.kind === "hint" ? hint.implicitWidth : row.implicitWidth) + Theme.u * (win.compactLayout ? 10 : 12)
         height: win.kind === "hint" ? hint.implicitHeight + Theme.u * 10 : win.compactLayout ? Theme.u * 20 : Theme.u * 24
-        color: Theme.mephisto ? Qt.rgba(0, 0, 0, 0) : Theme.relic ? Theme.desk : Theme.panel
-        flat: cozyLook
-        outline: !Theme.mephisto && !cozyLook
+        color: (Theme.mephisto || serpLook) ? Qt.rgba(0, 0, 0, 0) : Theme.relic ? Theme.desk : Theme.panel
+        flat: cozyLook || serpLook
+        outline: !Theme.mephisto && !cozyLook && !serpLook
         prominent: Theme.relic
-        shadow: !Theme.mephisto && Config.appearance.shadows
+        shadow: !Theme.mephisto && !serpLook && Config.appearance.shadows
         opacity: win.shown ? 1 : 0
         Behavior on opacity {
             NumberAnimation {
                 id: fade
                 duration: Motion.ms(Theme.fast)
+            }
+        }
+        // Serpantinum Specular Liquid Glass capsule OSD
+        Rectangle {
+            visible: box.serpLook
+            radius: win.kind === "hint" ? 18 : height / 2
+            color: Qt.rgba(Theme.panel.r, Theme.panel.g, Theme.panel.b, 0.90)
+            border.width: 1
+            border.color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.16)
+            anchors.fill: parent
+            Rectangle {
+                height: 1
+                radius: 1
+                color: Qt.rgba(1, 1, 1, 0.16)
+                anchors {
+                    left: parent.left
+                    right: parent.right
+                    top: parent.top
+                    leftMargin: Math.min(parent.radius, 18)
+                    rightMargin: Math.min(parent.radius, 18)
+                    topMargin: 1
+                }
             }
         }
         BorderImage {
@@ -273,13 +296,21 @@ PanelWindow {
             }
             Item {
                 id: crtMeter
-                visible: !win.compactLayout && box.cozyOsdArt && win.kind !== "layout"
+                visible: !win.compactLayout && (box.cozyOsdArt || Theme.mephisto || Theme.relic) && win.kind !== "layout"
                 width: 148
                 height: 18
                 anchors.verticalCenter: parent.verticalCenter
-                BorderImage {
+                Rectangle {
+                    visible: Theme.mephisto || Theme.relic
+                    color: Theme.relic ? Theme.mix(Theme.desk, "#000000", 0.35) : "#120a0d"
+                    border.width: 1
+                    border.color: box.cozyMuted ? Theme.danger : Theme.relic ? Theme.relicBronze : "#6b2329"
                     anchors.fill: parent
-                    source: parent.visible ? Qt.resolvedUrl("../../assets/classic/input_frame.png") : ""
+                }
+                BorderImage {
+                    visible: !Theme.mephisto && !Theme.relic
+                    anchors.fill: parent
+                    source: visible ? Qt.resolvedUrl("../../assets/classic/input_frame.png") : ""
                     horizontalTileMode: BorderImage.Stretch
                     verticalTileMode: BorderImage.Stretch
                     smooth: false
@@ -302,15 +333,21 @@ PanelWindow {
                             required property int index
                             readonly property real frac: (index + 1) / 12.0
                             readonly property bool lit: !box.cozyMuted && win.meter >= (index / 12.0 + 0.02)
+                            readonly property color segCol: Theme.mephisto
+                                ? (index >= 9 ? "#ffd166" : index >= 5 ? "#f58536" : "#d9363e")
+                                : Theme.relic
+                                    ? (index >= 10 ? Theme.relicGold : Theme.relicCrimson)
+                                    : box.cozyLedColor
                             width: 9
                             height: parent.height
-                            color: lit ? box.cozyLedColor : Qt.rgba(1, 1, 1, 0.05)
+                            color: lit ? segCol : Qt.rgba(1, 1, 1, 0.05)
                             border.width: lit ? 0 : 1
                             border.color: Qt.rgba(1, 1, 1, 0.04)
                             Rectangle {
                                 visible: parent.lit
                                 height: 2
-                                color: Qt.rgba(1, 1, 1, 0.35)
+                                color: Theme.relic ? Theme.relicGold : Qt.rgba(1, 1, 1, 0.35)
+                                opacity: Theme.relic ? 0.72 : 1.0
                                 anchors {
                                     left: parent.left
                                     right: parent.right
@@ -322,7 +359,7 @@ PanelWindow {
                 }
             }
             PxHearts {
-                visible: !win.compactLayout && !box.cozyOsdArt
+                visible: !win.compactLayout && !box.cozyOsdArt && !Theme.mephisto && !Theme.relic
                 anchors.verticalCenter: parent.verticalCenter
                 count: 10
                 pixel: Math.max(1, Theme.u - 1)

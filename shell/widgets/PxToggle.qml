@@ -84,11 +84,44 @@ Item {
         mipmap: false
     }
 
+    // Serpantinum Liquid Glass pill switch
+    Rectangle {
+        id: serpToggleTrack
+        visible: track.serpToggle
+        width: 40
+        height: 22
+        radius: 11
+        anchors.verticalCenter: parent.verticalCenter
+        color: root.shown ? Qt.alpha(Theme.accent, 0.85) : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.16)
+        border.width: 1
+        border.color: root.shown ? Theme.accent : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.18)
+        Behavior on color {
+            ColorAnimation {
+                duration: Motion.ms(140)
+            }
+        }
+        Rectangle {
+            width: 16
+            height: 16
+            radius: 8
+            x: root.shown ? parent.width - width - 3 : 3
+            anchors.verticalCenter: parent.verticalCenter
+            color: root.shown ? Theme.selectText : Theme.text
+            Behavior on x {
+                NumberAnimation {
+                    duration: Motion.ms(140)
+                    easing.type: Easing.OutCubic
+                }
+            }
+        }
+    }
+
     PxBox {
         id: track
-        readonly property bool cozy: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !root.flatChrome && !root.p5
+        readonly property bool serpToggle: Theme.serp && !Theme.hell && !root.flatChrome && !root.p5
+        readonly property bool cozy: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !Theme.serp && !root.flatChrome && !root.p5
         readonly property bool cozyPixel: cozy && Theme.dark
-        visible: !Theme.mephisto && !root.flatChrome && !root.p5
+        visible: !Theme.mephisto && !root.flatChrome && !root.p5 && !serpToggle
         width: root.flatChrome ? Theme.fit(22) : root.p5 ? p5Row.implicitWidth : Theme.mephisto ? mephistoToggleImg.width : cozy ? Theme.u * 20 : Theme.u * 26
         height: root.flatChrome ? Theme.fit(11) : root.p5 ? p5Row.implicitHeight : Theme.mephisto ? mephistoToggleImg.height : cozy ? Theme.u * 10 : Theme.u * 13
         anchors.verticalCenter: parent.verticalCenter

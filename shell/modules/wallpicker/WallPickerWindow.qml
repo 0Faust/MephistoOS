@@ -138,19 +138,43 @@ Scope {
 
             PxBox {
                 id: sheet
-                readonly property bool cozySheet: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
+                readonly property bool serpSheet: Theme.serp && !Theme.hell
+                readonly property bool cozySheet: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.serp && Theme.dark
                 visible: !win.peekMode
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: win.u * 6 + (BarLayout.edge === "bottom" ? Theme.barHeight : 0)
                 width: Math.min(parent.width - win.u * 12, win.u * 560)
-                height: Math.min(parent.height * 0.6, win.u * 250)
+                height: sheet.serpSheet ? Math.min(parent.height * 0.66, win.u * 272) : Math.min(parent.height * 0.6, win.u * 250)
                 prominent: Theme.relic
-                flat: cozySheet
-                outline: !Theme.mephisto && !cozySheet
-                color: Theme.mephisto ? Qt.rgba(0, 0, 0, 0) : Theme.face
-                shadow: !Theme.mephisto && !cozySheet
+                flat: cozySheet || serpSheet
+                outline: !Theme.mephisto && !cozySheet && !serpSheet
+                color: (Theme.mephisto || serpSheet) ? Qt.rgba(0, 0, 0, 0) : Theme.face
+                shadow: !Theme.mephisto && !cozySheet && !serpSheet
                 focus: true
+
+                // Serpantinum Specular Liquid Glass sheet
+                Rectangle {
+                    visible: sheet.serpSheet
+                    radius: 22
+                    color: Qt.rgba(Theme.panel.r, Theme.panel.g, Theme.panel.b, 0.94)
+                    border.width: 1
+                    border.color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.16)
+                    anchors.fill: parent
+                    Rectangle {
+                        height: 1
+                        radius: 1
+                        color: Qt.rgba(1, 1, 1, 0.16)
+                        anchors {
+                            left: parent.left
+                            right: parent.right
+                            top: parent.top
+                            leftMargin: 22
+                            rightMargin: 22
+                            topMargin: 1
+                        }
+                    }
+                }
 
                 BorderImage {
                     visible: sheet.cozySheet
@@ -216,9 +240,9 @@ Scope {
                 // ---- the top row: the tabs, where it goes, the rest ----
                 Row {
                     id: head
-                    x: win.u * 4
-                    y: win.u * 4
-                    spacing: win.u * 2
+                    x: sheet.serpSheet ? 16 : win.u * 4
+                    y: sheet.serpSheet ? 14 : win.u * 4
+                    spacing: sheet.serpSheet ? 8 : win.u * 2
                     PxButton {
                         compact: true
                         icon: "image"
@@ -240,9 +264,9 @@ Scope {
                 }
                 Row {
                     anchors.right: parent.right
-                    anchors.rightMargin: win.u * 4
-                    y: win.u * 4
-                    spacing: win.u * 2
+                    anchors.rightMargin: sheet.serpSheet ? 16 : win.u * 4
+                    y: sheet.serpSheet ? 14 : win.u * 4
+                    spacing: sheet.serpSheet ? 8 : win.u * 2
                     PxButton {
                         compact: true
                         visible: WallPicker.tab === "mine"
@@ -295,10 +319,10 @@ Scope {
                     anchors.right: panel.left
                     anchors.top: parent.top
                     anchors.bottom: parent.bottom
-                    anchors.topMargin: win.u * 18
-                    anchors.leftMargin: win.u * 4
-                    anchors.rightMargin: win.u * 4
-                    anchors.bottomMargin: win.u * 4
+                    anchors.topMargin: head.y + head.height + (sheet.serpSheet ? 12 : win.u * 3)
+                    anchors.leftMargin: sheet.serpSheet ? 16 : win.u * 4
+                    anchors.rightMargin: sheet.serpSheet ? 12 : win.u * 4
+                    anchors.bottomMargin: sheet.serpSheet ? 14 : win.u * 4
                     property string folder: ""
                     property string filter: ""
                     property bool favOnly: false
@@ -393,10 +417,11 @@ Scope {
                                 required property var modelData
                                 readonly property bool active: mine.colorFilter === modelData.id
                                 height: win.u * 10
-                                width: modelData.hex ? (cchipRow.implicitWidth + win.u * 5) : (cchipRow.implicitWidth + win.u * 6)
-                                color: active ? (Theme.relic ? Theme.relicGold : Theme.accent) : (cchipMa.containsMouse ? Theme.faceAlt : Theme.face)
+                                width: modelData.hex ? (cchipRow.implicitWidth + win.u * 6) : (cchipRow.implicitWidth + win.u * 7)
+                                radius: sheet.serpSheet ? height / 2 : 0
+                                color: active ? (Theme.relic ? Theme.relicGold : Theme.accent) : sheet.serpSheet ? (cchipMa.containsMouse ? Qt.alpha(Theme.text, 0.12) : Qt.alpha(Theme.face, 0.65)) : (cchipMa.containsMouse ? Theme.faceAlt : Theme.face)
                                 border.width: 1
-                                border.color: active ? (Theme.relic ? Theme.relicGoldBright : Theme.accent) : Theme.edge
+                                border.color: active ? (Theme.relic ? Theme.relicGoldBright : Theme.accent) : sheet.serpSheet ? Qt.alpha(Theme.text, 0.12) : Theme.edge
                                 Row {
                                     id: cchipRow
                                     anchors.centerIn: parent
@@ -406,9 +431,10 @@ Scope {
                                         anchors.verticalCenter: parent.verticalCenter
                                         width: win.u * 5
                                         height: win.u * 5
+                                        radius: sheet.serpSheet ? width / 2 : 0
                                         color: cchip.modelData.hex || "transparent"
                                         border.width: 1
-                                        border.color: Theme.edge
+                                        border.color: sheet.serpSheet ? Qt.alpha(Theme.text, 0.25) : Theme.edge
                                     }
                                     PxText {
                                         anchors.verticalCenter: parent.verticalCenter
@@ -527,10 +553,22 @@ Scope {
                     anchors.right: parent.right
                     anchors.top: parent.top
                     anchors.bottom: parent.bottom
-                    anchors.margins: win.u * 4
-                    anchors.topMargin: win.u * 18
+                    anchors.margins: sheet.serpSheet ? 14 : win.u * 4
+                    anchors.topMargin: head.y + head.height + (sheet.serpSheet ? 12 : win.u * 3)
+                    anchors.rightMargin: sheet.serpSheet ? 16 : win.u * 4
                     width: win.u * 110
-                    sunken: true
+                    sunken: !sheet.serpSheet
+                    flat: sheet.serpSheet
+                    outline: !sheet.serpSheet
+                    color: sheet.serpSheet ? Qt.rgba(0, 0, 0, 0) : Theme.sunken
+                    Rectangle {
+                        visible: sheet.serpSheet
+                        radius: 14
+                        color: Qt.rgba(Theme.sunken.r, Theme.sunken.g, Theme.sunken.b, 0.55)
+                        border.width: 1
+                        border.color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.10)
+                        anchors.fill: parent
+                    }
                     readonly property string pic: WallPicker.selected
                     readonly property var picPalette: panel.pic ? Wallpapers.paletteOf(panel.pic) : []
                     readonly property string picAccent: panel.pic ? WallPicker.accentOf(panel.pic) : ""

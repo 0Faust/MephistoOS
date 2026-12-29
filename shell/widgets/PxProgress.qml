@@ -30,11 +30,32 @@ Item {
         }
     }
 
-    readonly property bool cozyProgress: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && Theme.dark
+    readonly property bool serpProgress: Theme.serp && !Theme.hell
+    readonly property bool cozyProgress: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !Theme.serp && Theme.dark
+
+    // Serpantinum Liquid Glass smooth progress track
+    Rectangle {
+        visible: root.serpProgress
+        height: 6
+        radius: 3
+        color: Qt.alpha(Theme.text, 0.14)
+        anchors {
+            left: parent.left
+            right: parent.right
+            verticalCenter: parent.verticalCenter
+        }
+        Rectangle {
+            width: Math.max(0, Math.round(parent.width * root.shown))
+            height: parent.height
+            radius: 3
+            color: root.fill
+        }
+    }
 
     // ---- the pixel bar ----
     PxBox {
         id: trough
+        visible: !root.serpProgress
         anchors.fill: parent
         sunken: !root.cozyProgress
         flat: root.cozyProgress

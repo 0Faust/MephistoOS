@@ -28,7 +28,8 @@ Item {
     property real iconScale: 1              // bigger or smaller icons (Start → Fine-tune → Icons)
     readonly property bool hovered: mouse.containsMouse
     readonly property bool lit: ((hoverLights && mouse.containsMouse) || highlighted) && enabled
-    readonly property bool cozyDark: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !root.t.hellBox && Theme.dark
+    readonly property bool serpMenu: Theme.serp && !Theme.hell && !root.t.hellBox
+    readonly property bool cozyDark: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.serp && !root.t.hellBox && Theme.dark
     readonly property string keyText: MenuLook.keyText(keys)
     signal triggered
 
@@ -46,7 +47,7 @@ Item {
     opacity: enabled ? 1 : 0.45
 
     Rectangle {
-        visible: root.separator && !root.cozyDark
+        visible: root.separator && !root.cozyDark && !root.serpMenu
         anchors.verticalCenter: parent.verticalCenter
         x: Theme.u * 2
         width: parent.width - Theme.u * 4
@@ -58,6 +59,15 @@ Item {
             height: parent.height
             color: root.t.sepHi
         }
+    }
+    // Serpantinum Liquid Glass subtle hairline separator
+    Rectangle {
+        visible: root.separator && root.serpMenu
+        anchors.verticalCenter: parent.verticalCenter
+        x: Theme.u * 4
+        width: parent.width - Theme.u * 8
+        height: 1
+        color: Qt.alpha(Theme.text, 0.10)
     }
     // Classic Dark: 2px engraved studio groove with subtle antique-brass center diamond pip
     Item {
@@ -123,9 +133,25 @@ Item {
         }
     }
 
+    // Serpantinum Liquid Glass rounded hover pill
+    Rectangle {
+        visible: !root.separator && root.serpMenu && root.lit
+        radius: 8
+        color: Qt.alpha(Theme.accent, 0.18)
+        border.width: 1
+        border.color: Qt.alpha(Theme.accent, 0.42)
+        anchors {
+            fill: parent
+            leftMargin: Theme.u * 2
+            rightMargin: Theme.u * 2
+            topMargin: 1
+            bottomMargin: 1
+        }
+    }
+
     // the highlight (other themes; Mephisto: forged crimson plate)
     Rectangle {
-        visible: !root.separator && !root.cozyDark && (!Theme.mephisto || !root.lit)
+        visible: !root.separator && !root.cozyDark && !root.serpMenu && (!Theme.mephisto || !root.lit)
         anchors.fill: parent
         color: root.lit ? root.t.lit : Qt.rgba(0, 0, 0, 0)
     }

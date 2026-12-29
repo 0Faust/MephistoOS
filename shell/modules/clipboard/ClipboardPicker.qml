@@ -71,7 +71,8 @@ Item {
         }
     }
 
-    readonly property bool cozyPicker: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
+    readonly property bool serpPicker: Theme.serp && !Theme.hell
+    readonly property bool cozyPicker: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.serp && Theme.dark
 
     PxBox {
         anchors.top: combo.bottom
@@ -79,10 +80,19 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        sunken: !root.cozyPicker
-        flat: root.cozyPicker
-        outline: !root.cozyPicker
-        color: root.cozyPicker ? Qt.rgba(0, 0, 0, 0) : Qt.alpha(Theme.sunken, 0.75)
+        sunken: !root.cozyPicker && !root.serpPicker
+        flat: root.cozyPicker || root.serpPicker
+        outline: !root.cozyPicker && !root.serpPicker
+        color: (root.cozyPicker || root.serpPicker) ? Qt.rgba(0, 0, 0, 0) : Qt.alpha(Theme.sunken, 0.75)
+
+        Rectangle {
+            visible: root.serpPicker
+            radius: 12
+            color: Qt.alpha(Theme.sunken, 0.55)
+            border.width: 1
+            border.color: Qt.alpha(Theme.text, 0.10)
+            anchors.fill: parent
+        }
 
         BorderImage {
             visible: root.cozyPicker

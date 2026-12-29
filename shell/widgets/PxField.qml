@@ -39,13 +39,14 @@ Item {
         onTapped: input.forceActiveFocus()
     }
 
-    readonly property bool cozyField: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !root.p5 && Theme.dark
+    readonly property bool serpField: Theme.serp && !Theme.hell && !root.p5
+    readonly property bool cozyField: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !Theme.serp && !root.p5 && Theme.dark
 
     PxBox {
         id: fieldBox
-        readonly property bool cozy: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !root.p5
+        readonly property bool cozy: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !Theme.serp && !root.p5
         anchors.fill: parent
-        visible: !Theme.relic && !root.cozyField
+        visible: !Theme.relic && !root.cozyField && !root.serpField
         flat: cozy
         cornerStep: cozy ? Theme.u : 0
         color: cozy ? Theme.mix(Theme.sunken, "#000000", 0.36) : Theme.toneOf(root.settingsSkin, "sunken")
@@ -63,6 +64,20 @@ Item {
             anchors {
                 fill: parent
                 margins: 1
+            }
+        }
+    }
+    // Serpantinum Liquid Glass input field
+    Rectangle {
+        visible: root.serpField
+        radius: 10
+        color: Qt.rgba(Theme.sunken.r, Theme.sunken.g, Theme.sunken.b, 0.74)
+        border.width: 1
+        border.color: input.activeFocus ? Qt.alpha(Theme.accent, 0.78) : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.14)
+        anchors.fill: parent
+        Behavior on border.color {
+            ColorAnimation {
+                duration: Motion.ms(120)
             }
         }
     }
@@ -122,7 +137,7 @@ Item {
 
     Image {
         id: cozySearchIco
-        visible: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !root.p5 && root.icon === "search"
+        visible: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.serp && !root.p5 && root.icon === "search"
         x: Theme.u * 4
         width: 20
         height: 20
@@ -134,9 +149,19 @@ Item {
         asynchronous: true
     }
 
+    MacIcon {
+        id: serpFieldIco
+        visible: root.serpField && root.icon !== ""
+        name: root.icon === "search" ? "search" : "sparkles"
+        size: 14
+        x: Theme.u * 5
+        anchors.verticalCenter: parent.verticalCenter
+        color: Theme.textDim
+    }
+
     PxIcon {
         id: ico
-        visible: root.icon !== "" && !cozySearchIco.visible
+        visible: root.icon !== "" && !cozySearchIco.visible && !serpFieldIco.visible
         name: root.icon || "search"
         x: Theme.u * 5
         anchors.verticalCenter: parent.verticalCenter
@@ -156,7 +181,7 @@ Item {
         font.hintingPreference: Font.PreferFullHinting
         Accessible.name: A11y.name(A11y.rowLabel(root), null, root.placeholder)
         anchors {
-            left: cozySearchIco.visible ? cozySearchIco.right : ico.visible ? ico.right : parent.left
+            left: cozySearchIco.visible ? cozySearchIco.right : serpFieldIco.visible ? serpFieldIco.right : ico.visible ? ico.right : parent.left
             right: parent.right
             leftMargin: Theme.u * 5
             rightMargin: Theme.u * 5
