@@ -47,7 +47,7 @@ binary() {
   # a config of its own when there is none (install.sh renders the dotfiles' one)
   if [[ ! -f "$CONF" ]]; then
     mkdir -p -- "${CONF%/*}"
-    printf '# MephistoOS: voice input (Settings → Sound → Voice typing)\nlanguage = "%s"\n' "${1:-en}" >"$CONF"
+    printf '# MephistoOS: voice input (Settings → Sound → Voice typing)\nstate_file = "auto"\n\n[osd]\nenabled = false\n\n[whisper]\nlanguage = "%s"\n' "${1:-en}" >"$CONF"
   fi
 }
 
@@ -66,7 +66,8 @@ case "${1:-}" in
     binary "${2:-en}"
     model
     step "$(_ 'starting dictation (Mod+Shift+V)' 'включаю диктовку (Mod+Shift+V)')"
-    systemctl --user enable --now voxtype.service voxtype-indicator.service >/dev/null 2>&1 || true ;;
+    "$BIN" setup systemd >/dev/null 2>&1 || true
+    systemctl --user enable --now voxtype.service >/dev/null 2>&1 || true ;;
   *) sed -n '2,12p' "$0"; exit 2 ;;
 esac
 echo DONE

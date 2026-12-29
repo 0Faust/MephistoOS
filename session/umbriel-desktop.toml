@@ -45,7 +45,8 @@ natural_scroll = true
 "Mod+Shift+Q" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos session', repeat = false }
 "Ctrl+Alt+Delete" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos session', repeat = false }
 "Ctrl+Shift+Escape" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos taskManager', repeat = false }
-"Mod+Shift+V" = { action = "spawn voxtype record toggle", repeat = false }
+"Mod+Shift+V" = { action = 'spawn "$MEPHISTO_SHELL/scripts/voxtype-smart.sh"', repeat = false }
+"Mod+Shift+O" = { action = 'spawn "$MEPHISTO_SHELL/scripts/mephisto-ocr.sh"', repeat = false }
 "Mod+Shift+X" = { action = 'spawn "$MEPHISTO_SHELL/bin/mephisto" privacy toggle', repeat = false }
 "Mod+Shift+K" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos keycast', repeat = false }
 "Mod+Ctrl+S" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos projects', repeat = false }

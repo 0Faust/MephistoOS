@@ -15,10 +15,24 @@ Scope {
 
     readonly property string stateFile: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/voxtype/state"
     property string state: "idle"
+    readonly property bool loading: state === "loading"
     readonly property bool recording: state === "recording" || state === "listening"
     readonly property bool working: state === "transcribing" || state === "processing" || state === "busy"
-    readonly property bool shown: (Config.voxtype.indicator === "mephisto" || Config.voxtype.indicator === "angelos") && (recording || working)
+    readonly property bool shown: (Config.voxtype.indicator === "mephisto" || Config.voxtype.indicator === "angelos") && (loading || recording || working)
     property bool hasVoxtype: false
+
+    // Auto-unload voxtype daemon after 15 min idle to free ~1.6 GB RAM;
+    // voxtype-smart.sh wakes it automatically on Mod+Shift+V.
+    Timer {
+        id: idleUnloadTimer
+        interval: 15 * 60 * 1000
+        running: root.hasVoxtype && root.fileThere && root.state === "idle" && !Shell.dev
+        repeat: false
+        onTriggered: {
+            Quickshell.execDetached(["systemctl", "--user", "stop", "voxtype.service"]);
+            root.fileThere = false;
+        }
+    }
 
     // voxtype rewrites the file on every change: the watch follows it through the renames and a
     // file made again (it polled every 150 ms before — 7 wake-ups a second for nothing); while the
@@ -150,7 +164,7 @@ Scope {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: Theme.u * 2
                     PxText {
-                        text: root.recording ? I18n.t("Слушаю…", "Listening…") : I18n.t("Распознаю…", "Transcribing…")
+                        text: root.loading ? I18n.t("Загрузка модели…", "Loading model…") : root.recording ? I18n.t("Слушаю…", "Listening…") : I18n.t("Распознаю…", "Transcribing…")
                         font.bold: true
                         color: root.recording ? Theme.text : Theme.accent2
                     }

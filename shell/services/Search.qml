@@ -270,11 +270,56 @@ Singleton {
             }
         }, more || {});
     }
+    function _parseHexColor(raw) {
+        const m = raw.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+        if (!m)
+            return null;
+        let hex = m[1].toLowerCase();
+        if (hex.length === 3)
+            hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
+        const r = parseInt(hex.slice(0, 2), 16);
+        const g = parseInt(hex.slice(2, 4), 16);
+        const b = parseInt(hex.slice(4, 6), 16);
+        const rf = r / 255, gf = g / 255, bf = b / 255;
+        const max = Math.max(rf, gf, bf), min = Math.min(rf, gf, bf);
+        const l = (max + min) / 2;
+        let h = 0, s = 0;
+        if (max !== min) {
+            const d = max - min;
+            s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+            h = max === rf ? ((gf - bf) / d + (gf < bf ? 6 : 0)) : max === gf ? ((bf - rf) / d + 2) : ((rf - gf) / d + 4);
+            h = Math.round(h * 60);
+        }
+        return ({
+            "hex": "#" + hex.toUpperCase(),
+            "rgb": "rgb(" + r + ", " + g + ", " + b + ")",
+            "hsl": "hsl(" + h + ", " + Math.round(s * 100) + "%, " + Math.round(l * 100) + "%)"
+        });
+    }
+
+    function _raycastCommands() {
+        return [
+            { "id": "rc:ocr", "words": "ocr текст с экрана распознать text screen", "title": I18n.t("OCR — распознать текст с экрана", "OCR — capture text from screen"), "sub": "Mod+Shift+O · rus+eng → буфер", "icon": "search", "run": () => Quickshell.execDetached([Quickshell.shellDir + "/scripts/mephisto-ocr.sh"]) },
+            { "id": "rc:vox", "words": "voxtype диктовка голос voice dictate", "title": I18n.t("Голосовой ввод (Voxtype)", "Voice dictation (Voxtype)"), "sub": "Mod+Shift+V · авто-загрузка модели", "icon": "mic", "run": () => Quickshell.execDetached([Quickshell.shellDir + "/scripts/voxtype-smart.sh"]) },
+            { "id": "rc:curtains", "words": "шторы занавески curtains blinds комната", "title": I18n.t("Переключить шторы в комнате", "Toggle room curtains"), "sub": I18n.t("Classic адаптивная комната", "Classic adaptive room"), "icon": "moon", "run": () => { Config.wallpaper.classicRoomBlinds = !Config.wallpaper.classicRoomBlinds; } },
+            { "id": "rc:scratch", "words": "карман скретчпад scratchpad", "title": I18n.t("Показать / скрыть Карман окон", "Toggle Scratchpad"), "sub": "Super+~", "icon": "layers", "run": () => Niri.scratchpadToggle() },
+            { "id": "rc:awake", "words": "не спать кофеин awake caffeine stay", "title": I18n.t("Не спать (Stay Awake)", "Toggle Stay Awake"), "sub": Awake.active ? I18n.t("сейчас включён", "currently on") : I18n.t("сейчас выключен", "currently off"), "icon": "bolt", "run": () => Awake.set("toggle") },
+            { "id": "rc:dnd", "words": "тихий режим не беспокоить dnd quiet", "title": I18n.t("Не беспокоить (DND)", "Toggle Do Not Disturb"), "sub": Notifs.dnd ? I18n.t("сейчас включён", "currently on") : I18n.t("сейчас выключен", "currently off"), "icon": "bell", "run": () => { Notifs.dnd = !Notifs.dnd; } },
+            { "id": "rc:skin:classic", "words": "тема скин classic классика skin theme", "title": I18n.t("Тема: Classic (32-bit Studio)", "Theme: Classic (32-bit Studio)"), "sub": I18n.t("мгновенное переключение", "instant switch"), "icon": "palette", "run": () => { Config.settingsUi.skin = "classic"; } },
+            { "id": "rc:skin:serp", "words": "тема скин serp serpantinum стекло skin theme", "title": I18n.t("Тема: Serpantinum (Liquid Glass)", "Theme: Serpantinum (Liquid Glass)"), "sub": I18n.t("мгновенное переключение", "instant switch"), "icon": "palette", "run": () => { Config.settingsUi.skin = "serp"; } },
+            { "id": "rc:skin:mephisto", "words": "тема скин mephisto мефисто skin theme", "title": I18n.t("Тема: Mephisto (Obsidian & Lava)", "Theme: Mephisto (Obsidian & Lava)"), "sub": I18n.t("мгновенное переключение", "instant switch"), "icon": "palette", "run": () => { Config.settingsUi.skin = "mephisto"; } },
+            { "id": "rc:skin:relic", "words": "тема скин relic реликвия skin theme", "title": I18n.t("Тема: Relic (Cathedral Gold)", "Theme: Relic (Cathedral Gold)"), "sub": I18n.t("мгновенное переключение", "instant switch"), "icon": "palette", "run": () => { Config.settingsUi.skin = "relic"; } },
+            { "id": "rc:restart", "words": "рестарт перезапустить оболочку restart shell", "title": I18n.t("Перезапустить оболочку MephistoOS", "Restart MephistoOS shell"), "sub": "mephisto restart", "icon": "refresh", "run": () => Quickshell.execDetached([Quickshell.shellDir + "/bin/mephisto", "restart"]) }
+        ];
+    }
+
     // opts: {settings: false} leaves settings out, {files: n} how many files (default 8, 0 none)
     function query(text, limit, opts) {
         Timers.items;
         Vault.tick;
         Clipboard.history;
+        Snippets.revision;
+        WorkspaceSnapshots.revision;
         const o = opts || {};
         const raw = String(text || "").trim();
         const q = norm(raw);
@@ -284,6 +329,73 @@ Singleton {
         const bonus = bonuses(q);
         const usage = Config.launcher.usage || {};
         const rows = [];
+
+        // 1. Snippets (";key", ";add key text", ";del key")
+        if (raw.startsWith(";")) {
+            const addM = raw.match(/^;add\s+(\S+)\s+(.+)$/i);
+            if (addM) {
+                const sk = addM[1], sv = addM[2];
+                return [row("action", "snip:add", I18n.t("Сохранить сниппет ;", "Save snippet ;") + sk, sv.slice(0, 72), "note", 2.0, () => Snippets.add(sk, sv))];
+            }
+            const delM = raw.match(/^;del\s+(\S+)$/i);
+            if (delM) {
+                const sk = delM[1];
+                return [row("action", "snip:del", I18n.t("Удалить сниппет ;", "Delete snippet ;") + sk, I18n.t("Enter — удалить", "Enter to delete"), "trash", 2.0, () => Snippets.remove(sk))];
+            }
+            const sq = norm(raw.slice(1));
+            const snips = Snippets.entries();
+            for (let i = 0; i < snips.length; i++) {
+                const e = snips[i];
+                if (sq && norm(e.key).indexOf(sq) < 0 && norm(e.text).indexOf(sq) < 0)
+                    continue;
+                rows.push(row("action", "snip:" + e.key, ";" + e.key + "  →  " + e.text.slice(0, 52), I18n.t("Сниппет · Enter — вставить (;add ключ текст)", "Snippet · Enter to paste (;add key text)"), "note", 2.0 - i * 0.01, () => Snippets.copyAndPaste(e.text)));
+            }
+            if (rows.length > 0)
+                return rows;
+        }
+
+        // 2. Instant HEX color converter (#ff9900 -> RGB / HSL)
+        const col = _parseHexColor(raw);
+        if (col) {
+            return [
+                row("action", "col:rgb", col.rgb, col.hex + " · " + I18n.t("Enter — скопировать RGB", "Enter to copy RGB"), "palette", 2.0, () => Quickshell.execDetached(["wl-copy", col.rgb])),
+                row("action", "col:hsl", col.hsl, col.hex + " · " + I18n.t("Enter — скопировать HSL", "Enter to copy HSL"), "palette", 1.95, () => Quickshell.execDetached(["wl-copy", col.hsl])),
+                row("action", "col:hex", col.hex, I18n.t("Enter — скопировать HEX", "Enter to copy HEX"), "palette", 1.9, () => Quickshell.execDetached(["wl-copy", col.hex]))
+            ];
+        }
+
+        // 3. Workspace Snapshots ("снимок <имя>", "восстановить <имя>", "снимки", "snap ...")
+        const snapSaveM = raw.match(/^(?:снимок|снять|snap|save\s+snap)\s+(.+)$/i);
+        if (snapSaveM) {
+            const sname = snapSaveM[1].trim();
+            const winCnt = Niri.windows ? Niri.windows.length : 0;
+            rows.push(row("action", "snap:save:" + sname, I18n.t("Сохранить снимок «", "Save snapshot “") + sname + I18n.t("»", "”"), winCnt + I18n.t(" окон на столах · Enter — сохранить", " windows across workspaces · Enter to save"), "layers", 2.0, () => WorkspaceSnapshots.save(sname)));
+        }
+        if (/^(?:сним|восст|snap|restore)/.test(q)) {
+            const sNames = WorkspaceSnapshots.names();
+            for (let i = 0; i < sNames.length; i++) {
+                const sn = sNames[i];
+                const snap = WorkspaceSnapshots.get(sn);
+                const cnt = snap && snap.windows ? snap.windows.length : 0;
+                rows.push(row("action", "snap:load:" + sn, I18n.t("Восстановить снимок: ", "Restore snapshot: ") + sn, cnt + I18n.t(" окон · Enter — разложить по столам", " windows · Enter to restore"), "layers", 1.95 - i * 0.01, () => WorkspaceSnapshots.restore(sn)));
+            }
+            if (sNames.length === 0 && !snapSaveM)
+                rows.push(row("action", "snap:quick", I18n.t("Сохранить текущий снимок «work»", "Save current layout as “work”"), I18n.t("Или напиши: снимок <имя>", "Or type: snap <name>"), "layers", 1.9, () => WorkspaceSnapshots.save("work")));
+        }
+
+        // 4. Built-in Raycast system commands (OCR, Voxtype, themes, curtains, scratchpad, DND, restart)
+        if (q.length >= 2) {
+            const rcs = _raycastCommands();
+            for (let i = 0; i < rcs.length; i++) {
+                const c = rcs[i];
+                const sc = best(c.words, vs);
+                if (sc >= 0.55)
+                    rows.push(row("action", c.id, c.title, c.sub, c.icon, Math.min(1.5, sc * 1.15) + (bonus[c.id] || 0), () => {
+                        root.chosen(c.id);
+                        c.run();
+                    }));
+            }
+        }
         // explicit clipboard search ("cb ...", "clip ...", "буфер ...")
         const cbMatch = raw.match(/^(?:cb|clip|буфер)(?:\s+(.*))?$/i);
         if (cbMatch) {
