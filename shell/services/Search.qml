@@ -369,6 +369,8 @@ Singleton {
         Vault.tick;
         Clipboard.history;
         Snippets.revision;
+        EmojiPicker.revision;
+        GrepSearch.revision;
         WorkspaceSnapshots.revision;
         CalendarEvents.revision;
         root.sysTick;
@@ -405,6 +407,70 @@ Singleton {
             }
             if (rows.length > 0)
                 return rows;
+        }
+
+        // 1.1. Emoji, Symbols & Nerd-Font picker (":query")
+        if (raw.startsWith(":")) {
+            const eq = raw.slice(1).trim();
+            const hits = EmojiPicker.search(eq, 32);
+            for (let i = 0; i < hits.length; i++) {
+                const em = hits[i];
+                const label = I18n.t(em.ru, em.en);
+                rows.push(row("action", "emoji:" + em.glyph, em.glyph + "   " + label, em.mru ? I18n.t("Недавнее · Enter — вставить", "Recent · Enter to paste") : I18n.t("Эмодзи / символ · Enter — вставить", "Emoji / symbol · Enter to paste"), "sparkle", 2.0 - i * 0.005, () => EmojiPicker.pick(em.glyph)));
+            }
+            if (rows.length > 0)
+                return rows;
+            return [row("action", "emoji:none", I18n.t("Ничего не найдено по :", "No emoji matching :") + eq, I18n.t("Попробуй :огонь, :fire, :nf, :стрелка", "Try :fire, :check, :nf, :arrow"), "sparkle", 1.9, () => {})];
+        }
+
+        // 1.2. Files-only mode + Quick File Actions ("f <query>")
+        if (/^f(?:\s+|$)/i.test(raw) && raw.length >= 2 && raw[1] === " ") {
+            const fq = raw.slice(2).trim();
+            if (!fq)
+                return [row("action", "files:hint", I18n.t("Поиск только по файлам (fd)", "Files-only search (fd)"), I18n.t("Введи имя или расширение: f .png, f config", "Type a name or extension: f .png, f config"), "folder", 2.0, () => {})];
+            const found = FileSearch.rows(fq, 20);
+            for (let i = 0; i < found.length; i++) {
+                const f = found[i];
+                rows.push({
+                    "kind": "file",
+                    "id": "file:" + f.path,
+                    "title": f.name,
+                    "sub": f.place,
+                    "icon": f.icon,
+                    "key": "",
+                    "s": 2.0 - i * 0.01,
+                    "file": f,
+                    "run": () => FileSearch.open(f)
+                });
+            }
+            if (found.length > 0) {
+                const top = found[0];
+                const dirPath = top.dir ? top.path : top.path.replace(/\/[^/]+$/, "");
+                rows.push(row("action", "fileact:copy", I18n.t("Скопировать путь: ", "Copy path: ") + top.name, top.path, "note", 1.4, () => Quickshell.execDetached(["sh", "-c", "printf '%s' \"$1\" | wl-copy", "--", top.path])));
+                rows.push(row("action", "fileact:term", I18n.t("Открыть терминал в папке: ", "Open terminal in folder: ") + top.name, dirPath, "terminal", 1.39, () => Shell.exec(Shell.terminalArgv(["sh", "-c", "cd \"$1\" && exec \"${SHELL:-sh}\"", "--", dirPath]))));
+                rows.push(row("action", "fileact:edit", I18n.t("Открыть в редакторе: ", "Open in editor: ") + top.name, top.path, "window", 1.38, () => GrepSearch.openMatch({ "path": top.path, "line": 1 })));
+                return rows;
+            }
+            return [row("action", "files:empty", FileSearch.busy ? I18n.t("Ищу файлы: ", "Searching files: ") + fq + "…" : I18n.t("Файлы не найдены: ", "No files found: ") + fq, I18n.t("Поиск через fd в домашней папке", "Searching via fd in home folder"), "folder", 1.9, () => {})];
+        }
+
+        // 1.3. Ripgrep content search inside files ("grep <query>")
+        if (/^grep(?:\s+|$)/i.test(raw)) {
+            const gq = raw.slice(4).trim();
+            GrepSearch.ask(gq);
+            if (gq.length < 2)
+                return [row("action", "grep:hint", I18n.t("Поиск текста внутри файлов (ripgrep)", "Search text inside files (ripgrep)"), I18n.t("Введи минимум 2 символа: grep Theme.serp", "Type at least 2 characters: grep Theme.serp"), "search", 2.0, () => {})];
+            const matches = GrepSearch.results || [];
+            for (let i = 0; i < matches.length; i++) {
+                const m = matches[i];
+                rows.push(row("action", "grep:" + m.path + ":" + m.line, m.rel + ":" + m.line, m.text, "search", 2.0 - i * 0.005, () => GrepSearch.openMatch(m)));
+            }
+            if (matches.length > 0) {
+                const first = matches[0];
+                rows.push(row("action", "grep:copy0", I18n.t("Скопировать ссылку: ", "Copy ref: ") + first.rel + ":" + first.line, first.text, "note", 1.4, () => GrepSearch.copyRef(first)));
+                return rows;
+            }
+            return [row("action", "grep:status", GrepSearch.busy ? I18n.t("Ищу в файлах: ", "Searching in files: ") + gq + "…" : I18n.t("Совпадений не найдено: ", "No matches found: ") + gq, "ripgrep (rg)", "search", 1.9, () => {})];
         }
 
         // 1.5. Direct inline translator ("tr <text>" / "перевод <text>")

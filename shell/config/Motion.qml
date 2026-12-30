@@ -28,6 +28,11 @@ Singleton {
     readonly property string level: eco || gaming ? "off" : chosen
     readonly property bool calm: level !== "full"
     readonly property bool still: level === "off"
+    // Silk Motion tokens (GPU-only transforms: 0 extra RAM, 0ms when gaming/eco/off)
+    readonly property int durMicro: still ? 0 : 90
+    readonly property int durMenu: still ? 0 : 185
+    readonly property int durPanel: still ? 0 : 230
+    readonly property int durClose: still ? 0 : 120
     // an animation's length: nothing while `off`
     function ms(duration) {
         return still ? 0 : duration;

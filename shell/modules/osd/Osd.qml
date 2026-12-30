@@ -147,10 +147,20 @@ PanelWindow {
         prominent: Theme.relic
         shadow: !Theme.mephisto && !serpLook && Config.appearance.shadows
         opacity: win.shown ? 1 : 0
+        transform: Translate {
+            y: win.shown ? 0 : 6
+            Behavior on y {
+                NumberAnimation {
+                    duration: Motion.ms(150)
+                    easing.type: Easing.OutCubic
+                }
+            }
+        }
         Behavior on opacity {
             NumberAnimation {
                 id: fade
-                duration: Motion.ms(Theme.fast)
+                duration: Motion.ms(145)
+                easing.type: Easing.OutCubic
             }
         }
         // Serpantinum Specular Liquid Glass capsule OSD
@@ -341,6 +351,12 @@ PanelWindow {
                             width: 9
                             height: parent.height
                             color: lit ? segCol : Qt.rgba(1, 1, 1, 0.05)
+                            Behavior on color {
+                                ColorAnimation {
+                                    duration: Motion.durMicro
+                                    easing.type: Easing.OutCubic
+                                }
+                            }
                             border.width: lit ? 0 : 1
                             border.color: Qt.rgba(1, 1, 1, 0.04)
                             Rectangle {

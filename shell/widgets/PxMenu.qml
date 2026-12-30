@@ -39,7 +39,7 @@ PopupWindow {
     property real tileScale: 1
     property string title: ""
     property bool icons: true               // icons on the menu's own entries (submenus keep theirs)
-    property bool pop: false                // a little pop as it opens
+    property bool pop: true                 // silky GPU open animation on all context menus
     property int minWidth: MenuLook.minWidth
     property int maxWidth: MenuLook.maxWidth
     // a level taller than this scrolls: most of the screen, so it can slide but never off it

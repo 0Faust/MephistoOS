@@ -6,7 +6,7 @@ import qs.modules.serp
 SPage {
     id: pg
     title: "Добро пожаловать"
-    subtitle: "Скин Serpantinum поверх angelOS"
+    subtitle: "Скин Serpantinum поверх MephistoOS"
 
     Rectangle {
         width: parent.width
@@ -26,14 +26,14 @@ SPage {
                 color: Qt.alpha(Serp.accent, 0.16)
                 SIcon {
                     anchors.centerIn: parent
-                    name: "angel"
-                    size: Serp.px(40)
+                    name: "sparkles"
+                    size: Serp.px(36)
                     color: Serp.accent
                 }
             }
             SText {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: "angelOS · Serpantinum"
+                text: "MephistoOS · Serpantinum"
                 size: Serp.px(24)
                 black: true
             }
@@ -41,7 +41,7 @@ SPage {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
-                text: "Острова, док и палитры Serpantinum, а под ними всё то же angelOS: его службы, окна, ореол и ангел."
+                text: "Острова, док и Liquid Glass палитры Serpantinum, а под ними всё ядро MephistoOS: его службы, окна, нимб и инструменты."
                 size: Serp.px(13)
                 color: Serp.subtext1
             }

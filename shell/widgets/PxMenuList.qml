@@ -170,18 +170,29 @@ Item {
     function popNow() {
         popAnim.restart();
     }
+    property real _slideY: 0
     transformOrigin: Item.TopLeft
-    scale: popAnim.running ? popAnim.v : 1
-    opacity: popAnim.running ? Math.min(1, (popAnim.v - 0.93) / 0.05) : 1
-    NumberAnimation {
+    opacity: 1
+    transform: Translate {
+        y: list._slideY
+    }
+    ParallelAnimation {
         id: popAnim
-        property real v: 1
-        target: popAnim
-        property: "v"
-        from: 0.94
-        to: 1
-        duration: Motion.ms(110)
-        easing.type: Easing.OutCubic
+        OpacityAnimator {
+            target: list
+            from: 0
+            to: 1
+            duration: Motion.ms(140)
+            easing.type: Easing.OutCubic
+        }
+        NumberAnimation {
+            target: list
+            property: "_slideY"
+            from: -4
+            to: 0
+            duration: Motion.ms(150)
+            easing.type: Easing.OutCubic
+        }
     }
 
     PxBox {

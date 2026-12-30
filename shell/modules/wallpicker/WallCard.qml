@@ -22,6 +22,18 @@ Item {
     readonly property bool fav: WallPicker.isFav(picture)
     readonly property var palette: Wallpapers.paletteOf(picture)
     readonly property string swatch: palette && palette.length ? palette[0] : ""
+    readonly property string extTag: {
+        const lower = String(picture || "").toLowerCase();
+        if (lower.endsWith(".mp4") || lower.endsWith(".webm") || lower.endsWith(".mkv"))
+            return "VIDEO";
+        if (lower.endsWith(".gif"))
+            return "GIF";
+        if (effect === "parallax" || effect === "depth")
+            return "3D";
+        if (effect === "layers")
+            return "LAYERS";
+        return "";
+    }
     readonly property int u: Theme.u
     height: Math.round(width * 9 / 16)
 
@@ -107,6 +119,30 @@ Item {
             border.width: card.picked ? card.u * 2 : mouse.containsMouse ? card.u : (Theme.mephisto ? 1 : 0)
             border.color: Theme.mephisto ? (card.picked ? "#ff9838" : mouse.containsMouse ? "#b86430" : "#4a383b") : (Theme.relic ? Theme.relicGold : Theme.accent)
         }
+        // Format / Live effect badge (VIDEO, GIF, 3D, LAYERS)
+        Rectangle {
+            visible: card.extTag !== ""
+            width: badgeTxt.implicitWidth + 8
+            height: 16
+            radius: card.serpCard ? 6 : 0
+            color: Qt.rgba(0, 0, 0, 0.72)
+            anchors {
+                left: parent.left
+                top: parent.top
+                margins: card.u * 2
+            }
+            border {
+                width: 1
+                color: Qt.alpha(Theme.accent, 0.65)
+            }
+            PxText {
+                id: badgeTxt
+                anchors.centerIn: parent
+                kind: "tiny"
+                text: card.extTag
+                color: Theme.accent
+            }
+        }
         PxIcon {
             visible: card.up && !card.serpCard
             anchors.right: parent.right
@@ -134,33 +170,6 @@ Item {
                 color: Theme.accent
             }
         }
-        // its effects in words (the pixel font has no ✂ ◈): a hand-made scene, the ones the networks
-        // made (the recent card: the one it was put up with)
-        PxBox {
-            id: markBox
-            readonly property var words: ({
-                    "depth": I18n.t("вырез", "cut"),
-                    "parallax": I18n.t("слои", "layers"),
-                    "spatial": "3D"
-                })
-            readonly property string marks: Wallpapers.sceneOf(card.picture) ? I18n.t("сцена", "scene") : card.modelData !== card.picture ? words[card.effect] || "" : ["depth", "parallax", "spatial"].filter(m => !!card.made[m]).map(m => words[m]).join(" · ")
-            visible: marks !== ""
-            anchors.left: parent.left
-            anchors.bottom: captionBar.visible ? captionBar.top : parent.bottom
-            anchors.margins: card.u * 2
-            width: Math.min(markText.implicitWidth + card.u * 3, parent.width - card.u * 4)
-            height: markText.implicitHeight + card.u
-            color: Qt.alpha(Theme.face, 0.85)
-            PxText {
-                id: markText
-                anchors.centerIn: parent
-                width: Math.min(implicitWidth, parent.width - card.u * 2)
-                horizontalAlignment: Text.AlignHCenter
-                elide: Text.ElideRight
-                kind: "tiny"
-                text: markBox.marks
-            }
-        }
         // sleek bottom filename + dominant swatch bar on hover or when selected
         Rectangle {
             id: captionBar
@@ -181,6 +190,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     width: card.u * 4
                     height: card.u * 4
+                    radius: card.serpCard ? card.u * 2 : 0
                     color: card.swatch || "transparent"
                     border.width: 1
                     border.color: Theme.edge

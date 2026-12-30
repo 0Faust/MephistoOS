@@ -15,8 +15,9 @@ import qs.widgets
 PanelWindow {
     id: win
 
+    property bool shown: Shell.launcherOpen
     screen: Shell.focusedScreen
-    visible: Shell.launcherOpen
+    visible: shown
     anchors {
         top: true
         bottom: true
@@ -24,11 +25,11 @@ PanelWindow {
         right: true
     }
     exclusionMode: ExclusionMode.Ignore
-    color: Qt.alpha(Theme.shadow, 0.25)
+    color: Qt.alpha(Theme.shadow, 0.25 * dialog.opacity)
     WlrLayershell.namespace: "mephistoos-launcher"
     WlrLayershell.layer: WlrLayer.Overlay
     // takes input: the launcher: a click beside it closes it
-    WlrLayershell.keyboardFocus: visible && !focusKick ? (Shell.dev ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.Exclusive) : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: Shell.launcherOpen && !focusKick ? (Shell.dev ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.Exclusive) : WlrKeyboardFocus.None
     // opened while a menu's grab was ending (issue #22): if the keyboard did not
     // arrive, ask niri again — the interactivity goes None and back
     property bool focusKick: false
@@ -265,10 +266,25 @@ PanelWindow {
     }
 
     // built when it opens (shell.qml: LazyLoader), so the first showing is the creation itself
-    Component.onCompleted: if (visible)
+    Component.onCompleted: if (Shell.launcherOpen)
         opened()
-    onVisibleChanged: if (visible)
-        opened()
+    Connections {
+        target: Shell
+        function onLauncherOpenChanged() {
+            if (Shell.launcherOpen) {
+                closeAnim.stop();
+                win.shown = true;
+                win.opened();
+            } else if (win.shown) {
+                if (Motion.still) {
+                    win.shown = false;
+                } else {
+                    pop.stop();
+                    closeAnim.restart();
+                }
+            }
+        }
+    }
     function opened() {
         focusCheck.restart();
         query = Shell.launcherPrefill;
@@ -278,7 +294,11 @@ PanelWindow {
         unlockFor = "";
         secret.text = "";
         field.focusField();
-        pop.restart();
+        if (Motion.still) {
+            dialog.dropY = 0;
+        } else {
+            pop.restart();
+        }
     }
 
     // ---- what a row is, for its badge and the details pane ----
@@ -312,7 +332,7 @@ PanelWindow {
         return (row.r && row.r.subtitle) || "";
     }
     // the mode the field is in: a chip at its right end
-    readonly property string mode: command ? I18n.t("команда sh", "sh command") : vaultMode ? I18n.t("пароли", "passwords") : activeProvider ? activeProvider.prefix : /^\s*(\.\S+\s*)+$/.test(query) ? I18n.t("файлы", "files") : query.trim() ? I18n.t("поиск", "search") : I18n.t("частые", "frequent")
+    readonly property string mode: command ? I18n.t("команда sh", "sh command") : vaultMode ? I18n.t("пароли", "passwords") : activeProvider ? activeProvider.prefix : query.trim().startsWith(":") ? I18n.t("эмодзи", "emoji") : query.trim().startsWith(";") ? I18n.t("сниппеты", "snippets") : /^grep(?:\s|$)/i.test(query.trim()) ? I18n.t("текст", "grep") : /^f\s/i.test(query) || /^\s*(\.\S+\s*)+$/.test(query) ? I18n.t("файлы", "files") : /^(?:tr|перевод)\s/i.test(query.trim()) ? I18n.t("перевод", "translate") : query.trim() ? I18n.t("поиск", "search") : I18n.t("частые", "frequent")
 
     MouseArea {
         anchors.fill: parent
@@ -336,25 +356,41 @@ PanelWindow {
         property real dropY: 0
         opacity: 1
 
-        SequentialAnimation {
+        ParallelAnimation {
             id: pop
-            ParallelAnimation {
-                NumberAnimation {
-                    target: dialog
-                    property: "dropY"
-                    from: -Theme.u * 10
-                    to: 0
-                    duration: Motion.ms(140)
-                    easing.type: Easing.OutBack
-                }
-                NumberAnimation {
-                    target: dialog
-                    property: "opacity"
-                    from: 0
-                    to: 1
-                    duration: Motion.ms(110)
-                }
+            NumberAnimation {
+                target: dialog
+                property: "dropY"
+                from: -Theme.u * 5
+                to: 0
+                duration: Motion.ms(170)
+                easing.type: Easing.OutCubic
             }
+            OpacityAnimator {
+                target: dialog
+                from: 0
+                to: 1
+                duration: Motion.ms(150)
+                easing.type: Easing.OutCubic
+            }
+        }
+        ParallelAnimation {
+            id: closeAnim
+            NumberAnimation {
+                target: dialog
+                property: "dropY"
+                to: Theme.u * 3
+                duration: Motion.ms(105)
+                easing.type: Easing.InCubic
+            }
+            OpacityAnimator {
+                target: dialog
+                to: 0
+                duration: Motion.ms(105)
+                easing.type: Easing.InCubic
+            }
+            onFinished: if (!Shell.launcherOpen)
+                win.shown = false
         }
 
         MouseArea {
@@ -677,11 +713,60 @@ PanelWindow {
             }
         }
 
+        // Quick clickable mode pills when query is empty (Launcher 3.0)
+        Row {
+            id: modePills
+            visible: win.query.trim() === "" && win.unlockFor === ""
+            x: Theme.u * 8
+            y: field.y + field.height + Theme.u * 3
+            spacing: Theme.u * 3
+            height: visible ? Theme.u * 12 : 0
+
+            Repeater {
+                model: 6
+                Item {
+                    id: pill
+                    required property int index
+                    readonly property string prefix: index === 0 ? "f " : index === 1 ? "grep " : index === 2 ? ":" : index === 3 ? ";" : index === 4 ? "tr " : ">"
+                    readonly property string label: index === 0 ? I18n.t("f Файлы", "f Files") : index === 1 ? I18n.t("grep Текст", "grep Text") : index === 2 ? I18n.t(": Эмодзи", ": Emoji") : index === 3 ? I18n.t("; Сниппеты", "; Snippets") : index === 4 ? I18n.t("tr Перевод", "tr Translate") : I18n.t("> Команда", "> Shell")
+                    width: pillTxt.implicitWidth + Theme.u * 8
+                    height: Theme.u * 11
+
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: launcherFrame.serpLook ? height / 2 : 0
+                        color: pillMouse.containsMouse ? Qt.alpha(Theme.accent, 0.24) : Qt.alpha(Theme.face, launcherFrame.serpLook ? 0.55 : 0.85)
+                        border {
+                            width: 1
+                            color: pillMouse.containsMouse ? Theme.accent : (Theme.relic ? Qt.alpha(Theme.relicGold, 0.45) : Qt.alpha(Theme.text, 0.18))
+                        }
+                    }
+                    PxText {
+                        id: pillTxt
+                        anchors.centerIn: parent
+                        kind: "tiny"
+                        text: pill.label
+                        color: pillMouse.containsMouse ? Theme.accent : Theme.textDim
+                    }
+                    MouseArea {
+                        id: pillMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            win.query = pill.prefix;
+                            field.focusField();
+                        }
+                    }
+                }
+            }
+        }
+
         // results on the left, the picked one's details on the right
         Item {
             id: body
             x: Theme.u * 8
-            y: field.y + field.height + Theme.u * 6
+            y: modePills.visible ? modePills.y + modePills.height + Theme.u * 3 : field.y + field.height + Theme.u * 6
             width: parent.width - Theme.u * 16
             height: hints.y - y - Theme.u * 5
             readonly property bool split: width > Theme.u * 220
@@ -747,7 +832,7 @@ PanelWindow {
                     clip: true
                     model: win.results
                     boundsBehavior: Flickable.StopAtBounds
-                    highlightMoveDuration: 0
+                    highlightMoveDuration: Motion.durMicro
                     currentIndex: win.current
                     // the picked row's frame slides between rows in whole pixels
                     highlight: Item {

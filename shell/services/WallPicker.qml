@@ -20,12 +20,13 @@ Singleton {
 
     property bool open: false
     property string screenName: ""
-    property string tab: "mine"              // mine | find
+    property string tab: "mine"              // mine | scenes | find
     property string target: "all"            // all | output | workspace
 
-    // ---- favorites, per-skin wallpaper binding & per-wallpaper accent overrides ----
+    // ---- favorites, per-skin wallpaper binding, slideshow & per-wallpaper accent overrides ----
     property var favorites: []
     property bool bindBySkin: false
+    property string slideshowMode: "off"     // off | 15 | 30 | 60 | fav30
     property var skinWalls: ({})
     property var wallAccents: ({})
     signal wallAccentCleared(string path)
@@ -41,6 +42,8 @@ Singleton {
                 if (Array.isArray(d.favorites))
                     root.favorites = d.favorites;
                 root.bindBySkin = !!d.bindBySkin;
+                if (typeof d.slideshowMode === "string" && ["off", "15", "30", "60", "fav30"].includes(d.slideshowMode))
+                    root.slideshowMode = d.slideshowMode;
                 if (d.skinWalls && typeof d.skinWalls === "object")
                     root.skinWalls = d.skinWalls;
                 if (d.wallAccents && typeof d.wallAccents === "object")
@@ -54,10 +57,68 @@ Singleton {
         const payload = JSON.stringify({
             "favorites": favorites,
             "bindBySkin": bindBySkin,
+            "slideshowMode": slideshowMode,
             "skinWalls": skinWalls,
             "wallAccents": wallAccents
         }, null, 2);
         Quickshell.execDetached(["python3", "-c", "import os,sys; p=sys.argv[1]; os.makedirs(os.path.dirname(p),exist_ok=True); open(p,'w').write(sys.argv[2])", _prefsPath, payload]);
+    }
+    function cycleSlideshow() {
+        const order = ["off", "15", "30", "60", "fav30"];
+        const idx = order.indexOf(slideshowMode);
+        slideshowMode = order[(idx + 1) % order.length];
+        _savePrefs();
+    }
+    function slideshowLabel() {
+        if (slideshowMode === "15")
+            return I18n.t("Авто 15м", "Auto 15m");
+        if (slideshowMode === "30")
+            return I18n.t("Авто 30м", "Auto 30m");
+        if (slideshowMode === "60")
+            return I18n.t("Авто 1ч", "Auto 1h");
+        if (slideshowMode === "fav30")
+            return I18n.t("★ 30м", "★ 30m");
+        return I18n.t("Слайд-шоу", "Slideshow");
+    }
+    Timer {
+        id: slideshowTimer
+        running: root.slideshowMode !== "off" && !Shell.locked && !Idle.active && !Motion.gaming
+        repeat: true
+        interval: root.slideshowMode === "15" ? 15 * 60000 : root.slideshowMode === "60" ? 60 * 60000 : 30 * 60000
+        onTriggered: {
+            const pool = root.slideshowMode === "fav30" && root.favorites.length > 0 ? root.favorites : (Wallpapers.files || []);
+            if (!pool || pool.length < 2)
+                return;
+            const cur = SceneMaker.pictureOf(root.current);
+            const candidates = pool.filter(p => SceneMaker.pictureOf(p) !== cur);
+            if (!candidates.length)
+                return;
+            const next = candidates[Math.floor(Math.random() * candidates.length)];
+            Wallpapers.setEverywhere(next);
+        }
+    }
+    function setLockWallpaper(path) {
+        if (!path)
+            return;
+        Config.lock.wallpaper = path;
+        Quickshell.execDetached(["notify-send", "-a", "MephistoOS", I18n.t("Экран блокировки", "Lock Screen"), I18n.t("Установлены обои: ", "Wallpaper set: ") + Wallpapers.wallName(path)]);
+    }
+    function openInFiles(path) {
+        if (!path)
+            return;
+        const dir = path.replace(/\/[^/]*$/, "");
+        Quickshell.execDetached(["xdg-open", dir]);
+    }
+    function trashWallpaper(path) {
+        if (!path)
+            return;
+        const pic = SceneMaker.pictureOf(path);
+        Quickshell.execDetached(["sh", "-c", "if command -v gio >/dev/null 2>&1; then gio trash -- \"$1\"; else rm -f -- \"$1\"; fi", "--", pic]);
+        if (selected === pic)
+            selected = "";
+        favorites = favorites.filter(p => p !== pic);
+        _savePrefs();
+        Qt.callLater(() => Wallpapers.scan());
     }
     function accentOf(path) {
         const pic = SceneMaker.pictureOf(Wallpapers.origin(path));

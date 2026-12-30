@@ -189,7 +189,7 @@ Item {
         }
         renderType: script ? Text.QtRendering : Text.NativeRendering
         echoMode: root.password ? TextInput.Password : TextInput.Normal
-        passwordCharacter: "♥"
+        passwordCharacter: "•"
         selectByMouse: true
         onAccepted: {
             root.accepted();

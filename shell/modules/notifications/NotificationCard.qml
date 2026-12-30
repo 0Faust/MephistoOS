@@ -9,6 +9,7 @@ import qs.widgets
 
 PxWindow {
     id: root
+    property real _slideX: Motion.still ? 0 : 14
 
     required property var notification
     readonly property bool critical: notification && notification.urgency === NotificationUrgency.Critical
@@ -26,24 +27,30 @@ PxWindow {
     cornerStep: cozyLook ? Theme.u * 2 : 0
     decor: false
     implicitHeight: titleHeight + body.implicitHeight + Theme.pad * 2 + Theme.u * 8 + (Theme.mephisto ? 12 : 0)
+    opacity: Motion.still ? 1 : 0
+    transform: Translate {
+        x: root._slideX
+    }
     onCloseClicked: Notifs.close(notification)
 
-    // pop in with a small overshoot
-    scale: 0.85
-    opacity: 0
-    Component.onCompleted: {
-        scale = 1;
-        opacity = 1;
-    }
-    Behavior on scale {
-        NumberAnimation {
-            duration: Motion.ms(Theme.normal)
-            easing.type: Easing.OutBack
+    Component.onCompleted: if (!Motion.still)
+        cardIn.restart()
+    ParallelAnimation {
+        id: cardIn
+        OpacityAnimator {
+            target: root
+            from: 0
+            to: 1
+            duration: Motion.ms(155)
+            easing.type: Easing.OutCubic
         }
-    }
-    Behavior on opacity {
         NumberAnimation {
-            duration: Motion.ms(Theme.fast)
+            target: root
+            property: "_slideX"
+            from: 14
+            to: 0
+            duration: Motion.ms(165)
+            easing.type: Easing.OutCubic
         }
     }
 

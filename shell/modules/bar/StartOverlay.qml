@@ -64,10 +64,10 @@ Variants {
                     body.item.current = -1;
                 Qt.callLater(win.takePrefill);
                 revealAnim.to = 1;
-                revealAnim.duration = !win.prefs.anim ? 1 : Math.round((win.full ? 340 : 230) / win.prefs.speed);
+                revealAnim.duration = !win.prefs.anim ? 1 : Math.round((win.full ? 280 : 190) / win.prefs.speed);
                 if (win.prefs.sound)
                     Sounds.play("open");
-                revealAnim.easing.type = win.full ? Easing.OutQuint : Easing.OutCubic;
+                revealAnim.easing.type = Easing.OutCubic;
                 revealAnim.restart();
                 Qt.callLater(() => {
                     if (win.open)
@@ -83,7 +83,7 @@ Variants {
                     return;
                 }
                 revealAnim.to = 0;
-                revealAnim.duration = !win.prefs.anim ? 1 : Math.round((win.full ? 200 : 140) / win.prefs.speed);
+                revealAnim.duration = !win.prefs.anim ? 1 : Math.round((win.full ? 180 : Motion.durClose) / win.prefs.speed);
                 revealAnim.easing.type = Easing.InCubic;
                 revealAnim.restart();
             }

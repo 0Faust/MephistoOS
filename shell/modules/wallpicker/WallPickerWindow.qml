@@ -11,14 +11,22 @@ import qs.widgets
 // called on, the screen above it clear so a pointed-at wallpaper is seen as it would be.
 // Esc, × or a click above the sheet closes it (and drops the preview).
 Scope {
+    // Keep WallPicker warm for 2 minutes after closing so reopening is 0ms instant with full slide animation
+    Linger {
+        id: keep
+        when: WallPicker.open
+        ms: 120000
+    }
     LazyLoader {
-        active: WallPicker.open
+        active: keep.alive
 
         PanelWindow {
             id: win
             readonly property int u: Theme.u
             readonly property bool typing: mineFilter.input.activeFocus || whQuery.input.activeFocus || ghRepo.input.activeFocus
             property bool peekMode: false
+            property bool shown: WallPicker.open
+            property real reveal: Motion.still ? (WallPicker.open ? 1 : 0) : 0
             readonly property int selectedIndex: WallPicker.selected ? mine.list.findIndex(p => SceneMaker.pictureOf(p) === WallPicker.selected) : -1
             function stepMine(delta) {
                 if (WallPicker.tab !== "mine" || !mine.list.length)
@@ -35,7 +43,54 @@ Scope {
                 if (idx >= 0)
                     mineGrid.positionViewAtIndex(idx, GridView.Contain);
             }
+            function playOpen() {
+                shown = true;
+                peekMode = false;
+                if (Motion.still) {
+                    reveal = 1;
+                } else {
+                    revealAnim.stop();
+                    reveal = 0;
+                    revealAnim.to = 1;
+                    revealAnim.duration = Motion.ms(220);
+                    revealAnim.easing.type = Easing.OutCubic;
+                    Qt.callLater(() => revealAnim.restart());
+                }
+            }
+            function playClose() {
+                if (!shown)
+                    return;
+                if (Motion.still) {
+                    reveal = 0;
+                    shown = false;
+                } else {
+                    revealAnim.stop();
+                    revealAnim.to = 0;
+                    revealAnim.duration = Motion.ms(145);
+                    revealAnim.easing.type = Easing.InCubic;
+                    revealAnim.restart();
+                }
+            }
+            Component.onCompleted: if (WallPicker.open)
+                playOpen()
+            Connections {
+                target: WallPicker
+                function onOpenChanged() {
+                    if (WallPicker.open)
+                        win.playOpen();
+                    else
+                        win.playClose();
+                }
+            }
+            NumberAnimation {
+                id: revealAnim
+                target: win
+                property: "reveal"
+                onFinished: if (!WallPicker.open)
+                    win.shown = false
+            }
             screen: Shell.screenByName(WallPicker.screenName) || Shell.focusedScreen
+            visible: shown
             anchors {
                 top: true
                 bottom: true
@@ -47,7 +102,7 @@ Scope {
             WlrLayershell.namespace: "mephistoos-wallpicker"
             WlrLayershell.layer: WlrLayer.Overlay
             // takes input: the picker — its search fields want the keyboard, a click above it closes it
-            WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+            WlrLayershell.keyboardFocus: WallPicker.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
             MouseArea {
                 anchors.fill: parent
@@ -141,6 +196,10 @@ Scope {
                 readonly property bool serpSheet: Theme.serp && !Theme.hell
                 readonly property bool cozySheet: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.serp && Theme.dark
                 visible: !win.peekMode
+                opacity: win.reveal
+                transform: Translate {
+                    y: Math.round((1 - win.reveal) * 44)
+                }
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: win.u * 6 + (BarLayout.edge === "bottom" ? Theme.barHeight : 0)
@@ -224,20 +283,8 @@ Scope {
                 MouseArea {
                     anchors.fill: parent
                 }
-                transform: Translate {
-                    id: rise
-                }
-                NumberAnimation {
-                    running: true
-                    target: rise
-                    property: "y"
-                    from: win.u * 30
-                    to: 0
-                    duration: Motion.calm ? 0 : 180
-                    easing.type: Easing.OutCubic
-                }
 
-                // ---- the top row: the tabs, where it goes, the rest ----
+                // ---- the single clean top row: tabs + inline search/filters + actions ----
                 Row {
                     id: head
                     x: sheet.serpSheet ? 16 : win.u * 4
@@ -252,6 +299,13 @@ Scope {
                     }
                     PxButton {
                         compact: true
+                        icon: "layers"
+                        text: I18n.t("Сцены", "Scenes")
+                        checked: WallPicker.tab === "scenes"
+                        onClicked: WallPicker.tab = "scenes"
+                    }
+                    PxButton {
+                        compact: true
                         icon: "search"
                         text: I18n.t("Найти", "Find")
                         checked: WallPicker.tab === "find"
@@ -261,12 +315,42 @@ Scope {
                                 WallPicker.search();
                         }
                     }
+                    PxField {
+                        id: mineFilter
+                        visible: WallPicker.tab === "mine"
+                        width: win.u * 78
+                        icon: "search"
+                        placeholder: I18n.t("Поиск (/)", "Search (/)")
+                        onEdited: mine.filter = text
+                    }
+                    PxButton {
+                        compact: true
+                        visible: WallPicker.tab === "mine"
+                        checked: mine.favOnly
+                        text: "★"
+                        onClicked: mine.favOnly = !mine.favOnly
+                    }
+                    PxButton {
+                        compact: true
+                        visible: WallPicker.tab === "mine"
+                        checked: mine.filtersOpen || mine.folder !== "" || mine.colorFilter !== ""
+                        text: I18n.t("Фильтры", "Filters") + (mine.filtersOpen ? " ▴" : " ▾")
+                        onClicked: mine.filtersOpen = !mine.filtersOpen
+                    }
                 }
                 Row {
                     anchors.right: parent.right
                     anchors.rightMargin: sheet.serpSheet ? 16 : win.u * 4
                     y: sheet.serpSheet ? 14 : win.u * 4
                     spacing: sheet.serpSheet ? 8 : win.u * 2
+                    PxButton {
+                        compact: true
+                        visible: WallPicker.tab === "mine"
+                        icon: "refresh"
+                        checked: WallPicker.slideshowMode !== "off"
+                        text: WallPicker.slideshowLabel()
+                        onClicked: WallPicker.cycleSlideshow()
+                    }
                     PxButton {
                         compact: true
                         visible: WallPicker.tab === "mine"
@@ -327,6 +411,7 @@ Scope {
                     property string filter: ""
                     property bool favOnly: false
                     property bool favFirst: true
+                    property bool filtersOpen: false
                     property string colorFilter: ""
                     readonly property var colorBuckets: [
                         { "id": "", "label": I18n.t("Все", "All"), "hex": "" },
@@ -358,15 +443,19 @@ Scope {
                                 set[p.slice(0, p.lastIndexOf("/"))] = true;
                         return Object.keys(set).sort();
                     }
-                    readonly property int cols: Math.max(3, Math.floor(width / (win.u * 62)))
+                    readonly property int cols: Math.max(3, Math.floor(width / (win.u * 92)))
                     readonly property int cell: Math.floor(width / cols)
+                    // Collapsible filter drawer (folders + 6 color dots), hidden by default for a clean 1-row header
                     Row {
                         id: mineBar
+                        visible: mine.filtersOpen
                         width: parent.width
+                        height: visible ? win.u * 14 : 0
                         clip: true
-                        spacing: win.u * 2
+                        spacing: win.u * 3
                         PxCombo {
-                            width: win.u * 86
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: win.u * 80
                             model: [
                                 {
                                     "label": I18n.t("все папки", "All folders"),
@@ -379,76 +468,49 @@ Scope {
                             currentValue: mine.folder
                             onActivated: v => mine.folder = v
                         }
-                        PxField {
-                            id: mineFilter
-                            width: win.u * 66
-                            icon: "search"
-                            placeholder: I18n.t("Поиск (/ )", "Search (/)")
-                            onEdited: mine.filter = text
-                        }
                         PxButton {
-                            compact: true
-                            checked: mine.favOnly
-                            text: "★ " + I18n.t("Избранные", "Favorites") + (WallPicker.favorites.length > 0 ? " (" + WallPicker.favorites.length + ")" : "")
-                            onClicked: mine.favOnly = !mine.favOnly
-                        }
-                        PxButton {
+                            anchors.verticalCenter: parent.verticalCenter
                             compact: true
                             checked: mine.favFirst
                             text: I18n.t("★ сверху", "★ first")
                             onClicked: mine.favFirst = !mine.favFirst
                         }
-                    }
-                    Row {
-                        id: colorBar
-                        anchors.top: mineBar.bottom
-                        anchors.topMargin: win.u * 2
-                        spacing: win.u * 2
-                        PxText {
+                        Row {
+                            id: colorBar
                             anchors.verticalCenter: parent.verticalCenter
-                            kind: "tiny"
-                            dim: true
-                            text: I18n.t("Цвет:", "Color:")
-                        }
-                        Repeater {
-                            model: mine.colorBuckets
-                            Rectangle {
-                                id: cchip
-                                required property var modelData
-                                readonly property bool active: mine.colorFilter === modelData.id
-                                height: win.u * 10
-                                width: modelData.hex ? (cchipRow.implicitWidth + win.u * 6) : (cchipRow.implicitWidth + win.u * 7)
-                                radius: sheet.serpSheet ? height / 2 : 0
-                                color: active ? (Theme.relic ? Theme.relicGold : Theme.accent) : sheet.serpSheet ? (cchipMa.containsMouse ? Qt.alpha(Theme.text, 0.12) : Qt.alpha(Theme.face, 0.65)) : (cchipMa.containsMouse ? Theme.faceAlt : Theme.face)
-                                border.width: 1
-                                border.color: active ? (Theme.relic ? Theme.relicGoldBright : Theme.accent) : sheet.serpSheet ? Qt.alpha(Theme.text, 0.12) : Theme.edge
-                                Row {
-                                    id: cchipRow
-                                    anchors.centerIn: parent
-                                    spacing: win.u * 2
-                                    Rectangle {
-                                        visible: cchip.modelData.hex !== ""
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        width: win.u * 5
-                                        height: win.u * 5
-                                        radius: sheet.serpSheet ? width / 2 : 0
-                                        color: cchip.modelData.hex || "transparent"
-                                        border.width: 1
-                                        border.color: sheet.serpSheet ? Qt.alpha(Theme.text, 0.25) : Theme.edge
+                            spacing: win.u * 2
+                            Repeater {
+                                model: mine.colorBuckets.length
+                                Rectangle {
+                                    id: cchip
+                                    required property int index
+                                    readonly property string bucketId: mine.colorBuckets[index].id
+                                    readonly property string bucketLabel: mine.colorBuckets[index].label
+                                    readonly property string bucketHex: mine.colorBuckets[index].hex
+                                    readonly property bool active: mine.colorFilter === bucketId
+                                    width: bucketHex ? win.u * 10 : cchipTxt.implicitWidth + win.u * 5
+                                    height: win.u * 10
+                                    radius: sheet.serpSheet ? height / 2 : 2
+                                    color: bucketHex ? bucketHex : (active ? Theme.accent : Theme.face)
+                                    border {
+                                        width: active ? 2 : 1
+                                        color: active ? Theme.text : (cchipMa.containsMouse ? Theme.accent : Theme.edge)
                                     }
                                     PxText {
-                                        anchors.verticalCenter: parent.verticalCenter
+                                        id: cchipTxt
+                                        visible: !cchip.bucketHex
+                                        anchors.centerIn: parent
                                         kind: "tiny"
-                                        color: cchip.active ? (Theme.relic ? "#16110e" : Theme.desk) : Theme.text
-                                        text: cchip.modelData.label
+                                        text: cchip.bucketLabel
+                                        color: cchip.active ? Theme.selectText : Theme.text
                                     }
-                                }
-                                MouseArea {
-                                    id: cchipMa
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: mine.colorFilter = (mine.colorFilter === cchip.modelData.id ? "" : cchip.modelData.id)
+                                    MouseArea {
+                                        id: cchipMa
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: mine.colorFilter = (mine.colorFilter === cchip.bucketId ? "" : cchip.bucketId)
+                                    }
                                 }
                             }
                         }
@@ -456,16 +518,18 @@ Scope {
                     // only the cards in view exist (1000+ wallpapers): a GridView, the recent ones its header
                     GridView {
                         id: mineGrid
-                        anchors.top: colorBar.bottom
-                        anchors.topMargin: win.u * 2
-                        anchors.bottom: mineFoot.top
-                        anchors.bottomMargin: win.u * 2
                         width: parent.width
                         clip: true
                         cellWidth: mine.cell
                         cellHeight: Math.round(mine.cell * 9 / 16)
                         cacheBuffer: cellHeight * 2
                         boundsBehavior: Flickable.StopAtBounds
+                        anchors {
+                            top: mineBar.bottom
+                            topMargin: mine.filtersOpen ? win.u * 3 : 0
+                            bottom: mineFoot.top
+                            bottomMargin: win.u * 2
+                        }
                         Component.onCompleted: Qt.callLater(() => {
                             if (win.selectedIndex >= 0)
                                 mineGrid.positionViewAtIndex(win.selectedIndex, GridView.Center);
@@ -547,16 +611,168 @@ Scope {
                     }
                 }
 
+                // ---- Живые сцены: 4 diegetic interactive theme scenes + Classic Room live controls ----
+                Item {
+                    id: scenesTab
+                    visible: WallPicker.tab === "scenes"
+                    anchors {
+                        left: parent.left
+                        right: parent.right
+                        top: parent.top
+                        bottom: parent.bottom
+                        topMargin: head.y + head.height + (sheet.serpSheet ? 12 : win.u * 4)
+                        leftMargin: sheet.serpSheet ? 16 : win.u * 5
+                        rightMargin: sheet.serpSheet ? 16 : win.u * 5
+                        bottomMargin: sheet.serpSheet ? 14 : win.u * 4
+                    }
+
+                    Row {
+                        id: roomQuickBar
+                        width: parent.width
+                        spacing: win.u * 3
+                        height: win.u * 14
+                        PxText {
+                            anchors.verticalCenter: parent.verticalCenter
+                            kind: "tiny"
+                            font.bold: true
+                            text: I18n.t("Classic Комната:", "Classic Room:")
+                        }
+                        PxButton {
+                            compact: true
+                            icon: "moon"
+                            checked: !!Config.wallpaper.classicRoomBlinds
+                            text: Config.wallpaper.classicRoomBlinds ? I18n.t("Шторы закрыты", "Curtains closed") : I18n.t("Шторы открыты", "Curtains open")
+                            onClicked: Config.wallpaper.classicRoomBlinds = !Config.wallpaper.classicRoomBlinds
+                        }
+                        PxButton {
+                            compact: true
+                            icon: "sun"
+                            text: I18n.t("Время: ", "Time: ") + (Config.wallpaper.classicRoomTime || "auto")
+                            onClicked: {
+                                const order = ["auto", "day", "sunset", "night"];
+                                const cur = Config.wallpaper.classicRoomTime || "auto";
+                                Config.wallpaper.classicRoomTime = order[(order.indexOf(cur) + 1) % order.length];
+                            }
+                        }
+                        PxButton {
+                            compact: true
+                            icon: "sparkle"
+                            text: I18n.t("Погода: ", "Weather: ") + (Config.wallpaper.classicRoomWeather || "auto")
+                            onClicked: {
+                                const order = ["auto", "clear", "rain", "snow", "fog"];
+                                const cur = Config.wallpaper.classicRoomWeather || "auto";
+                                Config.wallpaper.classicRoomWeather = order[(order.indexOf(cur) + 1) % order.length];
+                            }
+                        }
+                    }
+
+                    Grid {
+                        columns: 2
+                        rowSpacing: win.u * 4
+                        columnSpacing: win.u * 4
+                        anchors {
+                            top: roomQuickBar.bottom
+                            left: parent.left
+                            right: parent.right
+                            bottom: parent.bottom
+                            topMargin: win.u * 3
+                        }
+
+                        Repeater {
+                            model: scenesTab.visible ? 4 : 0
+                            Item {
+                                id: scCard
+                                required property int index
+                                readonly property string skinId: index === 0 ? "classic" : index === 1 ? "mephisto" : index === 2 ? "relic" : "serp"
+                                readonly property string title: index === 0 ? I18n.t("Classic · 32-bit Студия", "Classic · 32-bit Studio") : index === 1 ? I18n.t("Mephisto · Обсидиановый Санктум", "Mephisto · Obsidian Sanctum") : index === 2 ? I18n.t("Relic · Готический Собор", "Relic · Gothic Cathedral") : I18n.t("Serpantinum · Пентхаус Glass", "Serpantinum · Glass Penthouse")
+                                readonly property string desc: index === 0 ? I18n.t("Живое окно, погода, шторы и умный CRT-монитор", "Live window, weather, curtains & smart CRT monitor") : index === 1 ? I18n.t("Диегетический экран телеметрии и кузница", "Diegetic telemetry display & obsidian forge") : index === 2 ? I18n.t("Бронзовый планшет телеметрии и собор", "Gilded brass telemetry tablet & cathedral") : I18n.t("Панорамный пентхаус и стеклянный планшет", "Panoramic penthouse & glass telemetry tablet")
+                                readonly property string imgPath: index === 0 ? "../../assets/classic/room_night.png" : index === 1 ? "../../assets/mephisto/mephisto_scene.png" : index === 2 ? "../../assets/relic/relic_scene.png" : "../../assets/serp/serp_scene.png"
+                                readonly property bool active: (Config.settingsUi.skin || "classic") === skinId && !!Config.wallpaper.classicRoom
+                                width: Math.floor((parent.width - win.u * 4) / 2)
+                                height: Math.floor((parent.height - win.u * 4) / 2)
+
+                                Rectangle {
+                                    anchors.fill: parent
+                                    radius: sheet.serpSheet ? 14 : 0
+                                    color: Theme.sunken
+                                    border {
+                                        width: scCard.active ? 2 : 1
+                                        color: scCard.active ? Theme.accent : (scMa.containsMouse ? Qt.alpha(Theme.accent, 0.7) : Theme.edge)
+                                    }
+
+                                    Image {
+                                        anchors.fill: parent
+                                        anchors.margins: 1
+                                        source: scenesTab.visible ? Qt.resolvedUrl(scCard.imgPath) : ""
+                                        sourceSize: Qt.size(640, 360)
+                                        fillMode: Image.PreserveAspectCrop
+                                        asynchronous: true
+                                    }
+
+                                    Rectangle {
+                                        height: win.u * 26
+                                        color: Qt.rgba(0.05, 0.04, 0.07, 0.84)
+                                        anchors {
+                                            left: parent.left
+                                            right: parent.right
+                                            bottom: parent.bottom
+                                        }
+                                        Column {
+                                            spacing: 2
+                                            anchors {
+                                                left: parent.left
+                                                right: parent.right
+                                                verticalCenter: parent.verticalCenter
+                                                leftMargin: win.u * 5
+                                                rightMargin: win.u * 5
+                                            }
+                                            PxText {
+                                                text: scCard.title + (scCard.active ? "  ★" : "")
+                                                kind: "body"
+                                                font.bold: true
+                                                color: scCard.active ? Theme.accent : Theme.text
+                                            }
+                                            PxText {
+                                                width: parent.width
+                                                elide: Text.ElideRight
+                                                kind: "tiny"
+                                                dim: true
+                                                text: scCard.desc
+                                            }
+                                        }
+                                    }
+
+                                    MouseArea {
+                                        id: scMa
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: {
+                                            Config.wallpaper.classicRoom = true;
+                                            Config.settingsUi.skin = scCard.skinId;
+                                            WallPicker.close();
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
                 // ---- the picked one: its effect, where it goes, put it up ----
                 PxBox {
                     id: panel
+                    property bool trashArmed: false
+                    property bool moreOpen: false
+                    visible: WallPicker.tab === "mine"
+                    onPicChanged: trashArmed = false
                     anchors.right: parent.right
                     anchors.top: parent.top
                     anchors.bottom: parent.bottom
                     anchors.margins: sheet.serpSheet ? 14 : win.u * 4
                     anchors.topMargin: head.y + head.height + (sheet.serpSheet ? 12 : win.u * 3)
                     anchors.rightMargin: sheet.serpSheet ? 16 : win.u * 4
-                    width: win.u * 110
+                    width: win.u * 126
                     sunken: !sheet.serpSheet
                     flat: sheet.serpSheet
                     outline: !sheet.serpSheet
@@ -620,86 +836,42 @@ Scope {
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
                         }
-                        PxText {
-                            kind: "tiny"
-                            dim: true
-                            text: I18n.t("Эффект", "Effect")
-                        }
-                        // a scene of its own (a hand-made pack) has its depth already
-                        Grid {
-                            visible: !Wallpapers.sceneOf(panel.pic)
-                            columns: 2
+                        // Clean 5-color interactive palette right under preview (always visible, zero scroll!)
+                        Row {
+                            visible: panel.picPalette.length > 0
                             spacing: win.u * 2
                             Repeater {
-                                model: [["none", I18n.t("Нет", "None"), ""], ["depth", I18n.t("Вырезка", "Cut out"), I18n.t("виджеты за главным", "widgets behind the subject")], ["parallax", I18n.t("Слои", "Layers"), I18n.t("главное и фон расходятся", "subject and background drift")], ["spatial", I18n.t("Объём", "Volume"), I18n.t("кадр поворачивается за мышью", "the frame turns with the pointer")]]
-                                PxButton {
-                                    required property var modelData
-                                    width: (panel.width - win.u * 10) / 2
-                                    compact: true
-                                    checked: WallPicker.effect === modelData[0]
-                                    // made already: a dot; making now: …
-                                    text: modelData[1] + (WallPicker.making && SceneMaker.pending.mode === modelData[0] ? " …" : modelData[0] !== "none" && WallPicker.variants[modelData[0]] ? " •" : "")
-                                    enabled: !SceneMaker.busy || modelData[0] === "none" || !!WallPicker.variants[modelData[0]]
-                                    onClicked: WallPicker.setEffect(modelData[0])
+                                model: panel.picPalette.slice(0, 5)
+                                Rectangle {
+                                    id: sw
+                                    required property string modelData
+                                    readonly property bool picked: panel.picAccent.toLowerCase() === modelData.toLowerCase()
+                                    width: win.u * 12
+                                    height: win.u * 12
+                                    radius: sheet.serpSheet ? width / 2 : 2
+                                    color: modelData
+                                    border {
+                                        width: picked ? 2 : 1
+                                        color: picked ? (Theme.relic ? Theme.relicGoldBright : Theme.text) : (swMa.containsMouse ? Theme.text : Theme.edge)
+                                    }
+                                    MouseArea {
+                                        id: swMa
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: WallPicker.setWallAccent(panel.pic, sw.modelData)
+                                    }
                                 }
                             }
+                            PxButton {
+                                visible: panel.picAccent !== ""
+                                compact: true
+                                kind: "tiny"
+                                text: "×"
+                                onClicked: WallPicker.clearWallAccent(panel.pic)
+                            }
                         }
-                        PxText {
-                            visible: !!Wallpapers.sceneOf(panel.pic)
-                            width: parent.width
-                            wrapMode: Text.Wrap
-                            kind: "tiny"
-                            text: I18n.t("Это сцена со слоями: глубина в ней уже есть.", "A layered scene: it has its depth already.")
-                        }
-                        PxText {
-                            width: parent.width
-                            wrapMode: Text.Wrap
-                            kind: "tiny"
-                            dim: !SceneMaker.error
-                            color: SceneMaker.error ? Theme.danger : Theme.text
-                            text: WallPicker.making ? SceneMaker.stepText + (SceneMaker.progress > 0 && SceneMaker.progress < 1 ? "  " + Math.round(SceneMaker.progress * 100) + "%" : "") : SceneMaker.error ? SceneMaker.error : WallPicker.effect === "none" ? I18n.t("Нейросеть разложит картинку на слои: пара секунд, первый раз — установка.", "The networks split the picture into layers: a couple of seconds, the first time an install.") : ({
-                                        "depth": I18n.t("Виджеты встают за главным.", "Widgets stand behind the subject."),
-                                        "parallax": I18n.t("Главное и фон расходятся за мышью.", "Subject and background drift with the pointer."),
-                                        "spatial": I18n.t("Шесть слоёв по глубине.", "Six slices by depth.")
-                                    })[WallPicker.effect]
-                        }
-                        PxButton {
-                            visible: WallPicker.effect !== "none" && !!WallPicker.variants[WallPicker.effect]
-                            compact: true
-                            kind: "tiny"
-                            icon: "refresh"
-                            text: I18n.t("Переделать", "Make again")
-                            enabled: !SceneMaker.busy
-                            onClicked: WallPicker.remake()
-                        }
-                        PxText {
-                            kind: "tiny"
-                            dim: true
-                            text: I18n.t("Переход", "Transition")
-                        }
-                        PxCombo {
-                            width: parent.width
-                            model: Wallpapers.transitions.map(s => ({
-                                        "label": s.label,
-                                        "value": s.id
-                                    })).concat([
-                                    {
-                                        "label": I18n.t("Случайный", "Random"),
-                                        "value": "random"
-                                    },
-                                    {
-                                        "label": I18n.t("Нет", "None"),
-                                        "value": "none"
-                                    }
-                                ])
-                            currentValue: Config.wallpaper.transition
-                            onActivated: v => Config.wallpaper.transition = v
-                        }
-                        PxText {
-                            kind: "tiny"
-                            dim: true
-                            text: I18n.t("Куда", "Where")
-                        }
+                        // 1 clean row: Where to apply
                         Flow {
                             width: parent.width
                             spacing: win.u * 2
@@ -717,22 +889,20 @@ Scope {
                                 }
                             }
                         }
-                        Row {
+                        // 1 clean row: Quick Actions (Lock, Files, Per Skin, Trash)
+                        Flow {
+                            width: parent.width
                             spacing: win.u * 2
                             PxButton {
                                 compact: true
-                                icon: "music"
-                                text: I18n.t("Под музыку", "With music")
-                                onClicked: {
-                                    const p = WallPicker.selectedPath || panel.pic;
-                                    WallPicker.close();
-                                    WallStudio.edit(Wallpapers.sceneOf(p) || p);
-                                }
+                                icon: "lock"
+                                text: I18n.t("Блокировка", "Lock")
+                                onClicked: WallPicker.setLockWallpaper(WallPicker.selectedPath || panel.pic)
                             }
                             PxButton {
                                 compact: true
                                 icon: "folder"
-                                onClicked: Quickshell.execDetached(["xdg-open", panel.pic.replace(/\/[^/]*$/, "")])
+                                onClicked: WallPicker.openInFiles(panel.pic)
                             }
                             PxButton {
                                 compact: true
@@ -740,44 +910,83 @@ Scope {
                                 text: I18n.t("По скину", "Per skin")
                                 onClicked: WallPicker.setBindBySkin(!WallPicker.bindBySkin)
                             }
-                        }
-                            PxText {
-                                visible: panel.picPalette.length > 0
-                                kind: "tiny"
-                                dim: true
-                                text: I18n.t("Акцент обоев", "Wallpaper accent") + (panel.picAccent ? " · " + panel.picAccent : "")
-                            }
-                            Row {
-                                visible: panel.picPalette.length > 0
-                                spacing: win.u * 2
-                                Repeater {
-                                    model: panel.picPalette
-                                    Rectangle {
-                                        id: sw
-                                        required property string modelData
-                                        readonly property bool picked: panel.picAccent.toLowerCase() === modelData.toLowerCase()
-                                        width: win.u * 11
-                                        height: win.u * 11
-                                        color: modelData
-                                        border.width: picked ? 2 : 1
-                                        border.color: picked ? (Theme.relic ? Theme.relicGoldBright : Theme.text) : (swMa.containsMouse ? Theme.text : Theme.edge)
-                                        MouseArea {
-                                            id: swMa
-                                            anchors.fill: parent
-                                            hoverEnabled: true
-                                            cursorShape: Qt.PointingHandCursor
-                                            onClicked: WallPicker.setWallAccent(panel.pic, sw.modelData)
-                                        }
+                            PxButton {
+                                compact: true
+                                danger: panel.trashArmed
+                                icon: "trash"
+                                text: panel.trashArmed ? I18n.t("Точно?", "Sure?") : ""
+                                onClicked: {
+                                    if (!panel.trashArmed) {
+                                        panel.trashArmed = true;
+                                    } else {
+                                        panel.trashArmed = false;
+                                        WallPicker.trashWallpaper(panel.pic);
                                     }
                                 }
-                                PxButton {
-                                    visible: panel.picAccent !== ""
-                                    compact: true
-                                    kind: "tiny"
-                                    text: "×"
-                                    onClicked: WallPicker.clearWallAccent(panel.pic)
+                            }
+                        }
+                        // Collapsible "More" drawer for Effects, Transitions & Music Visualizer
+                        PxButton {
+                            width: parent.width
+                            compact: true
+                            kind: "tiny"
+                            checked: panel.moreOpen
+                            text: (panel.moreOpen ? "▴ " : "▾ ") + I18n.t("Эффекты, переход и музыка", "Effects, transition & music")
+                            onClicked: panel.moreOpen = !panel.moreOpen
+                        }
+                        Column {
+                            visible: panel.moreOpen
+                            width: parent.width
+                            spacing: win.u * 2
+                            Grid {
+                                visible: !Wallpapers.sceneOf(panel.pic)
+                                columns: 2
+                                spacing: win.u * 2
+                                Repeater {
+                                    model: 4
+                                    PxButton {
+                                        required property int index
+                                        readonly property string effKey: index === 0 ? "none" : index === 1 ? "depth" : index === 2 ? "parallax" : "spatial"
+                                        readonly property string effLabel: index === 0 ? I18n.t("Нет", "None") : index === 1 ? I18n.t("Вырезка", "Cut out") : index === 2 ? I18n.t("Слои", "Layers") : I18n.t("Объём", "Volume")
+                                        width: (panel.width - win.u * 10) / 2
+                                        compact: true
+                                        checked: WallPicker.effect === effKey
+                                        text: effLabel + (WallPicker.making && SceneMaker.pending.mode === effKey ? " …" : effKey !== "none" && WallPicker.variants[effKey] ? " •" : "")
+                                        enabled: !SceneMaker.busy || effKey === "none" || !!WallPicker.variants[effKey]
+                                        onClicked: WallPicker.setEffect(effKey)
+                                    }
                                 }
                             }
+                            PxCombo {
+                                width: parent.width
+                                model: Wallpapers.transitions.map(s => ({
+                                            "label": s.label,
+                                            "value": s.id
+                                        })).concat([
+                                        {
+                                            "label": I18n.t("Случайный", "Random"),
+                                            "value": "random"
+                                        },
+                                        {
+                                            "label": I18n.t("Нет", "None"),
+                                            "value": "none"
+                                        }
+                                    ])
+                                currentValue: Config.wallpaper.transition
+                                onActivated: v => Config.wallpaper.transition = v
+                            }
+                            PxButton {
+                                width: parent.width
+                                compact: true
+                                icon: "music"
+                                text: I18n.t("Анимировать под музыку", "Animate to music")
+                                onClicked: {
+                                    const p = WallPicker.selectedPath || panel.pic;
+                                    WallPicker.close();
+                                    WallStudio.edit(Wallpapers.sceneOf(p) || p);
+                                }
+                            }
+                        }
                             PxText {
                                 visible: WallPicker.bindBySkin
                                 width: parent.width

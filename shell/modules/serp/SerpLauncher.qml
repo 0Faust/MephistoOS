@@ -566,13 +566,63 @@ Item {
         onPicked: i => root.setTab(i)
     }
 
+    // ---- quick prefix pills (Launcher 3.0) when empty on Apps tab ----
+    Row {
+        id: serpPills
+        visible: !root.searching && root.tab === 0
+        x: root.pad
+        y: tabs.y + tabs.height + Serp.px(6)
+        height: visible ? Serp.px(24) : 0
+        spacing: Serp.px(6)
+
+        Repeater {
+            model: 6
+            Item {
+                id: sp
+                required property int index
+                readonly property string prefix: index === 0 ? "f " : index === 1 ? "grep " : index === 2 ? ":" : index === 3 ? ";" : index === 4 ? "tr " : ">"
+                readonly property string label: index === 0 ? I18n.t("f Файлы", "f Files") : index === 1 ? I18n.t("grep Текст", "grep Text") : index === 2 ? I18n.t(": Эмодзи", ": Emoji") : index === 3 ? I18n.t("; Сниппеты", "; Snippets") : index === 4 ? I18n.t("tr Перевод", "tr Translate") : I18n.t("> sh", "> sh")
+                width: spTxt.implicitWidth + Serp.px(16)
+                height: Serp.px(22)
+
+                Rectangle {
+                    anchors.fill: parent
+                    radius: height / 2
+                    color: spMouse.containsMouse ? Qt.alpha(Serp.accent, 0.24) : Qt.alpha(Serp.surface0, 0.65)
+                    border {
+                        width: 1
+                        color: spMouse.containsMouse ? Qt.alpha(Serp.accent, 0.72) : Qt.alpha(Serp.text, 0.12)
+                    }
+                }
+                SText {
+                    id: spTxt
+                    anchors.centerIn: parent
+                    text: sp.label
+                    size: Serp.px(10)
+                    bold: spMouse.containsMouse
+                    color: spMouse.containsMouse ? Serp.accent : Serp.subtext1
+                }
+                MouseArea {
+                    id: spMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        root.setQuery(sp.prefix);
+                        field.forceActiveFocus();
+                    }
+                }
+            }
+        }
+    }
+
     // ---- the list ----
     Item {
         id: listArea
         x: root.pad - Serp.px(4)
-        y: tabs.y + tabs.height + root.gap
+        y: serpPills.visible ? serpPills.y + serpPills.height + Serp.px(6) : tabs.y + tabs.height + root.gap
         width: root.width - (root.pad - Serp.px(4)) * 2
-        height: root.listH
+        height: root.listH - (serpPills.visible ? serpPills.height + Serp.px(6) : 0)
         clip: true
 
         ListView {

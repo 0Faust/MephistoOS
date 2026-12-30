@@ -180,9 +180,8 @@ PanelWindow {
         radius: Math.min(Serp.px(18), Serp.radius * 1.6)
         Behavior on y {
             NumberAnimation {
-                duration: win.shown ? 420 : 200
-                easing.type: win.shown ? Easing.OutBack : Easing.InQuad
-                easing.overshoot: 1.1
+                duration: win.shown ? Motion.durPanel : Motion.durClose + 40
+                easing.type: win.shown ? Easing.OutExpo : Easing.InCubic
             }
         }
         Behavior on width {

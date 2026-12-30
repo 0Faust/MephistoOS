@@ -64,7 +64,7 @@ Item {
                         clip: true
                         SIcon {
                             anchors.centerIn: parent
-                            name: Angel.demon ? "angel-horns" : "angel"
+                            name: "layout-grid"
                             size: Serp.px(20)
                             color: Serp.accent
                         }
@@ -74,13 +74,13 @@ Item {
                         spacing: Serp.px(1)
                         SText {
                             width: parent.width
-                            text: Quickshell.env("USER") || "angel"
+                            text: Quickshell.env("USER") || "Mephisto"
                             size: Serp.px(15)
                             black: true
                         }
                         SText {
                             width: parent.width
-                            text: Angel.demon ? "angelOS · ад правит" : "angelOS · Serpantinum"
+                            text: Angel.demon ? "MephistoOS · ад правит" : "MephistoOS · Serpantinum"
                             size: Serp.px(10)
                             dim: true
                         }

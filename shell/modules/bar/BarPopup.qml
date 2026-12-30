@@ -44,35 +44,79 @@ PopupWindow {
     color: "transparent"
     implicitWidth: flatChrome ? contentWidth + Theme.fit(12) : contentWidth + Theme.u * 3
     implicitHeight: flatChrome ? contentHeight + Theme.fit(12) : win.titleHeight + contentHeight + Theme.pad * 2 + Theme.u * 8
-    visible: false
-    onVisibleChanged: {
-        if (visible && PopupManager.active !== root) {
-            if (PopupManager.active)
-                PopupManager.close(PopupManager.active);
-            PopupManager.active = root;
+    property bool _closing: false
+    function requestClose() {
+        if (!visible || _closing)
+            return;
+        if (Motion.still) {
+            hide();
+            return;
         }
-        if (visible && !Motion.still)
-            popAnim.restart();
-        if (!visible)
+        _closing = true;
+        popAnim.stop();
+        closeAnim.restart();
+    }
+    onVisibleChanged: {
+        if (visible) {
+            _closing = false;
+            closeAnim.stop();
+            if (PopupManager.active !== root) {
+                if (PopupManager.active)
+                    PopupManager.close(PopupManager.active);
+                PopupManager.active = root;
+            }
+            if (!Motion.still) {
+                popAnim.restart();
+            } else {
+                win.opacity = 1;
+                win.scale = 1;
+                flatPanel.opacity = 1;
+                flatPanel.scale = 1;
+            }
+        } else {
+            _closing = false;
+            closeAnim.stop();
             PopupManager.hidden(root);
+        }
     }
     ParallelAnimation {
         id: popAnim
-        NumberAnimation {
-            target: win
-            property: "opacity"
+        OpacityAnimator {
+            target: root.flatChrome ? flatPanel : win
             from: 0
             to: 1
-            duration: Motion.ms(110)
+            duration: Motion.ms(150)
             easing.type: Easing.OutCubic
         }
         NumberAnimation {
-            target: winSlide
-            property: "y"
-            from: root.above ? Theme.u * 6 : -Theme.u * 6
+            target: root.flatChrome ? flatPanel : winSlide
+            property: root.flatChrome ? "_slideY" : "y"
+            from: root.above ? 6 : -6
             to: 0
-            duration: Motion.ms(120)
+            duration: Motion.ms(165)
             easing.type: Easing.OutCubic
+        }
+    }
+    ParallelAnimation {
+        id: closeAnim
+        OpacityAnimator {
+            target: root.flatChrome ? flatPanel : win
+            to: 0
+            duration: Motion.ms(105)
+            easing.type: Easing.InCubic
+        }
+        NumberAnimation {
+            target: root.flatChrome ? flatPanel : winSlide
+            property: root.flatChrome ? "_slideY" : "y"
+            to: root.above ? 4 : -4
+            duration: Motion.ms(105)
+            easing.type: Easing.InCubic
+        }
+        onFinished: {
+            if (root._closing) {
+                root._closing = false;
+                root.hide();
+            }
         }
     }
 
@@ -88,6 +132,7 @@ PopupWindow {
         visible: !root.flatChrome
         width: root.contentWidth
         height: root.implicitHeight - Theme.u * 3
+        transformOrigin: root.above ? Item.Bottom : Item.Top
         title: (Theme.relic || Theme.serp) ? root.plainTitle : root.title
         icon: root.icon
         compact: true
@@ -105,12 +150,17 @@ PopupWindow {
 
     Rectangle {
         id: flatPanel
+        property real _slideY: 0
         visible: root.flatChrome
         anchors.fill: parent
+        transformOrigin: root.above ? Item.Bottom : Item.Top
         color: Theme.menuSurface
         border.color: Theme.menuBorder
         focus: root.flatChrome
         Keys.onEscapePressed: PopupManager.close(root)
+        transform: Translate {
+            y: flatPanel._slideY
+        }
 
         Item {
             id: flatBody

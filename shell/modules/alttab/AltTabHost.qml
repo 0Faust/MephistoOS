@@ -108,26 +108,34 @@ Scope {
             }
             Item {
                 id: stage
+                property real _slideY: Motion.still ? 0 : -8
                 anchors.centerIn: parent
                 width: Math.min(implicitWidth, win.width - Theme.u * 16)
                 height: implicitHeight
                 implicitWidth: viewLoader.item ? viewLoader.item.implicitWidth : 0
                 implicitHeight: viewLoader.item ? viewLoader.item.implicitHeight : 0
-                opacity: 0
-                scale: 0.94
-                Component.onCompleted: {
-                    opacity = 1;
-                    scale = 1;
+                opacity: Motion.still ? 1 : 0
+                transform: Translate {
+                    y: stage._slideY
                 }
-                Behavior on opacity {
-                    NumberAnimation {
-                        duration: Motion.ms(110)
-                    }
-                }
-                Behavior on scale {
-                    NumberAnimation {
+                Component.onCompleted: if (!Motion.still)
+                    stageIn.restart()
+                ParallelAnimation {
+                    id: stageIn
+                    OpacityAnimator {
+                        target: stage
+                        from: 0
+                        to: 1
                         duration: Motion.ms(140)
-                        easing.type: Easing.OutBack
+                        easing.type: Easing.OutCubic
+                    }
+                    NumberAnimation {
+                        target: stage
+                        property: "_slideY"
+                        from: -8
+                        to: 0
+                        duration: Motion.ms(150)
+                        easing.type: Easing.OutCubic
                     }
                 }
                 // a click on the switcher between its cards is not one beside it

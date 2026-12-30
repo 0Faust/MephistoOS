@@ -91,8 +91,12 @@ Singleton {
     function close(popup) {
         if (!popup)
             return;
-        if (popup.visible)
-            popup.visible = false;
+        if (popup.visible) {
+            if (typeof popup.requestClose === "function")
+                popup.requestClose();
+            else
+                popup.visible = false;
+        }
         if (active === popup)
             hidden(popup);
     }

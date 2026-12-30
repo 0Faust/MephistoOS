@@ -27,6 +27,17 @@ Item {
     Loader {
         id: look
         anchors.fill: parent
+        opacity: root.preview || Motion.still ? 1 : 0
+        Component.onCompleted: if (!root.preview && !Motion.still)
+            lockFadeIn.restart()
+        OpacityAnimator {
+            id: lockFadeIn
+            target: look
+            from: 0
+            to: 1
+            duration: Motion.ms(200)
+            easing.type: Easing.OutCubic
+        }
         sourceComponent: Serp.on ? serp
             : root.lockScope.look === "classic" ? classic
             : root.lockScope.look === "2004" ? save

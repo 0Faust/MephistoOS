@@ -79,7 +79,7 @@ Item {
     property real _cpuPrevTotal: 0
     property real _cpuPrevIdle: 0
 
-    readonly property bool hasMedia: !!(Mpris.active && Mpris.title && Mpris.playing)
+    readonly property bool hasMedia: !!(Lyrics.playing && Lyrics.title)
     readonly property bool hasTimer: Timers.items && Timers.items.length > 0
     readonly property string mainMode: mainOverride !== "" ? mainOverride : (hasTimer ? "timer" : hasMedia ? "media" : "term")
 
@@ -488,7 +488,7 @@ Item {
                     maximumLineCount: 2
                     elide: Text.ElideRight
                     color: root.geo.ink
-                    text: Mpris.title || I18n.t("Тишина", "Idle")
+                    text: Lyrics.title || I18n.t("Тишина", "Idle")
                     font {
                         family: Theme.font
                         pixelSize: mainDisplay.narrow ? 11 : 15
@@ -498,10 +498,12 @@ Item {
                 Text {
                     width: parent.width
                     elide: Text.ElideRight
-                    font.family: Theme.font
-                    font.pixelSize: mainDisplay.narrow ? 10 : 12
                     color: root.geo.dim
-                    text: Mpris.artist || I18n.t("Запусти трек", "Play media")
+                    text: Lyrics.artist || I18n.t("Запусти трек", "Play media")
+                    font {
+                        family: Theme.font
+                        pixelSize: mainDisplay.narrow ? 10 : 12
+                    }
                 }
                 Rectangle {
                     width: parent.width
@@ -511,7 +513,7 @@ Item {
                     Rectangle {
                         height: parent.height
                         radius: 2
-                        width: Mpris.length > 0 ? Math.min(parent.width, parent.width * (Mpris.position / Mpris.length)) : 0
+                        width: Lyrics.player && Lyrics.player.length > 0 ? Math.min(parent.width, parent.width * (Lyrics.player.position / Lyrics.player.length)) : 0
                         color: root.geo.accent
                     }
                 }

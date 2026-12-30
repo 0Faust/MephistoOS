@@ -11,7 +11,7 @@ SPage {
         rowKey: "more"
         icon: "layers"
         title: "Виджеты рабочего стола"
-        desc: "Твои виджеты angelOS сами надевают облик Serpantinum; добавить или убрать — в настройках angelOS"
+        desc: "Твои виджеты MephistoOS сами надевают облик Serpantinum; добавить или убрать — в настройках MephistoOS"
         PillButton {
             icon: "external-link"
             label: "Открыть"

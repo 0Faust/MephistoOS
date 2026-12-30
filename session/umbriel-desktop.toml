@@ -314,12 +314,12 @@ snappy = [0.22, 1.0, 0.36, 1.0]
 
 [animation.windows_move]
 enabled = true
-duration_ms = 150
+duration_ms = 170
 curve = "silk"
 
 [animation.windows_resize]
 enabled = true
-duration_ms = 140
+duration_ms = 160
 curve = "silk"
 
 [animation.overview]
@@ -360,21 +360,21 @@ blur_ignore_alpha = 0.05
 enabled = true
 style = "reveal"
 effect = "mephisto_burn"
-duration_ms = 180
-curve = "ease-out-cubic"
+duration_ms = 200
+curve = "silk"
 
 [animation.windows_in]
 enabled = true
 style = "fade"
 effect = "mephisto_win_in"
-duration_ms = 140
-curve = "ease-out-cubic"
+duration_ms = 165
+curve = "silk"
 
 [animation.windows_out]
 enabled = true
 style = "fade"
 effect = "mephisto_win_out"
-duration_ms = 150
+duration_ms = 160
 curve = "ease-in-out-sine"
 
 [input.focus]

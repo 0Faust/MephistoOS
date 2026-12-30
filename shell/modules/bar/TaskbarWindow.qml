@@ -42,12 +42,12 @@ PanelWindow {
         onTriggered: if (win.autoHide && !win.held)
             win.up = false
     }
-    // 0 = shown, 1 = tucked away below the edge (smooth GPU OutQuint)
+    // 0 = shown, 1 = tucked away below the edge (even-velocity OutCubic glide, no 1px creep)
     property real tucked: autoHide && !up ? 1 : 0
     Behavior on tucked {
         NumberAnimation {
-            duration: Motion.ms(win.tucked < 0.5 ? 190 : 240)
-            easing.type: Easing.OutQuint
+            duration: Motion.ms(win.tucked < 0.5 ? 180 : 160)
+            easing.type: Easing.OutCubic
         }
     }
     // the line that stays at the edge while it hides, the pointer finds it there

@@ -50,182 +50,218 @@ Item {
     onHeightChanged: if (screenName)
         Shell.notifyStartButton()
 
-    // 1. Classic: Unified 32-bit Hi-Bit sculpted obsidian & antique-brass keycap with
-    //    4-point arcane star-compass sigil, engraved divider, adaptive Theme.accent LED bar,
-    //    2-frame idle star shimmer, and hover pixel glint sweep.
+    // 1. Classic: Miniature 32-bit Hi-Bit Sony PVM studio CRT terminal unit
+    //    Left bay: convex CRT glass with live glowing phosphor "M_" + blinking cursor + scanline sweep.
+    //    Right bay: recessed brushed-graphite control deck with "Пуск", louvers, and physical power LED.
     Item {
         id: cozyBtn
 
         readonly property bool hovered: cozyMouse.containsMouse
         readonly property bool awake: hovered || root.open
         readonly property bool down: cozyMouse.pressed || root.open
-        property bool shimmer: false
-        readonly property string plateSprite: down ? "classic_start_plate_open.png" : hovered ? "classic_start_plate_hover.png" : "classic_start_plate_idle.png"
-        readonly property string sigilSprite: root.open ? "classic_start_sigil_open.png" : hovered ? "classic_start_sigil_hover.png" : cozyBtn.shimmer ? "classic_start_sigil_idle1.png" : "classic_start_sigil_idle0.png"
+        property bool cursorOn: true
+        readonly property string pvmState: down ? "open" : hovered ? "hover" : "idle"
+        readonly property string pvmSprite: (root.showWord ? "pvm_start_" : "pvm_start_compact_") + pvmState + ".png"
 
         visible: root.cozyStart
         anchors.fill: parent
-        implicitWidth: root.showWord ? Math.max(96, cozyRow.implicitWidth + 20) : 32
-        implicitHeight: 32
+        implicitWidth: root.showWord ? 112 : 36
+        implicitHeight: 34
 
         Accessible.role: Accessible.Button
         Accessible.name: I18n.t("Пуск", "Start")
         Accessible.focusable: true
         Accessible.onPressAction: Shell.toggleStart(root.screenName)
 
-        // Unified 9-slice chamfered obsidian & brass-rivet keycap
-        BorderImage {
+        // Sculpted 32-bit Hi-Bit Sony PVM chassis (1:1 native pixel grid)
+        Image {
             anchors.fill: parent
-            source: cozyBtn.visible ? Qt.resolvedUrl("../../../assets/classic/" + cozyBtn.plateSprite) : ""
-            horizontalTileMode: BorderImage.Stretch
-            verticalTileMode: BorderImage.Stretch
+            source: cozyBtn.visible ? Qt.resolvedUrl("../../../assets/classic/" + cozyBtn.pvmSprite) : ""
+            sourceSize: Qt.size(cozyBtn.implicitWidth, cozyBtn.implicitHeight)
             smooth: false
+            mipmap: false
             asynchronous: true
-            border {
-                left: 8
-                right: 8
-                top: 8
-                bottom: 8
-            }
         }
 
-        // Wallpaper-adaptive Theme.accent glow wash inside the keycap on hover / open
-        Rectangle {
-            visible: cozyBtn.awake
-            color: Qt.alpha(Theme.accent, root.open ? 0.20 : 0.11)
-            anchors {
-                fill: parent
-                margins: 2
-            }
-            border {
-                width: 1
-                color: Qt.alpha(Theme.accent, root.open ? 0.78 : 0.48)
-            }
-        }
+        // Left bay: Living CRT phosphor screen (proportionally aligned to PVM bezel)
+        Item {
+            id: crtScreen
+            x: Math.round(parent.width * 5 / cozyBtn.implicitWidth)
+            y: Math.round(parent.height * 5 / 34)
+            width: Math.round(parent.width * 29 / cozyBtn.implicitWidth)
+            height: Math.round(parent.height * 24 / 34)
 
-        // Crisp 1-pixel-stepped hover glint sweep across the keycap
-        Rectangle {
-            id: cozyGlint
-            visible: !Motion.still && cozyGlintAnim.running
-            y: 3
-            width: 6
-            height: Math.max(0, parent.height - 6)
-            color: Qt.alpha(Theme.hi, 0.22)
-            NumberAnimation {
-                id: cozyGlintAnim
-                target: cozyGlint
-                property: "x"
-                from: 4
-                to: Math.max(4, cozyBtn.width - 10)
-                duration: 280
-                easing.type: Easing.OutCubic
+            // Subtle adaptive Theme.accent phosphor backlight bloom on hover / open
+            Rectangle {
+                visible: cozyBtn.awake
+                radius: 4
+                color: Qt.alpha(Theme.accent, root.open ? 0.28 : 0.14)
+                anchors {
+                    fill: parent
+                    margins: 2
+                }
             }
-        }
 
-        // Recessed bottom status LED bar (adaptive Theme.accent)
-        Rectangle {
-            width: root.open ? Math.max(0, parent.width - 14) : cozyBtn.hovered ? Math.max(0, Math.round((parent.width - 14) * 0.65)) : Math.max(0, Math.round((parent.width - 14) * 0.32))
-            height: 2
-            color: root.open ? Theme.accent : cozyBtn.hovered ? Qt.alpha(Theme.accent, 0.82) : Qt.alpha(Theme.accent, 0.28)
-            anchors {
-                horizontalCenter: parent.horizontalCenter
-                bottom: parent.bottom
-                bottomMargin: 3
-            }
-            Behavior on width {
+            // Crisp CRT scanline sweep on hover
+            Rectangle {
+                id: crtSweep
+                visible: !Motion.still && crtSweepAnim.running
+                x: 2
+                width: parent.width - 4
+                height: 2
+                color: Qt.alpha(Theme.hi, 0.35)
                 NumberAnimation {
-                    duration: Motion.still ? 1 : 140
+                    id: crtSweepAnim
+                    target: crtSweep
+                    property: "y"
+                    from: 2
+                    to: crtScreen.height - 4
+                    duration: 260
                     easing.type: Easing.OutCubic
                 }
             }
+
+            // Glowing phosphor terminal prompt: "M_" (blinking cursor in idle, crisp active block when open)
+            Row {
+                spacing: 1
+                anchors {
+                    centerIn: parent
+                    horizontalCenterOffset: cozyBtn.down ? 1 : 0
+                    verticalCenterOffset: cozyBtn.down ? 1 : 0
+                }
+
+                PxText {
+                    text: "M"
+                    kind: "body"
+                    font.bold: true
+                    color: root.open ? "#fff4c8" : cozyBtn.hovered ? "#ffe296" : "#e5a54b"
+                }
+                Rectangle {
+                    width: 4
+                    height: root.open ? 7 : 2
+                    color: root.open ? Theme.accent : cozyBtn.hovered ? "#ffe296" : "#d98b36"
+                    opacity: root.open || cozyBtn.hovered || cozyBtn.cursorOn ? 1 : 0.18
+                    anchors {
+                        bottom: parent.bottom
+                        bottomMargin: root.open ? 3 : 2
+                    }
+                }
+            }
         }
 
-        // Emblem socket + engraved brass divider + capitalized "Пуск" wordmark
-        Row {
-            id: cozyRow
-            spacing: 6
-            anchors {
-                centerIn: parent
-                horizontalCenterOffset: cozyBtn.down ? 1 : 0
-                verticalCenterOffset: (cozyBtn.down ? 1 : 0) - 1
+        // Right bay: Recessed brushed-graphite control plate label (32-bit hardware silkscreen "ПУСК"/"START")
+        Item {
+            id: labelBay
+            readonly property bool customLabel: !!(Config.bar.startLabel && Config.bar.startLabel !== "MephistoOS" && Config.bar.startLabel !== "angelOS")
+            readonly property string labelLang: I18n.t("ru", "en")
+            readonly property int spriteW: labelLang === "ru" ? 45 : 56
+            readonly property int spriteH: 13
+            visible: root.showWord
+            x: 43
+            y: Math.round(parent.height * 5 / 34)
+            width: 56
+            height: Math.round(parent.height * 24 / 34)
+
+            Image {
+                visible: !labelBay.customLabel
+                width: labelBay.spriteW
+                height: labelBay.spriteH
+                source: visible && cozyBtn.visible ? Qt.resolvedUrl("../../../assets/classic/pvm_label_" + labelBay.labelLang + "_" + cozyBtn.pvmState + ".png") : ""
+                sourceSize: Qt.size(labelBay.spriteW, labelBay.spriteH)
+                smooth: false
+                mipmap: false
+                asynchronous: true
+                anchors {
+                    centerIn: parent
+                    horizontalCenterOffset: cozyBtn.down ? 1 : 0
+                    verticalCenterOffset: cozyBtn.down ? 1 : 0
+                }
             }
 
             Item {
-                anchors.verticalCenter: parent.verticalCenter
-                width: 20
-                height: 20
-
-                // Subtle warm halo behind the star-compass when active
-                Rectangle {
-                    visible: cozyBtn.awake
-                    anchors.centerIn: parent
-                    width: 18
-                    height: 18
-                    radius: 9
-                    color: Qt.alpha(Theme.accent, root.open ? 0.32 : 0.16)
+                visible: labelBay.customLabel
+                width: cozyWord.implicitWidth + 1
+                height: cozyWord.implicitHeight + 1
+                anchors {
+                    centerIn: parent
+                    horizontalCenterOffset: cozyBtn.down ? 1 : 0
+                    verticalCenterOffset: cozyBtn.down ? 1 : 0
                 }
 
-                Image {
-                    anchors.fill: parent
-                    source: cozyBtn.visible ? Qt.resolvedUrl("../../../assets/classic/" + cozyBtn.sigilSprite) : ""
-                    sourceSize: Qt.size(20, 20)
-                    smooth: false
-                    mipmap: false
-                    asynchronous: true
+                Text {
+                    x: 1
+                    y: 1
+                    text: root.labelText.toUpperCase()
+                    color: Theme.edge
+                    renderType: Text.NativeRendering
+                    font {
+                        family: "Departure Mono"
+                        pixelSize: 11
+                        bold: true
+                        letterSpacing: 1
+                    }
                 }
-            }
-
-            // Engraved vertical divider between star-compass and text
-            Rectangle {
-                visible: root.showWord
-                anchors.verticalCenter: parent.verticalCenter
-                width: 2
-                height: 14
-                color: Theme.edge
-                Rectangle {
-                    width: 1
-                    color: cozyBtn.awake ? Qt.alpha(Theme.accent, 0.65) : Qt.alpha(Theme.hi, 0.35)
-                    anchors {
-                        right: parent.right
-                        top: parent.top
-                        bottom: parent.bottom
+                Text {
+                    id: cozyWord
+                    text: root.labelText.toUpperCase()
+                    color: root.open ? "#ffe6a8" : cozyBtn.hovered ? Theme.hi : Theme.text
+                    renderType: Text.NativeRendering
+                    font {
+                        family: "Departure Mono"
+                        pixelSize: 11
+                        bold: true
+                        letterSpacing: 1
                     }
                 }
             }
 
-            Item {
-                visible: root.showWord
-                anchors.verticalCenter: parent.verticalCenter
-                width: cozyWord.implicitWidth + 1
-                height: cozyWord.implicitHeight + 1
-
-                PxText {
-                    x: 1
-                    y: 0
-                    text: root.labelText
-                    kind: "body"
-                    font.bold: true
-                    color: Theme.edge
-                }
-                PxText {
-                    id: cozyWord
-                    y: -1
-                    text: root.labelText
-                    kind: "body"
-                    font.bold: true
-                    color: root.open ? Theme.mix(Theme.text, Theme.accent, 0.38) : cozyBtn.hovered ? Theme.hi : Theme.text
+            // Subtle adaptive Theme.accent phosphor strip at bottom of faceplate when open
+            Rectangle {
+                visible: cozyBtn.awake
+                width: root.open ? parent.width - 8 : Math.round((parent.width - 8) * 0.55)
+                height: 1
+                color: root.open ? Theme.accent : Qt.alpha(Theme.accent, 0.72)
+                anchors {
+                    horizontalCenter: parent.horizontalCenter
+                    bottom: parent.bottom
+                    bottomMargin: 1
                 }
             }
         }
 
-        // Gentle 2-frame idle shimmer for the arcane star-compass
+        // Physical recessed power LED (centered inside the circular PVM LED bezel)
+        Item {
+            visible: root.showWord
+            x: Math.round(parent.width * 104 / 112) - 2
+            y: Math.round(parent.height * 25 / 34) - 2
+            width: 5
+            height: 5
+
+            Rectangle {
+                visible: cozyBtn.awake
+                anchors.centerIn: parent
+                width: 7
+                height: 7
+                radius: 4
+                color: root.open ? Qt.alpha("#5ef29c", 0.38) : Qt.alpha("#ffd470", 0.28)
+            }
+            Rectangle {
+                anchors.centerIn: parent
+                width: 3
+                height: 3
+                radius: 1
+                color: root.open ? "#6ef7a8" : cozyBtn.hovered ? "#ffe184" : (cozyBtn.cursorOn ? "#d68632" : "#7d481a")
+            }
+        }
+
+        // Gentle phosphor terminal cursor blink in idle
         Timer {
-            interval: 1400
+            interval: 850
             repeat: true
             running: cozyBtn.visible && !cozyBtn.awake && !Motion.still && !Shell.locked && !Idle.active
             onRunningChanged: if (!running)
-                cozyBtn.shimmer = false
-            onTriggered: cozyBtn.shimmer = !cozyBtn.shimmer
+                cozyBtn.cursorOn = true
+            onTriggered: cozyBtn.cursorOn = !cozyBtn.cursorOn
         }
 
         MouseArea {
@@ -236,7 +272,7 @@ Item {
             acceptedButtons: Qt.LeftButton | Qt.RightButton
             cursorShape: Qt.PointingHandCursor
             onEntered: if (!Motion.still)
-                cozyGlintAnim.restart()
+                crtSweepAnim.restart()
             onClicked: e => root.handleClick(e.button)
         }
     }
