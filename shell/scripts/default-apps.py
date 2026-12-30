@@ -243,7 +243,7 @@ def open_files(folder):
     path = desktop_file(did) if did else None
     if path:
         os.execvp("gio", ["gio", "launch", str(path), folder])
-    for fm in ("strata", "nautilus", "thunar", "dolphin", "nemo", "pcmanfm-qt", "pcmanfm"):
+    for fm in ("nautilus", "strata", "thunar", "dolphin", "nemo", "pcmanfm-qt", "pcmanfm"):
         if shutil.which(fm):
             os.execvp(fm, [fm, folder])
     os.execvp("xdg-open", ["xdg-open", folder])
