@@ -215,6 +215,11 @@ Singleton {
     property string startScreen: ""          // screen whose Start menu is open
     property string startPrefill: ""         // `angelos startText …`: typed into Start's search when it opens
     property var startButtons: ({})          // screen -> {item, window} of its Start button
+    property int startButtonRev: 0           // bumped when a Start button registers or moves/resizes
+    property double _startClosedAt: 0        // timestamp of last closeStart to prevent press-close + release-reopen bounce
+    function notifyStartButton() {
+        startButtonRev = startButtonRev + 1;
+    }
     function registerStartButton(screen, item, window) {
         const m = Object.assign({}, startButtons);
         m[screen] = {
@@ -222,6 +227,7 @@ Singleton {
             "window": window
         };
         startButtons = m;
+        startButtonRev = startButtonRev + 1;
     }
     function unregisterStartButton(screen, item) {
         if (!startButtons[screen] || startButtons[screen].item !== item)
@@ -229,6 +235,7 @@ Singleton {
         const m = Object.assign({}, startButtons);
         delete m[screen];
         startButtons = m;
+        startButtonRev = startButtonRev + 1;
     }
     // Desktop 10 with the taskbar on the main screen only (Taskbar → «Show taskbar on all
     // displays» off): Start, the search and the action center open on a screen with a taskbar
@@ -334,6 +341,8 @@ Singleton {
     }
     signal dismissStartOverlay
     function closeStart(immediate) {
+        if (startScreen !== "")
+            _startClosedAt = Date.now();
         startScreen = "";
         if (immediate)
             dismissStartOverlay();
@@ -351,10 +360,11 @@ Singleton {
         // (the screen Start opens on: a Meta tap on a screen without a taskbar opens it on the main
         // one, and the next tap there must close it, not open it again)
         screen = barScreen(screen || StartPrefs.screenFor() || (focusedScreen ? focusedScreen.name : ""));
-        if (startScreen === screen)
+        if (startScreen === screen) {
             closeStart();
-        else
+        } else if (Date.now() - _startClosedAt >= 220) {
             openStart(screen);
+        }
     }
 
     // MEPHISTO_SCREENS=HDMI-A-1,... limits the shell to some outputs (dev runs, streaming setups)

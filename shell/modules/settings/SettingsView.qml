@@ -904,8 +904,8 @@ Item {
         id: pxFrame
         visible: !win.hellDress && !win.p5
         anchors.fill: parent
-        anchors.rightMargin: Config.appearance.shadows ? Theme.u * 2 : 0
-        anchors.bottomMargin: Config.appearance.shadows ? Theme.u * 2 : 0
+        anchors.rightMargin: Theme.serp ? 0 : (Config.appearance.shadows ? Theme.u * 2 : 0)
+        anchors.bottomMargin: Theme.serp ? 0 : (Config.appearance.shadows ? Theme.u * 2 : 0)
         // Settings have one look of their own: the desktop skins (Windose, Stream) don't dress it
         skin: ""
         decor: false
@@ -926,6 +926,7 @@ Item {
 
         // resize grip
         PxIcon {
+            visible: !Theme.serp
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             anchors.margins: -Theme.u * 3
@@ -934,6 +935,19 @@ Item {
             MouseArea {
                 anchors.fill: parent
                 anchors.margins: -Theme.u * 3
+                cursorShape: Qt.SizeFDiagCursor
+                onPressed: if (win.hostWindow)
+                    win.hostWindow.startSystemResize(Edges.Bottom | Edges.Right)
+            }
+        }
+        Item {
+            visible: Theme.serp
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            width: 16
+            height: 16
+            MouseArea {
+                anchors.fill: parent
                 cursorShape: Qt.SizeFDiagCursor
                 onPressed: if (win.hostWindow)
                     win.hostWindow.startSystemResize(Edges.Bottom | Edges.Right)

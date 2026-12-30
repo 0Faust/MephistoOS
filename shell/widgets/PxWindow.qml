@@ -173,12 +173,22 @@ Item {
         width: root.width - 2 * x
         height: root.titleHeight
         color: (widgetFrame9Slice.visible || root.serpWin) ? Qt.rgba(0, 0, 0, 0) : root.hell ? (root.active ? Theme.mix(Theme.hellFaceAlt, Theme.hellRim, 0.25) : Theme.hellFace) : root.mephisto ? (root.active ? "#25191b" : "#1c1416") : root.relic ? (root.active ? (Theme.relicDark ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.22) : Theme.title1) : Theme.face) : root.cozy ? Theme.mix(Theme.faceAlt, Theme.accent, root.active ? 0.20 : 0.07) : root.active ? (root.zine ? Theme.title1 : Theme.menuHeader) : Theme.faceAlt
-        // Relic: crimson-to-obsidian (dark) or calm vellum-stone (light); Classic cozy & Serp stay flat
-        gradient: (root.relic && root.active && !widgetFrame9Slice.visible)
-            ? (Theme.relicDark ? relicGrad : relicLightGrad)
-            : (!root.relic && !root.mephisto && !root.hell && !root.zine && !root.cozy && !root.serpWin && root.active && !widgetFrame9Slice.visible)
-                ? classicGrad
-                : null
+        // Dedicated gradient backdrops (avoids Qt6 Rectangle.gradient: null stale-gradient bug when switching skins)
+        Rectangle {
+            visible: root.relic && root.active && !widgetFrame9Slice.visible && Theme.relicDark
+            anchors.fill: parent
+            gradient: relicGrad
+        }
+        Rectangle {
+            visible: root.relic && root.active && !widgetFrame9Slice.visible && !Theme.relicDark
+            anchors.fill: parent
+            gradient: relicLightGrad
+        }
+        Rectangle {
+            visible: !root.relic && !root.mephisto && !root.hell && !root.zine && !root.cozy && !root.serpWin && root.active && !widgetFrame9Slice.visible
+            anchors.fill: parent
+            gradient: classicGrad
+        }
         Rectangle {
             visible: root.serpWin && root.titleRow
             height: 1
@@ -187,8 +197,8 @@ Item {
                 left: parent.left
                 right: parent.right
                 bottom: parent.bottom
-                leftMargin: 10
-                rightMargin: 10
+                leftMargin: 14
+                rightMargin: 14
             }
         }
         // Classic 16-bit ordered Bayer 2x2 dithered titlebar (seamless 0% -> 100% dark fade, zero seams)
@@ -230,7 +240,7 @@ Item {
         }
         // Crisp 1u top accent highlight on active Classic windows (wallpaper-adaptive)
         Rectangle {
-            visible: !root.relic && !root.mephisto && !root.hell && !root.zine && root.active && root.titleRow && !widgetFrame9Slice.visible
+            visible: !root.relic && !root.mephisto && !root.hell && !root.zine && !root.serpWin && root.active && root.titleRow && !widgetFrame9Slice.visible
             height: Math.max(1, Theme.u / 2)
             color: root.cozy ? Theme.mix(Theme.hi, Theme.accent, 0.45) : Theme.accent
             opacity: root.cozy ? 0.9 : 0.85
@@ -298,12 +308,19 @@ Item {
         Row {
             visible: root.titleRow
             anchors.left: parent.left
-            anchors.leftMargin: Theme.u * 3
+            anchors.leftMargin: root.serpWin ? 14 : Theme.u * 3
             anchors.verticalCenter: parent.verticalCenter
-            spacing: Theme.u * 3
+            spacing: root.serpWin ? 8 : Theme.u * 3
 
+            MacIcon {
+                visible: root.serpWin
+                name: root.icon === "gear" ? "settings" : root.icon
+                size: root.compact ? 14 : 16
+                color: Theme.accent
+                anchors.verticalCenter: parent.verticalCenter
+            }
             PxIcon {
-                visible: !root.cozy
+                visible: !root.cozy && !root.serpWin
                 name: root.icon
                 pixel: root.compact ? Math.max(1, Theme.u - 1) : Theme.u
                 anchors.verticalCenter: parent.verticalCenter
@@ -335,12 +352,12 @@ Item {
         Row {
             id: buttons
             anchors.right: parent.right
-            anchors.rightMargin: Theme.u * 2
+            anchors.rightMargin: root.serpWin ? 12 : Theme.u * 2
             anchors.verticalCenter: parent.verticalCenter
-            spacing: Theme.u * 2
+            spacing: root.serpWin ? 6 : Theme.u * 2
 
             Row {
-                visible: root.decor && !root.compact && !root.mephisto
+                visible: root.decor && !root.compact && !root.mephisto && !root.serpWin
                 spacing: Theme.u
                 anchors.verticalCenter: parent.verticalCenter
                 rightPadding: Theme.u * 3
@@ -404,8 +421,61 @@ Item {
                 }
             }
 
+            // Serpantinum Liquid Glass circular window controls
+            Row {
+                visible: root.serpWin && root.titleRow
+                spacing: 6
+                anchors.verticalCenter: parent.verticalCenter
+                Repeater {
+                    model: root.serpWin ? 3 : 0
+                    Item {
+                        id: sb
+                        required property int index
+                        readonly property string btnId: index === 0 ? "min" : index === 1 ? "max" : "close"
+                        readonly property string btnIcon: index === 0 ? "minus" : index === 1 ? "maximize" : "x"
+                        readonly property bool btnShow: index === 0 ? root.minimizable : index === 1 ? root.maximizable : root.closable
+                        visible: btnShow
+                        width: root.compact ? 20 : 24
+                        height: width
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: width / 2
+                            color: sbMouse.containsMouse
+                                ? (sb.btnId === "close" ? Qt.alpha(Theme.danger, 0.85) : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.14))
+                                : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.06)
+                            border {
+                                width: 1
+                                color: sbMouse.containsMouse && sb.btnId === "close"
+                                    ? Qt.alpha(Theme.danger, 0.95)
+                                    : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, sbMouse.containsMouse ? 0.22 : 0.10)
+                            }
+                        }
+                        MacIcon {
+                            anchors.centerIn: parent
+                            name: sb.btnIcon
+                            size: root.compact ? 11 : 13
+                            color: sbMouse.containsMouse && sb.btnId === "close" ? "#ffffff" : Theme.text
+                        }
+                        MouseArea {
+                            id: sbMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                if (sb.btnId === "close")
+                                    root.closeClicked();
+                                else if (sb.btnId === "min")
+                                    root.minimizeClicked();
+                                else
+                                    root.maximizeClicked();
+                            }
+                        }
+                    }
+                }
+            }
+
             Repeater {
-                model: root.cozy ? [] : [
+                model: (root.cozy || root.serpWin) ? [] : [
                     {
                         id: "min",
                         icon: "minimize",
@@ -482,7 +552,7 @@ Item {
 
     // Classic (non-cozy): delicate 1u hairline separating title bar from body
     Rectangle {
-        visible: !root.relic && !root.mephisto && !root.hell && !root.zine && !root.cozy && root.titleRow && root.width >= Theme.u * 40
+        visible: !root.relic && !root.mephisto && !root.hell && !root.zine && !root.cozy && !root.serpWin && root.titleRow && root.width >= Theme.u * 40
         x: bar.x
         y: bar.y + bar.height
         width: bar.width

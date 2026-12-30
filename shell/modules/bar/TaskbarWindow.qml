@@ -227,16 +227,25 @@ PanelWindow {
         }
     }
 
-    // a press anywhere on the bar closes an open Start of this screen (it lets the bar have the
-    // click, StartOverlay's mask; the Start button is not ours then), and the button pressed
-    // does what it does, as in Windows. Above everything and passive: it takes nothing away.
+    // a press anywhere on the bar closes an open Start of this screen (except on the Start button
+    // itself, which toggles Start directly so press-close + release-reopen can never race).
     Item {
         anchors.fill: parent
         z: 1000
         PointHandler {
+            id: barDismiss
             acceptedButtons: Qt.AllButtons
-            onActiveChanged: if (active && Shell.startScreen === win.modelData.name && StartPrefs.of(StartPrefs.look).clickOutside)
-                Shell.closeStart()
+            onActiveChanged: {
+                if (!active || Shell.startScreen !== win.modelData.name || !StartPrefs.of(StartPrefs.look).clickOutside)
+                    return;
+                const reg = Shell.startButtons[win.modelData.name];
+                if (reg && reg.item && reg.window === win) {
+                    const p = reg.item.mapFromItem(win.contentItem, barDismiss.point.position.x, barDismiss.point.position.y);
+                    if (p.x >= 0 && p.y >= 0 && p.x <= reg.item.width && p.y <= reg.item.height)
+                        return;
+                }
+                Shell.closeStart();
+            }
         }
     }
 

@@ -4,8 +4,9 @@ import qs.config
 import qs.services
 import qs.widgets
 
-// The bar's Start button, in the look Settings → Bar → Start → Button picks (bar.startButtonStyle):
-// classic (the bevelled face with the logo) or capsule (an XP-like "start" pill in the accent).
+// The bar's Start button: bespoke hi-bit/gothic/forged looks for Classic, Mephisto, and Relic,
+// plus XP-style capsule and Hell/Zine fallbacks. Syncs geometry to Shell.startButtonRev so
+// StartOverlay's mask and placement always match the button's true bounds.
 Item {
     id: root
 
@@ -13,326 +14,548 @@ Item {
     property bool small: false
     property string screenName: ""
     property var barWindow: null
-    // the hell bar (BarItem binds it): the classic face goes flat, the capsule takes hell's colours
     property bool barInk: false
-    // the bar's grid (BarItem): the emblem stands bare like the icons beside it, the face only
-    // under the pointer or while Start is open
     property bool barGrid: false
 
-    // in hell (Y2K → Angel or demon → Start in hell) the button is hers: the circle's dark
-    // colours and the Hell wordmark, still
     readonly property bool hellish: Angel.demon && !!Config.y2k.hellStart
     readonly property bool capsule: Config.bar.startButtonStyle === "capsule"
     readonly property bool open: Shell.startScreen !== "" && Shell.startScreen === screenName
     readonly property bool relicLook: Theme.relic && !hellish && !barInk
     readonly property bool mephistoLook: Theme.mephisto && !hellish && !barInk
-    readonly property bool cozyStart: !hellish && !barInk && !relicLook && !mephistoLook && !Theme.zine
+    readonly property bool cozyStart: !hellish && !barInk && !Theme.relic && !Theme.mephisto && !Theme.zine
+    readonly property bool showWord: !small && Config.bar.logoText !== false
+    readonly property string labelText: Config.bar.startLabel && Config.bar.startLabel !== "MephistoOS" && Config.bar.startLabel !== "angelOS" ? Config.bar.startLabel : I18n.t("Пуск", "Start")
+    readonly property string lowerLabel: Config.bar.startLabel && Config.bar.startLabel !== "MephistoOS" && Config.bar.startLabel !== "angelOS" ? Config.bar.startLabel : I18n.t("пуск", "start")
 
-    implicitWidth: mephistoLook ? mephistoBtn.implicitWidth : cozyStart ? cozyBtn.implicitWidth : (capsule ? cap.implicitWidth : btn.implicitWidth)
-    implicitHeight: mephistoLook ? mephistoBtn.implicitHeight : cozyStart ? cozyBtn.implicitHeight : btn.implicitHeight
+    function handleClick(button) {
+        if (button === Qt.LeftButton) {
+            Shell.toggleStart(root.screenName);
+        } else if (button === Qt.RightButton) {
+            if (root.open)
+                Shell.closeStart();
+            else
+                Shell.openSettings("bar");
+        }
+    }
 
-    // Classic Hi-Bit circular antique-brass cat porthole medallion + tapered plum-enamel ribbon
+    implicitWidth: mephistoLook ? mephistoBtn.implicitWidth : relicLook ? relicBtn.implicitWidth : cozyStart ? cozyBtn.implicitWidth : capsule ? cap.implicitWidth : btn.implicitWidth
+    implicitHeight: mephistoLook ? mephistoBtn.implicitHeight : relicLook ? relicBtn.implicitHeight : cozyStart ? cozyBtn.implicitHeight : btn.implicitHeight
+
+    onXChanged: if (screenName)
+        Shell.notifyStartButton()
+    onYChanged: if (screenName)
+        Shell.notifyStartButton()
+    onWidthChanged: if (screenName)
+        Shell.notifyStartButton()
+    onHeightChanged: if (screenName)
+        Shell.notifyStartButton()
+
+    // 1. Classic: Unified 32-bit Hi-Bit sculpted obsidian & antique-brass keycap with
+    //    4-point arcane star-compass sigil, engraved divider, adaptive Theme.accent LED bar,
+    //    2-frame idle star shimmer, and hover pixel glint sweep.
     Item {
         id: cozyBtn
-        readonly property bool showWord: !root.small && Config.bar.logoText !== false
-        readonly property string word: Config.bar.startLabel && Config.bar.startLabel !== "MephistoOS" && Config.bar.startLabel !== "angelOS" ? Config.bar.startLabel : I18n.t("пуск", "start")
-        readonly property bool awake: cozyMouse.containsMouse || root.open
+
+        readonly property bool hovered: cozyMouse.containsMouse
+        readonly property bool awake: hovered || root.open
         readonly property bool down: cozyMouse.pressed || root.open
-        property bool breathe: false
-        readonly property string medallionSprite: root.open ? "start_medallion_open.png" : cozyMouse.containsMouse ? "start_medallion_hover.png" : cozyBtn.breathe ? "start_medallion_idle_1.png" : "start_medallion_idle_0.png"
-        readonly property string ribbonSprite: root.open ? "start_ribbon_open.png" : cozyMouse.containsMouse ? "start_ribbon_hover.png" : "start_ribbon_idle.png"
-        readonly property int ribbonWidth: cozyBtn.showWord ? Math.max(78, cozyWord.implicitWidth + 42) : 0
+        property bool shimmer: false
+        readonly property string plateSprite: down ? "classic_start_plate_open.png" : hovered ? "classic_start_plate_hover.png" : "classic_start_plate_idle.png"
+        readonly property string sigilSprite: root.open ? "classic_start_sigil_open.png" : hovered ? "classic_start_sigil_hover.png" : cozyBtn.shimmer ? "classic_start_sigil_idle1.png" : "classic_start_sigil_idle0.png"
 
         visible: root.cozyStart
         anchors.fill: parent
-        implicitWidth: cozyBtn.showWord ? (26 + ribbonWidth) : 38
-        implicitHeight: 30
+        implicitWidth: root.showWord ? Math.max(96, cozyRow.implicitWidth + 20) : 32
+        implicitHeight: 32
 
         Accessible.role: Accessible.Button
         Accessible.name: I18n.t("Пуск", "Start")
         Accessible.focusable: true
         Accessible.onPressAction: Shell.toggleStart(root.screenName)
 
-        // Tapered plum-velvet & brass-filigree ribbon tucking behind the 38x38 circular medallion
-        Item {
-            id: cozyRibbon
-            visible: cozyBtn.showWord
-            x: 26 + (cozyBtn.down ? 1 : 0)
-            y: Math.round((parent.height - height) / 2) + (cozyBtn.down ? 1 : 0)
-            width: cozyBtn.ribbonWidth
-            height: 30
-            z: 1
+        // Unified 9-slice chamfered obsidian & brass-rivet keycap
+        BorderImage {
+            anchors.fill: parent
+            source: cozyBtn.visible ? Qt.resolvedUrl("../../../assets/classic/" + cozyBtn.plateSprite) : ""
+            horizontalTileMode: BorderImage.Stretch
+            verticalTileMode: BorderImage.Stretch
+            smooth: false
+            asynchronous: true
+            border {
+                left: 8
+                right: 8
+                top: 8
+                bottom: 8
+            }
+        }
 
-            BorderImage {
-                anchors.fill: parent
-                source: cozyRibbon.visible ? Qt.resolvedUrl("../../../assets/classic/" + cozyBtn.ribbonSprite) : ""
-                horizontalTileMode: BorderImage.Stretch
-                verticalTileMode: BorderImage.Stretch
-                smooth: false
-                asynchronous: true
-                border {
-                    left: 4
-                    right: 14
-                    top: 4
-                    bottom: 4
+        // Wallpaper-adaptive Theme.accent glow wash inside the keycap on hover / open
+        Rectangle {
+            visible: cozyBtn.awake
+            color: Qt.alpha(Theme.accent, root.open ? 0.20 : 0.11)
+            anchors {
+                fill: parent
+                margins: 2
+            }
+            border {
+                width: 1
+                color: Qt.alpha(Theme.accent, root.open ? 0.78 : 0.48)
+            }
+        }
+
+        // Crisp 1-pixel-stepped hover glint sweep across the keycap
+        Rectangle {
+            id: cozyGlint
+            visible: !Motion.still && cozyGlintAnim.running
+            y: 3
+            width: 6
+            height: Math.max(0, parent.height - 6)
+            color: Qt.alpha(Theme.hi, 0.22)
+            NumberAnimation {
+                id: cozyGlintAnim
+                target: cozyGlint
+                property: "x"
+                from: 4
+                to: Math.max(4, cozyBtn.width - 10)
+                duration: 280
+                easing.type: Easing.OutCubic
+            }
+        }
+
+        // Recessed bottom status LED bar (adaptive Theme.accent)
+        Rectangle {
+            width: root.open ? Math.max(0, parent.width - 14) : cozyBtn.hovered ? Math.max(0, Math.round((parent.width - 14) * 0.65)) : Math.max(0, Math.round((parent.width - 14) * 0.32))
+            height: 2
+            color: root.open ? Theme.accent : cozyBtn.hovered ? Qt.alpha(Theme.accent, 0.82) : Qt.alpha(Theme.accent, 0.28)
+            anchors {
+                horizontalCenter: parent.horizontalCenter
+                bottom: parent.bottom
+                bottomMargin: 3
+            }
+            Behavior on width {
+                NumberAnimation {
+                    duration: Motion.still ? 1 : 140
+                    easing.type: Easing.OutCubic
                 }
             }
-            // Bold title label with crisp 1px dark drop shadow
+        }
+
+        // Emblem socket + engraved brass divider + capitalized "Пуск" wordmark
+        Row {
+            id: cozyRow
+            spacing: 6
+            anchors {
+                centerIn: parent
+                horizontalCenterOffset: cozyBtn.down ? 1 : 0
+                verticalCenterOffset: (cozyBtn.down ? 1 : 0) - 1
+            }
+
             Item {
-                x: 16
+                anchors.verticalCenter: parent.verticalCenter
+                width: 20
+                height: 20
+
+                // Subtle warm halo behind the star-compass when active
+                Rectangle {
+                    visible: cozyBtn.awake
+                    anchors.centerIn: parent
+                    width: 18
+                    height: 18
+                    radius: 9
+                    color: Qt.alpha(Theme.accent, root.open ? 0.32 : 0.16)
+                }
+
+                Image {
+                    anchors.fill: parent
+                    source: cozyBtn.visible ? Qt.resolvedUrl("../../../assets/classic/" + cozyBtn.sigilSprite) : ""
+                    sourceSize: Qt.size(20, 20)
+                    smooth: false
+                    mipmap: false
+                    asynchronous: true
+                }
+            }
+
+            // Engraved vertical divider between star-compass and text
+            Rectangle {
+                visible: root.showWord
+                anchors.verticalCenter: parent.verticalCenter
+                width: 2
+                height: 14
+                color: Theme.edge
+                Rectangle {
+                    width: 1
+                    color: cozyBtn.awake ? Qt.alpha(Theme.accent, 0.65) : Qt.alpha(Theme.hi, 0.35)
+                    anchors {
+                        right: parent.right
+                        top: parent.top
+                        bottom: parent.bottom
+                    }
+                }
+            }
+
+            Item {
+                visible: root.showWord
                 anchors.verticalCenter: parent.verticalCenter
                 width: cozyWord.implicitWidth + 1
                 height: cozyWord.implicitHeight + 1
 
                 PxText {
                     x: 1
-                    y: 1
-                    text: cozyBtn.word
-                    kind: "title"
+                    y: 0
+                    text: root.labelText
+                    kind: "body"
                     font.bold: true
-                    color: "#0b0812"
+                    color: Theme.edge
                 }
                 PxText {
                     id: cozyWord
-                    text: cozyBtn.word
-                    kind: "title"
+                    y: -1
+                    text: root.labelText
+                    kind: "body"
                     font.bold: true
-                    color: root.open ? "#ffe49e" : cozyMouse.containsMouse ? "#fff4dc" : Theme.text
+                    color: root.open ? Theme.mix(Theme.text, Theme.accent, 0.38) : cozyBtn.hovered ? Theme.hi : Theme.text
                 }
             }
         }
 
-        // Sculpted 38x38 circular antique-brass porthole medallion with reactive purple tabby cat
-        Image {
-            x: cozyBtn.down ? 1 : 0
-            y: Math.round((parent.height - height) / 2) + (cozyBtn.down ? 1 : 0)
-            width: 38
-            height: 38
-            z: 2
-            source: cozyBtn.visible ? Qt.resolvedUrl("../../../assets/classic/" + cozyBtn.medallionSprite) : ""
-            sourceSize: Qt.size(38, 38)
-            smooth: false
-            mipmap: false
-            asynchronous: true
-        }
-
-        // Gentle idle breathing bob for the resting studio cat
+        // Gentle 2-frame idle shimmer for the arcane star-compass
         Timer {
-            interval: 1300
+            interval: 1400
             repeat: true
             running: cozyBtn.visible && !cozyBtn.awake && !Motion.still && !Shell.locked && !Idle.active
             onRunningChanged: if (!running)
-                cozyBtn.breathe = false
-            onTriggered: cozyBtn.breathe = !cozyBtn.breathe
+                cozyBtn.shimmer = false
+            onTriggered: cozyBtn.shimmer = !cozyBtn.shimmer
         }
 
         MouseArea {
             id: cozyMouse
+            enabled: cozyBtn.visible
             anchors.fill: parent
             hoverEnabled: true
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
             cursorShape: Qt.PointingHandCursor
-            onClicked: Shell.toggleStart(root.screenName)
+            onEntered: if (!Motion.still)
+                cozyGlintAnim.restart()
+            onClicked: e => root.handleClick(e.button)
         }
     }
 
-    // Dedicated Mephisto v5 Start button: single unified forged-iron socket (9-slice BorderImage)
-    // with 36x36 horned mask at native 1:1 pixel grid and recessed forged label.
+    // 2. Mephisto: Unified forged-obsidian plate (9-slice BorderImage) + horned mask + ember bar
     Item {
         id: mephistoBtn
+
+        readonly property real ps: Theme.artScaleV5(Screen.devicePixelRatio)
+        readonly property bool down: mephistoMouse.pressed || root.open
+        readonly property bool hovered: mephistoMouse.containsMouse
+        readonly property int socketH: Theme.snapPx(30 * ps, Screen.devicePixelRatio)
+        readonly property int maskSz: Theme.snapPx(22 * ps, Screen.devicePixelRatio)
+
         visible: root.mephistoLook
         anchors.fill: parent
+        implicitWidth: Math.max(Theme.snapPx(36 * ps, Screen.devicePixelRatio), mephistoRow.implicitWidth + 16)
+        implicitHeight: socketH
 
         Accessible.role: Accessible.Button
         Accessible.name: I18n.t("Пуск", "Start")
         Accessible.focusable: true
         Accessible.onPressAction: Shell.toggleStart(root.screenName)
 
-        readonly property real ps: Theme.artScaleV5(Screen.devicePixelRatio)
-        readonly property bool down: mephistoMouse.pressed || root.open
-        readonly property bool hovered: mephistoMouse.containsMouse
-        readonly property bool showWord: !root.small && Config.bar.logoText !== false
-        readonly property int socketH: Theme.snapPx(30 * ps, Screen.devicePixelRatio)
-        readonly property int maskSz: Theme.snapPx(24 * ps, Screen.devicePixelRatio)
-        readonly property int baseW: Theme.snapPx(36 * ps, Screen.devicePixelRatio)
-
-        implicitWidth: showWord ? (baseW + mephistoWord.implicitWidth + 16) : baseW
-        implicitHeight: socketH
-
-        // Unified forged-iron plate with corner rivets and bevelled socket
         BorderImage {
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.left: parent.left
+            anchors {
+                verticalCenter: parent.verticalCenter
+                left: parent.left
+            }
             width: parent.width
             height: mephistoBtn.socketH
-            source: root.mephistoLook ? Qt.resolvedUrl("../../../assets/mephisto/mask_socket.png") : ""
-            border.left: 8
-            border.right: 8
-            border.top: 8
-            border.bottom: 8
+            source: mephistoBtn.visible ? Qt.resolvedUrl("../../../assets/mephisto/mask_socket.png") : ""
             horizontalTileMode: BorderImage.Stretch
             verticalTileMode: BorderImage.Stretch
             smooth: false
+            border {
+                left: 8
+                right: 8
+                top: 8
+                bottom: 8
+            }
         }
 
-        // Subtle heated inner rim on hover / open
+        // Heated ember inner rim on hover / open
         Rectangle {
             visible: mephistoBtn.down || mephistoBtn.hovered
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.left: parent.left
-            anchors.leftMargin: 2
+            anchors {
+                verticalCenter: parent.verticalCenter
+                left: parent.left
+                leftMargin: 2
+            }
             width: Math.max(0, parent.width - 4)
             height: Math.max(0, mephistoBtn.socketH - 4)
-            color: mephistoBtn.down ? Qt.alpha(Theme.accent, 0.16) : Qt.alpha(Theme.accent, 0.08)
-            border.width: 1
-            border.color: mephistoBtn.down ? Theme.accent : Qt.alpha(Theme.accent, 0.72)
+            color: mephistoBtn.down ? Qt.alpha(Theme.accent, 0.22) : Qt.alpha(Theme.accent, 0.10)
+            border {
+                width: 1
+                color: mephistoBtn.down ? Theme.accent : Qt.alpha(Theme.accent, 0.72)
+            }
+        }
+
+        // Glowing ember accent bar along bottom inner edge
+        Rectangle {
+            visible: mephistoBtn.down || mephistoBtn.hovered
+            width: mephistoBtn.down ? Math.max(0, parent.width - 10) : Math.max(0, Math.round((parent.width - 10) * 0.65))
+            height: 2
+            color: Theme.accent
+            anchors {
+                horizontalCenter: parent.horizontalCenter
+                bottom: parent.bottom
+                bottomMargin: 2
+            }
         }
 
         Row {
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.left: parent.left
-            anchors.leftMargin: 6
-            spacing: 5
+            id: mephistoRow
+            spacing: 6
+            anchors {
+                centerIn: parent
+                horizontalCenterOffset: mephistoBtn.down ? 1 : 0
+                verticalCenterOffset: mephistoBtn.down ? 1 : 0
+            }
 
             Image {
                 anchors.verticalCenter: parent.verticalCenter
                 width: mephistoBtn.maskSz
                 height: mephistoBtn.maskSz
-                source: root.mephistoLook ? Qt.resolvedUrl("../../../assets/mephisto/start_mask_24.png") : ""
+                source: mephistoBtn.visible ? Qt.resolvedUrl("../../../assets/mephisto/start_mask_24.png") : ""
+                sourceSize: Qt.size(mephistoBtn.maskSz, mephistoBtn.maskSz)
                 smooth: false
                 mipmap: false
             }
 
             // Engraved vertical seam between mask and label
             Rectangle {
-                visible: mephistoBtn.showWord
+                visible: root.showWord
                 anchors.verticalCenter: parent.verticalCenter
                 width: 2
-                height: 16
-                color: "#090607"
+                height: 15
+                color: Theme.edge
                 Rectangle {
-                    anchors.right: parent.right
-                    anchors.top: parent.top
-                    anchors.bottom: parent.bottom
+                    anchors {
+                        right: parent.right
+                        top: parent.top
+                        bottom: parent.bottom
+                    }
                     width: 1
-                    color: "#3d2a28"
+                    color: Theme.hi
                 }
             }
 
             Item {
-                visible: mephistoBtn.showWord
+                visible: root.showWord
                 anchors.verticalCenter: parent.verticalCenter
                 width: mephistoWord.implicitWidth + 2
                 height: mephistoWord.implicitHeight + 2
 
                 PxText {
-                    x: 1 + (mephistoBtn.down ? 1 : 0)
-                    y: 1 + (mephistoBtn.down ? 1 : 0)
-                    kind: "title"
-                    color: "#080405"
-                    text: mephistoWord.text
+                    x: 1
+                    y: 0
+                    kind: "body"
+                    font.bold: true
+                    color: Theme.edge
+                    text: root.labelText
                 }
                 PxText {
                     id: mephistoWord
-                    x: mephistoBtn.down ? 1 : 0
-                    y: mephistoBtn.down ? 1 : 0
-                    kind: "title"
-                    color: mephistoBtn.down || mephistoBtn.hovered ? "#ffcf9e" : "#e8dfd6"
-                    text: I18n.t("Пуск", "Start")
+                    y: -1
+                    kind: "body"
+                    font.bold: true
+                    color: mephistoBtn.down || mephistoBtn.hovered ? Theme.mix(Theme.text, Theme.accent, 0.35) : Theme.text
+                    text: root.labelText
                 }
             }
         }
 
         MouseArea {
             id: mephistoMouse
-            enabled: root.mephistoLook
+            enabled: mephistoBtn.visible
             anchors.fill: parent
             hoverEnabled: true
             acceptedButtons: Qt.LeftButton | Qt.RightButton
             cursorShape: Qt.PointingHandCursor
-            onClicked: e => {
-                if (e.button === Qt.LeftButton)
-                    Shell.toggleStart(root.screenName);
-            }
+            onClicked: e => root.handleClick(e.button)
         }
     }
 
+    // 3. Relic: Gothic crimson-and-brass reliquary plate with gilded rivets and animated RelicCross
+    Item {
+        id: relicBtn
+
+        readonly property int u: Theme.u
+        readonly property bool down: relicMouse.pressed || root.open
+        readonly property bool hovered: relicMouse.containsMouse
+
+        visible: root.relicLook
+        anchors.fill: parent
+        implicitWidth: Math.max(u * 18, relicRow.implicitWidth + u * 8)
+        implicitHeight: Math.max(u * 15, relicRow.implicitHeight + u * 4)
+
+        Accessible.role: Accessible.Button
+        Accessible.name: I18n.t("Пуск", "Start")
+        Accessible.focusable: true
+        Accessible.onPressAction: Shell.toggleStart(root.screenName)
+
+        // Outer dark forged rim + crimson reliquary face
+        Rectangle {
+            anchors.fill: parent
+            color: relicBtn.down ? Theme.mix(Theme.relicCrimson, Theme.edge, 0.35) : relicBtn.hovered ? Theme.mix(Theme.relicCrimson, Theme.relicGold, 0.14) : Theme.mix(Theme.face, Theme.relicCrimson, 0.72)
+            border {
+                width: relicBtn.u
+                color: relicBtn.down || relicBtn.hovered ? Theme.relicGold : Theme.edge
+            }
+        }
+
+        // Inner gilded bevel frame
+        Rectangle {
+            color: Qt.rgba(0, 0, 0, 0)
+            anchors {
+                fill: parent
+                margins: relicBtn.u
+            }
+            border {
+                width: relicBtn.u
+                color: relicBtn.down ? Theme.mix(Theme.relicCrimson, Theme.edge, 0.6) : relicBtn.hovered ? Theme.mix(Theme.relicGold, Theme.hi, 0.35) : Qt.alpha(Theme.relicGold, 0.62)
+            }
+        }
+
+        // 4 corner brass studs
+        Rectangle {
+            x: relicBtn.u * 2
+            y: relicBtn.u * 2
+            width: relicBtn.u
+            height: relicBtn.u
+            color: Theme.relicGold
+        }
+        Rectangle {
+            y: relicBtn.u * 2
+            width: relicBtn.u
+            height: relicBtn.u
+            color: Theme.relicGold
+            anchors {
+                right: parent.right
+                rightMargin: relicBtn.u * 2
+            }
+        }
+        Rectangle {
+            x: relicBtn.u * 2
+            width: relicBtn.u
+            height: relicBtn.u
+            color: Theme.relicGold
+            anchors {
+                bottom: parent.bottom
+                bottomMargin: relicBtn.u * 2
+            }
+        }
+        Rectangle {
+            width: relicBtn.u
+            height: relicBtn.u
+            color: Theme.relicGold
+            anchors {
+                right: parent.right
+                rightMargin: relicBtn.u * 2
+                bottom: parent.bottom
+                bottomMargin: relicBtn.u * 2
+            }
+        }
+
+        Row {
+            id: relicRow
+            spacing: relicBtn.u * 2
+            anchors {
+                centerIn: parent
+                horizontalCenterOffset: relicBtn.down ? relicBtn.u : 0
+                verticalCenterOffset: relicBtn.down ? relicBtn.u : 0
+            }
+
+            RelicCross {
+                anchors.verticalCenter: parent.verticalCenter
+                pixel: Math.max(1, Math.floor(relicBtn.u * 0.55))
+                animated: relicBtn.down || relicBtn.hovered
+                gilt: relicBtn.down || relicBtn.hovered ? Theme.mix(Theme.relicGold, Theme.hi, 0.45) : Theme.relicGold
+                shade: Theme.edge
+            }
+
+            Item {
+                visible: root.showWord
+                anchors.verticalCenter: parent.verticalCenter
+                width: relicWord.implicitWidth + relicBtn.u
+                height: relicWord.implicitHeight + relicBtn.u
+
+                PxText {
+                    x: relicBtn.u
+                    y: 0
+                    kind: "body"
+                    font.bold: true
+                    color: Theme.edge
+                    text: root.labelText
+                }
+                PxText {
+                    id: relicWord
+                    y: -1
+                    kind: "body"
+                    font.bold: true
+                    color: relicBtn.down || relicBtn.hovered ? Theme.mix(Theme.relicGold, Theme.hi, 0.55) : Theme.text
+                    text: root.labelText
+                }
+            }
+        }
+
+        MouseArea {
+            id: relicMouse
+            enabled: relicBtn.visible
+            anchors.fill: parent
+            hoverEnabled: true
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            cursorShape: Qt.PointingHandCursor
+            onClicked: e => root.handleClick(e.button)
+        }
+    }
+
+    // 4. Fallback classic bevelled button (Hell, Zine, barInk)
     PxButton {
         id: btn
-        visible: !root.capsule && !root.mephistoLook && !root.cozyStart
+        visible: !root.capsule && !root.mephistoLook && !root.relicLook && !root.cozyStart
         anchors.fill: parent
-        // screen readers (widgets/A11y.js): what this icon is
         Accessible.name: I18n.t("Пуск", "Start")
         text: ""
         icon: ""
         hell: root.hellish
         barInk: root.barInk
-        flat: root.barGrid && !root.relicLook
-        // pushed in (or Start open): a darker face, not the accent tint the logo's own colours vanish into
-        downColor: root.relicLook ? Theme.mix(Theme.face, Theme.relicCrimson, 0.55) : Theme.mix(Theme.face, Theme.lo, Theme.dark ? 0.6 : 0.45)
-        accent: root.relicLook && root.open
-        implicitWidth: (root.mephistoLook ? (root.small ? 44 : 44 + wordClassic.implicitWidth + 14) : logo.implicitWidth) + (root.mephistoLook ? 0 : Theme.u * 8)
-        implicitHeight: root.mephistoLook ? Math.max(Theme.u * 15, 36) : Math.max(Theme.u * 15, logo.implicitHeight + Theme.u * 3)
+        flat: root.barGrid
+        downColor: Theme.mix(Theme.face, Theme.lo, Theme.dark ? 0.6 : 0.45)
+        implicitWidth: logo.implicitWidth + Theme.u * 8
+        implicitHeight: Math.max(Theme.u * 15, logo.implicitHeight + Theme.u * 3)
+        kind: root.small ? "body" : "title"
+        checked: root.open
+        compact: root.small
+
         AngelLogo {
             id: logo
-            visible: !root.mephistoLook
             anchors.centerIn: parent
             anchors.horizontalCenterOffset: btn.down ? Theme.u : 0
             anchors.verticalCenterOffset: btn.down ? Theme.u : 0
-            // Settings → Bar → Logo → "Wordmark on the Start button": off leaves the emblem
-            emblemOnly: root.small || Config.bar.logoText === false
+            emblemOnly: !root.showWord
             emblemName: emblemNames.includes(Config.bar.logoEmblem) ? Config.bar.logoEmblem : "sigil"
             horns: Angel.demon || Story.marked
             hell: root.hellish || root.barInk
         }
-        Row {
-            visible: root.mephistoLook
-            anchors.centerIn: parent
-            anchors.horizontalCenterOffset: btn.down ? Theme.u : 0
-            anchors.verticalCenterOffset: btn.down ? Theme.u : 0
-            spacing: 4
-            Item {
-                anchors.verticalCenter: parent.verticalCenter
-                readonly property real ps: Theme.artScaleV5(Screen.devicePixelRatio)
-                width: Theme.snapPx(44 * ps, Screen.devicePixelRatio)
-                height: Theme.snapPx(36 * ps, Screen.devicePixelRatio)
-                Image {
-                    anchors.fill: parent
-                    source: root.mephistoLook ? Qt.resolvedUrl("../../../assets/mephisto/mask_socket.png") : ""
-                    smooth: false
-                    mipmap: false
-                }
-                Image {
-                    anchors.centerIn: parent
-                    width: Theme.snapPx(36 * parent.ps, Screen.devicePixelRatio)
-                    height: Theme.snapPx(36 * parent.ps, Screen.devicePixelRatio)
-                    source: root.mephistoLook ? Qt.resolvedUrl("../../../assets/mephisto/start_mask.png") : ""
-                    smooth: false
-                    mipmap: false
-                    fillMode: Image.PreserveAspectFit
-                }
-            }
-            PxText {
-                id: wordClassic
-                visible: !root.small && Config.bar.logoText !== false
-                anchors.verticalCenter: parent.verticalCenter
-                kind: "title"
-                color: Theme.text
-                text: I18n.t("пуск", "start")
-            }
-        }
-        kind: root.small ? "body" : "title"
-        checked: root.open
-        compact: root.small
+
         onClicked: Shell.toggleStart(root.screenName)
+        onRightClicked: root.handleClick(Qt.RightButton)
     }
 
-    // The capsule: a square left end, a stepped round right end, a one-pixel outline, a light
-    // bevel top-left and a dark one bottom-right, the face in whole-pixel bands (no smooth
-    // gradients). Drawn row by row so every edge lands on the art-pixel grid.
+    // 5. XP-style pixel capsule (fallback when hell/zine/barInk + capsule)
     Item {
         id: cap
-        visible: root.capsule && !root.mephistoLook && !root.cozyStart
+        visible: root.capsule && !root.mephistoLook && !root.relicLook && !root.cozyStart
         anchors.fill: parent
+        implicitWidth: u * 3 + content.implicitWidth + u * (3 + maxInset)
 
         Accessible.role: Accessible.Button
         Accessible.name: I18n.t("Пуск", "Start")
@@ -342,24 +565,21 @@ Item {
         readonly property int u: Theme.u
         readonly property bool down: mouse.pressed || root.open
         readonly property bool hell: root.hellish || root.barInk
-        readonly property bool relic: root.relicLook
-        readonly property bool mephisto: root.mephistoLook
+        readonly property bool relic: Theme.relic && !hell
+        readonly property bool mephisto: Theme.mephisto && !hell
         readonly property bool cozy: !hell && !mephisto && !relic && !Theme.zine
-        // a label of the user's own (bar.startLabel, e.g. hell's "hellOS") replaces "start"
-        readonly property string label: Config.bar.startLabel && Config.bar.startLabel !== "MephistoOS" && Config.bar.startLabel !== "angelOS" ? Config.bar.startLabel : I18n.t("пуск", "start")
-        readonly property color base: hell ? (down ? Theme.mix(Theme.hellFace, Theme.hellBlood, 0.45) : mouse.containsMouse ? Theme.mix(Theme.hellBlood, Theme.hellEmber, 0.2) : Theme.hellBlood) : mephisto ? (down ? Theme.sunken : mouse.containsMouse ? Theme.hi : Theme.faceAlt) : relic ? (down ? "#6b101d" : mouse.containsMouse ? "#bd2435" : Theme.relicCrimson) : cozy ? (down ? Theme.mix(Theme.faceAlt, Theme.accent, 0.38) : mouse.containsMouse ? Theme.mix(Theme.faceAlt, Theme.accent, 0.24) : Theme.mix(Theme.face, Theme.accent, 0.14)) : down ? Theme.mix(Theme.accent, "#000000", 0.22) : mouse.containsMouse ? Theme.mix(Theme.accent, "#ffffff", 0.12) : Theme.accent
-        readonly property color edge: hell ? Theme.hellEdge : mephisto ? (down || mouse.containsMouse ? Theme.accent : Theme.edge) : relic ? "#090406" : cozy ? (down || mouse.containsMouse ? Theme.mix(Theme.edge, Theme.accent, 0.55) : Theme.edge) : Theme.edge
-        readonly property color hi: relic ? (mouse.containsMouse || down ? "#ffe39e" : Theme.relicGold) : cozy ? Theme.mix(Theme.hi, Theme.accent, down || mouse.containsMouse ? 0.55 : 0.25) : Theme.mix(base, "#ffffff", 0.5)
-        readonly property color lo: relic ? "#2b060d" : cozy ? Theme.edge : Theme.mix(base, "#000000", 0.45)
-        readonly property int cols: Math.floor(width / u)
-        readonly property int rows: Math.floor(height / u)
-        // the right end's step per row: a circle squashed to 0.8 of the half-height
+        readonly property color base: hell ? (down ? Theme.mix(Theme.hellFace, Theme.hellBlood, 0.45) : mouse.containsMouse ? Theme.mix(Theme.hellBlood, Theme.hellEmber, 0.2) : Theme.hellBlood) : mephisto ? (down ? Theme.sunken : mouse.containsMouse ? Theme.hi : Theme.faceAlt) : relic ? (down ? Theme.mix(Theme.relicCrimson, Theme.edge, 0.4) : mouse.containsMouse ? Theme.mix(Theme.relicCrimson, Theme.relicGold, 0.22) : Theme.relicCrimson) : cozy ? (down ? Theme.mix(Theme.faceAlt, Theme.accent, 0.38) : mouse.containsMouse ? Theme.mix(Theme.faceAlt, Theme.accent, 0.24) : Theme.mix(Theme.face, Theme.accent, 0.14)) : down ? Theme.mix(Theme.accent, Theme.edge, 0.22) : mouse.containsMouse ? Theme.mix(Theme.accent, Theme.hi, 0.12) : Theme.accent
+        readonly property color edge: hell ? Theme.hellEdge : mephisto ? (down || mouse.containsMouse ? Theme.accent : Theme.edge) : relic ? Theme.edge : cozy ? (down || mouse.containsMouse ? Theme.mix(Theme.edge, Theme.accent, 0.55) : Theme.edge) : Theme.edge
+        readonly property color hi: relic ? (mouse.containsMouse || down ? Theme.mix(Theme.relicGold, Theme.hi, 0.4) : Theme.relicGold) : cozy ? Theme.mix(Theme.hi, Theme.accent, down || mouse.containsMouse ? 0.55 : 0.25) : Theme.mix(base, Theme.hi, 0.5)
+        readonly property color lo: relic ? Theme.mix(Theme.relicCrimson, Theme.edge, 0.65) : cozy ? Theme.edge : Theme.mix(base, Theme.edge, 0.45)
+        readonly property int cols: Math.max(1, Math.floor(width / u))
+        readonly property int rows: Math.max(1, Math.floor(height / u))
         readonly property int maxInset: inset(0)
         function inset(r) {
-            const R = rows / 2, d = Math.abs(r - (rows - 1) / 2);
+            const R = rows / 2;
+            const d = Math.abs(r - (rows - 1) / 2);
             return Math.round(0.8 * (R - Math.sqrt(Math.max(0, R * R - d * d))));
         }
-        // right ends, in art pixels: the outline, the bevel inside it, the face inside that
         function outer(r) {
             return r < 0 || r >= rows ? 0 : cols - inset(r);
         }
@@ -369,18 +589,15 @@ Item {
         function face(r) {
             return Math.min(inner(r - 1), inner(r), inner(r + 1)) - 1;
         }
-        // stepped gloss: a lit top band, a softer one, the accent, a darker foot
         function band(r) {
             const t = (r - 2) / Math.max(1, rows - 5);
             if (relic)
-                return t < 0.18 ? Theme.mix(base, "#f0c46c", 0.28) : t < 0.48 ? Theme.mix(base, "#ffffff", 0.12) : t < 0.82 ? base : Theme.mix(base, "#090406", 0.34);
-            return t < 0.15 ? Theme.mix(base, "#ffffff", 0.32) : t < 0.45 ? Theme.mix(base, "#ffffff", 0.16) : t < 0.8 ? base : Theme.mix(base, "#000000", 0.18);
+                return t < 0.18 ? Theme.mix(base, Theme.relicGold, 0.28) : t < 0.48 ? Theme.mix(base, Theme.hi, 0.12) : t < 0.82 ? base : Theme.mix(base, Theme.edge, 0.34);
+            return t < 0.15 ? Theme.mix(base, Theme.hi, 0.32) : t < 0.45 ? Theme.mix(base, Theme.hi, 0.16) : t < 0.8 ? base : Theme.mix(base, Theme.edge, 0.18);
         }
 
-        implicitWidth: u * 3 + content.implicitWidth + u * (3 + inset(0))
-
         Repeater {
-            model: cap.rows
+            model: cap.visible ? cap.rows : 0
             Item {
                 id: line
                 required property int index
@@ -392,7 +609,6 @@ Item {
                     height: cap.u
                     color: cap.edge
                 }
-                // the bevel: lo everywhere, hi over it short of the right end and the bottom row
                 Rectangle {
                     visible: line.index > 0 && line.index < cap.rows - 1
                     x: cap.u
@@ -419,70 +635,55 @@ Item {
 
         Row {
             id: content
-            // emblem only (a side or compact bar): centred in the straight part
             x: (root.small ? Math.max(1, Math.floor((cap.width - width) / cap.u / 2) - Math.floor(cap.maxInset / 2)) * cap.u : cap.u * 3) + (cap.down ? cap.u : 0)
             y: Math.floor((cap.height - height) / 2 / cap.u) * cap.u + (cap.down ? cap.u : 0)
             spacing: cap.u * 2
+
             AngelLogo {
                 visible: !cap.relic && !cap.mephisto
                 anchors.verticalCenter: parent.verticalCenter
                 emblemOnly: true
                 hell: cap.hell
             }
-            Item {
+            Image {
                 visible: cap.mephisto
                 anchors.verticalCenter: parent.verticalCenter
-                readonly property real ps: Theme.artScaleV5(Screen.devicePixelRatio)
-                width: Theme.snapPx(34 * ps, Screen.devicePixelRatio)
-                height: Theme.snapPx(30 * ps, Screen.devicePixelRatio)
-                Image {
-                    anchors.fill: parent
-                    source: cap.mephisto ? Qt.resolvedUrl("../../../assets/mephisto/mask_socket.png") : ""
-                    smooth: false
-                    mipmap: false
-                    fillMode: Image.PreserveAspectFit
-                }
-                Image {
-                    anchors.centerIn: parent
-                    width: Theme.snapPx(28 * parent.ps, Screen.devicePixelRatio)
-                    height: Theme.snapPx(28 * parent.ps, Screen.devicePixelRatio)
-                    source: cap.mephisto ? Qt.resolvedUrl("../../../assets/mephisto/start_mask.png") : ""
-                    smooth: false
-                    mipmap: false
-                    fillMode: Image.PreserveAspectFit
-                }
+                width: 22
+                height: 22
+                source: cap.visible && cap.mephisto ? Qt.resolvedUrl("../../../assets/mephisto/start_mask_24.png") : ""
+                sourceSize: Qt.size(22, 22)
+                smooth: false
+                mipmap: false
             }
             RelicCross {
                 visible: cap.relic
                 anchors.verticalCenter: parent.verticalCenter
                 pixel: Math.max(1, Math.floor(cap.u * 0.5))
                 animated: cap.down || mouse.containsMouse
-                gilt: cap.down || mouse.containsMouse ? "#ffe39e" : Theme.relicGold
-                shade: "#3a0710"
+                gilt: cap.down || mouse.containsMouse ? Theme.mix(Theme.relicGold, Theme.hi, 0.45) : Theme.relicGold
+                shade: Theme.edge
             }
             Item {
-                visible: !root.small
+                visible: root.showWord
                 anchors.verticalCenter: parent.verticalCenter
                 width: word.implicitWidth + cap.u
                 height: word.implicitHeight + cap.u
-                // a hard one-pixel drop so the word reads on every band
                 PxText {
                     x: cap.u
                     y: cap.u
                     text: word.text
                     kind: word.kind
-                    color: cap.relic ? "#140407" : cap.lo
+                    color: cap.relic ? Theme.edge : cap.lo
                 }
                 PxText {
                     id: word
-                    text: cap.label
+                    text: root.lowerLabel
                     kind: "title"
-                    color: cap.hell ? Theme.hellText : cap.mephisto || cap.cozy ? Theme.text : cap.relic ? (mouse.containsMouse || cap.down ? "#ffe39e" : "#faecc8") : Theme.selectText
+                    color: cap.hell ? Theme.hellText : cap.mephisto || cap.cozy ? Theme.text : cap.relic ? (mouse.containsMouse || cap.down ? Theme.mix(Theme.relicGold, Theme.hi, 0.45) : Theme.text) : Theme.selectText
                 }
             }
         }
 
-        // Crisp pixel hover glint sweep across the Classic Start capsule (no clip needed)
         Rectangle {
             id: capGlint
             visible: !cap.hell && !cap.mephisto && !Motion.still && glintAnim.running
@@ -490,8 +691,7 @@ Item {
             height: Math.max(0, cap.height - cap.u * 4)
             y: cap.u * 2
             x: cap.u * 2
-            color: "#ffffff"
-            opacity: 0.24
+            color: Qt.alpha(Theme.hi, 0.28)
             NumberAnimation {
                 id: glintAnim
                 target: capGlint
@@ -505,22 +705,17 @@ Item {
 
         MouseArea {
             id: mouse
-            enabled: root.capsule
+            enabled: cap.visible
             anchors.fill: parent
             hoverEnabled: true
-            // right clicks are taken (and dropped) as on the classic button
             acceptedButtons: Qt.LeftButton | Qt.RightButton
             cursorShape: Qt.PointingHandCursor
             onEntered: if (!Motion.still)
                 glintAnim.restart()
-            onClicked: e => {
-                if (e.button === Qt.LeftButton)
-                    Shell.toggleStart(root.screenName);
-            }
+            onClicked: e => root.handleClick(e.button)
         }
     }
 
-    // the Start overlay opens right above/below this button
     Component.onCompleted: if (screenName && barWindow)
         Shell.registerStartButton(screenName, root, barWindow)
     Component.onDestruction: Shell.unregisterStartButton(screenName, root)

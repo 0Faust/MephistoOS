@@ -176,31 +176,75 @@ PanelWindow {
 
             SButton {
                 id: startBtn
+                readonly property bool showWord: !win.vertical && Config.bar.logoText !== false
+                readonly property string startWord: Config.bar.startLabel && Config.bar.startLabel !== "MephistoOS" && Config.bar.startLabel !== "angelOS" ? Config.bar.startLabel : I18n.t("Пуск", "Start")
                 anchors.verticalCenter: parent.verticalCenter
                 active: Shell.startScreen === win.screenName
+                radius: Math.min(Serp.radius, height / 2)
+                padH: 0
+                onXChanged: Shell.notifyStartButton()
+                onWidthChanged: Shell.notifyStartButton()
+
                 Rectangle {
-                    z: -1
-                    radius: Math.min(Serp.radius, parent.height / 2)
-                    color: Qt.alpha(Serp.accent, startBtn.active ? 0.26 : startBtn.hovered ? 0.20 : 0.12)
-                    border.width: 1
-                    border.color: Qt.alpha(Serp.accent, startBtn.active ? 0.62 : 0.32)
-                    anchors {
-                        fill: parent
-                        margins: 1
+                    implicitWidth: startBtn.showWord ? startRow.implicitWidth + Serp.px(16) : Serp.px(26)
+                    implicitHeight: Serp.px(24)
+                    radius: height / 2
+                    color: Qt.alpha(Serp.accent, startBtn.active ? 0.30 : startBtn.hovered ? 0.22 : 0.13)
+                    border {
+                        width: 1
+                        color: Qt.alpha(Serp.accent, startBtn.active ? 0.72 : startBtn.hovered ? 0.50 : 0.30)
                     }
                     Behavior on color {
                         ColorAnimation {
                             duration: Serp.quick
                         }
                     }
+                    // Liquid Glass top specular edge
+                    Rectangle {
+                        height: 1
+                        radius: 1
+                        color: Qt.alpha("#ffffff", startBtn.active ? 0.36 : 0.22)
+                        anchors {
+                            top: parent.top
+                            left: parent.left
+                            right: parent.right
+                            topMargin: 1
+                            leftMargin: Serp.px(8)
+                            rightMargin: Serp.px(8)
+                        }
+                    }
+                    Row {
+                        id: startRow
+                        anchors.centerIn: parent
+                        spacing: Serp.px(5)
+                        SIcon {
+                            anchors.verticalCenter: parent.verticalCenter
+                            name: "layout-grid"
+                            size: Serp.px(14)
+                            color: startBtn.active || startBtn.hovered ? Serp.text : Serp.accent
+                        }
+                        SText {
+                            visible: startBtn.showWord
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: startBtn.startWord
+                            size: 12
+                            bold: true
+                            color: startBtn.active || startBtn.hovered ? Serp.text : Serp.subtext1
+                        }
+                    }
                 }
-                SIcon {
-                    name: Angel.demon || Story.marked ? "angel-horns" : "angel"
-                    size: Serp.px(17)
-                    color: Serp.accent
+                onClicked: m => {
+                    if (m.button === Qt.RightButton) {
+                        if (Shell.startScreen === win.screenName)
+                            Shell.closeStart();
+                        else
+                            Shell.openSettings("bar");
+                    } else if (m.button === Qt.LeftButton) {
+                        Shell.toggleStart(win.screenName);
+                    }
                 }
-                onClicked: Shell.toggleStart(win.screenName)
                 Component.onCompleted: Shell.registerStartButton(win.screenName, startBtn, win)
+                Component.onDestruction: Shell.unregisterStartButton(win.screenName, startBtn)
             }
 
             // angelOS's clean desk 0 (angel-niri, Niri.zeroDesk): a faint "+" before the pills, lit

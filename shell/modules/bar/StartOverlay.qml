@@ -137,7 +137,10 @@ Variants {
         // us the bar position, so it is derived from the bar window's anchors).
         // A screen without a bar: the bottom-left corner itself, not a gap for a
         // taskbar that isn't there (#48)
-        readonly property rect button: Shell.barButtonRect(Shell.startButtons[screenName], width, height) || Qt.rect(Theme.u * 2, height - Theme.u * 2, Theme.u * 40, 0)
+        readonly property rect button: {
+            const _rev = Shell.startButtonRev;
+            return Shell.barButtonRect(Shell.startButtons[screenName], width, height) || Qt.rect(Theme.u * 2, height - Theme.u * 2, Theme.u * 40, 0);
+        }
         readonly property bool above: button.y > height / 2
         // a taskbar on the left or the right edge (BarLayout.side): Start opens beside it, from
         // the button's top down, as Windows 10 does

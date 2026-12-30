@@ -31,6 +31,7 @@ Item {
     implicitHeight: pic.height + caption.implicitHeight + hint.implicitHeight + Theme.u * 12
 
     PxBox {
+        visible: !Theme.serp
         anchors.fill: parent
         prominent: root.checked || mouse.containsMouse
         color: root.checked ? Theme.mix(Theme.face, Theme.accent, 0.25) : mouse.containsMouse ? Theme.mix(Theme.face, Theme.accent, 0.1) : Theme.face
@@ -40,11 +41,43 @@ Item {
         sunken: root.checked
     }
     Rectangle {
+        visible: Theme.serp
+        anchors.fill: parent
+        radius: 14
+        color: root.checked
+            ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.18)
+            : mouse.containsMouse
+                ? Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.08)
+                : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.03)
+        border {
+            width: root.checked ? 1.5 : 1
+            color: root.checked
+                ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.72)
+                : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, mouse.containsMouse ? 0.20 : 0.10)
+        }
+        Rectangle {
+            height: 1
+            radius: 1
+            color: Qt.rgba(1, 1, 1, root.checked ? 0.22 : 0.10)
+            anchors {
+                left: parent.left
+                right: parent.right
+                top: parent.top
+                leftMargin: 12
+                rightMargin: 12
+                topMargin: 1
+            }
+        }
+    }
+    Rectangle {
         anchors.fill: parent
         visible: root.activeFocus
+        radius: Theme.serp ? 14 : 0
         color: "transparent"
-        border.width: 2
-        border.color: Theme.accent
+        border {
+            width: 2
+            color: Theme.accent
+        }
     }
 
     // the little window
