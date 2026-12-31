@@ -339,6 +339,73 @@ Variants {
                 cursorShape: Qt.PointingHandCursor
                 onClicked: if (rm) rm.handlePvmClick()
             }
+            // Interactive Classic Room objects: Lamp, Cat, Desk Clock, Radio, Notebook, Curtains
+            MouseArea {
+                readonly property Item rm: wallpaper.classicRoomItem
+                visible: wallpaper.classicRoomOn && !scope.happinessHere && !DesktopWidgets.editMode && !Niri.overviewOpen && !!rm && !!rm.hasRoomProps
+                x: visible ? rm.lampRect.x : 0
+                y: visible ? rm.lampRect.y : 0
+                width: visible ? rm.lampRect.width : 0
+                height: visible ? rm.lampRect.height : 0
+                acceptedButtons: Qt.LeftButton
+                cursorShape: Qt.PointingHandCursor
+                onClicked: if (rm) rm.handleLampClick()
+            }
+            MouseArea {
+                readonly property Item rm: wallpaper.classicRoomItem
+                visible: wallpaper.classicRoomOn && !scope.happinessHere && !DesktopWidgets.editMode && !Niri.overviewOpen && !!rm && !!rm.hasRoomProps
+                x: visible ? rm.clockRect.x : 0
+                y: visible ? rm.clockRect.y : 0
+                width: visible ? rm.clockRect.width : 0
+                height: visible ? rm.clockRect.height : 0
+                acceptedButtons: Qt.LeftButton
+                cursorShape: Qt.PointingHandCursor
+                onClicked: if (rm) rm.handleClockClick()
+            }
+            MouseArea {
+                readonly property Item rm: wallpaper.classicRoomItem
+                visible: wallpaper.classicRoomOn && !scope.happinessHere && !DesktopWidgets.editMode && !Niri.overviewOpen && !!rm && !!rm.hasRoomProps
+                x: visible ? rm.radioRect.x : 0
+                y: visible ? rm.radioRect.y : 0
+                width: visible ? rm.radioRect.width : 0
+                height: visible ? rm.radioRect.height : 0
+                acceptedButtons: Qt.LeftButton
+                cursorShape: Qt.PointingHandCursor
+                onClicked: if (rm) rm.handleRadioClick()
+            }
+            MouseArea {
+                readonly property Item rm: wallpaper.classicRoomItem
+                visible: wallpaper.classicRoomOn && !scope.happinessHere && !DesktopWidgets.editMode && !Niri.overviewOpen && !!rm && !!rm.hasRoomProps
+                x: visible ? rm.notebookRect.x : 0
+                y: visible ? rm.notebookRect.y : 0
+                width: visible ? rm.notebookRect.width : 0
+                height: visible ? rm.notebookRect.height : 0
+                acceptedButtons: Qt.LeftButton
+                cursorShape: Qt.PointingHandCursor
+                onClicked: if (rm) rm.handleNotebookClick()
+            }
+            MouseArea {
+                readonly property Item rm: wallpaper.classicRoomItem
+                visible: wallpaper.classicRoomOn && !scope.happinessHere && !DesktopWidgets.editMode && !Niri.overviewOpen && !!rm && !!rm.hasRoomProps
+                x: visible ? rm.curtainLRect.x : 0
+                y: visible ? rm.curtainLRect.y : 0
+                width: visible ? rm.curtainLRect.width : 0
+                height: visible ? rm.curtainLRect.height : 0
+                acceptedButtons: Qt.LeftButton
+                cursorShape: Qt.PointingHandCursor
+                onClicked: if (rm) rm.handleCurtainsClick()
+            }
+            MouseArea {
+                readonly property Item rm: wallpaper.classicRoomItem
+                visible: wallpaper.classicRoomOn && !scope.happinessHere && !DesktopWidgets.editMode && !Niri.overviewOpen && !!rm && !!rm.hasRoomProps
+                x: visible ? rm.curtainRRect.x : 0
+                y: visible ? rm.curtainRRect.y : 0
+                width: visible ? rm.curtainRRect.width : 0
+                height: visible ? rm.curtainRRect.height : 0
+                acceptedButtons: Qt.LeftButton
+                cursorShape: Qt.PointingHandCursor
+                onClicked: if (rm) rm.handleCurtainsClick()
+            }
 
             // The room only takes left presses on interactive pixels. Widgets above it,
             // the desktop's other buttons and blank wallpaper keep their usual input.

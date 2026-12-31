@@ -106,8 +106,68 @@ Item {
     property int _stormInterval: 4200
     readonly property bool monitorOn: Config.wallpaper.classicRoomMonitor && baseImg.status === Image.Ready
     readonly property bool statsActive: root.visible && !root.paused && monitorOn
+    readonly property bool hasRoomProps: baseImg.status === Image.Ready
+    property int lampMode: 2 // 2 = bright warm, 1 = dim nightlight, 0 = off
+    property real lampLevel: lampMode === 2 ? 1.0 : lampMode === 1 ? 0.45 : 0.0
+    Behavior on lampLevel {
+        NumberAnimation {
+            duration: Motion.ms(320)
+            easing.type: Easing.OutCubic
+        }
+    }
+    property int clockMode: 0 // 0 = HH:MM, 1 = DD.MM
+    property int roomAnimTick: 0
     readonly property rect mainCrtRect: Qt.rect(mainCrtCanvas.x, mainCrtCanvas.y, mainCrtCanvas.width, mainCrtCanvas.height)
     readonly property rect pvmCrtRect: Qt.rect(deskTelemetryCanvas.x, deskTelemetryCanvas.y, deskTelemetryCanvas.width, deskTelemetryCanvas.height)
+    readonly property rect clockRect: Qt.rect(clockCanvas.x, clockCanvas.y, clockCanvas.width, clockCanvas.height)
+    readonly property rect lampRect: Qt.rect(
+        Math.round(((216.0 / 1344.0) - root.coverOffset.x) * root.artScaleX),
+        Math.round(((432.0 / 756.0) - root.coverOffset.y) * root.artScaleY),
+        Math.round((148.0 / 1344.0) * root.artScaleX),
+        Math.round((208.0 / 756.0) * root.artScaleY)
+    )
+    readonly property rect radioRect: Qt.rect(
+        Math.round(((90.0 / 1344.0) - root.coverOffset.x) * root.artScaleX),
+        Math.round(((248.0 / 756.0) - root.coverOffset.y) * root.artScaleY),
+        Math.round((142.0 / 1344.0) * root.artScaleX),
+        Math.round((76.0 / 756.0) * root.artScaleY)
+    )
+    readonly property rect notebookRect: Qt.rect(
+        Math.round(((196.0 / 1344.0) - root.coverOffset.x) * root.artScaleX),
+        Math.round(((650.0 / 756.0) - root.coverOffset.y) * root.artScaleY),
+        Math.round((186.0 / 1344.0) * root.artScaleX),
+        Math.round((70.0 / 756.0) * root.artScaleY)
+    )
+    readonly property rect curtainLRect: Qt.rect(
+        Math.round(((294.0 / 1344.0) - root.coverOffset.x) * root.artScaleX),
+        Math.round(((52.0 / 756.0) - root.coverOffset.y) * root.artScaleY),
+        Math.round((114.0 / 1344.0) * root.artScaleX),
+        Math.round((380.0 / 756.0) * root.artScaleY)
+    )
+    readonly property rect curtainRRect: Qt.rect(
+        Math.round(((1152.0 / 1344.0) - root.coverOffset.x) * root.artScaleX),
+        Math.round(((52.0 / 756.0) - root.coverOffset.y) * root.artScaleY),
+        Math.round((128.0 / 1344.0) * root.artScaleX),
+        Math.round((520.0 / 756.0) * root.artScaleY)
+    )
+    function handleLampClick() {
+        root.lampMode = (root.lampMode + 2) % 3;
+    }
+    function handleClockClick() {
+        root.clockMode = (root.clockMode + 1) % 2;
+        if (clockCanvas.visible)
+            clockCanvas.requestPaint();
+    }
+    function handleRadioClick() {
+        if (Lyrics.player)
+            Lyrics.player.togglePlaying();
+    }
+    function handleNotebookClick() {
+        Shell.toggleNotes();
+    }
+    function handleCurtainsClick() {
+        Config.wallpaper.classicRoomBlinds = !Config.wallpaper.classicRoomBlinds;
+    }
     function handleMainClick() {
         if (!root.monitorOn)
             return;
@@ -459,6 +519,7 @@ Item {
         property real wFog: root.wFog
         property real flash: root.flash
         property real curtains: root.curtainsLevel
+        property real lampOn: root.lampLevel
         property real calm: Motion.calm ? 1.0 : 0.0
         property vector2d coverScale: root.coverScale
         property vector2d coverOffset: root.coverOffset
@@ -489,6 +550,13 @@ Item {
             if (mainCrtCanvas.visible && (root.mainMode === "term" || root.mainMode === "timer"))
                 mainCrtCanvas.requestPaint();
         }
+    }
+    // Shared 3.5 FPS room tick for coffee steam (0% CPU when paused/hidden)
+    Timer {
+        interval: 280
+        running: root.hasRoomProps && root.visible && !root.paused && !Motion.still
+        repeat: true
+        onTriggered: root.roomAnimTick = (root.roomAnimTick + 1) % 48
     }
     // 10 FPS gentle tick ONLY while music is actively playing on a spectrum screen
     Timer {
@@ -622,14 +690,14 @@ Item {
         }
     }
 
-    // 1. Built-in Desk Clock Glass (drawn INSIDE the room's own painted retro clock: 448..567, 572..606)
+    // 1. Built-in Desk Clock Glass (drawn INSIDE the room's own painted retro clock: 496..616, 588..630)
     Canvas {
         id: clockCanvas
         visible: root.monitorOn
-        x: Math.round(((448.0 / 1344.0) - root.coverOffset.x) * root.artScaleX)
-        y: Math.round(((572.0 / 756.0) - root.coverOffset.y) * root.artScaleY)
-        width: Math.round((119.0 / 1344.0) * root.artScaleX)
-        height: Math.round((34.0 / 756.0) * root.artScaleY)
+        x: Math.round(((496.0 / 1344.0) - root.coverOffset.x) * root.artScaleX)
+        y: Math.round(((588.0 / 756.0) - root.coverOffset.y) * root.artScaleY)
+        width: Math.round((120.0 / 1344.0) * root.artScaleX)
+        height: Math.round((42.0 / 756.0) * root.artScaleY)
         smooth: false
         onVisibleChanged: if (visible) requestPaint()
         onWidthChanged: if (visible) requestPaint()
@@ -637,7 +705,7 @@ Item {
         onPaint: {
             const ctx = getContext("2d");
             ctx.clearRect(0, 0, width, height);
-            const tStr = root.clockTime || "00:00";
+            const tStr = root.clockMode === 1 ? Qt.formatDate(new Date(), "dd.MM") : (root.clockTime || "00:00");
             const wxStr = root.wxTempText;
             const hasWx = wxStr !== "";
             const wk = root.wxKind === "clear" ? (root.sunElev < -4 ? "moon" : "sun")
@@ -660,15 +728,15 @@ Item {
         }
     }
 
-    // 1.5. Built-in Main Center CRT Monitor Screen (704..864, 454..572 in 1344x756 art)
+    // 1.5. Built-in Main Center CRT Monitor Screen (791..957, 466..590 in 1344x756 art)
     // Draws crisp phosphor UI directly onto the artist-drawn clean curved CRT glass (matches SYS.MON!)
     Canvas {
         id: mainCrtCanvas
         visible: root.monitorOn
-        x: Math.round(((704.0 / 1344.0) - root.coverOffset.x) * root.artScaleX)
-        y: Math.round(((454.0 / 756.0) - root.coverOffset.y) * root.artScaleY)
-        width: Math.round((160.0 / 1344.0) * root.artScaleX)
-        height: Math.round((118.0 / 756.0) * root.artScaleY)
+        x: Math.round(((791.0 / 1344.0) - root.coverOffset.x) * root.artScaleX)
+        y: Math.round(((466.0 / 756.0) - root.coverOffset.y) * root.artScaleY)
+        width: Math.round((166.0 / 1344.0) * root.artScaleX)
+        height: Math.round((124.0 / 756.0) * root.artScaleY)
         smooth: false
         onVisibleChanged: if (visible) requestPaint()
         onWidthChanged: if (visible) requestPaint()
@@ -792,15 +860,15 @@ Item {
         }
     }
 
-    // 2. Built-in Second PVM Studio Monitor Screen (right of main CRT: 946..1076, 488..585)
+    // 2. Built-in Second PVM Studio Monitor Screen (right of main CRT: 1030..1152, 514..606)
     // Click cycles: SYS.MON (1/3) -> NET.MON (2/3) -> AUD.MON (3/3)
     Canvas {
         id: deskTelemetryCanvas
         visible: root.monitorOn
-        x: Math.round(((946.0 / 1344.0) - root.coverOffset.x) * root.artScaleX)
-        y: Math.round(((488.0 / 756.0) - root.coverOffset.y) * root.artScaleY)
-        width: Math.round((130.0 / 1344.0) * root.artScaleX)
-        height: Math.round((97.0 / 756.0) * root.artScaleY)
+        x: Math.round(((1030.0 / 1344.0) - root.coverOffset.x) * root.artScaleX)
+        y: Math.round(((514.0 / 756.0) - root.coverOffset.y) * root.artScaleY)
+        width: Math.round((122.0 / 1344.0) * root.artScaleX)
+        height: Math.round((92.0 / 756.0) * root.artScaleY)
         smooth: false
         onVisibleChanged: if (visible) requestPaint()
         onWidthChanged: if (visible) requestPaint()
@@ -903,45 +971,21 @@ Item {
         }
     }
 
-    // 3. Animated floating pixel "Zzz" above the sleeping purple cat when curtains are closed
-    Canvas {
-        id: catZzzCanvas
-        property int phase: 0
-        visible: root.curtainsLevel > 0.82 && baseImg.status === Image.Ready && !Motion.still
-        x: Math.round(((550.0 / 1344.0) - root.coverOffset.x) * root.artScaleX)
-        y: Math.round(((382.0 / 756.0) - root.coverOffset.y) * root.artScaleY)
-        width: Math.round((72.0 / 1344.0) * root.artScaleX)
-        height: Math.round((64.0 / 756.0) * root.artScaleY)
+    // 3. Subtle diegetic coffee steam rising cleanly from the mug (zero flicker: synchronous decode)
+    Image {
+        id: roomSteamImg
+        readonly property int frame: root.roomAnimTick % 6
+        visible: root.hasRoomProps && !Motion.still
+        opacity: 0.44
+        x: Math.round(((658.0 / 1344.0) - root.coverOffset.x) * root.artScaleX)
+        y: Math.round(((534.0 / 756.0) - root.coverOffset.y) * root.artScaleY)
+        width: Math.round((46.0 / 1344.0) * root.artScaleX)
+        height: Math.round((58.0 / 756.0) * root.artScaleY)
+        source: visible ? Qt.resolvedUrl("../assets/classic/room_steam_sheet.png") : ""
+        sourceSize: Qt.size(144, 30)
+        sourceClipRect: Qt.rect(frame * 24, 0, 24, 30)
         smooth: false
-        onVisibleChanged: if (visible) requestPaint()
-        onPaint: {
-            const ctx = getContext("2d");
-            ctx.clearRect(0, 0, width, height);
-            const s = Math.max(2, Math.floor(width / 28));
-            const p = catZzzCanvas.phase;
-            // Gentle floating 3-step Zzz ladder
-            if (p >= 1) {
-                ctx.globalAlpha = 0.65;
-                root.drawPxText(ctx, "Z", 3 * s, height - 8 * s, "#c8b4dc", s);
-            }
-            if (p >= 2) {
-                ctx.globalAlpha = 0.85;
-                root.drawPxText(ctx, "Z", 10 * s, height - 15 * s, "#dfd0ec", s);
-            }
-            if (p >= 3) {
-                ctx.globalAlpha = 0.55;
-                root.drawPxText(ctx, "Z", 17 * s, height - 22 * s, "#b89ec9", s);
-            }
-            ctx.globalAlpha = 1.0;
-        }
-        Timer {
-            running: catZzzCanvas.visible && !root.paused
-            interval: 650
-            repeat: true
-            onTriggered: {
-                catZzzCanvas.phase = (catZzzCanvas.phase + 1) % 4;
-                catZzzCanvas.requestPaint();
-            }
-        }
+        mipmap: false
+        asynchronous: false
     }
 }

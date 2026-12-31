@@ -23,6 +23,7 @@ layout(std140, binding = 0) uniform buf {
     float wFog;           // 0..1 animated drifting mist bands
     float flash;          // 0..1 thunderstorm lightning flash (sky + room spill!)
     float curtains;       // 0..1 smooth closing of real hand-drawn curtains + sleeping cat
+    float lampOn;         // 0..1 desk lamp intensity (1 = bright, 0.45 = dim, 0 = off)
     float calm;           // 1 = reduced animation (Motion.calm)
     vec2 coverScale;      // aspect-ratio PreserveAspectCrop scale
     vec2 coverOffset;     // aspect-ratio PreserveAspectCrop offset
@@ -259,17 +260,38 @@ void main() {
         room += vec3(0.52, 0.64, 0.94) * flash * spill * spill * 0.44 * (1.0 - curtains * 0.85) * mInt;
     }
 
-    // --- 3. REAL ARTIST-DRAWN CLOSED CURTAINS + SLEEPING CAT ---
+    // --- 3. SMOOTH PHYSICAL CURTAIN SLIDE (LEFT + RIGHT DRAPES MEETING AT CENTER SEAM) ---
     vec3 finalCol = room;
     if (curtains > 0.002) {
-        float leftEdge = mix(0.15, 0.556, curtains);
-        float rightEdge = mix(0.95, 0.550, curtains);
-        float inWipe = (uv.x <= leftEdge || uv.x >= rightEdge) ? 1.0 : 0.0;
-        float inUpperWin = step(0.05, uv.y) * step(uv.y, 0.665) * step(0.12, uv.x) * step(uv.x, 0.96);
-        float wipeMask = clamp(inWipe * max(mCurtZone, inUpperWin * mInt), 0.0, 1.0);
-        float moodFade = smoothstep(0.15, 0.95, curtains);
-        float closedMask = max(wipeMask, moodFade * mInt);
-        finalCol = mix(room, closedC, closedMask);
+        float leftEdge  = mix(0.285, 0.582, curtains);
+        float rightEdge = mix(0.865, 0.580, curtains);
+        float leftMask  = smoothstep(leftEdge + 0.008, leftEdge - 0.004, uv.x);
+        float rightMask = smoothstep(rightEdge - 0.008, rightEdge + 0.004, uv.x);
+        float slideMask = clamp(max(leftMask, rightMask) * mCurtZone, 0.0, 1.0);
+        // Subtle fabric shadow cast just ahead of the moving curtain edge onto the window/mullions
+        float edgeDist = min(abs(uv.x - leftEdge), abs(uv.x - rightEdge));
+        float leadShadow = smoothstep(0.022, 0.0, edgeDist) * mCurtZone * (1.0 - slideMask) * sin(curtains * 3.14159);
+        vec3 shadedRoom = room * (1.0 - leadShadow * 0.32);
+        // Smooth ambient room lighting shift (desk/walls warming up as curtains close)
+        float moodFade = smoothstep(0.08, 0.96, curtains) * (1.0 - mCurtZone);
+        finalCol = mix(shadedRoom, closedC, clamp(max(slideMask, moodFade), 0.0, 1.0));
+    }
+
+    // --- 4. NATURAL INTEGRATED DESK LAMP DIMMING (NO OVERLAY SHAPES, PIXEL-NATIVE) ---
+    float lampDim = clamp(1.0 - lampOn, 0.0, 1.0);
+    if (lampDim > 0.005 && mInt > 0.1) {
+        // Radial warm light pool centered under the emerald banker's shade (0.22, 0.63)
+        vec2 dLamp = (uv - vec2(0.22, 0.63)) * vec2(1.0, 1.15);
+        float pool = exp(-dot(dLamp, dLamp) * 7.5);
+        // Bright bulb glow directly under the shade (warm yellow-white pixels only!)
+        float warmth = clamp((finalCol.r - finalCol.b) * 1.4, 0.0, 1.0);
+        float bulbCore = exp(-dot((uv - vec2(0.225, 0.625)) * vec2(2.6, 5.2), (uv - vec2(0.225, 0.625)) * vec2(2.6, 5.2)));
+        float brightWarm = smoothstep(0.55, 0.92, lum(finalCol)) * warmth * bulbCore;
+        // Cool down & dim the warm lamp spill naturally across desk, notebook, curtain & wall
+        vec3 offTone = desaturate(finalCol, 0.28 * lampDim * pool) * mix(vec3(1.0), vec3(0.58, 0.64, 0.78), lampDim * (0.18 + 0.52 * pool));
+        // Dim the lit bulb pixels under the shade smoothly without any hard border
+        offTone *= (1.0 - brightWarm * 0.58 * lampDim);
+        finalCol = mix(finalCol, offTone, mInt);
     }
 
     fragColor = vec4(clamp(finalCol, 0.0, 1.0), 1.0) * qt_Opacity;
