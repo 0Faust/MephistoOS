@@ -117,6 +117,37 @@ Item {
     }
     property int clockMode: 0 // 0 = HH:MM, 1 = DD.MM
     property int roomAnimTick: 0
+    property string eqState: "12,14,16,18,16,14,16,14,12,10"
+    function eqVal(idx) {
+        const parts = root.eqState.split(",");
+        return idx < parts.length ? (Number(parts[idx]) || 10) / 100.0 : 0.10;
+    }
+    function stepEq() {
+        const playing = Lyrics.playing;
+        // Bass.level is integer 0..3; normalize properly to 0..1 and combine with mid/hi bands
+        const low = playing ? Math.min(1.0, (Bass.level / 3.0) * 0.65 + Bass.flash * 0.25 + Bass.dense * 0.25) : 0.0;
+        const mid = playing ? Math.min(1.0, Bass.midPrev * 1.15 + Bass.dense * 0.22) : 0.0;
+        const hi  = playing ? Math.min(1.0, Bass.hiPrev * 1.25 + Bass.crack * 0.30) : 0.0;
+        const t = root.crtTick * 0.22;
+        const prev = root.eqState.split(",");
+        const next = [];
+        for (let i = 0; i < 10; i++) {
+            const cur = i < prev.length ? (Number(prev[i]) || 10) / 100.0 : 0.10;
+            let goal = 0.08;
+            if (playing) {
+                // Smooth frequency distribution: bars 0-2 bass, 3-6 mids, 7-9 treble
+                const band = i < 3 ? low : (i < 7 ? mid : hi);
+                // Natural multi-harmonic curve so bars breathe smoothly even in soft passages (0.18..0.92)
+                const shape = 0.55 + 0.28 * Math.sin(t * (1.1 + i * 0.17) + i * 1.35) + 0.17 * Math.cos(t * 0.73 - i * 0.9);
+                const floor = 0.20 + 0.12 * (1.0 - Math.abs(i - 4.5) / 5.0);
+                goal = Math.max(0.12, Math.min(0.95, floor * shape + band * 0.68 * shape));
+            }
+            // Classic Hi-Fi VU ballistics: responsive rise (0.38), silky gravity fall (0.16)
+            const k = goal > cur ? 0.38 : 0.16;
+            next.push(String(Math.round((cur + (goal - cur) * k) * 100)));
+        }
+        root.eqState = next.join(",");
+    }
     readonly property rect mainCrtRect: Qt.rect(mainCrtCanvas.x, mainCrtCanvas.y, mainCrtCanvas.width, mainCrtCanvas.height)
     readonly property rect pvmCrtRect: Qt.rect(deskTelemetryCanvas.x, deskTelemetryCanvas.y, deskTelemetryCanvas.width, deskTelemetryCanvas.height)
     readonly property rect clockRect: Qt.rect(clockCanvas.x, clockCanvas.y, clockCanvas.width, clockCanvas.height)
@@ -558,13 +589,14 @@ Item {
         repeat: true
         onTriggered: root.roomAnimTick = (root.roomAnimTick + 1) % 48
     }
-    // 10 FPS gentle tick ONLY while music is actively playing on a spectrum screen
+    // 12 FPS smooth VU tick ONLY while music is actively playing on a spectrum screen
     Timer {
-        interval: 100
+        interval: 80
         running: root.crtFastTick
         repeat: true
         onTriggered: {
             root.crtTick = (root.crtTick + 1) % 1000;
+            root.stepEq();
             if (mainCrtCanvas.visible && root.mainMode === "media")
                 mainCrtCanvas.requestPaint();
             if (deskTelemetryCanvas.visible && root.pvmPage === 2)
@@ -827,14 +859,13 @@ Item {
                 const tLine = rawTitle !== "" ? rawTitle : (isPlay ? "AUDIO STREAM" : "NO MEDIA");
                 root.drawPxText(ctx, tLine, ox + 2 * s, oy + 13 * s, "#a4dcb9", s);
 
-                // 10-bar green phosphor spectrum
+                // 10-bar green phosphor spectrum (smooth VU ballistics)
                 const bars = 10;
                 const barBaseY = oy + 44 * s;
                 const maxH = 18;
-                const lvl = isPlay ? Math.max(0.24, Bass.level) : 0.10;
                 for (let b = 0; b < bars; b++) {
-                    const wave = isPlay ? (0.45 + 0.55 * Math.abs(Math.sin(root.crtTick * 0.42 + b * 0.85))) : 0.12;
-                    const hUnits = Math.max(2, Math.min(maxH, Math.round(lvl * wave * maxH)));
+                    const val = root.eqVal(b);
+                    const hUnits = Math.max(2, Math.min(maxH, Math.round(val * maxH)));
                     const bx = ox + (4 + b * 8) * s;
                     for (let seg = 0; seg < hUnits; seg += 2) {
                         ctx.fillStyle = seg >= 14 ? "#dfb462" : seg >= 8 ? "#82ce9f" : "#448f68";
@@ -913,12 +944,10 @@ Item {
                     const vw = root.pxTextWidth(row.txt);
                     root.drawPxText(ctx, row.txt, ox + (gridW - vw) * s, y, "#e2d6c8", s);
                 }
-                // 8-bar warm amber audio spectrum
-                const isPlay = Lyrics.playing;
-                const lvl = isPlay ? Math.max(0.25, Bass.level) : 0.08;
+                // 8-bar warm amber audio spectrum (smooth VU ballistics)
                 for (let b = 0; b < 8; b++) {
-                    const wave = isPlay ? (0.4 + 0.6 * Math.abs(Math.sin(root.crtTick * 0.45 + b * 0.9))) : 0.15;
-                    const hUnits = Math.max(1, Math.min(11, Math.round(lvl * wave * 11)));
+                    const val = root.eqVal(b);
+                    const hUnits = Math.max(1, Math.min(11, Math.round(val * 11)));
                     const bx = ox + (2 + b * 8) * s;
                     ctx.fillStyle = hUnits > 8 ? "#e06c68" : "#f2c46c";
                     ctx.fillRect(bx, oy + (38 - hUnits) * s, 6 * s, hUnits * s);
