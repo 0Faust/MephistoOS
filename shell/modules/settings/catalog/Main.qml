@@ -13,7 +13,7 @@ import qs.modules.settings.kit
 CatPage {
     id: page
 
-    readonly property bool cozyRoom: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !Theme.serp && Theme.dark
+    readonly property bool cozyRoom: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !Theme.serp
     readonly property string greeting: {
         const h = new Date().getHours();
         if (h < 6)
@@ -328,10 +328,10 @@ CatPage {
                                 }
                             }
 
-                            // Pixelorama Cozy Night Desk foreground (exact SDDM artwork)
+                            // Wet Pixels + Godot 4.8 Studio Desk foreground (day & night)
                             Image {
                                 anchors.fill: parent
-                                source: roomBanner.visible ? Qt.resolvedUrl("../../../assets/classic/desk_scene.png") : ""
+                                source: roomBanner.visible ? Qt.resolvedUrl("../../../assets/classic/" + (Theme.dark ? "desk_scene.png" : "desk_scene_day.png")) : ""
                                 sourceSize: Qt.size(240, 136)
                                 smooth: false
                                 mipmap: false

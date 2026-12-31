@@ -249,9 +249,9 @@ Item {
             }
         }
 
-        // Desk foreground
+        // Desk foreground (day & night)
         Image {
-            source: root.art("desk_scene.png")
+            source: root.art(Theme.dark ? "desk_scene.png" : "desk_scene_day.png")
             sourceSize: Qt.size(240, 136)
             smooth: false
             mipmap: false

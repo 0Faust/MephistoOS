@@ -224,9 +224,9 @@ Item {
             }
         }
 
-        // Desk foreground (slightly dimmed for cozy screensaver mood)
+        // Desk foreground (day & night, slightly dimmed for cozy screensaver mood)
         Image {
-            source: root.art("desk_scene.png")
+            source: root.art(Theme.dark ? "desk_scene.png" : "desk_scene_day.png")
             sourceSize: Qt.size(240, 136)
             smooth: false
             mipmap: false

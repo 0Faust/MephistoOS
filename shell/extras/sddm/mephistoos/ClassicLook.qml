@@ -658,9 +658,9 @@ Item {
                 }
             }
 
-            // ---- PIXELORAMA COZY NIGHT DESK FOREGROUND ----
+            // ---- WET PIXELS + GODOT 4.8 STUDIO DESK FOREGROUND (day & night) ----
             Image {
-                source: root.art("desk_scene.png")
+                source: root.art((new Date().getHours() >= 7 && new Date().getHours() < 19) ? "desk_scene_day.png" : "desk_scene.png")
                 smooth: false
                 mipmap: false
                 sourceSize.width: 240

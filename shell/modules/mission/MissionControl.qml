@@ -7,12 +7,11 @@ import qs.config
 import qs.services
 import qs.widgets
 
-// Mission Control (services/Mission, Mod+W), like a Mac's: the windows of the monitor's desk come
-// out of their places into a grid without overlap, its desks sit in a strip on top. A click on a
-// window brings it up, a click on a desk goes there, a window dragged onto a desk moves there;
-// Esc, Mod+W or a click on the empty space closes. Pictures of the windows come from angel-niri's
-// snapshot-window (refreshed each second for the desk shown); without it, the app icons. Apps
-// hidden from the stream (Privacy) show their icon and name only, never a picture or title.
+// Mission Control (services/Mission, Win+Tab / Mod+W):
+// Interactive window & workspace manager with live double-buffered previews (zero flicker),
+// type-to-filter search across all desks, All Windows view, mouse-wheel desk browsing,
+// quick card actions (Float / Fullscreen / Scratchpad / Close), silent drag-n-drop,
+// inline desk renaming, and workspace layout cycling.
 Scope {
     LazyLoader {
         active: Mission.shown
@@ -23,7 +22,7 @@ Scope {
             readonly property string output: screen ? screen.name : ""
             color: "transparent"
             exclusionMode: ExclusionMode.Ignore
-            // takes input: the whole screen — a click on the empty space closes it
+            // takes input: full-screen Mission Control overlay (click on empty space closes)
             anchors {
                 top: true
                 bottom: true
@@ -36,14 +35,28 @@ Scope {
 
             readonly property int u: Theme.u
             readonly property var desks: Niri.workspacesOn(output).slice().sort((a, b) => a.idx - b.idx)
-            readonly property var desk: desks.find(d => d.is_active) || null
+            readonly property var activeDesk: desks.find(d => d.is_active) || null
+            property int viewDeskId: -1
+            readonly property var desk: desks.find(d => d.id === viewDeskId) || activeDesk
             readonly property string deskKey: desks.map(d => d.id).join(",")
             property var deskIds: []
             onDeskKeyChanged: deskIds = deskKey ? deskKey.split(",").map(Number) : []
+            onActiveDeskChanged: if (viewDeskId < 0 && activeDesk) viewDeskId = activeDesk.id
+
+            // View & filter modes
+            property bool allWindows: false
+            property string searchQuery: ""
+            property int renamingDeskId: -1
+            readonly property var layoutModes: ["scrolling", "master", "dwindle", "monocle"]
+            property int layoutIdx: 0
+            readonly property string layoutLabel: {
+                const m = layoutModes[layoutIdx % layoutModes.length];
+                return m === "master" ? "Master" : m === "dwindle" ? "Dwindle" : m === "monocle" ? "Monocle" : "Scrolling";
+            }
+
             function windowsOf(d) {
                 if (!d)
                     return [];
-                // left to right as they stand, then top to bottom
                 const key = w => {
                     const l = Niri.layoutOf(w) || {};
                     const p = l.tile_pos_in_workspace_view;
@@ -55,13 +68,47 @@ Scope {
                     return ka[0] - kb[0] || ka[1] - kb[1];
                 });
             }
-            // the cards only change with the set of windows (a Repeater over a fresh array would
-            // build every card again on each focus change)
-            readonly property string idsKey: windowsOf(desk).map(w => w.id).join(",")
+
+            function allDeskWindows() {
+                const out = [];
+                for (let i = 0; i < desks.length; i++) {
+                    const list = windowsOf(desks[i]);
+                    for (let j = 0; j < list.length; j++)
+                        out.push(list[j]);
+                }
+                return out;
+            }
+
+            function filteredWindows() {
+                const q = searchQuery.trim().toLowerCase();
+                const base = (allWindows || q.length > 0) ? allDeskWindows() : windowsOf(desk);
+                if (!q)
+                    return base;
+                return base.filter(w => {
+                    const title = (hiddenFromStream(w) ? "" : (Niri.titleOf(w) || "")).toLowerCase();
+                    const app = (appName(w) || "").toLowerCase();
+                    const aid = (w && w.app_id ? w.app_id : "").toLowerCase();
+                    return title.indexOf(q) !== -1 || app.indexOf(q) !== -1 || aid.indexOf(q) !== -1;
+                });
+            }
+
+            readonly property string idsKey: filteredWindows().map(w => w.id).join(",")
             property var ids: []
-            onIdsKeyChanged: ids = idsKey ? idsKey.split(",").map(Number) : []
+            onIdsKeyChanged: {
+                ids = idsKey ? idsKey.split(",").map(Number) : [];
+                if (sel >= ids.length)
+                    sel = ids.length > 0 ? ids.length - 1 : -1;
+                else if (searchQuery.trim().length > 0 && ids.length > 0)
+                    sel = 0;
+            }
+
             function winById(id) {
                 return Niri.windows.find(w => w.id === id) || null;
+            }
+            function deskOfWindow(w) {
+                if (!w)
+                    return null;
+                return desks.find(d => d.id === w.workspace_id) || null;
             }
             function hiddenFromStream(w) {
                 return Niri.previewPrivate(w);
@@ -71,19 +118,50 @@ Scope {
                 return e ? e.name : (w && w.app_id ? w.app_id : "?");
             }
             function deskName(d) {
+                if (!d)
+                    return "";
                 const names = Config.workspaces.names || {};
                 const own = names[d.output + ":" + d.idx] || d.name || "";
                 if (own)
                     return own;
-                // a desk of one full-screen window (the green button, like a Mac): its app
                 const list = windowsOf(d);
                 if (list.length === 1 && list[0].is_fullscreen)
                     return appName(list[0]);
                 return list.length ? I18n.t("Стол ", "Desk ") + d.idx : I18n.t("Новый стол", "New desk");
             }
+            function saveDeskName(d, rawText) {
+                if (!d)
+                    return;
+                const key = d.output + ":" + d.idx;
+                const next = Object.assign({}, Config.workspaces.names || {});
+                const cleaned = (rawText || "").trim();
+                if (cleaned)
+                    next[key] = cleaned;
+                else
+                    delete next[key];
+                Config.workspaces.names = next;
+                renamingDeskId = -1;
+                keyRoot.forceActiveFocus();
+            }
+            function cycleViewedDesk(delta) {
+                if (desks.length < 2)
+                    return;
+                const cur = desks.findIndex(d => d.id === (desk ? desk.id : -1));
+                const nextIdx = (Math.max(0, cur) + delta + desks.length) % desks.length;
+                allWindows = false;
+                viewDeskId = desks[nextIdx].id;
+            }
+            function cycleLayout() {
+                layoutIdx = (layoutIdx + 1) % layoutModes.length;
+                Niri.setWorkspaceLayout(layoutModes[layoutIdx]);
+            }
+            function sendToScratchpad(id) {
+                if (!id)
+                    return;
+                Niri.focusWindow(id);
+                Niri.toggleWindowScratchpad();
+            }
 
-            // sizes laid out in `w`×`h` without overlap, each as large as it fits (at most `maxK`
-            // of itself), rows centred; the column count that leaves them largest
             function grid(sizes, w, h, gap, maxK) {
                 const top = maxK || 1;
                 const n = sizes.length;
@@ -101,13 +179,7 @@ Scope {
                         area += s[0] * s[1] * k * k;
                     }
                     if (!best || area > best.area)
-                        best = {
-                            "c": c,
-                            "r": r,
-                            "cw": cw,
-                            "ch": ch,
-                            "area": area
-                        };
+                        best = { "c": c, "r": r, "cw": cw, "ch": ch, "area": area };
                 }
                 if (!best)
                     return [];
@@ -133,21 +205,20 @@ Scope {
                 const s = l ? l.tile_size : null;
                 return s && s[0] > 0 && s[1] > 0 ? s : [800, 600];
             }
-            // the cards' room: under the desks, a title line under each card
-            // never more than ~0.45 of a window: a card that nearly fills the screen loses the
-            // sense of an overview (the owner, 25.10)
-            readonly property var cells: grid(ids.map(id => sizeOf(winById(id))), stage.width, stage.height - u * 12, u * 16, 0.45)
+            readonly property var cells: grid(ids.map(id => sizeOf(winById(id))), stage.width, stage.height - u * 16, u * 16, 0.45)
 
-            Component.onCompleted: opening.start()
+            Component.onCompleted: {
+                if (activeDesk)
+                    viewDeskId = activeDesk.id;
+                opening.start();
+            }
 
-            // 0: the windows where they stand, 1: laid out; back to 0 as it closes
             property real progress: 0
             NumberAnimation {
                 id: opening
                 target: win
                 property: "progress"
                 to: 1
-                // snappy 144Hz glide out of window places
                 duration: Motion.ms(200)
                 easing.type: Easing.OutCubic
             }
@@ -162,17 +233,12 @@ Scope {
                 }
                 ScriptAction {
                     script: {
-                        // the switch happens once the cards are gone: niri moving the view under
-                        // cards still flying back looked like rubbish (the owner, 25.10)
                         if (win.after)
                             win.after();
                         Mission.close();
                     }
                 }
             }
-            // how it closes: "back" every card flies back to its window (Esc, Mod+W, the empty
-            // space), "desk" they all fade where they are (a desk picked), "pick" the picked one
-            // flies back and the rest fade
             property string leaving: ""
             property int picked: -1
             property var after: null
@@ -188,7 +254,6 @@ Scope {
                 picked = id;
                 leave("pick", () => Niri.focusWindow(id));
             }
-            // Mod+W again: closes the same way as Esc
             Connections {
                 target: Mission
                 function onLeaveAskedChanged() {
@@ -197,51 +262,106 @@ Scope {
                 }
             }
 
-            // the keyboard: arrows pick a card, Enter brings it up
+            // Keyboard controller: arrows, Enter, type-to-filter, 1-9 jump desks, Shift+1-9 move card,
+            // F float, M fullscreen, S scratchpad, A all-windows, Del close, N new desk, F2 rename desk
             property int sel: -1
             Item {
+                id: keyRoot
                 anchors.fill: parent
                 focus: true
                 Keys.onPressed: e => {
-                    const n = win.ids.length;
-                    if (e.key === Qt.Key_Escape)
-                        win.leave();
-                    else if ((e.key === Qt.Key_Return || e.key === Qt.Key_Enter) && win.sel >= 0 && win.sel < n)
-                        win.focusAndLeave(win.ids[win.sel]);
-                    else if (n && (e.key === Qt.Key_Right || e.key === Qt.Key_Down || e.key === Qt.Key_Tab))
-                        win.sel = (win.sel + 1) % n;
-                    else if (n && (e.key === Qt.Key_Left || e.key === Qt.Key_Up || e.key === Qt.Key_Backtab))
-                        win.sel = (win.sel - 1 + n) % n;
-                    else
+                    if (win.renamingDeskId >= 0)
                         return;
+                    const n = win.ids.length;
+                    const shift = (e.modifiers & Qt.ShiftModifier) !== 0;
+                    if (e.key === Qt.Key_Escape) {
+                        if (win.searchQuery.length > 0)
+                            win.searchQuery = "";
+                        else
+                            win.leave();
+                    } else if (e.key === Qt.Key_Slash) {
+                        searchInput.forceActiveFocus();
+                    } else if ((e.key === Qt.Key_Return || e.key === Qt.Key_Enter) && n > 0) {
+                        const idx = win.sel >= 0 && win.sel < n ? win.sel : 0;
+                        win.focusAndLeave(win.ids[idx]);
+                    } else if (n && (e.key === Qt.Key_Right || e.key === Qt.Key_Down || e.key === Qt.Key_Tab)) {
+                        win.sel = (win.sel + 1) % n;
+                    } else if (n && (e.key === Qt.Key_Left || e.key === Qt.Key_Up || e.key === Qt.Key_Backtab)) {
+                        win.sel = (win.sel - 1 + n) % n;
+                    } else if ((e.key === Qt.Key_Delete || e.key === Qt.Key_Backspace) && win.sel >= 0 && win.sel < n) {
+                        const cid = win.ids[win.sel];
+                        Niri.closeWindow(cid);
+                    } else if (e.key === Qt.Key_F && win.sel >= 0 && win.sel < n) {
+                        Niri.toggleFloating(win.ids[win.sel]);
+                    } else if (e.key === Qt.Key_M && win.sel >= 0 && win.sel < n) {
+                        Niri.fullscreenWindow(win.ids[win.sel]);
+                    } else if (e.key === Qt.Key_S && win.sel >= 0 && win.sel < n) {
+                        win.sendToScratchpad(win.ids[win.sel]);
+                    } else if (e.key === Qt.Key_A && !shift) {
+                        win.allWindows = !win.allWindows;
+                    } else if (e.key === Qt.Key_N && win.plus && !shift) {
+                        win.leave("desk", () => win.openDesk());
+                    } else if (e.key === Qt.Key_F2 && win.desk) {
+                        win.renamingDeskId = win.desk.id;
+                    } else if (e.key >= Qt.Key_1 && e.key <= Qt.Key_9) {
+                        const idx = e.key - Qt.Key_1;
+                        if (idx < win.desks.length) {
+                            if (shift && win.sel >= 0 && win.sel < n) {
+                                Niri.moveWindowToWorkspaceSilent(win.ids[win.sel], win.desks[idx].idx);
+                            } else {
+                                const did = win.desks[idx].id;
+                                win.leave("desk", () => Niri.focusWorkspace(did));
+                            }
+                        } else
+                            return;
+                    } else if (!shift && e.text && e.text.length === 1 && e.text.charCodeAt(0) >= 32 && !(e.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) {
+                        // Type-to-filter immediately on any printable key
+                        win.searchQuery += e.text;
+                        searchInput.forceActiveFocus();
+                    } else {
+                        return;
+                    }
                     e.accepted = true;
                 }
             }
 
-            // the desktop under the cards (Mission.desktopUnder) only darkened a little, for the
-            // titles; the windows under them — well
+            // Atmospheric backdrop scrim
             Rectangle {
                 anchors.fill: parent
-                color: Qt.alpha("#000000", (Mission.desktopUnder ? 0.3 : 0.78) * win.progress)
+                opacity: win.progress
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: Qt.alpha(Theme.desk, Mission.desktopUnder ? 0.42 : 0.86) }
+                    GradientStop { position: 0.5; color: Qt.alpha("#09080c", Mission.desktopUnder ? 0.30 : 0.76) }
+                    GradientStop { position: 1.0; color: Qt.alpha(Theme.desk, Mission.desktopUnder ? 0.48 : 0.88) }
+                }
             }
             MouseArea {
                 anchors.fill: parent
                 acceptedButtons: Qt.AllButtons
-                onClicked: win.leave()
+                onClicked: {
+                    if (win.renamingDeskId >= 0) {
+                        win.renamingDeskId = -1;
+                        keyRoot.forceActiveFocus();
+                    } else {
+                        win.leave();
+                    }
+                }
+                onWheel: w => {
+                    if (w.angleDelta.y > 0)
+                        win.cycleViewedDesk(-1);
+                    else if (w.angleDelta.y < 0)
+                        win.cycleViewedDesk(1);
+                }
             }
 
-            // ---- the desks ----
+            // ---- Top Workspaces Dock ----
             readonly property real deskW: Math.round(Math.min(width * 0.12, u * 110))
             readonly property real deskH: Math.round(deskW * height / Math.max(1, width))
-            property int dropDesk: -1          // the desk under a dragged card (-2: the "+")
-            // angel-niri's Desktop keeps no empty desk at the end: a new one comes from "+" (a click
-            // goes there, a window dropped on it goes along); the last desk empty, it is there
+            property int dropDesk: -1
             readonly property bool plus: WindowConfig.newDeskShown(output)
             function openDesk(windowId) {
                 Niri.openSpareDesk(output, windowId);
             }
-            // the clean desk 0 above desk 1 (angel-niri, Niri.zeroDesk): first in the strip; a
-            // window dropped on it makes it desk 1 (niri puts a new desk 0 above)
             readonly property var zero: Niri.zeroDesk(output)
             function deskAt(x, y) {
                 if (zeroTile.visible) {
@@ -262,15 +382,39 @@ Scope {
                 }
                 return -1;
             }
+
+            Rectangle {
+                id: deskDockBg
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: deskStrip.y - win.u * 4
+                width: Math.min(win.width - win.u * 16, Math.max(deskStrip.width, toolbarRow.implicitWidth) + win.u * 14)
+                height: deskStrip.height + toolbarRow.height + win.u * 13
+                radius: Theme.serp ? 16 : 0
+                color: Theme.serp ? Qt.alpha(Theme.face, 0.80) : Qt.alpha(Theme.face, 0.92)
+                border.width: Theme.serp ? 1 : 2
+                border.color: Theme.serp ? Qt.alpha(Theme.text, 0.16) : Theme.edge
+                opacity: win.progress
+                Rectangle {
+                    height: 1
+                    color: Theme.accent
+                    opacity: Theme.serp ? 0.35 : 0.48
+                    anchors {
+                        top: parent.top
+                        left: parent.left
+                        right: parent.right
+                        margins: Theme.serp ? 12 : 2
+                    }
+                }
+            }
             Flickable {
                 id: deskStrip
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: Math.round(win.u * 8 - (1 - win.progress) * (height + win.u * 8))
-                width: deskRow.width
+                y: Math.round(win.u * 10 - (1 - win.progress) * (height + win.u * 24))
+                width: Math.min(win.width - win.u * 30, deskRow.width)
                 height: deskRow.height
                 contentWidth: deskRow.width
                 contentHeight: height
-                interactive: false
+                interactive: deskRow.width > width
                 boundsBehavior: Flickable.StopAtBounds
                 flickableDirection: Flickable.HorizontalFlick
             }
@@ -315,7 +459,7 @@ Scope {
                         horizontalAlignment: Text.AlignHCenter
                         elide: Text.ElideRight
                         text: I18n.t("Чистый стол", "Clean desk")
-                        color: "#ffffff"
+                        color: Theme.text
                         font.bold: !!win.zero && win.zero.is_active
                     }
                     MouseArea {
@@ -331,19 +475,13 @@ Scope {
                 }
                 Repeater {
                     id: deskRep
-                    // by id: the workspace list is a fresh array on every niri event, and a Repeater
-                    // over it built the tiles again under a click (it never landed)
                     model: win.deskIds
                     Item {
                         id: deskTile
                         required property int index
-                        readonly property var modelData: win.desks[index] || ({
-                                "id": -1,
-                                "idx": 0,
-                                "output": "",
-                                "is_active": false
-                            })
+                        readonly property var modelData: win.desks[index] || ({ "id": -1, "idx": 0, "output": "", "is_active": false })
                         readonly property bool current: modelData.is_active
+                        readonly property bool viewed: !win.allWindows && win.desk && win.desk.id === modelData.id
                         readonly property var list: win.windowsOf(modelData)
                         width: win.deskW
                         height: win.deskH + win.u * 10
@@ -352,13 +490,13 @@ Scope {
                             width: win.deskW
                             height: win.deskH
                             color: Theme.mephisto ? "transparent" : (win.dropDesk === deskTile.modelData.id ? Theme.accent : Theme.face)
-                            edgeColor: deskTile.current ? Theme.accent : Theme.edge
+                            edgeColor: deskTile.viewed ? Theme.accent : (deskTile.current ? Theme.accent2 : Theme.edge)
                             outline: !Theme.mephisto
                             flat: Theme.zine
                             BorderImage {
                                 visible: Theme.mephisto
                                 anchors.fill: parent
-                                source: visible ? Qt.resolvedUrl("../../assets/mephisto/" + (win.dropDesk === deskTile.modelData.id || deskTile.current ? "btn_active.png" : "btn_idle.png")) : ""
+                                source: visible ? Qt.resolvedUrl("../../assets/mephisto/" + (win.dropDesk === deskTile.modelData.id || deskTile.viewed ? "btn_active.png" : "btn_idle.png")) : ""
                                 border { left: 6; top: 6; right: 6; bottom: 6 }
                                 horizontalTileMode: BorderImage.Stretch
                                 verticalTileMode: BorderImage.Stretch
@@ -371,12 +509,7 @@ Scope {
                                     id: mini
                                     required property int index
                                     readonly property var w: deskTile.list[index] || null
-                                    readonly property var cell: deskBox.minis[index] || {
-                                        "x": 0,
-                                        "y": 0,
-                                        "w": 1,
-                                        "h": 1
-                                    }
+                                    readonly property var cell: deskBox.minis[index] || { "x": 0, "y": 0, "w": 1, "h": 1 }
                                     x: win.u * 3 + cell.x
                                     y: win.u * 3 + cell.y
                                     width: cell.w
@@ -385,6 +518,7 @@ Scope {
                                         id: miniShot
                                         anchors.fill: parent
                                         windowInfo: mini.w
+                                        refreshMs: 3500
                                     }
                                     AppIcon {
                                         visible: miniShot.status !== Image.Ready
@@ -401,23 +535,113 @@ Scope {
                                 pixel: win.u * 2
                                 ink: Theme.textDim
                             }
+                            Rectangle {
+                                visible: deskTile.index < 9
+                                x: win.u * 2
+                                y: win.u * 2
+                                width: Math.max(win.u * 8, deskIdxTxt.implicitWidth + win.u * 4)
+                                height: win.u * 8
+                                radius: Theme.serp ? 4 : 0
+                                color: deskTile.viewed ? Theme.accent : Qt.alpha(Theme.desk, 0.85)
+                                border.width: 1
+                                border.color: deskTile.viewed ? Theme.accent : Theme.edge
+                                PxText {
+                                    id: deskIdxTxt
+                                    anchors.centerIn: parent
+                                    kind: "tiny"
+                                    font.bold: true
+                                    text: String(deskTile.index + 1)
+                                    color: deskTile.viewed ? Theme.desk : Theme.text
+                                }
+                            }
+                            Rectangle {
+                                visible: deskTile.list.length > 0
+                                width: Math.max(win.u * 8, deskCntTxt.implicitWidth + win.u * 4)
+                                height: win.u * 7
+                                radius: Theme.serp ? 4 : 0
+                                color: Qt.alpha(Theme.desk, 0.84)
+                                border.width: 1
+                                border.color: Theme.edge
+                                anchors {
+                                    right: parent.right
+                                    bottom: parent.bottom
+                                    margins: win.u * 2
+                                }
+                                PxText {
+                                    id: deskCntTxt
+                                    anchors.centerIn: parent
+                                    kind: "tiny"
+                                    text: String(deskTile.list.length)
+                                    color: Theme.textDim
+                                }
+                            }
                         }
+                        // Desk title or inline rename editor (double-click to rename)
                         PxText {
+                            visible: win.renamingDeskId !== deskTile.modelData.id
                             anchors.horizontalCenter: parent.horizontalCenter
                             y: win.deskH + win.u * 2
                             width: parent.width
                             horizontalAlignment: Text.AlignHCenter
                             elide: Text.ElideRight
                             text: win.deskName(deskTile.modelData)
-                            color: "#ffffff"
-                            font.bold: deskTile.current
+                            color: deskTile.viewed ? Theme.accent : Theme.text
+                            font.bold: deskTile.viewed || deskTile.current
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.IBeamCursor
+                                onDoubleClicked: win.renamingDeskId = deskTile.modelData.id
+                            }
+                        }
+                        Rectangle {
+                            visible: win.renamingDeskId === deskTile.modelData.id
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            y: win.deskH + win.u
+                            width: parent.width
+                            height: win.u * 9
+                            radius: Theme.serp ? 4 : 0
+                            color: Theme.sunken
+                            border.width: 1
+                            border.color: Theme.accent
+                            TextInput {
+                                id: renameInput
+                                verticalAlignment: TextInput.AlignVCenter
+                                horizontalAlignment: TextInput.AlignHCenter
+                                color: Theme.text
+                                selectionColor: Theme.accent
+                                font.family: Theme.fontBody
+                                font.pixelSize: Theme.fontPx(11, Theme.fontBody)
+                                text: visible ? win.deskName(deskTile.modelData) : ""
+                                onVisibleChanged: {
+                                    if (visible) {
+                                        selectAll();
+                                        forceActiveFocus();
+                                    }
+                                }
+                                onAccepted: win.saveDeskName(deskTile.modelData, text)
+                                Keys.onEscapePressed: {
+                                    win.renamingDeskId = -1;
+                                    keyRoot.forceActiveFocus();
+                                }
+                                anchors {
+                                    fill: parent
+                                    leftMargin: win.u * 2
+                                    rightMargin: win.u * 2
+                                }
+                            }
                         }
                         DeskHit {
                             anchors.fill: deskBox
+                            acceptedButtons: Qt.LeftButton | Qt.MiddleButton
                             Accessible.name: win.deskName(deskTile.modelData)
-                            onClicked: {
+                            onClicked: m => {
                                 const id = deskTile.modelData.id;
-                                win.leave("desk", () => Niri.focusWorkspace(id));
+                                if (m && m.button === Qt.MiddleButton) {
+                                    win.allWindows = false;
+                                    win.viewDeskId = id;
+                                } else {
+                                    win.leave("desk", () => Niri.focusWorkspace(id));
+                                }
                             }
                         }
                     }
@@ -448,7 +672,7 @@ Scope {
                         horizontalAlignment: Text.AlignHCenter
                         elide: Text.ElideRight
                         text: I18n.t("Новый стол", "New desk")
-                        color: "#ffffff"
+                        color: Theme.text
                     }
                     DeskHit {
                         id: plusArea
@@ -457,6 +681,146 @@ Scope {
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: win.leave("desk", () => win.openDesk())
+                    }
+                }
+            }
+
+            // ---- Integrated Power Toolbar (Search + All Windows + Layout Switcher) ----
+            Row {
+                id: toolbarRow
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: deskStrip.y + deskStrip.height + win.u * 3
+                height: win.u * 13
+                spacing: win.u * 4
+                opacity: win.progress
+
+                // Live Type-to-Filter Search Box
+                Rectangle {
+                    width: Math.min(win.u * 120, win.width * 0.28)
+                    height: parent.height
+                    radius: Theme.serp ? 8 : 0
+                    color: Theme.sunken
+                    border.width: 1
+                    border.color: searchInput.activeFocus || win.searchQuery.length > 0 ? Theme.accent : Theme.edge
+                    Row {
+                        spacing: win.u * 2
+                        anchors {
+                            fill: parent
+                            leftMargin: win.u * 3
+                            rightMargin: win.u * 3
+                        }
+                        PxText {
+                            anchors.verticalCenter: parent.verticalCenter
+                            kind: "tiny"
+                            text: "⌕"
+                            color: win.searchQuery.length > 0 ? Theme.accent : Theme.textDim
+                        }
+                        TextInput {
+                            id: searchInput
+                            width: parent.width - win.u * 14
+                            height: parent.height
+                            verticalAlignment: TextInput.AlignVCenter
+                            color: Theme.text
+                            selectionColor: Theme.accent
+                            font.family: Theme.fontBody
+                            font.pixelSize: Theme.fontPx(12, Theme.fontBody)
+                            text: win.searchQuery
+                            onTextChanged: if (text !== win.searchQuery) win.searchQuery = text
+                            PxText {
+                                anchors.verticalCenter: parent.verticalCenter
+                                visible: !searchInput.text
+                                kind: "tiny"
+                                color: Theme.textDim
+                                text: I18n.t("Поиск окон по всем столам (/ или печатай)...", "Filter windows across all desks (/ or type)...")
+                            }
+                            Keys.onPressed: e => {
+                                const n = win.ids.length;
+                                if (e.key === Qt.Key_Escape) {
+                                    if (win.searchQuery.length > 0) {
+                                        win.searchQuery = "";
+                                        keyRoot.forceActiveFocus();
+                                    } else {
+                                        win.leave();
+                                    }
+                                    e.accepted = true;
+                                } else if ((e.key === Qt.Key_Return || e.key === Qt.Key_Enter) && n > 0) {
+                                    const idx = win.sel >= 0 && win.sel < n ? win.sel : 0;
+                                    win.focusAndLeave(win.ids[idx]);
+                                    e.accepted = true;
+                                } else if (e.key === Qt.Key_Down || e.key === Qt.Key_Tab) {
+                                    if (n > 0) win.sel = (win.sel + 1) % n;
+                                    e.accepted = true;
+                                } else if (e.key === Qt.Key_Up || e.key === Qt.Key_Backtab) {
+                                    if (n > 0) win.sel = (win.sel - 1 + n) % n;
+                                    e.accepted = true;
+                                }
+                            }
+                        }
+                        PxText {
+                            visible: win.searchQuery.length > 0
+                            anchors.verticalCenter: parent.verticalCenter
+                            kind: "tiny"
+                            text: "×"
+                            color: Theme.textDim
+                            MouseArea {
+                                anchors.fill: parent
+                                anchors.margins: -win.u * 2
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: {
+                                    win.searchQuery = "";
+                                    keyRoot.forceActiveFocus();
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // All Windows toggle pill
+                Rectangle {
+                    width: allBtnTxt.implicitWidth + win.u * 8
+                    height: parent.height
+                    radius: Theme.serp ? 8 : 0
+                    color: win.allWindows ? Theme.accent : (allBtnHit.containsMouse ? Theme.faceAlt : Theme.sunken)
+                    border.width: 1
+                    border.color: win.allWindows ? Theme.accent : Theme.edge
+                    PxText {
+                        id: allBtnTxt
+                        anchors.centerIn: parent
+                        kind: "tiny"
+                        font.bold: win.allWindows
+                        color: win.allWindows ? Theme.desk : Theme.text
+                        text: I18n.t("Все окна", "All windows") + " (" + win.allDeskWindows().length + ")"
+                    }
+                    MouseArea {
+                        id: allBtnHit
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: win.allWindows = !win.allWindows
+                    }
+                }
+
+                // Workspace Layout switcher pill
+                Rectangle {
+                    width: layoutBtnTxt.implicitWidth + win.u * 8
+                    height: parent.height
+                    radius: Theme.serp ? 8 : 0
+                    color: layoutBtnHit.containsMouse ? Theme.faceAlt : Theme.sunken
+                    border.width: 1
+                    border.color: layoutBtnHit.containsMouse ? Theme.accent : Theme.edge
+                    PxText {
+                        id: layoutBtnTxt
+                        anchors.centerIn: parent
+                        kind: "tiny"
+                        color: Theme.text
+                        text: I18n.t("Раскладка: ", "Layout: ") + win.layoutLabel
+                    }
+                    MouseArea {
+                        id: layoutBtnHit
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: win.cycleLayout()
                     }
                 }
             }
@@ -481,13 +845,13 @@ Scope {
                 }
             }
 
-            // ---- the windows of the desk ----
+            // ---- Window Cards Stage ----
             Item {
                 id: stage
                 x: win.u * 16
-                y: deskStrip.y + win.deskH + win.u * 24
+                y: deskDockBg.y + deskDockBg.height + win.u * 10
                 width: win.width - win.u * 32
-                height: win.height - y - win.u * 16
+                height: win.height - y - win.u * 20
 
                 Repeater {
                     model: win.ids
@@ -496,14 +860,9 @@ Scope {
                         required property int modelData
                         required property int index
                         readonly property var w: win.winById(modelData)
+                        readonly property var wDesk: win.deskOfWindow(w)
                         readonly property bool hidden: win.hiddenFromStream(w)
-                        readonly property var cell: win.cells[index] || {
-                            "x": 0,
-                            "y": 0,
-                            "w": 1,
-                            "h": 1
-                        }
-                        // where the window stands on the screen, caught as the card appears
+                        readonly property var cell: win.cells[index] || { "x": 0, "y": 0, "w": 1, "h": 1 }
                         property var from: null
                         Component.onCompleted: {
                             const l = Niri.layoutOf(w);
@@ -521,7 +880,6 @@ Scope {
                                 "h": cell.h * 0.8
                             };
                         }
-                        // fading out instead of flying back (see leaving)
                         readonly property bool fades: win.leaving === "desk" || win.leaving === "pick" && win.picked !== modelData
                         readonly property real t: fades ? 1 : win.progress
                         readonly property var f: from || cell
@@ -532,10 +890,8 @@ Scope {
                         y: Math.round(f.y + (cell.y - f.y) * t + dy)
                         width: Math.round(f.w + (cell.w - f.w) * t)
                         height: Math.round(f.h + (cell.h - f.h) * t)
-                        z: dragging ? 10 : 0
+                        z: dragging ? 10 : (lit ? 4 : 0)
                         opacity: fades ? win.progress : from ? 1 : t
-                        // dragged, it shrinks around the pointer to about a desk's size, so the
-                        // desks stay in sight
                         property point grab
                         transform: Scale {
                             origin.x: card.grab.x
@@ -551,7 +907,9 @@ Scope {
                             }
                         }
 
-                        readonly property bool lit: pick.containsMouse || win.sel === index || dragging
+                        readonly property bool lit: pick.containsMouse || actHover.hovered || win.sel === index || dragging
+                        HoverHandler { id: actHover }
+
                         BorderImage {
                             visible: Theme.mephisto
                             anchors.fill: parent
@@ -562,18 +920,20 @@ Scope {
                             verticalTileMode: BorderImage.Stretch
                             smooth: false
                         }
-                        PxBox {
+                        Rectangle {
                             visible: !Theme.mephisto
                             anchors.fill: parent
                             anchors.margins: -win.u * 2
-                            color: card.lit ? Theme.accent : "transparent"
-                            outline: card.lit
-                            flat: true
+                            radius: Theme.serp ? 12 : 0
+                            color: card.lit ? Qt.alpha(Theme.accent, 0.22) : Qt.alpha(Theme.face, 0.72)
+                            border.width: card.lit ? 2 : 1
+                            border.color: card.lit ? Theme.accent : Theme.edge
                         }
                         WindowPreview {
                             id: shot
                             anchors.fill: parent
                             windowInfo: card.w
+                            refreshMs: 1800
                         }
                         Rectangle {
                             anchors.fill: parent
@@ -585,22 +945,53 @@ Scope {
                                 size: Math.max(win.u * 8, Math.min(parent.width, parent.height) * 0.3)
                             }
                         }
-                        Row {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            y: parent.height + win.u * 3
-                            spacing: win.u * 2
-                            opacity: win.progress
-                            AppIcon {
-                                anchors.verticalCenter: parent.verticalCenter
-                                appId: card.w ? card.w.app_id || "" : ""
-                                size: win.u * 7
-                            }
+                        // Desk badge top-left when viewing All Windows or searching
+                        Rectangle {
+                            visible: (win.allWindows || win.searchQuery.length > 0) && !!card.wDesk && win.progress > 0.5
+                            x: win.u * 3
+                            y: win.u * 3
+                            width: cardDeskTxt.implicitWidth + win.u * 5
+                            height: win.u * 8
+                            radius: Theme.serp ? 5 : 0
+                            color: Qt.alpha(Theme.desk, 0.88)
+                            border.width: 1
+                            border.color: Theme.accent
                             PxText {
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: Math.min(implicitWidth, Math.max(win.u * 30, card.width - win.u * 9))
-                                elide: Text.ElideRight
-                                color: "#ffffff"
-                                text: card.hidden ? win.appName(card.w) : Niri.titleOf(card.w) || win.appName(card.w)
+                                id: cardDeskTxt
+                                anchors.centerIn: parent
+                                kind: "tiny"
+                                color: Theme.accent
+                                text: card.wDesk ? win.deskName(card.wDesk) : ""
+                            }
+                        }
+                        // Themed pill label under each window card
+                        Rectangle {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            y: parent.height + win.u * 4
+                            width: Math.min(Math.max(win.u * 44, card.width), titleRow.implicitWidth + win.u * 10)
+                            height: Math.max(win.u * 11, titleRow.implicitHeight + win.u * 4)
+                            radius: Theme.serp ? 8 : 0
+                            color: card.lit ? Qt.alpha(Theme.faceAlt, 0.96) : Qt.alpha(Theme.face, 0.88)
+                            border.width: 1
+                            border.color: card.lit ? Theme.accent : Theme.edge
+                            opacity: win.progress
+                            Row {
+                                id: titleRow
+                                anchors.centerIn: parent
+                                spacing: win.u * 2
+                                AppIcon {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    appId: card.w ? card.w.app_id || "" : ""
+                                    size: win.u * 7
+                                }
+                                PxText {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: Math.min(implicitWidth, Math.max(win.u * 30, card.width - win.u * 16))
+                                    elide: Text.ElideRight
+                                    color: card.lit ? Theme.accent : Theme.text
+                                    font.bold: card.lit
+                                    text: card.hidden ? win.appName(card.w) : Niri.titleOf(card.w) || win.appName(card.w)
+                                }
                             }
                         }
                         MouseArea {
@@ -608,6 +999,7 @@ Scope {
                             anchors.fill: parent
                             hoverEnabled: true
                             acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+                            cursorShape: card.dragging ? Qt.ClosedHandCursor : Qt.PointingHandCursor
                             property point press
                             onPressed: m => {
                                 press = mapToItem(win.contentItem, m.x, m.y);
@@ -636,10 +1028,10 @@ Scope {
                                     if (to === -2 && card.w)
                                         win.openDesk(card.modelData);
                                     else if (to >= 0 && card.w && to !== card.w.workspace_id) {
-                                        const id = card.modelData;
                                         const destination = Niri.workspaceById(to);
                                         if (destination)
-                                            win.leave("desk", () => Niri.moveWindowToWorkspace(id, destination.idx));
+                                            // Silent move: stay in Win+Tab so you can organize multiple windows!
+                                            Niri.moveWindowToWorkspaceSilent(card.modelData, destination.idx);
                                     }
                                     return;
                                 }
@@ -649,14 +1041,96 @@ Scope {
                                     win.focusAndLeave(card.modelData);
                             }
                         }
+
+                        // Quick Action Bar (top-right on hover/select): Float | Fullscreen | Scratchpad | Close
+                        Row {
+                            visible: card.lit && !card.dragging && win.progress > 0.6
+                            z: 6
+                            spacing: win.u * 2
+                            anchors {
+                                top: parent.top
+                                right: parent.right
+                                margins: win.u * 3
+                            }
+                            Repeater {
+                                model: 4
+                                Rectangle {
+                                    id: actBtn
+                                    required property int index
+                                    readonly property string act: index === 0 ? "float" : index === 1 ? "full" : index === 2 ? "pocket" : "close"
+                                    readonly property string lbl: index === 0 ? "⧉" : index === 1 ? "⛶" : index === 2 ? "▾" : "×"
+                                    readonly property bool isDanger: index === 3
+                                    width: win.u * 10
+                                    height: win.u * 10
+                                    radius: Theme.serp ? 6 : 0
+                                    color: actBtnHit.containsMouse
+                                        ? (actBtn.isDanger ? Theme.danger : Theme.accent)
+                                        : Qt.alpha(Theme.face, 0.92)
+                                    border.width: 1
+                                    border.color: actBtnHit.containsMouse
+                                        ? (actBtn.isDanger ? Theme.danger : Theme.accent)
+                                        : Theme.edge
+                                    PxText {
+                                        anchors.centerIn: parent
+                                        text: actBtn.lbl
+                                        font.bold: true
+                                        color: actBtnHit.containsMouse ? (actBtn.isDanger ? "#ffffff" : Theme.desk) : Theme.text
+                                    }
+                                    MouseArea {
+                                        id: actBtnHit
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: {
+                                            if (actBtn.act === "close")
+                                                Niri.closeWindow(card.modelData);
+                                            else if (actBtn.act === "float")
+                                                Niri.toggleFloating(card.modelData);
+                                            else if (actBtn.act === "full")
+                                                Niri.fullscreenWindow(card.modelData);
+                                            else if (actBtn.act === "pocket")
+                                                win.sendToScratchpad(card.modelData);
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
                 PxText {
                     visible: win.ids.length === 0
                     anchors.centerIn: parent
-                    color: "#ffffff"
+                    color: Theme.textDim
                     opacity: win.progress
-                    text: I18n.t("На этом столе нет окон", "No windows on this desk")
+                    text: win.searchQuery.length > 0
+                        ? I18n.t("Нет окон по запросу «" + win.searchQuery + "»", "No windows matching \"" + win.searchQuery + "\"")
+                        : I18n.t("На этом столе нет окон", "No windows on this desk")
+                }
+            }
+
+            // Compact bottom keyboard shortcut hint pill
+            Rectangle {
+                width: hintText.implicitWidth + win.u * 12
+                height: hintText.implicitHeight + win.u * 5
+                radius: Theme.serp ? 10 : 0
+                color: Qt.alpha(Theme.face, 0.86)
+                border.width: 1
+                border.color: Theme.edge
+                opacity: win.progress * 0.92
+                anchors {
+                    horizontalCenter: parent.horizontalCenter
+                    bottom: parent.bottom
+                    bottomMargin: win.u * 6
+                }
+                PxText {
+                    id: hintText
+                    anchors.centerIn: parent
+                    kind: "tiny"
+                    color: Theme.textDim
+                    text: I18n.t(
+                        "Печать поиск  ·  Колесо/1–9 столы  ·  Shift+1–9 перенос  ·  A все окна  ·  F/M/S/Del действия  ·  2×клик имя стола",
+                        "Type search  ·  Wheel/1–9 desks  ·  Shift+1–9 move  ·  A all  ·  F/M/S/Del actions  ·  2×click rename"
+                    )
                 }
             }
             RightClickGuard {}

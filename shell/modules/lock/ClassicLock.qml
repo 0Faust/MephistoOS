@@ -626,9 +626,9 @@ Item {
                 }
             }
 
-            // ---- PIXELORAMA COZY NIGHT DESK FOREGROUND (with transparent CRT cutout!) ----
+            // ---- WET PIXELS + GODOT 4.8 STUDIO DESK FOREGROUND (day & night, transparent CRT cutout) ----
             Image {
-                source: root.art("desk_scene.png")
+                source: root.art(Theme.dark ? "desk_scene.png" : "desk_scene_day.png")
                 smooth: false
                 mipmap: false
                 sourceSize.width: 240

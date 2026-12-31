@@ -52,7 +52,7 @@ TARGET = Path("/usr/share/sddm/themes/mephistoos")
 # Canonical MephistoOS looks plus legacy IDs kept for existing theme.conf files.
 LOOKS = ("classic", "mephisto", "gothic", "retro", "quiet", "sanctuary", "inferno", "broadcast", "heaven", "hell", "stream")
 CLASSIC_ASSETS = (
-    "desk_scene.png", "crt_glare.png",
+    "desk_scene.png", "desk_scene_day.png", "crt_glare.png",
     "cat_sleep_0.png", "cat_sleep_1.png", "cat_alert.png", "cat_angry.png", "cat_happy.png",
     "steam_0.png", "steam_1.png", "steam_2.png", "steam_3.png",
     "keycap_idle.png", "keycap_hover.png", "keycap_pressed.png",
