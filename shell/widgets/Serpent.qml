@@ -21,6 +21,27 @@ ShaderEffect {
     property color toneA: Theme.accent2
     property color toneB: Theme.accent
     property color toneC: Theme.accent3
+    Behavior on toneA {
+        enabled: Theme.glassFlows
+        ColorAnimation {
+            duration: Motion.ms(900)
+            easing.type: Easing.InOutQuad
+        }
+    }
+    Behavior on toneB {
+        enabled: Theme.glassFlows
+        ColorAnimation {
+            duration: Motion.ms(900)
+            easing.type: Easing.InOutQuad
+        }
+    }
+    Behavior on toneC {
+        enabled: Theme.glassFlows
+        ColorAnimation {
+            duration: Motion.ms(900)
+            easing.type: Easing.InOutQuad
+        }
+    }
 
     readonly property real round: 2 * Math.PI * turn
     readonly property real turn: Math.min(width, height) / 2 - girth * 1.5 - 0.5

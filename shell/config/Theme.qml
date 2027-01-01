@@ -560,7 +560,15 @@ Singleton {
     // Serpantinum: coloured glass (Glass.js, widgets/GlassPlate)
     // the skin's own palette (services/Serp: the serpent's, or a preset's colours at night); null: the wallpaper's
     property var glassChoice: null
-    readonly property var glassPalette: glassChoice === "serpent" ? GlassColors.serpent(night) : glassChoice && night ? GlassColors.preset(glassChoice) : GlassColors.palette(hex(Qt.color(schemeFlavor.accent)), night)
+    // out of the wallpaper: its ground and three bright colours; another colour scheme, or an accent
+    // picked by hand, gives only its accent
+    function glassWall(isDark) {
+        const own = Config.appearance.flavor === "wallpaper" ? GlassColors.wall(Config.appearance.wallTones, isDark) : null;
+        return own || GlassColors.palette(hex(Qt.color(schemeFlavor.accent)), isDark);
+    }
+    // the colours are changing with the wallpaper: the glass flows into them (GlassPlate, Serpent)
+    property bool glassFlows: false
+    readonly property var glassPalette: glassChoice === "serpent" ? GlassColors.serpent(night) : glassChoice && night ? GlassColors.preset(glassChoice) : glassWall(night)
     readonly property color soft: mosaic ? mosaicPalette.soft : mix(face, accent, 0.25)   // a tonal fill: picked rows, tiles
     readonly property int radius: mosaic ? 8 : serp ? 14 : 0
     // the ground of a card or a list inside a panel: a dark well, in Mosaic a flat surface

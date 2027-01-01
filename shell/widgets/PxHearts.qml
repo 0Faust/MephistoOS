@@ -32,20 +32,29 @@ Row {
             id: cell
             required property int index
             readonly property real part: Math.max(0, Math.min(1, root.value * root.count - index))
-            width: empty.width
-            height: empty.height
+            // a theme's painted icon has no outline twin: the spent part is the same icon, faint
+            readonly property bool painted: !!full.painted
+            width: full.width
+            height: full.height
             PxIcon {
-                id: empty
+                visible: !cell.painted
                 name: root.icon
                 pixel: root.pixel
                 hollow: true
             }
+            PxIcon {
+                visible: cell.painted && cell.part < 1
+                name: root.icon
+                pixel: root.pixel
+                opacity: 0.22
+            }
             Item {
                 visible: cell.part > 0
-                width: Math.round(parent.width * (cell.part >= 1 ? 1 : 0.5))
+                width: Math.round(parent.width * (cell.part >= 1 ? 1 : cell.painted ? 0.15 + 0.7 * cell.part : 0.5))
                 height: parent.height
                 clip: cell.part < 1
                 PxIcon {
+                    id: full
                     name: root.icon
                     pixel: root.pixel
                     fill: root.fill

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Pick perceptually balanced primary and secondary accents from a wallpaper in OKLCH.
 
-  wallpaper-color.py IMAGE          {"accent": "#rrggbb", "accent2": "#rrggbb"}
+  wallpaper-color.py IMAGE          {"accent": "#rrggbb", "accent2": "#rrggbb", "wall": [four colours]}
+                                    (wall: Serpantinum's — the ground, then three bright ones, wall_tones)
   wallpaper-color.py IMAGE --bar    {"bar": 0.0…1.0}: how light the strip under a top bar is
                                     (the Golden Gate menu bar writes black on light, white on dark)
 """
@@ -136,6 +137,47 @@ def extract_palette(image: Image.Image) -> dict[str, str]:
     }
 
 
+def wall_tones(image: Image.Image) -> list[str]:
+    """What the picture is made of: [ground, first, second, third].
+
+    The ground is the hue most of the picture leans to, as grey as the picture is; the three are its
+    brightest colours, apart from each other. A picture of one colour gets its neighbours for the
+    missing ones, a grey one only greys."""
+    thumb = image.copy()
+    thumb.thumbnail((160, 160))
+    quantized = thumb.quantize(colors=24)
+    palette = quantized.getpalette() or []
+    clusters = [(n, *rgb_to_oklch(*palette[i * 3 : i * 3 + 3])) for n, i in quantized.getcolors() or []]
+    total = sum(c[0] for c in clusters) or 1
+    tinted = [c for c in clusters if c[2] >= 0.012]
+    chroma = sum(c[0] * c[2] for c in clusters) / total
+    if not tinted or max(c[2] for c in tinted) < 0.03 or chroma < 0.006:
+        return ["#747678", "#b4b8bc", "#9aa0a6", "#c8c8cc"]
+
+    def family(hue: float) -> float:
+        return sum(n * min(C, 0.08) * (1 - _hue_dist(H, hue) / 40) for n, _, C, H in tinted if _hue_dist(H, hue) < 40)
+
+    ground_h = max((c[3] for c in tinted), key=family)
+    tones: list[tuple[float, float]] = []
+    ranked = sorted(
+        (c for c in clusters if c[2] >= 0.03),
+        key=lambda c: min(c[2], 0.16) * c[0] ** 0.4 * (1.0 if 0.25 <= c[1] <= 0.92 else 0.3),
+        reverse=True,
+    )
+    for count, _, C, H in ranked:
+        far = all(_hue_dist(H, h) >= 32 for h, _ in tones)
+        if len(tones) < 3 and far and (not tones or (count >= total * 0.008 and C >= 0.04)):
+            tones.append((H, C))
+    first_h, first_c = tones[0]
+    for shift in (32, -32, 64, -64):
+        hue = (first_h + shift) % 360
+        if len(tones) < 3 and all(_hue_dist(hue, h) >= 28 for h, _ in tones):
+            tones.append((hue, first_c * 0.9))
+    return [_to_hex(oklch_to_rgb(0.5, min(0.11, max(0.01, chroma * 1.3)), ground_h))] + [
+        _to_hex(oklch_to_rgb(0.74, max(0.05, min(0.13, C)), H)) for H, C in tones
+    ]
+
+
 def main() -> None:
     if len(sys.argv) < 2:
         sys.exit("usage: wallpaper-color.py IMAGE [--bar]")
@@ -149,7 +191,7 @@ def main() -> None:
                 lum = [0.2126 * r + 0.7152 * g + 0.0722 * b for r, g, b in strip.getdata()]
                 print(json.dumps({"bar": round(sum(lum) / len(lum) / 255, 3)}))
                 sys.exit(0)
-            result = extract_palette(image)
+            result: dict[str, object] = {**extract_palette(image), "wall": wall_tones(image)}
     except (OSError, IndexError, ValueError) as error:
         sys.exit("cannot read wallpaper: " + str(error))
 

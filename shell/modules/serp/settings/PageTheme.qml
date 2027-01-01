@@ -147,7 +147,7 @@ SPage {
         spacing: Serp.px(10)
         readonly property real cell: (width - spacing * (columns - 1)) / columns
         // the serpent, the wallpaper, ours, then Serpantinum's presets by name
-        readonly property var ids: ["serpent", "wallpaper", "angel"].concat(Serp.paletteIds.filter(id => id !== "angel"))
+        readonly property var ids: ["wallpaper", "serpent", "angel"].concat(Serp.paletteIds.filter(id => id !== "angel"))
         function hit(id) {
             return !q || (Serp.paletteOf(id).name || id).toLowerCase().indexOf(q) >= 0;
         }

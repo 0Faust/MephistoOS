@@ -4,12 +4,12 @@
 // Serpantinum's colours: deep glass of the wallpaper's hue and two lights in it, the accent and a
 // neighbour further round the wheel. Every text and accent is moved until it reads (4.6:1).
 
-// `own`: {ground, second, third} hues and {tint} when they aren't taken from the accent
+// `own`: {ground, second, third} hues and {tint} (by day {day}) when they aren't taken from the accent
 function palette(accent, night, own) {
     const [h, rawS, rawL] = Tone._hsl(/^#[0-9a-f]{6}$/i.test(accent) ? accent : "#a78bfa");
     const s = rawL < 0.06 || rawL > 0.96 ? 0 : rawS;
     const grey = s < 0.08;
-    const tint = own ? (night ? own.tint : 0.46) : grey ? 0.06 : night ? 0.34 : 0.46;
+    const tint = own ? (night ? own.tint : own.day || 0.46) : grey ? 0.06 : night ? 0.34 : 0.46;
     const vivid = grey ? 0.10 : Math.max(0.62, Math.min(0.92, s + 0.12));
     // the ground leans to the night sky: a third of the way from the accent's hue to violet
     const lean = h + (((262 - h + 540) % 360) - 180) * 0.36;
@@ -33,9 +33,10 @@ function palette(accent, night, own) {
     p.text = Tone._hex(ground, tint * 0.8, night ? 0.955 : 0.13);
     p.titleText = p.text;
     p.textDim = Tone._reading(ground, tint * 0.55, night ? 0.72 : 0.38, far, grounds.concat(p.sunken));
-    p.accent = tone(h, vivid, night ? Math.max(0.68, Math.min(0.76, rawL)) : Math.max(0.34, Math.min(0.46, rawL)));
-    p.accent2 = tone(second, vivid * 0.95, night ? 0.74 : 0.44);
-    p.accent3 = tone(third, vivid * 0.9, night ? 0.74 : 0.40);
+    const deep = own && own.deep || 0;      // the wallpaper's colours: nearer to how they are in it
+    p.accent = tone(h, vivid, night ? Math.max(0.68, Math.min(0.76, rawL)) - deep : Math.max(0.34, Math.min(0.46, rawL)));
+    p.accent2 = tone(second, vivid * 0.95, night ? 0.74 - deep : 0.44);
+    p.accent3 = tone(third, vivid * 0.9, night ? 0.74 - deep : 0.40);
     p.accent4 = tone((h + 180) % 360, vivid * 0.7, night ? 0.74 : 0.38);
     const ink = Tone._hex(h, tint, 0.08);
     const worst = c => Math.min(Tone.contrast(c, p.accent), Tone.contrast(c, p.accent2));
@@ -44,6 +45,19 @@ function palette(accent, night, own) {
     p.ansi = [night ? at(0.22) : p.text, a(352, 0.85), a(146, 0.5), a(42, 0.8), a(216, 0.8), a(286, 0.6), a(188, 0.6), night ? at(0.86) : at(0.45),
         p.textDim, a(356, 0.95), a(146, 0.65), a(42, 0.95), a(216, 0.95), a(286, 0.75), a(188, 0.75), p.text];
     return p;
+}
+
+// the wallpaper's own four (scripts/wallpaper-color.py, wall_tones: ground, then three bright
+// ones, as "#rrggbb,…"); null when that isn't one
+function wall(tones, night) {
+    const list = String(tones || "").split(",");
+    if (list.length !== 4 || !list.every(c => /^#[0-9a-f]{6}$/i.test(c)))
+        return null;
+    const [ground, first, second, third] = list.map(c => Tone._hsl(c));
+    return palette(list[1], night, {
+        ground: ground[0], second: second[0], third: third[0], deep: 0.09,
+        tint: Math.max(0.05, Math.min(0.46, ground[1] * 1.15)), day: Math.max(0.05, Math.min(0.5, ground[1] * 1.3))
+    });
 }
 
 // Serpantinum's own colours, whatever the wallpaper: an emerald serpent, sea blue along its back,

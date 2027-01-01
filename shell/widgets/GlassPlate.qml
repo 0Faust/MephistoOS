@@ -26,6 +26,35 @@ Item {
     property color toneC: Theme.accent3
     property real scales: aurora             // the serpent's scales in the glass
     property real scaleSize: 18
+    // new wallpaper, new colours: the glass flows into them
+    Behavior on fill {
+        enabled: Theme.glassFlows && Theme.serp
+        ColorAnimation {
+            duration: Motion.ms(900)
+            easing.type: Easing.InOutQuad
+        }
+    }
+    Behavior on toneA {
+        enabled: Theme.glassFlows && Theme.serp
+        ColorAnimation {
+            duration: Motion.ms(900)
+            easing.type: Easing.InOutQuad
+        }
+    }
+    Behavior on toneB {
+        enabled: Theme.glassFlows && Theme.serp
+        ColorAnimation {
+            duration: Motion.ms(900)
+            easing.type: Easing.InOutQuad
+        }
+    }
+    Behavior on toneC {
+        enabled: Theme.glassFlows && Theme.serp
+        ColorAnimation {
+            duration: Motion.ms(900)
+            easing.type: Easing.InOutQuad
+        }
+    }
 
     Loader {
         anchors.fill: parent

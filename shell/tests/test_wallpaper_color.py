@@ -51,6 +51,22 @@ class WallpaperColorOklchTest(unittest.TestCase):
             self.assertGreaterEqual(L, 0.60)
             self.assertLessEqual(L, 0.85)
 
+    def test_wall_tones(self):
+        img = Image.new("RGB", (120, 80), (24, 34, 78))
+        img.paste((210, 40, 40), (0, 0, 30, 30))
+        img.paste((240, 200, 60), (60, 0, 80, 20))
+        ground, *bright = self.mod.wall_tones(img)
+        hue = lambda c: self.mod.rgb_to_oklch(*(int(c[i : i + 2], 16) for i in (1, 3, 5)))[2]  # noqa: E731
+        self.assertEqual(len(bright), 3)
+        self.assertLess(self.mod._hue_dist(hue(ground), self.mod.rgb_to_oklch(24, 34, 78)[2]), 15)
+        for rgb in ((210, 40, 40), (240, 200, 60)):
+            self.assertTrue(any(self.mod._hue_dist(hue(c), self.mod.rgb_to_oklch(*rgb)[2]) < 15 for c in bright), rgb)
+        for rgb in ((110, 110, 110), (0, 0, 0), (255, 255, 255)):
+            tones = self.mod.wall_tones(Image.new("RGB", (64, 64), rgb))
+            self.assertEqual(len(tones), 4)
+        one = self.mod.wall_tones(Image.new("RGB", (64, 64), (200, 30, 30)))
+        self.assertEqual(len(set(one)), 4)
+
 
 if __name__ == "__main__":
     unittest.main()

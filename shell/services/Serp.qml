@@ -54,7 +54,7 @@ Singleton {
         JsonAdapter {
             id: cfg
             // look
-            property string palette: "serpent"       // serpent | wallpaper | a preset's id (palettes below)
+            property string palette: "wallpaper"     // wallpaper | serpent | a preset's id (palettes below)
             property string font: "Adwaita Sans"
             property int radius: 16                  // corners of islands, panels, cards
             property real opacity: 0.8              // of the islands and panels
@@ -235,7 +235,7 @@ Singleton {
     readonly property var pal: hell ? hellPalette : cfg.palette === "wallpaper" || cfg.palette === "serpent" ? wallPalette : palettes[cfg.palette] || (cfg.palette === "angel" ? angelPalette : wallPalette)
     function paletteOf(id) {
         if (id === "serpent" || id === "wallpaper") {
-            const g = id === "serpent" ? GlassColors.serpent(Theme.dark) : GlassColors.palette(Theme.hex(Qt.color(Theme.schemeFlavor.accent)), Theme.dark);
+            const g = id === "serpent" ? GlassColors.serpent(Theme.dark) : Theme.glassWall(Theme.dark);
             return {
                 "name": id === "serpent" ? I18n.t("Змей", "Serpent") : I18n.t("Обои", "Wallpaper"),
                 "base": g.face, "mantle": g.sunken, "crust": g.desk, "text": g.text, "subtext0": g.textDim, "subtext1": g.textDim,

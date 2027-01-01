@@ -133,12 +133,13 @@ Singleton {
         const still = Wallpapers.still(path, new Date());
         const base = still === Wallpapers.display(path) ? path : still;
         const key = rect ? base + "#" + rect.join(",") : base;
-        if (cache[key]) {
-            const cached = cache[key];
+        // (an entry of an older version has no `wall`: the picture is read once more)
+        const cached = cache[key];
+        if (cached && (rect || cached.wall)) {
             if (typeof cached === "string")
                 apply(cached, switchFlavor, "");
             else
-                apply(cached.accent || "", switchFlavor, cached.accent2 || "");
+                apply(cached.accent || "", switchFlavor, cached.accent2 || "", cached.wall);
             return;
         }
         if (busy) {
@@ -299,7 +300,13 @@ Singleton {
         }
     }
     // heaven's accent only: hell's picture recolours nothing (hell wears its circle's colours)
-    function apply(accent, switchFlavor, accent2) {
+    function apply(accent, switchFlavor, accent2, wall) {
+        const tones = (wall || []).join(",");
+        if (!Wallpapers.hellOn && Config.appearance.wallTones !== tones) {
+            Theme.glassFlows = true;
+            flow.restart();
+            Config.appearance.wallTones = tones;
+        }
         // Golden Gate keeps its own; the pixel theme's only when it asked
         if (macAuto && Config.mac.wallpaperAccent !== accent)
             Config.mac.wallpaperAccent = accent;
@@ -314,6 +321,12 @@ Singleton {
             Config.appearance.flavor = "wallpaper";
     }
 
+    Timer {
+        id: flow
+        interval: 1200
+        onTriggered: Theme.glassFlows = false
+    }
+
     Process {
         id: process
         stdout: StdioCollector {
@@ -323,8 +336,9 @@ Singleton {
                     if (!/^#[0-9a-f]{6}$/i.test(result.accent))
                         throw "Invalid color";
                     const accent2 = /^#[0-9a-f]{6}$/i.test(result.accent2 || "") ? result.accent2 : "";
-                    root.remember(root._running, accent2 ? { accent: result.accent, accent2: accent2 } : result.accent);
-                    root.apply(result.accent, root._switch, accent2);
+                    const wall = (result.wall || []).filter(c => /^#[0-9a-f]{6}$/i.test(c));
+                    root.remember(root._running, { accent: result.accent, accent2: accent2, wall: wall });
+                    root.apply(result.accent, root._switch, accent2, wall);
                 } catch (e) {
                     if (!root.error)
                         root.error = String(e);

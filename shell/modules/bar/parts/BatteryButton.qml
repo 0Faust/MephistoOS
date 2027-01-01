@@ -430,7 +430,7 @@ PxButton {
             above: root.above
             title: I18n.exe(I18n.t("батарея", "battery"))
             icon: "battery"
-            contentWidth: Theme.u * (root.mephistoHearts ? 170 : 158)
+            contentWidth: Theme.u * (root.mephistoHearts ? 166 : 158)
             contentHeight: root.mosaicBattery ? (mosaicView.item ? mosaicView.item.implicitHeight : 0) : col.implicitHeight
             Loader {
                 id: mosaicView
@@ -617,20 +617,19 @@ PxButton {
                                 fill3: Theme.selectText
                             }
                         }
-                        // MephistoOS: the bar's five thorny hearts, twice as large
+                        // MephistoOS: ten thorny hearts at their own size, one picture pixel to a screen pixel
                         Row {
                             visible: root.mephistoHearts
                             anchors.horizontalCenter: parent.horizontalCenter
                             Repeater {
-                                model: root.mephistoHearts ? 5 : 0
+                                model: root.mephistoHearts ? 10 : 0
                                 Item {
                                     id: popHeart
                                     required property int index
-                                    readonly property int px: Math.max(1, Math.min(2 * Math.max(1, Math.round(root.mephistoPs)), Math.floor(heroCol.parent.width / 140)))
-                                    readonly property real part: Math.max(0, Math.min(1, (Power.percent / 100) * 5 - index))
+                                    readonly property real part: Math.max(0, Math.min(1, Power.percent / 10 - index))
                                     readonly property bool isFull: part >= 0.85
                                     readonly property bool isHalf: part > 0.05 && part < 0.85
-                                    readonly property bool surge: Power.charging && root.mephistoAnim && (root.mephistoTick % 8 === index)
+                                    readonly property bool surge: Power.charging && root.mephistoAnim && (root.mephistoTick % 12 === index)
                                     readonly property int frameIdx: {
                                         if (!isFull && !isHalf)
                                             return 5;
@@ -646,8 +645,8 @@ PxButton {
                                             return 1;
                                         return 0;
                                     }
-                                    width: 28 * px
-                                    height: 26 * px
+                                    width: 28
+                                    height: 26
                                     clip: true
                                     Image {
                                         x: -popHeart.frameIdx * popHeart.width
@@ -672,9 +671,12 @@ PxButton {
                         }
                         PxText {
                             anchors.horizontalCenter: parent.horizontalCenter
-                            text: Power.percent + " %"
+                            text: Power.percent + "%"
                             kind: "big"
-                            font.bold: true
+                            // the gothic faces have no percent sign: the figure in the text's face, whole
+                            font.family: Theme.plates ? Theme.fontBody : Theme.fontTitle
+                            font.pixelSize: Theme.plates ? Theme.fontPx(32, Theme.fontBody) : Theme.sizeBig
+                            font.bold: !Theme.plates
                             color: root.low ? Theme.danger : Theme.text
                         }
                         PxText {

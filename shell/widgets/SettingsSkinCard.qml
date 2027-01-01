@@ -1,7 +1,6 @@
 import QtQuick
 import qs.config
 import qs.services
-import "../config/Glass.js" as Glass
 import "../config/Mosaic.js" as Mosaic
 
 // A card to pick the settings skin (Config.settingsUi.skin): a tiny drawing of the
@@ -27,7 +26,7 @@ Item {
             "classic": [I18n.t("Классика MephistoOS", "MephistoOS Classic"), I18n.t("32-bit Hi-Bit студия и живая комната", "32-bit Hi-Bit studio & adaptive room")],
             "relic": [I18n.t("Реликвия", "Relic · Cathedral"), I18n.t("кармин, позолота и готический собор", "crimson, antique gold & gothic cathedral")],
             "mephisto": [I18n.t("Мефисто", "Mephisto · Obsidian"), I18n.t("обсидиан, ковка, лава и санктум", "obsidian, forged iron, lava & sanctum")],
-            "serp": [I18n.t("Serpantinum", "Serpantinum · Glass"), I18n.t("изумрудный змей, чешуя и ночное стекло", "an emerald serpent, scales and night glass")],
+            "serp": [I18n.t("Serpantinum", "Serpantinum · Glass"), I18n.t("змей, чешуя и стекло в цветах обоев", "a serpent, scales and glass in the wallpaper's colours")],
             "mosaic": [I18n.t("Мозаика", "Mosaic"), I18n.t("плитки, тонкие линии и цвет обоев", "tiles, thin lines & the wallpaper's colour")]
         })
     implicitWidth: Theme.u * 92
@@ -97,7 +96,7 @@ Item {
             visible: root.skin === "serp"
             anchors.fill: parent
             radius: 8
-            readonly property var pal: visible ? Glass.serpent(true) : null
+            readonly property var pal: visible ? Theme.glassWall(true) : null
             color: pal ? pal.desk : "transparent"
             Repeater {
                 // x, y, width, height (parts of the card), lit, colour
