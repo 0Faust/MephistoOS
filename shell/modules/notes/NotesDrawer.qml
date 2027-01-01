@@ -20,14 +20,19 @@ PanelWindow {
     readonly property var todos: _parseTodos(content)
 
     visible: Shell.notesOpen
-    screen: Shell.focusedScreen()
+    // kept a while after it closes: read again what may have changed in the file since
+    onVisibleChanged: if (visible) {
+        if (!saveTimer.running)
+            notesFile.reload();
+        if (tab === 0)
+            todoInput.input.forceActiveFocus();
+    }
+    screen: Shell.focusedScreen
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
-    WlrLayershell {
-        namespace: "mephistoos-notes"
-        layer: WlrLayer.Overlay
-        keyboardFocus: Shell.notesOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-    }
+    WlrLayershell.namespace: "mephistoos-notes"
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.keyboardFocus: Shell.notesOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     anchors {
         top: true
         bottom: true
@@ -165,7 +170,7 @@ PanelWindow {
                         Layout.fillWidth: true
                         onAccepted: {
                             root.addTodo(todoInput.text);
-                            todoInput.clear();
+                            todoInput.text = "";
                         }
                     }
                     PxButton {
@@ -173,7 +178,7 @@ PanelWindow {
                         text: I18n.t("Добавить", "Add")
                         onClicked: {
                             root.addTodo(todoInput.text);
-                            todoInput.clear();
+                            todoInput.text = "";
                         }
                     }
                 }
@@ -254,12 +259,12 @@ PanelWindow {
                         text: root.content
                         color: Theme.text
                         selectionColor: Theme.accent
-                        selectedTextColor: Theme.onAccent
+                        selectedTextColor: Theme.selectText
                         wrapMode: TextEdit.Wrap
                         onTextEdited: root._saveContent(text)
                         font {
-                            family: Theme.font
-                            pixelSize: Theme.fontPx
+                            family: Theme.fontBody
+                            pixelSize: Theme.sizeBody
                         }
                     }
                 }

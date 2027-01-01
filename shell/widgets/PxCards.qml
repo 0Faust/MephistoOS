@@ -55,7 +55,10 @@ Item {
         if (typeof root !== "undefined" && root && !root.gone)
             Qt.callLater(root.layout);
     }
-    function layout() {
+    // a function kept in a property: a method read off a page being torn down is not there any more
+    readonly property var layout: () => {
+        if (typeof root === "undefined" || !root || root.gone)
+            return;
         const n = Math.max(1, columns);
         // what takes room: a Repeater, a part not loaded yet is nothing between two cards
         const shown = [];

@@ -74,6 +74,13 @@ KEYS = list(DEFAULT_PALETTE)
 HEX = re.compile(r"^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$")
 
 
+def font_file(name: str, fonts: Path = FONTS) -> Path | None:
+    """One of the pixel fonts, wherever among the user's own fonts it was installed."""
+    if (fonts / name).is_file():
+        return fonts / name
+    return next(iter(sorted(fonts.parent.rglob(name))), None)
+
+
 def settings():
     try:
         return json.loads((CONFIG / "settings.json").read_text())
@@ -193,8 +200,9 @@ def build(out: Path, wallpaper, palette_name, tall=None, look="mephisto"):
     fonts.mkdir(exist_ok=True)
     found = []
     for name in ("PixeloidSans.ttf", "PixeloidSans-Bold.ttf", "CozetteVector.ttf"):
-        if (FONTS / name).is_file():
-            shutil.copy2(FONTS / name, fonts / name)
+        src = font_file(name)
+        if src:
+            shutil.copy2(src, fonts / name)
             found.append(name)
     # hell's blackletter with Cyrillic (MephistoOS's own build of Jacquard 12)
     if (HERE / "data" / "fonts" / "Jacquard12Hell-Regular.ttf").is_file():
@@ -278,7 +286,7 @@ def source_fingerprint(here: Path = HERE, fonts: Path = FONTS):
     inputs.extend((here / "extras" / "sddm" / "mephistoos").rglob("*"))
     inputs.extend((here / "assets" / "gothic_login").rglob("*"))
     inputs.extend(here / "assets" / "classic" / name for name in CLASSIC_ASSETS)
-    inputs.extend(fonts / name for name in ("PixeloidSans.ttf", "PixeloidSans-Bold.ttf", "CozetteVector.ttf"))
+    inputs.extend(filter(None, (font_file(name, fonts) for name in ("PixeloidSans.ttf", "PixeloidSans-Bold.ttf", "CozetteVector.ttf"))))
     digest = hashlib.sha256()
     for path in sorted((p for p in inputs if p.is_file()), key=str):
         label = path.relative_to(here) if path.is_relative_to(here) else Path("user-fonts") / path.name

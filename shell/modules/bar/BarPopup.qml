@@ -49,7 +49,7 @@ PopupWindow {
         if (!visible || _closing)
             return;
         if (Motion.still) {
-            hide();
+            visible = false;
             return;
         }
         _closing = true;
@@ -115,7 +115,7 @@ PopupWindow {
         onFinished: {
             if (root._closing) {
                 root._closing = false;
-                root.hide();
+                root.visible = false;
             }
         }
     }

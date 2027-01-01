@@ -28,6 +28,14 @@ All notable changes to MephistoOS are documented in this file.
 - New installs: `Mod+E` opens the default file manager and `Mod+X` the default browser.
 
 ### Fixed
+- Notes keep the last typed text when the drawer closes, take the keyboard at once, and adding a to-do works.
+- Notes and the QR window no longer draw a stray white square; popups of the bar no longer stay invisible and catch clicks.
+- Pinned live screen crops show up. The wallpaper slideshow works without favourites.
+- «Блокировка» in the wallpaper picker sets the lock screen's own wallpaper (also in Settings → Lock).
+- The administrator password window clears the field after a wrong password.
+- Modes, AI hub, Projects, Theme studio and the theme picker reopen faster.
+- Classic Room's desk number, scene weather and timer, the scratchpad and Do not disturb commands in search.
+- The login screen theme finds its fonts wherever they are installed.
 - The system monitor widget: the clock speed no longer runs into the load and is the fastest core's, not the first one's; the CPU and GPU plots show the shape of a light load instead of a flat line, and start without a false zero.
 - A JPEG downloaded in the picker's «Найти» left an empty desktop where `qt6-imageformats` was not installed: it was re-saved as WebP. It now stays a JPEG, and the installer brings the package.
 - Settings → Updates: the update no longer stops at the installer's `sudo` or at the missing `niri`; the config is checked with `umbriel config validate`, and so is a restore. An install of v1.0.0 still has the old updater: run `git -C ~/MephistoOS pull` once.

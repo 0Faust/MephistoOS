@@ -36,7 +36,7 @@ Item {
     readonly property int m: u * (portrait ? 16 : 34)
     readonly property bool reactions: Config.lock.reactions && !Motion.still
     readonly property var ws: Niri.activeWorkspace(screenName)
-    readonly property string wall: Wallpapers.resolve(screenName, ws ? ws.idx : 1)
+    readonly property string wall: Wallpapers.lockWall(screenName, ws ? ws.idx : 1)
     readonly property string userName: {
         const n = Quickshell.env("USER") || "user";
         return n.charAt(0).toUpperCase() + n.slice(1);

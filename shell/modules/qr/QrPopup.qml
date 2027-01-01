@@ -14,14 +14,12 @@ PanelWindow {
     id: root
 
     visible: Shell.qrOpen
-    screen: Shell.focusedScreen()
+    screen: Shell.focusedScreen
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
-    WlrLayershell {
-        namespace: "mephistoos-qr"
-        layer: WlrLayer.Overlay
-        keyboardFocus: Shell.qrOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-    }
+    WlrLayershell.namespace: "mephistoos-qr"
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.keyboardFocus: Shell.qrOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     anchors {
         top: true
         bottom: true

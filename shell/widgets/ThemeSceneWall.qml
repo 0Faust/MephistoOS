@@ -101,7 +101,7 @@ Item {
         const ov = Config.wallpaper.classicRoomWeather || "auto";
         if (ov && ov !== "auto")
             return ov;
-        const c = Forecast.code;
+        const c = Forecast.now ? Forecast.now.code : 0;
         if (c >= 95)
             return "storm";
         if ((c >= 71 && c <= 77) || c === 85 || c === 86)
@@ -115,8 +115,20 @@ Item {
         return "clear";
     }
 
-    readonly property string wxTemp: Forecast.temp !== undefined && !isNaN(Forecast.temp) ? (Forecast.temp > 0 ? "+" : "") + Math.round(Forecast.temp) + "°" : ""
+    readonly property string wxTemp: Forecast.now ? (Forecast.now.temp > 0 ? "+" : "") + Math.round(Forecast.now.temp) + "°" : ""
     readonly property bool statsActive: visible && !paused
+    property double timerNow: Date.now()
+    readonly property string timerText: {
+        const it = (Timers.items || [])[0];
+        return !it ? "00:00" : Timers.clock(it.kind === "stopwatch" ? Timers.elapsed(it, timerNow) : Timers.left(it, timerNow));
+    }
+    Timer {
+        interval: 1000
+        repeat: true
+        running: root.statsActive && root.mainMode === "timer"
+        triggeredOnStart: true
+        onTriggered: root.timerNow = Date.now()
+    }
 
     // Hotspot rectangles exposed directly to Background.qml (mephistoos-desktop)
     readonly property rect mainCrtRect: Qt.rect(mainDisplay.x, mainDisplay.y, mainDisplay.width, mainDisplay.height)
@@ -490,7 +502,7 @@ Item {
                     color: root.geo.ink
                     text: Lyrics.title || I18n.t("Тишина", "Idle")
                     font {
-                        family: Theme.font
+                        family: Theme.fontBody
                         pixelSize: mainDisplay.narrow ? 11 : 15
                         bold: true
                     }
@@ -501,7 +513,7 @@ Item {
                     color: root.geo.dim
                     text: Lyrics.artist || I18n.t("Запусти трек", "Play media")
                     font {
-                        family: Theme.font
+                        family: Theme.fontBody
                         pixelSize: mainDisplay.narrow ? 10 : 12
                     }
                 }
@@ -527,7 +539,7 @@ Item {
                 Text {
                     width: parent.width
                     color: root.geo.accent
-                    text: Timers.items && Timers.items.length > 0 ? Timers.format(Timers.items[0].left || 0) : "00:00"
+                    text: root.timerText
                     font {
                         family: Theme.fontMono
                         pixelSize: mainDisplay.narrow ? 20 : 30
@@ -539,7 +551,7 @@ Item {
                     wrapMode: Text.Wrap
                     maximumLineCount: 2
                     elide: Text.ElideRight
-                    font.family: Theme.font
+                    font.family: Theme.fontBody
                     font.pixelSize: mainDisplay.narrow ? 10 : 12
                     color: root.geo.dim
                     text: Timers.items && Timers.items.length > 0 ? (Timers.items[0].label || I18n.t("Таймер", "Timer")) : I18n.t("Введи «15м» в лаунчере", "Type “15m” in launcher")

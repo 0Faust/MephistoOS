@@ -56,6 +56,15 @@ CatPage {
                 lookRow.show(v, found ? found.label : v);
             }
         }
+        CatButton {
+            present: !!Config.lock.wallpaper
+            label: I18n.t("Свои обои блокировки", "A wallpaper of its own")
+            hint: Wallpapers.lockOwn ? Wallpapers.nameOf(Wallpapers.lockOwn) : I18n.t("картинки больше нет, показываются обои стола", "the picture is gone: the desktop's wallpaper is shown")
+            compact: true
+            text: I18n.t("Как на столе", "Same as the desktop")
+            icon: "close"
+            onClicked: Config.lock.wallpaper = ""
+        }
         CatChoice {
             present: Quickshell.screens.length > 1
             label: I18n.t("Где вводить пароль", "Where the password goes")
@@ -501,6 +510,7 @@ CatPage {
                     width: parent.width
                     height: preview.height + Theme.u * 6
                     sunken: true
+                    largeRelicFrame: true        // its height follows the inset
                     color: Theme.toneFor("sunken", parent)
                     SddmPreview {
                         id: preview

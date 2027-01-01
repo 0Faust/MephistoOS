@@ -21,7 +21,7 @@ Item {
     property bool preview: false
 
     readonly property var ws: Niri.activeWorkspace(screenName)
-    readonly property string wall: Wallpapers.resolve(screenName, ws ? ws.idx : 1)
+    readonly property string wall: Wallpapers.lockWall(screenName, ws ? ws.idx : 1)
     readonly property bool reactions: Config.lock.reactions
     readonly property int lockedFor: Math.max(0, Math.floor((now.getTime() - lockScope.lockedAt) / 1000))
     readonly property string greeting: {

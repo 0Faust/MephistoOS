@@ -182,7 +182,7 @@ Scope {
             target: root.flow
             ignoreUnknownSignals: true
             function onAuthenticationFailed() {
-                field.clear();
+                field.text = "";
             }
         }
     }

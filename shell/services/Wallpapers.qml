@@ -263,6 +263,15 @@ Singleton {
             return classicRoomImage();
         return pixel(pick(raw(output, idx), output), output);
     }
+    // the lock screen's: a picture of its own (Settings → Lock, the picker's «Блокировка»), while it
+    // is still there, else the desktop's
+    readonly property string lockOwn: {
+        const p = Config.expand(Config.lock.wallpaper || "");
+        return p && (images.includes(p) || !!sceneOf(p) || p.includes("/mephistoos/live/")) ? p : "";
+    }
+    function lockWall(output, idx) {
+        return lockOwn ? pixel(pick(lockOwn, output), output) : resolve(output, idx);
+    }
     // the picker's look before a pick (services/WallPicker): only drawn (WallpaperView), never
     // kept, the palette stays with the real one
     property var previews: ({})          // output -> path

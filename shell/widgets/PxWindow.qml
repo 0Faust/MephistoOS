@@ -62,6 +62,8 @@ Item {
         visible: !widgetFrame9Slice.visible && !root.mephisto && !root.classic9Slice && !root.serpWin
         anchors.fill: parent
         cornerStep: root.cornerStep
+        // the height follows the inset (titles, margins): by the width alone, or it is a loop
+        largeRelicFrame: width >= Theme.u * 60
         prominent: root.active && (!root.compact || root.relic)
         outline: true
         hell: root.hell

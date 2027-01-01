@@ -523,6 +523,7 @@ Singleton {
     readonly property bool relic: Config.relicSkin && realm !== "hell"
     readonly property bool relicDark: relic
     readonly property color relicGold: "#e5b34b"
+    readonly property color relicGoldBright: "#ffd67a"   // the picked thing among gold ones
     readonly property color relicCrimson: "#a61d2b"
     // the Relic's forged bronze between the gold and the iron: frames, rules, dividers
     readonly property color relicBronze: "#79502f"

@@ -784,7 +784,8 @@ Item {
             const oy = Math.floor((height - gridH * s) / 2);
 
             if (root.mainMode === "term") {
-                const wsNum = Niri.activeWorkspaceIndex >= 0 ? (Niri.activeWorkspaceIndex + 1) : 1;
+                const ws = Niri.activeWorkspace(root.screenName);
+                const wsNum = ws ? ws.idx : 1;
                 const winCount = Niri.windows ? Niri.windows.length : 0;
                 const foc = Niri.focusedWindow;
                 const appRaw = foc && foc.app_id ? String(foc.app_id).split(".").pop() : "DESKTOP";

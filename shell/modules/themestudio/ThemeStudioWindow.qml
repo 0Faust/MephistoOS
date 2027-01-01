@@ -11,8 +11,14 @@ import qs.widgets
 // live theme tuner (skin, flavor, accent, opacity, blur, shadows, pixel/font scale)
 // + 1-click JSON rice preset manager (~/.config/mephistoos/themes/).
 Scope {
+    // kept a while after it closes: a quick reopen has nothing to build
+    Linger {
+        id: keep
+        when: ThemeStudio.open
+        ms: 30000
+    }
     LazyLoader {
-        active: ThemeStudio.open
+        active: keep.alive
 
         PanelWindow {
             id: win
@@ -29,6 +35,11 @@ Scope {
             }
 
             screen: Shell.focusedScreen
+            visible: ThemeStudio.open
+            onVisibleChanged: if (visible) {
+                sheet.forceActiveFocus();
+                openAnim.restart();
+            }
             anchors {
                 top: true
                 bottom: true
@@ -52,7 +63,7 @@ Scope {
                 }
             }
             ParallelAnimation {
-                running: true
+                id: openAnim
                 NumberAnimation { target: backdrop; property: "opacity"; from: 0; to: 1; duration: Motion.ms(140) }
                 NumberAnimation { target: sheet; property: "opacity"; from: 0; to: 1; duration: Motion.ms(150) }
                 NumberAnimation { target: sheetSlide; property: "y"; from: win.u * 10; to: 0; duration: Motion.ms(160); easing.type: Easing.OutCubic }

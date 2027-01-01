@@ -948,6 +948,7 @@ Scope {
                             PxButton {
                                 compact: true
                                 icon: "lock"
+                                checked: WallPicker.isLockWallpaper(WallPicker.selectedPath || panel.pic)
                                 text: I18n.t("Блокировка", "Lock")
                                 onClicked: WallPicker.setLockWallpaper(WallPicker.selectedPath || panel.pic)
                             }

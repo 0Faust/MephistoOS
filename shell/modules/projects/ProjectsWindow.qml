@@ -11,8 +11,14 @@ import qs.widgets
 // global window search across all Niri workspaces, click to jump, inline workspace
 // rename, and saved Niri window layout management.
 Scope {
+    // kept a while after it closes: a quick reopen has nothing to build
+    Linger {
+        id: keep
+        when: ProjectsHub.open
+        ms: 30000
+    }
     LazyLoader {
-        active: ProjectsHub.open
+        active: keep.alive
 
         PanelWindow {
             id: win
@@ -28,6 +34,13 @@ Scope {
             }
 
             screen: Shell.focusedScreen
+            visible: ProjectsHub.open
+            onVisibleChanged: if (visible) {
+                query = "";
+                searchField.text = "";
+                sheet.forceActiveFocus();
+                openAnim.restart();
+            }
             anchors {
                 top: true
                 bottom: true
@@ -51,7 +64,7 @@ Scope {
                 }
             }
             ParallelAnimation {
-                running: true
+                id: openAnim
                 NumberAnimation { target: backdrop; property: "opacity"; from: 0; to: 1; duration: Motion.ms(140) }
                 NumberAnimation { target: sheet; property: "opacity"; from: 0; to: 1; duration: Motion.ms(150) }
                 NumberAnimation { target: sheetSlide; property: "y"; from: win.u * 10; to: 0; duration: Motion.ms(160); easing.type: Easing.OutCubic }

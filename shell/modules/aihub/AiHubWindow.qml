@@ -10,14 +10,25 @@ import qs.widgets
 // AI Command Hub overlay (Mod+Ctrl+A, `angelos aihub`): unified dashboard for
 // OpenCode, Codex, Claude, Celestia, and live Niri AI sessions.
 Scope {
+    // kept a while after it closes: a quick reopen has nothing to build
+    Linger {
+        id: keep
+        when: AiHub.open
+        ms: 30000
+    }
     LazyLoader {
-        active: AiHub.open
+        active: keep.alive
 
         PanelWindow {
             id: win
             readonly property int u: Theme.u
 
             screen: Shell.focusedScreen
+            visible: AiHub.open
+            onVisibleChanged: if (visible) {
+                sheet.forceActiveFocus();
+                openAnim.restart();
+            }
             anchors {
                 top: true
                 bottom: true
@@ -44,7 +55,7 @@ Scope {
                 onActivated: AiHub.close()
             }
             ParallelAnimation {
-                running: true
+                id: openAnim
                 NumberAnimation { target: sheet; property: "opacity"; from: 0; to: 1; duration: Motion.ms(150) }
                 NumberAnimation { target: sheetSlide; property: "y"; from: win.u * 10; to: 0; duration: Motion.ms(160); easing.type: Easing.OutCubic }
             }

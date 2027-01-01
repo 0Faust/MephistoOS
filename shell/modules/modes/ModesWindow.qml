@@ -10,8 +10,14 @@ import qs.widgets
 // System Modes overlay (Mod+Ctrl+P, `angelos modes`): switch between Work, Code,
 // Gaming, Night, Cinema, and custom user-saved modes in one click or with arrows + Enter.
 Scope {
+    // kept a while after it closes: a quick reopen has nothing to build
+    Linger {
+        id: keep
+        when: Modes.open
+        ms: 30000
+    }
     LazyLoader {
-        active: Modes.open
+        active: keep.alive
 
         PanelWindow {
             id: win
@@ -26,6 +32,13 @@ Scope {
             }
 
             screen: Shell.focusedScreen
+            visible: Modes.open
+            onVisibleChanged: if (visible) {
+                cursor = Math.max(0, items.findIndex(m => m.id === Modes.activeId));
+                nameField.text = "";
+                sheet.forceActiveFocus();
+                openAnim.restart();
+            }
             anchors {
                 top: true
                 bottom: true
@@ -49,7 +62,7 @@ Scope {
                 }
             }
             ParallelAnimation {
-                running: true
+                id: openAnim
                 NumberAnimation { target: backdrop; property: "opacity"; from: 0; to: 1; duration: Motion.ms(140) }
                 NumberAnimation { target: sheet; property: "opacity"; from: 0; to: 1; duration: Motion.ms(150) }
                 NumberAnimation { target: sheetSlide; property: "y"; from: win.u * 10; to: 0; duration: Motion.ms(160); easing.type: Easing.OutCubic }

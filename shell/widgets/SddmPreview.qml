@@ -100,7 +100,11 @@ Item {
     // after the path is set (themeDir and stamp change together)
     onStampChanged: Qt.callLater(reread)
     onThemeDirChanged: Qt.callLater(reread)
+    property bool gone: false
+    Component.onDestruction: gone = true
     function reread() {
+        if (gone)
+            return;
         confFile.reload();
         userConfFile.reload();
         config.read();

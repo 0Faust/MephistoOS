@@ -56,7 +56,7 @@ Item {
         return Qt.formatTime(root.now, "HH") + (root.now.getSeconds() % 2 ? " " : ":") + Qt.formatTime(root.now, "mm");
     }
 
-    readonly property string wall: Wallpapers.resolve(root.screenName, 1)
+    readonly property string wall: Wallpapers.lockWall(root.screenName, 1)
     readonly property string userName: Quickshell.env("USER") || "user"
 
     function dateText() {

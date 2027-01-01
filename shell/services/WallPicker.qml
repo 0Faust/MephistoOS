@@ -86,7 +86,7 @@ Singleton {
         repeat: true
         interval: root.slideshowMode === "15" ? 15 * 60000 : root.slideshowMode === "60" ? 60 * 60000 : 30 * 60000
         onTriggered: {
-            const pool = root.slideshowMode === "fav30" && root.favorites.length > 0 ? root.favorites : (Wallpapers.files || []);
+            const pool = root.slideshowMode === "fav30" && root.favorites.length > 0 ? root.favorites : Wallpapers.heads;
             if (!pool || pool.length < 2)
                 return;
             const cur = SceneMaker.pictureOf(root.current);
@@ -97,11 +97,13 @@ Singleton {
             Wallpapers.setEverywhere(next);
         }
     }
+    // the lock screen's own picture; the same one again gives it the desktop's back
     function setLockWallpaper(path) {
-        if (!path)
-            return;
-        Config.lock.wallpaper = path;
-        Quickshell.execDetached(["notify-send", "-a", "MephistoOS", I18n.t("Экран блокировки", "Lock Screen"), I18n.t("Установлены обои: ", "Wallpaper set: ") + Wallpapers.wallName(path)]);
+        if (path)
+            Config.lock.wallpaper = isLockWallpaper(path) ? "" : path;
+    }
+    function isLockWallpaper(path) {
+        return !!path && Config.expand(Config.lock.wallpaper || "") === path;
     }
     function openInFiles(path) {
         if (!path)
@@ -168,6 +170,8 @@ Singleton {
         wallAccents = keep(wallAccents, p => was(p));
         _savePrefs();
         Config.wallpaper.recent = (Config.wallpaper.recent || []).filter(p => !was(p));
+        if (was(Config.lock.wallpaper))
+            Config.lock.wallpaper = "";
         const w = Wallpapers.heavenWall;
         if (was(w.fallback))
             w.fallback = next;

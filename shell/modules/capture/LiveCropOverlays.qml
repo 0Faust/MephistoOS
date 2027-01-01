@@ -12,7 +12,7 @@ import "CropGeometry.js" as Geometry
 
 Scope {
     Instantiator {
-        active: LiveCrops.interactiveSupported && LiveCrops.entries.length > 0
+        active: LiveCrops.interactiveSupported && LiveCrops.cards.count > 0
         model: LiveCrops.cards
 
         delegate: Scope {

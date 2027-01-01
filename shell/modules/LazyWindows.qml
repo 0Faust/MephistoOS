@@ -288,8 +288,12 @@ Scope {
         active: Shell.qrOpen
         QrPopup {}
     }
+    Linger {
+        id: notesKeep
+        when: Shell.notesOpen
+    }
     LazyLoader {
-        active: Shell.notesOpen
+        active: notesKeep.alive
         NotesDrawer {}
     }
 }

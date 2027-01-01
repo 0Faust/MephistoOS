@@ -37,7 +37,7 @@ Item {
     readonly property color cSuccess: "#f0c988"
 
     readonly property var ws: Niri.activeWorkspace(screenName)
-    readonly property string wall: Wallpapers.resolve(screenName, ws ? ws.idx : 1)
+    readonly property string wall: Wallpapers.lockWall(screenName, ws ? ws.idx : 1)
     readonly property bool reactions: Config.lock.reactions && !Motion.still
     readonly property bool compactStage: height < 780 || width < 1100
     readonly property int ringSize: compactStage ? 211 : 264

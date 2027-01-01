@@ -400,6 +400,7 @@ JsonAdapter {
     property JsonObject lock: JsonObject {
         property int idleMinutes: 0         // 0 = never lock automatically
         property bool onSleep: true         // lock before suspend/hibernate (logind), so waking up shows the lock
+        property string wallpaper: ""       // a picture of its own; "" = the desktop's
         property bool pixelate: true
         property bool hearts: true          // floating pixel hearts
         property bool reactions: true       // hearts on typing, a broken heart on a mistake, a burst on unlock

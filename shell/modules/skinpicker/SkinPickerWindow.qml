@@ -10,8 +10,14 @@ import qs.widgets
 // Quick skin switcher overlay (Mod+Ctrl+T, `angelos skinpicker`): switch between
 // Relic and Classic with arrow keys + Enter or a single click, without opening Settings.
 Scope {
+    // kept a while after it closes: a quick reopen has nothing to build
+    Linger {
+        id: keep
+        when: Shell.skinPickerOpen
+        ms: 30000
+    }
     LazyLoader {
-        active: Shell.skinPickerOpen
+        active: keep.alive
 
         PanelWindow {
             id: win
@@ -42,6 +48,12 @@ Scope {
             }
 
             screen: Shell.focusedScreen
+            visible: Shell.skinPickerOpen
+            onVisibleChanged: if (visible) {
+                cursor = Math.max(0, skins.indexOf(Config.settingsUi.skin || "classic"));
+                sheet.forceActiveFocus();
+                openAnim.restart();
+            }
             anchors {
                 top: true
                 bottom: true
@@ -65,7 +77,7 @@ Scope {
                 }
             }
             ParallelAnimation {
-                running: true
+                id: openAnim
                 NumberAnimation {
                     target: backdrop
                     property: "opacity"
