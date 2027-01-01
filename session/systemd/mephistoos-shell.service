@@ -14,6 +14,8 @@ Environment=QT_QPA_PLATFORM=wayland
 Environment=QT_WAYLAND_DISABLE_WINDOWDECORATION=1
 Environment=QSG_RHI_BACKEND=opengl
 Environment=QSG_RENDER_LOOP=threaded
+Environment=MEPHISTO_PRE_MALLOC_CONF=
+Environment=MALLOC_CONF=narenas:2,dirty_decay_ms:1000,muzzy_decay_ms:0,background_thread:true
 ExecStart=/usr/bin/qs -p %h/MephistoOS/shell
 Restart=on-failure
 RestartSec=1

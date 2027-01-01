@@ -28,13 +28,22 @@ Canvas {
     antialiasing: false
     renderStrategy: Canvas.Immediate
 
-    function draw(what) {
+    // drawn with the scene's next step (ClassicStudio.step); at once when it stands still or `now`
+    property bool due: false
+    function draw(what, now) {
         for (const w of what.split(" "))
             dirty[w] = true;
-        requestPaint();
+        if (now || !studio.awake)
+            requestPaint();
+        else
+            due = true;
+    }
+    function paintDue() {
+        if (due)
+            requestPaint();
     }
     function all() {
-        draw("crt pvm clock air radio tape");
+        draw("crt pvm clock air radio tape", true);
     }
     // the music's bars follow the sound: up at once, down slower
     function hear(levels) {
@@ -49,6 +58,7 @@ Canvas {
     onPaint: {
         const c = getContext("2d"), d = dirty;
         dirty = {};
+        due = false;
         // a new canvas, or one whose picture was dropped: everything
         if (!root.begun || Object.keys(d).length === 0) {
             root.begun = true;

@@ -15,7 +15,7 @@ Item {
 
     required property string screenName
     property var levels: []                  // the music's 16 bands (MusicSpectrum, from WallpaperView)
-    readonly property bool ready: room.status === Image.Ready && curtain.status === Image.Ready && cat.status === Image.Ready && city.status === Image.Ready && sky.status === Image.Ready && ties.status === Image.Ready
+    readonly property bool ready: room.status === Image.Ready && hung && cat.status === Image.Ready && city.status === Image.Ready && sky.status === Image.Ready && ties.status === Image.Ready
     readonly property bool awake: visible && ready && !Motion.still && !Power.eco && !Shell.stillScreen(screenName) && !Shell.desktopCovered(screenName)
     readonly property bool hearsMusic: awake && Lyrics.playing
     readonly property var cfg: Config.wallpaper
@@ -128,11 +128,26 @@ Item {
     onShutChanged: if (!watched) {
         mover.stop();
         settle();
-    } else
-        mover.start()
+    } else {
+        needCloth = true;
+        if (curtain.status === Image.Ready)
+            mover.start();                   // else when it is there (curtain)
+    }
     function settle() {
         phase = run = hem = shut ? 1 : 0;
         hemSpeed = 0;
+        restFrame = shut ? 13 : 0;
+    }
+    // The sheet of all the frames is 32 MB, twice: here and in the GPU. It is there while the
+    // curtains move (and when the pointer is on them); at rest their one frame is enough
+    property int restFrame: 0
+    property bool needCloth: false
+    property bool hung: false                // the first frame has come
+    readonly property bool wholeCloth: curtain.status === Image.Ready && (drawing || resting.status !== Image.Ready)
+    Timer {
+        interval: 20000
+        running: root.needCloth && !root.drawing && root.hover !== "curtain"
+        onTriggered: root.needCloth = false
     }
     function ease(t) {
         t = Math.max(0, Math.min(1, t));
@@ -239,12 +254,8 @@ Item {
             }
         }
     }
-    Timer {
-        interval: [900, 900, 900, 170, 520, 560, 170, 560, 560][root.catFrame]
-        running: root.awake
-        repeat: true
-        onTriggered: root.catStep = root.catStep % 760 + 1
-    }
+    property real catAge: 0                  // how long it has been in this frame (step)
+    onCatFrameChanged: catAge = 0
     NumberAnimation {
         id: purr
         target: root
@@ -290,15 +301,11 @@ Item {
             screens.draw("pvm air");
         }
     }
-    onCrtPageChanged: screens.draw("crt")
-    onPvmPageChanged: screens.draw("pvm")
-    onClockPageChanged: screens.draw("clock")
-    onOnAirChanged: screens.draw("air")
+    onCrtPageChanged: screens.draw("crt", true)
+    onPvmPageChanged: screens.draw("pvm", true)
+    onClockPageChanged: screens.draw("clock", true)
+    onOnAirChanged: screens.draw("air", true)
     onScreensOnChanged: screens.all()
-    onLevelsChanged: if (levels.length) {
-        const b = (levels[0] + levels[1] + (levels[2] || 0)) / 3;
-        pulse = b > pulse ? b : Math.max(0, pulse * 0.8);
-    }
     ClassicStudioStats {
         id: numbers
         on: root.awake && root.screensOn
@@ -308,35 +315,23 @@ Item {
         onDownPastChanged: if (root.pvmPage === 1)
             screens.draw("pvm")
     }
-    // ten times a second while music plays …
-    Timer {
-        interval: 100
-        running: root.hearsMusic
-        repeat: true
-        onTriggered: {
-            screens.hear(root.levels);
-            screens.scroll++;
-            if (screens.scroll % 3 === 0)
-                screens.reel++;
-            screens.draw("radio tape" + (root.crtPage === 1 ? " crt" : "") + (root.pvmPage === 2 ? " pvm" : ""));
-        }
-        onRunningChanged: if (!running) {
-            root.pulse = 0;
-            screens.hear([]);
-            screens.bars = screens.bars.map(() => 0);
-            screens.draw("crt pvm");
-        }
+    onHearsMusicChanged: if (!hearsMusic) {
+        pulse = 0;
+        screens.hear([]);
+        screens.bars = screens.bars.map(() => 0);
+        screens.draw("crt pvm");
     }
-    // … else once a second: the cursor, the countdown
-    Timer {
-        interval: 1000
-        running: root.awake && root.screensOn
-        repeat: true
-        onTriggered: {
-            root.blink = !root.blink;
-            if (root.crtPage !== 1)
-                screens.draw("crt");
+    // the music on the screens, 12 times a second
+    function play_() {
+        if (levels.length && !Motion.calm) {
+            const b = (levels[0] + levels[1] + (levels[2] || 0)) / 3;
+            pulse = b > pulse ? b : Math.max(0, pulse * 0.7);
         }
+        screens.hear(levels);
+        screens.scroll++;
+        if (screens.scroll % 3 === 0)
+            screens.reel++;
+        screens.draw("radio tape" + (crtPage === 1 ? " crt" : "") + (pvmPage === 2 ? " pvm" : ""));
     }
     SystemClock {
         enabled: root.visible
@@ -349,6 +344,8 @@ Item {
 
     // ---- what the things do ----
     property string hover: ""                // what the pointer is over (ClassicStudioInput)
+    onHoverChanged: if (hover === "curtain")
+        needCloth = true
     readonly property var ids: ({ "lamp": 1, "crt": 2, "pvm": 3, "clock": 4, "radio": 5, "notes": 6, "mug": 7, "neon": 8, "photos": 9, "keys": 10, "air": 11, "tapes": 12, "curtain": 14, "cat": 15 })
     // the thing at a point of the screen, "" = nothing that answers
     function thingAt(x, y) {
@@ -465,9 +462,15 @@ Item {
             cfg.classicRoomLamp = Math.max(0, Math.min(2, lamp + step));
     }
 
-    // ---- time: the scene's own rate (Settings → Wallpaper) while something moves fast, else slow ----
+    // ---- time: one clock for everything that moves by itself ----
+    // A change costs the whole window two frames (the second only because the scene is a layer), so
+    // the cat, the screens and the music wait for the next step instead of drawing frames of their
+    // own. In rain and snow, and while the cat is stroked, a step is the scene's own rate
+    // (Settings → Wallpaper); to music 12 a second (the notes rise 8 pixels in one), else 8
     property real time: 0
-    readonly property bool lively: awake && (rain > 0 || snow > 0 || hearsMusic || love > 0 && love < 1) && curtain_ < 1 || hearsMusic
+    readonly property bool lively: awake && curtain_ < 1 && (rain > 0 || snow > 0 || love > 0 && love < 1)
+    property real blinkAge: 0
+    property real playAge: 0
     property bool counted: false
     onLivelyChanged: count(lively)
     Component.onDestruction: count(false)
@@ -491,13 +494,31 @@ Item {
         }
     }
     Timer {
-        interval: root.lively ? 42 : 125
+        interval: root.lively ? 42 : root.hearsMusic ? 83 : 125
         running: root.awake && (!root.lively || DeskClock.sceneFps <= 0)
         repeat: true
         onTriggered: root.step(interval / 1000)
     }
     function step(dt) {
         time = (time + dt) % 7200;
+        catAge += dt;
+        if (catAge >= [0.9, 0.9, 0.9, 0.17, 0.52, 0.56, 0.17, 0.56, 0.56][catFrame] - 0.01) {
+            catAge = 0;
+            catStep = catStep % 760 + 1;
+        }
+        // the cursor, the countdown
+        blinkAge += dt;
+        if (blinkAge >= 1) {
+            blinkAge = 0;
+            blink = !blink;
+            if (screensOn && crtPage !== 1)
+                screens.draw("crt");
+        }
+        if (hearsMusic && (playAge += dt) >= 0.08) {
+            playAge = 0;
+            play_();
+        }
+        screens.paintDue();
     }
 
     // ---- the picture ----
@@ -507,7 +528,22 @@ Item {
         asynchronous: true
     }
     Sheet { id: room; source: Qt.resolvedUrl("../assets/classic/studio_room.png") }
-    Sheet { id: curtain; source: Qt.resolvedUrl("../assets/classic/studio_curtains.png") }
+    Sheet {
+        id: curtain
+        source: root.needCloth ? resting.source : ""
+        cache: false
+        onStatusChanged: if (status === Image.Ready && root.watched && root.phase !== (root.shut ? 1 : 0))
+            mover.start()
+    }
+    Sheet {
+        id: resting
+        source: Qt.resolvedUrl("../assets/classic/studio_curtains.png")
+        sourceClipRect: Qt.rect(0, root.restFrame * 208, 2738, 208)
+        retainWhileLoading: true
+        cache: false
+        onStatusChanged: if (status === Image.Ready)
+            root.hung = true
+    }
     Sheet { id: ties; source: Qt.resolvedUrl("../assets/classic/studio_ties.png") }
     Sheet { id: cat; source: Qt.resolvedUrl("../assets/classic/studio_cat.png") }
     Sheet { id: city; source: Qt.resolvedUrl("../assets/classic/studio_city.png") }
@@ -547,7 +583,9 @@ Item {
         readonly property real dark: 0.3 + 0.7 * root.hour.dark
 
         property var roomTex: room
-        property var curtTex: curtain
+        property var curtTex: root.wholeCloth ? curtain : resting
+        property real curtRow: root.wholeCloth ? 0 : Math.floor(curtPos)
+        property real curtRows: root.wholeCloth ? 14 : 1
         property var catTex: cat
         property var cityTex: city
         property var scrTex: glass

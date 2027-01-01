@@ -217,6 +217,10 @@ QS_ENV=(
     QT_WAYLAND_DISABLE_WINDOWDECORATION=1
     QSG_RHI_BACKEND=opengl
     QSG_RENDER_LOOP=threaded
+    # Quickshell's jemalloc: four arenas a core keep 120 MB of freed memory for a shell of a few busy
+    # threads. Apps get the value from before (Shell.childEnv); the same line in bin/mephisto
+    "MEPHISTO_PRE_MALLOC_CONF=${MEPHISTO_PRE_MALLOC_CONF-${MALLOC_CONF:-}}"
+    MALLOC_CONF=narenas:2,dirty_decay_ms:1000,muzzy_decay_ms:0,background_thread:true
 )
 if [[ -f /usr/share/glvnd/egl_vendor.d/50_mesa.json && -f /usr/share/glvnd/egl_vendor.d/10_nvidia.json && -e /dev/dri/renderD128 && -e /dev/dri/renderD129 ]]; then
     QS_ENV+=(

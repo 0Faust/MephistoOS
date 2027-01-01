@@ -167,6 +167,9 @@ restart_shell() {
         QT_WAYLAND_DISABLE_WINDOWDECORATION=1
         QSG_RHI_BACKEND=opengl
         QSG_RENDER_LOOP=threaded
+        # the allocator's settings, as in session/mephistoos-session.sh
+        "MEPHISTO_PRE_MALLOC_CONF=${MEPHISTO_PRE_MALLOC_CONF-${MALLOC_CONF:-}}"
+        MALLOC_CONF=narenas:2,dirty_decay_ms:1000,muzzy_decay_ms:0,background_thread:true
     )
     if [[ -f /usr/share/glvnd/egl_vendor.d/50_mesa.json && -f /usr/share/glvnd/egl_vendor.d/10_nvidia.json && -e /dev/dri/renderD128 && -e /dev/dri/renderD129 ]]; then
         qs_env+=(

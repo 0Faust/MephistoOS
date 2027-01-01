@@ -189,7 +189,7 @@ Scope {
             if (!Niri.ready)
                 return;
             if (Power.discharging) {
-                if (Niri.activeScreenEffect !== "") {
+                if (Niri.activeScreenEffect !== "" && !Niri.nightByGamma) { // from the gamma table it costs nothing
                     scope._batterySavedFx = Niri.activeScreenEffect;
                     Niri.effectScreenReset(true);
                 }

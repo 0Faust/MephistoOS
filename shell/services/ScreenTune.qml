@@ -18,6 +18,13 @@ Singleton {
 
     readonly property var tune: Config.system.screenTune || ({})
     property var night: null                 // {day, night, sunrise, sunset | location}, null = off
+    // the «night» screen filter (Niri.effectScreenSet): the colours of its shader, but from the
+    // gamma table, which costs nothing. A screen shader runs over the whole screen for every
+    // frame: 15% of an integrated GPU instead of 5
+    property bool warm: false
+    readonly property var warmth: ({ "red": 1, "green": 0.87, "blue": 0.72 })
+    property bool refused: false             // no gamma here, or another program holds it: the shader then
+    readonly property bool canWarm: Config.ready && !Shell.dev && Daemon.wanted && !refused
     property var states: ({})                // output -> ok | neutral | waiting | failed
     property int kelvin: 6600
     property string error: ""
@@ -75,13 +82,15 @@ Singleton {
     // ---- gamma: brightness, the curve + night light ----
     readonly property var gammaOutputs: {
         const o = {};
-        for (const n of Object.keys(tune)) {
+        for (const n of new Set(Object.keys(tune).concat(warm ? Quickshell.screens.map(s => s.name) : []))) {
             const t = {};
             if (brightnessOf(n) < 0.999)
                 t.brightness = brightnessOf(n);
-            for (const k of Object.keys(curve))
-                if (curveOf(n, k) !== curve[k][0])
-                    t[k] = curveOf(n, k);
+            for (const k of Object.keys(curve)) {
+                const v = curveOf(n, k) * (warm && warmth[k] || 1);
+                if (v !== curve[k][0])
+                    t[k] = Math.max(curve[k][1], v);
+            }
             if (Object.keys(t).length)
                 o[n] = t;
         }
@@ -112,6 +121,8 @@ Singleton {
                 if (r.kelvin)
                     root.kelvin = r.kelvin;
                 root.error = r.error || "";
+                if (root.warm && (root.error || root.anyFailed))
+                    root.refused = true;
             } catch (e) {}
         });
         syncGamma();

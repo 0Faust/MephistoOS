@@ -85,10 +85,15 @@ again=0
 while :; do
     exec 9>"$LOG.lock"
     flock -w 5 9
-    if ((again)) && others >/dev/null; then
+    if ((again)) && other="$(others | head -n 1)" && [[ -n "$other" ]]; then
         exec 9>&-
-        kill -0 "$PPID" 2>/dev/null || stop
-        pause 2
+        # wait for that one: looking through every process again each 2 s cost more than the shell
+        # itself. A number taken over by another program is noticed by the full look once a minute
+        for ((n = 0; n < 30; n++)); do
+            kill -0 "$PPID" 2>/dev/null || stop
+            kill -0 "$other" 2>/dev/null || break
+            pause 2
+        done
         delay=1
         continue
     fi

@@ -410,8 +410,19 @@ Singleton {
         activeScreenEffect = preset;
         if (!skipSave && Config.ready && Config.umbriel)
             Config.umbriel.screenEffect = preset;
-        if (preset)
-            umbrielConfigSet("effects.screen", JSON.stringify(preset));
+        ScreenTune.refused = false;
+        _applyScreen();
+    }
+    // the night filter comes from the gamma table where there is one (services/ScreenTune)
+    readonly property bool nightByGamma: activeScreenEffect === "mephisto_night" && ScreenTune.canWarm
+    onNightByGammaChanged: {
+        ScreenTune.warm = nightByGamma;
+        if (activeScreenEffect === "mephisto_night")
+            _applyScreen();
+    }
+    function _applyScreen() {
+        if (activeScreenEffect && !nightByGamma)
+            umbrielConfigSet("effects.screen", JSON.stringify(activeScreenEffect));
         else
             umbrielConfigUnset("effects.screen");
         _action("effect-screen-reset");

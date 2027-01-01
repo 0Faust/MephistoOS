@@ -26,6 +26,7 @@ layout(std140, binding = 0) uniform buf {
     float rain; float snow; float fog; float cloud; float flash; float bolt;
     float curtPos; float curtSway; float curtSoft; float curtShut; float tieFrame; float catFrame; float love;
     float hover; float steam; float notes; float calm;
+    float curtRow; float curtRows;      // which of the curtains' frames curtTex holds: all, or the one at rest
 };
 layout(binding = 1) uniform sampler2D roomTex;
 layout(binding = 2) uniform sampler2D curtTex;
@@ -191,8 +192,8 @@ float bayer(vec2 p) { // 4x4
 }
 // the curtains. A row's width is mixed between two frames (and its hem lags behind, curtSway), its cloth
 // is blended between them fold on fold: nothing in it moves by steps. At rest all is taken as it was drawn
-const vec2 CT = vec2(2738.0, 2912.0);
-float wideAt(float y, float side, float f) { return texture(curtTex, (vec2(2736.0 + side, y + f * 208.0) + 0.5) / CT).r * 255.0; }
+#define CT vec2(2738.0, 208.0 * curtRows)
+float wideAt(float y, float side, float f) { return texture(curtTex, (vec2(2736.0 + side, y + (f - curtRow) * 208.0) + 0.5) / CT).r * 255.0; }
 // x: across the cloth, 0 … 228 from its outer edge; y: the row; z: which panel; w: how much of this pixel it covers
 vec4 clothAt(vec2 px) {
     float y = px.y - 4.0, side = px.x < 320.0 ? 0.0 : 1.0;
@@ -205,7 +206,7 @@ vec4 clothAt(vec2 px) {
     return vec4((at + 0.5) / w * 228.0, y, side, clamp(w - at, 0.0, 1.0));
 }
 vec4 clothOne(vec3 c, float i, float f) {
-    vec2 o = vec2((i * 2.0 + c.z) * 228.0, c.y + f * 208.0);
+    vec2 o = vec2((i * 2.0 + c.z) * 228.0, c.y + (f - curtRow) * 208.0);
     if (curtSoft <= 0.0) return texture(curtTex, (vec2(min(floor(c.x), 227.0), 0.0) + o + 0.5) / CT);
     float x = clamp(c.x - 0.5, 0.0, 227.0), a = floor(x), k = x - a;
     k = mix(step(0.5, k), k, curtSoft);
