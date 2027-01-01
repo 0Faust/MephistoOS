@@ -973,5 +973,980 @@
     "ms": 33
    }
   }
+ },
+ "classic-dark": {
+  "sizes": [
+   24,
+   32,
+   36,
+   48,
+   64,
+   72,
+   96
+  ],
+  "tint": false,
+  "columns": 8,
+  "cursors": {
+   "default": {
+    "at": 0,
+    "frames": 1,
+    "hot": [
+     4,
+     4
+    ],
+    "ms": 0
+   },
+   "pointer": {
+    "at": 1,
+    "frames": 1,
+    "hot": [
+     13,
+     4
+    ],
+    "ms": 0
+   },
+   "grab": {
+    "at": 2,
+    "frames": 1,
+    "hot": [
+     17,
+     15
+    ],
+    "ms": 0
+   },
+   "grabbing": {
+    "at": 3,
+    "frames": 1,
+    "hot": [
+     17,
+     15
+    ],
+    "ms": 0
+   },
+   "text": {
+    "at": 4,
+    "frames": 1,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 0
+   },
+   "vertical-text": {
+    "at": 5,
+    "frames": 1,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 0
+   },
+   "crosshair": {
+    "at": 6,
+    "frames": 1,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 0
+   },
+   "move": {
+    "at": 7,
+    "frames": 1,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 0
+   },
+   "ew-resize": {
+    "at": 8,
+    "frames": 1,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 0
+   },
+   "ns-resize": {
+    "at": 9,
+    "frames": 1,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 0
+   },
+   "nwse-resize": {
+    "at": 10,
+    "frames": 1,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 0
+   },
+   "nesw-resize": {
+    "at": 11,
+    "frames": 1,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 0
+   },
+   "not-allowed": {
+    "at": 12,
+    "frames": 1,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 0
+   },
+   "zoom-in": {
+    "at": 13,
+    "frames": 1,
+    "hot": [
+     13,
+     13
+    ],
+    "ms": 0
+   },
+   "zoom-out": {
+    "at": 14,
+    "frames": 1,
+    "hot": [
+     13,
+     13
+    ],
+    "ms": 0
+   },
+   "help": {
+    "at": 15,
+    "frames": 1,
+    "hot": [
+     4,
+     4
+    ],
+    "ms": 0
+   },
+   "copy": {
+    "at": 16,
+    "frames": 1,
+    "hot": [
+     4,
+     4
+    ],
+    "ms": 0
+   },
+   "context-menu": {
+    "at": 17,
+    "frames": 1,
+    "hot": [
+     4,
+     4
+    ],
+    "ms": 0
+   },
+   "wait": {
+    "at": 18,
+    "frames": 30,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 33
+   },
+   "progress": {
+    "at": 48,
+    "frames": 30,
+    "hot": [
+     4,
+     4
+    ],
+    "ms": 33
+   }
+  }
+ },
+ "relic-dark": {
+  "sizes": [
+   24,
+   32,
+   36,
+   48,
+   64,
+   72,
+   96
+  ],
+  "tint": false,
+  "columns": 8,
+  "cursors": {
+   "default": {
+    "at": 0,
+    "frames": 1,
+    "hot": [
+     4,
+     4
+    ],
+    "ms": 0
+   },
+   "pointer": {
+    "at": 1,
+    "frames": 1,
+    "hot": [
+     13,
+     4
+    ],
+    "ms": 0
+   },
+   "grab": {
+    "at": 2,
+    "frames": 1,
+    "hot": [
+     17,
+     15
+    ],
+    "ms": 0
+   },
+   "grabbing": {
+    "at": 3,
+    "frames": 1,
+    "hot": [
+     17,
+     15
+    ],
+    "ms": 0
+   },
+   "text": {
+    "at": 4,
+    "frames": 1,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 0
+   },
+   "vertical-text": {
+    "at": 5,
+    "frames": 1,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 0
+   },
+   "crosshair": {
+    "at": 6,
+    "frames": 1,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 0
+   },
+   "move": {
+    "at": 7,
+    "frames": 1,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 0
+   },
+   "ew-resize": {
+    "at": 8,
+    "frames": 1,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 0
+   },
+   "ns-resize": {
+    "at": 9,
+    "frames": 1,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 0
+   },
+   "nwse-resize": {
+    "at": 10,
+    "frames": 1,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 0
+   },
+   "nesw-resize": {
+    "at": 11,
+    "frames": 1,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 0
+   },
+   "not-allowed": {
+    "at": 12,
+    "frames": 1,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 0
+   },
+   "zoom-in": {
+    "at": 13,
+    "frames": 1,
+    "hot": [
+     13,
+     13
+    ],
+    "ms": 0
+   },
+   "zoom-out": {
+    "at": 14,
+    "frames": 1,
+    "hot": [
+     13,
+     13
+    ],
+    "ms": 0
+   },
+   "help": {
+    "at": 15,
+    "frames": 1,
+    "hot": [
+     4,
+     4
+    ],
+    "ms": 0
+   },
+   "copy": {
+    "at": 16,
+    "frames": 1,
+    "hot": [
+     4,
+     4
+    ],
+    "ms": 0
+   },
+   "context-menu": {
+    "at": 17,
+    "frames": 1,
+    "hot": [
+     4,
+     4
+    ],
+    "ms": 0
+   },
+   "wait": {
+    "at": 18,
+    "frames": 30,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 33
+   },
+   "progress": {
+    "at": 48,
+    "frames": 30,
+    "hot": [
+     4,
+     4
+    ],
+    "ms": 33
+   }
+  }
+ },
+ "mephisto-dark": {
+  "sizes": [
+   24,
+   32,
+   36,
+   48,
+   64,
+   72,
+   96
+  ],
+  "tint": false,
+  "columns": 8,
+  "cursors": {
+   "default": {
+    "at": 0,
+    "frames": 1,
+    "hot": [
+     4,
+     4
+    ],
+    "ms": 0
+   },
+   "pointer": {
+    "at": 1,
+    "frames": 1,
+    "hot": [
+     13,
+     4
+    ],
+    "ms": 0
+   },
+   "grab": {
+    "at": 2,
+    "frames": 1,
+    "hot": [
+     17,
+     15
+    ],
+    "ms": 0
+   },
+   "grabbing": {
+    "at": 3,
+    "frames": 1,
+    "hot": [
+     17,
+     15
+    ],
+    "ms": 0
+   },
+   "text": {
+    "at": 4,
+    "frames": 1,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 0
+   },
+   "vertical-text": {
+    "at": 5,
+    "frames": 1,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 0
+   },
+   "crosshair": {
+    "at": 6,
+    "frames": 1,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 0
+   },
+   "move": {
+    "at": 7,
+    "frames": 1,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 0
+   },
+   "ew-resize": {
+    "at": 8,
+    "frames": 1,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 0
+   },
+   "ns-resize": {
+    "at": 9,
+    "frames": 1,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 0
+   },
+   "nwse-resize": {
+    "at": 10,
+    "frames": 1,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 0
+   },
+   "nesw-resize": {
+    "at": 11,
+    "frames": 1,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 0
+   },
+   "not-allowed": {
+    "at": 12,
+    "frames": 1,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 0
+   },
+   "zoom-in": {
+    "at": 13,
+    "frames": 1,
+    "hot": [
+     13,
+     13
+    ],
+    "ms": 0
+   },
+   "zoom-out": {
+    "at": 14,
+    "frames": 1,
+    "hot": [
+     13,
+     13
+    ],
+    "ms": 0
+   },
+   "help": {
+    "at": 15,
+    "frames": 1,
+    "hot": [
+     4,
+     4
+    ],
+    "ms": 0
+   },
+   "copy": {
+    "at": 16,
+    "frames": 1,
+    "hot": [
+     4,
+     4
+    ],
+    "ms": 0
+   },
+   "context-menu": {
+    "at": 17,
+    "frames": 1,
+    "hot": [
+     4,
+     4
+    ],
+    "ms": 0
+   },
+   "wait": {
+    "at": 18,
+    "frames": 30,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 33
+   },
+   "progress": {
+    "at": 48,
+    "frames": 30,
+    "hot": [
+     4,
+     4
+    ],
+    "ms": 33
+   }
+  }
+ },
+ "serp-dark": {
+  "sizes": [
+   24,
+   32,
+   36,
+   48,
+   64,
+   72,
+   96
+  ],
+  "tint": true,
+  "columns": 8,
+  "cursors": {
+   "default": {
+    "at": 0,
+    "frames": 1,
+    "hot": [
+     4,
+     4
+    ],
+    "ms": 0
+   },
+   "pointer": {
+    "at": 1,
+    "frames": 1,
+    "hot": [
+     13,
+     4
+    ],
+    "ms": 0
+   },
+   "grab": {
+    "at": 2,
+    "frames": 1,
+    "hot": [
+     17,
+     15
+    ],
+    "ms": 0
+   },
+   "grabbing": {
+    "at": 3,
+    "frames": 1,
+    "hot": [
+     17,
+     15
+    ],
+    "ms": 0
+   },
+   "text": {
+    "at": 4,
+    "frames": 1,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 0
+   },
+   "vertical-text": {
+    "at": 5,
+    "frames": 1,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 0
+   },
+   "crosshair": {
+    "at": 6,
+    "frames": 1,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 0
+   },
+   "move": {
+    "at": 7,
+    "frames": 1,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 0
+   },
+   "ew-resize": {
+    "at": 8,
+    "frames": 1,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 0
+   },
+   "ns-resize": {
+    "at": 9,
+    "frames": 1,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 0
+   },
+   "nwse-resize": {
+    "at": 10,
+    "frames": 1,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 0
+   },
+   "nesw-resize": {
+    "at": 11,
+    "frames": 1,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 0
+   },
+   "not-allowed": {
+    "at": 12,
+    "frames": 1,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 0
+   },
+   "zoom-in": {
+    "at": 13,
+    "frames": 1,
+    "hot": [
+     13,
+     13
+    ],
+    "ms": 0
+   },
+   "zoom-out": {
+    "at": 14,
+    "frames": 1,
+    "hot": [
+     13,
+     13
+    ],
+    "ms": 0
+   },
+   "help": {
+    "at": 15,
+    "frames": 1,
+    "hot": [
+     4,
+     4
+    ],
+    "ms": 0
+   },
+   "copy": {
+    "at": 16,
+    "frames": 1,
+    "hot": [
+     4,
+     4
+    ],
+    "ms": 0
+   },
+   "context-menu": {
+    "at": 17,
+    "frames": 1,
+    "hot": [
+     4,
+     4
+    ],
+    "ms": 0
+   },
+   "wait": {
+    "at": 18,
+    "frames": 30,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 33
+   },
+   "progress": {
+    "at": 48,
+    "frames": 30,
+    "hot": [
+     4,
+     4
+    ],
+    "ms": 33
+   }
+  }
+ },
+ "mosaic-dark": {
+  "sizes": [
+   24,
+   32,
+   36,
+   48,
+   64,
+   72,
+   96
+  ],
+  "tint": true,
+  "columns": 8,
+  "cursors": {
+   "default": {
+    "at": 0,
+    "frames": 1,
+    "hot": [
+     4,
+     4
+    ],
+    "ms": 0
+   },
+   "pointer": {
+    "at": 1,
+    "frames": 1,
+    "hot": [
+     13,
+     4
+    ],
+    "ms": 0
+   },
+   "grab": {
+    "at": 2,
+    "frames": 1,
+    "hot": [
+     17,
+     15
+    ],
+    "ms": 0
+   },
+   "grabbing": {
+    "at": 3,
+    "frames": 1,
+    "hot": [
+     17,
+     15
+    ],
+    "ms": 0
+   },
+   "text": {
+    "at": 4,
+    "frames": 1,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 0
+   },
+   "vertical-text": {
+    "at": 5,
+    "frames": 1,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 0
+   },
+   "crosshair": {
+    "at": 6,
+    "frames": 1,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 0
+   },
+   "move": {
+    "at": 7,
+    "frames": 1,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 0
+   },
+   "ew-resize": {
+    "at": 8,
+    "frames": 1,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 0
+   },
+   "ns-resize": {
+    "at": 9,
+    "frames": 1,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 0
+   },
+   "nwse-resize": {
+    "at": 10,
+    "frames": 1,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 0
+   },
+   "nesw-resize": {
+    "at": 11,
+    "frames": 1,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 0
+   },
+   "not-allowed": {
+    "at": 12,
+    "frames": 1,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 0
+   },
+   "zoom-in": {
+    "at": 13,
+    "frames": 1,
+    "hot": [
+     13,
+     13
+    ],
+    "ms": 0
+   },
+   "zoom-out": {
+    "at": 14,
+    "frames": 1,
+    "hot": [
+     13,
+     13
+    ],
+    "ms": 0
+   },
+   "help": {
+    "at": 15,
+    "frames": 1,
+    "hot": [
+     4,
+     4
+    ],
+    "ms": 0
+   },
+   "copy": {
+    "at": 16,
+    "frames": 1,
+    "hot": [
+     4,
+     4
+    ],
+    "ms": 0
+   },
+   "context-menu": {
+    "at": 17,
+    "frames": 1,
+    "hot": [
+     4,
+     4
+    ],
+    "ms": 0
+   },
+   "wait": {
+    "at": 18,
+    "frames": 30,
+    "hot": [
+     16,
+     16
+    ],
+    "ms": 33
+   },
+   "progress": {
+    "at": 48,
+    "frames": 30,
+    "hot": [
+     4,
+     4
+    ],
+    "ms": 33
+   }
+  }
  }
 }

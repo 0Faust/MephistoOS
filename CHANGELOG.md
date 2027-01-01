@@ -5,7 +5,7 @@ All notable changes to MephistoOS are documented in this file.
 ## [Unreleased]
 
 ### Added
-- **A cursor of its own for every theme**, changing with it: ordinary clean shapes, smooth at every size, in the theme's colours. Ivory (Classic), gold (Relic), ember (Mephisto), the wallpaper's colour (Serpantinum), white with the wallpaper's colour in the waiting ring (Mosaic). Settings → Cursor turns this off or keeps one set for all themes; a cursor you had picked before stays.
+- **A cursor of its own for every theme**, changing with it: ordinary clean shapes, smooth at every size, in the theme's colours. Ivory (Classic), gold (Relic), ember (Mephisto), the wallpaper's colour (Serpantinum and Mosaic). Each comes light and dark, as the appearance is, or always the one you like. Settings → Cursor turns this off or keeps one set for all themes; a cursor you had picked before stays.
 
 ## [1.1.0] - 2027-01-02
 

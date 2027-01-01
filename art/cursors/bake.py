@@ -1,4 +1,4 @@
-"""Bake the themes' pointers: python3 art/cursors/bake.py [theme…]
+"""Bake the themes' pointers: python3 art/cursors/bake.py [theme | theme-dark …]
 
 Ordinary cursors: the same clean shapes in every theme, smooth at every size. A theme only gives
 its colours and how round the corners are (STYLES). One unit is a pixel of a 24 px cursor, the
@@ -28,8 +28,14 @@ STYLES = {
     "classic": dict(fill=("#fffaf0", "#f1dfc0"), line="#4a2c18", mark="#d08a2a", round=.5),
     "relic": dict(fill=("#fff8de", "#ecc05c"), line="#3b220c", mark="#c62f48", round=.3),
     "mephisto": dict(fill=("#fff1e8", "#f08c5c"), line="#2c0f0d", mark="#8f1620", round=.3),
-    "serp": dict(fill=(.98, .84), line="#1b1a28", mark=.62, round=.8),
-    "mosaic": dict(fill=("#ffffff", "#ffffff"), line="#20222c", mark=.62, round=.6),
+    "serp": dict(fill=(.97, .74), line=.13, mark=.5, round=.8),
+    "mosaic": dict(fill=(.92, .92), line=.14, mark=.55, round=.6),
+    # the dark ones: nearly black, with a light line to be seen on black
+    "classic-dark": dict(fill=("#3d2c21", "#1c120c"), line="#f0dfc0", mark="#e09a36", round=.5),
+    "relic-dark": dict(fill=("#35281a", "#160f08"), line="#e9c264", mark="#e0435c", round=.3),
+    "mephisto-dark": dict(fill=("#36262a", "#140b0e"), line="#f28b60", mark="#ff6a3a", round=.3),
+    "serp-dark": dict(fill=(.24, .08), line=.8, mark=.66, round=.8),
+    "mosaic-dark": dict(fill=(.12, .12), line=.88, mark=.62, round=.6),
 }
 
 
@@ -216,7 +222,7 @@ def blur(a, r):
 def paint(job):
     """One frame: the picture without what is to be tinted, and where that goes. 0–1."""
     name, cursor, frame, size = job
-    style, k, w, ss = STYLES[name], size / 24, round(size * 4 / 3), 6
+    style, k, w, ss = STYLES[name], size / 24, round(size * 4 / 3), 6 if size < 64 else 4
     parts = cursors()[cursor][1][frame]
     ys, xs = np.mgrid[0:w * ss, 0:w * ss]
     p = (np.stack([xs.ravel(), ys.ravel()], -1) + .5) / ss / k

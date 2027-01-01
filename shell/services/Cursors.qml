@@ -21,9 +21,15 @@ Singleton {
 
     // the set drawn for the shell's theme (assets/cursors), changing with it: unless one was picked by hand
     readonly property string skin: Config.relicSkin ? "relic" : Config.mephistoSkin ? "mephisto" : Config.serpSkin ? "serp" : Config.mosaicSkin ? "mosaic" : "classic"
-    readonly property var skinEntry: catalog.find(e => e.skin === skin) || null
+    readonly property bool darkTone: Config.cursor.tone === "dark" || (Config.cursor.tone !== "light" && Theme.dark)
+    function ownSet(which) {
+        return skinSets.find(e => e.skin === which) || null;
+    }
+    readonly property var skinEntry: ownSet(skin)
+    // a set of ours picked for every theme: in today's tone too
+    readonly property string pinned: (catalog.find(e => e.theme === Config.cursor.theme) || {}).skin || ""
     readonly property bool bySkin: Config.ready && Config.cursor.bySkin && Config.cursor.bySkinSettled && !!skinEntry
-    readonly property string pick: bySkin ? skinEntry.theme : Config.cursor.theme
+    readonly property string pick: ((bySkin ? skinEntry : pinned ? ownSet(pinned) : null) || Config.cursor).theme
     readonly property string theme: pick || Quickshell.env("XCURSOR_THEME") || ""
     readonly property int size: pick || hellOn ? Config.cursor.size : (parseInt(Quickshell.env("XCURSOR_SIZE")) || 24)
     // the theme on screen right now: the demon's while she rules
@@ -52,7 +58,7 @@ Singleton {
         return t === "angelOS-Glitter" && !glitterOk ? "angelOS-Pixel" : t;
     }
     readonly property string heavenTheme: {
-        if (bySkin)
+        if (bySkin || pinned)
             return theme;
         if (theme === "angelOS-Glitter" && !glitterOk)
             return angelStep >= 3 ? "angelOS-Frost" : "angelOS-Pixel";
@@ -72,11 +78,11 @@ Singleton {
     property var catalog: []
     // the catalog speaks English (scripts/cursors.py); a custom set keeps its own words
     readonly property var aboutRu: ({
-            "skin-classic": "тёплая слоновая кость с коричневым контуром, латунь в кольце ожидания",
-            "skin-relic": "светлое золото, рубин в кольце ожидания",
-            "skin-mephisto": "светлый пепел, переходящий в угольно-красный",
+            "skin-classic": "слоновая кость и коричневый, латунь в кольце ожидания",
+            "skin-relic": "золото, рубин в кольце ожидания",
+            "skin-mephisto": "пепел и угли",
             "skin-serp": "мягкий, в цвет обоев",
-            "skin-mosaic": "простой белый, кольцо ожидания в цвет обоев",
+            "skin-mosaic": "простой и плоский, в цвет обоев",
             "angelos": "пиксельные курсоры в цветах MephistoOS",
             "glitter": "MephistoOS Pixel с мерцающими блёстками",
             "mephisto": "кованое железо и угли, 8 бит",
@@ -89,7 +95,7 @@ Singleton {
             "pixel-linux": "чёрно-белый пиксельный набор с черепом"
         })
     readonly property var heavenly: catalog.filter(c => c.realm !== "hell" && !c.hidden && !c.skin)
-    readonly property var skinSets: catalog.filter(c => !!c.skin)
+    readonly property var skinSets: catalog.filter(c => !!c.skin && c.tone === (darkTone ? "dark" : "light"))
     // the hell themes one can pick: the six and the circles' own (not their mood variations)
     readonly property var hellish: catalog.filter(c => c.realm === "hell" && !c.hidden)
     property var other: []              // cursor themes found on the system
@@ -159,7 +165,7 @@ Singleton {
         return !e || !e.skin || (!!e.installed && !e.stale && (!e.tint || e.accent === accentHex));
     }
     // the wallpaper's colour settles first: it is on its way for a while
-    onAccentHexChanged: if (bySkin && skinEntry.tint)
+    onAccentHexChanged: if ((bySkin || pinned) && (entryOf(heavenTheme) || {}).tint)
         recolorSoon.restart()
     Timer {
         id: recolorSoon
@@ -255,7 +261,7 @@ Singleton {
                 "size": sz
             };
         const now = status.niri ? status.niri[0] : "";
-        if (bySkin)
+        if (bySkin || pinned)
             return {
                 "theme": heavenTheme,
                 "size": sz
@@ -322,7 +328,7 @@ Singleton {
     Process {
         id: lister
         running: true
-        command: ["python3", root.script, "list"]
+        command: ["python3", root.script, "list", "--accent", root.accentHex]
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
@@ -362,7 +368,7 @@ Singleton {
                 else if (r.theme && worker.after) {
                     // freshly built: apply it (a size nudge makes niri reload the same theme name)
                     const t = r.theme, sz = Config.cursor.size || 24;
-                    if (root.bySkin && (root.entryOf(t) || {}).skin && !root.hellOn) {
+                    if ((root.bySkin || root.pinned) && (root.entryOf(t) || {}).skin && !root.hellOn) {
                         // the shell's theme may have changed while it was built; a name that is not
                         // on yet needs no nudge
                         if (t !== root.heavenTheme)

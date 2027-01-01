@@ -40,13 +40,13 @@ CatPage {
             Rectangle {
                 width: parent.width
                 height: Theme.u * (card.modelData.skin ? 32 : 22)
-                color: Theme.mosaic ? Theme.sunken : Theme.dark ? "#1b1d24" : "#e9e3ec"
+                color: card.modelData.skin ? (card.modelData.tone === "dark" ? "#8d93a3" : "#3a3d4a") : Theme.mosaic ? Theme.sunken : Theme.dark ? "#1b1d24" : "#e9e3ec"
                 radius: Theme.radius
                 border.width: Math.max(1, Theme.u / 2)
                 border.color: Theme.toneFor("lo", parent)
                 Image {
                     anchors.centerIn: parent
-                    visible: !!card.modelData.installed && source !== ""
+                    visible: (!!card.modelData.installed || !!card.modelData.skin) && source !== ""
                     // in the grimoire (or a dress): an engraving the right way round, not a negative
                     layer.enabled: Theme.inkWindows.length > 0 && Theme.inkWindows.includes(Window.window)
                     layer.effect: GrimoirePhoto {}
@@ -59,15 +59,15 @@ CatPage {
                 }
                 PxText {
                     anchors.centerIn: parent
-                    visible: !card.modelData.installed
-                    text: card.modelData.skin ? I18n.t("соберётся при первом включении", "built when first used") : I18n.t("ещё не скачан", "not downloaded yet")
+                    visible: !card.modelData.installed && !card.modelData.skin
+                    text: I18n.t("ещё не скачан", "not downloaded yet")
                     kind: "tiny"
                     dim: true
                 }
             }
             PxText {
                 width: parent.width
-                text: I18n.english ? card.modelData.about || "" : Cursors.aboutRu[card.modelData.id] || card.modelData.about || ""
+                text: I18n.english ? card.modelData.about || "" : Cursors.aboutRu[card.modelData.skin ? "skin-" + card.modelData.skin : card.modelData.id] || card.modelData.about || ""
                 kind: "tiny"
                 dim: true
                 wrapMode: Text.Wrap
@@ -127,9 +127,29 @@ CatPage {
         icon: "cursor"
         CatToggle {
             label: I18n.t("Свой курсор у каждой темы", "Every theme brings its own")
-            hint: I18n.t("сменится тема — сменится и курсор; у Серпантинум и Мозаики в нём есть и цвет обоев. Выбранный ниже вручную набор остаётся при любой теме.", "the cursor changes with the theme; in Serpantinum and Mosaic it also takes the wallpaper's colour. A set picked by hand below stays in any theme.")
+            hint: I18n.t("сменится тема — сменится и курсор; у Серпантинум и Мозаики он в цвет обоев. Выбранный ниже вручную набор остаётся при любой теме.", "the cursor changes with the theme; in Serpantinum and Mosaic it also takes the wallpaper's colour. A set picked by hand below stays in any theme.")
             checked: Cursors.bySkin
             onToggled: c => Cursors.setBySkin(c)
+        }
+        CatChoice {
+            label: I18n.t("Светлый или тёмный", "Light or dark")
+            hint: I18n.t("«Как оформление»: при тёмном оформлении курсор тёмный, при светлом — светлый", "As the appearance: a dark cursor in the dark one, a light cursor in the light one")
+            model: [
+                {
+                    "label": I18n.t("Как оформление", "As the appearance"),
+                    "value": "auto"
+                },
+                {
+                    "label": I18n.t("Тёмный", "Dark"),
+                    "value": "dark"
+                },
+                {
+                    "label": I18n.t("Светлый", "Light"),
+                    "value": "light"
+                }
+            ]
+            currentValue: Config.cursor.tone || "auto"
+            onActivated: v => Config.cursor.tone = v
         }
         CatCustom {
             wide: true

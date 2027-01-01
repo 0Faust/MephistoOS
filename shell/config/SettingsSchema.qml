@@ -556,6 +556,7 @@ JsonAdapter {
 
     property JsonObject cursor: JsonObject {
         property bool bySkin: true          // every theme of the shell has its own set and the cursor changes with it; a set picked by hand turns this off
+        property string tone: "auto"        // the themes' own sets: auto (dark in the dark appearance, light in the light one) | dark | light
         property bool bySkinSettled: false  // asked once: a cursor somebody had chosen before the sets existed stays (services/Cursors)
         property string theme: ""           // picked by hand; "" = leave the system cursor alone
         property int size: 24

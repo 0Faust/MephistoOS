@@ -9,7 +9,8 @@ from pathlib import Path
 from unittest import mock
 
 REPO = Path(__file__).resolve().parents[2]
-SKINS = {"classic", "relic", "mephisto", "serp", "mosaic"}
+THEMES = {"classic", "relic", "mephisto", "serp", "mosaic"}
+SKINS = THEMES | {t + "-dark" for t in THEMES}
 # what toolkits and the compositor ask for by name (CSS, and X11's older names)
 NEEDED = """default pointer text vertical-text wait progress grab grabbing crosshair cell move all-scroll help copy alias
 context-menu not-allowed no-drop zoom-in zoom-out col-resize row-resize n-resize e-resize s-resize w-resize ne-resize
@@ -35,7 +36,7 @@ class CursorSets(unittest.TestCase):
             spec = importlib.util.spec_from_file_location("cursors", REPO / "shell/scripts/cursors.py")
             cls.m = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(cls.m)
-        cls.sets = {e["skin"]: e for e in cls.m.CATALOG if e.get("skin")}
+        cls.sets = {e.get("art", e["skin"]): e for e in cls.m.CATALOG if e.get("skin")}
         for e in cls.sets.values():
             cls.m.build_bundled(e, accent="#3366cc")
 
@@ -48,7 +49,7 @@ class CursorSets(unittest.TestCase):
 
     def test_every_theme_has_one(self):
         self.assertEqual(set(self.sets), SKINS)
-        self.assertEqual(len({e["theme"] for e in self.sets.values()}), 5)
+        self.assertEqual(len({e["theme"] for e in self.sets.values()}), 10)
 
     def test_every_name_is_there(self):
         for skin in SKINS:
@@ -78,7 +79,7 @@ class CursorSets(unittest.TestCase):
                 self.assertGreaterEqual(min(x + y for x, y in solid), xh + yh - 2 * near, f"{skin} {nominal}")
 
     def test_the_colour_follows_the_wallpaper(self):
-        for skin in ("serp", "mosaic"):
+        for skin in ("serp", "mosaic", "serp-dark", "mosaic-dark"):
             e = self.sets[skin]
             path = self.folder(skin) / "wait"
             before = path.read_bytes()
@@ -88,6 +89,15 @@ class CursorSets(unittest.TestCase):
             px = b"".join(g[6] for g in images(path) if g[0] == 48)
             self.assertGreater(sum(px[2::4]), sum(px[0::4]), f"{skin}: red is not red")
             self.assertEqual(self.m.installed_mark(e["theme"])[1], "#cc3333")
+
+    def test_dark_is_dark(self):
+        def body(skin):     # the middle of the arrow
+            _, w, _, xh, yh, _, px = next(g for g in images(self.folder(skin) / "default") if g[0] == 48)
+            at = ((yh + 16) * w + xh + 6) * 4
+            return sum(px[at:at + 3]) / 3
+        for theme in THEMES:
+            self.assertLess(body(theme + "-dark"), 90, theme)
+            self.assertGreater(body(theme), 150, theme)
 
     def test_a_dark_colour_stays_visible(self):
         r, g, b = self.m.visible_accent("#000010")
@@ -100,13 +110,14 @@ class CursorSets(unittest.TestCase):
         item = lambda: next(i for i in self.m.listing()["catalog"] if i["id"] == e["id"])
         with mock.patch.object(self.m, "status", lambda: {}):
             self.assertFalse(item()["stale"])
+            self.assertTrue(Path(item()["preview"]).is_file())
             index.write_text(index.read_text().replace("Build=", "Build=0"))
             self.assertTrue(item()["stale"])
 
     def test_the_shell_knows_them(self):
         qml = (REPO / "shell/services/Cursors.qml").read_text(encoding="utf-8")
         for e in self.sets.values():
-            self.assertIn(f'"{e["id"]}"', qml)
+            self.assertIn(f'"skin-{e["skin"]}"', qml)
             self.assertIn(f'"{e["skin"]}"', qml)
         first = self.sets["classic"]["theme"]
         self.assertIn(f'theme = "{first}"', (REPO / "session/umbriel-desktop.toml").read_text(encoding="utf-8"))

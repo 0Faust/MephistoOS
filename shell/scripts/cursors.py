@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Pixel cursor themes for MephistoOS, and one cursor everywhere.
 
-  cursors.py list                      -> JSON: catalog, installed themes, what is applied where
+  cursors.py list [--accent #rrggbb]   -> JSON: catalog, installed themes, what is applied where
   cursors.py install <id> [--accent #rrggbb --edge #rrggbb --light #rrggbb]
   cursors.py apply <theme> <size> [--no-flatpak]
   cursors.py preview <theme>           -> PNG strip in ~/.cache/mephistoos/cursors/<theme>.png
@@ -57,15 +57,15 @@ PIXEL_SRC = ("https://codeload.github.com/mikaeladev/pixel-cursors/tar.gz/736814
 CATALOG = [
     # one for every theme of the shell, drawn for it (art/cursors); Cursors.qml changes them with it
     {"id": "skin-classic", "theme": "Mephisto-Classic", "name": "Classic", "skin": "classic",
-     "about": "warm ivory with a brown line, brass in the waiting ring", "license": "MIT (MephistoOS)", "build": "bundled"},
+     "about": "ivory and brown, brass in the waiting ring", "license": "MIT (MephistoOS)", "build": "bundled"},
     {"id": "skin-relic", "theme": "Mephisto-Relic", "name": "Relic", "skin": "relic",
-     "about": "light gold, ruby in the waiting ring", "license": "MIT (MephistoOS)", "build": "bundled"},
+     "about": "gold, ruby in the waiting ring", "license": "MIT (MephistoOS)", "build": "bundled"},
     {"id": "skin-mephisto", "theme": "Mephisto-Inferno", "name": "Mephisto", "skin": "mephisto",
-     "about": "pale ash turning to ember red", "license": "MIT (MephistoOS)", "build": "bundled"},
+     "about": "ash and embers", "license": "MIT (MephistoOS)", "build": "bundled"},
     {"id": "skin-serp", "theme": "Mephisto-Serpantinum", "name": "Serpantinum", "skin": "serp",
      "about": "soft, in the wallpaper's colour", "license": "MIT (MephistoOS)", "build": "bundled"},
     {"id": "skin-mosaic", "theme": "Mephisto-Mosaic", "name": "Mosaic", "skin": "mosaic",
-     "about": "plain white, the waiting ring in the wallpaper's colour", "license": "MIT (MephistoOS)", "build": "bundled"},
+     "about": "plain and flat, in the wallpaper's colour", "license": "MIT (MephistoOS)", "build": "bundled"},
     {"id": "angelos", "theme": "angelOS-Pixel", "name": "MephistoOS Pixel",
      "about": "pixel-cursors in the MephistoOS colours (accent, edge, light)", "license": "GPL-3.0 (mikaeladev/pixel-cursors)",
      "build": "pixel", "palette": None},
@@ -718,17 +718,45 @@ def tinted(base, tint, accent):
     return Image.merge("RGBA", out + [a])
 
 
-def build_bundled(entry, accent=None, edge=None, light=None):
+def bundled_sheet(art, size, accent):
+    """A baked sheet, the wallpaper's colour put in where the set takes one."""
     from PIL import Image
-    skin = entry["skin"]
+    im = Image.open(BUNDLED / art / f"{size}.png").convert("RGBA")
+    if bundled_index()[art]["tint"]:
+        im = tinted(im, Image.open(BUNDLED / art / f"{size}-tint.png").convert("RGB"), visible_accent(accent))
+    return im
+
+
+def bundled_strip(art, mark, accent):
+    """The settings' preview of a set of ours, straight from the sheet: seen before it is ever built."""
+    from PIL import Image
+    spec = bundled_index()[art]
+    name = f"own-{art}-"
+    out = CACHE / f"{name}{mark[:8]}{accent[1:] if spec['tint'] else ''}.png"
+    if out.exists():
+        return str(out)
+    im = bundled_sheet(art, 36, accent)
+    w = im.width // spec["columns"]
+    shapes = ("default", "pointer", "text", "wait", "move", "grabbing", "not-allowed")
+    strip = Image.new("RGBA", (w * len(shapes), w))
+    for i, shape in enumerate(shapes):
+        at = spec["cursors"][shape]["at"]
+        x, y = at % spec["columns"] * w, at // spec["columns"] * w
+        strip.paste(im.crop((x, y, x + w, y + w)), (i * w, 0))
+    CACHE.mkdir(parents=True, exist_ok=True)
+    for old in CACHE.glob(name + "[0-9a-f]*.png"):
+        old.unlink()
+    strip.save(out)
+    return str(out)
+
+
+def build_bundled(entry, accent=None, edge=None, light=None):
+    skin = entry.get("art", entry["skin"])
     spec = bundled_index()[skin]
     accent = (accent or "#8fb8ff").lower()
     cols, sheets = spec["columns"], {}
     for size in spec["sizes"]:
-        im = Image.open(BUNDLED / skin / f"{size}.png").convert("RGBA")
-        if spec["tint"]:
-            im = tinted(im, Image.open(BUNDLED / skin / f"{size}-tint.png").convert("RGB"), visible_accent(accent))
-        sheets[size] = im
+        sheets[size] = bundled_sheet(skin, size, accent)
     with tempfile.TemporaryDirectory(prefix="mephisto-cursor-") as tmp:
         out = Path(tmp) / "theme"
         (out / "cursors").mkdir(parents=True)
@@ -785,6 +813,11 @@ def tip_colour(spec, circle, circles):
     if sum(abs(a - b) for a, b in zip(hex_rgb(accent), hex_rgb(fill))) < 120:
         return pal.get("blood", "#6b2420")
     return accent
+
+
+# the dark twin of every set of ours: Cursors.tone picks between them
+CATALOG[:0] = [dict(e, id=e["id"] + "-dark", theme=e["theme"] + "-Dark", tone="dark", art=e["skin"] + "-dark")
+               for e in CATALOG if e.get("skin")]
 
 
 def catalog():
@@ -936,23 +969,20 @@ def preview(theme):
     root = theme_dir(theme)
     if not root:
         raise Fail("theme not installed: " + theme)
-    own = next((e for e in CATALOG if e["theme"] == theme and e.get("skin")), None)
     names = [("left_ptr", "default"), ("hand2", "pointer"), ("xterm", "text"), ("watch", "wait"), ("grabbing", "closedhand"), ("not-allowed", "crossed_circle")]
-    if own:
-        names.insert(4, ("move",))
     tiles = []
     for pair in names:
         f = next((root / "cursors" / n for n in pair if (root / "cursors" / n).exists()), None)
         if not f:
             continue
         try:
-            w, h, rgba = xcursor_first_image(f.resolve(), 36 if own else 32)
+            w, h, rgba = xcursor_first_image(f.resolve())
         except (Fail, OSError, struct.error):
             continue
         tiles.append(Image.frombytes("RGBA", (w, h), rgba))
     if not tiles:
         raise Fail("no previewable cursors")
-    cell = 48 if own else 40
+    cell = 40
     strip = Image.new("RGBA", (cell * len(tiles), cell), (0, 0, 0, 0))
     for i, t in enumerate(tiles):
         t.thumbnail((cell, cell), Image.NEAREST)
@@ -1151,7 +1181,7 @@ def status():
     return out
 
 
-def listing():
+def listing(accent="#8fb8ff"):
     dirs = theme_dirs()
     own = bundled_index()
     items = []
@@ -1163,9 +1193,18 @@ def listing():
         item["installed"] = e["theme"] in dirs
         item["skin"] = e.get("skin", "")
         if item["skin"]:
-            item["tint"] = own[item["skin"]]["tint"]
+            art = e.get("art", e["skin"])
+            item["tone"] = e.get("tone", "light")
+            item["tint"] = own[art]["tint"]
             mark, item["accent"] = installed_mark(e["theme"])
-            item["stale"] = item["installed"] and mark != bundled_mark(item["skin"])
+            now = bundled_mark(art)
+            item["stale"] = item["installed"] and mark != now
+            try:
+                item["preview"] = bundled_strip(art, now, accent)
+            except (ImportError, OSError):
+                item["preview"] = ""
+            items.append(item)
+            continue
         prev = CACHE / f"{e['theme']}.png"
         item["preview"] = str(prev) if prev.exists() else ""
         items.append(item)
@@ -1179,7 +1218,8 @@ def main():
     try:
         cmd = args[0] if args else "list"
         if cmd == "list":
-            print(json.dumps(listing()))
+            accent = args[2] if len(args) > 2 and args[1] == "--accent" and HEX_RE.fullmatch(args[2]) else "#8fb8ff"
+            print(json.dumps(listing(accent)))
         elif cmd == "install":
             entry = next((e for e in catalog() if e["id"] == args[1]), None)
             if not entry:
@@ -1194,7 +1234,8 @@ def main():
             else:
                 install_archive(entry)
             try:
-                preview(entry["theme"])
+                if not entry.get("skin"):
+                    preview(entry["theme"])
             except Exception:
                 pass
             print(json.dumps({"ok": True, "theme": entry["theme"]}))
