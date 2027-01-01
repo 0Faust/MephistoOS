@@ -100,6 +100,8 @@ Singleton {
             return I18n.t("Это настройка к другим обоям, а их нет. Подпишись на основные обои в Steam.", "This is a preset of another wallpaper that is missing. Subscribe to the main one in Steam.");
         case "still":
             return I18n.t("Не получилось сделать кадр этих обоев: возможно, они не поддерживаются.", "No picture could be made of this wallpaper: it may not be supported.");
+        case "trash":
+            return I18n.t("Не получилось удалить: файл не перенёсся в корзину.", "It could not be deleted: the file did not go to the trash.");
         case "disk":
             return I18n.t("Не получилось сохранить обои: проверь место на диске.", "The wallpaper could not be saved: check the disk space.");
         }
@@ -293,6 +295,67 @@ Singleton {
             root.remade(still);
             root.retry();
         }
+    }
+    // ---- taking one out ----
+    // what removing it means: "trash" (downloaded: its file goes to the trash), "list" (an own video
+    // or one already gone: only the list forgets it), "steam" (Steam deletes its own, once
+    // unsubscribed), "" (comes with Wallpaper Engine)
+    function removal(item) {
+        if (!item)
+            return "";
+        if (item.reason === "gone" || item.origin === "file")
+            return "list";
+        return item.origin === "download" ? "trash" : item.origin === "workshop" ? "steam" : "";
+    }
+    readonly property bool removing: remover.running
+    function remove(item, then) {
+        if (remover.running)
+            return;
+        remover.item = item;
+        remover.then = then || null;
+        remover.exec(["python3", script, "remove", item.id]);
+    }
+    Process {
+        id: remover
+        property var item: null
+        property var then: null
+        onExited: code => {
+            if (code === 0 && item.still)
+                WallPicker.forget([item.still]);
+            if (then)
+                then(code === 0 ? "" : "trash");
+            root.refresh();
+        }
+    }
+    // Steam's page is open: once the files are gone, the list forgets the wallpaper by itself
+    property var _leaving: []
+    property int _leaveChecks: 0
+    function unsubscribe(item) {
+        Quickshell.execDetached(["xdg-open", "steam://url/CommunityFilePage/" + item.id]);
+        _leaving = _leaving.filter(id => id !== item.id).concat([item.id]);
+        _leaveChecks = 60;
+        // Steam's window would open under the picker
+        WallPicker.close();
+    }
+    Timer {
+        interval: 5000
+        repeat: true
+        running: root._leaving.length > 0
+        onTriggered: {
+            if (--root._leaveChecks < 0)
+                root._leaving = [];
+            else
+                root.refresh();
+        }
+    }
+    onLibraryChanged: {
+        if (!_leaving.length || remover.running)
+            return;
+        const left = _leaving.map(id => library.find(i => i.id === id)).filter(i => i && i.reason !== "gone");
+        const gone = library.find(i => _leaving.includes(i.id) && i.reason === "gone");
+        _leaving = left.map(i => i.id).concat(gone ? [gone.id] : []);
+        if (gone)
+            remove(gone);
     }
     // a video of one's own: then(path), "" when none was picked
     function addVideo(then) {

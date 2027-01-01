@@ -194,6 +194,11 @@ Scope {
                 onActivated: WallPicker.tab === "live" ? liveTab.step(liveTab.cols) : win.stepMine(mine.cols)
             }
             Shortcut {
+                sequence: "Delete"
+                enabled: !win.typing && (WallPicker.tab === "mine" || WallPicker.tab === "live")
+                onActivated: WallPicker.tab === "live" ? liveTab.askRemove() : panel.askTrash()
+            }
+            Shortcut {
                 sequence: "F"
                 enabled: !win.typing && WallPicker.selected !== ""
                 onActivated: WallPicker.toggleFav(WallPicker.selected)
@@ -603,7 +608,7 @@ Scope {
                             elide: Text.ElideRight
                             kind: "tiny"
                             dim: true
-                            text: I18n.t("←→ выбор · Space обзор · / поиск · R случ. · F ★ · ⏎ поставить", "←→ pick · Space preview · / search · R random · F ★ · ⏎ apply")
+                            text: I18n.t("←→ выбор · Space обзор · / поиск · R случ. · F ★ · Del удалить · ⏎ поставить", "←→ pick · Space preview · / search · R random · F ★ · Del delete · ⏎ apply")
                         }
                         PxText {
                             id: mineCount
@@ -794,7 +799,17 @@ Scope {
                     property bool trashArmed: false
                     property bool moreOpen: false
                     visible: WallPicker.tab === "mine"
-                    onPicChanged: trashArmed = false
+                    onPicChanged: {
+                        trashArmed = false;
+                        WallPicker.trashError = "";
+                    }
+                    function askTrash() {
+                        if (!panel.pic)
+                            return;
+                        if (panel.trashArmed)
+                            WallPicker.trashWallpaper(panel.pic);
+                        panel.trashArmed = !panel.trashArmed;
+                    }
                     anchors.right: parent.right
                     anchors.top: parent.top
                     anchors.bottom: parent.bottom
@@ -951,16 +966,19 @@ Scope {
                                 compact: true
                                 danger: panel.trashArmed
                                 icon: "trash"
-                                text: panel.trashArmed ? I18n.t("Точно?", "Sure?") : ""
-                                onClicked: {
-                                    if (!panel.trashArmed) {
-                                        panel.trashArmed = true;
-                                    } else {
-                                        panel.trashArmed = false;
-                                        WallPicker.trashWallpaper(panel.pic);
-                                    }
-                                }
+                                enabled: !WallPicker.trashing
+                                text: panel.trashArmed ? I18n.t("Точно удалить?", "Really delete?") : I18n.t("Удалить", "Delete")
+                                onClicked: panel.askTrash()
                             }
+                        }
+                        PxText {
+                            visible: text !== ""
+                            width: parent.width
+                            wrapMode: Text.Wrap
+                            kind: "tiny"
+                            color: WallPicker.trashError ? Theme.danger : Theme.textDim
+                            readonly property int files: panel.trashArmed ? WallPicker.trashFiles(panel.pic).length : 0
+                            text: WallPicker.trashError || (!panel.trashArmed ? "" : files > 1 ? I18n.t("В корзину уйдут все варианты и копии этой картинки, файлов: ", "All versions and copies of this picture go to the trash, files: ") + files : I18n.t("Картинка уйдёт в корзину, её можно будет вернуть.", "The picture goes to the trash and can be restored."))
                         }
                         // Collapsible "More" drawer for Effects, Transitions & Music Visualizer
                         PxButton {

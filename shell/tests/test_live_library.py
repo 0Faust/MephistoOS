@@ -135,6 +135,59 @@ class Library(unittest.TestCase):
         with self.assertRaises(ValueError):
             lib.remake(self.home / "x/still.png", "800x600", run)
 
+    def test_remove(self):
+        ran = []
+
+        def run(cmd, env=None, timeout=0):
+            if cmd[0] == "gio":
+                ran.append(cmd[3:])
+                for f in cmd[3:]:
+                    Path(f).unlink()
+            else:
+                Path(cmd[-1]).write_bytes(b"png")
+            return True
+        # a downloaded one: the video and its picture go to the trash, the still is forgotten
+        down = lib.live_dir() / "downloads"
+        down.mkdir(parents=True)
+        (down / "a.mp4").write_text("v")
+        (down / "a.jpg").write_text("p")
+        got = lib.prepare(down / "a.mp4", "800x600", run)
+        lib.remove(got["id"], run)
+        self.assertEqual(ran, [[str(down / "a.mp4"), str(down / "a.jpg")]])
+        self.assertNotIn(got["id"], self.items())
+        self.assertFalse(Path(got["still"]).parent.exists())
+        # one's own video only leaves the list
+        own = self.home / "own.mp4"
+        own.write_text("v")
+        got = lib.prepare(own, "800x600", run)
+        lib.remove(got["id"], run)
+        self.assertTrue(own.is_file())
+        self.assertNotIn(got["id"], self.items())
+        # Steam's stays while it is subscribed to, and can be forgotten once it is gone
+        d = self.wall("7", {"type": "video", "file": "v.mp4"}, v_mp4="v")
+        lib.prepare(d, "800x600", run)
+        with self.assertRaises(ValueError):
+            lib.remove("7", run)
+        self.assertTrue((d / "v.mp4").is_file())
+        (d / "v.mp4").unlink()
+        (d / "project.json").unlink()
+        d.rmdir()
+        lib.remove("7", run)
+        self.assertEqual(self.items(), {})
+        self.assertEqual(len(ran), 1)
+        for bad in ("../x", "nope"):
+            with self.assertRaises(ValueError):
+                lib.remove(bad, run)
+
+    def test_a_failed_trash_keeps_everything(self):
+        down = lib.live_dir() / "downloads"
+        down.mkdir(parents=True)
+        (down / "a.mp4").write_text("v")
+        wid = next(iter(self.items()))
+        with self.assertRaises(ValueError):
+            lib.remove(wid, lambda *a, **k: False)
+        self.assertIn(wid, self.items())
+
     def test_no_still_at_all_is_an_error(self):
         d = self.wall("1", {"type": "scene"})
         with self.assertRaises(ValueError):

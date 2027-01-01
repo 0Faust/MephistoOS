@@ -5,6 +5,7 @@
                                                 Engine's own, downloads, videos added by hand)
   live_library.py prepare SOURCE --size WxH     the still and its live.json; prints the item
   live_library.py remake STILL --size WxH       a lost still again, from its live.json or its Workshop id
+  live_library.py remove ID                     out of the list; a downloaded one goes to the trash
   live_library.py foreign                       is the separate Frame Rust app running / at login
   live_library.py release                       quit it and take it out of the login start
 
@@ -297,6 +298,29 @@ def remake(still: Path, size: str, run=run_quiet) -> dict:
     raise ValueError("gone")
 
 
+def remove(wid: str, run=run_quiet) -> dict:
+    """Forget a wallpaper. Only what was downloaded for it is trashed: Steam's files are Steam's
+    (it would fetch them again), and a video added by hand stays where its owner keeps it."""
+    item = next((i for i in library() if i["id"] == wid), None)
+    if item is None:
+        raise ValueError("unknown")
+    if item["reason"] != "gone" and item["origin"] in ("workshop", "engine"):
+        raise ValueError("steam")
+    if item["reason"] != "gone" and item["origin"] == "download":
+        source = Path(item["source"])
+        files = [str(source)] + ([item["preview"]] if source.is_file() and item["preview"] else [])
+        if not run(["gio", "trash", "--", *files]):
+            raise ValueError("trash")
+    folder = live_dir() / wid
+    for name in ("still.png", "live.json"):
+        (folder / name).unlink(missing_ok=True)
+    try:
+        folder.rmdir()
+    except OSError:
+        pass                            # never there, or something else is kept in it
+    return {"id": wid}
+
+
 # ---- the separate Frame Rust app ----
 
 def foreign_pids() -> list[int]:
@@ -340,6 +364,12 @@ def main(a: list[str]) -> int:
             out = (prepare if a[0] == "prepare" else remake)(Path(a[1]), a[3])
         except (ValueError, OSError) as e:
             print(json.dumps({"error": str(e) if isinstance(e, ValueError) else "disk"}))
+            return 1
+    elif len(a) == 2 and a[0] == "remove":
+        try:
+            out = remove(a[1])
+        except (ValueError, OSError) as e:
+            print(json.dumps({"error": str(e) if isinstance(e, ValueError) else "trash"}))
             return 1
     elif a == ["foreign"]:
         out = foreign()

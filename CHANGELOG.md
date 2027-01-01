@@ -5,6 +5,7 @@ All notable changes to MephistoOS are documented in this file.
 ## [Unreleased]
 
 ### Added
+- **Deleting wallpapers**: «Удалить» (or Del) in the picker, asked twice. A picture goes to the trash with its night version and copies, a downloaded video too; an own video only leaves the list; a Workshop one opens in Steam to unsubscribe from. Where a deleted one was up, another takes its place.
 - **Live wallpapers from the internet**: «Живые» searches the Steam Workshop and MotionBGS. A Workshop one opens in Steam to subscribe to, and the shell says when it has arrived; a MotionBGS video downloads and goes up in one click. No keys or passwords.
 - **Live wallpapers in the shell**: the picker's «Живые» tab lists Steam Workshop wallpapers (scenes, videos, web pages) and videos of your own, with sound, pause and a wallpaper per monitor or desk. The chosen one comes back by itself after a restart, over its still picture, and a failed one leaves the still. Needs the Frame Rust engine (`~/.local/opt/frame-rust`), Wallpaper Engine for scenes, and `gtk-layer-shell` for web pages.
 - **16-bit Pixelorama `classic` asset suite** (`shell/assets/classic/`):
@@ -27,6 +28,7 @@ All notable changes to MephistoOS are documented in this file.
 - New installs: `Mod+E` opens the default file manager and `Mod+X` the default browser.
 
 ### Fixed
+- The system monitor widget: the clock speed no longer runs into the load and is the fastest core's, not the first one's; the CPU and GPU plots show the shape of a light load instead of a flat line, and start without a false zero.
 - A JPEG downloaded in the picker's «Найти» left an empty desktop where `qt6-imageformats` was not installed: it was re-saved as WebP. It now stays a JPEG, and the installer brings the package.
 - Settings → Updates: the update no longer stops at the installer's `sudo` or at the missing `niri`; the config is checked with `umbriel config validate`, and so is a restore. An install of v1.0.0 still has the old updater: run `git -C ~/MephistoOS pull` once.
 - Screen rotation, window widths from the menus, bug reports, telemetry, the SDDM main screen and the log archive use Umbriel instead of niri.

@@ -19,6 +19,8 @@ Item {
     property string pickedId: ""
     property string note: ""            // why the last one did not go up
     property bool asking: false         // Frame Rust runs: may it be quit?
+    property bool dropping: false       // may the picked one be deleted?
+    readonly property string removal: LiveEngine.removal(item)
     readonly property bool online: LiveSources.isOnline(LiveSources.source)
     readonly property LiveFind find: findLoader.item as LiveFind
     readonly property bool typing: search.input.activeFocus || (find !== null && find.typing)
@@ -52,6 +54,21 @@ Item {
         pickedId = i.id;
         note = "";
         asking = false;
+        dropping = false;
+    }
+    // Delete asks first, the second time it does it
+    function askRemove() {
+        if (online || !removal || LiveEngine.removing)
+            return;
+        asking = false;
+        if (!dropping) {
+            dropping = true;
+            return;
+        }
+        dropping = false;
+        if (removal === "steam")
+            return LiveEngine.unsubscribe(item);
+        LiveEngine.remove(item, error => root.note = error);
     }
     function step(delta) {
         if (online)
@@ -70,6 +87,7 @@ Item {
             return;
         const f = LiveEngine.foreign;
         if (f && (f.running || f.autostart)) {
+            dropping = false;
             asking = true;
             return;
         }
@@ -103,6 +121,7 @@ Item {
             if (!root.visible)
                 return;
             root.asking = false;
+            root.dropping = false;
             root.note = "";
             root.pickedId = "";
             if (WallPicker.open)
@@ -471,8 +490,37 @@ Item {
                 text: I18n.t("Отмена", "Cancel")
                 onClicked: root.asking = false
             }
+            PxText {
+                visible: root.dropping
+                width: parent.width
+                wrapMode: Text.Wrap
+                kind: "tiny"
+                text: root.removal === "steam" ? I18n.t("Файлы этих обоев хранит Steam. Откроется их страница: нажми там «Отписаться», и они исчезнут с диска и отсюда.", "Steam keeps this wallpaper's files. Its page will open: press Unsubscribe there and it is gone from the disk and from here.") : root.removal === "trash" ? I18n.t("Видео уйдёт в корзину, его можно будет вернуть.", "The video goes to the trash and can be restored.") : root.item && root.item.reason === "gone" ? I18n.t("Файлов уже нет, останется убрать обои из списка.", "The files are already gone; this takes it off the list.") : I18n.t("Обои пропадут из списка. Само видео останется там, где лежит.", "It leaves the list. The video itself stays where it is.")
+            }
             PxButton {
-                visible: !root.asking
+                visible: root.dropping
+                width: parent.width
+                danger: true
+                icon: root.removal === "steam" ? "" : "trash"
+                text: root.removal === "steam" ? I18n.t("Открыть в Steam", "Open in Steam") : root.removal === "trash" ? I18n.t("В корзину", "To the trash") : I18n.t("Убрать из списка", "Take off the list")
+                onClicked: root.askRemove()
+            }
+            PxButton {
+                visible: root.dropping
+                width: parent.width
+                text: I18n.t("Отмена", "Cancel")
+                onClicked: root.dropping = false
+            }
+            PxButton {
+                visible: !root.asking && !root.dropping && root.removal !== ""
+                width: parent.width
+                icon: "trash"
+                enabled: !LiveEngine.removing && !root.busy
+                text: I18n.t("Удалить", "Delete")
+                onClicked: root.askRemove()
+            }
+            PxButton {
+                visible: !root.asking && !root.dropping
                 width: parent.width
                 accent: true
                 icon: "check"

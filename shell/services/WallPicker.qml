@@ -109,16 +109,72 @@ Singleton {
         const dir = path.replace(/\/[^/]*$/, "");
         Quickshell.execDetached(["xdg-open", dir]);
     }
-    function trashWallpaper(path) {
-        if (!path)
-            return;
+    // ---- deleting a picture: to the trash, with the files that are the same wallpaper (its night,
+    // its other shapes, its copies), or the card would come back with the next of them ----
+    property string trashError: ""
+    readonly property bool trashing: trasher.running
+    function trashFiles(path) {
         const pic = SceneMaker.pictureOf(path);
-        Quickshell.execDetached(["sh", "-c", "if command -v gio >/dev/null 2>&1; then gio trash -- \"$1\"; else rm -f -- \"$1\"; fi", "--", pic]);
-        if (selected === pic)
-            selected = "";
-        favorites = favorites.filter(p => p !== pic);
+        if (!pic)
+            return [];
+        const scene = Wallpapers.sceneOf(pic);
+        if (scene && pic.startsWith(scene + "/"))
+            return [scene];
+        const set = Wallpapers.members(pic);
+        const copies = Wallpapers.variantsOn ? Wallpapers.images.filter(p => set.includes((Wallpapers.meta[p] || {}).dup)) : [];
+        return [...new Set([pic].concat(set, copies))];
+    }
+    function trashWallpaper(path) {
+        if (!path || trasher.running)
+            return;
+        trashError = "";
+        trasher.pic = SceneMaker.pictureOf(path);
+        trasher.files = trashFiles(path);
+        trasher.exec(["gio", "trash", "--"].concat(trasher.files));
+    }
+    Process {
+        id: trasher
+        property string pic
+        property var files: []
+        onExited: code => {
+            if (code === 0) {
+                if (root.selected === pic) {
+                    root.selected = "";
+                    Wallpapers.setPreview([], "");
+                }
+                root.forget(files.concat([pic]));
+            } else {
+                root.trashError = I18n.t("Не получилось перенести в корзину", "It could not be moved to the trash");
+            }
+            Wallpapers.scan();
+        }
+    }
+    // wallpapers that are no more: out of every list, and another one where they were up
+    function forget(gone) {
+        const was = p => {
+            const o = Wallpapers.origin(Config.expand(p || ""));
+            return gone.includes(o) || gone.includes(SceneMaker.pictureOf(o));
+        };
+        const keep = (m, lost) => {
+            const out = {};
+            for (const k in (m || {}))
+                if (!lost(k, m[k]))
+                    out[k] = m[k];
+            return out;
+        };
+        const next = recent.concat(Wallpapers.heads).find(p => !was(p)) || "";
+        favorites = favorites.filter(p => !was(p));
+        skinWalls = keep(skinWalls, (skin, p) => was(p));
+        wallAccents = keep(wallAccents, p => was(p));
         _savePrefs();
-        Qt.callLater(() => Wallpapers.scan());
+        Config.wallpaper.recent = (Config.wallpaper.recent || []).filter(p => !was(p));
+        const w = Wallpapers.heavenWall;
+        if (was(w.fallback))
+            w.fallback = next;
+        for (const part of ["outputs", "workspaces"])
+            for (const k in (w[part] || {}))
+                if (was(w[part][k]))
+                    Config.setIn(w, part, k, next);
     }
     function accentOf(path) {
         const pic = SceneMaker.pictureOf(Wallpapers.origin(path));
