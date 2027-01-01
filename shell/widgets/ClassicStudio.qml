@@ -431,14 +431,14 @@ Item {
         target: DeskClock
         enabled: root.lively
         function onTick(dt) {
-            root.time = (root.time + Math.min(dt, 0.1)) % 7200;
+            root.step(Math.min(dt, 0.1));
         }
     }
     Timer {
         interval: root.lively ? 42 : 125
         running: root.awake && (!root.lively || DeskClock.sceneFps <= 0)
         repeat: true
-        onTriggered: root.time = (root.time + interval / 1000) % 7200
+        onTriggered: root.step(interval / 1000)
     }
     // the city and the cat's side of the room shift a little after the pointer
     property real lookX: 0
@@ -446,11 +446,15 @@ Item {
     readonly property bool looks: awake && Pointer.screen === screenName && Pointer.over
     readonly property real wantX: looks ? Math.max(-1, Math.min(1, Pointer.x / Math.max(1, width) * 2 - 1)) : 0
     readonly property real wantY: looks ? Math.max(-1, Math.min(1, Pointer.y / Math.max(1, height) * 2 - 1)) : 0
-    Behavior on lookX { NumberAnimation { duration: 700; easing.type: Easing.OutCubic } }
-    Behavior on lookY { NumberAnimation { duration: 700; easing.type: Easing.OutCubic } }
-    // in whole steps of the nearest roofs: a pointer that moves a little moves nothing
-    onWantXChanged: lookX = Math.round(wantX * 6) / 6
-    onWantYChanged: lookY = Math.round(wantY * 2) / 6
+    // a pixel of the nearest roofs a tick: with the scene's own frames, none of its own
+    function step(dt) {
+        time = (time + dt) % 7200;
+        lookX = near(lookX, Math.round(wantX * 6) / 6);
+        lookY = near(lookY, Math.round(wantY * 2) / 6);
+    }
+    function near(v, to) {
+        return Math.abs(to - v) < 0.17 ? to : v + (to > v ? 1 : -1) / 6;
+    }
 
     // ---- the picture ----
     component Sheet: Image {

@@ -696,7 +696,7 @@ Scope {
                         PxButton {
                             maxWidth: parent.width
                             accent: !scenesTab.on
-                            icon: scenesTab.on ? "x" : "check"
+                            icon: scenesTab.on ? "image" : "check"
                             text: scenesTab.on ? I18n.t("Убрать, вернуть картинку", "Take down, back to the picture") : (Config.settingsUi.skin || "classic") === "classic" ? I18n.t("Поставить", "Put it up") : I18n.t("Поставить вместе с темой Classic", "Put it up with the Classic theme")
                             onClicked: {
                                 if (scenesTab.on) {
