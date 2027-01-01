@@ -59,6 +59,16 @@ PxButton {
             icon: "layers"
             contentWidth: Math.max(Theme.u * 80, root.columns * (root.cellSize + root.cellGap) - root.cellGap + Theme.u * 19)
             keepOpen: root.merged
+            // gone with its menu: a menu cannot outlive the window it hangs on
+            onVisibleChanged: if (!visible)
+                menu.close()
+            // an app's menu hangs on its icon here, and the panel stays open under it
+            TrayMenu {
+                id: menu
+                anchorItem: root
+                above: root.above
+                hostPopup: popup
+            }
             readonly property real trayHeight: root.merged && root.loose.length === 0 ? 0 : Math.min(Theme.u * 130, Math.max(Theme.u * 26, root.gridHeight + Theme.u * 4))
             contentHeight: trayHeight + (root.merged ? folded.implicitHeight + (trayHeight > 0 ? Theme.u * 5 : 0) : 0)
             Loader {
@@ -129,6 +139,9 @@ PxButton {
                                         if (m.button === Qt.MiddleButton)
                                             cell.entry.secondaryActivate();
                                         else if (m.button === Qt.RightButton || cell.entry.onlyMenu) {
+                                            if (menu.visible)
+                                                menu.close();
+                                            menu.anchorItem = cell;
                                             menu.handle = cell.entry.hasMenu ? cell.entry.menu : null;
                                             menu.tray = cell.entry;
                                             menu.toggle();
@@ -154,11 +167,5 @@ PxButton {
                 dim: true
             }
         }
-    }
-    // Anchor menus to the bar button, which stays alive when overflow closes.
-    TrayMenu {
-        id: menu
-        anchorItem: root
-        above: root.above
     }
 }

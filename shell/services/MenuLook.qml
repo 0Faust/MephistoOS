@@ -114,8 +114,9 @@ Singleton {
             "ink": Theme.dark ? Theme.text : Theme.edge,
             "outlineText": "transparent",
             "lit": Theme.select,
-            "litText": Theme.selectText,
-            "litInk": Theme.selectText,
+            // the smooth looks light a row with a pale see-through plate: the words keep their colour
+            "litText": Theme.smooth ? Theme.text : Theme.selectText,
+            "litInk": Theme.smooth ? Theme.text : Theme.selectText,
             "markerColor": Theme.select,
             "sepLo": Theme.lo,
             "sepHi": Theme.hi,

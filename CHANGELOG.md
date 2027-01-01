@@ -29,6 +29,8 @@ All notable changes to MephistoOS are documented in this file.
 - New installs: `Mod+E` opens the default file manager and `Mod+X` the default browser.
 
 ### Fixed
+- A right click on an app in the tray's panel opens its menu beside the icon; the panel used to close and take the menu with it.
+- The pointed-at entry of a menu is readable in the smooth themes (it was dark on dark).
 - The gothic lock takes typing at once: on a real lock the password field had no focus until a click.
 - `mephisto restart` could start a second copy of the shell next to the one the session had just brought back.
 - The launcher showed an empty grey tag next to every app.

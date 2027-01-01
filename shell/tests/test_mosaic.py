@@ -138,6 +138,14 @@ class Names(unittest.TestCase):
             self.assertIn(part, rule)
         self.assertIn("FoldedWidgets.qml", (SHELL / "modules/bar/parts/Tray.qml").read_text())
 
+    def test_tray_menu_hangs_on_the_tray(self):
+        """An app's menu opens from the tray's panel, which stays open under it."""
+        tray = (SHELL / "modules/bar/parts/Tray.qml").read_text()
+        self.assertLess(tray.index("BarPopup {"), tray.index("TrayMenu {"))
+        for part in ("hostPopup: popup", "menu.anchorItem = cell"):
+            self.assertIn(part, tray)
+        self.assertIn("PopupManager.active !== hostPopup", (SHELL / "widgets/PxMenu.qml").read_text())
+
 
 if __name__ == "__main__":
     unittest.main()

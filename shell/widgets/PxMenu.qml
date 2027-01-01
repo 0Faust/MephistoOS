@@ -48,6 +48,8 @@ PopupWindow {
     readonly property string outputName: parentWindow && parentWindow.screen ? parentWindow.screen.name : ""
     property alias header: list.header      // the menu's own parts over its entries
     property alias footer: list.footer      // …and under them
+    // the bar popup this menu was opened from (the tray's): it stays open under its menu
+    property var hostPopup: null
     signal dismissed                        // close() was called (an outside click hides it without)
 
     function popup(entries, heading, x, y) {
@@ -286,13 +288,13 @@ PopupWindow {
             if (pop && !refitting)
                 list.popNow();
             list.forceActiveFocus();
-            if (PopupManager.active && PopupManager.active !== root)
+            if (PopupManager.active && PopupManager.active !== root && PopupManager.active !== hostPopup)
                 PopupManager.close(PopupManager.active);
             PopupManager.active = root;
         } else {
             collapse(1);
             if (PopupManager.active === root && !refitting)
-                PopupManager.active = null;
+                PopupManager.active = hostPopup && hostPopup.visible ? hostPopup : null;
         }
     }
     Component.onCompleted: if (panelId !== "")

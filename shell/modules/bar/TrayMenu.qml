@@ -56,6 +56,8 @@ PxMenu {
             if (!root.opening)
                 return;
             root.opening = false;
+            if (!root.anchorItem)      // the app has gone meanwhile
+                return;
             // the bar's window coordinates: PxMenu anchors to parentWindow
             const a = root.anchorItem, p = a.mapToItem(null, 0, 0), u = Theme.u;
             root.anchor.rect.width = root.side ? 1 : a.width;
