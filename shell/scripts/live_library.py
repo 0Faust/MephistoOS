@@ -147,8 +147,10 @@ def item_of(source: Path, origin: str) -> dict | None:
         if source.suffix.lower() not in VIDEOS:
             return None
         wid = wall_id(source)
+        small = source.with_suffix(".jpg")      # a downloaded one comes with a picture (live_sources.get)
         return {"id": wid, "title": clean(source.stem) or wid, "type": "video", "source": str(source), "origin": origin,
-                "preview": "", "playable": True, "reason": "", "still": still_of(wid)}
+                "preview": str(small) if origin == "download" and small.is_file() else "",
+                "playable": True, "reason": "", "still": still_of(wid)}
     project = read_project(source)
     if project is None:
         return None

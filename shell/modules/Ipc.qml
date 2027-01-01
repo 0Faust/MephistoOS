@@ -648,16 +648,18 @@ IpcHandler {
             PhoneLink.toggle();
     }
     // live wallpapers (services/LiveEngine): status | pause | resume | retry | pick (the picker's tab)
+    // | steam | motionbgs (the tab at that source)
     function liveWallpaper(what: string): string {
         if (what === "pause" || what === "resume")
             Config.wallpaper.enginePaused = what === "pause";
         else if (what === "retry")
             LiveEngine.retry();
-        else if (what === "pick") {
+        else if (what === "pick" || LiveSources.isOnline(what)) {
+            LiveSources.source = what === "pick" ? "mine" : what;
             WallPicker.show("");
             WallPicker.tab = "live";
         } else if (what !== "status")
-            return "status | pause | resume | retry | pick";
+            return "status | pause | resume | retry | pick | steam | motionbgs";
         return JSON.stringify({
             "mode": LiveEngine.mode,
             "blocked": LiveEngine.blocked,

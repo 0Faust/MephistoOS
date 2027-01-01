@@ -19,10 +19,12 @@ Item {
     property string pickedId: ""
     property string note: ""            // why the last one did not go up
     property bool asking: false         // Frame Rust runs: may it be quit?
-    readonly property bool typing: search.input.activeFocus
+    readonly property bool online: LiveSources.isOnline(LiveSources.source)
+    readonly property bool typing: search.input.activeFocus || find.typing
+    property string wanted: ""          // just downloaded: put up as soon as the library has it
     readonly property var list: LiveEngine.library.filter(i => (!kind || i.type === kind) && (!filter || i.title.toLowerCase().includes(filter.toLowerCase())))
     readonly property var item: LiveEngine.library.find(i => i.id === pickedId) || null
-    readonly property alias cols: grid.cols
+    readonly property int cols: online ? find.cols : grid.cols
     readonly property bool busy: LiveEngine.preparing !== ""
     readonly property string problem: {
         if (!LiveEngine.engineFound)
@@ -41,6 +43,8 @@ Item {
         return k === "video" ? I18n.t("видео", "video") : k === "web" ? I18n.t("веб", "web") : I18n.t("сцена", "scene");
     }
     function focusSearch() {
+        if (online)
+            return find.focusSearch();
         search.input.forceActiveFocus();
     }
     function pick(i) {
@@ -49,6 +53,8 @@ Item {
         asking = false;
     }
     function step(delta) {
+        if (online)
+            return find.step(delta);
         if (!list.length)
             return;
         const at = list.findIndex(i => i.id === pickedId);
@@ -57,6 +63,8 @@ Item {
         grid.positionViewAtIndex(next, GridView.Contain);
     }
     function put() {
+        if (online)
+            return find.go();
         if (!item || !item.playable || busy || !LiveEngine.engineFound)
             return;
         const f = LiveEngine.foreign;
@@ -85,6 +93,32 @@ Item {
         LiveEngine.refresh();
         pickCurrent();
     }
+    // one from the internet that is on the disk now: among the owner's own, and up
+    function putWanted(id) {
+        LiveSources.source = "mine";
+        kind = "";
+        search.text = "";
+        filter = "";
+        wanted = id;
+        takeWanted();
+        if (wanted)
+            LiveEngine.refresh();
+    }
+    function takeWanted() {
+        const got = wanted ? LiveEngine.library.find(i => i.id === wanted) : null;
+        if (!got)
+            return;
+        wanted = "";
+        pick(got);
+        put();
+    }
+    Connections {
+        target: LiveSources
+        function onDownloaded(id) {
+            if (root.visible && root.online && WallPicker.open)
+                root.putWanted(id);
+        }
+    }
     // the one that is up, once the library is read
     function pickCurrent() {
         const now = pickedId ? null : LiveEngine.itemOf(WallPicker.current);
@@ -94,6 +128,7 @@ Item {
     Connections {
         target: LiveEngine
         function onLibraryChanged() {
+            root.takeWanted();
             root.pickCurrent();
         }
     }
@@ -122,7 +157,34 @@ Item {
     }
 
     Row {
+        id: sources
+        spacing: root.u * 2
+        Repeater {
+            model: [["mine", I18n.t("Мои", "Mine")], ["steam", I18n.t("Мастерская Steam", "Steam Workshop")], ["motionbgs", "MotionBGS"]]
+            PxButton {
+                required property var modelData
+                compact: true
+                text: modelData[1]
+                checked: LiveSources.source === modelData[0]
+                onClicked: LiveSources.source = modelData[0]
+            }
+        }
+    }
+    LiveFind {
+        id: find
+        anchors.fill: parent
+        visible: root.online
+        inset: sources.height + root.u * 3
+        onPut: id => root.putWanted(id)
+    }
+
+    Row {
         id: bar
+        visible: !root.online
+        anchors {
+            top: sources.bottom
+            topMargin: root.u * 3
+        }
         spacing: root.u * 2
         PxField {
             id: search
@@ -152,6 +214,7 @@ Item {
 
     GridView {
         id: grid
+        visible: !root.online
         readonly property int cols: Math.max(3, Math.floor(width / (root.u * 92)))
         anchors {
             left: parent.left
@@ -241,16 +304,17 @@ Item {
     }
     PxText {
         anchors.centerIn: grid
-        visible: root.list.length === 0
+        visible: !root.online && root.list.length === 0
         width: Math.min(grid.width - root.u * 12, root.u * 200)
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.Wrap
         dim: true
-        text: !LiveEngine.loaded ? I18n.t("Смотрю, что есть…", "Looking…") : LiveEngine.library.length ? I18n.t("Ничего не нашлось", "Nothing found") : I18n.t("Живых обоев пока нет.\n\nПодпишись на обои Wallpaper Engine в Мастерской Steam или добавь своё видео.", "No live wallpapers yet.\n\nSubscribe to Wallpaper Engine wallpapers in the Steam Workshop or add a video of your own.")
+        text: !LiveEngine.loaded ? I18n.t("Смотрю, что есть…", "Looking…") : LiveEngine.library.length ? I18n.t("Ничего не нашлось", "Nothing found") : I18n.t("Живых обоев пока нет.\n\nНайди их в Мастерской Steam или на MotionBGS (кнопки сверху) или добавь своё видео.", "No live wallpapers yet.\n\nFind some in the Steam Workshop or on MotionBGS (the buttons above) or add a video of your own.")
     }
 
     PxBox {
         id: panel
+        visible: !root.online
         anchors {
             right: parent.right
             top: parent.top

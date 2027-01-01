@@ -201,6 +201,28 @@ Singleton {
         open = true;
         Achievements.note("explore", "wallpicker");
     }
+    // «Живые»: put a live wallpaper up without the picker (the notification of a finished download)
+    function putLive(source) {
+        // the separate Frame Rust app is on: the tab asks about it first
+        const f = LiveEngine.foreign;
+        if (!f || f.running || f.autostart) {
+            LiveSources.source = "mine";
+            show(screenName);
+            tab = "live";
+            return;
+        }
+        LiveEngine.prepare(source, screenName, (made, error) => {
+            if (!made) {
+                liveNote = error;
+                show(screenName);
+                tab = "live";
+                return;
+            }
+            LiveEngine.retry();
+            Config.wallpaper.enginePaused = false;
+            apply(made.still);
+        });
+    }
     // «Живые»: a video of one's own. The picker steps aside, the file chooser would open under it
     property string liveAdded: ""            // the added one's id, for LiveTab to pick
     property string liveNote: ""             // why it was not added
