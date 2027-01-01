@@ -301,6 +301,9 @@ def apply_config(
                 bdir = state_backups_dir()
                 backup_path = bdir / f"{target.name}.bak.{token_val}"
                 shutil.copy2(target, backup_path)
+                # copy2 keeps the config's own date: a config restored from an archive would make
+                # this the oldest backup, pruned before the rollback could use it
+                os.utime(backup_path)
                 prune_backups(bdir, target.name)
 
             result = {

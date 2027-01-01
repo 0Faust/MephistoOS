@@ -32,6 +32,7 @@ All notable changes to MephistoOS are documented in this file.
 - One window-rule editor in Settings, writing the keys Umbriel documents (`default_floating`, `default_workspace`, `default_fullscreen`); rules of the removed second editor are moved over.
 - Signing out stops the adapter and the shell. The last five `shell.log` / `adapter.log` files are kept, and the pause between crash restarts grows up to 30 s.
 - Running the tests or a nested session no longer restarts the live shell: the supervisor only looks at programs of its own session.
+- An unconfirmed monitor change is rolled back even when the config came from an old archive: its backup is no longer pruned at once.
 - Updates of built-in plugins reach existing installs: untouched old copies in `~/.config/mephistoos/plugins` move to `~/.local/state/mephistoos/bundled-plugin-copies`.
 - `Skin.skinName` now exposes `"mephisto"` (with `Skin.mephisto`) while keeping `settingsSkin: "classic"` for pixel controls; aligned 4-theme documentation (`classic`, `relic`, `mephisto`, `serp`).
 - `install.sh --uninstall` now removes `mephistoos-portals.conf` (in addition to legacy `umbriel-portals.conf`) and reports all removed paths in `--dry-run`.

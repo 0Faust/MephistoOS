@@ -6,6 +6,7 @@ import os
 import stat
 import sys
 import tempfile
+import time
 import types
 import unittest
 from pathlib import Path
@@ -202,6 +203,18 @@ class Transaction(unittest.TestCase):
         self.assertTrue(toml_txn.confirm_change(token_file, "token-2")["ok"])
         toml_txn.run_watchdog(self.target, backup, token_file, "token-2", 0.05, self.umbriel)
         self.assertEqual(self.target.read_text(), "[a]\nx = 2\n")
+
+    def test_backup_of_an_old_config_is_kept_for_the_rollback(self):
+        # a config restored from an archive is older than every backup made since
+        backups = toml_txn.state_backups_dir()
+        for i in range(toml_txn.MAX_BACKUPS):
+            (backups / f"{self.target.name}.bak.1-{i}").write_text("")
+        week_ago = time.time() - 7 * 86400
+        os.utime(self.target, (week_ago, week_ago))
+        result = toml_txn.apply_config(self.target, "[a]\nx = 2\n", self.umbriel)
+        self.assertTrue(result["ok"], result)
+        self.assertEqual(Path(result["backup"]).read_text(), "[a]\nx = 1\n")
+        self.assertEqual(len(list(backups.iterdir())), toml_txn.MAX_BACKUPS)
 
     def test_apply_sets_no_world_readable_permissions(self):
         result = toml_txn.apply_config(self.target, "[a]\nx = 2\n", self.umbriel)
