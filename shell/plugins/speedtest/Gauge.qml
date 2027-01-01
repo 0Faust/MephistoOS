@@ -21,26 +21,27 @@ Canvas {
         }
     }
     readonly property bool mac: Skin.mac && !Skin.hell
+    readonly property bool arc: mac || Theme.mosaic   // the smooth drawing
     readonly property int b: Theme.u * 3        // block size (pixel look)
     property color on: Speed.phase === "upload" ? Theme.accent2 : Skin.accent
-    property color off: mac ? Skin.sunken : Theme.dark ? Theme.hi : Theme.lo
-    readonly property color needle: mac ? Skin.text : Theme.dark ? Theme.text : Theme.edge
+    property color off: Theme.mosaic ? Qt.alpha(Theme.text, 0.14) : mac ? Skin.sunken : Theme.dark ? Theme.hi : Theme.lo
+    readonly property color needle: Theme.mosaic ? Theme.text : mac ? Skin.text : Theme.dark ? Theme.text : Theme.edge
 
     width: Skin.px(220)
     height: Skin.px(120)
     renderTarget: Canvas.Image
-    antialiasing: mac
+    antialiasing: arc
 
     onShownChanged: requestPaint()
     onOnChanged: requestPaint()
     onOffChanged: requestPaint()
-    onMacChanged: requestPaint()
+    onArcChanged: requestPaint()
     onNeedleChanged: requestPaint()
 
     onPaint: {
         const ctx = getContext("2d");
         ctx.reset();
-        if (mac) {
+        if (arc) {
             const lw = Skin.px(12);
             const cx = width / 2, cy = height - lw / 2 - Skin.px(4);
             const r = Math.min(width / 2, cy) - lw / 2;

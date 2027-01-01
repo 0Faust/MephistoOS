@@ -40,7 +40,13 @@ PxButton {
     flat: true
     icon: icons[current] || "strip"
     iconSource: Theme.mephisto && !barInk ? Qt.resolvedUrl("../../../assets/mephisto/tray/layout_scroll.png") : ""
-    text: shortLabels[current] || "SCR"
+    readonly property string tileName: ({
+            "scrolling": I18n.t("Лента", "Scrolling"),
+            "dwindle": I18n.t("Сетка", "Dwindle"),
+            "master": I18n.t("Мастер", "Master"),
+            "stacking": I18n.t("Стопка", "Stacking")
+        })[current] || ""
+    text: contentLift > 0 ? "" : shortLabels[current] || "SCR"
     onClicked: {
         const idx = modes.indexOf(current);
         const next = modes[(idx + 1) % modes.length];

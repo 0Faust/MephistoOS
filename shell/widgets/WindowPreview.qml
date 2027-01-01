@@ -13,6 +13,7 @@ Item {
     required property var windowInfo
     property bool opened: true
     property int refreshMs: 1800
+    property real detail: 0.25      // of the window's own size, as large as it is shown
     readonly property string captureId: opened && visible && windowInfo && !Niri.previewPrivate(windowInfo) ? (windowInfo.raw_id || "") : ""
     readonly property int status: hasFrame ? Image.Ready : Image.Null
 
@@ -33,7 +34,7 @@ Item {
         if (!captureId || capture.running)
             return;
         requestedId = captureId;
-        capture.command = ["python3", Quickshell.shellDir + "/scripts/window-preview.py", captureId];
+        capture.command = ["python3", Quickshell.shellDir + "/scripts/window-preview.py", captureId, String(detail)];
         capture.running = true;
     }
 

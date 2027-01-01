@@ -662,7 +662,7 @@ PanelWindow {
                 Keys.onPressed: e => field.keyPressed(e)
                 cursorDelegate: Rectangle {
                     id: caret
-                    width: Theme.u * 2
+                    width: Theme.mosaic ? 2 : Theme.u * 2
                     color: Theme.accent
                     visible: input.activeFocus
                     SequentialAnimation on opacity {

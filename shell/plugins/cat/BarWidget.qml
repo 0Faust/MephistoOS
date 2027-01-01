@@ -17,6 +17,7 @@ Item {
     // the hell bar draws the Cerberus as he is (his colours are made for the dark plates)
     // instead of tinting him; the popup open is the state the bar shows
     property bool hellBar: false
+    property real contentLift: 0
     readonly property bool barOpen: pop.visible
 
     Component.onCompleted: if (plugin)
@@ -27,6 +28,7 @@ Item {
     Row {
         id: row
         anchors.centerIn: parent
+        anchors.verticalCenterOffset: -root.contentLift
         spacing: Skin.px(4)
         CatSprite {
             id: barCat

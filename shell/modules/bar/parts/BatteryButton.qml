@@ -376,9 +376,22 @@ PxButton {
             title: I18n.exe(I18n.t("батарея", "battery"))
             icon: "battery"
             contentWidth: Theme.u * 158
-            contentHeight: col.implicitHeight
+            contentHeight: root.mosaicBattery ? (mosaicView.item ? mosaicView.item.implicitHeight : 0) : col.implicitHeight
+            Loader {
+                id: mosaicView
+                active: root.mosaicBattery
+                width: parent.width
+                sourceComponent: MosaicBattery {
+                    low: root.low
+                    onSettingsAsked: {
+                        panel.visible = false;
+                        Shell.openSettings("battery");
+                    }
+                }
+            }
             Column {
                 id: col
+                visible: !root.mosaicBattery
                 width: parent.width
                 spacing: Theme.u * 4
 

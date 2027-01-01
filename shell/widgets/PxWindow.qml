@@ -33,7 +33,6 @@ Item {
     property bool compact: false
     readonly property bool serpWin: Theme.smooth && !root.hell
     property bool cozy: !root.hell && !root.relic && !root.mephisto && !root.zine && !Theme.smooth && Theme.dark
-    readonly property bool centredTitle: root.serpWin && Theme.mosaic && !root.compact
     property bool popupChrome: false
     property int cornerStep: 0
     property bool decor: true
@@ -327,6 +326,7 @@ Item {
                 visible: (!root.cozy && !root.serpWin) || Theme.mosaic
                 name: root.icon
                 pixel: root.compact ? Math.max(1, Theme.u - 1) : Theme.u
+                lineBox: Theme.u * (root.compact ? 7 : 8)
                 anchors.verticalCenter: parent.verticalCenter
                 ink: Theme.mosaic ? Theme.accent : root.hell ? Theme.hellEdge : root.relic ? (Theme.relicDark ? "#090407" : Theme.edge) : Theme.edge
                 fill: root.hell ? Theme.hellTextDim : root.relic ? Theme.relicGold : "#ffffff"
@@ -336,7 +336,6 @@ Item {
                 bad: root.hell ? Theme.hellAccent : Theme.danger
             }
             PxText {
-                visible: !root.centredTitle
                 text: root.title
                 kind: root.compact ? "body" : "title"
                 readonly property bool relicTitle: root.gilded && Theme.hellCovers(root.title)
@@ -352,17 +351,6 @@ Item {
                 width: Math.min(implicitWidth, bar.width - buttons.width - Theme.u * 30)
                 elide: Text.ElideRight
             }
-        }
-
-        // Plasma's way: the title in the middle of the bar
-        PxText {
-            visible: root.centredTitle && root.titleRow
-            anchors.centerIn: parent
-            width: Math.min(implicitWidth, parent.width - buttons.width * 2 - Theme.u * 20)
-            elide: Text.ElideRight
-            text: root.title
-            font.weight: Font.Medium
-            color: root.active ? Theme.text : Theme.textDim
         }
 
         Row {

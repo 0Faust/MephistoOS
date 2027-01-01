@@ -148,6 +148,7 @@ Singleton {
             "is_active": !!ws.active,
             "is_focused": !!ws.focused,
             "is_urgent": !!ws.urgent,
+            "layout": ws.layout || "",
             "window_count": ws.window_count || 0
         };
     }

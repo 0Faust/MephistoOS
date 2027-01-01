@@ -219,7 +219,7 @@ Item {
 
         cursorDelegate: Rectangle {
             id: caret
-            width: Theme.u * 2
+            width: Theme.mosaic ? 2 : Theme.u * 2
             color: Theme.accent
             visible: input.activeFocus
             onVisibleChanged: opacity = 1

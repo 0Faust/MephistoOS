@@ -55,6 +55,7 @@ Scope {
                         compact: true
                         icon: modelData[1]
                         text: modelData[2]
+                        leadingContent: Theme.mosaic
                         checked: win.page === modelData[0]
                         onClicked: win.page = modelData[0]
                     }

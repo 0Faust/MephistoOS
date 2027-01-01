@@ -212,6 +212,7 @@ Scope {
                             PxIcon {
                                 anchors.verticalCenter: parent.verticalCenter
                                 name: "sparkle"
+                                lineBox: Theme.mosaic ? win.u * 9 : 0
                             }
                             PxText {
                                 anchors.verticalCenter: parent.verticalCenter
@@ -251,6 +252,7 @@ Scope {
                                 readonly property bool isCursor: win.cursor === index
                                 width: Math.floor((col.width - win.u * 4 * (win.cols - 1)) / win.cols)
                                 height: win.u * 56
+                                radius: Theme.mosaic ? Theme.radius : 0
                                 clip: true
                                 color: isActive || cardMa.containsMouse || isCursor ? Theme.faceAlt : Theme.face
                                 border.width: isActive || isCursor ? 2 : 1
@@ -281,6 +283,7 @@ Scope {
                                             PxIcon {
                                                 anchors.verticalCenter: parent.verticalCenter
                                                 name: card.modelData.icon || "sparkle"
+                                                lineBox: Theme.mosaic ? win.u * 9 : 0
                                             }
                                             PxText {
                                                 id: cardTitle

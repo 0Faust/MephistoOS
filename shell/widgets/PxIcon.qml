@@ -64,7 +64,8 @@ Image {
     // Mosaic: the line icon of the same meaning, a square as large as the pixel one
     readonly property bool line: Theme.mosaic && !(bitmap && bitmap.length) && MosaicIcons.has(name)
     property int lineBox: 0     // one size for a row of them (the bar's keys); 0 = the pixel icon's own
-    readonly property int lineSize: line && lineBox > 0 ? lineBox : line ? Math.max(10, Math.round(Math.max(_svg.width, _svg.height) * _px)) : 0
+    property int lineMax: 0     // …or no larger than this
+    readonly property int lineSize: line && lineBox > 0 ? lineBox : line && lineMax > 0 ? Math.max(10, Math.min(lineMax, Math.round(Math.max(_svg.width, _svg.height) * _px))) : line ? Math.max(10, Math.round(Math.max(_svg.width, _svg.height) * _px)) : 0
     // an outline's colour (made for the pixel frames) would vanish on a flat ground
     readonly property color lineInk: Qt.colorEqual(ink, Theme.edge) ? Theme.text : ink
 

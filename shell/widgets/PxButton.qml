@@ -45,6 +45,9 @@ Item {
     readonly property bool cozyFramedActive: root.cozy && root.checked && (root.quietChecked || root.flat)
     readonly property bool cozyKeycap: root.cozy && !root.flat && !root.danger && !root.cozyLit && Theme.dark
     property int iconPixel: Theme.u
+    property bool barGrid: false            // a key in the bar's row (BarItem): Mosaic draws its icon at the row's one size
+    property bool leadingContent: false     // the icon and the words at the left edge (a list of pages)
+    property real contentLift: 0            // the icon this much over the middle (a name under it)
     property bool middleButton: false      // also report middle clicks (task buttons close windows with them)
     property string kind: "body"
     property alias hovered: mouse.containsMouse
@@ -339,8 +342,8 @@ Item {
     Row {
         id: row
         anchors.centerIn: parent
-        anchors.horizontalCenterOffset: (root.cozy ? mouse.pressed : root.down) && !root.flatChrome && !root.barInk && !root.mosaicBtn ? Theme.u : 0
-        anchors.verticalCenterOffset: (root.cozy ? mouse.pressed : root.down) && !root.flatChrome && !root.barInk && !root.mosaicBtn ? Theme.u : 0
+        anchors.horizontalCenterOffset: root.leadingContent ? Math.round((width - root.width) / 2) + Theme.u * 5 : (root.cozy ? mouse.pressed : root.down) && !root.flatChrome && !root.barInk && !root.mosaicBtn ? Theme.u : 0
+        anchors.verticalCenterOffset: root.contentLift > 0 ? -root.contentLift : (root.cozy ? mouse.pressed : root.down) && !root.flatChrome && !root.barInk && !root.mosaicBtn ? Theme.u : 0
         spacing: Theme.u * 3
 
         MacIcon {
@@ -356,7 +359,9 @@ Item {
             visible: root.icon !== "" && root.iconSource.toString() === "" && !serpGlyph.visible
             name: root.icon || "heart"
             pixel: root.iconPixel
-            lineBox: root.mosaicBtn && root.barGrid && !root.barInk ? Theme.u * 9 : 0
+            // Mosaic: one size beside words and in the bar's row, and never larger than that
+            lineBox: root.mosaicBtn && !root.barInk && (root.barGrid || root.text !== "") && root.iconPixel <= Theme.u ? Theme.u * (root.barGrid ? 9 : 8) : 0
+            lineMax: root.mosaicBtn && root.iconPixel <= Theme.u ? Theme.u * 9 : 0
             anchors.verticalCenter: parent.verticalCenter
             ink: root.barInk ? (root.checked ? Theme.hellAccent : Theme.hellBarIcon)
                 : root.hell ? Theme.hellText

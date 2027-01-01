@@ -81,6 +81,7 @@ Row {
             anchors.left: root.tight ? parent.left : note.right
             anchors.leftMargin: root.tight ? 0 : Theme.u * 3
             anchors.right: parent.right
+            anchors.rightMargin: skipPlate.visible ? skipPlate.width + Theme.u * 2 : 0
             anchors.verticalCenter: parent.verticalCenter
             text: root.trackText
             elide: Text.ElideRight
@@ -109,13 +110,14 @@ Row {
             enabled: root.tight
         }
         Rectangle {
+            id: skipPlate
             visible: root.tight && over.hovered
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             width: skip.implicitWidth + Theme.u * 2
             height: root.height - Theme.u * 2
             radius: 6
-            color: Theme.mix(Theme.face, Theme.text, 0.1)
+            color: "transparent"
             Row {
                 id: skip
                 anchors.centerIn: parent

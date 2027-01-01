@@ -24,11 +24,13 @@ All notable changes to MephistoOS are documented in this file.
 - **English README** (`README.en.md`) with language switcher in `README.md`.
 
 ### Changed
+- Mosaic: the tray's panel shows the folded widgets as equal named tiles; the battery and the equalizer have new panels; the overview stands on the wallpaper with packed window cards and a normal search; the speed test has a smooth gauge; icons of one size on the bar, in the session menu and in the modes window.
 - Smoother windows: the settings, the wallpaper picker and the key sheet stay ready for a while after closing, so they reopen without the hitch, and the picker and the settings close without one. The settings open with a shorter pause: their search index is built when a search starts.
 - App Sleep (`windows.sleepUnseen`, Settings → Windows → Background activity) works on Umbriel and is off until turned on.
 - New installs: `Mod+E` opens the default file manager and `Mod+X` the default browser.
 
 ### Fixed
+- The desks overview: its layout key offered a layout that does not exist and always said Scrolling; window previews in Mosaic are sharp.
 - A right click on an app in the tray's panel opens its menu beside the icon; the panel used to close and take the menu with it.
 - The pointed-at entry of a menu is readable in the smooth themes (it was dark on dark).
 - The gothic lock takes typing at once: on a real lock the password field had no focus until a click.

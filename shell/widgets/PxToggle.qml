@@ -122,7 +122,7 @@ Item {
         readonly property bool cozy: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !Theme.smooth && !root.flatChrome && !root.p5
         readonly property bool cozyPixel: cozy && Theme.dark
         visible: !Theme.mephisto && !root.flatChrome && !root.p5 && !serpToggle
-        width: root.flatChrome ? Theme.fit(22) : root.p5 ? p5Row.implicitWidth : Theme.mephisto ? mephistoToggleImg.width : cozy ? Theme.u * 20 : Theme.u * 26
+        width: root.flatChrome ? Theme.fit(22) : root.p5 ? p5Row.implicitWidth : Theme.mephisto ? mephistoToggleImg.width : cozy || Theme.mosaic && serpToggle ? Theme.u * 20 : Theme.u * 26
         height: root.flatChrome ? Theme.fit(11) : root.p5 ? p5Row.implicitHeight : Theme.mephisto ? mephistoToggleImg.height : cozy ? Theme.u * 10 : Theme.u * 13
         anchors.verticalCenter: parent.verticalCenter
         sunken: !cozy

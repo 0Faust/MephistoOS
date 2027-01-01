@@ -75,7 +75,10 @@ Item {
         { "id": "soft", "label": I18n.t("МЯГКО", "SOFT") }
     ]
     readonly property bool mephistoIcon: Theme.mephisto && !root.barInk
-    implicitWidth: mephistoIcon ? Math.round(30 * Theme.artScaleV5(Screen.devicePixelRatio)) : (vertical ? Theme.u * 17 : Theme.u * 45)
+    // Mosaic: an icon like the others', the curve is in the panel
+    readonly property bool plainIcon: Theme.mosaic && !root.barInk
+    property real contentLift: 0
+    implicitWidth: mephistoIcon ? Math.round(30 * Theme.artScaleV5(Screen.devicePixelRatio)) : (vertical || plainIcon ? Theme.u * 17 : Theme.u * 45)
     implicitHeight: mephistoIcon ? Math.max(Theme.u * 15, Math.round(28 * Theme.artScaleV5(Screen.devicePixelRatio))) : Theme.u * 15
     activeFocusOnTab: true
     Accessible.role: Accessible.Button
@@ -136,7 +139,7 @@ Item {
     }
     PxBox {
         anchors.fill: parent
-        visible: !root.mephistoIcon && (!Theme.relic || root.barInk || pop.visible)
+        visible: !root.mephistoIcon && !root.plainIcon && (!Theme.relic || root.barInk || pop.visible)
         sunken: pop.visible
         prominent: Theme.relic && pop.visible
         hell: root.barInk
@@ -144,7 +147,7 @@ Item {
     }
     PxText {
         id: mark
-        visible: !root.mephistoIcon
+        visible: !root.mephistoIcon && !root.plainIcon
         anchors.left: parent.left
         anchors.leftMargin: Theme.u * 3
         anchors.verticalCenter: parent.verticalCenter
@@ -155,7 +158,7 @@ Item {
     }
     Canvas {
         id: thumbnail
-        visible: !root.vertical && !root.mephistoIcon
+        visible: !root.vertical && !root.mephistoIcon && !root.plainIcon
         anchors.left: mark.right
         anchors.leftMargin: Theme.u * 2
         anchors.right: parent.right
@@ -197,6 +200,20 @@ Item {
             function onPulseProgressChanged() { thumbnail.requestPaint(); }
         }
     }
+    Rectangle {
+        visible: root.plainIcon && (hot.containsMouse || pop.visible)
+        anchors.fill: parent
+        radius: Theme.radius
+        color: pop.visible ? Qt.alpha(Theme.accent, 0.24) : Qt.alpha(Theme.text, 0.1)
+    }
+    MosaicIcon {
+        visible: root.plainIcon
+        anchors.centerIn: parent
+        anchors.verticalCenterOffset: -root.contentLift
+        name: "eq"
+        size: Theme.u * 9
+        opacity: root.active ? 1 : 0.55
+    }
     MouseArea {
         id: hot
         anchors.fill: parent
@@ -215,11 +232,11 @@ Item {
             id: panel
             anchorItem: root
             above: root.above
-            title: I18n.exe("eq") + "  /  EasyEffects"
+            title: Theme.mosaic ? I18n.t("Эквалайзер", "Equalizer") : I18n.exe("eq") + "  /  EasyEffects"
             panelId: "equalizer"
             icon: "music"
-            contentWidth: Theme.u * 236
-            contentHeight: Theme.u * 264
+            contentWidth: Theme.mosaic ? Theme.u * 210 : Theme.u * 236
+            contentHeight: Theme.mosaic ? (mosaicView.item ? mosaicView.item.implicitHeight : 0) : Theme.u * 264
             onVisibleChanged: {
                 root.count();
                 if (visible) {
@@ -228,7 +245,21 @@ Item {
                 }
             }
 
+            Loader {
+                id: mosaicView
+                active: Theme.mosaic
+                width: parent.width
+                sourceComponent: MosaicEq {
+                    choices: root.choices
+                    pulseProgress: root.pulseProgress
+                    onPresetPicked: id => {
+                        root.triggerPulse();
+                        Eq.send("preset " + id);
+                    }
+                }
+            }
             Item {
+                visible: !Theme.mosaic
                 anchors.fill: parent
                 Rectangle {
                     width: Theme.u * 2

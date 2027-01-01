@@ -40,6 +40,7 @@ var own = {
     "move": '<path d="M12 3v18"/><path d="M3 12h18"/><path d="m9 6 3-3 3 3"/><path d="m9 18 3 3 3-3"/><path d="m6 9-3 3 3 3"/><path d="m18 9 3 3-3 3"/>',
     "height": '<path d="M12 3v18"/><path d="m8 7 4-4 4 4"/><path d="m8 17 4 4 4-4"/>',
     "width": '<path d="M3 12h18"/><path d="m7 8-4 4 4 4"/><path d="m17 8 4 4-4 4"/>',
+    "eq": '<path d="M5 20v-5"/><path d="M9.7 20V9"/><path d="M14.3 20V4"/><path d="M19 20v-8"/>',
     "cd": '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/>'
 };
 

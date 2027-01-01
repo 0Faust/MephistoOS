@@ -47,12 +47,19 @@ Scope {
             property bool allWindows: false
             property string searchQuery: ""
             property int renamingDeskId: -1
-            readonly property var layoutModes: ["scrolling", "master", "dwindle", "monocle"]
-            property int layoutIdx: 0
-            readonly property string layoutLabel: {
-                const m = layoutModes[layoutIdx % layoutModes.length];
-                return m === "master" ? "Master" : m === "dwindle" ? "Dwindle" : m === "monocle" ? "Monocle" : "Scrolling";
+            readonly property bool mosaic: Theme.mosaic && !Theme.hell
+            // what the compositor has (the adapter knows the same four), from the desk as it is
+            readonly property var layoutModes: ["scrolling", "master", "dwindle", "stacking"]
+            readonly property string layoutNow: {
+                const m = activeDesk && activeDesk.layout ? String(activeDesk.layout) : "scrolling";
+                return layoutModes.includes(m) ? m : "scrolling";
             }
+            readonly property string layoutLabel: mosaic ? ({
+                    "scrolling": I18n.t("лента", "scrolling"),
+                    "master": I18n.t("мастер", "master"),
+                    "dwindle": I18n.t("сетка", "dwindle"),
+                    "stacking": I18n.t("стопка", "stacking")
+                })[layoutNow] : layoutNow.charAt(0).toUpperCase() + layoutNow.slice(1)
 
             function windowsOf(d) {
                 if (!d)
@@ -152,8 +159,7 @@ Scope {
                 viewDeskId = desks[nextIdx].id;
             }
             function cycleLayout() {
-                layoutIdx = (layoutIdx + 1) % layoutModes.length;
-                Niri.setWorkspaceLayout(layoutModes[layoutIdx]);
+                Niri.setWorkspaceLayout(layoutModes[(layoutModes.indexOf(layoutNow) + 1) % layoutModes.length]);
             }
             function sendToScratchpad(id) {
                 if (!id)
@@ -191,6 +197,19 @@ Scope {
                     const x0 = (w - (inRow * best.cw + (inRow - 1) * gap)) / 2;
                     const s = sizes[i];
                     const k = Math.min(best.cw / s[0], best.ch / s[1], top);
+                    if (mosaic && maxK) {
+                        const first = row * best.c;
+                        const wide = sizes.slice(first, first + inRow).map(z => z[0] * Math.min(best.cw / z[0], best.ch / z[1], top));
+                        const before = wide.slice(0, col).reduce((a, b) => a + b + gap, 0);
+                        const all = wide.reduce((a, b) => a + b, 0) + gap * (inRow - 1);
+                        out.push({
+                            "x": Math.round((w - all) / 2 + before),
+                            "y": Math.round(y0 + row * (best.ch + gap) + (best.ch - s[1] * k) / 2),
+                            "w": Math.round(s[0] * k),
+                            "h": Math.round(s[1] * k)
+                        });
+                        continue;
+                    }
                     out.push({
                         "x": Math.round(x0 + col * (best.cw + gap) + (best.cw - s[0] * k) / 2),
                         "y": Math.round(y0 + row * (best.ch + gap) + (best.ch - s[1] * k) / 2),
@@ -205,7 +224,7 @@ Scope {
                 const s = l ? l.tile_size : null;
                 return s && s[0] > 0 && s[1] > 0 ? s : [800, 600];
             }
-            readonly property var cells: grid(ids.map(id => sizeOf(winById(id))), stage.width, stage.height - u * 16, u * 16, 0.45)
+            readonly property var cells: grid(ids.map(id => sizeOf(winById(id))), stage.width, stage.height - u * 16, u * 16, mosaic ? 0.62 : 0.45)
 
             Component.onCompleted: {
                 if (activeDesk)
@@ -325,8 +344,25 @@ Scope {
                 }
             }
 
+            // Mosaic: the wallpaper alone behind the cards, so the windows are not seen twice
+            Rectangle {
+                anchors.fill: parent
+                visible: win.mosaic
+                opacity: win.progress
+                color: Theme.desk
+                Image {
+                    readonly property string wall: win.mosaic ? Wallpapers.lockWall(win.output, win.activeDesk ? win.activeDesk.idx : 1) : ""
+                    anchors.fill: parent
+                    source: wall ? "file://" + Wallpapers.display(wall) : ""
+                    sourceSize: Qt.size(win.width / 2, win.height / 2)
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    opacity: Theme.dark ? 0.38 : 0.24
+                }
+            }
             // Atmospheric backdrop scrim
             Rectangle {
+                visible: !win.mosaic
                 anchors.fill: parent
                 opacity: win.progress
                 gradient: Gradient {
@@ -386,15 +422,16 @@ Scope {
             Rectangle {
                 id: deskDockBg
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: deskStrip.y - win.u * 4
+                y: deskStrip.y - win.u * (win.mosaic ? 7 : 4)
                 width: Math.min(win.width - win.u * 16, Math.max(deskStrip.width, toolbarRow.implicitWidth) + win.u * 14)
-                height: deskStrip.height + toolbarRow.height + win.u * 13
+                height: deskStrip.height + toolbarRow.height + win.u * (win.mosaic ? 21 : 13)
                 radius: Theme.smooth ? 16 : 0
-                color: Theme.smooth ? Qt.alpha(Theme.face, 0.80) : Qt.alpha(Theme.face, 0.92)
+                color: win.mosaic ? Qt.alpha(Theme.panel, 0.9) : Theme.smooth ? Qt.alpha(Theme.face, 0.80) : Qt.alpha(Theme.face, 0.92)
                 border.width: Theme.smooth ? 1 : 2
                 border.color: Theme.smooth ? Qt.alpha(Theme.text, 0.16) : Theme.edge
                 opacity: win.progress
                 Rectangle {
+                    visible: !win.mosaic
                     height: 1
                     color: Theme.accent
                     opacity: Theme.smooth ? 0.35 : 0.48
@@ -409,7 +446,7 @@ Scope {
             Flickable {
                 id: deskStrip
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: Math.round(win.u * 10 - (1 - win.progress) * (height + win.u * 24))
+                y: Math.round(win.u * (win.mosaic ? 15 : 10) - (1 - win.progress) * (height + win.u * 24))
                 width: Math.min(win.width - win.u * 30, deskRow.width)
                 height: deskRow.height
                 contentWidth: deskRow.width
@@ -543,7 +580,7 @@ Scope {
                                 height: win.u * 8
                                 radius: Theme.smooth ? 4 : 0
                                 color: deskTile.viewed ? Theme.accent : Qt.alpha(Theme.desk, 0.85)
-                                border.width: 1
+                                border.width: win.mosaic ? 0 : 1
                                 border.color: deskTile.viewed ? Theme.accent : Theme.edge
                                 PxText {
                                     id: deskIdxTxt
@@ -555,7 +592,7 @@ Scope {
                                 }
                             }
                             Rectangle {
-                                visible: deskTile.list.length > 0
+                                visible: deskTile.list.length > 0 && !win.mosaic
                                 width: Math.max(win.u * 8, deskCntTxt.implicitWidth + win.u * 4)
                                 height: win.u * 7
                                 radius: Theme.smooth ? 4 : 0
@@ -689,27 +726,35 @@ Scope {
             Row {
                 id: toolbarRow
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: deskStrip.y + deskStrip.height + win.u * 3
-                height: win.u * 13
+                y: deskStrip.y + deskStrip.height + win.u * (win.mosaic ? 7 : 3)
+                height: win.u * (win.mosaic ? 17 : 13)
                 spacing: win.u * 4
                 opacity: win.progress
 
                 // Live Type-to-Filter Search Box
                 Rectangle {
-                    width: Math.min(win.u * 120, win.width * 0.28)
+                    width: win.mosaic ? win.u * 130 : Math.min(win.u * 120, win.width * 0.28)
                     height: parent.height
                     radius: Theme.smooth ? 8 : 0
-                    color: Theme.sunken
-                    border.width: 1
+                    color: win.mosaic ? Theme.faceAlt : Theme.sunken
+                    border.width: win.mosaic && !searchInput.activeFocus && !win.searchQuery ? 0 : 1
                     border.color: searchInput.activeFocus || win.searchQuery.length > 0 ? Theme.accent : Theme.edge
                     Row {
                         spacing: win.u * 2
                         anchors {
                             fill: parent
-                            leftMargin: win.u * 3
+                            leftMargin: win.u * (win.mosaic ? 5 : 3)
                             rightMargin: win.u * 3
                         }
+                        MosaicIcon {
+                            visible: win.mosaic
+                            anchors.verticalCenter: parent.verticalCenter
+                            name: "search"
+                            size: win.u * 8
+                            ink: win.searchQuery.length > 0 ? Theme.accent : Theme.textDim
+                        }
                         PxText {
+                            visible: !win.mosaic
                             anchors.verticalCenter: parent.verticalCenter
                             kind: "tiny"
                             text: "⌕"
@@ -729,9 +774,10 @@ Scope {
                             PxText {
                                 anchors.verticalCenter: parent.verticalCenter
                                 visible: !searchInput.text
-                                kind: "tiny"
+                                leftPadding: win.mosaic ? win.u : 0
+                                kind: win.mosaic ? "body" : "tiny"
                                 color: Theme.textDim
-                                text: I18n.t("Поиск окон по всем столам (/ или печатай)...", "Filter windows across all desks (/ or type)...")
+                                text: win.mosaic ? I18n.t("Найти окно", "Find a window") : I18n.t("Поиск окон по всем столам (/ или печатай)...", "Filter windows across all desks (/ or type)...")
                             }
                             Keys.onPressed: e => {
                                 const n = win.ids.length;
@@ -777,18 +823,18 @@ Scope {
 
                 // All Windows toggle pill
                 Rectangle {
-                    width: allBtnTxt.implicitWidth + win.u * 8
+                    width: allBtnTxt.implicitWidth + win.u * (win.mosaic ? 14 : 8)
                     height: parent.height
                     radius: Theme.smooth ? 8 : 0
-                    color: win.allWindows ? Theme.accent : (allBtnHit.containsMouse ? Theme.faceAlt : Theme.sunken)
-                    border.width: 1
+                    color: win.allWindows ? Theme.accent : (win.mosaic ? (allBtnHit.containsMouse ? Theme.mix(Theme.faceAlt, Theme.text, 0.1) : Theme.faceAlt) : allBtnHit.containsMouse ? Theme.faceAlt : Theme.sunken)
+                    border.width: win.mosaic ? 0 : 1
                     border.color: win.allWindows ? Theme.accent : Theme.edge
                     PxText {
                         id: allBtnTxt
                         anchors.centerIn: parent
-                        kind: "tiny"
-                        font.bold: win.allWindows
-                        color: win.allWindows ? Theme.desk : Theme.text
+                        kind: win.mosaic ? "body" : "tiny"
+                        font.bold: win.allWindows && !win.mosaic
+                        color: win.allWindows ? (win.mosaic ? Theme.selectText : Theme.desk) : Theme.text
                         text: I18n.t("Все окна", "All windows") + " (" + win.allDeskWindows().length + ")"
                     }
                     MouseArea {
@@ -802,16 +848,16 @@ Scope {
 
                 // Workspace Layout switcher pill
                 Rectangle {
-                    width: layoutBtnTxt.implicitWidth + win.u * 8
+                    width: layoutBtnTxt.implicitWidth + win.u * (win.mosaic ? 14 : 8)
                     height: parent.height
                     radius: Theme.smooth ? 8 : 0
-                    color: layoutBtnHit.containsMouse ? Theme.faceAlt : Theme.sunken
-                    border.width: 1
+                    color: win.mosaic ? (layoutBtnHit.containsMouse ? Theme.mix(Theme.faceAlt, Theme.text, 0.1) : Theme.faceAlt) : layoutBtnHit.containsMouse ? Theme.faceAlt : Theme.sunken
+                    border.width: win.mosaic ? 0 : 1
                     border.color: layoutBtnHit.containsMouse ? Theme.accent : Theme.edge
                     PxText {
                         id: layoutBtnTxt
                         anchors.centerIn: parent
-                        kind: "tiny"
+                        kind: win.mosaic ? "body" : "tiny"
                         color: Theme.text
                         text: I18n.t("Раскладка: ", "Layout: ") + win.layoutLabel
                     }
@@ -933,7 +979,8 @@ Scope {
                             id: shot
                             anchors.fill: parent
                             windowInfo: card.w
-                            refreshMs: 1800
+                            refreshMs: win.mosaic ? 3000 : 1800
+                            detail: win.mosaic ? Math.min(1, Math.max(0.25, Math.ceil(card.cell.w / win.sizeOf(card.w)[0] * 20) / 20)) : 0.25
                         }
                         Rectangle {
                             anchors.fill: parent
@@ -969,27 +1016,27 @@ Scope {
                             anchors.horizontalCenter: parent.horizontalCenter
                             y: parent.height + win.u * 4
                             width: Math.min(Math.max(win.u * 44, card.width), titleRow.implicitWidth + win.u * 10)
-                            height: Math.max(win.u * 11, titleRow.implicitHeight + win.u * 4)
+                            height: Math.max(win.u * (win.mosaic ? 16 : 11), titleRow.implicitHeight + win.u * 4)
                             radius: Theme.smooth ? 8 : 0
                             color: card.lit ? Qt.alpha(Theme.faceAlt, 0.96) : Qt.alpha(Theme.face, 0.88)
-                            border.width: 1
+                            border.width: win.mosaic ? 0 : 1
                             border.color: card.lit ? Theme.accent : Theme.edge
                             opacity: win.progress
                             Row {
                                 id: titleRow
                                 anchors.centerIn: parent
-                                spacing: win.u * 2
+                                spacing: win.u * (win.mosaic ? 4 : 2)
                                 AppIcon {
                                     anchors.verticalCenter: parent.verticalCenter
                                     appId: card.w ? card.w.app_id || "" : ""
-                                    size: win.u * 7
+                                    size: win.u * (win.mosaic ? 10 : 7)
                                 }
                                 PxText {
                                     anchors.verticalCenter: parent.verticalCenter
                                     width: Math.min(implicitWidth, Math.max(win.u * 30, card.width - win.u * 16))
                                     elide: Text.ElideRight
-                                    color: card.lit ? Theme.accent : Theme.text
-                                    font.bold: card.lit
+                                    color: card.lit && !win.mosaic ? Theme.accent : Theme.text
+                                    font.bold: card.lit && !win.mosaic
                                     text: card.hidden ? win.appName(card.w) : Niri.titleOf(card.w) || win.appName(card.w)
                                 }
                             }
@@ -1060,17 +1107,27 @@ Scope {
                                     readonly property string act: index === 0 ? "float" : index === 1 ? "full" : index === 2 ? "pocket" : "close"
                                     readonly property string lbl: index === 0 ? "⧉" : index === 1 ? "⛶" : index === 2 ? "▾" : "×"
                                     readonly property bool isDanger: index === 3
-                                    width: win.u * 10
-                                    height: win.u * 10
-                                    radius: Theme.smooth ? 6 : 0
+                                    width: win.u * (win.mosaic ? 15 : 10)
+                                    height: width
+                                    radius: win.mosaic ? width / 2 : Theme.smooth ? 6 : 0
                                     color: actBtnHit.containsMouse
                                         ? (actBtn.isDanger ? Theme.danger : Theme.accent)
                                         : Qt.alpha(Theme.face, 0.92)
-                                    border.width: 1
+                                    border.width: win.mosaic ? 0 : 1
                                     border.color: actBtnHit.containsMouse
                                         ? (actBtn.isDanger ? Theme.danger : Theme.accent)
                                         : Theme.edge
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: [I18n.t("Поверх остальных", "Float"), I18n.t("На весь экран", "Full screen"), I18n.t("В карман", "To the scratchpad"), I18n.t("Закрыть", "Close")][index]
+                                    MosaicIcon {
+                                        visible: win.mosaic
+                                        anchors.centerIn: parent
+                                        name: ["copy", "maximize", "layers", "x"][actBtn.index]
+                                        size: win.u * 8
+                                        ink: !actBtnHit.containsMouse ? Theme.text : actBtn.isDanger ? "#ffffff" : Theme.selectText
+                                    }
                                     PxText {
+                                        visible: !win.mosaic
                                         anchors.centerIn: parent
                                         text: actBtn.lbl
                                         font.bold: true
@@ -1114,7 +1171,7 @@ Scope {
                 height: hintText.implicitHeight + win.u * 5
                 radius: Theme.smooth ? 10 : 0
                 color: Qt.alpha(Theme.face, 0.86)
-                border.width: 1
+                border.width: win.mosaic ? 0 : 1
                 border.color: Theme.edge
                 opacity: win.progress * 0.92
                 anchors {
@@ -1127,7 +1184,7 @@ Scope {
                     anchors.centerIn: parent
                     kind: "tiny"
                     color: Theme.textDim
-                    text: I18n.t(
+                    text: win.mosaic ? I18n.t("Печатай — поиск    ·    1–9 — стол    ·    Shift+1–9 — перенести окно    ·    Del — закрыть    ·    двойной щелчок по имени — переименовать стол", "Type to search    ·    1–9 desk    ·    Shift+1–9 move the window    ·    Del close    ·    double-click a name to rename the desk") : I18n.t(
                         "Печать поиск  ·  Колесо/1–9 столы  ·  Shift+1–9 перенос  ·  A все окна  ·  F/M/S/Del действия  ·  2×клик имя стола",
                         "Type search  ·  Wheel/1–9 desks  ·  Shift+1–9 move  ·  A all  ·  F/M/S/Del actions  ·  2×click rename"
                     )

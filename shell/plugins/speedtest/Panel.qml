@@ -32,13 +32,13 @@ Column {
         anchors.horizontalCenter: parent.horizontalCenter
         kind: "big"
         text: ({
-                "idle": root.history[0] ? root.history[0].down.toFixed(0) + I18n.t(" Мбит/с", " Mbps") : (Skin.mac ? I18n.t("Готов", "Ready") : I18n.t("готов ♡", "Ready ♡")),
+                "idle": root.history[0] ? root.history[0].down.toFixed(0) + I18n.t(" Мбит/с", " Mbps") : (Skin.mac || Theme.mosaic ? I18n.t("Готов", "Ready") : I18n.t("готов ♡", "Ready ♡")),
                 "config": I18n.t("настраиваюсь…", "Configuring…"),
                 "ping": I18n.t("ищу сервер…", "Finding a server…"),
                 "download": I18n.t("скачиваю…", "Downloading…"),
                 "upload": I18n.t("загружаю…", "Uploading…"),
                 "done": Speed.down.toFixed(1) + " ↓  " + Speed.up.toFixed(1) + " ↑",
-                "error": I18n.t("ой ✕", "Error ✕")
+                "error": Theme.mosaic ? I18n.t("Не получилось", "Failed") : I18n.t("ой ✕", "Error ✕")
             })[Speed.phase] || ""
     }
     Row {
@@ -75,6 +75,7 @@ Column {
         }
     }
     PxText {
+        visible: text !== "" || !Theme.mosaic
         width: parent.width
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.Wrap

@@ -71,7 +71,7 @@ BarPopup {
                     kind: "tiny"
                     color: Theme.textDim
                     font.bold: true
-                    text: I18n.t("ВЫХОД", "OUTPUT")
+                    text: (Theme.mosaic ? I18n.t("Выход", "Output") : I18n.t("ВЫХОД", "OUTPUT"))
                 }
                 PxCombo {
                     width: parent.width
@@ -156,7 +156,7 @@ BarPopup {
                     kind: "tiny"
                     color: Theme.textDim
                     font.bold: true
-                    text: I18n.t("МИКРОФОН", "MICROPHONE")
+                    text: (Theme.mosaic ? I18n.t("Микрофон", "Microphone") : I18n.t("МИКРОФОН", "MICROPHONE"))
                 }
                 PxCombo {
                     width: parent.width
@@ -230,7 +230,7 @@ BarPopup {
             kind: "tiny"
             color: Theme.textDim
             font.bold: true
-            text: I18n.t("ПРИЛОЖЕНИЯ", "APPLICATIONS") + (Audio.appStreams.length ? "  ·  " + Audio.appStreams.length : "")
+            text: (Theme.mosaic ? I18n.t("Приложения", "Applications") : I18n.t("ПРИЛОЖЕНИЯ", "APPLICATIONS")) + (Audio.appStreams.length ? "  ·  " + Audio.appStreams.length : "")
         }
     }
 

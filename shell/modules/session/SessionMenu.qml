@@ -247,6 +247,7 @@ PanelWindow {
                                         value: "#ffffff"
                                     }
                                     pixel: Theme.u * 2
+                                    lineBox: Theme.mosaic ? Theme.u * 15 : 0
                                 }
                                 PxText {
                                     id: lbl

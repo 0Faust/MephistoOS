@@ -32,6 +32,8 @@ Loader {
     // icon takes one cell; a wider widget (the cat, the charge rack) only its own width, never
     // a second cell's worth of air around it
     property var section: null
+    // a tile with a name under the widget (FoldedWidgets): its picture stands this much higher
+    property real lift: 0
     onLoaded: {
         if (item && item.vertical !== undefined)
             item.vertical = Qt.binding(() => root.vertical);
@@ -39,6 +41,8 @@ Loader {
             item.hpad = Qt.binding(() => root.dense ? Theme.u * 2 : Theme.mosaic && !root.hellBar ? Theme.u * 4 : -1);
         if (item && item.barInk !== undefined)
             item.barInk = Qt.binding(() => root.hellBar);
+        if (item && item.contentLift !== undefined)
+            item.contentLift = Qt.binding(() => root.lift);
         if (item && item.barGrid !== undefined)
             item.barGrid = Qt.binding(() => root.gridded);
     }
@@ -64,7 +68,8 @@ Loader {
     Layout.alignment: vertical ? Qt.AlignHCenter : Qt.AlignVCenter
     // Never bind a parent's visibility to its child's effective visibility:
     // once hidden during a track change, both can otherwise stay hidden.
-    visible: {
+    visible: wanted
+    readonly property bool wanted: {
         if (wid === "tasks")
             return Config.bar.showWindows;
         if (wid === "aiGroup")
@@ -432,9 +437,12 @@ Loader {
             implicitHeight: square ? root.bar.itemHeight : plug.implicitHeight
             Loader {
                 id: plug
+                // in a tile: all of it for a plugin that lifts its picture itself, else the part over the name
+                readonly property bool lifts: !!item && item.contentLift !== undefined
                 anchors.centerIn: parent
-                width: parent.square ? parent.implicitWidth : implicitWidth
-                height: parent.square ? parent.implicitHeight : implicitHeight
+                anchors.verticalCenterOffset: root.lift > 0 && !lifts ? -root.lift : 0
+                width: root.lift > 0 && lifts ? parent.width : parent.square ? parent.implicitWidth : implicitWidth
+                height: root.lift > 0 && lifts ? parent.height : parent.square ? parent.implicitHeight : implicitHeight
                 readonly property var p: Plugins.byId(root.wid.slice(7))
                 // the hell bar: a plugin with `hellBar` draws it itself; any other goes through the
                 // tint, so its sprite keeps its shape and its darks don't sink into the plate
@@ -442,8 +450,12 @@ Loader {
                 readonly property bool barOpen: !!item && item.barOpen === true
                 layer.enabled: root.hellBar && !!item && !own
                 layer.effect: HellBarTint {}
-                onLoaded: if (own)
-                    item.hellBar = Qt.binding(() => root.hellBar)
+                onLoaded: {
+                    if (own)
+                        item.hellBar = Qt.binding(() => root.hellBar);
+                    if (item.contentLift !== undefined)
+                        item.contentLift = Qt.binding(() => root.lift);
+                }
                 // a new path after the plugin was changed (Plugin Studio): load the new files
                 readonly property string src: p ? Plugins.url(p, p.barWidget) : ""
                 function load() {

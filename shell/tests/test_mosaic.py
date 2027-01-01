@@ -146,6 +146,23 @@ class Names(unittest.TestCase):
             self.assertIn(part, tray)
         self.assertIn("PopupManager.active !== hostPopup", (SHELL / "widgets/PxMenu.qml").read_text())
 
+    def test_overview_offers_real_layouts(self):
+        """The overview's layout key walks the layouts the bar's own key knows, from the desk's current one."""
+        mission = (SHELL / "modules/mission/MissionControl.qml").read_text()
+        for name in ("scrolling", "master", "dwindle", "stacking"):
+            self.assertIn(f'"{name}"', mission)
+        self.assertNotIn("monocle", mission.lower())
+        self.assertRegex((SHELL / "services/Niri.qml").read_text(), r'"layout": ')
+
+    def test_bar_panels_have_their_own_drawing(self):
+        """Battery and equalizer: the Mosaic panel is built only in Mosaic, the old one hides there."""
+        parts = SHELL / "modules/bar/parts"
+        for button, view, rule in (("BatteryButton", "MosaicBattery", "root.mosaicBattery"), ("EqButton", "MosaicEq", "Theme.mosaic")):
+            text = (parts / f"{button}.qml").read_text()
+            self.assertTrue((parts / f"{view}.qml").is_file())
+            self.assertRegex(text, rf"active: {re.escape(rule)}\s+width: parent.width\s+sourceComponent: {view}")
+            self.assertIn(f"visible: !{rule}", text)
+
 
 if __name__ == "__main__":
     unittest.main()

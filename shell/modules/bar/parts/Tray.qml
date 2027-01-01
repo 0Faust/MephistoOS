@@ -30,7 +30,8 @@ PxButton {
     readonly property int cellSize: Theme.u * density[1]
     readonly property int iconSize: Theme.u * density[2]
     readonly property int cellGap: Theme.u * density[3]
-    readonly property int columns: density[0]
+    // Mosaic: as many as the panel holds
+    readonly property int columns: Theme.mosaic ? Math.floor((Theme.u * 158 + cellGap) / (cellSize + cellGap)) : density[0]
     // the ones pinned to the bar (BarLayout "tray:<id>") stand there, not here
     readonly property var loose: SystemTray.items.values.filter(t => !BarLayout.pinned(t))
     readonly property int rows: Math.ceil(loose.length / columns)
@@ -57,7 +58,7 @@ PxButton {
             above: root.above
             title: I18n.t("Системный трей", "System tray")
             icon: "layers"
-            contentWidth: Math.max(Theme.u * 80, root.columns * (root.cellSize + root.cellGap) - root.cellGap + Theme.u * 19)
+            contentWidth: Theme.mosaic ? Theme.u * 170 : Math.max(Theme.u * 80, root.columns * (root.cellSize + root.cellGap) - root.cellGap + Theme.u * 19)
             keepOpen: root.merged
             // gone with its menu: a menu cannot outlive the window it hangs on
             onVisibleChanged: if (!visible)
@@ -69,8 +70,8 @@ PxButton {
                 above: root.above
                 hostPopup: popup
             }
-            readonly property real trayHeight: root.merged && root.loose.length === 0 ? 0 : Math.min(Theme.u * 130, Math.max(Theme.u * 26, root.gridHeight + Theme.u * 4))
-            contentHeight: trayHeight + (root.merged ? folded.implicitHeight + (trayHeight > 0 ? Theme.u * 5 : 0) : 0)
+            readonly property real trayHeight: root.merged && root.loose.length === 0 ? 0 : Theme.mosaic && root.loose.length > 0 ? Math.min(Theme.u * 130, root.gridHeight) : Math.min(Theme.u * 130, Math.max(Theme.u * 26, root.gridHeight + Theme.u * 4))
+            contentHeight: trayHeight + (root.merged ? folded.implicitHeight + (trayHeight > 0 ? Theme.u * 11 : 0) : 0)
             Loader {
                 id: folded
                 active: root.merged
@@ -79,15 +80,23 @@ PxButton {
                 source: "../FoldedWidgets.qml"
                 onLoaded: item.bar = Qt.binding(() => root.bar)
             }
+            Rectangle {
+                visible: root.merged && popup.trayHeight > 0
+                y: popup.trayHeight + Theme.u * 5
+                width: parent.width
+                height: 1
+                color: Qt.alpha(Theme.text, 0.1)
+            }
             PxBox {
                 visible: popup.trayHeight > 0
                 width: parent.width
                 height: popup.trayHeight
                 flat: true
-                outline: true
+                outline: !Theme.mosaic
                 edgeColor: Theme.edge
-                color: Theme.mix(Theme.sunken, Theme.face, 0.28)
+                color: Theme.mosaic ? "transparent" : Theme.mix(Theme.sunken, Theme.face, 0.28)
                 Rectangle {
+                    visible: !Theme.mosaic
                     color: Qt.rgba(0, 0, 0, 0)
                     border.width: 1
                     border.color: Qt.alpha(Theme.hi, 0.28)
@@ -101,10 +110,10 @@ PxButton {
                     contentWidth: width
                     clip: contentHeight > height
                     boundsBehavior: Flickable.StopAtBounds
-                    contentHeight: root.gridHeight + Theme.u * 2
+                    contentHeight: root.gridHeight + (Theme.mosaic ? 0 : Theme.u * 2)
                     anchors {
                         fill: parent
-                        margins: Theme.u * 2
+                        margins: Theme.mosaic ? 0 : Theme.u * 2
                     }
                     Grid {
                         id: grid
