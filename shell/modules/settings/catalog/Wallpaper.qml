@@ -59,16 +59,16 @@ CatPage {
             }
         }
     }
-    // MephistoOS Classic — Adaptive Hi-Bit Pixel Room wallpaper
+    // the Classic skin's live scene (widgets/ClassicStudio)
     CatGroup {
         name: "classicRoom"
         wide: true
         present: !Theme.hell && !Theme.mephisto && !Theme.relic && !Serp.on && !Theme.mosaic
-        title: I18n.t("Адаптивная комната Classic", "Classic Adaptive Room")
+        title: I18n.t("Живая сцена «32-bit Студия»", "Live scene «32-bit Studio»")
         icon: "sparkles"
         CatToggle {
-            label: I18n.t("Живая пиксельная комната", "Live pixel room wallpaper")
-            hint: I18n.t("комната с ретро-мегаполисом за окном: следует за солнцем, живой погодой (Forecast) и закрывает шторы в режиме Фокуса", "Cozy studio room overlooking a retro metropolis: follows real sun, live weather (Forecast), and closes curtains in Focus mode")
+            label: I18n.t("Живая сцена вместо картинки", "A live scene instead of a picture")
+            hint: I18n.t("комната у окна на большой город: свет идёт за солнцем и погодой, вещи в ней нажимаются — лампа, мониторы, магнитола, шторы, кофе, кот", "A room at a window on a big city: its light follows the sun and the weather, its things can be clicked — the lamp, the monitors, the boombox, the curtains, the coffee, the cat")
             checked: Config.wallpaper.classicRoom
             onToggled: v => {
                 if (v)
@@ -80,7 +80,7 @@ CatPage {
         CatChoice {
             present: Config.wallpaper.classicRoom
             label: I18n.t("Время суток", "Time of day")
-            hint: I18n.t("«Авто» вычисляет высоту солнца по времени и координатам Forecast", "«Auto» computes real solar elevation from local time and Forecast location")
+            hint: I18n.t("«Авто» — как сейчас за твоим окном, по высоте солнца", "«Auto»: as it is outside your window now, by the sun's height")
             currentValue: Config.wallpaper.classicRoomTime
             model: [
                 { "label": I18n.t("Авто", "Auto"), "value": "auto" },
@@ -94,7 +94,7 @@ CatPage {
         CatChoice {
             present: Config.wallpaper.classicRoom
             label: I18n.t("Погода за окном", "Window weather")
-            hint: I18n.t("«Авто» берёт реальную погоду из Forecast; можно выбрать вручную для предпросмотра", "«Auto» follows live Forecast weather; pick manually to preview")
+            hint: I18n.t("«Авто» — настоящая погода в твоём городе", "«Auto»: the real weather in your city")
             combo: true
             currentValue: Config.wallpaper.classicRoomWeather
             model: [
@@ -111,16 +111,36 @@ CatPage {
         CatToggle {
             present: Config.wallpaper.classicRoom
             label: I18n.t("Закрыть шторы", "Close curtains")
-            hint: I18n.t("в режиме Фокуса (Помодоро) шторы на окне плавно задергиваются сами", "Window curtains smoothly draw closed when Focus mode is active")
+            hint: I18n.t("на время фокуса (помодоро) они закрываются сами", "They draw by themselves for the time of a focus (pomodoro)")
             checked: Config.wallpaper.classicRoomBlinds
             onToggled: v => Config.wallpaper.classicRoomBlinds = v
         }
         CatToggle {
             present: Config.wallpaper.classicRoom
-            label: I18n.t("Часы и второй монитор телеметрии", "Desk clock & second telemetry CRT")
-            hint: I18n.t("пиксельные часы с погодой на столе и живой мониторинг CPU/GPU/RAM/SSD на правом ретро-мониторе", "Pixel clock & weather on the desk plus live CPU/GPU/RAM/SSD on the right retro monitor")
+            label: I18n.t("Экраны в комнате включены", "The room's screens are on")
+            hint: I18n.t("стол, музыка и фокус на большом мониторе, система, сеть и звук на маленьком, часы на столе", "The desk, the music and the focus on the big monitor; the machine, the network and the sound on the little one; the clock on the desk")
             checked: Config.wallpaper.classicRoomMonitor
             onToggled: v => Config.wallpaper.classicRoomMonitor = v
+        }
+        CatChoice {
+            present: Config.wallpaper.classicRoom
+            label: I18n.t("Лампа", "Lamp")
+            hint: I18n.t("«Сама» — зажигается в сумерках и в дождь; щелчок по лампе меняет свет до следующего рассвета или заката", "«By itself»: lit at dusk and in the rain; a click on the lamp changes it until the next dawn or dusk")
+            currentValue: Config.wallpaper.classicRoomLamp
+            model: [
+                { "label": I18n.t("Сама", "By itself"), "value": -1 },
+                { "label": I18n.t("Выкл", "Off"), "value": 0 },
+                { "label": I18n.t("Тускло", "Dim"), "value": 1 },
+                { "label": I18n.t("Ярко", "Bright"), "value": 2 }
+            ]
+            onActivated: v => Config.wallpaper.classicRoomLamp = v
+        }
+        CatToggle {
+            present: Config.wallpaper.classicRoom
+            label: I18n.t("Неоновая вывеска", "Neon sign")
+            hint: I18n.t("светится на стене справа и вздрагивает вместе с басом", "Glows on the wall at the right and throbs with the bass")
+            checked: Config.wallpaper.classicRoomNeon
+            onToggled: v => Config.wallpaper.classicRoomNeon = v
         }
     }
     // the picture is picked in the wallpaper picker (services/WallPicker, Win+Ctrl+W): here what is up
@@ -157,7 +177,7 @@ CatPage {
                             width: parent.width
                             wrapMode: Text.WrapAnywhere
                             elide: Text.ElideMiddle
-                            text: Wallpapers.classicRoomActive ? I18n.t("Адаптивная комната Classic", "Classic Adaptive Room") : Wallpapers.raw(page.output, page.wsIdx).replace(Config.home, "~")
+                            text: Wallpapers.classicRoomActive ? I18n.t("Живая сцена «32-bit Студия»", "Live scene «32-bit Studio»") : Wallpapers.raw(page.output, page.wsIdx).replace(Config.home, "~")
                         }
                         PxText {
                             width: parent.width

@@ -645,150 +645,113 @@ Scope {
                     }
                 }
 
-                // ---- Живые сцены: 4 diegetic interactive theme scenes + Classic Room live controls ----
+                // ---- Живая сцена: the Classic skin's own (widgets/ClassicStudio) ----
                 Item {
                     id: scenesTab
                     visible: WallPicker.tab === "scenes"
+                    readonly property var cfg: Config.wallpaper
+                    readonly property bool on: Wallpapers.classicRoomActive
                     anchors {
-                        left: parent.left
-                        right: parent.right
-                        top: parent.top
-                        bottom: parent.bottom
+                        fill: parent
+                        margins: sheet.serpSheet ? 14 : win.u * 4
                         topMargin: head.y + head.height + (sheet.serpSheet ? 12 : win.u * 4)
-                        leftMargin: sheet.serpSheet ? 16 : win.u * 5
-                        rightMargin: sheet.serpSheet ? 16 : win.u * 5
-                        bottomMargin: sheet.serpSheet ? 14 : win.u * 4
                     }
-
-                    Row {
-                        id: roomQuickBar
-                        width: parent.width
+                    PxBox {
+                        id: scenePic
+                        sunken: true
+                        // what is left of the height, 16:9, and room for the controls beside it
+                        width: Math.min(Math.round(parent.width * 0.62), Math.round(parent.height * 16 / 9))
+                        height: Math.round(width * 9 / 16)
+                        Image {
+                            anchors {
+                                fill: parent
+                                margins: 1
+                            }
+                            source: scenesTab.visible ? "file://" + Quickshell.shellDir + "/assets/classic/studio_still_" + (scenesTab.cfg.classicRoomBlinds ? "closed" : ({ "day": "day", "sunset": "sunset", "dawn": "sunset" })[scenesTab.cfg.classicRoomTime] || "night") + ".png" : ""
+                            sourceSize: Qt.size(Math.ceil(width), Math.ceil(height))
+                            fillMode: Image.PreserveAspectCrop
+                            asynchronous: true
+                        }
+                    }
+                    Column {
                         spacing: win.u * 3
-                        height: win.u * 14
-                        PxText {
-                            anchors.verticalCenter: parent.verticalCenter
-                            kind: "tiny"
-                            font.bold: true
-                            text: I18n.t("Classic Комната:", "Classic Room:")
-                        }
-                        PxButton {
-                            compact: true
-                            icon: "moon"
-                            checked: !!Config.wallpaper.classicRoomBlinds
-                            text: Config.wallpaper.classicRoomBlinds ? I18n.t("Шторы закрыты", "Curtains closed") : I18n.t("Шторы открыты", "Curtains open")
-                            onClicked: Config.wallpaper.classicRoomBlinds = !Config.wallpaper.classicRoomBlinds
-                        }
-                        PxButton {
-                            compact: true
-                            icon: "sun"
-                            text: I18n.t("Время: ", "Time: ") + (Config.wallpaper.classicRoomTime || "auto")
-                            onClicked: {
-                                const order = ["auto", "day", "sunset", "night"];
-                                const cur = Config.wallpaper.classicRoomTime || "auto";
-                                Config.wallpaper.classicRoomTime = order[(order.indexOf(cur) + 1) % order.length];
-                            }
-                        }
-                        PxButton {
-                            compact: true
-                            icon: "sparkle"
-                            text: I18n.t("Погода: ", "Weather: ") + (Config.wallpaper.classicRoomWeather || "auto")
-                            onClicked: {
-                                const order = ["auto", "clear", "rain", "snow", "fog"];
-                                const cur = Config.wallpaper.classicRoomWeather || "auto";
-                                Config.wallpaper.classicRoomWeather = order[(order.indexOf(cur) + 1) % order.length];
-                            }
-                        }
-                    }
-
-                    Grid {
-                        columns: 2
-                        rowSpacing: win.u * 4
-                        columnSpacing: win.u * 4
                         anchors {
-                            top: roomQuickBar.bottom
-                            left: parent.left
+                            left: scenePic.right
                             right: parent.right
-                            bottom: parent.bottom
-                            topMargin: win.u * 3
+                            top: parent.top
+                            leftMargin: win.u * 6
                         }
-
-                        Repeater {
-                            model: scenesTab.visible ? 4 : 0
-                            Item {
-                                id: scCard
-                                required property int index
-                                readonly property string skinId: index === 0 ? "classic" : index === 1 ? "mephisto" : index === 2 ? "relic" : "serp"
-                                readonly property string title: index === 0 ? I18n.t("Classic · 32-bit Студия", "Classic · 32-bit Studio") : index === 1 ? I18n.t("Mephisto · Обсидиановый Санктум", "Mephisto · Obsidian Sanctum") : index === 2 ? I18n.t("Relic · Готический Собор", "Relic · Gothic Cathedral") : I18n.t("Serpantinum · Пентхаус Glass", "Serpantinum · Glass Penthouse")
-                                readonly property string desc: index === 0 ? I18n.t("Живое окно, погода, шторы и умный CRT-монитор", "Live window, weather, curtains & smart CRT monitor") : index === 1 ? I18n.t("Диегетический экран телеметрии и кузница", "Diegetic telemetry display & obsidian forge") : index === 2 ? I18n.t("Бронзовый планшет телеметрии и собор", "Gilded brass telemetry tablet & cathedral") : I18n.t("Панорамный пентхаус и стеклянный планшет", "Panoramic penthouse & glass telemetry tablet")
-                                readonly property string imgPath: index === 0 ? "../../assets/classic/room_night.png" : index === 1 ? "../../assets/mephisto/mephisto_scene.png" : index === 2 ? "../../assets/relic/relic_scene.png" : "../../assets/serp/serp_scene.png"
-                                readonly property bool active: (Config.settingsUi.skin || "classic") === skinId && !!Config.wallpaper.classicRoom
-                                width: Math.floor((parent.width - win.u * 4) / 2)
-                                height: Math.floor((parent.height - win.u * 4) / 2)
-
-                                Rectangle {
-                                    anchors.fill: parent
-                                    radius: sheet.serpSheet ? 14 : 0
-                                    color: Theme.sunken
-                                    border {
-                                        width: scCard.active ? 2 : 1
-                                        color: scCard.active ? Theme.accent : (scMa.containsMouse ? Qt.alpha(Theme.accent, 0.7) : Theme.edge)
-                                    }
-
-                                    Image {
-                                        anchors.fill: parent
-                                        anchors.margins: 1
-                                        source: scenesTab.visible ? Qt.resolvedUrl(scCard.imgPath) : ""
-                                        sourceSize: Qt.size(640, 360)
-                                        fillMode: Image.PreserveAspectCrop
-                                        asynchronous: true
-                                    }
-
-                                    Rectangle {
-                                        height: win.u * 26
-                                        color: Qt.rgba(0.05, 0.04, 0.07, 0.84)
-                                        anchors {
-                                            left: parent.left
-                                            right: parent.right
-                                            bottom: parent.bottom
-                                        }
-                                        Column {
-                                            spacing: 2
-                                            anchors {
-                                                left: parent.left
-                                                right: parent.right
-                                                verticalCenter: parent.verticalCenter
-                                                leftMargin: win.u * 5
-                                                rightMargin: win.u * 5
-                                            }
-                                            PxText {
-                                                text: scCard.title + (scCard.active ? "  ★" : "")
-                                                kind: "body"
-                                                font.bold: true
-                                                color: scCard.active ? Theme.accent : Theme.text
-                                            }
-                                            PxText {
-                                                width: parent.width
-                                                elide: Text.ElideRight
-                                                kind: "tiny"
-                                                dim: true
-                                                text: scCard.desc
-                                            }
-                                        }
-                                    }
-
-                                    MouseArea {
-                                        id: scMa
-                                        anchors.fill: parent
-                                        hoverEnabled: true
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: {
-                                            Config.wallpaper.classicRoom = true;
-                                            Config.settingsUi.skin = scCard.skinId;
-                                            WallPicker.close();
-                                        }
-                                    }
+                        PxText {
+                            width: parent.width
+                            wrapMode: Text.Wrap
+                            kind: "title"
+                            text: I18n.t("32-bit Студия", "32-bit Studio")
+                        }
+                        PxText {
+                            width: parent.width
+                            wrapMode: Text.Wrap
+                            dim: true
+                            text: I18n.t("Комната у окна на большой город. Свет в ней идёт за солнцем и погодой, а вещи нажимаются: лампа, мониторы, магнитола, кассеты, шторы, неон, кофе, блокнот, кот.", "A room at a window on a big city. Its light follows the sun and the weather, and its things can be clicked: the lamp, the monitors, the boombox, the tapes, the curtains, the neon, the coffee, the notebook, the cat.")
+                        }
+                        PxButton {
+                            maxWidth: parent.width
+                            accent: !scenesTab.on
+                            icon: scenesTab.on ? "x" : "check"
+                            text: scenesTab.on ? I18n.t("Убрать, вернуть картинку", "Take down, back to the picture") : (Config.settingsUi.skin || "classic") === "classic" ? I18n.t("Поставить", "Put it up") : I18n.t("Поставить вместе с темой Classic", "Put it up with the Classic theme")
+                            onClicked: {
+                                if (scenesTab.on) {
+                                    scenesTab.cfg.classicRoom = false;
+                                    return;
+                                }
+                                Wallpapers.enableClassicRoom();
+                                Config.settingsUi.skin = "classic";
+                                WallPicker.close();
+                            }
+                        }
+                        PxText {
+                            kind: "tiny"
+                            dim: true
+                            text: I18n.t("Время суток", "Time of day")
+                        }
+                        Flow {
+                            width: parent.width
+                            spacing: win.u * 2
+                            Repeater {
+                                model: [["auto", I18n.t("Как сейчас", "As it is now")], ["dawn", I18n.t("Рассвет", "Dawn")], ["day", I18n.t("День", "Day")], ["sunset", I18n.t("Закат", "Sunset")], ["night", I18n.t("Ночь", "Night")]]
+                                PxButton {
+                                    required property var modelData
+                                    compact: true
+                                    text: modelData[1]
+                                    checked: (scenesTab.cfg.classicRoomTime || "auto") === modelData[0]
+                                    onClicked: scenesTab.cfg.classicRoomTime = modelData[0]
                                 }
                             }
+                        }
+                        PxText {
+                            kind: "tiny"
+                            dim: true
+                            text: I18n.t("Погода за окном", "Weather outside")
+                        }
+                        Flow {
+                            width: parent.width
+                            spacing: win.u * 2
+                            Repeater {
+                                model: [["auto", I18n.t("Как сейчас", "As it is now")], ["clear", I18n.t("Ясно", "Clear")], ["cloudy", I18n.t("Облачно", "Cloudy")], ["fog", I18n.t("Туман", "Fog")], ["rain", I18n.t("Дождь", "Rain")], ["snow", I18n.t("Снег", "Snow")], ["storm", I18n.t("Гроза", "Storm")]]
+                                PxButton {
+                                    required property var modelData
+                                    compact: true
+                                    text: modelData[1]
+                                    checked: (scenesTab.cfg.classicRoomWeather || "auto") === modelData[0]
+                                    onClicked: scenesTab.cfg.classicRoomWeather = modelData[0]
+                                }
+                            }
+                        }
+                        PxButton {
+                            maxWidth: parent.width
+                            compact: true
+                            checked: !!scenesTab.cfg.classicRoomBlinds
+                            text: scenesTab.cfg.classicRoomBlinds ? I18n.t("Шторы закрыты", "Curtains closed") : I18n.t("Шторы открыты", "Curtains open")
+                            onClicked: scenesTab.cfg.classicRoomBlinds = !scenesTab.cfg.classicRoomBlinds
                         }
                     }
                 }

@@ -127,7 +127,7 @@ Variants {
             Rectangle {
                 anchors.fill: parent
                 color: "#000000"
-                opacity: Timers.focusActive ? 0.34 : 0
+                opacity: Timers.focusActive && !wallpaper.classicRoomOn ? 0.34 : 0   // the studio draws its curtains instead
                 visible: opacity > 0.005
                 Behavior on opacity {
                     NumberAnimation {
@@ -339,95 +339,13 @@ Variants {
                 }
             }
 
-            // Interactive CRT monitor hotspots for Classic Adaptive Room (mephistoos-wallpaper has mask: Region{})
-            MouseArea {
-                readonly property Item rm: wallpaper.classicRoomItem
-                visible: wallpaper.classicRoomOn && !scope.happinessHere && !DesktopWidgets.editMode && !Niri.overviewOpen && !!rm && rm.monitorOn
-                x: visible ? rm.mainCrtRect.x : 0
-                y: visible ? rm.mainCrtRect.y : 0
-                width: visible ? rm.mainCrtRect.width : 0
-                height: visible ? rm.mainCrtRect.height : 0
-                acceptedButtons: Qt.LeftButton
-                cursorShape: Qt.PointingHandCursor
-                onClicked: if (rm) rm.handleMainClick()
-            }
-            MouseArea {
-                readonly property Item rm: wallpaper.classicRoomItem
-                visible: wallpaper.classicRoomOn && !scope.happinessHere && !DesktopWidgets.editMode && !Niri.overviewOpen && !!rm && rm.monitorOn
-                x: visible ? rm.pvmCrtRect.x : 0
-                y: visible ? rm.pvmCrtRect.y : 0
-                width: visible ? rm.pvmCrtRect.width : 0
-                height: visible ? rm.pvmCrtRect.height : 0
-                acceptedButtons: Qt.LeftButton
-                cursorShape: Qt.PointingHandCursor
-                onClicked: if (rm) rm.handlePvmClick()
-            }
-            // Interactive Classic Room objects: Lamp, Cat, Desk Clock, Radio, Notebook, Curtains
-            MouseArea {
-                readonly property Item rm: wallpaper.classicRoomItem
-                visible: wallpaper.classicRoomOn && !scope.happinessHere && !DesktopWidgets.editMode && !Niri.overviewOpen && !!rm && !!rm.hasRoomProps
-                x: visible ? rm.lampRect.x : 0
-                y: visible ? rm.lampRect.y : 0
-                width: visible ? rm.lampRect.width : 0
-                height: visible ? rm.lampRect.height : 0
-                acceptedButtons: Qt.LeftButton
-                cursorShape: Qt.PointingHandCursor
-                onClicked: if (rm) rm.handleLampClick()
-            }
-            MouseArea {
-                readonly property Item rm: wallpaper.classicRoomItem
-                visible: wallpaper.classicRoomOn && !scope.happinessHere && !DesktopWidgets.editMode && !Niri.overviewOpen && !!rm && !!rm.hasRoomProps
-                x: visible ? rm.clockRect.x : 0
-                y: visible ? rm.clockRect.y : 0
-                width: visible ? rm.clockRect.width : 0
-                height: visible ? rm.clockRect.height : 0
-                acceptedButtons: Qt.LeftButton
-                cursorShape: Qt.PointingHandCursor
-                onClicked: if (rm) rm.handleClockClick()
-            }
-            MouseArea {
-                readonly property Item rm: wallpaper.classicRoomItem
-                visible: wallpaper.classicRoomOn && !scope.happinessHere && !DesktopWidgets.editMode && !Niri.overviewOpen && !!rm && !!rm.hasRoomProps
-                x: visible ? rm.radioRect.x : 0
-                y: visible ? rm.radioRect.y : 0
-                width: visible ? rm.radioRect.width : 0
-                height: visible ? rm.radioRect.height : 0
-                acceptedButtons: Qt.LeftButton
-                cursorShape: Qt.PointingHandCursor
-                onClicked: if (rm) rm.handleRadioClick()
-            }
-            MouseArea {
-                readonly property Item rm: wallpaper.classicRoomItem
-                visible: wallpaper.classicRoomOn && !scope.happinessHere && !DesktopWidgets.editMode && !Niri.overviewOpen && !!rm && !!rm.hasRoomProps
-                x: visible ? rm.notebookRect.x : 0
-                y: visible ? rm.notebookRect.y : 0
-                width: visible ? rm.notebookRect.width : 0
-                height: visible ? rm.notebookRect.height : 0
-                acceptedButtons: Qt.LeftButton
-                cursorShape: Qt.PointingHandCursor
-                onClicked: if (rm) rm.handleNotebookClick()
-            }
-            MouseArea {
-                readonly property Item rm: wallpaper.classicRoomItem
-                visible: wallpaper.classicRoomOn && !scope.happinessHere && !DesktopWidgets.editMode && !Niri.overviewOpen && !!rm && !!rm.hasRoomProps
-                x: visible ? rm.curtainLRect.x : 0
-                y: visible ? rm.curtainLRect.y : 0
-                width: visible ? rm.curtainLRect.width : 0
-                height: visible ? rm.curtainLRect.height : 0
-                acceptedButtons: Qt.LeftButton
-                cursorShape: Qt.PointingHandCursor
-                onClicked: if (rm) rm.handleCurtainsClick()
-            }
-            MouseArea {
-                readonly property Item rm: wallpaper.classicRoomItem
-                visible: wallpaper.classicRoomOn && !scope.happinessHere && !DesktopWidgets.editMode && !Niri.overviewOpen && !!rm && !!rm.hasRoomProps
-                x: visible ? rm.curtainRRect.x : 0
-                y: visible ? rm.curtainRRect.y : 0
-                width: visible ? rm.curtainRRect.width : 0
-                height: visible ? rm.curtainRRect.height : 0
-                acceptedButtons: Qt.LeftButton
-                cursorShape: Qt.PointingHandCursor
-                onClicked: if (rm) rm.handleCurtainsClick()
+            // the things in the Classic skin's live scene (widgets/ClassicStudio)
+            ClassicStudioInput {
+                anchors.fill: parent
+                screenName: win.modelData.name
+                studio: wallpaper.classicRoomItem
+                visible: !!studio && !scope.happinessHere && !DesktopWidgets.editMode && !Niri.overviewOpen
+                onPressed: win.closeDesktopPopups(false)
             }
 
             // The room only takes left presses on interactive pixels. Widgets above it,

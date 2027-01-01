@@ -1,0 +1,510 @@
+# The Classic live scene's room, built and rendered at 640x360: one render pass per light.
+#   blender -b --factory-startup -P studio.py -- <out dir> <what: room|curtain|cat> [samples]
+import bpy, math, sys, os, random
+from mathutils import Vector
+argv = sys.argv[sys.argv.index("--") + 1:]
+OUT, WHAT, SPP = argv[0], argv[1], int(argv[2]) if len(argv) > 2 else 256
+W, H = 640, 360
+F, D, CH, CY = 1230.0, 5.0, 1.6, -80.0      # px focal, camera distance, camera height, horizon row
+bpy.ops.wm.read_factory_settings(use_empty=True)
+sc = bpy.context.scene
+vl = sc.view_layers[0]
+GROUPS = ["sky", "sun", "set", "fill", "lamp", "crt", "pvm", "neon", "air", "fairy"]
+for g in GROUPS:
+    vl.lightgroups.add(name=g)
+random.seed(7)
+
+# ---------- ids: what the pointer can hit ----------
+ID = dict(none=0, lamp=1, crt=2, pvm=3, clock=4, radio=5, notes=6, mug=7, neon=8, poster=9, keys=10, air=11, cassettes=12, plant=13,
+          crtglass=20, pvmglass=21, clockglass=22, neontube=23, airglass=24, bulb=25, fairybulb=26, radioglass=27, curtain=14, cat=15)
+
+def srgb(h):
+    h = h.lstrip("#")
+    return tuple(((int(h[i:i+2], 16) / 255) ** 2.2) for i in (0, 2, 4)) + (1.0,)
+
+mats = {}
+def mat(name, col, rough=0.6, metal=0.0, spec=0.35, grain=None, emit=None, trans=0.0, strength=1.0):
+    if name in mats:
+        return mats[name]
+    m = bpy.data.materials.new(name); m.use_nodes = True
+    nt = m.node_tree; b = nt.nodes.get("Principled BSDF")
+    b.inputs["Base Color"].default_value = srgb(col)
+    b.inputs["Roughness"].default_value = rough
+    b.inputs["Metallic"].default_value = metal
+    b.inputs["Specular IOR Level"].default_value = spec
+    if emit:
+        b.inputs["Emission Color"].default_value = srgb(emit)
+        b.inputs["Emission Strength"].default_value = strength
+    if trans:
+        # cloth: a part of the light goes through
+        t = nt.nodes.new("ShaderNodeBsdfTranslucent"); t.inputs[0].default_value = srgb(col)
+        mix = nt.nodes.new("ShaderNodeMixShader"); mix.inputs[0].default_value = trans
+        nt.links.new(b.outputs[0], mix.inputs[1]); nt.links.new(t.outputs[0], mix.inputs[2])
+        nt.links.new(mix.outputs[0], nt.nodes["Material Output"].inputs[0])
+    if grain:
+        # a stepped noise: bands of a few art pixels, as a pixel artist lays wood or plaster
+        (c2, scale, detail, lo, hi) = grain
+        tc = nt.nodes.new("ShaderNodeTexCoord"); mp = nt.nodes.new("ShaderNodeMapping")
+        mp.inputs["Scale"].default_value = scale
+        n = nt.nodes.new("ShaderNodeTexNoise"); n.inputs["Scale"].default_value = 1.0; n.inputs["Detail"].default_value = detail
+        r = nt.nodes.new("ShaderNodeValToRGB"); r.color_ramp.interpolation = "CONSTANT"
+        e = r.color_ramp.elements
+        e[0].position = 0; e[0].color = srgb(col); e[1].position = lo
+        mid = [(a + b2) / 2 for a, b2 in zip(srgb(col), srgb(c2))]; e[1].color = mid
+        x = e.new(hi); x.color = srgb(c2)
+        nt.links.new(tc.outputs["Object"], mp.inputs[0]); nt.links.new(mp.outputs[0], n.inputs["Vector"])
+        nt.links.new(n.outputs[0], r.inputs[0]); nt.links.new(r.outputs[0], b.inputs["Base Color"])
+    mats[name] = m
+    return m
+
+def put(o, m, id_=0, coll=None):
+    if m is not None:
+        o.data.materials.clear(); o.data.materials.append(m)
+    o.pass_index = ID[id_] if isinstance(id_, str) else id_
+    return o
+def bevel(o, w, seg=2):
+    if w > 0:
+        b = o.modifiers.new("b", "BEVEL"); b.width = w; b.segments = seg; b.limit_method = "ANGLE"
+    return o
+def box(x, y, z, w, d, h, m, id_=0, bv=0.004, rz=0, rx=0, ry=0):
+    """centre x,y; z is the bottom"""
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(x, y, z + h / 2), rotation=(rx, ry, rz))
+    o = bpy.context.object; o.scale = (w, d, h); bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    return put(bevel(o, bv), m, id_)
+def cyl(x, y, z, r, h, m, id_=0, r2=None, seg=32, rot=(0, 0, 0), bv=0.0):
+    bpy.ops.mesh.primitive_cone_add(vertices=seg, radius1=r, radius2=r if r2 is None else r2, depth=h, location=(x, y, z + h / 2), rotation=rot)
+    o = bpy.context.object
+    for p in o.data.polygons: p.use_smooth = len(p.vertices) == 4
+    return put(bevel(o, bv), m, id_)
+def ball(x, y, z, r, m, id_=0, s=(1, 1, 1), rot=(0, 0, 0)):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=r, location=(x, y, z), rotation=rot)
+    o = bpy.context.object; o.scale = s; bpy.ops.object.shade_smooth()
+    return put(o, m, id_)
+def lathe(x, y, z, prof, m, id_=0, seg=40):
+    vs, fs = [], []
+    for r, h in prof:
+        for i in range(seg):
+            a = 2 * math.pi * i / seg; vs.append((r * math.cos(a), r * math.sin(a), h))
+    for k in range(len(prof) - 1):
+        for i in range(seg):
+            j = (i + 1) % seg; fs.append((k * seg + i, k * seg + j, (k + 1) * seg + j, (k + 1) * seg + i))
+    me = bpy.data.meshes.new("l"); me.from_pydata(vs, [], fs); me.update()
+    o = bpy.data.objects.new("l", me); sc.collection.objects.link(o); o.location = (x, y, z)
+    for p in me.polygons: p.use_smooth = True
+    return put(o, m, id_)
+def tube(pts, r, m, id_=0, cyclic=False, smooth=True):
+    c = bpy.data.curves.new("t", "CURVE"); c.dimensions = "3D"; c.bevel_depth = r; c.bevel_resolution = 3
+    s = c.splines.new("NURBS" if smooth else "POLY"); s.points.add(len(pts) - 1)
+    for p, q in zip(s.points, pts): p.co = (*q, 1)
+    s.use_cyclic_u = cyclic
+    if smooth: s.use_endpoint_u = True; s.order_u = 3
+    o = bpy.data.objects.new("t", c); sc.collection.objects.link(o)
+    return put(o, m, id_)
+def quad(vs, m, id_=0):
+    me = bpy.data.meshes.new("q"); me.from_pydata(vs, [], [tuple(range(len(vs)))]); me.update()
+    o = bpy.data.objects.new("q", me); sc.collection.objects.link(o)
+    return put(o, m, id_)
+def group(objs, loc=(0, 0, 0), rz=0.0):
+    e = bpy.data.objects.new("e", None); sc.collection.objects.link(e)
+    for o in objs:
+        o.parent = e
+    e.location = loc; e.rotation_euler = (0, 0, rz)
+    return e
+def light(kind, loc, energy, grp, col="#ffffff", size=0.1, rot=(0, 0, 0), size_y=None, angle=0.01):
+    l = bpy.data.lights.new("L", kind); l.energy = energy; l.color = srgb(col)[:3]
+    if kind == "AREA":
+        l.size = size
+        if size_y: l.shape = "RECTANGLE"; l.size_y = size_y
+    elif kind == "SUN": l.angle = angle
+    else: l.shadow_soft_size = size
+    o = bpy.data.objects.new("L", l); sc.collection.objects.link(o); o.location = loc; o.rotation_euler = rot
+    o.lightgroup = grp
+    return o
+
+# ---------- materials ----------
+WALL = mat("wall", "#8a6f86", .95, grain=("#7f6580", (9, 9, 9), 2, .47, .6))
+WOOD = mat("wood", "#9a5f3a", .5, grain=("#7c4729", (2.2, 30, 30), 3, .45, .58))
+WOODV = mat("woodv", "#925836", .5, grain=("#784428", (34, 30, 2.2), 3, .45, .58))
+DESK = mat("desk", "#a9683f", .38, spec=.5, grain=("#874d2d", (1.6, 26, 26), 4, .44, .57))
+DARKW = mat("darkw", "#5d3423", .55)
+BEIGE = mat("beige", "#cdbfa4", .55); BEIGE2 = mat("beige2", "#a4947c", .6)
+GREY = mat("grey", "#5f6275", .5); GREY2 = mat("grey2", "#3e4052", .55); BLACK = mat("black", "#1d1a26", .45)
+GLASS = mat("glass", "#12141d", .18, spec=.6)
+BRASS = mat("brass", "#d8a24a", .28, metal=.85)
+GREEN = mat("green", "#1f8a5c", .22, spec=.7); SHADE = mat("shade", "#2aa06a", .25, spec=.7, trans=.3)
+CREAM = mat("cream", "#efe4cc", .6); PAPER = mat("paper", "#f3ead4", .8); INK = mat("ink", "#5b5f86", .8)
+TERRA = mat("terra", "#b9603f", .8); LEAF = mat("leaf", "#4f9a55", .6); LEAF2 = mat("leaf2", "#2f7350", .6)
+COFFEE = mat("coffee", "#3a1f16", .25)
+RED = mat("red", "#c2453f", .5); BLUE = mat("blue", "#3f6ea8", .5); MUST = mat("must", "#d9a441", .55); TEAL = mat("teal", "#2f8c8c", .55); PLUM = mat("plum", "#7a4a86", .55); PINK = mat("pink", "#e07a9a", .55)
+
+def emitm(name, col, s): return mat(name, "#000000", emit=col, strength=s)
+
+ROOM = []
+def room():
+    # ----- shell: a closed box with a hole for the window -----
+    y = 1.0; wx0, wx1, wz0, wz1 = -.84, .84, .26, 1.13
+    box(-2.0 + (wx0 - -2.0) / 2, y + .06, -1.2, wx0 + 2.0, .12, 3.6, WALL, bv=0)
+    box(wx1 + (2.0 - wx1) / 2, y + .06, -1.2, 2.0 - wx1, .12, 3.6, WALL, bv=0)
+    box(0, y + .06, -1.2, wx1 - wx0, .12, wz0 + 1.2, WALL, bv=0)
+    box(0, y + .06, wz1, wx1 - wx0, .12, 2.4 - wz1, WALL, bv=0)
+    box(-2.05, -2, -1.2, .1, 6.2, 3.6, WALL, bv=0); box(2.05, -2, -1.2, .1, 6.2, 3.6, WALL, bv=0)
+    c = box(0, -2, 2.4, 4.2, 6.2, .1, WALL, bv=0); f = box(0, -2, -1.3, 4.2, 6.2, .1, DARKW, bv=0)
+    k = box(0, -5.15, -1.2, 4.2, .1, 3.6, WALL, bv=0); k.visible_camera = False
+    # ----- window: casing, sill, a fixed middle light and two side sashes -----
+    cw = .07
+    box(0, y - .01, wz1, wx1 - wx0 + cw * 2 + .04, .06, .085, WOOD); box(0, y - .02, wz1 + .085, wx1 - wx0 + cw * 2 + .1, .09, .022, WOOD)
+    for s in (-1, 1): box(s * (wx1 + cw / 2), y - .01, wz0, cw, .05, wz1 - wz0, WOODV)
+    box(0, y - .085, wz0 - .035, wx1 - wx0 + cw * 2 + .12, .25, .035, WOOD, bv=.006); box(0, y - .01, wz0 - .1, wx1 - wx0 + cw * 2, .04, .065, WOOD)
+    fr = .034
+    def frame(x0, x1, z0, z1, yy, bars=()):
+        box((x0 + x1) / 2, yy, z0, x1 - x0, .04, fr, WOOD, bv=.005); box((x0 + x1) / 2, yy, z1 - fr, x1 - x0, .04, fr, WOOD, bv=.005)
+        for xx in (x0 + fr / 2, x1 - fr / 2): box(xx, yy, z0, fr, .04, z1 - z0, WOODV, bv=.005)
+        for b in bars:
+            if b[0] == "h": box((x0 + x1) / 2, yy, b[1] - .009, x1 - x0 - fr, .024, .018, WOOD, bv=.003)
+            else: box(b[1], yy, z0, .018, .024, z1 - z0, WOODV, bv=.003)
+    mx = .43
+    frame(wx0, -mx, wz0, wz1, y + .03, (("h", .84), ("v", -(mx + wx1) / 2)))
+    frame(mx, wx1, wz0, wz1, y + .03, (("h", .84), ("v", (mx + wx1) / 2)))
+    frame(-mx, mx, wz0, wz1, y + .03, (("h", .84),))
+    for s in (-1, 1): box(s * mx, y + .01, wz0, .05, .07, wz1 - wz0, WOODV, bv=.006)
+    # curtain rod
+    cyl(0, y - .13, 1.155 - .0, .011, 2.2, BRASS, rot=(0, math.pi / 2, 0)).location = (0, y - .13, 1.168)
+    for s in (-1, 1): ball(s * 1.11, y - .13, 1.168, .022, BRASS); box(s * 1.04, y - .06, 1.155, .016, .14, .02, BRASS)
+    # fairy lights along the casing
+    n = 15; pts = []
+    for i in range(61):
+        u = i / 60 * 4; a = u % 1
+        pts.append((-.9 + 1.8 * i / 60, y - .065, 1.115 - .045 * 4 * a * (1 - a)))
+    tube(pts, .0022, BLACK, smooth=False)
+    for i in range(n):
+        p = pts[int((i + .5) / n * 60)]
+        b = ball(p[0], p[1], p[2] - .014, .0095, emitm("fairy%d" % (i % 3), ["#ffcf7a", "#ff9d7a", "#ffe2a8"][i % 3], 9), "fairybulb"); b.lightgroup = "fairy"
+
+    # ----- desk -----
+    box(0, .2, -.05, 3.3, 1.14, .05, DESK, bv=.008)
+    box(0, -.345, -.42, 3.2, .03, .37, WOOD, bv=.004)
+    for x in (-.95, .0, .95):
+        box(x, -.365, -.3, .84, .012, .21, WOOD, bv=.006); cyl(x, -.38, -.2, .016, .02, BRASS, rot=(math.pi / 2, 0, 0))
+
+    # ----- lamp: a banker's -----
+    lx, ly = -.74, .30
+    lathe(lx, ly, 0, [(.0, .0), (.098, .0), (.1, .012), (.082, .022), (.05, .03), (.03, .045), (.018, .07), (.016, .12), (.026, .14), (.016, .16), (.012, .2), (.012, .38), (.02, .395), (.012, .41), (0, .415)], BRASS, "lamp")
+    arm = [(lx, ly, .38), (lx, ly - .01, .43), (lx + .0, ly - .05, .455), (lx, ly - .07, .445)]
+    tube(arm, .008, BRASS, "lamp")
+    # the shade: a half barrel, open below
+    L, R = .17, .082; vs = []; fs = []; n = 20
+    for xx, sc_ in ((-L, .78), (-L * .93, .93), (-L * .8, 1), (L * .8, 1), (L * .93, .93), (L, .78)):
+        for i in range(n + 1):
+            a = math.radians(-8 + 196 * i / n); vs.append((xx, math.cos(a) * R * sc_, math.sin(a) * R * sc_ * .95))
+    for k in range(5):
+        for i in range(n): a = k * (n + 1) + i; fs.append((a, a + 1, a + n + 2, a + n + 1))
+    me = bpy.data.meshes.new("shade"); me.from_pydata(vs, [], fs); me.update()
+    o = bpy.data.objects.new("shade", me); sc.collection.objects.link(o); o.location = (lx, ly - .07, .44)
+    for p in me.polygons: p.use_smooth = True
+    so = o.modifiers.new("s", "SOLIDIFY"); so.thickness = .006; put(o, SHADE, "lamp")
+    for s in (-1, 1): box(lx + s * (L - .002), ly - .07, .435, .008, .12, .012, BRASS, "lamp", bv=.002)
+    b = cyl(lx, ly - .07, .445, .014, .22, emitm("bulb", "#ffd79a", 14), "bulb", rot=(0, math.pi / 2, 0)); b.location.z = .452; b.lightgroup = "lamp"
+    light("AREA", (lx, ly - .07, .436), 2.6, "lamp", "#ffc983", .24, (0, 0, 0), .09)
+    light("POINT", (lx, ly - .075, .47), .5, "lamp", "#ffc983", .03)
+    tube([(lx + .1, ly - .1, .44), (lx + .1, ly - .1, .36)], .0024, BRASS, "lamp", smooth=False); ball(lx + .1, ly - .1, .352, .008, BRASS, "lamp")
+
+    # ----- the big monitor -----
+    cx, cy = .40, .30
+    box(cx, cy + .02, 0, .30, .26, .035, BEIGE2, "crt", bv=.012)
+    cyl(cx, cy + .02, .03, .09, .04, BEIGE2, "crt", r2=.07)
+    box(cx, cy, .07, .54, .09, .46, BEIGE, "crt", bv=.018)
+    o = box(cx, cy + .2, .09, .49, .32, .41, BEIGE, "crt", bv=.05)
+    # a recess around the glass
+    fw, fh, fz = .462, .352, .135
+    yy = cy - .047
+    def bez(x0, x1, z0, z1, d, mm, idn):
+        a = [(x0, yy, z0), (x1, yy, z0), (x1, yy, z1), (x0, yy, z1)]; i = [(x0 + d, yy + .022, z0 + d), (x1 - d, yy + .022, z0 + d), (x1 - d, yy + .022, z1 - d), (x0 + d, yy + .022, z1 - d)]
+        for k in range(4): quad([a[k], a[(k + 1) % 4], i[(k + 1) % 4], i[k]], mm, idn)
+    box(cx, cy - .045, fz - .006, fw + .012, .006, fh + .012, GREY, "crt", bv=.006)
+    g = box(cx, cy - .05, fz + .006, fw - .012, .006, fh - .012, emitm("crtg", "#9fe8c4", 1.0), "crtglass", bv=0); g.lightgroup = "crt"
+    light("AREA", (cx, cy - .06, fz + fh / 2), 1.5, "crt", "#ffffff", .4, (math.pi / 2, 0, 0), .3).data.spread = math.radians(170)
+    for i in range(5): box(cx + .08 + i * .022, cy - .047, .096, .013, .006, .008, BEIGE2, "crt", bv=.001)
+    cyl(cx + .225, cy - .05, .1, .012, .01, GREY, "crt", rot=(math.pi / 2, 0, 0)).location.z = .1
+    box(cx - .2, cy - .047, .094, .075, .004, .012, GREY2, "crt", bv=.001)
+    # a sticky note and a little duck on top
+    box(cx - .2, cy - .052, .42 + .075, .0, .0, .0, MUST, "crt", bv=0)
+    # ----- the studio monitor (PVM) -----
+    px, py = .985, .30
+    box(px, py + .12, .012, .41, .34, .36, GREY, "pvm", bv=.012)
+    box(px, py - .05, .012, .42, .03, .365, GREY2, "pvm", bv=.008)
+    for s in (-1, 1): box(px + s * .15, py + .05, 0, .05, .2, .014, BLACK, "pvm")
+    box(px, py - .066, .105, .342, .006, .258, BLACK, "pvm", bv=.006)
+    g = box(px, py - .071, .114, .322, .006, .24, emitm("pvmg", "#ffd9a8", 1.0), "pvmglass", bv=0); g.lightgroup = "pvm"
+    light("AREA", (px, py - .08, .23), .8, "pvm", "#ffffff", .3, (math.pi / 2, 0, 0), .22).data.spread = math.radians(170)
+    for i in range(6): cyl(px - .15 + i * .038, py - .068, .055, .0115, .012, BEIGE2 if i < 4 else RED, "pvm", rot=(math.pi / 2, 0, 0)).location.z = .062
+    for i in range(3): box(px + .09 + i * .032, py - .067, .052, .022, .008, .016, BEIGE, "pvm", bv=.002)
+    tube([(px - .1, py + .1, .37), (px - .1, py + .1, .4), (px + .1, py + .1, .4), (px + .1, py + .1, .37)], .008, BLACK, "pvm", smooth=False)
+    # the ON AIR box on top of it
+    box(px + .03, py + .06, .372, .25, .075, .012, BLACK, "air"); box(px + .03, py + .06, .382, .24, .065, .088, GREY2, "air", bv=.006)
+    g = box(px + .03, py + .024, .392, .216, .006, .068, emitm("airg", "#ff5a4a", 2.2), "airglass", bv=0); g.lightgroup = "air"
+    light("AREA", (px + .03, py + .01, .426), .35, "air", "#ff4a3a", .2, (math.pi / 2, 0, 0), .06)
+
+    # ----- desk clock -----
+    kx, ky = -.13, .22
+    box(kx, ky, .008, .27, .1, .118, WOODV, "clock", bv=.014)
+    for s in (-1, 1): box(kx + s * .09, ky, 0, .03, .07, .012, BLACK, "clock")
+    box(kx, ky - .051, .024, .236, .006, .084, BLACK, "clock", bv=.004)
+    g = box(kx, ky - .056, .03, .224, .004, .072, GLASS, "clockglass", bv=0)
+    for i in range(3): box(kx - .05 + i * .05, ky, .124, .028, .03, .008, BRASS, "clock", bv=.002)
+
+    # ----- keyboard, mouse -----
+    kbx, kby = .36, -.10
+    box(kbx, kby, 0, .46, .165, .016, BEIGE2, "keys", bv=.006, rx=math.radians(3))
+    KA, KB = mat("ka", "#ded2b8", .5), mat("kb", "#8f86a0", .5)
+    for r in range(5):
+        xs = -.215; row = [1] * 15
+        if r == 4: row = [1.3, 1.2, 1.2, 6.2, 1.2, 1.2, 1.4, 1.3]
+        if r == 2: row = [1.6] + [1] * 11 + [2.4]
+        tot = sum(row); u = .43 / tot
+        for i, w_ in enumerate(row):
+            ww = w_ * u; sp = (i == 0 or i >= len(row) - 1 or (r == 4 and w_ < 5) or w_ > 1.3 and w_ < 5)
+            mm = KB if sp else KA
+            if r == 0 and i == 0: mm = RED
+            box(kbx + xs + ww / 2, kby + .062 - r * .031, .016 + (4 - r) * .0024, ww - .005, .025, .011, mm, "keys", bv=.0025)
+            xs += ww
+    tube([(kbx + .05, kby + .08, .012), (kbx + .05, .12, .006), (kbx + .1, .2, .006)], .0035, GREY2)
+    box(.77, -.09, 0, .2, .175, .005, mat("pad", "#4a3f72", .9), 0, bv=.002, rz=-.05)
+    ball(.77, -.085, .012, .032, BEIGE, 0, (1, 1.5, .62)); box(.77, -.118, .022, .003, .04, .006, GREY, 0, bv=0)
+    tube([(.77, -.04, .012), (.80, .04, .006), (.74, .12, .006), (.66, .18, .006)], .003, GREY2)
+
+    # ----- mug on a coaster -----
+    mx_, my = -.42, .02
+    cyl(mx_, my, 0, .062, .006, mat("cork", "#b98a5a", .9), "mug")
+    lathe(mx_, my, .006, [(0, 0), (.036, 0), (.042, .006), (.045, .05), (.045, .098), (.041, .1), (.040, .094), (.040, .05), (.03, .012), (0, .01)], mat("mug", "#e9dcc6", .35), "mug")
+    cyl(mx_, my, .09, .0405, .003, COFFEE, "mug")
+    lathe(mx_, my, .03, [(.0456, 0), (.0462, .004), (.0462, .016), (.0456, .02)], PINK, "mug")
+    tube([(mx_ + .043, my, .088), (mx_ + .078, my, .088), (mx_ + .08, my, .05), (mx_ + .064, my, .03), (mx_ + .041, my, .03)], .007, mats["mug"], "mug")
+
+    # ----- notebook and pen -----
+    nx, ny = -.84, -.11
+    o = [box(nx - .077, ny, .0, .15, .2, .012, PLUM, "notes", bv=.003), box(nx + .077, ny, .0, .15, .2, .012, PLUM, "notes", bv=.003),
+         box(nx - .074, ny, .010, .138, .186, .010, PAPER, "notes", bv=.003), box(nx + .074, ny, .010, .138, .186, .010, PAPER, "notes", bv=.003)]
+    for i in range(6):
+        w_ = [.1, .085, .104, .07, .096, .05][i]
+        o.append(box(nx - .125 + w_ / 2, ny + .062 - i * .024, .0202, w_, .0045, .0006, INK, "notes", bv=0))
+    for i in range(4):
+        o.append(box(nx + .025, ny + .06 - i * .034, .0202, .014, .016, .0006, INK, "notes", bv=0)); w_ = [.07, .05, .08, .06][i]
+        o.append(box(nx + .045 + w_ / 2, ny + .06 - i * .034, .0202, w_, .0045, .0006, INK, "notes", bv=0))
+    o.append(cyl(nx + .075, ny - .055, .026, .005, .15, RED, "notes", rot=(math.pi / 2, 0, .6))); o[-1].location.z = .027
+    for q in o: q.location.x -= nx; q.location.y -= ny
+    group(o, (nx, ny, 0), .12)
+
+    # ----- cassettes, floppy, pencils -----
+    def cassette(x, y_, z, rz, c): 
+        o = [box(0, 0, 0, .104, .066, .013, BLACK, "cassettes", bv=.002), box(0, .004, .013, .088, .04, .001, c, "cassettes", bv=0), box(0, .004, .0136, .046, .014, .001, GREY2, "cassettes", bv=0),
+             cyl(-.016, .004, .0142, .006, .001, CREAM, "cassettes"), cyl(.016, .004, .0142, .006, .001, CREAM, "cassettes")]
+        group(o, (x, y_, z), rz)
+    cassette(-.56, -.14, 0, .3, MUST); cassette(-.545, -.125, .014, -.15, PINK); cassette(-.33, -.17, 0, -.35, TEAL)
+    def floppy(x, y_, z, rz, c):
+        o = [box(0, 0, 0, .09, .092, .004, c, 0, bv=.001), box(0, -.018, .004, .066, .046, .0008, CREAM, 0, bv=0), box(.008, .034, .004, .04, .024, .0012, mat("steel", "#b9bccb", .3, metal=.6), 0, bv=0)]
+        group(o, (x, y_, z), rz)
+    floppy(-.14, -.12, 0, .25, BLUE); floppy(-.1, -.1, .004, -.2, GREY2)
+    jx, jy = -1.14, .24
+    lathe(jx, jy, 0, [(0, 0), (.045, 0), (.05, .01), (.05, .12), (.045, .12), (.045, .02), (0, .02)], TEAL)
+    for i, (dx, dy, a, c) in enumerate([(-.02, 0, -.14, MUST), (.01, .012, .06, RED), (.022, -.01, .2, CREAM), (-.005, -.018, -.03, BLUE), (.0, .02, .12, PINK)]):
+        cyl(jx + dx, jy + dy, .03, .006, .19 + .015 * (i % 3), c, rot=(0, a, 0))
+    # tapes at the right
+    for i, c in enumerate([RED, CREAM, TEAL]):
+        box(1.125 + [.0, .012, -.008][i], -.13, i * .03, .2, .115, .028, BLACK, 0, bv=.003, rz=[.05, -.04, .1][i]); q = box(1.125 + [.0, .012, -.008][i], -.13, i * .03 + .005, .15, .1185, .018, c, 0, bv=0, rz=[.05, -.04, .1][i])
+
+    # ----- shelves, left wall part -----
+    sx = -1.345
+    for z in (.33, .74):
+        box(sx, .87, z, .50, .25, .025, WOOD, bv=.005)
+        for s in (-.17, .17): box(sx + s, .9, z - .07, .018, .16, .07, BRASS, bv=.003)
+    # radio: a boombox on the lower shelf
+    rx_, ry_, rz_ = -1.31, .83, .355
+    box(rx_, ry_, rz_, .42, .13, .21, mat("boom", "#b8434a", .4), "radio", bv=.014)
+    box(rx_, ry_ - .064, rz_ + .15, .385, .006, .042, GREY2, "radio", bv=.002)
+    g = box(rx_ - .06, ry_ - .068, rz_ + .156, .23, .004, .03, GLASS, "radioglass", bv=0)
+    for i in range(3): cyl(rx_ + .09 + i * .032, ry_ - .07, rz_ + .17, .0105, .012, CREAM, "radio", rot=(math.pi / 2, 0, 0)).location.z = rz_ + .171
+    for s in (-1, 1):
+        cyl(rx_ + s * .145, ry_ - .064, 0, .061, .01, GREY2, "radio", rot=(math.pi / 2, 0, 0)).location.z = rz_ + .078
+        cyl(rx_ + s * .145, ry_ - .069, 0, .051, .006, BLACK, "radio", rot=(math.pi / 2, 0, 0)).location.z = rz_ + .078
+        cyl(rx_ + s * .145, ry_ - .074, 0, .02, .008, mat("cone", "#8c8fa5", .35, metal=.4), "radio", rot=(math.pi / 2, 0, 0)).location.z = rz_ + .078
+    box(rx_, ry_ - .066, rz_ + .034, .146, .006, .094, GREY2, "radio", bv=.004)
+    box(rx_, ry_ - .070, rz_ + .05, .118, .005, .066, GLASS, "radioglass", bv=.002)
+    for i in range(5): box(rx_ - .058 + i * .029, ry_ - .07, rz_ + .012, .023, .012, .014, CREAM if i != 2 else MUST, "radio", bv=.002)
+    tube([(rx_ - .2, ry_, rz_ + .2), (rx_ - .2, ry_, rz_ + .262), (rx_ + .2, ry_, rz_ + .262), (rx_ + .2, ry_, rz_ + .2)], .009, GREY2, "radio", smooth=False)
+    cyl(0, 0, 0, .0028, .3, mat("steel", "#b9bccb", .3, metal=.6), "radio", rot=(0, .9, 0)).location = (rx_ + .05, ry_ + .03, rz_ + .31)
+    # books and a cactus on the upper one
+    bx = -1.60
+    for i, (w_, h_, c) in enumerate([(.036, .2, TEAL), (.028, .175, MUST), (.042, .215, PLUM), (.03, .19, RED), (.034, .2, BLUE), (.026, .165, CREAM)]):
+        q = box(bx + w_ / 2, .86, .765, w_ - .002, .15, h_, c, bv=.004)
+        box(bx + w_ / 2, .784, .765 + h_ * .7, w_ - .004, .002, .012, BRASS, bv=0); box(bx + w_ / 2, .784, .765 + h_ * .2, w_ - .004, .002, .006, BRASS, bv=0)
+        bx += w_
+    box(bx + .034, .86, .765, .03, .15, .2, GREEN, bv=.004, ry=-.2).location.x = bx + .036
+    lathe(-1.30, .84, .765, [(0, 0), (.04, 0), (.055, .075), (.06, .078), (.06, .095), (.05, .095), (.048, .08), (0, .078)], TERRA, "plant")
+    ball(-1.30, .84, .9, .042, LEAF, "plant", (1, 1, 1.6)); 
+    for s, z_, l_ in ((-1, .9, .05), (1, .925, .045)):
+        tube([(-1.30 + s * .03, .84, z_), (-1.30 + s * .075, .84, z_), (-1.30 + s * .078, .84, z_ + l_)], .015, LEAF, "plant")
+    ball(-1.30, .835, .972, .013, PINK, "plant")
+    for i in range(9): ball(-1.30 + .036 * math.cos(i * 2.4) * .9, .84 - .03, .855 + i * .011, .0026, CREAM, "plant")
+    # a photo on the same shelf
+    box(-1.165, .86, .765, .13, .016, .16, DARKW, "poster", bv=.004, rx=-.12)
+    box(-1.165, .848, .778, .108, .004, .134, TEAL, "poster", bv=0, rx=-.12); 
+    ball(-1.185, .842, .875, .014, MUST, "poster", (1, .1, 1)); ball(-1.145, .842, .80, .03, LEAF2, "poster", (1, .05, .8)); ball(-1.185, .841, .795, .03, LEAF, "poster", (1, .05, .7))
+
+    # ----- right wall: neon, poster -----
+    hx, hz, hs = 1.30, .915, .135
+    pts = []
+    for i in range(40):
+        t = 2 * math.pi * i / 40
+        pts.append((hx + hs * 1.05 * (16 * math.sin(t) ** 3) / 17, .955, hz + hs * (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)) / 17))
+    nm = emitm("neonp", "#ff5fa2", 5); q = tube(pts, .0085, nm, "neontube", cyclic=True); q.lightgroup = "neon"
+    for s in (-1, 1):
+        q = tube([(hx + s * .045, .955, hz + .10), (hx + s * .075, .955, hz + .15), (hx + s * .125, .955, hz + .165), (hx + s * .15, .955, hz + .215)], .0075, emitm("neonv", "#b07bff", 5), "neontube"); q.lightgroup = "neon"
+        q = tube([(hx + s * .15, .955, hz + .215), (hx + s * .155, .955, hz + .15), (hx + s * .115, .955, hz + .105)], .0075, mats["neonv"], "neontube"); q.lightgroup = "neon"
+    q = tube([(hx + .0, .955, hz - .135), (hx + .03, .955, hz - .19), (hx + .1, .955, hz - .185), (hx + .15, .955, hz - .13)], .0075, mats["neonv"], "neontube"); q.lightgroup = "neon"
+    q = tube([(hx + .135, .955, hz - .15), (hx + .155, .955, hz - .115), (hx + .178, .955, hz - .14), (hx + .135, .955, hz - .15)], .006, mats["neonv"], "neontube", smooth=False); q.lightgroup = "neon"
+    bx_ = box(hx, .985, hz - .225, .42, .016, .48, mat("back", "#3a2b47", .6), "neon", bv=.01)
+    tube([(hx - .2, .975, hz - .22), (hx - .2, .975, .1)], .004, BLACK, smooth=False)
+    light("AREA", (hx, .93, hz), 1.5, "neon", "#ff5fa8", .3, (math.pi / 2, 0, 0), .3); light("POINT", (hx, .94, hz), .25, "neon", "#c86bff", .08)
+    # socket, and a strip of photos under the sign
+    for i, c in enumerate([TEAL, MUST, PLUM]):
+        x_ = 1.16 + i * .13; z_ = .5 + .02 * (i % 2)
+        box(x_, .99, z_, .095, .006, .11, CREAM, "poster", bv=.001, ry=[.05, -.04, .03][i]); box(x_, .985, z_ + .026, .078, .004, .072, c, "poster", bv=0, ry=[.05, -.04, .03][i])
+        ball(x_, .984, z_ + .104, .006, RED, "poster")
+
+    # ----- a trailing plant, top right on the sill -----
+    lathe(.66, .9, .26, [(0, 0), (.045, 0), (.06, .09), (.064, .092), (.064, .105), (.055, .105), (.05, .09), (0, .088)], mat("pot", "#d8cdbb", .6), "plant")
+    random.seed(3)
+    for i in range(34):
+        a = random.uniform(0, 2 * math.pi); r = random.uniform(.0, .055); h_ = random.uniform(.1, .24)
+        x_, y_ = .66 + math.cos(a) * (r + .05 * h_ * 4), .89 + math.sin(a) * r * .6
+        q = ball(x_, y_, .26 + h_, .021, LEAF if i % 3 else LEAF2, "plant", (1, .35, .62), (random.uniform(-.4, .4), random.uniform(-.7, .7), a))
+        tube([(.66, .9, .35), ((.66 + x_) / 2, y_, .26 + h_ * .8), (x_, y_, .26 + h_)], .0022, LEAF2, "plant")
+
+CURT = mat("curt", "#3f6d96", .9, trans=.4)
+def curtain(t):
+    """t 0 open (tied back) .. 1 closed"""
+    for s in (-1, 1):
+        nu, nv = 150, 46; vs = []; fs = []
+        ox = 1.07; inner_top = .80 * (1 - t) - .004 * t; 
+        for j in range(nv + 1):
+            v = j / nv; z = 1.158 - v * .93
+            tie = (1 - t) ** 3 * math.exp(-((v - .62) / .20) ** 2)
+            # gathered at the tie, and hanging a little slack above it
+            inner = inner_top + (1 - t) * (.16 * v ** 1.2 * (1 if v < .62 else 1 - (v - .62) * 1.3)) 
+            inner = inner * (1 - tie) + (ox - .1) * tie
+            outer = ox - .0 * v
+            for i in range(nu + 1):
+                u = i / nu
+                x = outer + (inner - outer) * u
+                amp = (.014 + .016 * (1 - t)) * (1 - .55 * tie) * (.7 + .5 * v)
+                ph = u * 2 * math.pi * 9 + .5 * math.sin(v * 3 + s)
+                y = .87 - .02 * tie + amp * math.sin(ph) + .004 * math.sin(ph * 2.3 + v * 5)
+                vs.append((s * x, y, z + .004 * math.sin(ph)))
+        for j in range(nv):
+            for i in range(nu):
+                a = j * (nu + 1) + i; fs.append((a, a + 1, a + nu + 2, a + nu + 1))
+        me = bpy.data.meshes.new("c"); me.from_pydata(vs, [], fs); me.update()
+        for p in me.polygons: p.use_smooth = True
+        o = bpy.data.objects.new("c", me); sc.collection.objects.link(o); put(o, CURT, "curtain")
+        # hem, rings, the tie
+        for k in range(10):
+            x = ox + (inner_top - ox) * (k + .25) / 9.5
+            bpy.ops.mesh.primitive_torus_add(major_radius=.016, minor_radius=.003, location=(s * x, .87, 1.166), rotation=(0, math.pi / 2, .2)); put(bpy.context.object, BRASS, "curtain")
+        if t < .05:
+            z = 1.158 - .62 * .93
+            tube([(s * (ox + .012), .9, z + .02), (s * (ox - .03), .82, z), (s * (ox - .1), .825, z - .004), (s * (ox - .115), .87, z + .01)], .011, MUST, "curtain")
+
+FUR, FUR2, BELLY = mat("fur", "#85709c", .95, spec=.1), mat("fur2", "#55436c", .95, spec=.1), mat("belly", "#d9c6d6", .95, spec=.1)
+def cat(pose):
+    X, Y, Z = -.25, .865, .262
+    br = {"s0": 0.0, "s1": .5, "s2": 1.0}.get(pose, .3); awake = pose[0] == "a"
+    def e(x, y, z, r, s, m=FUR, rot=(0, 0, 0)):
+        return ball(X + x, Y + y, Z + z, r, m, "cat", s, rot)
+    def merge(ob, m, it=10):
+        bpy.ops.object.select_all(action="DESELECT")
+        for q in ob: q.select_set(True)
+        bpy.context.view_layer.objects.active = ob[0]; bpy.ops.object.join(); b = bpy.context.object
+        bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+        r = b.modifiers.new("r", "REMESH"); r.mode = "VOXEL"; r.voxel_size = .005; r.use_smooth_shade = True
+        sm = b.modifiers.new("s", "SMOOTH"); sm.iterations = it; sm.factor = .6
+        return put(b, m, "cat")
+    g = 1 + .035 * br
+    if awake:
+        # sitting up, the tail hanging round its paws
+        merge([e(.03, .0, .075, .088, (1.05, .8, .86)), e(.0, -.005, .135, .066, (.95, .8, 1.15)), e(-.015, -.01, .19, .046, (1, .8, 1.1)), e(.07, -.01, .05, .062, (1, .9, .8))], FUR, 16)
+        e(-.022, -.05, .135, .04, (.85, .45, 1.55), BELLY)
+        for dx in (-.045, .0): e(dx, -.05, .045, .019, (.95, 1, 2.3), FUR); e(dx, -.066, .014, .02, (1.05, 1.15, .65), BELLY)
+        for z_, w_ in ((.1, .92), (.13, .84), (.07, .9)): e(.075, -.018, z_ - .012, .034, (.95, 1.15, .17), FUR2, (0, .5, 0))
+        hx, hy, hz = -.022, -.035, .255
+    else:
+        # a loaf, the nose on its paws
+        merge([e(.05, 0, .068 * g, .088, (1.28, .78, .76 * g)), e(-.03, 0, .06, .07, (1.2, .82, .84)), e(.12, .0, .058 * g, .066, (1, .86, .86 * g))], FUR, 18)
+        for x in (.02, .065, .11, .15): e(x, -.012, .085 * g - (x - .06) ** 2 * 3.2, .058, (.14, 1.0, .9), FUR2, (0, .2 + (x - .06) * 3, 0))
+        for dx in (-.125, -.075): e(dx, -.066, .014, .02, (1.3, 1.1, .68), BELLY)
+        hx, hy, hz = -.098, -.032, .07 + .002 * br
+    R = .064
+    merge([e(hx, hy, hz, R, (1.1, .9, .88)), e(hx - .026, hy - .012, hz - .016, .03, (1, 1, .8)), e(hx + .026, hy - .012, hz - .016, .03, (1, 1, .8))], FUR, 5)
+    for s in (-1, 1):
+        cyl(X + hx + s * .041, Y + hy, Z + hz + .032, .027, .052, FUR, "cat", r2=.003, seg=14, rot=(0, s * .3, 0)); cyl(X + hx + s * .041, Y + hy - .012, Z + hz + .034, .0155, .036, PINK, "cat", r2=.002, seg=10, rot=(.1, s * .3, 0))
+        e(hx + s * .012, hy - .05, hz - .021, .0185, (1, .7, .72), BELLY)
+    e(hx, hy - .064, hz - .012, .0066, (1.2, .6, .8), PINK)
+    for dx in (-.016, 0, .016): e(hx + dx, hy - .028, hz + .042, .014, (.28, 1.1, 1), FUR2)
+    for s in (-1, 1):
+        ex, ez = hx + s * .0285, hz + .006
+        if awake and pose != "a1":
+            e(ex, hy - .051, ez, .0158, (1, .5, 1.0), mat("eye", "#d8e86a", .3, emit="#d8e86a", strength=.3)); e(ex, hy - .0585, ez, .0078, (.72, .5, 1.5), BLACK)
+        else:
+            tube([(X + ex - .0145, Y + hy - .0585, Z + ez + .002), (X + ex, Y + hy - .061, Z + ez - .006), (X + ex + .0145, Y + hy - .0585, Z + ez + .002)], .003, BLACK, "cat", smooth=False)
+    if awake:
+        k = {"a0": 0, "a1": .0, "a2": 1}[pose]
+        tube([(X + .12, Y - .01, Z + .03), (X + .19, Y - .05, Z + .018), (X + .235, Y - .07, Z + .02 + .02 * k), (X + .255, Y - .07, Z + .035 + .06 * k)], .0145, FUR2, "cat")
+    else: tube([(X + .18, Y - .01, Z + .03), (X + .215, Y - .05, Z + .018), (X + .12, Y - .088, Z + .016), (X + .0, Y - .092, Z + .018)], .0155, FUR2, "cat"); e(.002, -.092, .018, .0155, (1.3, 1, 1), FUR2)
+
+def hold(objs):
+    for o in objs: o.is_holdout = True
+
+# ---------- lights ----------
+w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True
+w.node_tree.nodes["Background"].inputs[0].default_value = (1, 1, 1, 1); w.node_tree.nodes["Background"].inputs[1].default_value = 2.2
+w.lightgroup = "sky"
+def sunrot(az, el):  # az: 0 = straight from the window, + from the right; el up
+    v = Vector((math.sin(az) * math.cos(el), math.cos(az) * math.cos(el), math.sin(el)))
+    return v.to_track_quat("Z", "Y").to_euler()
+light("SUN", (0, 0, 3), 5.5, "sun", "#ffffff", rot=sunrot(math.radians(-32), math.radians(33)))
+light("SUN", (0, 0, 3), 5.5, "set", "#ffffff", rot=sunrot(math.radians(38), math.radians(13)))
+light("AREA", (-.9, -3.4, 2.1), 105, "fill", "#ffffff", 1.5, (math.radians(60), 0, math.radians(-16)), 1.0)
+
+room(); base = list(sc.objects)
+# ---------- camera: level, the lens shifted down, so uprights stay upright and flats stay square ----------
+cam = bpy.data.cameras.new("c"); co = bpy.data.objects.new("c", cam); sc.collection.objects.link(co); sc.camera = co
+co.location = (0, -D, CH); co.rotation_euler = (math.pi / 2, 0, 0); cam.sensor_width = 36; cam.lens = F * 36 / W
+cam.shift_y = -(H / 2 - CY) / W; cam.clip_start = .1
+
+r = sc.render; r.engine = "CYCLES"; r.resolution_x, r.resolution_y = W, H; r.film_transparent = True
+p = bpy.context.preferences.addons["cycles"].preferences; p.compute_device_type = "OPTIX"; p.get_devices()
+for d in p.devices: d.use = d.type == "OPTIX"
+c = sc.cycles; c.device = "GPU"; c.samples = SPP; c.use_denoising = False; c.pixel_filter_type = "BOX"; c.filter_width = .01; c.max_bounces = 7; c.sample_clamp_indirect = 3; c.use_adaptive_sampling = False
+c.film_transparent_glass = False
+vl.use_pass_object_index = True; vl.use_pass_normal = True; vl.use_pass_z = True; vl.use_pass_diffuse_color = True
+sc.view_settings.view_transform = "Raw"
+im = r.image_settings
+try: im.media_type = "MULTI_LAYER_IMAGE"
+except Exception: pass
+im.file_format = "OPEN_EXR_MULTILAYER"; im.color_depth = "16"; im.exr_codec = "ZIP"
+def shoot(name):
+    r.filepath = os.path.join(OUT, name); bpy.ops.render.render(write_still=True)
+def wipe(before):
+    for o in [o for o in sc.objects if o not in before]: bpy.data.objects.remove(o, do_unlink=True)
+
+if WHAT == "room":
+    shoot("room")
+else:
+    def solo(make, names):
+        keep = list(sc.objects)
+        for n_, a in names:
+            make(a)
+            for o in keep:
+                if o.type in ("MESH", "CURVE"): o.is_holdout = True
+            shoot(n_); wipe(keep)
+    if WHAT == "curtain": solo(curtain, [("curt%d" % i, i / 6) for i in range(7)])
+    if WHAT == "cat": solo(cat, [("cat_" + q, q) for q in ("s0", "s1", "s2", "a0", "a1", "a2")])

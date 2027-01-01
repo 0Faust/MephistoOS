@@ -30,9 +30,8 @@ Item {
     property string verdictWord: ""
     // the layered scene on show (widgets/SceneWall), for the desktop widgets to stand in; else null
     readonly property Item sceneItem: sceneWall.covers ? sceneWall : null
-    // MephistoOS Adaptive Interactive Scene wallpaper (ClassicRoomWall for classic, ThemeSceneWall for mephisto/relic/serp)
-    readonly property bool classicRoomOn: Config.wallpaper.classicRoom && !Theme.hell && !Theme.mosaic
-    readonly property bool classicRoomIsClassic: !Theme.mephisto && !Theme.relic && !Serp.on && !Theme.mosaic
+    // the Classic skin's live scene (widgets/ClassicStudio) instead of a picture
+    readonly property bool classicRoomOn: Wallpapers.classicRoomActive
     readonly property Item classicRoomItem: classicRoomLoader.item
 
     // a live wallpaper's engine draws under this window (services/LiveEngine): see-through then.
@@ -492,31 +491,22 @@ Item {
                 precision: SystemClock.Minutes
             }
         }
-        // MephistoOS Adaptive Interactive Scene wallpaper (all 4 themes: classic, mephisto, relic, serp)
+        // the Classic skin's live scene
         Loader {
             id: classicRoomLoader
             anchors.fill: parent
             active: root.classicRoomOn
             visible: active
-            sourceComponent: root.classicRoomIsClassic ? classicRoomComp : themeSceneComp
-        }
-        Component {
-            id: classicRoomComp
-            ClassicRoomWall {
+            sourceComponent: ClassicStudio {
                 screenName: root.screenName
-            }
-        }
-        Component {
-            id: themeSceneComp
-            ThemeSceneWall {
-                screenName: root.screenName
+                levels: hearing.item ? hearing.item.levels : []
             }
         }
         // the cava behind the wallpaper's music lines: only while a picture with a place for
         // them is shown (MusicSpectrum: and only while music plays, and the desk is seen)
         Loader {
             id: hearing
-            active: live.hearsMusic
+            active: live.hearsMusic || (!!root.classicRoomItem && root.classicRoomItem.hearsMusic)
             sourceComponent: MusicSpectrum {
                 screenName: root.screenName
                 widget: ({

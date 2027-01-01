@@ -588,10 +588,12 @@ Singleton {
     // Applied after startup: touching the singleton while this file is created
     // made QML abort its creation as a recursive singleton.
     Timer {
+        id: askWeather
         interval: 0
         running: true
-        onTriggered: Forecast.wanted = root.weatherWanted || Halo.weatherWanted
+        onTriggered: Forecast.wanted = root.weatherWanted || Halo.weatherWanted || Wallpapers.classicRoomActive
     }
+    onWeatherWantedChanged: askWeather.restart()
     // ---- choosing a file or a folder for a widget (the picture; the desktop's file chooser,
     // scripts/pick-file.py), from Settings → Widgets or the widget's right-click menu ----
     property string picking: ""              // uid:key while the chooser is open

@@ -24,6 +24,8 @@ All notable changes to MephistoOS are documented in this file.
 - **English README** (`README.en.md`) with language switcher in `README.md`.
 
 ### Changed
+- **The Classic live scene is drawn anew** («32-bit Студия», Settings → Wallpaper or the picker's «Сцены»): one room at a window on a big city, its light put together from the sun, the sky, the lamp, the screens, the neon and the curtains, so each of them changes everything around it. The hour and the weather are the real ones (rain, snow, fog, storms), the town lights up at dusk. Every thing in it answers, with an edge and a label that says what a click does: the lamp (three levels), the big monitor (desk, music, focus: tabs on top), the little one (system, network, sound), the clock, the boombox (the wheel is the volume), the cassettes (next track), the notebook, the coffee (keeps the computer awake), the neon, the photos (wallpapers), the keyboard (search), ON AIR (the microphone), the curtains and the cat. Titles on the screens are in Cyrillic too.
+- A picture put up in another theme no longer switches the Classic scene off, and the scene no longer forgets the pictures picked before it.
 - Settings pages come up in pieces: the first screenful at once, the rest a card per frame; buttons, boxes, icons and drop-down lists make only the parts their look needs. Switching pages takes about a third less work, the longest freeze went from 0.4 to 0.15 s, and the shell holds about 110 MB less after a tour of the settings.
 - Settings, Mosaic: a switch stands at its row's right edge, headings and fold rows match the theme, no buttons or logos hang out of their cards (the logo cards in every theme). The key sheet and Settings → Keyboard name every action and section in words, with arrows for the arrow keys. «Saved · /path…», process and uptime words are in Russian.
 - Theme studio lists the Mephisto skin; the format ring has a solid plate in Mosaic; the lock's battery sign is visible in the light mode; the screensaver says MephistoOS.
@@ -32,6 +34,9 @@ All notable changes to MephistoOS are documented in this file.
 - Smoother windows: the settings, the wallpaper picker and the key sheet stay ready for a while after closing, so they reopen without the hitch, and the picker and the settings close without one. The settings open with a shorter pause: their search index is built when a search starts.
 - App Sleep (`windows.sleepUnseen`, Settings → Windows → Background activity) works on Umbriel and is off until turned on.
 - New installs: `Mod+E` opens the default file manager and `Mod+X` the default browser.
+
+### Removed
+- The live scenes of the Mephisto, Relic and Serpantinum themes: these themes have pictures and live wallpapers only.
 
 ### Fixed
 - Settings search: a result hidden under «Ещё…» opens it, scrolls to the setting and lights it up; it used to stop at the top of the page.

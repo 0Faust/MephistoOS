@@ -229,31 +229,22 @@ Singleton {
         const p = typeof path === "string" ? Config.expand(path) : "";
         return !p || desktop10Missing.includes(p) || fitFailed.includes(p) ? desktop10Default : p;
     }
-    // MephistoOS Classic — Adaptive Hi-Bit Pixel Room wallpaper active state & current image path
+    // the Classic skin's live scene (widgets/ClassicStudio) is up, and a still of it for whoever needs
+    // a picture: the lock screen, the palette, the previews. The other skins have pictures only
     readonly property bool classicRoomActive: Config.ready && Config.wallpaper.classicRoom && !hellOn && !Config.mephistoSkin && !Config.relicSkin && !Config.serpSkin && !Config.mosaicSkin
     function classicRoomImage() {
-        const dir = Quickshell.shellDir + "/assets/classic/";
+        const dir = Quickshell.shellDir + "/assets/classic/studio_still_";
         if (Config.wallpaper.classicRoomBlinds || Timers.focusActive)
-            return dir + "classic_room_closed.png";
-        const mode = Config.wallpaper.classicRoomTime || "auto";
-        if (mode === "day")
-            return dir + "classic_room_day.png";
-        if (mode === "night")
-            return dir + "classic_room_night.png";
+            return dir + "closed.png";
+        const h = new Date().getHours(), mode = Config.wallpaper.classicRoomTime;
+        if (mode === "day" || mode === "night")
+            return dir + mode + ".png";
         if (mode === "sunset" || mode === "dawn")
-            return dir + "classic_room_base.png";
-        const h = new Date().getHours();
-        if (h >= 8 && h < 17)
-            return dir + "classic_room_day.png";
-        if (h >= 6 && h < 8 || h >= 17 && h < 20)
-            return dir + "classic_room_base.png";
-        return dir + "classic_room_night.png";
+            return dir + "sunset.png";
+        return dir + (h >= 8 && h < 17 ? "day" : h >= 6 && h < 20 ? "sunset" : "night") + ".png";
     }
     function enableClassicRoom() {
-        // Clear static wallpaper assignments so Classic Room cleanly owns the desktop & UI accent
-        heavenWall.fallback = "";
-        heavenWall.outputs = ({});
-        heavenWall.workspaces = ({});
+        // the pictures picked before stay picked: they come back when the scene is switched off
         Config.wallpaper.classicRoom = true;
     }
 
@@ -719,7 +710,7 @@ Singleton {
         Achievements.note("wallpaper.set");
         if (hellOn)
             return _hellEdit(w => path ? w.outputs[output] = path : delete w.outputs[output]);
-        if (path && Config.wallpaper.classicRoom)
+        if (path && classicRoomActive)
             Config.wallpaper.classicRoom = false;
         Config.setIn(heavenWall, "outputs", output, checkPick(path));
     }
@@ -727,7 +718,7 @@ Singleton {
         Achievements.note("wallpaper.set");
         if (hellOn)
             return _hellEdit(w => path ? w.workspaces[key(output, idx)] = path : delete w.workspaces[key(output, idx)]);
-        if (path && Config.wallpaper.classicRoom)
+        if (path && classicRoomActive)
             Config.wallpaper.classicRoom = false;
         Config.setIn(heavenWall, "workspaces", key(output, idx), checkPick(path));
     }
@@ -762,7 +753,7 @@ Singleton {
                 w.outputs = {};
                 w.workspaces = {};
             });
-        if (path && Config.wallpaper.classicRoom)
+        if (path && classicRoomActive)
             Config.wallpaper.classicRoom = false;
         heavenWall.fallback = checkPick(path);
         heavenWall.outputs = ({});
