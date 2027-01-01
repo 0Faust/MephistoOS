@@ -107,15 +107,23 @@ restart_adapter() {
             sleep 0.05
         done
     fi
+    exec 9>"$LOG_DIR/adapter.log.lock"
+    flock -w 5 9 || true
     if running_here "python3 $REPO/adapter/mephisto_adapter.py"; then
+        exec 9>&-
         return 0
     fi
     bash "$REPO/session/supervise.sh" --rotate "$LOG_DIR/adapter.log"
     if command -v setsid >/dev/null 2>&1; then
-        setsid -f python3 "$REPO/adapter/mephisto_adapter.py" >>"$LOG_DIR/adapter.log" 2>&1 </dev/null
+        setsid -f python3 "$REPO/adapter/mephisto_adapter.py" >>"$LOG_DIR/adapter.log" 2>&1 </dev/null 9>&-
     else
-        nohup python3 "$REPO/adapter/mephisto_adapter.py" >>"$LOG_DIR/adapter.log" 2>&1 </dev/null &
+        nohup python3 "$REPO/adapter/mephisto_adapter.py" >>"$LOG_DIR/adapter.log" 2>&1 </dev/null 9>&- &
     fi
+    for _ in $(seq 1 20); do
+        running_here "python3 $REPO/adapter/mephisto_adapter.py" && break
+        sleep 0.05
+    done
+    exec 9>&-
     for _ in $(seq 1 30); do
         [[ -S "$MEPHISTO_ADAPTER_SOCKET" ]] && break
         sleep 0.1
@@ -172,18 +180,26 @@ restart_shell() {
         fi
     fi
 
+    exec 9>"$LOG_DIR/shell.log.lock"                 # not at the same moment as the supervisor
+    flock -w 5 9 || true
     if running_here "qs -p $SHELL_DIR"; then
+        exec 9>&-
         echo "mephisto: shell restarted by the session (log: $LOG_DIR/shell.log)"
         return 0
     fi
     bash "$REPO/session/supervise.sh" --rotate "$LOG_DIR/shell.log"
     if command -v setsid >/dev/null 2>&1; then
         setsid -f env "${qs_env[@]}" \
-            qs -p "$SHELL_DIR" >>"$LOG_DIR/shell.log" 2>&1 </dev/null
+            qs -p "$SHELL_DIR" >>"$LOG_DIR/shell.log" 2>&1 </dev/null 9>&-
     else
         nohup env "${qs_env[@]}" \
-            qs -p "$SHELL_DIR" >>"$LOG_DIR/shell.log" 2>&1 </dev/null &
+            qs -p "$SHELL_DIR" >>"$LOG_DIR/shell.log" 2>&1 </dev/null 9>&- &
     fi
+    for _ in $(seq 1 20); do
+        running_here "qs -p $SHELL_DIR" && break
+        sleep 0.05
+    done
+    exec 9>&-
     echo "mephisto: shell restarted (log: $LOG_DIR/shell.log)"
 }
 

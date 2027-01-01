@@ -2,6 +2,7 @@
 """session/supervise.sh: restart with a growing pause, kept logs, nothing left behind."""
 from __future__ import annotations
 
+import fcntl
 import os
 import signal
 import subprocess
@@ -108,6 +109,24 @@ class Supervise(unittest.TestCase):
         proc.terminate()
         proc.wait(timeout=5)
         self.assertTrue(wait_for(lambda: not alive(self.started()[1])), "the replacement outlived the session")
+
+    def test_no_second_copy_while_another_is_being_started(self):
+        # `mephisto restart` holds the lock from its look for a copy until its own one is up
+        program = self.program("while :; do sleep 0.1; done")
+        self.supervise(program)
+        self.assertTrue(wait_for(self.started))
+        time.sleep(0.3)
+        lock = open(f"{self.log}.lock", "w")
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        os.kill(self.started()[0], signal.SIGKILL)
+        time.sleep(1.6)   # the supervisor's pause is over: it waits for the lock
+        self.assertEqual(len(self.started()), 1, "started while another start was under way")
+        other = subprocess.Popen(["bash", str(program)])
+        self.procs.append(other)
+        self.assertTrue(wait_for(lambda: len(self.started()) == 2))
+        lock.close()
+        time.sleep(1.0)
+        self.assertEqual(len(self.started()), 2, "started a second copy next to the replacement")
 
     def test_same_program_of_another_session_is_left_alone(self):
         # a test or nested session runs the live shell's command line, in a runtime dir of its own

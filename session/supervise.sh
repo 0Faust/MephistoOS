@@ -6,6 +6,7 @@
 #
 # CMDLINE is the program's full command line as `ps` shows it. `mephisto restart` starts a copy of
 # its own: while one is running no second copy is started, and it is stopped with the session.
+# Who looks for a copy and starts one holds LOG.lock meanwhile, so the two never start at once.
 # The pause between restarts grows 1, 2, 4 … 30 s and starts over after a minute of running.
 # SIGTERM stops the program, then this script; so does the end of the session script itself.
 set -uo pipefail
@@ -73,18 +74,36 @@ trap stop TERM INT
 
 # a pause that a signal ends at once (bash runs a trap only after a foreground sleep is over)
 pause() {
-    sleep "$1" &
+    sleep "$1" 9>&- &
     pause_pid="$!"
     wait "$pause_pid"
     pause_pid=""
 }
 
 delay=1
+again=0
 while :; do
+    exec 9>"$LOG.lock"
+    flock -w 5 9
+    if ((again)) && others >/dev/null; then
+        exec 9>&-
+        kill -0 "$PPID" 2>/dev/null || stop
+        pause 2
+        delay=1
+        continue
+    fi
+    again=1
     rotate "$LOG"
     started="$SECONDS"
-    "$@" >"$LOG" 2>&1 </dev/null &
+    "$@" >"$LOG" 2>&1 </dev/null 9>&- &
     child="$!"
+    # until it can be seen under its own name
+    for ((n = 0; n < 20; n++)); do
+        others >/dev/null && break
+        kill -0 "$child" 2>/dev/null || break
+        sleep 0.05
+    done
+    exec 9>&-
     wait "$child"
     code="$?"
     child=""
@@ -94,9 +113,4 @@ while :; do
     pause "$delay"
     delay=$((delay * 2 > MAX_PAUSE ? MAX_PAUSE : delay * 2))
     kill -0 "$PPID" 2>/dev/null || stop
-    while others >/dev/null; do
-        kill -0 "$PPID" 2>/dev/null || stop
-        pause 2
-        delay=1
-    done
 done
