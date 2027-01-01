@@ -43,8 +43,10 @@ Item {
     property color bodyColor: translucent ? Theme.panel : Theme.face
     property int bodyPadding: Theme.pad
     readonly property int titleHeight: hell ? Theme.hellPx(Theme.fs) + Theme.u * 3 : root.mephisto ? (compact ? Math.max(22, Theme.sizeBody + Theme.u * 4) : Math.max(28, Theme.sizeTitle + Theme.u * 5)) : compact ? Theme.sizeBody + Theme.u * 5 : Theme.sizeTitle + Theme.u * 5
-    readonly property int mephistoInset: Math.round(11 * Theme.artScaleV5(Screen.devicePixelRatio))
-    readonly property int chrome: root.mephisto ? mephistoInset : frame.inset + Theme.u
+    // the theme's painted chrome (SkinFrame, SkinPlate); a see-through window (a widget's) has none
+    readonly property bool plated: Theme.plates !== "" && !root.hell && root.bodyColor.a > 0
+    readonly property int edge: plated ? skinFrame.edge : root.cozy || root.serpWin ? 4 : frame.inset + Theme.u
+    readonly property int chrome: root.plated ? edge : frame.inset + Theme.u
     property alias titleBar: bar
     property alias titleMouse: titleMouse
     property alias bodyItem: body          // where the content goes (a host may put it there itself)
@@ -55,11 +57,10 @@ Item {
     signal maximizeClicked
     signal titlePressed(var mouse)
 
-    readonly property bool classic9Slice: root.cozy && !root.relic && !root.mephisto && !root.hell && !root.zine && !Theme.smooth && root.bodyColor.a > 0
 
     PxBox {
         id: frame
-        visible: !widgetFrame9Slice.visible && !root.mephisto && !root.classic9Slice && !root.serpWin
+        visible: !widgetFrame9Slice.visible && !root.plated && !root.mephisto && !root.serpWin
         anchors.fill: parent
         cornerStep: root.cornerStep
         // the height follows the inset (titles, margins): by the width alone, or it is a loop
@@ -98,48 +99,9 @@ Item {
             }
         }
     }
-    // Wallpaper-adaptive base panel behind Classic 16-bit neutral-alpha window frame
-    Rectangle {
-        visible: root.classic9Slice
-        color: Theme.panel
-        anchors {
-            fill: parent
-            margins: 1
-        }
-    }
-    // Classic 16-bit pixel-art 9-slice window frame (neutral luminance overlay over Theme.panel)
-    BorderImage {
-        id: classicFrame9Slice
-        visible: root.classic9Slice
-        anchors.fill: parent
-        source: visible ? Qt.resolvedUrl("../assets/classic/window_frame.png") : ""
-        horizontalTileMode: BorderImage.Stretch
-        verticalTileMode: BorderImage.Stretch
-        smooth: false
-        asynchronous: true
-        border {
-            left: 8
-            right: 8
-            top: 8
-            bottom: 8
-        }
-        // Seamless 16-bit woven pixel-grain texture across the interior surface
-        Image {
-            source: parent.visible ? Qt.resolvedUrl("../assets/classic/surface_grain.png") : ""
-            sourceSize: Qt.size(16, 16)
-            fillMode: Image.Tile
-            smooth: false
-            mipmap: false
-            opacity: 0.78
-            anchors {
-                fill: parent
-                margins: 5
-            }
-        }
-    }
     // Cozy stepped-corner Classic desktop widgets & popups: fallback inner rim when 9-slice is off
     PxBox {
-        visible: root.cozy && !root.classic9Slice && root.cornerStep > 0 && frame.visible && root.width > Theme.u * 12
+        visible: root.cozy && !root.plated && root.cornerStep > 0 && frame.visible && root.width > Theme.u * 12
         cornerStep: Math.max(Theme.u, root.cornerStep - Math.max(1, Theme.u / 2))
         outline: true
         flat: true
@@ -150,11 +112,13 @@ Item {
             margins: Theme.u
         }
     }
-    MephistoFrame {
-        id: mephistoFrame
-        visible: root.mephisto
+    SkinFrame {
+        id: skinFrame
+        visible: root.plated && !widgetFrame9Slice.visible
         anchors.fill: parent
-        active: root.active && !root.compact
+        active: root.active
+        plate: root.compact && !root.titleRow ? "menu" : "window"
+        ground: root.relic ? Theme.desk : root.bodyColor
     }
     // Relic / Sanctum 2.0: optional custom 9-slice frame when explicitly provided
     BorderImage {
@@ -171,14 +135,21 @@ Item {
 
     Rectangle {
         id: bar
-        x: root.mephisto ? root.mephistoInset : (root.cozy || root.serpWin) ? 4 : frame.inset + Theme.u * (root.gilded ? 4 : 1) + (widgetFrame9Slice.visible ? Theme.u * (root.gilded ? 4 : 3) : 0)
-        y: root.mephisto ? root.mephistoInset : (root.cozy || root.serpWin) ? 4 : frame.inset + Theme.u * (root.gilded ? 4 : 1) + (widgetFrame9Slice.visible ? Theme.u * (root.gilded ? 3 : 2) : 0)
+        x: root.plated && !widgetFrame9Slice.visible ? root.edge : (root.cozy || root.serpWin) ? 4 : frame.inset + Theme.u * (root.gilded ? 4 : 1) + (widgetFrame9Slice.visible ? Theme.u * (root.gilded ? 4 : 3) : 0)
+        y: root.plated && !widgetFrame9Slice.visible ? root.edge : (root.cozy || root.serpWin) ? 4 : frame.inset + Theme.u * (root.gilded ? 4 : 1) + (widgetFrame9Slice.visible ? Theme.u * (root.gilded ? 3 : 2) : 0)
         width: root.width - 2 * x
         height: root.titleHeight
-        color: (widgetFrame9Slice.visible || root.serpWin) ? Qt.rgba(0, 0, 0, 0) : root.hell ? (root.active ? Theme.mix(Theme.hellFaceAlt, Theme.hellRim, 0.25) : Theme.hellFace) : root.mephisto ? (root.active ? "#25191b" : "#1c1416") : root.relic ? (root.active ? (Theme.relicDark ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.22) : Theme.title1) : Theme.face) : root.cozy ? Theme.mix(Theme.faceAlt, Theme.accent, root.active ? 0.20 : 0.07) : root.active ? (root.zine ? Theme.title1 : Theme.menuHeader) : Theme.faceAlt
+        readonly property bool painted: root.plated && root.titleRow && !widgetFrame9Slice.visible
+        color: (widgetFrame9Slice.visible || root.serpWin || root.plated) ? Qt.rgba(0, 0, 0, 0) : root.hell ? (root.active ? Theme.mix(Theme.hellFaceAlt, Theme.hellRim, 0.25) : Theme.hellFace) : root.mephisto ? (root.active ? "#25191b" : "#1c1416") : root.relic ? (root.active ? (Theme.relicDark ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.22) : Theme.title1) : Theme.face) : root.cozy ? Theme.mix(Theme.faceAlt, Theme.accent, root.active ? 0.20 : 0.07) : root.active ? (root.zine ? Theme.title1 : Theme.menuHeader) : Theme.faceAlt
+        // the title strip: walnut, velvet or iron, its rule at the foot
+        SkinPlate {
+            visible: bar.painted
+            anchors.fill: parent
+            plate: root.active ? "title" : "titleOff"
+        }
         // Dedicated gradient backdrops (avoids Qt6 Rectangle.gradient: null stale-gradient bug when switching skins)
         Rectangle {
-            visible: root.relic && root.active && !widgetFrame9Slice.visible && Theme.relicDark
+            visible: !bar.painted && root.relic && root.active && !widgetFrame9Slice.visible && Theme.relicDark
             anchors.fill: parent
             gradient: relicGrad
         }
@@ -188,7 +159,7 @@ Item {
             gradient: relicLightGrad
         }
         Rectangle {
-            visible: !root.relic && !root.mephisto && !root.hell && !root.zine && !root.cozy && !root.serpWin && root.active && !widgetFrame9Slice.visible
+            visible: !bar.painted && !root.relic && !root.mephisto && !root.hell && !root.zine && !root.cozy && !root.serpWin && root.active && !widgetFrame9Slice.visible
             anchors.fill: parent
             gradient: classicGrad
         }
@@ -207,7 +178,7 @@ Item {
         // Classic 16-bit ordered Bayer 2x2 dithered titlebar (seamless 0% -> 100% dark fade, zero seams)
         Image {
             id: classicTitleDither
-            visible: root.cozy && root.titleRow && !widgetFrame9Slice.visible
+            visible: !bar.painted && root.cozy && root.titleRow && !widgetFrame9Slice.visible
             x: Math.max(0, Math.round(parent.width * 0.35))
             width: Math.min(128, Math.max(0, parent.width - x))
             source: visible ? Qt.resolvedUrl("../assets/classic/titlebar_dither.png") : ""
@@ -221,7 +192,7 @@ Item {
             }
         }
         Rectangle {
-            visible: root.cozy && root.titleRow && !widgetFrame9Slice.visible
+            visible: !bar.painted && root.cozy && root.titleRow && !widgetFrame9Slice.visible
             x: classicTitleDither.x + classicTitleDither.width
             width: Math.max(0, parent.width - x)
             color: Qt.rgba(4 / 255, 3 / 255, 10 / 255, 72 / 255)
@@ -232,7 +203,7 @@ Item {
         }
         // Classic 16-bit left accent pip on active cozy titlebars
         Rectangle {
-            visible: root.cozy && root.titleRow && !widgetFrame9Slice.visible
+            visible: !bar.painted && root.cozy && root.titleRow && !widgetFrame9Slice.visible
             width: Math.max(2, Theme.u)
             color: root.active ? Theme.accent : Qt.alpha(Theme.textDim, 0.35)
             anchors {
@@ -243,7 +214,7 @@ Item {
         }
         // Crisp 1u top accent highlight on active Classic windows (wallpaper-adaptive)
         Rectangle {
-            visible: !root.relic && !root.mephisto && !root.hell && !root.zine && !root.serpWin && root.active && root.titleRow && !widgetFrame9Slice.visible
+            visible: !bar.painted && !root.relic && !root.mephisto && !root.hell && !root.zine && !root.serpWin && root.active && root.titleRow && !widgetFrame9Slice.visible
             height: Math.max(1, Theme.u / 2)
             color: root.cozy ? Theme.mix(Theme.hi, Theme.accent, 0.45) : Theme.accent
             opacity: root.cozy ? 0.9 : 0.85
@@ -255,7 +226,7 @@ Item {
         }
         // Cozy widget titlebar recessed bottom seam
         Rectangle {
-            visible: root.cozy && root.titleRow && !widgetFrame9Slice.visible
+            visible: !bar.painted && root.cozy && root.titleRow && !widgetFrame9Slice.visible
             height: Math.max(1, Theme.u / 2)
             color: Theme.edge
             anchors {
@@ -266,7 +237,7 @@ Item {
         }
         // Forged iron top highlight & bottom seam on Mephisto title plate
         Rectangle {
-            visible: root.mephisto && root.titleRow
+            visible: !bar.painted && root.mephisto && root.titleRow
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
@@ -274,7 +245,7 @@ Item {
             color: root.active ? "#5c403c" : "#3a2928"
         }
         Rectangle {
-            visible: root.mephisto && root.titleRow
+            visible: !bar.painted && root.mephisto && root.titleRow
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
@@ -323,9 +294,10 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
             }
             PxIcon {
-                visible: (!root.cozy && !root.serpWin) || Theme.mosaic
+                visible: (!root.cozy && !root.serpWin) || root.plated || Theme.mosaic
                 name: root.icon
-                pixel: root.compact ? Math.max(1, Theme.u - 1) : Theme.u
+                pixel: root.compact && !root.plated ? Math.max(1, Theme.u - 1) : Theme.u
+                exactPixel: root.plated && root.compact ? Theme.u * 0.85 : 0
                 lineBox: Theme.u * (root.compact ? 7 : 8)
                 anchors.verticalCenter: parent.verticalCenter
                 ink: Theme.mosaic ? Theme.accent : root.hell ? Theme.hellEdge : root.relic ? (Theme.relicDark ? "#090407" : Theme.edge) : Theme.edge
@@ -344,9 +316,9 @@ Item {
                 font.pixelSize: gothic ? Theme.hellPx(Theme.fs) : root.compact ? Theme.sizeBody : Theme.sizeTitle
                 antialiasing: relicTitle ? false : !(fractional && !script)
                 renderType: relicTitle ? Text.NativeRendering : script || zoomed ? Text.QtRendering : Text.NativeRendering
-                color: root.hell ? Theme.hellText : root.gilded ? Theme.relicInk : root.zine && root.active ? Theme.titleText : Theme.text
-                style: root.gilded && Theme.relicDark ? Text.Outline : Text.Normal
-                styleColor: root.gilded && Theme.relicDark ? "#090407" : Qt.alpha(Theme.edge, 0.45)
+                color: root.hell ? Theme.hellText : bar.painted ? (root.active ? "#fff0d2" : Theme.textDim) : root.gilded ? Theme.relicInk : root.zine && root.active ? Theme.titleText : Theme.text
+                style: bar.painted ? Text.Raised : root.gilded && Theme.relicDark ? Text.Outline : Text.Normal
+                styleColor: bar.painted ? "#c0100810" : root.gilded && Theme.relicDark ? "#090407" : Qt.alpha(Theme.edge, 0.45)
                 anchors.verticalCenter: parent.verticalCenter
                 width: Math.min(implicitWidth, bar.width - buttons.width - Theme.u * 30)
                 elide: Text.ElideRight
@@ -361,7 +333,7 @@ Item {
             spacing: root.serpWin ? 6 : Theme.u * 2
 
             Row {
-                visible: root.decor && !root.compact && !root.mephisto && !root.serpWin
+                visible: root.decor && !root.compact && !root.plated && !root.mephisto && !root.serpWin
                 spacing: Theme.u
                 anchors.verticalCenter: parent.verticalCenter
                 rightPadding: Theme.u * 3
@@ -374,9 +346,35 @@ Item {
                 }
             }
 
+            // the theme's painted keys
+            Row {
+                visible: root.plated && root.titleRow
+                spacing: 2 * Theme.plateScale
+                anchors.verticalCenter: parent.verticalCenter
+                Repeater {
+                    model: root.plated ? ["min", "max", "close"] : []
+                    SkinPlate {
+                        id: key
+                        required property string modelData
+                        visible: modelData === "min" ? root.minimizable : modelData === "max" ? root.maximizable : root.closable
+                        plate: modelData + (keyMouse.containsMouse ? "Hover" : "")
+                        width: naturalWidth - (root.compact ? 4 * Theme.plateScale : 0)
+                        height: width
+                        opacity: keyMouse.pressed ? 0.75 : 1
+                        MouseArea {
+                            id: keyMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: key.modelData === "close" ? root.closeClicked() : key.modelData === "min" ? root.minimizeClicked() : root.maximizeClicked()
+                        }
+                    }
+                }
+            }
+
             // Cozy classic 16-bit titlebar buttons: show only buttons that are actually enabled
             Row {
-                visible: root.cozy && root.titleRow
+                visible: root.cozy && !root.plated && root.titleRow
                 spacing: Math.max(2, Theme.u)
                 anchors.verticalCenter: parent.verticalCenter
                 Repeater {
@@ -479,7 +477,7 @@ Item {
             }
 
             Repeater {
-                model: (root.cozy || root.serpWin) ? [] : [
+                model: (root.cozy || root.serpWin || root.plated) ? [] : [
                     {
                         id: "min",
                         icon: "minimize",
@@ -556,7 +554,7 @@ Item {
 
     // Classic (non-cozy): delicate 1u hairline separating title bar from body
     Rectangle {
-        visible: !root.relic && !root.mephisto && !root.hell && !root.zine && !root.cozy && !root.serpWin && root.titleRow && root.width >= Theme.u * 40
+        visible: !root.plated && !root.relic && !root.mephisto && !root.hell && !root.zine && !root.cozy && !root.serpWin && root.titleRow && root.width >= Theme.u * 40
         x: bar.x
         y: bar.y + bar.height
         width: bar.width
@@ -566,7 +564,7 @@ Item {
 
     // Clean single gilded hairline below the title
     Rectangle {
-        visible: root.relic && root.titleRow && root.width >= Theme.u * 48
+        visible: root.relic && !root.plated && root.titleRow && root.width >= Theme.u * 48
         x: bar.x
         y: bar.y + bar.height
         width: bar.width
@@ -585,7 +583,7 @@ Item {
 
     // Relic: subtle gothic damask texture inside compact widget windows
     Image {
-        visible: root.relic && root.compact && root.width >= Theme.u * 40 && root.height >= Theme.u * 30
+        visible: root.relic && !root.plated && root.compact && root.width >= Theme.u * 40 && root.height >= Theme.u * 30
         x: frame.inset + Theme.u
         y: bar.y + bar.height
         width: Math.max(0, root.width - (frame.inset + Theme.u) * 2)
@@ -606,9 +604,9 @@ Item {
             right: parent.right
             bottom: parent.bottom
             topMargin: root.bodyPadding + (widgetFrame9Slice.visible ? Theme.u * 2 : 0)
-            leftMargin: (root.cozy ? 4 : frame.inset) + root.bodyPadding + (widgetFrame9Slice.visible ? Theme.u * 4 : 0)
-            rightMargin: (root.cozy ? 4 : frame.inset) + root.bodyPadding + (widgetFrame9Slice.visible ? Theme.u * 4 : 0)
-            bottomMargin: (root.cozy ? 4 : frame.inset) + root.bodyPadding + (widgetFrame9Slice.visible ? Theme.u * 5 : 0)
+            leftMargin: (root.plated && !widgetFrame9Slice.visible ? root.edge : root.cozy ? 4 : frame.inset) + root.bodyPadding + (widgetFrame9Slice.visible ? Theme.u * 4 : 0)
+            rightMargin: (root.plated && !widgetFrame9Slice.visible ? root.edge : root.cozy ? 4 : frame.inset) + root.bodyPadding + (widgetFrame9Slice.visible ? Theme.u * 4 : 0)
+            bottomMargin: (root.plated && !widgetFrame9Slice.visible ? root.edge : root.cozy ? 4 : frame.inset) + root.bodyPadding + (widgetFrame9Slice.visible ? Theme.u * 5 : 0)
         }
     }
 

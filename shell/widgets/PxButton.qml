@@ -43,7 +43,6 @@ Item {
     readonly property bool cozy: !root.mephisto && !root.relic && !root.serpBtn && !root.hell && !root.p5 && !Theme.zine && !root.flatChrome && !root.barInk && !root.bare && root.pixelClassic
     readonly property bool cozyLit: root.cozy && (root.accent || (!root.quietChecked && !root.flat && root.checked))
     readonly property bool cozyFramedActive: root.cozy && root.checked && (root.quietChecked || root.flat)
-    readonly property bool cozyKeycap: root.cozy && !root.flat && !root.danger && !root.cozyLit && Theme.dark
     property int iconPixel: Theme.u
     property bool barGrid: false            // a key in the bar's row (BarItem): Mosaic draws its icon at the row's one size
     property bool leadingContent: false     // the icon and the words at the left edge (a list of pages)
@@ -110,57 +109,29 @@ Item {
         visible: root.flatChrome && !root.bare
         color: root.checked ? Theme.mix(Theme.face, root.tint, 0.26) : root.pressed || root.hovered ? Theme.mix(Theme.face, Theme.text, root.pressed ? 0.18 : 0.10) : "transparent"
     }
-    // Mephisto v6 pure pixel-art 9-slice forged buttons (btn_idle / btn_hover / btn_active)
-    BorderImage {
+    // the theme's painted key (SkinPlate): at rest, under the pointer, pressed, on, the accent's
+    readonly property bool plated: Theme.plates !== "" && !root.hell && !p5 && !root.flatChrome && !root.barInk && !root.bare && root.pixelClassic
+    Loader {
         anchors.fill: parent
-        visible: root.mephisto && !root.flatChrome && !root.barInk && !root.bare && root.pixelClassic && (!root.flat || mouse.containsMouse || root.checked)
-        source: visible ? Qt.resolvedUrl("../assets/mephisto/" + (root.accent || root.checked || root.down ? "btn_active.png" : mouse.containsMouse ? "btn_hover.png" : "btn_idle.png")) : ""
-        border {
-            left: 6
-            top: 6
-            right: 6
-            bottom: 6
-        }
-        horizontalTileMode: BorderImage.Stretch
-        verticalTileMode: BorderImage.Stretch
-        smooth: false
-    }
-    // Wallpaper-adaptive base fill behind Classic 16-bit neutral-alpha keycap
-    Rectangle {
-        visible: root.cozyKeycap
-        color: mouse.pressed || root.checked ? Theme.mix(Theme.sunken, root.tint, root.checked ? 0.20 : 0.0) : root.danger ? Theme.mix(Theme.face, Theme.danger, 0.24) : mouse.containsMouse ? Theme.pixelHover : Theme.face
-        anchors {
-            fill: parent
-            margins: 1
-        }
-    }
-    // Classic 16-bit Aseprite 9-slice tactile keycap
-    BorderImage {
-        anchors.fill: parent
-        visible: root.cozyKeycap
-        source: visible ? Qt.resolvedUrl("../assets/classic/" + (mouse.pressed || root.checked ? "keycap_pressed.png" : mouse.containsMouse ? "keycap_hover.png" : "keycap_idle.png")) : ""
-        horizontalTileMode: BorderImage.Stretch
-        verticalTileMode: BorderImage.Stretch
-        smooth: false
-        asynchronous: true
-        border {
-            left: 5
-            top: 5
-            right: 5
-            bottom: 5
-        }
-        Rectangle {
-            visible: (mouse.containsMouse || root.checked) && !mouse.pressed
-            height: 1
-            color: root.tint
-            opacity: root.checked ? 0.90 : 0.72
-            anchors {
-                left: parent.left
-                right: parent.right
-                top: parent.top
-                leftMargin: 2
-                rightMargin: 2
-                topMargin: 1
+        active: root.plated
+        sourceComponent: Item {
+            visible: !root.flat || mouse.containsMouse || root.checked
+            Rectangle {
+                visible: Theme.plates === "classic" || root.danger
+                color: root.danger ? Theme.mix(Theme.face, Theme.danger, mouse.containsMouse ? 0.7 : 0.34)
+                    : root.accent ? root.tint
+                    : root.down && root.downColor.a > 0 ? root.downColor
+                    : root.checked ? Theme.mix(Theme.faceAlt, root.tint, 0.34)
+                    : mouse.containsMouse ? Theme.mix(Theme.faceAlt, root.tint, 0.16) : Theme.faceAlt
+                anchors {
+                    fill: parent
+                    margins: Theme.plateScale
+                }
+            }
+            SkinPlate {
+                anchors.fill: parent
+                opacity: root.danger && Theme.plates !== "classic" ? 0.72 : 1
+                plate: mouse.pressed ? "keyDown" : root.accent ? "keyLit" : root.checked ? "keyOn" : mouse.containsMouse ? "keyHover" : "key"
             }
         }
     }
@@ -253,11 +224,11 @@ Item {
     // the pixel looks' plate (not made for the others)
     Loader {
         anchors.fill: parent
-        active: !root.cozyKeycap && !root.serpBtn && !root.mephisto && !root.flatChrome && !root.barInk && !root.bare && root.pixelClassic
+        active: !root.plated && !root.serpBtn && !root.mephisto && !root.flatChrome && !root.barInk && !root.bare && root.pixelClassic
         sourceComponent: PxBox {
                 anchors.fill: parent
-                visible: !root.cozyKeycap && !root.serpBtn && !root.mephisto && !root.flatChrome && !root.barInk && !root.bare && root.pixelClassic && (!root.flat || mouse.containsMouse || root.checked)
-                cornerStep: root.cozy && !(root.cozyLit && Theme.dark) ? Theme.u : 0
+                visible: !root.plated && !root.serpBtn && !root.mephisto && !root.flatChrome && !root.barInk && !root.bare && root.pixelClassic && (!root.flat || mouse.containsMouse || root.checked)
+                cornerStep: root.cozy ? Theme.u : 0
                 sunken: root.cozy ? mouse.pressed : root.down
                 flat: root.cozy
                 prominent: root.accent || (!root.quietChecked && root.checked) || mouse.containsMouse
@@ -418,7 +389,7 @@ Item {
             text: root.text
             kind: root.kind
             anchors.verticalCenter: parent.verticalCenter
-            color: root.serpBtn ? (root.accent && root.mosaicBtn && !root.enabled ? Theme.text : root.accent ? Theme.selectText : root.danger ? "#ffffff" : Theme.text) : root.barInk ? (root.checked ? Theme.hellAccent : Theme.hellText) : root.hell ? Theme.hellText : root.p5 ? (root.checked || root.danger ? Theme.p5Paper : Theme.p5Black) : !root.pixelClassic ? (root.danger ? "#ffffff" : root.accent || root.checked ? Theme.selectText : Theme.text) : root.mephisto && (root.accent || root.checked) ? "#fff2e2" : root.cozyLit ? Theme.selectText : root.accent ? Theme.selectText : root.danger && mouse.containsMouse ? "#ffffff" : Theme.text
+            color: root.serpBtn ? (root.accent && root.mosaicBtn && !root.enabled ? Theme.text : root.accent ? Theme.selectText : root.danger ? "#ffffff" : Theme.text) : root.barInk ? (root.checked ? Theme.hellAccent : Theme.hellText) : root.hell ? Theme.hellText : root.p5 ? (root.checked || root.danger ? Theme.p5Paper : Theme.p5Black) : !root.pixelClassic ? (root.danger ? "#ffffff" : root.accent || root.checked ? Theme.selectText : Theme.text) : root.mephisto && (root.accent || root.checked) ? "#fff2e2" : root.plated && root.checked && !root.accent ? "#fff6e0" : root.cozyLit ? Theme.selectText : root.accent ? Theme.selectText : root.danger && mouse.containsMouse ? "#ffffff" : Theme.text
             font.bold: root.checked || root.accent || root.p5
         }
     }

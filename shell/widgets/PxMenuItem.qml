@@ -29,7 +29,7 @@ Item {
     readonly property bool hovered: mouse.containsMouse
     readonly property bool lit: ((hoverLights && mouse.containsMouse) || highlighted) && enabled
     readonly property bool serpMenu: Theme.smooth && !Theme.hell && !root.t.hellBox
-    readonly property bool cozyDark: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.smooth && !root.t.hellBox && Theme.dark
+    readonly property bool plated: Theme.plates !== "" && !root.t.hellBox
     readonly property string keyText: MenuLook.keyText(keys)
     signal triggered
 
@@ -47,7 +47,7 @@ Item {
     opacity: enabled ? 1 : 0.45
 
     Rectangle {
-        visible: root.separator && !root.cozyDark && !root.serpMenu
+        visible: root.separator && !root.plated && !root.serpMenu
         anchors.verticalCenter: parent.verticalCenter
         x: Theme.u * 2
         width: parent.width - Theme.u * 4
@@ -69,9 +69,9 @@ Item {
         height: 1
         color: Qt.alpha(Theme.text, 0.10)
     }
-    // Classic Dark: 2px engraved studio groove with subtle antique-brass center diamond pip
+    // an engraved groove with the theme's stud in the middle
     Item {
-        visible: root.separator && root.cozyDark
+        visible: root.separator && root.plated
         anchors.verticalCenter: parent.verticalCenter
         x: Theme.u * 4
         width: parent.width - Theme.u * 8
@@ -92,44 +92,18 @@ Item {
             anchors.centerIn: parent
             width: 3
             height: 3
-            color: "#d4a046"
-            opacity: 0.78
+            color: MenuLook.brass
         }
     }
 
-    // Classic Dark: refined inset studio row highlight (warm dark accent plate + 2px brass/accent left bar)
-    Rectangle {
-        visible: !root.separator && root.cozyDark && root.lit
-        color: Theme.mix(Theme.faceAlt, Theme.accent, 0.22)
-        border.width: 1
-        border.color: Qt.alpha(Theme.accent, 0.58)
+    // the theme's lit row
+    SkinPlate {
+        visible: !root.separator && root.plated && root.lit
+        plate: "row"
         anchors {
             fill: parent
-            leftMargin: Theme.u * 2
-            rightMargin: Theme.u * 2
-            topMargin: 1
-            bottomMargin: 1
-        }
-        Rectangle {
-            height: 1
-            color: "#fff8e6"
-            opacity: 0.18
-            anchors {
-                left: parent.left
-                right: parent.right
-                top: parent.top
-                margins: 1
-            }
-        }
-        Rectangle {
-            width: 2
-            color: "#f0c45e"
-            anchors {
-                left: parent.left
-                top: parent.top
-                bottom: parent.bottom
-                margins: 1
-            }
+            leftMargin: Theme.u
+            rightMargin: Theme.u
         }
     }
 
@@ -149,44 +123,11 @@ Item {
         }
     }
 
-    // the highlight (other themes; Mephisto: forged crimson plate)
+    // the highlight of a flat menu
     Rectangle {
-        visible: !root.separator && !root.cozyDark && !root.serpMenu && (!Theme.mephisto || !root.lit)
+        visible: !root.separator && !root.plated && !root.serpMenu
         anchors.fill: parent
         color: root.lit ? root.t.lit : Qt.rgba(0, 0, 0, 0)
-    }
-    Rectangle {
-        visible: !root.separator && Theme.mephisto && root.lit
-        anchors.fill: parent
-        anchors.leftMargin: 2
-        anchors.rightMargin: 2
-        color: "#4d1714"
-        border.width: 1
-        border.color: "#0c0505"
-        Rectangle {
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.margins: 1
-            height: 1
-            color: "#d45324"
-        }
-        Rectangle {
-            anchors.left: parent.left
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            anchors.margins: 1
-            width: 2
-            color: "#e86a28"
-        }
-        Rectangle {
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            anchors.margins: 1
-            height: 1
-            color: "#290b0a"
-        }
     }
 
     Row {
@@ -206,13 +147,13 @@ Item {
                 exactPixel: root.iconScale !== 1 ? Theme.u * root.iconScale : 0
                 visible: root.icon !== ""
                 name: root.icon || "heart"
-                ink: root.cozyDark ? (root.lit ? "#ffe6a6" : root.t.ink) : (root.lit ? root.t.litInk : root.t.ink)
+                ink: root.plated ? (root.lit ? "#fff0c8" : root.t.ink) : (root.lit ? root.t.litInk : root.t.ink)
             }
         }
         PxText {
             id: label
             text: root.text
-            color: root.cozyDark ? (root.lit ? "#fff6e6" : root.t.text) : (root.lit ? root.t.litText : root.t.text)
+            color: root.plated ? (root.lit ? "#fff6e6" : root.t.text) : (root.lit ? root.t.litText : root.t.text)
             style: root.t.outlineText !== "transparent" ? Text.Outline : Text.Normal
             styleColor: root.t.outlineText
             anchors.verticalCenter: parent.verticalCenter
@@ -226,7 +167,7 @@ Item {
     Item {
         id: side
         readonly property bool tick: root.checkable && !root.submenu
-        readonly property bool keyPill: root.cozyDark && !tick && !root.submenu && root.keyText !== ""
+        readonly property bool keyPill: root.plated && !tick && !root.submenu && root.keyText !== ""
         visible: !root.separator && !choiceRow.visible && (root.submenu || tick || hintText.text !== "")
         anchors.right: parent.right
         anchors.rightMargin: Theme.u * 5
@@ -239,9 +180,9 @@ Item {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             name: "check"
-            ink: root.cozyDark ? "#f0c45e" : (root.lit ? root.t.litInk : root.t.ink)
+            ink: root.plated ? MenuLook.brass : (root.lit ? root.t.litInk : root.t.ink)
         }
-        // Classic Dark: miniature recessed pixel keycap pill for keyboard shortcuts
+        // a small recessed plate for keyboard shortcuts
         Rectangle {
             visible: side.keyPill
             anchors.right: parent.right
@@ -250,7 +191,7 @@ Item {
             height: hintText.implicitHeight + Theme.u * 2
             color: root.lit ? Theme.mix(Theme.sunken, Theme.accent, 0.22) : Theme.mix(Theme.sunken, "#000000", 0.25)
             border.width: 1
-            border.color: root.lit ? Qt.alpha("#f0c45e", 0.55) : Qt.alpha(Theme.text, 0.16)
+            border.color: root.lit ? Qt.alpha(MenuLook.brass, 0.55) : Qt.alpha(Theme.text, 0.16)
         }
         PxText {
             id: hintText
@@ -258,7 +199,7 @@ Item {
             text: root.submenu ? "▸" : root.keyText || root.hint
             kind: side.keyPill ? "tiny" : "body"
             dim: !root.lit && !side.keyPill
-            color: root.cozyDark ? (root.submenu ? (root.lit ? "#f0c45e" : Theme.textDim) : root.lit ? "#fff0c8" : Theme.textDim) : (root.lit ? root.t.litText : root.t.dim)
+            color: root.plated ? (root.submenu ? (root.lit ? "#fff0c8" : Theme.textDim) : root.lit ? "#fff0c8" : Theme.textDim) : (root.lit ? root.t.litText : root.t.dim)
             style: root.t.outlineText !== "transparent" ? Text.Outline : Text.Normal
             styleColor: root.t.outlineText
             anchors.right: parent.right

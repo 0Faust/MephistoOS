@@ -3,6 +3,7 @@ import qs.config
 import "Icons.js" as Icons
 import "IconSets.js" as IconSets
 import "MosaicIcons.js" as MosaicIcons
+import "PaintedIcons.js" as Painted
 
 // Pixel-art icon rendered from an ASCII bitmap (see Icons.js).
 Image {
@@ -61,18 +62,40 @@ Image {
         "r": Theme.hex(bad)
     }, palette || {}), hollow)
 
-    // Mosaic: the line icon of the same meaning, a square as large as the pixel one
-    readonly property bool line: Theme.mosaic && !(bitmap && bitmap.length) && MosaicIcons.has(name)
+    // Classic, Relic and Mephisto: the theme's own painted icon (art/icons), whole art pixels in
+    // the pixel one's box or a little over it. Art of a caller's own (a bitmap, colours, an
+    // outline) and boxes too small to paint in stay pixel ones
+    readonly property var painted: {
+        if (!Theme.iconArt || p5 || hollow || (bitmap && bitmap.length) || Object.keys(palette || {}).length || !Painted.names[name])
+            return null;
+        const own = Icons.size(name);
+        const cells = Math.max(own.width, own.height);
+        const box = (cells <= 5 || Painted.arrows[name] ? 7 : 9.5) * _px;
+        let best = null;
+        for (const n of [16, 24, 32, 48])
+            for (let k = 1; k <= 4; k++)
+                if (n * k <= box * 1.36 && (!best || Math.abs(n * k - box * 1.15) < Math.abs(best.n * best.k - box * 1.15)))
+                    best = {
+                        "n": n,
+                        "k": k
+                    };
+        return best;
+    }
+
+    // Mosaic and Serpantinum: the line icon of the same meaning, a square as large as the pixel one
+    readonly property bool line: Theme.smooth && !(bitmap && bitmap.length) && MosaicIcons.has(name)
     property int lineBox: 0     // one size for a row of them (the bar's keys); 0 = the pixel icon's own
     property int lineMax: 0     // …or no larger than this
     readonly property int lineSize: line && lineBox > 0 ? lineBox : line && lineMax > 0 ? Math.max(10, Math.min(lineMax, Math.round(Math.max(_svg.width, _svg.height) * _px))) : line ? Math.max(10, Math.round(Math.max(_svg.width, _svg.height) * _px)) : 0
     // an outline's colour (made for the pixel frames) would vanish on a flat ground
     readonly property color lineInk: Qt.colorEqual(ink, Theme.edge) ? Theme.text : ink
 
-    source: line ? MosaicIcons.url(name, Theme.hex(lineInk), lineSize < 16 ? 2.2 : 1.9) : _svg.url
-    width: line ? lineSize : Math.round(_svg.width * (_alt ? _alt.px : _px))
-    height: line ? lineSize : Math.round(_svg.height * (_alt ? _alt.px : _px))
-    sourceSize: Qt.size(width, height)
+    source: painted ? Qt.resolvedUrl("../assets/icons/" + Theme.iconArt + "/" + painted.n + "/" + name + ".png") : line ? MosaicIcons.url(name, Theme.hex(lineInk), lineSize < 16 ? 2.2 : 1.9) : _svg.url
+    width: painted ? implicitWidth * painted.k : line ? lineSize : Math.round(_svg.width * (_alt ? _alt.px : _px))
+    height: painted ? implicitHeight * painted.k : line ? lineSize : Math.round(_svg.height * (_alt ? _alt.px : _px))
+    sourceSize: painted ? undefined : Qt.size(width, height)
+    // a dim ink means a dim icon
+    opacity: painted && Qt.colorEqual(ink, Theme.textDim) ? 0.6 : 1
     smooth: line
     mipmap: false
     cache: true

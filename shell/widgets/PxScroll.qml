@@ -125,7 +125,7 @@ Item {
         }
     }
 
-    readonly property bool cozyScroll: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !Theme.smooth && Theme.dark && !root.compactScrollbar
+    readonly property bool plated: Theme.plates !== "" && !root.compactScrollbar
 
     PxBox {
         id: bar
@@ -135,70 +135,37 @@ Item {
         anchors.bottom: parent.bottom
         width: root.scrollbarWidth
         Binding on flat {
-            when: root.compactScrollbar || root.cozyScroll
+            when: root.compactScrollbar
             value: true
         }
         Binding on bevel {
             when: root.compactScrollbar
             value: Math.max(1, Math.floor(Theme.u / 2))
         }
-        outline: !root.cozyScroll
-        sunken: !root.cozyScroll
+        sunken: true
         color: root.trackColor
 
-        BorderImage {
-            visible: root.cozyScroll
-            anchors.fill: parent
-            source: visible ? Qt.resolvedUrl("../assets/classic/progress_frame.png") : ""
-            horizontalTileMode: BorderImage.Stretch
-            verticalTileMode: BorderImage.Stretch
-            smooth: false
-            asynchronous: true
-            border {
-                left: 4
-                right: 4
-                top: 3
-                bottom: 3
-            }
-        }
 
         PxBox {
             id: handle
-            x: root.cozyScroll ? 2 : 0
-            width: parent.width - (root.cozyScroll ? 4 : bar.inset * 2)
-            height: Math.max(Theme.u * 12, (parent.height - (root.cozyScroll ? 4 : bar.inset * 2)) * flick.visibleArea.heightRatio)
-            y: (root.cozyScroll ? 2 : 0) + (parent.height - (root.cozyScroll ? 4 : bar.inset * 2) - height) * (flick.contentY / Math.max(1, flick.contentHeight - flick.height))
-            color: root.cozyScroll ? Qt.rgba(0, 0, 0, 0) : handleMouse.pressed ? Theme.accent : root.handleColor
+            x: 0
+            width: parent.width - bar.inset * 2
+            height: Math.max(Theme.u * 12, (parent.height - bar.inset * 2) * flick.visibleArea.heightRatio)
+            y: (parent.height - bar.inset * 2 - height) * (flick.contentY / Math.max(1, flick.contentHeight - flick.height))
+            color: root.plated ? (Theme.plates === "classic" ? Theme.faceAlt : Qt.rgba(0, 0, 0, 0)) : handleMouse.pressed ? Theme.accent : root.handleColor
             Binding on flat {
-                when: root.compactScrollbar || root.cozyScroll
+                when: root.compactScrollbar || root.plated
                 value: true
             }
             Binding on outline {
-                when: root.compactScrollbar || root.cozyScroll
+                when: root.compactScrollbar || root.plated
                 value: false
             }
 
-            BorderImage {
-                visible: root.cozyScroll
+            SkinPlate {
+                visible: root.plated
+                plate: handleMouse.pressed ? "keyOn" : handleMouse.containsMouse ? "keyHover" : "key"
                 anchors.fill: parent
-                source: visible ? Qt.resolvedUrl("../assets/classic/" + (handleMouse.pressed ? "keycap_pressed.png" : handleMouse.containsMouse ? "keycap_hover.png" : "keycap_idle.png")) : ""
-                horizontalTileMode: BorderImage.Stretch
-                verticalTileMode: BorderImage.Stretch
-                smooth: false
-                asynchronous: true
-                border {
-                    left: 5
-                    top: 5
-                    right: 5
-                    bottom: 5
-                }
-                Rectangle {
-                    visible: handleMouse.containsMouse || handleMouse.pressed
-                    anchors.centerIn: parent
-                    width: Theme.u * 2
-                    height: Theme.u * 2
-                    color: Theme.accent
-                }
             }
 
             MouseArea {

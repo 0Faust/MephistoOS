@@ -53,14 +53,15 @@ Item {
     implicitWidth: parent && parent.fixedWidth === true ? Math.min(Theme.u * 100, parent.width) : Theme.u * 100
     implicitHeight: Theme.sizeBody + Theme.u * 10
 
+    readonly property bool plated: Theme.plates !== "" && !root.p5
     readonly property bool serpCombo: Theme.smooth && !Theme.hell && !root.p5
-    readonly property bool cozyCombo: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !Theme.smooth && !root.p5 && Theme.dark
 
     PxBox {
-        visible: !root.cozyCombo && !root.serpCombo
+        visible: !root.serpCombo
         anchors.fill: parent
         sunken: true
         color: Theme.toneOf(root.settingsSkin, "sunken")
+        edgeColor: popup.opened ? Theme.accent : Theme.toneOf(root.settingsSkin, "edge")
     }
     // Serpantinum Liquid Glass rounded dropdown field
     Rectangle {
@@ -71,44 +72,6 @@ Item {
         border.color: (mouse.containsMouse || popup.opened) ? Qt.alpha(Theme.accent, 0.65) : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.14)
         anchors.fill: parent
     }
-    // Wallpaper-adaptive sunken base behind Classic 16-bit 9-slice dropdown field
-    Rectangle {
-        visible: root.cozyCombo
-        color: Theme.toneOf(root.settingsSkin, "sunken")
-        anchors {
-            fill: parent
-            margins: 1
-        }
-    }
-    // Classic 16-bit Aseprite 9-slice recessed dropdown field
-    BorderImage {
-        visible: root.cozyCombo
-        anchors.fill: parent
-        source: visible ? Qt.resolvedUrl("../assets/classic/input_frame.png") : ""
-        horizontalTileMode: BorderImage.Stretch
-        verticalTileMode: BorderImage.Stretch
-        smooth: false
-        asynchronous: true
-        border {
-            left: 4
-            right: 4
-            top: 4
-            bottom: 4
-        }
-        Rectangle {
-            visible: popup.opened
-            height: Theme.u
-            color: Theme.accent
-            anchors {
-                left: parent.left
-                right: parent.right
-                bottom: parent.bottom
-                leftMargin: 2
-                rightMargin: 2
-                bottomMargin: 1
-            }
-        }
-    }
     PxText {
         anchors.left: parent.left
         anchors.right: arrow.left
@@ -117,6 +80,17 @@ Item {
         text: root.currentLabel
         elide: Text.ElideRight
     }
+    SkinPlate {
+        visible: root.plated
+        plate: mouse.pressed || popup.opened ? "keyDown" : mouse.containsMouse ? "keyHover" : "key"
+        anchors.fill: arrow
+    }
+    PxIcon {
+        visible: root.plated
+        anchors.centerIn: arrow
+        name: "arrowDown"
+        pixel: Math.max(1, Theme.u - 1)
+    }
     PxBox {
         id: arrow
         anchors.right: parent.right
@@ -124,26 +98,12 @@ Item {
         anchors.bottom: parent.bottom
         anchors.margins: Theme.u * 2
         width: height
-        sunken: !root.cozyCombo && !root.serpCombo && mouse.pressed
-        flat: root.cozyCombo || root.serpCombo
-        outline: !root.cozyCombo && !root.serpCombo
+        visible: !root.plated
+        sunken: !root.serpCombo && mouse.pressed
+        flat: root.serpCombo
+        outline: !root.serpCombo
         color: root.serpCombo ? Qt.rgba(0, 0, 0, 0) : Theme.toneOf(root.settingsSkin, "face")
-        edgeColor: Theme.relic ? (mouse.containsMouse || popup.opened ? Theme.relicGold : Theme.relicBronze) : Theme.edge
-        BorderImage {
-            visible: root.cozyCombo
-            anchors.fill: parent
-            source: visible ? Qt.resolvedUrl("../assets/classic/" + (mouse.pressed || popup.opened ? "keycap_pressed.png" : mouse.containsMouse ? "keycap_hover.png" : "keycap_idle.png")) : ""
-            horizontalTileMode: BorderImage.Stretch
-            verticalTileMode: BorderImage.Stretch
-            smooth: false
-            asynchronous: true
-            border {
-                left: 5
-                top: 5
-                right: 5
-                bottom: 5
-            }
-        }
+        edgeColor: Theme.edge
         PxIcon {
             anchors.centerIn: parent
             name: "arrowDown"
@@ -163,7 +123,7 @@ Item {
         id: popup
         y: root.height
         width: root.width
-        height: Math.min(root.items.length * optHeight + Theme.u * 4, Theme.u * 150)
+        height: Math.min(root.items.length * optHeight + padding * 2, Theme.u * 150)
         readonly property real optHeight: Theme.sizeBody + Theme.u * 7
         // the list is made the first time it opens: a settings page has dozens of these
         property bool made: false
@@ -171,7 +131,7 @@ Item {
         // kept inside the window: near the bottom of Settings a long list (apps for a
         // shortcut) was cut off by the window edge and its last entries never showed (#80)
         margins: Theme.u * 2
-        padding: Theme.u * 2
+        padding: root.plated ? 6 * Theme.plateScale : Theme.u * 2
         modal: false
         focus: true
         closePolicy: T.Popup.CloseOnEscape | T.Popup.CloseOnPressOutside
@@ -181,11 +141,20 @@ Item {
         }
 
         background: PxBox {
-            flat: root.cozyCombo || root.serpCombo
-            outline: !root.cozyCombo && !root.serpCombo
-            color: (root.cozyCombo || root.serpCombo) ? Qt.rgba(0, 0, 0, 0) : Theme.toneOf(root.settingsSkin, "face")
-            edgeColor: Theme.relic ? Theme.relicGold : Theme.edge
-            shadow: !root.cozyCombo && !root.serpCombo
+            SkinFrame {
+                visible: root.plated
+                plate: "menu"
+                ground: Theme.relic ? Theme.desk : Theme.mephisto ? Theme.face : Theme.panel
+                anchors {
+                    fill: parent
+                    margins: -parent.parent.inset
+                }
+            }
+            flat: root.serpCombo
+            outline: !root.serpCombo
+            color: root.serpCombo ? Qt.rgba(0, 0, 0, 0) : Theme.toneOf(root.settingsSkin, "face")
+            edgeColor: Theme.edge
+            shadow: !root.serpCombo
             Rectangle {
                 visible: root.serpCombo
                 radius: 12
@@ -193,42 +162,6 @@ Item {
                 border.width: 1
                 border.color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.14)
                 anchors.fill: parent
-            }
-            Rectangle {
-                visible: root.cozyCombo
-                color: Theme.toneOf(root.settingsSkin, "face")
-                anchors {
-                    fill: parent
-                    margins: 1
-                }
-            }
-            BorderImage {
-                visible: root.cozyCombo
-                anchors.fill: parent
-                source: visible ? Qt.resolvedUrl("../assets/classic/window_frame.png") : ""
-                horizontalTileMode: BorderImage.Stretch
-                verticalTileMode: BorderImage.Stretch
-                smooth: false
-                asynchronous: true
-                border {
-                    left: 8
-                    right: 8
-                    top: 8
-                    bottom: 8
-                }
-                Rectangle {
-                    height: 1
-                    color: Theme.accent
-                    opacity: 0.45
-                    anchors {
-                        left: parent.left
-                        right: parent.right
-                        top: parent.top
-                        leftMargin: 3
-                        rightMargin: 3
-                        topMargin: 2
-                    }
-                }
             }
         }
         contentItem: ListView {
@@ -268,10 +201,15 @@ Item {
                 readonly property bool highlighted: optMouse.containsMouse || (list.activeFocus && root.activeFocusOnTab && list.currentIndex === index)
                 width: list.width
                 height: popup.optHeight
-                color: highlighted ? Theme.select : index === root.currentIndex ? Theme.toneOf(root.settingsSkin, "faceAlt") : "transparent"
+                color: highlighted && !root.plated ? Theme.select : index === root.currentIndex ? Theme.toneOf(root.settingsSkin, "faceAlt") : "transparent"
+                SkinPlate {
+                    visible: root.plated && opt.highlighted
+                    plate: "row"
+                    anchors.fill: parent
+                }
                 Row {
                     anchors.left: parent.left
-                    anchors.leftMargin: Theme.u * 4
+                    anchors.leftMargin: Theme.u * (root.plated ? 6 : 4)
                     anchors.verticalCenter: parent ? parent.verticalCenter : undefined
                     spacing: Theme.u * 3
                     PxIcon {
@@ -281,7 +219,7 @@ Item {
                     }
                     PxText {
                         text: opt.modelData.label
-                        color: opt.highlighted ? Theme.selectText : Theme.toneOf(root.settingsSkin, "text")
+                        color: opt.highlighted ? (root.plated ? "#fff6e6" : Theme.selectText) : Theme.toneOf(root.settingsSkin, "text")
                     }
                 }
                 MouseArea {

@@ -73,73 +73,25 @@ Item {
     }
 
     readonly property bool classic: !fluent
-    readonly property bool cozyGroup: !Theme.mephisto && !Theme.relic && !Theme.smooth && !Theme.hell && !Theme.zine && !root.p5 && Theme.dark
+    readonly property bool plated: Theme.plates !== "" && !root.p5
     readonly property int b: Math.max(1, Theme.u / 2)
     implicitWidth: col.implicitWidth + Theme.pad * 2
     implicitHeight: bare ? col.implicitHeight : fluent ? col.y + col.implicitHeight + Theme.u * (pixelLayout ? 5 : 4) : card.y + col.implicitHeight + Theme.pad * 2
 
-    // ---- the MephistoOS look: one raised card, the caption inside ----
-    BorderImage {
-        visible: Theme.mephisto && root.angel && !root.bare && root.outlined
+    // the theme's painted card: its heading on a strip of its own
+    PxBox {
+        visible: root.plated && root.angel && !root.bare && root.outlined
         width: root.width
         height: root.height
-        source: visible ? Qt.resolvedUrl("../assets/mephisto/btn_idle.png") : ""
-        border { left: 6; top: 6; right: 6; bottom: 6 }
-        horizontalTileMode: BorderImage.Stretch
-        verticalTileMode: BorderImage.Stretch
-        smooth: false
-    }
-    // Classic 16-bit hybrid Aseprite 9-slice settings card (wallpaper-adaptive base + neutral pixel bevel)
-    Rectangle {
-        visible: root.cozyGroup && root.angel && !root.bare && root.outlined
-        x: 1
-        y: 1
-        width: Math.max(0, root.width - 2)
-        height: Math.max(0, root.height - 2)
         color: Theme.mix(Theme.toneOf(root.settingsSkin, "face"), Theme.toneOf(root.settingsSkin, "faceAlt"), 0.35)
     }
-    BorderImage {
-        visible: root.cozyGroup && root.angel && !root.bare && root.outlined
-        width: root.width
-        height: root.height
-        source: visible ? Qt.resolvedUrl("../assets/classic/card_frame.png") : ""
-        horizontalTileMode: BorderImage.Stretch
-        verticalTileMode: BorderImage.Stretch
-        smooth: false
-        asynchronous: true
-        border {
-            left: 6
-            top: 6
-            right: 6
-            bottom: 6
-        }
-    }
-    // Classic 16-bit recessed card header plate with left accent pip
-    Rectangle {
-        visible: root.cozyGroup && root.angel && !root.bare && root.outlined && head.visible
-        x: 2
-        y: 2
-        width: Math.max(0, root.width - 4)
-        height: head.y + head.height + Theme.u - 2
-        color: Theme.mix(Theme.toneOf(root.settingsSkin, "faceAlt"), Theme.accent, 0.11)
-        Rectangle {
-            width: Math.max(2, Theme.u)
-            color: Theme.accent
-            anchors {
-                left: parent.left
-                top: parent.top
-                bottom: parent.bottom
-            }
-        }
-        Rectangle {
-            height: 1
-            color: Qt.rgba(6 / 255, 4 / 255, 12 / 255, 0.85)
-            anchors {
-                left: parent.left
-                right: parent.right
-                bottom: parent.bottom
-            }
-        }
+    SkinPlate {
+        visible: root.plated && root.angel && !root.bare && root.outlined && head.visible
+        plate: "title"
+        x: 2 * Theme.plateScale
+        y: x
+        width: Math.max(0, root.width - 2 * x)
+        height: head.y + head.height + Theme.u * 2
     }
     // Serp: native Liquid Glass rounded card with subtle specular top highlight
     Rectangle {
@@ -176,49 +128,13 @@ Item {
         }
     }
     PxBox {
-        visible: !Theme.mephisto && !Theme.smooth && !root.cozyGroup && root.angel && !root.bare && root.outlined
+        visible: !Theme.smooth && !root.plated && root.angel && !root.bare && root.outlined
         width: root.width
         height: root.height
         color: Theme.mix(Theme.toneOf(root.settingsSkin, "face"), Theme.toneOf(root.settingsSkin, "faceAlt"), 0.6)
     }
-    // Mephisto: forged iron header strip & ember hairline inside every Settings group card
     Rectangle {
-        visible: Theme.mephisto && root.angel && !root.bare && head.visible
-        x: Theme.u * 4
-        y: Theme.u * 4
-        width: Math.max(0, root.width - Theme.u * 8)
-        height: head.height + Theme.u * 3
-        color: "#1a1214"
-        opacity: 0.78
-    }
-    Rectangle {
-        visible: Theme.mephisto && root.angel && !root.bare && head.visible
-        x: Theme.u * 4
-        y: Theme.u * 4 + head.height + Theme.u * 3
-        width: Math.max(0, root.width - Theme.u * 8)
-        height: 1
-        color: "#b85828"
-        opacity: 0.65
-    }
-    // Relic: engraved header plate & gold hairline divider inside every Settings group card
-    Rectangle {
-        visible: Theme.relic && root.angel && !root.bare && head.visible
-        x: Theme.u * 4
-        y: Theme.u * 4
-        width: Math.max(0, root.width - Theme.u * 8)
-        height: head.height + Theme.u * 3
-        color: Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.16)
-    }
-    Rectangle {
-        visible: Theme.relic && root.angel && !root.bare && head.visible
-        x: Theme.u * 4
-        y: Theme.u * 4 + head.height + Theme.u * 3
-        width: Math.max(0, root.width - Theme.u * 8)
-        height: Theme.u
-        color: Qt.alpha(Theme.relicGold, 0.45)
-    }
-    Rectangle {
-        visible: !Theme.relic && root.angel && !root.outlined && head.visible
+        visible: root.angel && !root.outlined && head.visible
         x: col.x
         y: col.y - Theme.u
         width: col.width
@@ -233,24 +149,7 @@ Item {
         y: head.height + Theme.u * 2
         width: root.width
         height: root.height - y
-        flat: root.cozyGroup
-        outline: !root.cozyGroup
         color: Theme.mix(Theme.toneOf(root.settingsSkin, "face"), Theme.toneOf(root.settingsSkin, "faceAlt"), 0.35)
-        BorderImage {
-            visible: root.cozyGroup
-            anchors.fill: parent
-            source: visible ? Qt.resolvedUrl("../assets/classic/card_frame.png") : ""
-            horizontalTileMode: BorderImage.Stretch
-            verticalTileMode: BorderImage.Stretch
-            smooth: false
-            asynchronous: true
-            border {
-                left: 6
-                right: 6
-                top: 6
-                bottom: 6
-            }
-        }
     }
 
     Row {
@@ -259,61 +158,13 @@ Item {
         visible: root.openSub !== root.title && root.title !== "" && !root.bare
         height: visible ? implicitHeight : 0
         x: root.pixelLayout ? col.x : root.classic ? Theme.u * 2 : root.angel ? Theme.u * 3 : Theme.u * 6
-        y: root.classic ? 0 : Theme.relic && root.angel ? Theme.u * 5 + Math.floor(Theme.u / 2) : Theme.u * (root.pixelLayout ? 5 : root.angel ? 4 : 3)
+        y: root.classic ? 0 : Theme.u * (root.pixelLayout ? 5 : root.angel ? 4 : 3)
         spacing: Theme.u * 3
         leftPadding: root.classic || root.pixelLayout ? 0 : Theme.u * 2
         rightPadding: root.pixelLayout ? 0 : Theme.u * 2
-        Image {
-            id: headingHiBit
-            readonly property string art: {
-                if (!root.cozyGroup || root.icon === "")
-                    return "";
-                switch (root.icon) {
-                case "sparkle": case "star": case "heart": case "heartSmall": return "set_home.png";
-                case "terminal": return "set_terminal.png";
-                case "bot": return "set_bot.png";
-                case "note": case "document": return "set_note.png";
-                case "palette": return "set_theme.png";
-                case "image": return "set_wallpaper.png";
-                case "taskbar": return "set_desktop.png";
-                case "window": case "layers": return "set_window.png";
-                case "monitor": return "set_display.png";
-                case "speaker": case "speakerMute": case "volume": case "headphones": return "set_sound.png";
-                case "wifi": case "wifiOff": return "set_network.png";
-                case "bluetooth": return "set_bluetooth.png";
-                case "gauge": return "set_gauge.png";
-                case "keyboard": return "set_input.png";
-                case "mouse": case "touchpad": return "set_mouse.png";
-                case "battery": case "bolt": return "set_battery.png";
-                case "chip": return "set_system.png";
-                case "gear": return "set_gear.png";
-                case "package": return "set_package.png";
-                case "plug": return "set_plug.png";
-                case "moon": return "set_night.png";
-                case "download": case "check": return "set_updates.png";
-                case "lock": return "power_lock.png";
-                case "cursor": return "set_cursor.png";
-                case "camera": return "set_camera.png";
-                case "bell": return "set_bell.png";
-                case "eye": return "set_eye.png";
-                case "user": case "account": return "set_account.png";
-                case "search": return "launcher_search.png";
-                default: return "";
-                }
-            }
-            visible: art !== ""
-            width: 16
-            height: 16
-            anchors.verticalCenter: parent.verticalCenter
-            source: visible ? Qt.resolvedUrl("../assets/classic/" + art) : ""
-            sourceSize: Qt.size(art === "power_lock.png" ? 64 : art === "launcher_search.png" ? 32 : 48, art === "power_lock.png" ? 64 : art === "launcher_search.png" ? 32 : 48)
-            smooth: true
-            mipmap: true
-            asynchronous: true
-        }
         PxIcon {
             id: headingIcon
-            visible: root.icon !== "" && !headingHiBit.visible
+            visible: root.icon !== ""
             name: root.icon || "sparkle"
             anchors.verticalCenter: parent.verticalCenter
             pixel: root.classic || root.angel ? Math.max(1, Theme.u - 1) : Theme.u
@@ -332,7 +183,7 @@ Item {
             font.pixelSize: script ? Theme.scriptPx(Math.max(basePx, Theme.sizeTiny + 2)) : p5Body ? Theme.p5BodyPx(basePx) : basePx
             font.capitalization: Font.MixedCase
             font.letterSpacing: 0
-            color: root.p5 ? Theme.p5AccentInk : root.angel ? Theme.toneOf(root.settingsSkin, "text") : Theme.toneOf(root.settingsSkin, "textDim")
+            color: root.p5 ? Theme.p5AccentInk : root.plated && root.angel && root.outlined ? "#fff0d2" : root.angel ? Theme.toneOf(root.settingsSkin, "text") : Theme.toneOf(root.settingsSkin, "textDim")
             font.bold: true
             font.weight: Font.Bold
             anchors.verticalCenter: parent.verticalCenter
@@ -351,7 +202,7 @@ Item {
         id: col
         readonly property bool fixedWidth: true // PxToggle wraps its label to fit
         x: root.bare ? 0 : root.angel ? root.cardPadding : Theme.pad
-        y: root.bare ? 0 : root.fluent ? head.y + head.height + Theme.u * (Theme.relic && head.visible ? 4 : root.pixelLayout ? 3 : 2) : card.y + Theme.pad
+        y: root.bare ? 0 : root.fluent ? head.y + head.height + Theme.u * (root.plated && head.visible ? 5 : root.pixelLayout ? 3 : 2) : card.y + Theme.pad
         width: root.bare ? root.width : root.width - (root.angel ? root.cardPadding * 2 : Theme.pad * 2)
         spacing: root.angel ? (Theme.mosaic && !root.bare ? Theme.u * 2 : 0) : root.spacing
     }

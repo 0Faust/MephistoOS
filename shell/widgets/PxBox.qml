@@ -24,6 +24,10 @@ Item {
     property bool outline: true
     property int cornerStep: 0           // optional two-step pixel corners
     property bool prominent: false
+    // the theme's painted rim over the box's own colour (SkinPlate); a flat box or one of the P5
+    // window's keeps its lines
+    readonly property bool plated: Theme.plates !== "" && !hell && !p5 && !flat && outline && cornerStep === 0
+    readonly property bool lit: prominent || !Qt.colorEqual(edgeColor, Theme.edge) && edgeColor.a > 0.5
     readonly property color relicFrame: prominent ? Theme.relicGold : Theme.relicBronze
     property bool flat: !relic && (p5 || mosaic || (Theme.zine && !hell))
     property bool shadow: false
@@ -87,7 +91,7 @@ Item {
     }
     Rectangle {
         anchors.fill: parent
-        visible: !root.relic && !root.mosaic && root.cornerStep === 0
+        visible: !root.relic && !root.mosaic && !root.plated && root.cornerStep === 0
         color: root.color
         border.width: root.ob
         border.color: root.edgeColor
@@ -95,7 +99,7 @@ Item {
     // Classic / Hell Win98 bevel: raised (hi top/left, lo bottom/right) or sunken (reversed)
     Loader {
         anchors.fill: parent
-        active: !root.relic && !root.mephisto && !root.mosaic && !root.flat && root.cornerStep === 0 && root.bevel > 0
+        active: !root.plated && !root.relic && !root.mephisto && !root.mosaic && !root.flat && root.cornerStep === 0 && root.bevel > 0
         sourceComponent: Item {
                 visible: !root.relic && !root.mephisto && !root.mosaic && !root.flat && root.cornerStep === 0 && root.bevel > 0 && root.width > (root.ob + root.bevel) * 2 && root.height > (root.ob + root.bevel) * 2
                 anchors.fill: parent
@@ -163,7 +167,22 @@ Item {
     // Pure QML crisp 16-bit bevels: 1u obsidian outer outline + 1u gold/bronze inner rim (no thick stacked bricks).
     Loader {
         anchors.fill: parent
-        active: root.relic
+        active: root.plated
+        sourceComponent: Item {
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: Theme.plateScale
+                color: root.color
+            }
+            SkinPlate {
+                anchors.fill: parent
+                plate: root.sunken ? (root.lit ? "fieldRimOn" : "fieldRim") : root.lit ? "rimOn" : "rim"
+            }
+        }
+    }
+    Loader {
+        anchors.fill: parent
+        active: root.relic && !root.plated
         sourceComponent: Rectangle {
                 visible: root.relic
                 anchors.fill: parent
@@ -214,7 +233,7 @@ Item {
             }
     }
     Repeater {
-        model: root.relic && root.outline && root.width >= Theme.u * 60 && root.height >= Theme.u * 50 ? 4 : 0
+        model: root.relic && !root.plated && root.outline && root.width >= Theme.u * 60 && root.height >= Theme.u * 50 ? 4 : 0
         Item {
             required property int index
             readonly property int s: Theme.u
@@ -261,26 +280,6 @@ Item {
                 color: Theme.relicDark ? "#ffe39e" : Theme.hi
             }
         }
-    }
-
-    // Mephisto v6 pure pixel-art 9-slice forged plate (panel_card.png, 24x24, border=6)
-    Loader {
-        anchors.fill: parent
-        active: root.mephisto
-        sourceComponent: BorderImage {
-                visible: root.mephisto && root.outline && !root.flat && !root.sunken && root.width >= 20 && root.height >= 20 && root.color.a > 0
-                anchors.fill: parent
-                source: visible ? Qt.resolvedUrl("../assets/mephisto/panel_card.png") : ""
-                border {
-                    left: 6
-                    top: 6
-                    right: 6
-                    bottom: 6
-                }
-                horizontalTileMode: BorderImage.Stretch
-                verticalTileMode: BorderImage.Stretch
-                smooth: false
-            }
     }
 
     Item {

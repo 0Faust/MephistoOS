@@ -29,7 +29,7 @@ Item {
     property int decimals: 0
     property bool showValue: true
     readonly property string settingsSkin: Theme.settingsSkinFor(root.parent)
-    readonly property bool cozySlider: !Theme.mephisto && !Theme.relic && !Theme.hell && !root.p5 && !Theme.zine && !Theme.mosaic && !root.flatChrome && Theme.dark
+    readonly property bool plated: Theme.plates !== "" && !root.p5 && !root.flatChrome
     property real valueScale: 1
     readonly property bool dragging: mouse.pressed
     signal moved(real value)
@@ -109,136 +109,75 @@ Item {
 
     PxBox {
         id: track
-        opacity: root.mosaic ? 0 : 1
+        opacity: root.mosaic || root.plated ? 0 : 1
         anchors.left: parent.left
         anchors.right: valueLabel.visible ? valueLabel.left : parent.right
         anchors.rightMargin: valueLabel.visible ? Theme.u * 4 : 0
         anchors.verticalCenter: parent.verticalCenter
-        height: root.flatChrome ? 4 : Theme.mephisto ? 12 : Theme.u * 6
-        flat: root.flatChrome || root.p5 || Theme.zine || root.cozySlider
-        outline: !root.flatChrome && !root.cozySlider
-        sunken: !root.cozySlider
-        color: root.flatChrome ? Theme.edge : Theme.mephisto ? "#0a0607" : Theme.toneOf(root.settingsSkin, "sunken")
-        edgeColor: Theme.mephisto ? "#3d2a28" : Theme.toneOf(root.settingsSkin, "edge")
+        height: root.flatChrome ? 4 : root.plated ? 12 * Theme.plateScale : Theme.u * 6
+        flat: root.flatChrome || root.p5 || Theme.zine
+        outline: !root.flatChrome
+        sunken: true
+        color: root.flatChrome ? Theme.edge : Theme.toneOf(root.settingsSkin, "sunken")
+        edgeColor: Theme.toneOf(root.settingsSkin, "edge")
 
-        // Classic 16-bit Pixelorama 9-slice sunken fader groove
-        BorderImage {
-            visible: root.cozySlider
-            anchors.fill: parent
-            source: visible ? Qt.resolvedUrl("../assets/classic/slider_track.png") : ""
-            horizontalTileMode: BorderImage.Stretch
-            verticalTileMode: BorderImage.Stretch
-            smooth: false
-            asynchronous: true
-            border {
-                left: 4
-                top: 3
-                right: 4
-                bottom: 3
-            }
-        }
 
         Rectangle {
-            x: root.cozySlider ? 2 : 0
-            y: root.cozySlider ? 2 : 0
-            height: root.cozySlider ? Math.max(0, parent.height - 4) : parent.height
-            width: Math.max(0, Math.min(parent.width - (root.cozySlider ? 4 : 0), (Theme.mephisto ? mephistoThumbImg.x + mephistoThumbImg.width / 2 : thumb.x + thumb.width / 2) - track.inset - (root.cozySlider ? 2 : 0)))
-            color: Theme.mephisto ? "#240e0e" : Theme.relic ? Theme.relicCrimson : root.fill
+            height: parent.height
+            width: Math.max(0, Math.min(parent.width, thumb.x + thumb.width / 2 - track.inset))
+            color: root.fill
             clip: true
-            Rectangle {
-                visible: !Theme.mephisto && !Theme.relic && !root.flatChrome && parent.width > 0
-                width: parent.width
-                height: 1
-                color: "#ffffff"
-                opacity: root.cozySlider ? 0.36 : 0.30
-            }
-            Rectangle {
-                visible: root.cozySlider && parent.width > 0
-                anchors.bottom: parent.bottom
-                width: parent.width
-                height: 1
-                color: "#000000"
-                opacity: 0.22
-            }
-            Image {
-                visible: Theme.mephisto && parent.width > 0
-                anchors.fill: parent
-                source: visible ? Qt.resolvedUrl("../assets/mephisto/lava_fill.png") : ""
-                sourceSize: Qt.size(32, 16)
-                fillMode: Image.TileHorizontally
-                smooth: false
-                mipmap: false
-            }
-            Rectangle {
-                visible: Theme.mephisto && parent.width > 0
-                anchors.right: parent.right
-                anchors.top: parent.top
-                anchors.bottom: parent.bottom
-                width: 2
-                color: "#ffd660"
-            }
-            Rectangle {
-                visible: Theme.relic && parent.width > 0
-                width: parent.width
-                height: Theme.u
-                color: Theme.relicGold
-            }
         }
     }
 
     PxBox {
         id: thumb
-        opacity: root.mosaic ? 0 : 1
-        visible: !Theme.mephisto && !root.cozySlider
-        width: root.flatChrome ? Theme.fit(5) : Theme.u * 9
-        height: root.flatChrome ? Theme.fit(10) : Theme.u * 12
+        opacity: root.mosaic || root.plated ? 0 : 1
+        width: root.flatChrome ? Theme.fit(5) : root.plated ? 18 * Theme.plateScale : Theme.u * 9
+        height: root.flatChrome ? Theme.fit(10) : root.plated ? 24 * Theme.plateScale : Theme.u * 12
         flat: root.flatChrome || root.p5 || Theme.zine
         outline: !root.flatChrome
         anchors.verticalCenter: track.verticalCenter
         x: track.x + root.frac * (track.width - width)
         color: root.flatChrome ? root.fill : mouse.containsMouse || mouse.pressed ? Theme.toneOf(root.settingsSkin, "faceAlt") : Theme.toneOf(root.settingsSkin, "face")
-        edgeColor: Theme.relic && (mouse.containsMouse || mouse.pressed) ? Theme.relicGold : Theme.toneOf(root.settingsSkin, "edge")
+        edgeColor: Theme.toneOf(root.settingsSkin, "edge")
         Rectangle {
             visible: !root.flatChrome
             anchors.centerIn: parent
             width: Theme.u
             height: Theme.u * 4
-            color: Theme.relic ? Theme.relicGold : Theme.mix(Theme.edge, Theme.accent, 0.45)
+            color: Theme.mix(Theme.edge, Theme.accent, 0.45)
         }
     }
-    // Wallpaper-adaptive base fill behind Classic 16-bit fader cap
-    Rectangle {
-        visible: root.cozySlider
-        width: Math.max(0, thumb.width - 2)
-        height: Math.max(0, thumb.height - 2)
-        anchors.verticalCenter: track.verticalCenter
-        x: thumb.x + 1
-        color: mouse.containsMouse || mouse.pressed ? Theme.accent : Theme.face
+    // the theme's painted fader: a groove, its lit level, the cap
+    SkinPlate {
+        visible: root.plated
+        plate: "groove"
+        anchors.fill: track
     }
-    // Classic 16-bit Pixelorama fader cap (9x12 native at exact Theme.u integer scale)
-    Image {
-        visible: root.cozySlider
-        width: thumb.width
-        height: thumb.height
+    Item {
+        visible: root.plated
+        clip: true
+        x: track.x + 2 * Theme.plateScale
+        width: Math.max(0, thumb.x - track.x + thumb.width / 2 - 2 * Theme.plateScale)
+        height: level.naturalHeight
         anchors.verticalCenter: track.verticalCenter
-        x: thumb.x
-        source: visible ? Qt.resolvedUrl("../assets/classic/" + (mouse.containsMouse || mouse.pressed ? "slider_thumb_hover.png" : "slider_thumb.png")) : ""
-        sourceSize: Qt.size(9, 12)
-        smooth: false
-        mipmap: false
+        Rectangle {
+            visible: Theme.plates === "classic"
+            anchors.fill: parent
+            color: root.fill
+        }
+        SkinPlate {
+            id: level
+            plate: "level"
+            width: parent.width
+            height: naturalHeight
+        }
     }
-    Image {
-        id: mephistoThumbImg
-        visible: Theme.mephisto
-        readonly property real ps: Theme.artScaleV5(Screen.devicePixelRatio)
-        width: Theme.snapPx(20 * ps, Screen.devicePixelRatio)
-        height: Theme.snapPx(20 * ps, Screen.devicePixelRatio)
-        anchors.verticalCenter: track.verticalCenter
-        x: Theme.snapPx(track.x + root.frac * (track.width - width), Screen.devicePixelRatio)
-        source: visible ? Qt.resolvedUrl("../assets/mephisto/slider_thumb.png") : ""
-        sourceSize: Qt.size(20, 20)
-        smooth: false
-        mipmap: false
+    SkinPlate {
+        visible: root.plated
+        plate: mouse.containsMouse || mouse.pressed ? "thumbHover" : "thumb"
+        anchors.fill: thumb
     }
     PxText {
         id: valueLabel

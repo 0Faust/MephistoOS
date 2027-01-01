@@ -30,8 +30,8 @@ Item {
         }
     }
 
+    readonly property bool plated: Theme.plates !== ""
     readonly property bool serpProgress: Theme.smooth && !Theme.hell
-    readonly property bool cozyProgress: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !Theme.smooth && Theme.dark
 
     // Serpantinum Liquid Glass smooth progress track
     Rectangle {
@@ -57,90 +57,45 @@ Item {
         id: trough
         visible: !root.serpProgress
         anchors.fill: parent
-        sunken: !root.cozyProgress
-        flat: root.cozyProgress
-        outline: !root.cozyProgress
-        color: Theme.mephisto ? "#0e090b" : Theme.relic ? Theme.lo : Theme.sunken
-        edgeColor: Theme.mephisto ? "#4e3d40" : Theme.edge
+        sunken: true
+        color: Theme.sunken
         hell: Theme.hell
 
-        // Classic 16-bit Pixelorama 9-slice recessed progress trough
-        BorderImage {
-            visible: root.cozyProgress
-            anchors.fill: parent
-            source: visible ? Qt.resolvedUrl("../assets/classic/progress_frame.png") : ""
-            horizontalTileMode: BorderImage.Stretch
-            verticalTileMode: BorderImage.Stretch
-            smooth: false
-            asynchronous: true
-            border {
-                left: 4
-                right: 4
-                top: 3
-                bottom: 3
-            }
-        }
 
         Item {
             id: well
             anchors.fill: parent
-            anchors.margins: root.cozyProgress ? Theme.u * 2 : trough.inset + Math.max(1, Math.round(Theme.u / 2))
+            anchors.margins: root.plated ? 0 : trough.inset + Math.max(1, Math.round(Theme.u / 2))
             clip: true
             readonly property int block: Math.max(Theme.u * 2, Math.round(height * 0.62))
             readonly property int gap: Math.max(1, Math.round(Theme.u / 2))
             readonly property int blocks: Math.max(1, Math.floor((width + gap) / (block + gap)))
             readonly property int lit: Math.round(blocks * root.shown)
 
-            // Relic: Cathedral Reliquary stained-glass leadwork meter
+            // the theme's lit level: lamps, ruby beads, lava
             Item {
-                visible: Theme.relic && root.shown > 0
+                visible: root.plated && root.shown > 0
                 width: Math.max(Theme.u, Math.round(well.width * root.shown))
                 height: well.height
                 clip: true
                 Rectangle {
+                    visible: Theme.plates === "classic"
                     anchors.fill: parent
                     color: root.fill
-                    antialiasing: false
                 }
-                Rectangle {
-                    width: parent.width
-                    height: Theme.u
-                    color: "#f0c46c"
-                    opacity: 0.65
-                }
-                Rectangle {
-                    anchors.bottom: parent.bottom
-                    width: parent.width
-                    height: Theme.u
-                    color: "#1e060b"
-                    opacity: 0.55
-                }
-                Row {
-                    anchors.fill: parent
-                    spacing: Theme.u * 7
-                    Repeater {
-                        model: Math.max(0, Math.floor(well.width / (Theme.u * 8)))
-                        Item {
-                            width: Theme.u
-                            height: well.height
-                            Rectangle {
-                                x: 0
-                                width: Theme.u
-                                height: parent.height
-                                color: "#0c0407"
-                                opacity: 0.72
-                            }
-                        }
-                    }
+                SkinPlate {
+                    plate: "level"
+                    width: well.width
+                    height: parent.height
                 }
                 Rectangle {
                     visible: root.busy && !Motion.still
                     width: Theme.u * 8
                     height: parent.height
-                    color: "#faecc8"
-                    opacity: 0.35
+                    color: "#fff0d0"
+                    opacity: 0.3
                     NumberAnimation on x {
-                        running: Theme.relic && root.busy && root.visible && !Motion.still
+                        running: root.plated && root.busy && root.visible && !Motion.still
                         loops: Animation.Infinite
                         from: -Theme.u * 8
                         to: well.width
@@ -149,50 +104,8 @@ Item {
                     }
                 }
             }
-            // Mephisto: forged obsidian trough with molten lava flow & iron ribs
-            Item {
-                visible: Theme.mephisto && root.shown > 0
-                width: Math.max(Theme.u, Math.round(well.width * root.shown))
-                height: well.height
-                clip: true
-                Rectangle {
-                    anchors.fill: parent
-                    gradient: Gradient {
-                        orientation: Gradient.Horizontal
-                        GradientStop { position: 0.0; color: "#8f220e" }
-                        GradientStop { position: 0.65; color: "#ff7a18" }
-                        GradientStop { position: 1.0; color: "#ffd060" }
-                    }
-                }
-                Rectangle {
-                    width: parent.width
-                    height: 1
-                    color: "#ffe49c"
-                    opacity: 0.72
-                }
-                Rectangle {
-                    anchors.bottom: parent.bottom
-                    width: parent.width
-                    height: 1
-                    color: "#2b0a06"
-                    opacity: 0.65
-                }
-                Row {
-                    anchors.fill: parent
-                    spacing: Theme.u * 7
-                    Repeater {
-                        model: Math.max(0, Math.floor(well.width / (Theme.u * 8)))
-                        Rectangle {
-                            width: Theme.u
-                            height: well.height
-                            color: "#12090b"
-                            opacity: 0.62
-                        }
-                    }
-                }
-            }
             Row {
-                visible: !Theme.relic && !Theme.mephisto
+                visible: !root.plated
                 spacing: well.gap
                 height: parent.height
                 Repeater {
@@ -202,22 +115,6 @@ Item {
                         width: well.block
                         height: well.height
                         color: root.fill
-                        // 16-bit beveled LED top highlight & bottom shade in Classic
-                        Rectangle {
-                            visible: root.cozyProgress
-                            width: parent.width
-                            height: Math.max(1, Math.round(Theme.u / 2))
-                            color: "#ffffff"
-                            opacity: 0.38
-                        }
-                        Rectangle {
-                            visible: root.cozyProgress
-                            anchors.bottom: parent.bottom
-                            width: parent.width
-                            height: Math.max(1, Math.round(Theme.u / 2))
-                            color: "#000000"
-                            opacity: 0.25
-                        }
                         // the sweep: one brighter block runs over the filled part
                         Rectangle {
                             anchors.fill: parent
@@ -234,7 +131,7 @@ Item {
             }
             // nothing filled yet but working: three blocks walk the trough
             Row {
-                visible: !Theme.relic && !Theme.mephisto && root.busy && well.lit === 0
+                visible: !root.plated && root.busy && well.lit === 0
                 spacing: well.gap
                 height: parent.height
                 x: (sweep.at - 3) * (well.block + well.gap)
@@ -252,7 +149,7 @@ Item {
             Timer {
                 id: sweep
                 property int at: 0
-                running: !Theme.relic && root.busy && root.visible
+                running: !root.plated && root.busy && root.visible
                 repeat: true
                 interval: 90
                 onTriggered: at = (at + 1) % ((well.lit > 0 ? well.lit : well.blocks + 3) + 4)
@@ -264,9 +161,9 @@ Item {
             anchors.centerIn: parent
             kind: "tiny"
             font.bold: true
-            color: Theme.relic ? (Theme.relicDark ? "#faecc8" : (root.shown > 0.5 ? Theme.selectText : Theme.text)) : root.shown > 0.5 ? Theme.selectText : Theme.text
-            style: Theme.relic && !Theme.relicDark ? Text.Normal : Text.Outline
-            styleColor: Theme.relic ? "#090407" : root.shown > 0.5 ? Theme.mix(root.fill, "#000000", 0.35) : Theme.sunken
+            color: root.plated ? "#fff6e6" : root.shown > 0.5 ? Theme.selectText : Theme.text
+            style: Text.Outline
+            styleColor: root.plated ? "#14080c" : root.shown > 0.5 ? Theme.mix(root.fill, "#000000", 0.35) : Theme.sunken
             text: root.text !== "" ? root.text : Math.floor(root.shown * 100) + "%"
         }
     }

@@ -197,13 +197,11 @@ Item {
 
     PxBox {
         id: frame
-        readonly property bool isMephistoScroll: Theme.mephisto && !list.t.hellBox
+        readonly property bool plated: Theme.plates !== "" && !list.t.hellBox
         readonly property bool isSerpMenu: Theme.smooth && !list.t.hellBox
-        readonly property bool cozyMenu: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.smooth && !list.t.hellBox
-        readonly property bool cozyDark: cozyMenu && Theme.dark
-        readonly property int scrollPadX: isMephistoScroll ? Math.round(11 * Theme.artScaleV5(Screen.devicePixelRatio)) : isSerpMenu ? 4 : 0
-        readonly property int scrollPadY: isMephistoScroll ? Math.round(18 * Theme.artScaleV5(Screen.devicePixelRatio)) : (cozyDark || isSerpMenu) ? Theme.u * 2 : 0
-        readonly property real natural: Math.max(list.minWidth, titleNeed, quickRow.visible ? quickRow.implicitWidth + Theme.u * (cozyDark ? 10 : 4) : 0, ...rowCol.children.map(list.need), ...headCol.children.map(list.need), ...footCol.children.map(list.need))
+        readonly property int scrollPadX: plated ? Theme.plateScale * 3 : isSerpMenu ? 4 : 0
+        readonly property int scrollPadY: plated ? Theme.plateScale * 7 : isSerpMenu ? Theme.u * 2 : 0
+        readonly property real natural: Math.max(list.minWidth, titleNeed, quickRow.visible ? quickRow.implicitWidth + Theme.u * (plated ? 10 : 4) : 0, ...rowCol.children.map(list.need), ...headCol.children.map(list.need), ...footCol.children.map(list.need))
         readonly property real titleNeed: list.title === "" ? 0 : plainText.implicitWidth + Theme.u * 8
         // the scroll bar's room on top of the widest row
         width: Math.min(list.maxWidth, Math.ceil(natural)) + inset * 2 + scrollPadX * 2 + (scroll.barVisible ? Theme.u * 11 : 0)
@@ -212,14 +210,13 @@ Item {
         readonly property real chrome: (plainText.visible ? plainText.height : 0) + (quickHolder.visible ? quickHolder.height + quickLine.height : 0) + headCol.height + footCol.height + inset * 2 + scrollPadY * 2
         largeRelicFrame: list.minWidth >= Theme.u * 60
         hell: list.t.hellBox
-        color: isMephistoScroll || isSerpMenu || (cozyMenu && Theme.dark) ? Qt.rgba(0, 0, 0, 0) : cozyMenu ? Theme.panel : list.t.face
-        outline: isMephistoScroll || isSerpMenu || (cozyMenu && Theme.dark) ? false : list.t.outline
-        cornerStep: cozyMenu && !Theme.dark ? Theme.u * 2 : 0
-        flat: isMephistoScroll || isSerpMenu || cozyMenu ? true : list.t.flat
+        color: plated || isSerpMenu ? Qt.rgba(0, 0, 0, 0) : list.t.face
+        outline: plated || isSerpMenu ? false : list.t.outline
+        flat: plated || isSerpMenu ? true : list.t.flat
         hiColor: list.t.hi
         loColor: list.t.lo
-        edgeColor: cozyMenu ? Theme.edge : list.t.edge
-        shadow: Config.appearance.shadows && list.t.shadow && !isMephistoScroll && !isSerpMenu
+        edgeColor: list.t.edge
+        shadow: Config.appearance.shadows && list.t.shadow && !isSerpMenu
         shadowColor: list.t.shadowColor
         shadowSize: Theme.u * list.t.shadowU
 
@@ -250,69 +247,17 @@ Item {
             }
         }
 
-        // Wallpaper-adaptive base fill inset 1px so 32-bit chamfered corners stay crisp
-        Rectangle {
-            visible: frame.cozyDark
-            color: Theme.panel
-            z: -2
-            anchors {
-                fill: parent
-                margins: 1 - frame.inset
-            }
-        }
-        // Classic 32-bit Hi-Bit sculpted brass-cornered menu frame + subtle woven grain
-        BorderImage {
-            visible: frame.cozyDark
-            source: visible ? Qt.resolvedUrl("../assets/classic/menu_frame.png") : ""
-            horizontalTileMode: BorderImage.Stretch
-            verticalTileMode: BorderImage.Stretch
-            smooth: false
-            asynchronous: true
+
+        // the theme's own plate: brass and lacquer, enamel and gold, iron and lava
+        SkinFrame {
+            visible: frame.plated
+            plate: "menu"
+            ground: Theme.relic ? Theme.desk : Theme.mephisto ? Theme.face : Theme.panel
             z: -1
             anchors {
                 fill: parent
                 margins: -frame.inset
             }
-            border {
-                left: 8
-                right: 8
-                top: 8
-                bottom: 8
-            }
-            Image {
-                source: parent.visible ? Qt.resolvedUrl("../assets/classic/surface_grain.png") : ""
-                sourceSize: Qt.size(16, 16)
-                fillMode: Image.Tile
-                smooth: false
-                mipmap: false
-                opacity: 0.65
-                anchors {
-                    fill: parent
-                    margins: 4
-                }
-            }
-        }
-        PxBox {
-            visible: frame.cozyMenu && !Theme.dark
-            cornerStep: Theme.u
-            outline: true
-            flat: true
-            color: Qt.rgba(0, 0, 0, 0)
-            edgeColor: Qt.alpha(Theme.mix(Theme.hi, Theme.accent, 0.25), 0.48)
-            z: -1
-            anchors {
-                fill: parent
-                margins: Theme.u
-            }
-        }
-
-        MephistoScrollMenu {
-            visible: frame.isMephistoScroll
-            x: -frame.inset
-            y: -frame.inset
-            width: frame.width
-            height: frame.height
-            z: -1
         }
 
         Column {
@@ -331,10 +276,10 @@ Item {
                 width: col.width - Theme.u * 8
                 elide: Text.ElideRight
                 kind: "tiny"
-                dim: !frame.cozyDark
-                font.bold: frame.cozyDark
-                color: frame.cozyDark ? "#f0c45e" : list.t.headText
-                text: frame.cozyDark && list.title !== "" ? "✦ " + list.title : list.title
+                dim: !frame.plated
+                font.bold: frame.plated
+                color: frame.plated ? MenuLook.brass : list.t.headText
+                text: list.title
             }
             // the menu's own parts on top (a task's window and its name)
             Column {
@@ -346,49 +291,16 @@ Item {
                 id: quickHolder
                 visible: list.quick.length > 0
                 width: parent.width
-                height: quickRow.implicitHeight + (frame.cozyDark ? Theme.u * 4 : 0)
+                height: quickRow.implicitHeight + (frame.plated ? Theme.u * 4 : 0)
 
-                Item {
-                    visible: frame.cozyDark
+                SkinPlate {
+                    visible: frame.plated
+                    plate: "bay"
                     anchors {
                         fill: parent
-                        leftMargin: Theme.u * 3
-                        rightMargin: Theme.u * 3
-                        topMargin: Theme.u
+                        leftMargin: Theme.u * 2
+                        rightMargin: Theme.u * 2
                         bottomMargin: Theme.u
-                    }
-                    Rectangle {
-                        color: Theme.mix(Theme.sunken, "#000000", 0.28)
-                        anchors {
-                            fill: parent
-                            margins: 1
-                        }
-                    }
-                    BorderImage {
-                        anchors.fill: parent
-                        source: parent.visible ? Qt.resolvedUrl("../assets/classic/input_frame.png") : ""
-                        horizontalTileMode: BorderImage.Stretch
-                        verticalTileMode: BorderImage.Stretch
-                        smooth: false
-                        asynchronous: true
-                        border {
-                            left: 4
-                            right: 4
-                            top: 4
-                            bottom: 4
-                        }
-                    }
-                    Rectangle {
-                        height: 1
-                        color: Qt.rgba(0, 0, 0, 0.32)
-                        anchors {
-                            left: parent.left
-                            right: parent.right
-                            top: parent.top
-                            leftMargin: 3
-                            rightMargin: 3
-                            topMargin: 2
-                        }
                     }
                 }
 
@@ -396,8 +308,8 @@ Item {
                     id: quickRow
                     visible: list.quick.length > 0
                     anchors.centerIn: parent
-                    topPadding: frame.cozyDark ? Theme.u : Theme.u * 2
-                    bottomPadding: frame.cozyDark ? Theme.u : Theme.u * 2
+                    topPadding: frame.plated ? Theme.u : Theme.u * 2
+                    bottomPadding: frame.plated ? Theme.u : Theme.u * 2
                     spacing: Theme.u
                     Repeater {
                         model: list.quick.length

@@ -16,7 +16,7 @@ natural_scroll = true
 # ─── Alt+Tab & Overview ───
 "Alt+Tab" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos switchWindow next', repeat = false }
 "Alt+Shift+Tab" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos switchWindow prev', repeat = false }
-"Mod+Tab" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos mission', repeat = false }
+"Mod+Tab" = { action = "overview-toggle", repeat = false }
 "F9" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos mission', repeat = false }
 
 # ─── Applications ───

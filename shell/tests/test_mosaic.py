@@ -95,7 +95,7 @@ class Names(unittest.TestCase):
 
     def test_adapter_knows_it(self):
         text = (REPO / "adapter/mephisto_adapter.py").read_text()
-        self.assertEqual(text.count('"mosaic"'), 4)   # THEMES, the borders, the tabs, the accent
+        self.assertEqual(text.count('"mosaic"'), 5)   # THEMES, the borders, the tabs, the overview, the accent
 
     def test_lock_and_login_know_the_look(self):
         """The Mosaic lock and login are offered, shown, and built with the icons they draw."""

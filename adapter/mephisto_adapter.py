@@ -466,7 +466,19 @@ class Adapter:
             "mosaic": (f"{self.accent}FF", "#101418FF", "#1B1E21FF", "#E6EAEEFF"),
         }
         tab_active, tab_active_text, tab_bg, tab_text = tab_colors.get(self.theme, tab_colors["classic"])
+        # the overview (Win+Tab): the title plate and its words, the desk's number, the close key
+        plate, words, badge, close, tint = {
+            "relic": ("#221116FF", "#F4E6CFFF", "#E5B34BFF", "#A61D2BFF", "#12080B70"),
+            "mephisto": ("#181113FF", "#F2E8DEFF", "#E09648FF", "#D93B2BFF", "#110C0D70"),
+            "serp": ("#1E1E2EFF", "#CDD6F4FF", "#89B4FAFF", "#F38BA8FF", "#11111B60"),
+            "mosaic": ("#1B1E21FF", "#E6EAEEFF", f"{self.accent}FF", "#E5484DFF", "#10141860"),
+        }.get(self.theme, ("#E6DABFFF", "#17141FFF", "#7B4FC9FF", "#D8475FFF", "#10101430"))
         for key, value in (
+            ("colors.background", plate),
+            ("colors.text_primary", words),
+            ("colors.overview.badge", badge),
+            ("colors.overview.background_tint", tint),
+            ("colors.error", close),
             ("colors.border.focused", focused),
             ("colors.border.unfocused", unfocused),
             ("colors.border.outer", outer),

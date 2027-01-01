@@ -16,6 +16,7 @@ track_layout = "global"
 [keybinds]
 "Alt+Tab" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos switchWindow next', repeat = false }
 "Alt+Shift+Tab" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos switchWindow prev', repeat = false }
+"Mod+Tab" = { action = "overview-toggle", repeat = false }
 "F8" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos switchWindow manual-next', repeat = false }
 "Shift+F8" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos switchWindow manual-prev', repeat = false }
 "F9" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos mission', repeat = false }

@@ -22,6 +22,10 @@ Item {
 
     // Classic Dark: Hi-Bit Night-Sky Celestial Workspaces (golden crescent moon + stars + shooting comet)
     readonly property bool cozyWs: !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && !root.barInk && Theme.dark
+    // Relic: a rose window for each desk, lit from inside for the one shown
+    readonly property bool roses: Theme.plates === "relic" && !root.barInk
+    // either: a spark flies from the old desk to the new one
+    readonly property bool sparks: cozyWs || roses
     property bool moonTwinkle: false
     // the badge only takes room while it is shown: the slot opens, then closes again
     readonly property real badgeWidth: Math.min(Theme.u * 64, badgeMetrics.advanceWidth("✧ " + flashText) + Theme.u * 10)
@@ -55,7 +59,7 @@ Item {
     Grid {
         id: row
         columns: root.vertical ? 1 : Math.max(1, root.list.length + (zeroCell.visible ? 1 : 0))
-        spacing: root.cozyWs ? Theme.u : Theme.u * 2
+        spacing: root.sparks ? Theme.u : Theme.u * 2
 
         // the clean desk 0 above desk 1 (angel-niri, Niri.zeroDesk): a faint "+" before the
         // hearts, lit while it is the one shown; a window put there makes it desk 1
@@ -98,8 +102,8 @@ Item {
                 readonly property real sealPs: Theme.artScaleV5(Screen.devicePixelRatio)
                 readonly property int sealSz: Theme.snapPx(28 * sealPs, Screen.devicePixelRatio)
                 // looks inactive while the classic animation is still flying here (Mephisto uses its own 5-frame heat transfer)
-                readonly property bool lit: active && (mephistoWs || root.cozyWs || anim.hiddenIndex !== index)
-                readonly property int cozyTileSz: 26
+                readonly property bool lit: active && (mephistoWs || root.sparks || anim.hiddenIndex !== index)
+                readonly property int cozyTileSz: root.roses ? 26 * Theme.plateScale : 26
                 property int heatStep: active ? 4 : 0
                 onActiveChanged: {
                     if (!mephistoWs)
@@ -117,8 +121,8 @@ Item {
                 readonly property bool showIcons: style !== "hearts" && occupied
                 readonly property bool showHeart: style !== "icons" || !occupied
                 readonly property var icons: wins.slice(0, Math.max(1, Config.bar.workspaceIcons))
-                width: (showHeart ? (mephistoWs ? sealSz : root.cozyWs ? cozyTileSz : heart.width) : 0) + (showIcons ? iconRow.width + (showHeart ? Theme.u * 2 : 0) : 0) + (mephistoWs ? 4 : root.cozyWs ? 2 : Theme.u * 4)
-                height: mephistoWs ? Math.max(sealSz, Theme.u * 15) : root.cozyWs ? Theme.u * 15 : Math.max(heart.height, Theme.u * 9) + Theme.u * 4
+                width: (showHeart ? (mephistoWs ? sealSz : root.sparks ? cozyTileSz : heart.width) : 0) + (showIcons ? iconRow.width + (showHeart ? Theme.u * 2 : 0) : 0) + (mephistoWs ? 4 : root.sparks ? 2 : Theme.u * 4)
+                height: mephistoWs ? Math.max(sealSz, Theme.u * 15) : root.sparks ? Theme.u * 15 : Math.max(heart.height, Theme.u * 9) + Theme.u * 4
 
                 Timer {
                     id: heatTimer
@@ -149,7 +153,7 @@ Item {
                     id: iconRow
                     visible: cell.showIcons
                     anchors.verticalCenter: parent.verticalCenter
-                    x: (cell.showHeart ? (cell.mephistoWs ? 2 + cell.sealSz : root.cozyWs ? 1 + cell.cozyTileSz : heart.x + heart.width) + Theme.u * 2 : Theme.u * 2)
+                    x: (cell.showHeart ? (cell.mephistoWs ? 2 + cell.sealSz : root.sparks ? 1 + cell.cozyTileSz : heart.x + heart.width) + Theme.u * 2 : Theme.u * 2)
                     spacing: Theme.u
                     Repeater {
                         model: cell.showIcons ? cell.icons : []
@@ -229,9 +233,19 @@ Item {
                     }
                 }
 
+                SkinPlate {
+                    visible: cell.showHeart && root.roses
+                    x: 1
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: naturalWidth
+                    height: naturalHeight
+                    plate: cell.lit ? "roseOn" : mouse.containsMouse || cell.modelData.is_urgent ? "roseHover" : cell.occupied ? "roseFull" : "rose"
+                    opacity: cell.modelData.is_urgent && root.blinkOff ? 0.4 : 1
+                }
+
                 WsSprite {
                     id: heart
-                    visible: cell.showHeart && !cell.mephistoWs && !root.cozyWs
+                    visible: cell.showHeart && !cell.mephistoWs && !root.sparks
                     x: Theme.u * 2
                     anchors.verticalCenter: parent.verticalCenter
                     pixel: Theme.u
@@ -285,13 +299,24 @@ Item {
         }
     }
 
+    // an urgent desk's rose blinks
+    property bool blinkOff: false
+    Timer {
+        interval: 400
+        repeat: true
+        running: root.roses && root.visible && !Motion.still && root.list.some(w => w.is_urgent)
+        onRunningChanged: if (!running)
+            root.blinkOff = false
+        onTriggered: root.blinkOff = !root.blinkOff
+    }
+
     Connections {
         target: Shell
         function onHeartDemo(from, to) {
             if (Theme.mephisto && !root.barInk)
                 return;
             if (from >= 0 && to >= 0 && from < root.list.length && to < root.list.length) {
-                if (root.cozyWs)
+                if (root.sparks)
                     cozyArc.launch(from, to);
                 else
                     anim.play(from, to);
@@ -300,7 +325,7 @@ Item {
     }
     WsAnimator {
         id: anim
-        visible: (!Theme.mephisto && !root.cozyWs) || root.barInk
+        visible: (!Theme.mephisto && !root.sparks) || root.barInk
         x: row.x
         y: row.y
         width: row.width
@@ -435,12 +460,12 @@ Item {
         property real toX: 0
         property real toY: 0
         property real prog: 0
-        visible: root.cozyWs && prog > 0 && prog < 1
+        visible: root.sparks && prog > 0 && prog < 1
         anchors.fill: row
         z: 8
 
         function launch(fromIdx, toIdx) {
-            if (!root.cozyWs || Motion.still)
+            if (!root.sparks || Motion.still)
                 return;
             if (fromIdx < 0 || toIdx < 0 || fromIdx === toIdx)
                 return;
@@ -483,7 +508,7 @@ Item {
                 readonly property real lag: [0.24, 0.18, 0.13, 0.08, 0.04][index]
                 readonly property int sz: [2, 2, 2, 3, 3][index]
                 readonly property int dyOff: [1, -1, 1, 0, 0][index]
-                readonly property color tintCol: ["#7e62a8", "#b894d8", "#d89e3c", "#f0c45e", "#fff0b3"][index]
+                readonly property color tintCol: (root.roses ? ["#7d1222", "#b02236", "#e0aa44", "#ffd67a", "#fff3c0"] : ["#7e62a8", "#b894d8", "#d89e3c", "#f0c45e", "#fff0b3"])[index]
                 readonly property real t: cozyArc.prog - lag
                 visible: t > 0.01 && t < 0.86
                 x: cozyArc.arcX(t) - Math.floor(width / 2)
@@ -537,7 +562,7 @@ Item {
             if (ws.output !== root.screenName)
                 return;
             const toIdx = root.list.findIndex(w => w.id === ws.id);
-            if (root.cozyWs)
+            if (root.sparks)
                 cozyArc.launch(root.previousIndex, toIdx);
             else if (!Theme.mephisto || root.barInk)
                 anim.play(root.previousIndex, toIdx);

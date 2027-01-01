@@ -60,6 +60,8 @@ Singleton {
     }
 
     readonly property bool hell: Theme.hell
+    // the metal of the theme's painted chrome: titles, studs, ticks
+    readonly property color brass: Theme.mephisto ? "#ff9a3c" : Theme.relic ? "#ffd67a" : "#f0bd62"
     // tokens: frame (face, edge, hi, lo, flat, outline, hellBox, shadow, shadowColor, shadowU),
     // title (headText), rows (pad in art px, text, dim, ink for icons, outlineText: the text's
     // 1-pixel outline or "transparent", lit, litText, litInk, markerColor), lines (sepLo, sepHi),
@@ -124,33 +126,5 @@ Singleton {
             "tileEdge": Theme.edge,
             "tileBevel": true
         })
-    readonly property var mephistoScroll: ({
-            "name": "mephisto",
-            "face": "transparent",
-            "edge": Theme.mephistoParchmentEdge,
-            "hi": Theme.mephistoParchmentHi,
-            "lo": Theme.mephistoParchmentLo,
-            "flat": true,
-            "outline": false,
-            "hellBox": false,
-            "shadow": true,
-            "shadowColor": Theme.popShadow,
-            "shadowU": 2,
-            "headText": Theme.mephistoParchmentDim,
-            "pad": 6,
-            "text": Theme.mephistoParchmentInk,
-            "dim": Theme.mephistoParchmentDim,
-            "ink": Theme.mephistoParchmentInk,
-            "outlineText": "transparent",
-            "lit": Theme.select,
-            "litText": Theme.selectText,
-            "litInk": Theme.selectText,
-            "markerColor": Theme.select,
-            "sepLo": Theme.mephistoParchmentEdge,
-            "sepHi": Theme.mephistoParchmentHi,
-            "tileBg": Theme.mix(Theme.mephistoParchment, Theme.accent, 0.20),
-            "tileEdge": Theme.mephistoParchmentEdge,
-            "tileBevel": false
-        })
-    readonly property var classic: hell ? classicHell : Theme.mephisto ? mephistoScroll : plain
+    readonly property var classic: hell ? classicHell : plain
 }

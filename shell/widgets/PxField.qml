@@ -40,32 +40,14 @@ Item {
     }
 
     readonly property bool serpField: Theme.smooth && !Theme.hell && !root.p5
-    readonly property bool cozyField: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !Theme.smooth && !root.p5 && Theme.dark
 
     PxBox {
         id: fieldBox
-        readonly property bool cozy: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !Theme.smooth && !root.p5
         anchors.fill: parent
-        visible: !Theme.relic && !root.cozyField && !root.serpField
-        flat: cozy
-        cornerStep: cozy ? Theme.u : 0
-        color: cozy ? Theme.mix(Theme.sunken, "#000000", 0.36) : Theme.toneOf(root.settingsSkin, "sunken")
+        visible: !root.serpField
+        sunken: true
+        color: Theme.toneOf(root.settingsSkin, "sunken")
         edgeColor: input.activeFocus ? Theme.accent : Theme.toneOf(root.settingsSkin, "edge")
-        Behavior on edgeColor {
-            ColorAnimation {
-                duration: Motion.ms(120)
-            }
-        }
-        Rectangle {
-            visible: fieldBox.cozy
-            color: Qt.rgba(0, 0, 0, 0)
-            border.width: 1
-            border.color: input.activeFocus ? Qt.alpha(Theme.accent, 0.75) : Qt.alpha(Theme.text, 0.22)
-            anchors {
-                fill: parent
-                margins: 1
-            }
-        }
     }
     // Serpantinum Liquid Glass input field
     Rectangle {
@@ -81,73 +63,7 @@ Item {
             }
         }
     }
-    Rectangle {
-        visible: root.cozyField
-        color: Theme.sunken
-        anchors {
-            fill: parent
-            margins: 1
-        }
-    }
-    // Classic 16-bit Pixelorama 9-slice recessed terminal input slot
-    BorderImage {
-        visible: root.cozyField
-        anchors.fill: parent
-        source: visible ? Qt.resolvedUrl("../assets/classic/input_frame.png") : ""
-        horizontalTileMode: BorderImage.Stretch
-        verticalTileMode: BorderImage.Stretch
-        smooth: false
-        asynchronous: true
-        border {
-            left: 6
-            right: 6
-            top: 6
-            bottom: 6
-        }
-        Rectangle {
-            visible: input.activeFocus
-            color: Qt.rgba(0, 0, 0, 0)
-            border.width: 1
-            border.color: Qt.alpha(Theme.accent, 0.72)
-            anchors {
-                fill: parent
-                margins: 1
-            }
-        }
-    }
-    BorderImage {
-        visible: Theme.relic
-        anchors.fill: parent
-        source: visible ? Qt.resolvedUrl("../assets/relic/halo_input_9slice_48x28.png") : ""
-        border { left: 8; right: 8; top: 6; bottom: 6 }
-        horizontalTileMode: BorderImage.Stretch
-        verticalTileMode: BorderImage.Stretch
-        smooth: false
-        asynchronous: true
-        Rectangle {
-            visible: input.activeFocus
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: 2
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: Math.max(0, parent.width - 16)
-            height: 1
-            color: Theme.relicGold
-        }
-    }
 
-    Image {
-        id: cozySearchIco
-        visible: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.smooth && !root.p5 && root.icon === "search"
-        x: Theme.u * 4
-        width: 20
-        height: 20
-        anchors.verticalCenter: parent.verticalCenter
-        source: visible ? Qt.resolvedUrl("../assets/classic/launcher_search.png") : ""
-        sourceSize: Qt.size(32, 32)
-        smooth: true
-        mipmap: true
-        asynchronous: true
-    }
 
     MacIcon {
         id: serpFieldIco
@@ -161,7 +77,7 @@ Item {
 
     PxIcon {
         id: ico
-        visible: root.icon !== "" && !cozySearchIco.visible && !serpFieldIco.visible
+        visible: root.icon !== "" && !serpFieldIco.visible
         name: root.icon || "search"
         x: Theme.u * 5
         anchors.verticalCenter: parent.verticalCenter
@@ -181,7 +97,7 @@ Item {
         font.hintingPreference: Font.PreferFullHinting
         Accessible.name: A11y.name(A11y.rowLabel(root), null, root.placeholder)
         anchors {
-            left: cozySearchIco.visible ? cozySearchIco.right : serpFieldIco.visible ? serpFieldIco.right : ico.visible ? ico.right : parent.left
+            left: serpFieldIco.visible ? serpFieldIco.right : ico.visible ? ico.right : parent.left
             right: parent.right
             leftMargin: Theme.u * 5
             rightMargin: Theme.u * 5

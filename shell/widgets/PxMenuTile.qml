@@ -17,7 +17,7 @@ Item {
     readonly property bool usable: !!entry && MenuLook.on(entry.enabled, true)
     readonly property bool lit: (mouse.containsMouse || highlighted) && usable
     readonly property bool serpMenu: Theme.smooth && !Theme.hell && !root.t.hellBox
-    readonly property bool cozyDark: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.smooth && !root.t.hellBox && Theme.dark
+    readonly property bool plated: Theme.plates !== "" && !root.t.hellBox
     signal triggered
     signal choiceTriggered(int index)
 
@@ -31,38 +31,12 @@ Item {
     height: col.implicitHeight + Theme.u * 4
     opacity: usable ? 1 : 0.45
 
-    // Classic Dark: crisp flush studio tile highlight inside the recessed quick-action bay
-    Rectangle {
-        visible: root.cozyDark && (root.lit || root.on)
-        color: root.on ? Theme.mix(Theme.faceAlt, Theme.accent, 0.28) : Theme.mix(Theme.faceAlt, Theme.accent, 0.18)
-        border.width: 1
-        border.color: root.on ? Qt.alpha(Theme.accent, 0.72) : Qt.alpha(Theme.mix(Theme.text, Theme.accent, 0.5), 0.45)
+    SkinPlate {
+        visible: root.plated && (root.lit || root.on)
+        plate: mouse.pressed ? "keyDown" : root.on ? "keyOn" : "keyHover"
         anchors {
             fill: parent
             margins: 1
-        }
-        Rectangle {
-            visible: !mouse.pressed
-            height: 1
-            color: "#fff8e6"
-            opacity: 0.22
-            anchors {
-                left: parent.left
-                right: parent.right
-                top: parent.top
-                margins: 1
-            }
-        }
-        Rectangle {
-            visible: root.on || root.lit
-            width: Math.max(Theme.u * 4, Math.min(parent.width - Theme.u * 4, Theme.u * 8))
-            height: 2
-            color: root.on ? Theme.accent : "#f0c45e"
-            anchors {
-                horizontalCenter: parent.horizontalCenter
-                bottom: parent.bottom
-                bottomMargin: 1
-            }
         }
     }
     // Serpantinum Liquid Glass rounded quick-action tile
@@ -79,7 +53,7 @@ Item {
     }
     PxBox {
         anchors.fill: parent
-        visible: !root.cozyDark && !root.serpMenu && (root.lit || root.on)
+        visible: !root.plated && !root.serpMenu && (root.lit || root.on)
         sunken: mouse.pressed || root.on
         hell: root.t.hellBox
         color: root.on ? Theme.mix(root.t.tileBg, Theme.accent, 0.35) : root.t.tileBg
@@ -108,7 +82,7 @@ Item {
             elide: Text.ElideRight
             text: root.entry ? root.entry.short || root.entry.label || "" : ""
             kind: "tiny"
-            color: root.cozyDark && (root.lit || root.on) ? "#fff4dc" : root.t.text
+            color: root.plated && (root.lit || root.on) ? "#fff4dc" : root.t.text
         }
         Row {
             visible: root.choices.length > 0

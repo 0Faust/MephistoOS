@@ -697,7 +697,8 @@ Singleton {
     readonly property color selectText: (relic || mephisto || mosaic) ? base.selectText : zine ? (luminance(accent) > 0.3 ? "#17141f" : "#ffffff") : base.selectText
     readonly property color shadow: base.shadow
     // by day the interface is a zine: flat boxes (widgets/PxBox), an outline, a solid shadow
-    readonly property bool zine: !night && !relic && !mephisto && !mosaic
+    // (a dark day look wears the night's painted chrome)
+    readonly property bool zine: !dark && !relic && !mephisto && !mosaic
     // the taskbar's icon keys sit flat inside the recessed studio tray bay in Classic dark
     // (Relic, Mephisto and the zine also draw flat keys)
     readonly property bool barKeyFrame: false
@@ -712,6 +713,12 @@ Singleton {
         return p && iconRev && !p.includes("?") ? p + "?fallback=angelos-rev-" + iconRev : p;
     }
     // Relic and Mephisto always use crisp pixel glyphs; other skins keep the user's choice.
+    // the painted chrome (widgets/SkinPlate, art/chrome): a set of plates for each of the pixel
+    // looks; "" = flat boxes (hell, the smooth looks, a light day look)
+    readonly property string plates: smooth || realm === "hell" ? "" : mephisto ? "mephisto" : relic ? "relic" : dark ? "classic" : ""
+    readonly property int plateScale: Math.max(1, Math.round(u / 2))
+    // the painted icons (assets/icons, art/icons): a set for each of the pixel looks; "" = none
+    readonly property string iconArt: smooth || realm === "hell" ? "" : mephisto ? "mephisto" : relic ? "relic" : iconStyle === "mephisto" ? "classic" : ""
     readonly property string iconStyle: (relic || mephisto || mosaic) ? "mephisto" : (Config.appearance.iconStyle === "angelos" ? "mephisto" : Config.appearance.iconStyle || "mephisto")
     // the shell's own windows and menus (PxWindow, MenuLook)
     readonly property color popShadow: Qt.alpha(shadow, shadowAlpha)
@@ -969,15 +976,18 @@ Singleton {
     readonly property int barHeight: fit(mosaic ? 22 : 20)
 
     // ---- fonts (sizes are native multiples so glyphs stay crisp) ----
-    readonly property string defaultTitleFont: mosaic ? "Noto Sans" : serp ? "Adwaita Mono" : mephisto ? fontHell : "Pixeloid Sans"
-    readonly property string defaultBodyFont: mosaic ? "Noto Sans" : serp ? "Adwaita Mono" : mephisto ? "CozetteVectorBold" : "CozetteVector"
+    readonly property string defaultTitleFont: mosaic ? "Noto Sans" : serp ? "Adwaita Sans" : mephisto || relic ? fontHell : "Pixeloid Sans"
+    readonly property string defaultBodyFont: mosaic ? "Noto Sans" : serp ? "Adwaita Sans" : mephisto ? "CozetteVectorBold" : "CozetteVector"
     readonly property string defaultMonoFont: mosaic ? "Noto Sans Mono" : serp ? "Adwaita Mono" : mephisto ? fontHellText : "Pixeloid Mono"
-    readonly property string fontTitle: ownFont(Config.appearance.fontTitle) || defaultTitleFont
+    // Relic's and Mephisto's headings are their blackletter whatever the words are set in
+    readonly property string fontTitle: relic || mephisto ? fontHell : ownFont(Config.appearance.fontTitle) || defaultTitleFont
+    // small captions: the words' font (a title font has no small size)
+    readonly property string fontTiny: smooth || !(relic || mephisto) ? fontTitle : fontBody
     readonly property string fontBody: ownFont(Config.appearance.fontBody) || defaultBodyFont
     readonly property string fontMono: ownFont(Config.appearance.fontMono) || defaultMonoFont
-    // the font picked in Settings; Mosaic leaves the pixel ones to the other themes
+    // the font picked in Settings; Mosaic and Serpantinum leave the pixel ones to the other themes
     function ownFont(f) {
-        return mosaic && fontNative[f] ? "" : f;
+        return smooth && fontNative[f] ? "" : f;
     }
     // glyph cell of known pixel fonts (scripts/fonts.py keeps the same numbers)
     readonly property var fontNative: ({
@@ -1010,12 +1020,12 @@ Singleton {
             return Math.max(1, Math.round(base * fs));
         return n * Math.max(1, Math.round(Math.max(1, Math.round(base / n)) * fs));
     }
-    readonly property int sizeTiny: mosaic ? fontPx(12, fontTitle) : mephisto ? fontPx(9, "Pixeloid Sans") : fontPx(9, fontTitle)
+    readonly property int sizeTiny: smooth ? fontPx(12, fontTitle) : fontPx(9, fontTiny)
     readonly property int sizeBody: fontPx(13, fontBody)
-    readonly property int sizeTitle: mosaic ? fontPx(16, fontTitle) : mephisto ? fontPx(24, fontTitle) : fontPx(18, fontTitle)
-    readonly property int sizeBig: mosaic ? fontPx(24, fontTitle) : mephisto ? fontPx(36, fontTitle) : fontPx(27, fontTitle)
-    readonly property int sizeHuge: mosaic ? fontPx(34, fontTitle) : mephisto ? fontPx(48, fontTitle) : fontPx(36, fontTitle)
-    readonly property int sizeMono: fontPx(mosaic ? 14 : 18, fontMono)
+    readonly property int sizeTitle: smooth ? fontPx(16, fontTitle) : mephisto || relic ? fontPx(24, fontTitle) : fontPx(18, fontTitle)
+    readonly property int sizeBig: smooth ? fontPx(24, fontTitle) : mephisto || relic ? fontPx(36, fontTitle) : fontPx(27, fontTitle)
+    readonly property int sizeHuge: smooth ? fontPx(34, fontTitle) : mephisto || relic ? fontPx(48, fontTitle) : fontPx(36, fontTitle)
+    readonly property int sizeMono: fontPx(smooth ? 14 : 18, fontMono)
     readonly property int sizeMonoSmall: fontPx(13, fontMono)
 
     // ---- motion: stepped easing feels "pixel" ----
