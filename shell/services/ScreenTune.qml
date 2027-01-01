@@ -25,6 +25,7 @@ Singleton {
     readonly property var warmth: ({ "red": 1, "green": 0.87, "blue": 0.72 })
     property bool refused: false             // no gamma here, or another program holds it: the shader then
     readonly property bool canWarm: Config.ready && !Shell.dev && Daemon.wanted && !refused
+    onCanWarmChanged: Niri.gammaReady = canWarm
     property var states: ({})                // output -> ok | neutral | waiting | failed
     property int kelvin: 6600
     property string error: ""

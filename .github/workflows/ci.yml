@@ -27,12 +27,12 @@ jobs:
       - name: JavaScript syntax (node)
         run: |
           command -v node >/dev/null || exit 0
-          # QML-JS files start with `.pragma library`; it is a QML directive, not Node syntax.
+          # `.pragma library` and `.import` at the head of QML-JS files are QML directives, not Node syntax.
           tmpd="$(mktemp -d)"
           trap 'rm -rf "$tmpd"' EXIT
           fail=0
           while IFS= read -r -d '' f; do
-            sed '/^[[:space:]]*\.pragma[[:space:]]/d' "$f" > "$tmpd/check.js"
+            sed -E '/^[[:space:]]*\.(pragma|import)[[:space:]]/d' "$f" > "$tmpd/check.js"
             if ! node --check "$tmpd/check.js"; then
               echo "JavaScript syntax error in $f"
               fail=1

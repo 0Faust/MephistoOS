@@ -413,8 +413,11 @@ Singleton {
         ScreenTune.refused = false;
         _applyScreen();
     }
-    // the night filter comes from the gamma table where there is one (services/ScreenTune)
-    readonly property bool nightByGamma: activeScreenEffect === "mephisto_night" && ScreenTune.canWarm
+    // the night filter comes from the gamma table where there is one. services/ScreenTune
+    // writes `gammaReady`: read from here in a binding, the two would wait for each other at start
+    property bool gammaReady: false
+    readonly property bool nightByGamma: activeScreenEffect === "mephisto_night" && gammaReady
+    onActiveScreenEffectChanged: gammaReady = ScreenTune.canWarm
     onNightByGammaChanged: {
         ScreenTune.warm = nightByGamma;
         if (activeScreenEffect === "mephisto_night")
