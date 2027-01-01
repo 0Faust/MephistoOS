@@ -54,7 +54,7 @@ Item {
     }
     Timer {
         id: later
-        interval: 950
+        interval: 1750
         onTriggered: root.look()
     }
     HoverHandler {

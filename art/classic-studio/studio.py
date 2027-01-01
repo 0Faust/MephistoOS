@@ -4,6 +4,7 @@ import bpy, math, sys, os, random
 from mathutils import Vector
 argv = sys.argv[sys.argv.index("--") + 1:]
 OUT, WHAT, SPP = argv[0], argv[1], int(argv[2]) if len(argv) > 2 else 256
+ONLY = [int(i) for i in argv[3].split(',')] if len(argv) > 3 else None          # some of the curtains' frames, for a look
 W, H = 640, 360
 F, D, CH, CY = 1230.0, 5.0, 1.6, -80.0      # px focal, camera distance, camera height, horizon row
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -139,7 +140,7 @@ RED = mat("red", "#c2453f", .5); BLUE = mat("blue", "#3f6ea8", .5); MUST = mat("
 
 def emitm(name, col, s): return mat(name, "#000000", emit=col, strength=s)
 
-ROOM = []
+ROD = []; CY_ = .915; TIE_Z = .615          # the curtains: their rod's depth, the height of a tie-back
 def room():
     # ----- shell: a closed box with a hole for the window -----
     y = 1.0; wx0, wx1, wz0, wz1 = -.84, .84, .26, 1.13
@@ -168,15 +169,17 @@ def room():
     frame(-mx, mx, wz0, wz1, y + .03, (("h", .84),))
     for s in (-1, 1): box(s * mx, y + .01, wz0, .05, .07, wz1 - wz0, WOODV, bv=.006)
     # curtain rod
-    cyl(0, y - .13, 1.155 - .0, .011, 2.2, BRASS, rot=(0, math.pi / 2, 0)).location = (0, y - .13, 1.168)
-    for s in (-1, 1): ball(s * 1.11, y - .13, 1.168, .022, BRASS); box(s * 1.04, y - .06, 1.155, .016, .14, .02, BRASS)
+    ROD.append(cyl(0, 0, 0, .011, 2.24, BRASS, rot=(0, math.pi / 2, 0))); ROD[-1].location = (0, CY_, 1.168)
+    for s in (-1, 1):
+        ROD.append(ball(s * 1.13, CY_, 1.168, .022, BRASS)); ROD.append(box(s * 1.095, CY_ + .045, 1.158, .016, .09, .02, BRASS))
+        ball(s * 1.092, .985, TIE_Z + .03, .012, BRASS, 0, (1, 1.6, 1))          # the hook of a tie-back
     # fairy lights along the casing
     n = 15; pts = []
     for i in range(61):
         u = i / 60 * 4; a = u % 1
         pts.append((-.9 + 1.8 * i / 60, y - .065, 1.115 - .045 * 4 * a * (1 - a)))
     tube(pts, .0022, BLACK, smooth=False)
-    for i in range(n):
+    for i in range(1, n - 1):                # (the ends are behind the curtains)
         p = pts[int((i + .5) / n * 60)]
         b = ball(p[0], p[1], p[2] - .014, .0095, emitm("fairy%d" % (i % 3), ["#ffcf7a", "#ff9d7a", "#ffe2a8"][i % 3], 9), "fairybulb"); b.lightgroup = "fairy"
 
@@ -186,27 +189,36 @@ def room():
     for x in (-.95, .0, .95):
         box(x, -.365, -.3, .84, .012, .21, WOOD, bv=.006); cyl(x, -.38, -.2, .016, .02, BRASS, rot=(math.pi / 2, 0, 0))
 
-    # ----- lamp: a banker's -----
-    lx, ly = -.74, .30
-    lathe(lx, ly, 0, [(.0, .0), (.098, .0), (.1, .012), (.082, .022), (.05, .03), (.03, .045), (.018, .07), (.016, .12), (.026, .14), (.016, .16), (.012, .2), (.012, .38), (.02, .395), (.012, .41), (0, .415)], BRASS, "lamp")
-    arm = [(lx, ly, .38), (lx, ly - .01, .43), (lx + .0, ly - .05, .455), (lx, ly - .07, .445)]
-    tube(arm, .008, BRASS, "lamp")
-    # the shade: a half barrel, open below
-    L, R = .17, .082; vs = []; fs = []; n = 20
-    for xx, sc_ in ((-L, .78), (-L * .93, .93), (-L * .8, 1), (L * .8, 1), (L * .93, .93), (L, .78)):
-        for i in range(n + 1):
-            a = math.radians(-8 + 196 * i / n); vs.append((xx, math.cos(a) * R * sc_, math.sin(a) * R * sc_ * .95))
-    for k in range(5):
-        for i in range(n): a = k * (n + 1) + i; fs.append((a, a + 1, a + n + 2, a + n + 1))
-    me = bpy.data.meshes.new("shade"); me.from_pydata(vs, [], fs); me.update()
-    o = bpy.data.objects.new("shade", me); sc.collection.objects.link(o); o.location = (lx, ly - .07, .44)
-    for p in me.polygons: p.use_smooth = True
-    so = o.modifiers.new("s", "SOLIDIFY"); so.thickness = .006; put(o, SHADE, "lamp")
-    for s in (-1, 1): box(lx + s * (L - .002), ly - .07, .435, .008, .12, .012, BRASS, "lamp", bv=.002)
-    b = cyl(lx, ly - .07, .445, .014, .22, emitm("bulb", "#ffd79a", 14), "bulb", rot=(0, math.pi / 2, 0)); b.location.z = .452; b.lightgroup = "lamp"
-    light("AREA", (lx, ly - .07, .436), 2.6, "lamp", "#ffc983", .24, (0, 0, 0), .09)
-    light("POINT", (lx, ly - .075, .47), .5, "lamp", "#ffc983", .03)
-    tube([(lx + .1, ly - .1, .44), (lx + .1, ly - .1, .36)], .0024, BRASS, "lamp", smooth=False); ball(lx + .1, ly - .1, .352, .008, BRASS, "lamp")
+    # ----- lamp: an architect's, on two arms, over the notebook -----
+    lx, ly = -1.0, .33
+    ENAMEL = mat("enamel", "#2b6f74", .62, spec=.25); IRON = mat("iron", "#3a3446", .6); STEEL = mat("arm", "#8d8796", .5, metal=.35)
+    lathe(lx, ly, 0, [(0, 0), (.088, 0), (.09, .006), (.088, .018), (.074, .026), (.03, .03), (.022, .04), (.022, .06), (0, .06)], ENAMEL, "lamp")
+    A, B, C = (lx, ly, .055), (lx - .075, ly - .01, .285), (lx + .155, ly - .09, .455)
+    def joint(q, r): cyl(0, 0, 0, r, .036, IRON, "lamp", rot=(math.pi / 2, 0, 0), bv=.003).location = q; cyl(0, 0, 0, r * .45, .044, BRASS, "lamp", rot=(math.pi / 2, 0, 0)).location = q
+    def arm(a, b, d=.0095):
+        # two rods side by side, and a spring by the lower end
+        u = (Vector(b) - Vector(a)).normalized(); n_ = Vector((-u.z, 0, u.x)) * d
+        for k in (-1, 1): tube([tuple(Vector(a) + n_ * k), tuple(Vector(b) + n_ * k)], .0052, STEEL, "lamp", smooth=False)
+        m_ = Vector(a).lerp(Vector(b), .5); tube([tuple(Vector(a).lerp(Vector(b), .14)), tuple(m_)], .0062, IRON, "lamp", smooth=False)
+    arm(A, B); arm(B, C); joint(A, .017); joint(B, .021); joint(C, .017)
+    # the head: an enamel cone, white inside, its mouth down on the page
+    tl = (math.radians(-33), math.radians(-12), 0); hd = Vector((C[0] + .022, C[1] - .02, C[2] - .012))
+    import mathutils
+    rm = mathutils.Euler(tl).to_matrix()
+    def head(prof, m_, id_):
+        q = lathe(0, 0, 0, prof, m_, id_); q.location = hd; q.rotation_euler = tl; return q
+    head([(0, .052), (.02, .052), (.027, .046), (.029, .012), (.034, .0), (.052, -.022), (.084, -.078), (.088, -.09), (.0885, -.096), (.085, -.096)], ENAMEL, "lamp")
+    head([(.085, -.096), (.081, -.082), (.05, -.026), (.03, -.006), (0, -.004)], mat("inside", "#efe2c6", .7), "lamp")
+    head([(.0865, -.0885), (.0905, -.090), (.0905, -.097), (.0865, -.098)], BRASS, "lamp")
+    head([(0, .064), (.008, .062), (.01, .052)], BRASS, "lamp")
+    at = lambda h: tuple(hd + rm @ Vector((0, 0, h)))
+    b = ball(*at(-.072), .029, mat("bulb", "#efe6d2", .4, emit="#ffd79a", strength=4), "bulb"); b.lightgroup = "lamp"
+    q = light("SPOT", at(-.1), 15, "lamp", "#ffc983", .05, tl); q.data.spot_size = math.radians(128); q.data.spot_blend = .55
+    light("POINT", at(-.108), 1.5, "lamp", "#ffc983", .045)
+    # what the page and the desk throw back up
+    light("AREA", (-.72, .0, .05), 2.6, "lamp", "#ffbe7a", .5, (math.pi, 0, 0), .35).visible_camera = False
+    # its cord goes over the far edge of the desk
+    tube([(lx - .08, ly + .01, .01), (lx - .14, ly + .06, .005), (lx - .1, ly + .2, .005), (lx - .16, ly + .42, .005)], .0035, IRON)
 
     # ----- the big monitor -----
     cx, cy = .40, .30
@@ -372,47 +384,51 @@ def room():
         ball(x_, .984, z_ + .104, .006, RED, "poster")
 
     # ----- a trailing plant, top right on the sill -----
-    lathe(.66, .9, .26, [(0, 0), (.045, 0), (.06, .09), (.064, .092), (.064, .105), (.055, .105), (.05, .09), (0, .088)], mat("pot", "#d8cdbb", .6), "plant")
+    lathe(.66, .852, .26, [(0, 0), (.045, 0), (.06, .09), (.064, .092), (.064, .105), (.055, .105), (.05, .09), (0, .088)], mat("pot", "#d8cdbb", .6), "plant")
     random.seed(3)
     for i in range(34):
         a = random.uniform(0, 2 * math.pi); r = random.uniform(.0, .055); h_ = random.uniform(.1, .24)
-        x_, y_ = .66 + math.cos(a) * (r + .05 * h_ * 4), .89 + math.sin(a) * r * .6
+        x_, y_ = .66 + math.cos(a) * (r + .05 * h_ * 4), .845 + math.sin(a) * r * .5
         q = ball(x_, y_, .26 + h_, .021, LEAF if i % 3 else LEAF2, "plant", (1, .35, .62), (random.uniform(-.4, .4), random.uniform(-.7, .7), a))
-        tube([(.66, .9, .35), ((.66 + x_) / 2, y_, .26 + h_ * .8), (x_, y_, .26 + h_)], .0022, LEAF2, "plant")
+        tube([(.66, .852, .35), ((.66 + x_) / 2, y_, .26 + h_ * .8), (x_, y_, .26 + h_)], .0022, LEAF2, "plant")
 
-CURT = mat("curt", "#3f6d96", .9, trans=.4)
-def curtain(t):
-    """t 0 open (tied back) .. 1 closed"""
+CURT = mat("curt", "#4877a3", .9, trans=.4); BAND = mat("curtband", "#3a648d", .9, trans=.3)
+OX, W0, W1, NP = 1.07, .25, 1.074, 8          # the outer edge, a panel's width gathered and drawn, its pleats
+# what a frame is: how tight the tie-back is, how wide the panel
+FRAMES = [(1, W0), (.72, W0), (.42, W0), (.16, W0)] + [(0, W0 * (W1 / W0) ** (i / 7)) for i in range(8)]
+def curtain(fr):
+    tie, wd = fr; top, hem = 1.157, .2675; vt = (top - TIE_Z) / (top - hem); deep = .026 * (1 - (wd - W0) / (W1 - W0)) + .013
     for s in (-1, 1):
-        nu, nv = 150, 46; vs = []; fs = []
-        ox = 1.07; inner_top = .80 * (1 - t) - .004 * t; 
+        nu, nv = 192, 60; vs = []; fs = []
         for j in range(nv + 1):
-            v = j / nv; z = 1.158 - v * .93
-            tie = (1 - t) ** 3 * math.exp(-((v - .62) / .20) ** 2)
-            # gathered at the tie, and hanging a little slack above it
-            inner = inner_top + (1 - t) * (.16 * v ** 1.2 * (1 if v < .62 else 1 - (v - .62) * 1.3)) 
-            inner = inner * (1 - tie) + (ox - .1) * tie
-            outer = ox - .0 * v
+            v = j / nv; z = top - v * (top - hem)
+            # held at the tie: falls to it in a curve, flares a little under it
+            k = tie * (math.exp(-((v - vt) / .30) ** 2) if v < vt else .55 + .45 * math.exp(-((v - vt) / .11) ** 2))
+            w_ = wd * (1 - .56 * k)
             for i in range(nu + 1):
-                u = i / nu
-                x = outer + (inner - outer) * u
-                amp = (.014 + .016 * (1 - t)) * (1 - .55 * tie) * (.7 + .5 * v)
-                ph = u * 2 * math.pi * 9 + .5 * math.sin(v * 3 + s)
-                y = .87 - .02 * tie + amp * math.sin(ph) + .004 * math.sin(ph * 2.3 + v * 5)
-                vs.append((s * x, y, z + .004 * math.sin(ph)))
+                u = i / nu; ph = u * 2 * math.pi * NP
+                # a pleat is round in front, and folds lean and open a little downwards
+                wav = math.sin(ph + .35 * math.sin(v * 2.6 + u * 5)); y = CY_ - .002 + deep * (.55 + .45 * min(1, v * 5)) * (1 - .35 * k) * (-abs(wav) ** .8 * (1 if wav > 0 else -1))
+                vs.append((s * (OX - w_ * u), y - .012 * k, z + .003 * wav * v))
         for j in range(nv):
             for i in range(nu):
                 a = j * (nu + 1) + i; fs.append((a, a + 1, a + nu + 2, a + nu + 1))
         me = bpy.data.meshes.new("c"); me.from_pydata(vs, [], fs); me.update()
-        for p in me.polygons: p.use_smooth = True
-        o = bpy.data.objects.new("c", me); sc.collection.objects.link(o); put(o, CURT, "curtain")
-        # hem, rings, the tie
-        for k in range(10):
-            x = ox + (inner_top - ox) * (k + .25) / 9.5
-            bpy.ops.mesh.primitive_torus_add(major_radius=.016, minor_radius=.003, location=(s * x, .87, 1.166), rotation=(0, math.pi / 2, .2)); put(bpy.context.object, BRASS, "curtain")
-        if t < .05:
-            z = 1.158 - .62 * .93
-            tube([(s * (ox + .012), .9, z + .02), (s * (ox - .03), .82, z), (s * (ox - .1), .825, z - .004), (s * (ox - .115), .87, z + .01)], .011, MUST, "curtain")
+        o = bpy.data.objects.new("c", me); sc.collection.objects.link(o); put(o, CURT, "curtain"); me.materials.append(BAND)
+        for q in me.polygons:
+            q.use_smooth = True; j = q.index // nu; q.material_index = 1 if j < 2 or j >= nv - 3 else 0
+        for i in range(NP + 1):
+            x = OX - wd * min(.995, max(.006, i / NP))
+            bpy.ops.mesh.primitive_torus_add(major_radius=.0165, minor_radius=.0032, location=(s * x, CY_, 1.166), rotation=(0, math.pi / 2, s * .35)); put(bpy.context.object, BRASS, "curtain")
+        # the tie-back: round the cloth; let go, it hangs on its hook by the wall
+        zt = TIE_Z; inn = OX - wd * .44 - .012
+        tied = [(1.092, .985, zt + .03), (1.088, .90, zt + .016), (OX - .02, .852, zt), (inn + .03, .85, zt - .008), (inn - .004, .885, zt - .006), (inn + .012, .95, zt), (1.0, .985, zt + .012), (1.092, .987, zt + .03)]
+        free = [(1.092, .985, zt + .03), (1.101, .975, zt - .01), (1.105, .972, zt - .07), (1.100, .970, zt - .13), (1.090, .970, zt - .142), (1.083, .972, zt - .12), (1.084, .978, zt - .05), (1.092, .987, zt + .03)]
+        g = (1 - tie) ** 1.3
+        pts = [[a_ + (b_ - a_) * g for a_, b_ in zip(p_, q_)] for p_, q_ in zip(tied, free)]
+        # on its way it passes before the cloth, not through it
+        pts = [(s * x, y - (.07 * math.sin(math.pi * g) if 0 < i < 7 else 0), z) for i, (x, y, z) in enumerate(pts)]
+        tube(pts, .0105 - .003 * g, MUST, "curtain")
 
 FUR, FUR2, BELLY = mat("fur", "#85709c", .95, spec=.1), mat("fur2", "#55436c", .95, spec=.1), mat("belly", "#d9c6d6", .95, spec=.1)
 def cat(pose):
@@ -504,7 +520,10 @@ else:
         for n_, a in names:
             make(a)
             for o in keep:
-                if o.type in ("MESH", "CURVE"): o.is_holdout = True
+                if o.type not in ("MESH", "CURVE"): continue
+                # the curtains are drawn whole: what stands before them is laid over them in the picture
+                if WHAT == "curtain" and o not in ROD: o.visible_camera = False
+                else: o.is_holdout = True
             shoot(n_); wipe(keep)
-    if WHAT == "curtain": solo(curtain, [("curt%d" % i, i / 6) for i in range(7)])
+    if WHAT == "curtain": solo(curtain, [("curt%d" % i, f) for i, f in enumerate(FRAMES) if ONLY is None or i in ONLY])
     if WHAT == "cat": solo(cat, [("cat_" + q, q) for q in ("s0", "s1", "s2", "a0", "a1", "a2")])

@@ -3,11 +3,13 @@
 // The textures hold what each light alone does to the room (art/classic-studio), so a lamp switched
 // off, a curtain drawn or a storm outside changes everything it would change in a real one.
 //   roomTex   4x3 tiles of 640x360: sky sun set fill / lamp crt pvm neon / air fairy map —
-//             (map: R the thing * 12, G outline + lit edge, B 100 = a screen's glass, 200 = outside)
-//   curtTex   7 frames down (open … shut), 6 lights across: sky sun set fill lamp rest
+//             (map: R the thing * 12, G outline + lit edge, B 100 = a screen's glass, 200 = outside,
+//             + 25 = it stands before the curtains)
+//   curtTex   12 frames down (0 tied back … 4 let go … 11 drawn), 6 lights across: sky sun set fill lamp rest
 //   catTex    6 frames down (asleep 3, awake 3), the 10 lights across
 //   cityTex   far, mid, near across; their colours above, their lights below
 //             (R: when it comes on, G: its colour, B: what it does)
+//   skyTex    clouds: small far ones, heaps, a grey day's deck (R the tone, G when it comes, A its shape)
 //   scrTex    what the screens show (widgets/ClassicStudioScreens)
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
@@ -19,15 +21,15 @@ layout(std140, binding = 0) uniform buf {
     vec3 skyTop; vec3 skyMid; vec3 skyLow; vec3 cityAmb; vec3 cityDir;
     float stars; float windowsOn; float moon; float sunUp;
     float rain; float snow; float fog; float cloud; float flash; float bolt;
-    float curtFrame; float catFrame; float love;
+    float curtFrame; float curtWarp; float curtShut; float catFrame; float love;
     float hover; float steam; float notes; float calm;
-    vec2 look;
 };
 layout(binding = 1) uniform sampler2D roomTex;
 layout(binding = 2) uniform sampler2D curtTex;
 layout(binding = 3) uniform sampler2D catTex;
 layout(binding = 4) uniform sampler2D cityTex;
 layout(binding = 5) uniform sampler2D scrTex;
+layout(binding = 6) uniform sampler2D skyTex;
 
 const vec2 R = vec2(640.0, 360.0);
 float h12(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
@@ -47,6 +49,8 @@ vec3 kindLight(float g) {
 // a sign's letters in the tiny picture: nearest
 vec4 cityA(vec2 p, float l) { return texture(cityTex, (vec2(p.x + l * 400.0, p.y) + 0.5) / vec2(1200.0, 400.0)); }
 vec4 cityL(vec2 p, float l) { return texture(cityTex, (vec2(p.x + l * 400.0, p.y + 200.0) + 0.5) / vec2(1200.0, 400.0)); }
+
+vec4 cloudAt(vec2 p, float strip) { return p.y < 0.0 || p.y > 127.0 ? (strip > 1.5 ? vec4(0.5) : vec4(0.0)) : texture(skyTex, (vec2(mod(p.x, 512.0), p.y + strip * 128.0) + 0.5) / vec2(512.0, 384.0)); }
 
 vec3 cityLayer(vec3 under, vec2 p, float l, float haze, vec3 air, out float hit) {
     hit = 0.0;
@@ -90,7 +94,7 @@ vec3 outside(vec2 px) {
     if (stars > 0.01) {
         float s = h12(px + 3.0);
         if (s > 0.9945 && y < 0.8) sky += vec3(0.75, 0.8, 1.0) * stars * (1.0 - y) * (s > 0.998 ? 0.9 : 0.35) * (calm > 0.5 ? 0.8 : 0.55 + 0.45 * sin(t * (0.8 + 2.0 * h12(px)) + s * 900.0));
-        vec2 m = px + look * 0.5 - vec2(425.0, 54.0); float r = length(m);
+        vec2 m = px - vec2(425.0, 54.0); float r = length(m);
         sky += vec3(0.12, 0.13, 0.22) * moon * exp(-r * r / 420.0);
         if (r < 10.5) { float lit = step(9.2, length(m - vec2(-5.0, -3.0))); sky = mix(sky, mix(skyTop * 1.6 + 0.006, vec3(0.95, 0.9, 0.72) * (1.0 - 0.28 * step(0.62, vn(m * 0.5 + 7.0))), lit), moon); }
         float ap = mod(t * 7.0, 900.0) - 60.0; vec2 pl = floor(vec2(160.0 + ap, 48.0 - ap * 0.03)); vec2 dp = px - pl;
@@ -98,17 +102,22 @@ vec3 outside(vec2 px) {
     }
     // the sun's disc when it is low
     if (sunUp > 0.01) { vec2 m = px - vec2(338.0, 118.0 - 10.0 * sunUp); float r = length(m); sky += vec3(1.0, 0.45, 0.16) * sunUp * (0.55 * exp(-r * r / 1700.0)); if (r < 9.5) sky = mix(sky, vec3(1.9, 1.25, 0.6), sunUp); }
-    // clouds: stepped puffs with a lit top, drifting
-    float cv = max(cloud, 0.16);
-    vec2 cp = vec2(px.x + floor(t * 1.6), px.y * 2.3) / 46.0; 
-    float n = vn(cp) * 0.55 + vn(cp * 2.1 + 5.0) * 0.28 + vn(cp * 4.3 + 9.0) * 0.17;
-    float n2 = vn(cp + vec2(0.0, -0.16)) * 0.55 + vn(cp * 2.1 + vec2(5.0, 4.66)) * 0.28 + vn(cp * 4.3 + vec2(9.0, 8.3)) * 0.17;
-    float edge = 0.74 - 0.5 * cv + 0.1 * abs(y - 0.45);
-    if (n > edge && stars < 0.99 + cloud) {
-        vec3 cl = mix(skyMid, skyLow, 0.4) * mix(0.75, 1.05, smoothstep(0.5, 0.8, cloud)) + cityAmb * 0.42 + cityDir * 0.25;
-        cl *= n2 < edge ? 1.3 : n > edge + 0.11 ? 0.8 : 1.0;
-        cl += vec3(0.5, 0.6, 0.9) * flash * (0.4 + n);
-        sky = mix(sky, cl, (n > edge + 0.018 ? 0.94 : 0.55) * (1.0 - 0.55 * smoothstep(0.6, 1.0, cloud)));
+    // clouds: drawn ones (art/classic-studio/sky.py) drift by, lit by the hour; a grey day has a whole deck
+    vec3 shadeC = mix(skyMid, skyLow, 0.35) * 0.2 + cityAmb * 0.55, litC = cityAmb * 1.25 + cityDir * 1.9 + skyLow * 0.15;
+    if (cloud > 0.6) {
+        vec4 c = cloudAt(vec2(w.x + floor(t * 1.1), w.y), 2.0);
+        vec3 g = mix(skyTop, skyLow, 0.15 + 0.7 * y);
+        // flatter towards the skyline, darker overhead before a storm, and gone in a fog
+        float k = 0.26 * (1.0 - 0.55 * y) * (1.0 - fog);
+        sky = mix(sky, g * (1.0 + (c.r - 0.55) * k * 2.0) * (1.0 - 0.16 * rain * (1.0 - y)), 0.97);
+        sky += vec3(0.5, 0.6, 0.9) * flash * (0.15 + 0.5 * c.r);
+    } else {
+        for (int i = 0; i < 2; i++) {
+            float f = float(i);
+            vec4 c = cloudAt(vec2(w.x + floor(t * (0.5 + 0.9 * f)) + 90.0 * f, w.y + 26.0 - 18.0 * f), f);
+            // a clear sky keeps the first few, a cloudy one has them all
+            if (c.a > 0.5 && c.g < 0.1 + cloud * 2.0) sky = mix(sky, mix(shadeC, litC, c.r), f < 0.5 ? 0.72 : 0.96);
+        }
     }
     // birds by day
     if (stars < 0.01 && rain + snow < 0.01) {
@@ -128,13 +137,13 @@ vec3 outside(vec2 px) {
     vec2 o = w + vec2(33.0, 14.0);
     float hz = fog * 0.3 + rain * 0.12 + snow * 0.12, hit;
     vec3 air = mix(low, vec3(dot(low, vec3(0.34))) * 1.05, 0.5 * max(fog, rain));
-    sky = cityLayer(sky, o + floor(look * 1.0 + 0.5), 0.0, clamp(0.5 + hz * 1.5, 0.0, 0.97), air, hit);
-    sky = cityLayer(sky, o + floor(look * 2.5 + 0.5), 1.0, clamp(0.2 + hz * 1.7, 0.0, 0.92), air, hit);
-    // mist lies between the towers and the street
-    if (fog > 0.01) sky = mix(sky, air * 1.05, fog * 0.6 * smoothstep(0.35, 0.65, vn(vec2(px.x / 60.0 + t * 0.06, px.y / 17.0)) + 0.35 * (y - 0.4)));
-    // smoke from a chimney, under the nearest roofs
-    sky = cityLayer(sky, o + floor(look * 6.0 + 0.5), 2.0, clamp(hz * 1.15, 0.0, 0.7), air, hit);
-    if (fog > 0.01) sky = mix(sky, air, fog * 0.35 * smoothstep(0.4, 0.7, vn(vec2(px.x / 38.0 - t * 0.1, px.y / 12.0 + 4.0))));
+    sky = cityLayer(sky, o, 0.0, clamp(0.5 + hz * 1.1, 0.0, 0.97), air, hit);
+    sky = cityLayer(sky, o, 1.0, clamp(0.2 + hz * 1.15, 0.0, 0.92), air, hit);
+    // a fog thickens towards the street, in slow wide drifts
+    float drift = 0.5 + 0.5 * sin(px.x * 0.013 + t * 0.05 + 1.3 * sin(px.x * 0.006 - t * 0.03));
+    if (fog > 0.01) sky = mix(sky, air * 1.04, fog * (0.1 + 0.34 * smoothstep(0.3, 1.0, y)) * (0.75 + 0.25 * drift));
+    sky = cityLayer(sky, o, 2.0, clamp(hz * 0.7, 0.0, 0.7), air, hit);
+    if (fog > 0.01) sky = mix(sky, air, fog * 0.26 * smoothstep(0.5, 1.05, y + 0.12 * (drift - 0.5)));
     // rain: three depths of streaks; snow: three depths of flakes
     if (rain > 0.01) {
         for (int i = 0; i < 3; i++) {
@@ -176,7 +185,14 @@ float bayer(vec2 p) { // 4x4
     float x = a.x + a.y * 2.0 - 4.0 * a.x * a.y + a.y, y = b.x + b.y * 2.0 - 4.0 * b.x * b.y + b.y;
     return (x * 4.0 + y + 0.5) / 16.0 - 0.5;
 }
-vec4 curt(vec2 p, float i) { return texture(curtTex, (vec2(p.x + i * 460.0, p.y + curtFrame * 208.0) + 0.5) / vec2(2760.0, 1456.0)); }
+// between two frames the cloth is stretched from its outer edge, so it moves by pixels and not by frames
+vec4 curt(vec2 p, float i) {
+    if (curtWarp != 1.0) {
+        float from = p.x; p.x = from < 228.0 ? floor(5.5 + (from - 5.0) * curtWarp) : floor(450.5 - (450.0 - from) * curtWarp);
+        if ((p.x < 228.0) != (from < 228.0)) return vec4(0.0);          // past this half's edge: the gap
+    }
+    return texture(curtTex, (vec2(p.x + i * 460.0, p.y + curtFrame * 208.0) + 0.5) / vec2(2760.0, 2496.0));
+}
 vec4 kitty(vec2 p, float i) { return texture(catTex, (vec2(p.x + i * 100.0, p.y + catFrame * 80.0) + 0.5) / vec2(1000.0, 480.0)); }
 bool inBox(vec2 p, vec2 s) { return p.x >= 0.0 && p.y >= 0.0 && p.x < s.x && p.y < s.y; }
 vec3 scr(vec2 p) { return texture(scrTex, (p + 0.5) / vec2(192.0, 104.0)).rgb; }
@@ -184,15 +200,17 @@ vec3 scr(vec2 p) { return texture(scrTex, (p + 0.5) / vec2(192.0, 104.0)).rgb; }
 void main() {
     vec2 px = floor(qt_TexCoord0 * R);
     vec3 m = map(px);
-    float id = thing(m), mat_ = floor(m.b * 2.55 + 0.5);
-    float shutK = curtFrame / 6.0, in_ = 1.0 - 0.94 * shutK;
+    float id = thing(m), mat_ = floor(m.b * 2.55 + 0.2), in_ = 1.0 - 0.94 * curtShut;
+    bool front = fract(m.b * 2.55 + 0.05) > 0.15;
     vec3 x, keep = vec3(-1.0);
     vec3 fl = vec3(0.55, 0.65, 1.0) * flash;
     vec3 sky_ = (lSky + fl * 1.6) * in_, sun_ = lSun * in_, set_ = lSet * in_;
     if (mat_ > 1.5) x = outside(px);
     else {
-        x = dec(tile(px, 0.0)) * sky_ + dec(tile(px, 1.0)) * sun_ + dec(tile(px, 2.0)) * set_ + dec(tile(px, 3.0)) * lFill + dec(tile(px, 4.0)) * lLamp
+        x = dec(tile(px, 0.0)) * sky_ + dec(tile(px, 1.0)) * sun_ + dec(tile(px, 2.0)) * set_ + dec(tile(px, 3.0)) * lFill
           + dec(tile(px, 5.0)) * lCrt + dec(tile(px, 6.0)) * lPvm + dec(tile(px, 8.0)) * lAir;
+        // the lamp's own inside doesn't burn out
+        x += hue(dec(tile(px, 4.0)) * lLamp, 1.5);
         // the tubes and the bulbs themselves keep their colour: on film they would burn to white
         x += hue(dec(tile(px, 7.0)) * lNeon, 1.15) + hue(dec(tile(px, 9.0)) * lFairy, 1.5);
         float g = m.g * 255.0;
@@ -224,7 +242,7 @@ void main() {
     }
     // the curtains
     vec2 cu = px - vec2(92.0, 4.0);
-    if (inBox(cu, vec2(460.0, 208.0))) {
+    if (!front && inBox(cu, vec2(460.0, 208.0))) {
         vec4 c0 = curt(cu, 0.0);
         if (c0.a > 0.5) {
             keep = vec3(-1.0); id = 14.0;
@@ -273,8 +291,8 @@ void main() {
         bool in2 = id == hover, near_ = false;
         vec2 dd[4]; dd[0] = vec2(1, 0); dd[1] = vec2(-1, 0); dd[2] = vec2(0, 1); dd[3] = vec2(0, -1);
         for (int i = 0; i < 4; i++) {
-            vec2 p = px + dd[i]; float o = thing(map(p)); vec2 k = p - vec2(228.0, 128.0), u = p - vec2(92.0, 4.0);
-            if (inBox(u, vec2(460.0, 208.0)) && curt(u, 0.0).a > 0.5) o = 14.0;
+            vec2 p = px + dd[i]; vec3 mp = map(p); float o = thing(mp); vec2 k = p - vec2(228.0, 128.0), u = p - vec2(92.0, 4.0);
+            if (fract(mp.b * 2.55 + 0.05) < 0.15 && inBox(u, vec2(460.0, 208.0)) && curt(u, 0.0).a > 0.5) o = 14.0;
             if (inBox(k, vec2(100.0, 80.0)) && kitty(k, 0.0).a > 0.5) o = 15.0;
             if (o == hover) near_ = true;
         }

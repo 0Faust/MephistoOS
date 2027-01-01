@@ -3,7 +3,7 @@
 import sys, json, numpy as np
 from PIL import Image
 from comp import load, lights, rgb
-import city
+import city, sky
 SRC, OUT, JS = sys.argv[1:4]
 W, H = 640, 360
 G = ["sky", "sun", "set", "fill", "lamp", "crt", "pvm", "neon", "air", "fairy"]
@@ -17,6 +17,8 @@ out = a < .5
 # what an id is when pointed at: a lamp's bulb is the lamp
 parent = {20: 2, 21: 3, 22: 4, 23: 8, 24: 11, 25: 1, 26: 0, 27: 5}
 obj = np.vectorize(lambda i: parent.get(i, i))(idx); obj[out] = 0
+# what stands nearer than the curtains (their cloth is 5.86 away and on), and the plant on the sill
+front = ~out & ((z < 5.858) | (obj == 13))
 # outlines: where something nearer begins, the farther pixel goes dark — a pixel artist's contact line
 zz = np.where(out, 99, z); dark = np.ones((H, W)); rim = np.zeros((H, W))
 for dy, dx, k in ((0, 1, .74), (0, -1, .74), (1, 0, .8), (-1, 0, .66)):
@@ -32,7 +34,7 @@ for i, g in enumerate(G):
     x = clean(L[g])
     if g in ("crt", "pvm", "air"): x[mat == 1] = 0      # the glass shows the screen, not the lamp behind it
     atlas[i // 4 * H:(i // 4 + 1) * H, i % 4 * W:(i % 4 + 1) * W] = enc(x)
-m = np.stack([obj * 12, (dark * 200 + rim * 55).astype(int), mat * 100], -1).astype(np.uint8); atlas[2 * H:, 2 * W:3 * W] = m
+m = np.stack([obj * 12, (dark * 200 + rim * 55).astype(int), mat * 100 + front * 25], -1).astype(np.uint8); atlas[2 * H:, 2 * W:3 * W] = m
 Image.fromarray(atlas).save(f"{OUT}/studio_room.png", optimize=True)
 info = {}
 def strip(files, box, groups, name):
@@ -47,7 +49,7 @@ def strip(files, box, groups, name):
             o[j * h:(j + 1) * h, i * w:(i + 1) * w, :3] = enc(x)[y0:y1, x0:x1]; o[j * h:(j + 1) * h, i * w:(i + 1) * w, 3] = s[y0:y1, x0:x1] * 255
     o[o[..., 3] == 0] = 0
     Image.fromarray(o).save(f"{OUT}/{name}.png", optimize=True); print(name, o.shape, box); info[name] = box; return al
-ca = strip([f"{SRC}/curt{i}.exr" for i in range(7)], (92, 4, 552, 212), ["sky", "sun", "set", "fill", "lamp", [("neon", 1), ("fairy", 1), ("crt", .3)]], "studio_curtains")
+ca = strip([f"{SRC}/curt{i}.exr" for i in range(12)], (92, 4, 552, 212), ["sky", "sun", "set", "fill", "lamp", [("neon", 1), ("fairy", 1), ("crt", .3)]], "studio_curtains")
 ka = strip([f"{SRC}/cat_{p}.exr" for p in ("s0", "s1", "s2", "a0", "a1", "a2")], (228, 128, 328, 208), G, "studio_cat")
 # the city: three layers' albedo over their lights
 o = np.zeros((400, 1200, 4), np.uint8)
@@ -55,13 +57,14 @@ for i, l in enumerate((city.far, city.mid, city.near)):
     o[:200, i * 400:(i + 1) * 400] = l.a; o[200:, i * 400:(i + 1) * 400, :3] = l.l; o[200:, i * 400:(i + 1) * 400, 3] = 255
 o[o[..., 3] == 0] = 0
 Image.fromarray(o).save(f"{OUT}/studio_city.png", optimize=True)
+Image.fromarray(sky.sheet()).save(f"{OUT}/studio_sky.png", optimize=True)
 # ---- the hit map: runs of ids, row by row ----
 def rle(m):
     rows = []
     for r in m:
         c = np.flatnonzero(np.diff(r)) + 1; st = [0, *c]; rows.append(",".join(f"{s}:{r[s]}" for s in st if True) if r.any() else "")
     return ";".join(rows)
-hits = {"room": rle(obj), "curtOpen": rle(ca[0] * 14), "curtShut": rle(ca[6] * 14), "catSleep": rle(ka[0] * 15), "catUp": rle(ka[3] * 15)}
+hits = {"room": rle(obj), "curtOpen": rle((ca[0] & ~front) * 14), "curtShut": rle((ca[11] & ~front) * 14), "catSleep": rle(ka[0] * 15), "catUp": rle(ka[3] * 15)}
 open(JS, "w").write("""// Made by art/classic-studio/bake.py: which thing of the studio is at a pixel of its 640x360 picture.
 .pragma library
 const IDS = { 1: "lamp", 2: "crt", 3: "pvm", 4: "clock", 5: "radio", 6: "notes", 7: "mug", 8: "neon", 9: "photos", 10: "keys", 11: "air", 12: "tapes", 13: "plant", 14: "curtain", 15: "cat" };

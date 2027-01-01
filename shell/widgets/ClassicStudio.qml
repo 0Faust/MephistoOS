@@ -15,7 +15,7 @@ Item {
 
     required property string screenName
     property var levels: []                  // the music's 16 bands (MusicSpectrum, from WallpaperView)
-    readonly property bool ready: room.status === Image.Ready && curtain.status === Image.Ready && cat.status === Image.Ready && city.status === Image.Ready
+    readonly property bool ready: room.status === Image.Ready && curtain.status === Image.Ready && cat.status === Image.Ready && city.status === Image.Ready && sky.status === Image.Ready
     readonly property bool awake: visible && ready && !Motion.still && !Power.eco && !Shell.stillScreen(screenName) && !Shell.desktopCovered(screenName)
     readonly property bool hearsMusic: awake && Lyrics.playing
     readonly property var cfg: Config.wallpaper
@@ -74,8 +74,8 @@ Item {
     readonly property real overcast: cloud > 0.7 ? 1 : cloud * 0.35     // how much of the sun it takes
     function mixed(light, grey, k) {
         // under clouds the colours go to their own grey
-        const g = (light[0] * 0.3 + light[1] * 0.5 + light[2] * 0.2) * grey;
-        return Qt.vector3d(light[0] + (g * 0.84 - light[0]) * k, light[1] + (g * 0.98 - light[1]) * k, light[2] + (g * 1.3 - light[2]) * k);
+        const g = (light[0] * 0.3 + light[1] * 0.5 + light[2] * 0.2) * grey, d = hour.dark;       // bluer by night
+        return Qt.vector3d(light[0] + (g * (0.84 - 0.02 * d) - light[0]) * k, light[1] + (g * (0.98 - 0.2 * d) - light[1]) * k, light[2] + (g * (1.3 + 0.75 * d) - light[2]) * k);
     }
     function times(light, k) {
         return Qt.vector3d(light[0] * k, light[1] * k, light[2] * k);
@@ -113,9 +113,18 @@ Item {
     property real curtain_: shut ? 1 : 0
     Behavior on curtain_ {
         NumberAnimation {
-            duration: Motion.ms(900)
-            easing.type: Easing.InOutSine
+            duration: Motion.ms(1700)
         }
+    }
+    // first the tie-back is let go (frames 0 … 4), then the cloth runs along the rod (4 … 11): of the
+    // frames the nearest in width, stretched to the width wanted. W0, W1: as in studio.py
+    readonly property var drape: {
+        const untie = 0.26, grow = 1.074 / 0.25;
+        if (curtain_ < untie)
+            return { "frame": Math.round(curtain_ / untie * 4), "warp": 1, "shut": 0 };
+        const s = (curtain_ - untie) / (1 - untie), e = s * s * s * (s * (s * 6 - 15) + 10), width = 1 + (grow - 1) * e;
+        const i = Math.round(Math.log(width) / Math.log(grow) * 7), drawn = Math.pow(grow, i / 7);
+        return { "frame": 4 + i, "warp": e <= 0 || e >= 1 ? 1 : drawn / width, "shut": e };
     }
 
     // ---- the lamp (2, 1, 0; by itself it is lit when it gets dark) and the neon sign ----
@@ -305,7 +314,7 @@ Item {
         return t;
     }
     // where over the thing its label stands, in the room's pixels
-    readonly property var tips: ({ "lamp": [140, 172], "crt": [414, 168], "pvm": [552, 174], "clock": [289, 266], "radio": [50, 102], "notes": [108, 302], "mug": [218, 262], "neon": [593, 60], "keys": [380, 290], "air": [554, 174], "tapes": [207, 304], "curtain": [320, 40], "cat": [275, 234] })
+    readonly property var tips: ({ "lamp": [130, 176], "crt": [414, 168], "pvm": [552, 174], "clock": [289, 266], "radio": [50, 102], "notes": [108, 302], "mug": [218, 262], "neon": [593, 60], "keys": [380, 290], "air": [554, 174], "tapes": [207, 304], "curtain": [320, 40], "cat": [275, 234] })
     function about(t) {
         const song = Lyrics.player ? Lyrics.title : "";
         switch (t) {
@@ -440,20 +449,8 @@ Item {
         repeat: true
         onTriggered: root.step(interval / 1000)
     }
-    // the city and the cat's side of the room shift a little after the pointer
-    property real lookX: 0
-    property real lookY: 0
-    readonly property bool looks: awake && Pointer.screen === screenName && Pointer.over
-    readonly property real wantX: looks ? Math.max(-1, Math.min(1, Pointer.x / Math.max(1, width) * 2 - 1)) : 0
-    readonly property real wantY: looks ? Math.max(-1, Math.min(1, Pointer.y / Math.max(1, height) * 2 - 1)) : 0
-    // a pixel of the nearest roofs a tick: with the scene's own frames, none of its own
     function step(dt) {
         time = (time + dt) % 7200;
-        lookX = near(lookX, Math.round(wantX * 6) / 6);
-        lookY = near(lookY, Math.round(wantY * 2) / 6);
-    }
-    function near(v, to) {
-        return Math.abs(to - v) < 0.17 ? to : v + (to > v ? 1 : -1) / 6;
     }
 
     // ---- the picture ----
@@ -466,6 +463,7 @@ Item {
     Sheet { id: curtain; source: Qt.resolvedUrl("../assets/classic/studio_curtains.png") }
     Sheet { id: cat; source: Qt.resolvedUrl("../assets/classic/studio_cat.png") }
     Sheet { id: city; source: Qt.resolvedUrl("../assets/classic/studio_city.png") }
+    Sheet { id: sky; source: Qt.resolvedUrl("../assets/classic/studio_sky.png") }
     ClassicStudioScreens {
         id: screens
         studio: root
@@ -505,6 +503,7 @@ Item {
         property var catTex: cat
         property var cityTex: city
         property var scrTex: glass
+        property var skyTex: sky
         property real time: root.time
         property vector3d lSky: root.mixed(root.hour.sky, 1, root.overcast * 0.7).times(shade)
         property vector3d lSun: root.times(root.hour.sun, 1 - root.overcast * 0.94)
@@ -531,14 +530,15 @@ Item {
         property real cloud: root.cloud
         property real flash: root.flash
         property real bolt: root.bolt
-        property real curtFrame: Math.round(root.curtain_ * 6)
+        property real curtFrame: root.drape.frame
+        property real curtWarp: root.drape.warp
+        property real curtShut: root.drape.shut
         property real catFrame: root.catFrame
         property real love: root.love
         property real hover: root.ids[root.hover] || 0
         property real steam: Awake.manual ? 1 : 0.5
         property real notes: root.hearsMusic ? 1 : 0
         property real calm: Motion.calm ? 1 : 0
-        property vector2d look: Qt.vector2d(root.lookX, root.lookY)
         fragmentShader: Qt.resolvedUrl("../shaders/classic_studio.frag.qsb")
     }
 }

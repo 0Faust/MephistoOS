@@ -2,7 +2,7 @@
 # albedo RGBA per layer + a light map: R when the window comes on (1..250, 0 none), G its colour, B what it does
 import numpy as np, random
 from PIL import Image
-W, H = 400, 200            # the window's view with a margin for the parallax
+W, H = 400, 200            # the window's view with a margin around it
 rnd = random.Random(11)
 def hx(h): h = h.lstrip("#"); return tuple(int(h[i:i+2], 16) for i in (0, 2, 4))
 def mul(c, k): return tuple(max(0, min(255, int(v * k))) for v in c)
