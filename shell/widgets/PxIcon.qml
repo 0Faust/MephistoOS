@@ -63,19 +63,20 @@ Image {
         "r": Theme.hex(bad)
     }, palette || {}), hollow)
 
-    // Classic, Relic and Mephisto: the theme's own painted icon (art/icons), whole art pixels in
-    // the pixel one's box or a little over it. Art of a caller's own (a bitmap, colours, an
+    // Classic, Relic and Mephisto: the theme's own painted icon (art/icons), whole art pixels and
+    // never over the pixel one's box: rows, keys and fields are laid out around that. Art of a caller's own (a bitmap, colours, an
     // outline) and boxes too small to paint in stay pixel ones
     readonly property var painted: {
         if (!Theme.iconArt || onBar || p5 || hollow || (bitmap && bitmap.length) || Object.keys(palette || {}).length || !Painted.names[name])
             return null;
         const own = Icons.size(name);
         const cells = Math.max(own.width, own.height);
-        const box = (cells <= 5 || Painted.arrows[name] ? 7 : 9.5) * _px;
+        const box = (cells <= 5 || Painted.arrows[name] ? 8 : 9.5) * _px;
         let best = null;
         for (const n of [16, 24, 32, 48])
             for (let k = 1; k <= 4; k++)
-                if (n * k <= box * 1.36 && (!best || Math.abs(n * k - box * 1.15) < Math.abs(best.n * best.k - box * 1.15)))
+                // the larger one; the same size drawn larger rather than scaled up
+                if (n * k <= box && (!best || n * k >= best.n * best.k))
                     best = {
                         "n": n,
                         "k": k

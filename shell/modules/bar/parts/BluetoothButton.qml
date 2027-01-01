@@ -150,7 +150,9 @@ PxButton {
                             }
                             PxText {
                                 anchors.verticalCenter: parent.verticalCenter
-                                width: parent.width - Theme.u * 36
+                                width: btHdr.width - x
+                                wrapMode: Text.Wrap
+                                maximumLineCount: 2
                                 elide: Text.ElideRight
                                 font.bold: true
                                 text: !Bt.available ? I18n.t("нет адаптера или службы bluetooth", "no adapter or bluetooth service") : !Bt.enabled ? I18n.t("Bluetooth выключен", "Bluetooth is off") : Bt.connectedDevices.length ? I18n.t("подключено: ", "connected: ") + Bt.connectedDevices.length : I18n.t("ничего не подключено", "nothing connected")

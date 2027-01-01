@@ -23,7 +23,7 @@ Scope {
             id: win
             readonly property int u: Theme.u
             readonly property var skins: ["relic", "classic", "mephisto", "serp", "mosaic"]
-            readonly property int cols: Math.max(2, Math.min(5, Math.floor((width - u * 28) / (u * 96))))
+            readonly property int cols: Math.max(2, Math.min(5, Math.floor((width - u * 28) / (u * 108))))
             property int cursor: Math.max(0, skins.indexOf(Config.settingsUi.skin || "classic"))
 
             function pick(id) {

@@ -5,6 +5,7 @@ All notable changes to MephistoOS are documented in this file.
 ## [Unreleased]
 
 ### Added
+- **The themes in Settings → Appearance are shown as they look**: a large shot of the one in use (or under the pointer) and a row of all five; the quick picker shows the same shots.
 - **Serpantinum follows the wallpaper**: the glass takes the picture's own ground, the serpent three of its bright colours, and they flow into the new ones when the wallpaper changes. The emerald «Змей» is still in its palette list.
 - **Notifications under the calendar** in Classic, Relic and Mephisto redrawn: one kind of card, a small cross inside it, a row for the quiet mode. The battery window: ten small hearts (Mephisto), whole stars (Relic), the figure in one face.
 - **Mosaic theme** (Settings → Appearance): a flat look with rounded corners, line icons and a smooth font, coloured from the wallpaper's own accent, day and night. Start has live tiles (clock, weather, music) next to the app list, and a search box sits on the bar. Quick settings, notifications, the volume display, all windows follow it. The desktop widgets have their own drawing: live CPU and GPU graphs, a light clock with coloured weather, a player with round buttons, folder tiles. The bar's right side is compact: one arrow opens the tray and the folded widgets together, the player is one button and the song, and the battery is an ordinary battery. The lock and the login screen have a matching look, «Мозаика» (Settings → Lock), which works with any theme.
@@ -26,6 +27,7 @@ All notable changes to MephistoOS are documented in this file.
 - **English README** (`README.en.md`) with language switcher in `README.md`.
 
 ### Changed
+- Painted icons never stand larger than the place laid out for them: keys, search fields, menus and lists in Classic, Relic and Mephisto.
 - **Classic, Relic and Mephisto are redrawn**, each in its own material, down to every icon, menu, panel, switch and widget. Classic is brass and lacquer, Relic enamel and gold, Mephisto iron, stone and lava: painted plates and painted icons (`art/chrome`, `art/icons`). The taskbar, its icons, the Start buttons and the battery's own gauges (cells, stars, thorny hearts) stay as they were. Mosaic stays as it was.
 - **Serpantinum is about a serpent now**: scales in its glass, a serpent that creeps from desk to desk on the bar, serpents round the gauges (battery, CPU, GPU, memory) and along the volume, its ring on the Start button, windows with round corners, its own emerald palette (the wallpaper's colours and the presets are still in its settings, and now colour the shell's shared windows too). The bar is taller; the system monitor draws real graphs.
 - The battery's panel: the gauge, the number and the switches stand on one grid in every theme.
