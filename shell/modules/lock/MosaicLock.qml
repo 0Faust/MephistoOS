@@ -5,7 +5,7 @@ import QtQuick.Window
 import Quickshell
 import qs.config
 import qs.services
-import "../../widgets/MosaicIcons.js" as Lines
+import qs.widgets
 
 // The Mosaic lock (Settings → Lock → Look): the wallpaper under an even veil, a light clock in
 // the lower left corner, and in the middle a round portrait, the name and one rounded field with
@@ -46,17 +46,6 @@ Item {
         color: "#ffffff"
         font.family: root.family
         renderType: Text.QtRendering
-    }
-    component LineIcon: Image {
-        id: li
-        property string name: "lock"
-        property color ink: "#ffffff"
-        property real size: 20
-        width: Math.round(size)
-        height: width
-        sourceSize: Qt.size(width * Math.max(1, Screen.devicePixelRatio), width * Math.max(1, Screen.devicePixelRatio))
-        source: Lines.url(li.name, Theme.hex(li.ink), 1.9)
-        retainWhileLoading: true
     }
 
     Rectangle {
@@ -138,7 +127,7 @@ Item {
                 id: ind
                 required property var modelData
                 spacing: Math.round(7 * root.s)
-                LineIcon {
+                MosaicIcon {
                     name: ind.modelData.icon
                     size: 20 * root.s
                     anchors.verticalCenter: parent.verticalCenter
@@ -214,7 +203,7 @@ Item {
                     ctx.drawImage(pic, (d.width - side) / 2, (d.height - side) / 2, side, side, 0, 0, width, height);
                 }
             }
-            LineIcon {
+            MosaicIcon {
                 visible: !face.painted
                 anchors.centerIn: parent
                 name: "user"
@@ -288,7 +277,7 @@ Item {
                 color: Qt.rgba(1, 1, 1, 0.66)
                 font.pixelSize: Math.round(18 * root.k)
             }
-            LineIcon {
+            MosaicIcon {
                 id: eye
                 visible: pw.text.length > 0
                 anchors.right: go.left
@@ -319,7 +308,7 @@ Item {
                 radius: 6
                 opacity: root.lockScope.busy ? 0.6 : 1
                 color: goMouse.pressed ? Qt.darker(root.accent, 1.15) : goMouse.containsMouse ? Qt.lighter(root.accent, 1.1) : root.accent
-                LineIcon {
+                MosaicIcon {
                     anchors.centerIn: parent
                     name: "arrowRight"
                     ink: root.accentInk

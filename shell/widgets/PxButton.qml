@@ -356,6 +356,7 @@ Item {
             visible: root.icon !== "" && root.iconSource.toString() === "" && !serpGlyph.visible
             name: root.icon || "heart"
             pixel: root.iconPixel
+            lineBox: root.mosaicBtn && root.barGrid && !root.barInk ? Theme.u * 9 : 0
             anchors.verticalCenter: parent.verticalCenter
             ink: root.barInk ? (root.checked ? Theme.hellAccent : Theme.hellBarIcon)
                 : root.hell ? Theme.hellText

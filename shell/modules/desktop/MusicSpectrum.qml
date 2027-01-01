@@ -247,8 +247,17 @@ Item {
                 width: root.barW
                 height: root.height
                 // in silence a dim floor, so the widget never stands empty
+                // Mosaic: one smooth bar, a dot in silence
                 Rectangle {
-                    visible: stack.count === 0
+                    visible: Theme.mosaic && !Theme.hell
+                    anchors.bottom: parent.bottom
+                    width: bar.width
+                    height: Math.max(width, Math.min(1, bar.v) * parent.height)
+                    radius: width / 2
+                    color: bar.v > 0 ? Theme.accent : Qt.alpha(Theme.text, 0.2)
+                }
+                Rectangle {
+                    visible: stack.count === 0 && !(Theme.mosaic && !Theme.hell)
                     anchors.bottom: parent.bottom
                     width: bar.width
                     height: root.block
@@ -263,7 +272,7 @@ Item {
                     anchors.bottom: parent.bottom
                     spacing: root.blockGap
                     Repeater {
-                        model: root.rows
+                        model: Theme.mosaic && !Theme.hell ? 0 : root.rows
                         Rectangle {
                             required property int index
                             // the Column stacks downwards and skips the hidden: the first lit

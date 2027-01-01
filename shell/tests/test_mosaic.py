@@ -116,6 +116,28 @@ class Names(unittest.TestCase):
             for name in ("MosaicLook.qml", "MosaicIcons.js", "MacIcons.js"):
                 self.assertTrue((out / name).is_file(), name)
 
+    def test_every_line_icon_exists(self):
+        """What is drawn with MosaicIcon by name has a line icon; a missing one would be empty."""
+        icons = (SHELL / "widgets/MosaicIcons.js").read_text() + (SHELL / "widgets/MacIcons.js").read_text()
+        names = []
+        for f in sorted((SHELL / "modules/desktop/mosaic").glob("*.qml")):
+            text = f.read_text()
+            for line in re.findall(r"^\s*(?:name|icon): (.+)$", text, re.M):
+                names += [(f.name, n) for n in re.findall(r'"([\w-]+)"', line)]
+            names += [(f.name, n) for n in re.findall(r'"[A-Z]+": "([\w-]+)"', text)]
+        self.assertGreater(len(names), 10)
+        self.assertEqual([n for n in names if not re.search(rf'"?{re.escape(n[1])}"?:', icons)], [])
+
+    def test_one_arrow_on_the_bar(self):
+        """The folded widgets are always reachable: in the tray's panel or behind the more key."""
+        bar = (SHELL / "modules/bar/BarItem.qml").read_text()
+        self.assertIn("BarLayout.moreCount >= 2 && !BarLayout.moreInTray", bar)
+        layout = (SHELL / "services/BarLayout.qml").read_text()
+        rule = re.search(r"moreInTray: (.+)", layout).group(1)
+        for part in ("Theme.mosaic", "!vertical", '"tray"'):
+            self.assertIn(part, rule)
+        self.assertIn("FoldedWidgets.qml", (SHELL / "modules/bar/parts/Tray.qml").read_text())
+
 
 if __name__ == "__main__":
     unittest.main()

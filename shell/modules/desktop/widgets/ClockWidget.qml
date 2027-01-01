@@ -5,6 +5,7 @@ import Quickshell
 import qs.config
 import qs.services
 import qs.widgets
+import qs.modules.desktop.mosaic
 
 // The desktop clock. Stands still while nobody can see the desk.
 //   S  the time, the weather small under it
@@ -33,8 +34,9 @@ Item {
     readonly property bool hell: Theme.hell
     readonly property var body: hell ? hellBody : heavenBody
     readonly property int minContentW: Theme.u * (size === "l" ? 156 : size === "m" ? 136 : 76)
-    implicitWidth: Math.max(minContentW, body.implicitWidth + (size === "s" ? 0 : Theme.u * 8))
-    implicitHeight: body.implicitHeight
+    implicitWidth: mosaicView.item ? mosaicView.item.implicitWidth : Math.max(minContentW, body.implicitWidth + (size === "s" ? 0 : Theme.u * 8))
+    implicitHeight: mosaicView.item ? mosaicView.item.implicitHeight : body.implicitHeight
+    readonly property string timeText: I18n.time(clock.date, seconds)
     readonly property var locale: Qt.locale(I18n.english ? "en_US" : "ru_RU")
     // "понедельник, 5 октября" ("d MMMM" keeps the month's genitive in Russian)
     readonly property string dateText: locale.toString(clock.date, I18n.english ? "dddd, MMMM d" : "dddd, d MMMM")
@@ -47,10 +49,20 @@ Item {
         precision: root.seconds ? SystemClock.Seconds : SystemClock.Minutes
     }
 
+    // the Mosaic look draws the same numbers its own way
+    Loader {
+        id: mosaicView
+        active: Theme.mosaic && !Theme.hell
+        width: parent.width
+        sourceComponent: MosaicClock {
+            src: root
+        }
+    }
+
     // ---- heaven ----
     // (Components, not inline `component`s: those can't see this file's ids)
     Component {
-        id: timeText
+        id: timeView
         Item {
             implicitWidth: mainTime.implicitWidth
             implicitHeight: mainTime.implicitHeight
@@ -77,7 +89,7 @@ Item {
     }
     Item {
         id: heavenBody
-        visible: !root.hell
+        visible: !root.hell && !mosaicView.active
         implicitWidth: root.size === "s" ? sCol.implicitWidth : root.size === "l" ? lCol.implicitWidth : mRow.implicitWidth
         implicitHeight: root.size === "s" ? sCol.implicitHeight : root.size === "l" ? lCol.implicitHeight : mRow.implicitHeight
         anchors.horizontalCenter: parent.horizontalCenter
@@ -89,7 +101,7 @@ Item {
             spacing: Theme.u
             Loader {
                 anchors.horizontalCenter: parent.horizontalCenter
-                sourceComponent: timeText
+                sourceComponent: timeView
             }
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -134,7 +146,7 @@ Item {
                 spacing: Theme.u * 2
                 Loader {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    sourceComponent: timeText
+                    sourceComponent: timeView
                 }
                 Row {
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -198,7 +210,7 @@ Item {
                     spacing: Theme.u * 2
                     Loader {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        sourceComponent: timeText
+                        sourceComponent: timeView
                     }
                     PxText {
                         anchors.horizontalCenter: parent.horizontalCenter
@@ -255,7 +267,7 @@ Item {
                 id: lTime
                 visible: Theme.relic
                 anchors.horizontalCenter: parent.horizontalCenter
-                sourceComponent: timeText
+                sourceComponent: timeView
             }
             Row {
                 visible: Theme.relic

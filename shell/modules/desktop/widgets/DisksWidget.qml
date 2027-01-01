@@ -6,6 +6,7 @@ import Quickshell.Io
 import qs.config
 import qs.services
 import qs.widgets
+import qs.modules.desktop.mosaic
 
 // How full the disks are, and the everyday folders a click away:
 //   S  the system disk
@@ -32,8 +33,8 @@ Item {
     readonly property string labelFont: Theme.hell ? Theme.fontHellText : Theme.fontBody
     readonly property int labelPx: Theme.hell ? Theme.hellTextPx(Theme.fs) : Theme.sizeBody
 
-    implicitWidth: Theme.u * (size === "s" ? 96 : size === "l" ? 140 : 124)
-    implicitHeight: col.implicitHeight
+    implicitWidth: mosaicView.item ? mosaicView.item.implicitWidth : Theme.u * (size === "s" ? 96 : size === "l" ? 140 : 124)
+    implicitHeight: mosaicView.item ? mosaicView.item.implicitHeight : col.implicitHeight
 
     function gb(b) {
         const g = b / 1e9;
@@ -121,13 +122,24 @@ Item {
         }
     ]
 
+    // the Mosaic look draws the same numbers its own way
+    Loader {
+        id: mosaicView
+        active: Theme.mosaic && !Theme.hell
+        width: parent.width
+        sourceComponent: MosaicDisks {
+            src: root
+        }
+    }
+
     Column {
         id: col
+        visible: !mosaicView.active
         width: parent.width
         spacing: Theme.u * 3
 
         Repeater {
-            model: root.shown
+            model: mosaicView.active ? [] : root.shown
             Column {
                 id: d
                 required property var modelData
@@ -180,23 +192,8 @@ Item {
                         color: Theme.hell ? Theme.hellText : Theme.relic ? Theme.relicInkDim : Theme.textDim
                     }
                 }
-                // Mosaic: one thin rounded line
-                Rectangle {
-                    visible: Theme.mosaic
-                    width: parent.width
-                    height: 5
-                    radius: 2.5
-                    color: Qt.alpha(Theme.text, 0.16)
-                    Rectangle {
-                        width: Math.round(parent.width * Math.max(0, Math.min(1, d.v)))
-                        height: parent.height
-                        radius: 2.5
-                        color: d.v > 0.85 ? Theme.danger : Theme.accent
-                    }
-                }
                 PxBox {
                     id: diskBarBox
-                    visible: !Theme.mosaic
                     readonly property bool cozyBar: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && Theme.dark
                     width: parent.width
                     height: cozyBar ? Theme.u * 7 : Theme.u * 5
@@ -278,7 +275,7 @@ Item {
             columnSpacing: Theme.u * 2
             rowSpacing: Theme.u
             Repeater {
-                model: root.size === "l" ? root.folders : []
+                model: root.size === "l" && !mosaicView.active ? root.folders : []
                 Item {
                     id: f
                     required property var modelData

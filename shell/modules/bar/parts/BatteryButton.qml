@@ -22,7 +22,8 @@ PxButton {
     readonly property bool hell: Theme.realm === "hell"
     readonly property bool mephistoHearts: Theme.mephisto && !hell && !barInk
     readonly property bool cozyBattery: !mephistoHearts && !hell && !Theme.relic && !barInk && !Theme.zine && !Theme.mosaic
-    readonly property bool heartsRow: !mephistoHearts && !cozyBattery
+    readonly property bool mosaicBattery: Theme.mosaic && !hell && !barInk
+    readonly property bool heartsRow: !mephistoHearts && !cozyBattery && !mosaicBattery
     readonly property bool mephistoAnim: mephistoHearts && Config.appearance.mephistoAnim !== false && !Motion.still
     readonly property real mephistoPs: Theme.artScaleV5(Screen.devicePixelRatio)
     readonly property int mephistoHeartW: Math.round(28 * mephistoPs)
@@ -247,6 +248,49 @@ PxButton {
                 border.color: Theme.edge
             }
         }
+        // Mosaic: an ordinary battery, filled as far as it is charged; a bolt over it on the mains
+        Item {
+            visible: root.mosaicBattery
+            anchors.verticalCenter: parent.verticalCenter
+            width: Theme.u * 14
+            height: Theme.u * 7
+            opacity: root.blink && root.blinkDim ? 0.35 : 1
+            Rectangle {
+                id: shellBox
+                width: parent.width - Theme.u - 1
+                height: parent.height
+                radius: 4
+                color: "transparent"
+                border.width: 1.5
+                border.color: Theme.text
+                Rectangle {
+                    x: 3
+                    y: 3
+                    width: Math.max(2, Math.round((parent.width - 6) * Math.max(0, Math.min(1, Power.percent / 100))))
+                    height: parent.height - 6
+                    radius: 1.5
+                    color: root.low ? Theme.danger : Power.charging || Power.holding ? Theme.ok : root.saver ? Theme.accent3 : Theme.text
+                }
+            }
+            Rectangle {
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                width: Theme.u
+                height: Theme.u * 3
+                radius: 1
+                color: Theme.text
+            }
+            // on the mains: a solid bolt with an edge of the bar's colour, so it reads on any charge
+            Image {
+                visible: Power.charging || Power.holding
+                anchors.centerIn: shellBox
+                width: Theme.u * 9
+                height: width
+                sourceSize: Qt.size(width * 2, height * 2)
+                mipmap: true
+                source: !root.mosaicBattery ? "" : "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14 1 4.5 13.5H11L9.5 23 19.5 10H13Z" stroke="' + Theme.hex(Theme.face) + '" stroke-width="5" stroke-linejoin="round"/><path d="M14 1 4.5 13.5H11L9.5 23 19.5 10H13Z" fill="' + Theme.hex(Theme.text) + '"/></svg>')
+            }
+        }
         PxHearts {
             id: hearts
             visible: root.heartsRow
@@ -270,7 +314,7 @@ PxButton {
         }
         PxIcon {
             id: saverIco
-            visible: !root.mephistoHearts && root.saver
+            visible: !root.mephistoHearts && !root.mosaicBattery && root.saver
             anchors.verticalCenter: parent.verticalCenter
             name: "leaf"
             pixel: Math.max(1, Theme.u - 1)

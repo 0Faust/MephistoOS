@@ -14,6 +14,9 @@ PxButton {
     Accessible.name: I18n.t("Значки в трее", "Tray icons")
 
     property bool above: true
+    // BarContent, for the widgets folded in here (Mosaic: BarLayout.moreInTray)
+    property var bar: null
+    readonly property bool merged: BarLayout.moreInTray && !!bar
     // a taskbar on the left or the right edge (BarItem): the popup opens sideways, the arrow too
     property bool vertical: false
     // Settings → Bar → Icons → Tray density: columns, cell, icon and gap in art pixels
@@ -55,9 +58,21 @@ PxButton {
             title: I18n.t("Системный трей", "System tray")
             icon: "layers"
             contentWidth: Math.max(Theme.u * 80, root.columns * (root.cellSize + root.cellGap) - root.cellGap + Theme.u * 19)
-            contentHeight: Math.min(Theme.u * 130, Math.max(Theme.u * 26, root.gridHeight + Theme.u * 4))
+            keepOpen: root.merged
+            readonly property real trayHeight: root.merged && root.loose.length === 0 ? 0 : Math.min(Theme.u * 130, Math.max(Theme.u * 26, root.gridHeight + Theme.u * 4))
+            contentHeight: trayHeight + (root.merged ? folded.implicitHeight + (trayHeight > 0 ? Theme.u * 5 : 0) : 0)
+            Loader {
+                id: folded
+                active: root.merged
+                anchors.bottom: parent.bottom
+                width: parent.width
+                source: "../FoldedWidgets.qml"
+                onLoaded: item.bar = Qt.binding(() => root.bar)
+            }
             PxBox {
-                anchors.fill: parent
+                visible: popup.trayHeight > 0
+                width: parent.width
+                height: popup.trayHeight
                 flat: true
                 outline: true
                 edgeColor: Theme.edge
@@ -134,7 +149,7 @@ PxButton {
             }
             PxText {
                 anchors.centerIn: parent
-                visible: root.loose.length === 0
+                visible: root.loose.length === 0 && !root.merged
                 text: I18n.t("Трей пуст", "No tray apps")
                 dim: true
             }

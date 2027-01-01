@@ -18,15 +18,20 @@ Row {
     readonly property var player: Lyrics.player
     // Classic dark: the same framed key as the rest of the bar's controls
     readonly property bool boxed: Theme.barKeyFrame && !root.barInk
+    readonly property bool smooth: Theme.mosaic && !root.barInk
+    // Mosaic: one button and the song; previous and next come up over the song under the pointer
+    readonly property bool tight: smooth && root.showTitle && root.maxWidth > 0
 
     visible: !!player && Lyrics.title !== "" && Config.bar.showMedia
-    spacing: Theme.u * 2
+    spacing: smooth ? 0 : Theme.u * 2
 
     PxButton {
+        visible: !root.tight
         compact: true
         flat: !root.boxed
         width: root.boxed ? root.height : implicitWidth
-        height: root.boxed ? root.height : implicitHeight
+        height: root.boxed || root.smooth ? root.height : implicitHeight
+        hpad: root.smooth ? Theme.u * 3 : -1
         barInk: root.barInk
         icon: "prev"
         iconPixel: Theme.u
@@ -36,17 +41,20 @@ Row {
         compact: true
         flat: !root.boxed
         width: root.boxed ? root.height : implicitWidth
-        height: root.boxed ? root.height : implicitHeight
+        height: root.boxed || root.smooth ? root.height : implicitHeight
+        hpad: root.smooth ? Theme.u * 3 : -1
         barInk: root.barInk
         icon: root.player && root.player.isPlaying ? "pause" : "play"
         iconPixel: Theme.u
         onClicked: root.player.togglePlaying()
     }
     PxButton {
+        visible: !root.tight
         compact: true
         flat: !root.boxed
         width: root.boxed ? root.height : implicitWidth
-        height: root.boxed ? root.height : implicitHeight
+        height: root.boxed || root.smooth ? root.height : implicitHeight
+        hpad: root.smooth ? Theme.u * 3 : -1
         barInk: root.barInk
         icon: "next"
         iconPixel: Theme.u
@@ -54,10 +62,11 @@ Row {
     }
     Item {
         visible: root.showTitle && root.maxWidth > 0
-        width: Math.min(label.implicitWidth + note.width + Theme.u * 4, root.maxWidth)
+        width: root.tight ? Math.max(Theme.u * 34, Math.min(label.implicitWidth + Theme.u * 4, root.maxWidth)) : Math.min(label.implicitWidth + note.width + Theme.u * 4, root.maxWidth)
         height: parent.height
         PxIcon {
             id: note
+            visible: !root.tight
             name: "music"
             pixel: Theme.u
             ink: root.barInk ? Theme.hellBarIcon : Theme.dark ? Theme.text : Theme.edge
@@ -69,8 +78,8 @@ Row {
         }
         PxText {
             id: label
-            anchors.left: note.right
-            anchors.leftMargin: Theme.u * 3
+            anchors.left: root.tight ? parent.left : note.right
+            anchors.leftMargin: root.tight ? 0 : Theme.u * 3
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             text: root.trackText
@@ -93,6 +102,39 @@ Row {
                         songMenu.item.popup(Lyrics.playerMenu(), "", p.x, p.y);
                 } else
                     Lyrics.visibleToggle = !Lyrics.visibleToggle;
+            }
+        }
+        HoverHandler {
+            id: over
+            enabled: root.tight
+        }
+        Rectangle {
+            visible: root.tight && over.hovered
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            width: skip.implicitWidth + Theme.u * 2
+            height: root.height - Theme.u * 2
+            radius: 6
+            color: Theme.mix(Theme.face, Theme.text, 0.1)
+            Row {
+                id: skip
+                anchors.centerIn: parent
+                PxButton {
+                    compact: true
+                    flat: true
+                    hpad: Theme.u * 3
+                    icon: "prev"
+                    iconPixel: Theme.u
+                    onClicked: root.player.previous()
+                }
+                PxButton {
+                    compact: true
+                    flat: true
+                    hpad: Theme.u * 3
+                    icon: "next"
+                    iconPixel: Theme.u
+                    onClicked: root.player.next()
+                }
             }
         }
     }

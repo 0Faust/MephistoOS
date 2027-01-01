@@ -36,7 +36,7 @@ Loader {
         if (item && item.vertical !== undefined)
             item.vertical = Qt.binding(() => root.vertical);
         if (item && item.hpad !== undefined)
-            item.hpad = Qt.binding(() => root.dense ? Theme.u * 2 : -1);
+            item.hpad = Qt.binding(() => root.dense ? Theme.u * 2 : Theme.mosaic && !root.hellBar ? Theme.u * 4 : -1);
         if (item && item.barInk !== undefined)
             item.barInk = Qt.binding(() => root.hellBar);
         if (item && item.barGrid !== undefined)
@@ -70,7 +70,7 @@ Loader {
         if (wid === "aiGroup")
             return BarLayout.aiGrouped;
         if (wid === "more")
-            return BarLayout.moreCount >= 2;
+            return BarLayout.moreCount >= 2 && !BarLayout.moreInTray;
         // Desktop has no desk strip on the bar: the desks are in Mission Control (Mod+W)
         if (wid === "workspaces")
             return !WindowConfig.floatAll;
@@ -294,7 +294,7 @@ Loader {
     Component {
         id: mediaC
         Media {
-            maxWidth: root.bar.compact || root.vertical ? 0 : Theme.u * 96
+            maxWidth: root.bar.compact || root.vertical ? 0 : Theme.u * (Theme.mosaic ? 80 : 96)
             showTitle: !root.bar.lyricsShown
             visible: Config.bar.showMedia && !!Lyrics.player && Lyrics.title !== ""
         }
@@ -320,6 +320,7 @@ Loader {
         id: trayC
         Tray {
             above: root.bar.above
+            bar: root.bar
         }
     }
     Component {

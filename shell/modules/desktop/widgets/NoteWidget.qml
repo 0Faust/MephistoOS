@@ -128,8 +128,8 @@ Item {
     Rectangle {
         anchors.fill: parent
         color: root.paper
-        radius: DesktopWidgets.macLook ? DesktopWidgets.mpx(10) : 0
-        border.width: DesktopWidgets.macLook ? 0 : Math.max(1, Theme.u / 2)
+        radius: DesktopWidgets.macLook ? DesktopWidgets.mpx(10) : Theme.mosaic ? Theme.radius : 0
+        border.width: DesktopWidgets.macLook || Theme.mosaic ? 0 : Math.max(1, Theme.u / 2)
         border.color: Theme.hell ? Theme.hellEdge : Qt.alpha(Theme.edge, 0.35)
         // Classic 16-bit Pixelorama brass push-pin in top-right corner
         Image {
@@ -149,7 +149,7 @@ Item {
         }
         // the folded corner
         Rectangle {
-            visible: !DesktopWidgets.macLook
+            visible: !DesktopWidgets.macLook && !(Theme.mosaic && !Theme.hell)
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             width: Theme.u * 5
@@ -182,8 +182,9 @@ Item {
                 PxBox {
                     id: box
                     visible: line.modelData.kind === "box"
+                    opacity: Theme.mosaic && !Theme.hell ? 0 : 1
                     y: Theme.u
-                    width: Theme.u * 5
+                    width: Theme.u * (Theme.mosaic && !Theme.hell ? 7 : 5)
                     height: width
                     sunken: true
                     hell: Theme.hell
@@ -193,6 +194,22 @@ Item {
                         anchors.centerIn: parent
                         name: "check"
                         pixel: Math.max(1, Math.round(Theme.u / 2))
+                    }
+                }
+                Rectangle {
+                    visible: box.visible && box.opacity === 0
+                    anchors.fill: box
+                    radius: Theme.u * 2
+                    color: line.modelData.done ? Theme.accent : "transparent"
+                    border.width: line.modelData.done ? 0 : 1.5
+                    border.color: Theme.textDim
+                    MosaicIcon {
+                        visible: !!line.modelData.done
+                        anchors.centerIn: parent
+                        name: "check"
+                        size: parent.width - 2
+                        stroke: 3
+                        ink: Theme.selectText
                     }
                 }
                 PxText {

@@ -491,11 +491,17 @@ Singleton {
             disks: I18n.t("Диски", "Disks"),
             picture: I18n.t("Картина", "Picture")
         })
+    readonly property var mosaicTitles: Object.assign({}, relicTitles, {
+            picture: I18n.t("Картинка", "Picture"),
+            note: I18n.t("Заметка", "Note")
+        })
     function titleOf(info) {
         if (!info)
             return "";
         if (Theme.relic && relicTitles[info.title])
             return relicTitles[info.title];
+        if (Theme.mosaic && mosaicTitles[info.title])
+            return mosaicTitles[info.title];
         return I18n.exe(I18n.label(info.title));
     }
     // widget size: 70–130 % of its natural size

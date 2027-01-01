@@ -13,7 +13,7 @@ var names = {
     "hdd": "hard-drive", "cloud": "cloud", "cloudSun": "sun-dim", "fingerprint": "lock-keyhole", "laptop": "monitor",
     "heartBroken": "heart", "heartHorns": "heart", "heartSmall": "heart", "sparkleStar": "sparkles", "chat": "bell",
     "share": "external-link", "caps": "type", "touchpad": "mouse", "battery": "battery", "ampoule": "pill", "url": "globe", "screen": "monitor", "clipboard": "clipboard-paste",
-    "coffeeSteam": "coffee", "coffeeCold": "coffee", "broadcast": "signal", "spider": "bot", "volume": "volume-2", "video": "camera", "coal": "zap"
+    "coffeeSteam": "coffee", "coffeeCold": "coffee", "broadcast": "signal", "spider": "bot", "volume": "volume-2", "video": "camera", "coal": "zap", "sliders": "sliders-horizontal"
 };
 var own = {
     "pin": '<path d="M12 16v5"/><path d="M8 3h8"/><path d="M9 3v7l-3 4v2h12v-2l-3-4V3"/>',

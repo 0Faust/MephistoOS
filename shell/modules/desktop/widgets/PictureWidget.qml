@@ -317,7 +317,7 @@ Item {
         width: Theme.u * 72
         spacing: Theme.u * 2
         Image {
-            visible: !Theme.hell && !Theme.relic && !Theme.mephisto
+            visible: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.mosaic
             anchors.horizontalCenter: parent.horizontalCenter
             width: Theme.u * 40
             height: Theme.u * 32
@@ -327,7 +327,8 @@ Item {
             mipmap: false
         }
         PxIcon {
-            visible: Theme.hell || Theme.relic || Theme.mephisto
+            visible: Theme.hell || Theme.relic || Theme.mephisto || Theme.mosaic
+            pixel: Theme.u * (Theme.mosaic && !Theme.hell ? 2 : 1)
             anchors.horizontalCenter: parent.horizontalCenter
             name: root.missing || root.status === AnimatedImage.Error ? "heartBroken" : root.slideshow ? "folder" : "image"
         }

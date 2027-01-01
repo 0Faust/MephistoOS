@@ -6,6 +6,7 @@ import Quickshell.Io
 import qs.config
 import qs.services
 import qs.widgets
+import qs.modules.desktop.mosaic
 
 // CPU / GPU / RAM / temperatures / network (paused while the desk is out of sight: locked or
 // under a fullscreen window):
@@ -94,8 +95,8 @@ Item {
     onCpuTempPathChanged: if (cpuTempPath)
         temp.reload()
 
-    implicitWidth: size === "s" ? sGrid.implicitWidth : Theme.u * (size === "l" ? 156 : (cozyCompact ? 148 : 130))
-    implicitHeight: size === "s" ? sGrid.implicitHeight : col.implicitHeight
+    implicitWidth: mosaicView.item ? mosaicView.item.implicitWidth : size === "s" ? sGrid.implicitWidth : Theme.u * (size === "l" ? 156 : (cozyCompact ? 148 : 130))
+    implicitHeight: mosaicView.item ? mosaicView.item.implicitHeight : size === "s" ? sGrid.implicitHeight : col.implicitHeight
 
     function human(bps) {
         const k = bps / 1024;
@@ -125,7 +126,7 @@ Item {
             const idle = f[3] + f[4], total = f.reduce((a, b) => a + b, 0);
             if (root._cpuLast && total > root._cpuLast.t) {
                 root.cpu = Math.max(0, Math.min(1, 1 - (idle - root._cpuLast.i) / (total - root._cpuLast.t)));
-                if (root.size === "l" || (root.cozyCompact && root.size === "m")) {
+                if (root.size === "l" || ((root.cozyCompact || Theme.mosaic) && root.size === "m")) {
                     root.cpuHist = root.pushHist(root.cpuHist, root.cpu);
                     root.gpuHist = root.pushHist(root.gpuHist, root.gpu);
                 }
@@ -288,15 +289,25 @@ Item {
         return Theme.hell ? HellLook.label(r.id, r.k) : r.k;
     }
 
+    // the Mosaic look draws the same numbers its own way
+    Loader {
+        id: mosaicView
+        active: Theme.mosaic && !Theme.hell
+        width: parent.width
+        sourceComponent: MosaicSysmon {
+            src: root
+        }
+    }
+
     // S: four numbers, two by two
     Grid {
         id: sGrid
-        visible: root.size === "s"
+        visible: root.size === "s" && !mosaicView.active
         columns: 2
         columnSpacing: Theme.u * 6
         rowSpacing: Theme.u * 2
         Repeater {
-            model: root.sReadings.length
+            model: mosaicView.active ? 0 : root.sReadings.length
             Column {
                 id: cell
                 required property int index
@@ -321,7 +332,7 @@ Item {
     // M and L: Option B cozy instrument panel in Classic, classic/hell meters in other skins
     Column {
         id: col
-        visible: root.size !== "s"
+        visible: root.size !== "s" && !mosaicView.active
         width: parent.width
         spacing: root.cozyCompact ? Theme.u * 3 : Theme.u * 3
 
@@ -697,7 +708,7 @@ Item {
 
         // ---- Non-cozy skins (Hell, Relic, Mephisto, Zine): stacked label + full-width meter ----
         Repeater {
-            model: root.cozyCompact ? 0 : root.readings.length
+            model: root.cozyCompact || mosaicView.active ? 0 : root.readings.length
             Column {
                 id: r
                 required property int index
@@ -725,22 +736,7 @@ Item {
                         color: Theme.hell ? Theme.hellText : Theme.relic ? Theme.relicInk : Theme.textDim
                     }
                 }
-                // Mosaic: one thin rounded line
-                Rectangle {
-                    visible: Theme.mosaic
-                    width: parent.width
-                    height: 5
-                    radius: 2.5
-                    color: Qt.alpha(Theme.text, 0.16)
-                    Rectangle {
-                        width: Math.round(parent.width * Math.max(0, Math.min(1, r.modelData.v)))
-                        height: parent.height
-                        radius: 2.5
-                        color: r.modelData.v > 0.9 ? Theme.danger : Theme.accent
-                    }
-                }
                 PxBox {
-                    visible: !Theme.mosaic
                     width: parent.width
                     height: Theme.u * 7
                     sunken: true
@@ -835,7 +831,7 @@ Item {
                 width: parent.width
                 spacing: Theme.u
                 Repeater {
-                    model: root.size === "l" ? root.busiest : []
+                    model: root.size === "l" && !mosaicView.active ? root.busiest : []
                     Item {
                         id: proc
                         required property var modelData
