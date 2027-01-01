@@ -608,11 +608,15 @@ PanelWindow {
     readonly property int strip: glued ? px(16) : px(18) + topGap + (skin === "float" ? u * 3 : 0)
     // Normal said outright: a 0 at start (the strip off) doesn't change the zone, so Quickshell
     // never left Auto and the strip came back after every restart (#89)
-    exclusionMode: ExclusionMode.Normal
+    // Serpantinum's top bar keeps its middle free for the pill: it stands in the bar's own row,
+    // not under it over the windows (the bar reserves the row for both)
+    readonly property bool keepsStrip: Config.halo.reserve && zoneMode === "bar" && !Shell.dev
+    readonly property bool inBar: serp && Serp.cfg.barPosition === "top" && !keepsStrip
+    exclusionMode: inBar ? ExclusionMode.Ignore : ExclusionMode.Normal
     // «Around it» is niri's title bars stepping round it, Desktop's only: in the Strip it keeps the
     // strip (the browser's tabs were under it, 26.10)
     readonly property string zoneMode: Config.halo.windows === "maximized" && !WindowConfig.floatAll ? "bar" : Config.halo.windows || "bar"
-    exclusiveZone: Config.halo.reserve && zoneMode === "bar" && !Shell.dev ? strip : 0
+    exclusiveZone: keepsStrip ? strip : 0
     onStripChanged: Halo.strip = strip
     readonly property int notch: Math.ceil(closedW + u * 8)
     onNotchChanged: Halo.notch = notch
