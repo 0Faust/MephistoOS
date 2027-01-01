@@ -57,6 +57,8 @@ CatPage {
             { id: "toggle_recording", label: I18n.t("Старт / стоп записи", "Start / stop recording") }
         ];
     }
+    property int drawn: 12
+    onFilterChanged: drawn = 12
     readonly property var shown: {
         const f = filter.trim().toLowerCase();
         return Keybinds.binds.filter(b => {
@@ -513,14 +515,24 @@ CatPage {
         CatCustom {
             wide: true
             CatBox {
+                // 150 rows at once held the window for a fifth of a second: a screenful first, the rest
+                // a few per frame
+                Timer {
+                    interval: 16
+                    repeat: true
+                    running: page.drawn < page.shown.length
+                    onTriggered: page.drawn += 4
+                }
                 Repeater {
-                    model: page.shown
+                    model: ScriptModel {
+                        values: page.shown.slice(0, page.drawn)
+                    }
                     Column {
                         id: entry
                         required property var modelData
                         required property int index
                         readonly property var info: Keybinds.describe(modelData)
-                        readonly property bool newSection: index === 0 || page.shown[index - 1].section !== modelData.section
+                        readonly property bool newSection: index === 0 || !page.shown[index - 1] || page.shown[index - 1].section !== modelData.section
                         width: parent.width
                         spacing: Theme.u
 

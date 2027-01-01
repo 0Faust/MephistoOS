@@ -668,6 +668,10 @@ Item {
     function findItem(item, r, any) {
         if (!item || (!any && !item.visible))
             return null;
+        // the catalog's own data (CatGroup), never on screen: taken for a hidden row, it kept a
+        // setting under «Ещё…» from being opened
+        if (item.isCatGroup === true)
+            return null;
         if (r.kind === "row" && item.label === r.target && item.hint !== undefined)
             return item;
         if (r.kind === "group" && (r.name ? item.name === r.name : item.title === r.target) && item.spacing !== undefined)
@@ -688,8 +692,17 @@ Item {
         return null;
     }
     // scroll the page to the found setting and flash it; one in a sub-page opens it first
+    property int targetTries: 0
     function showTarget() {
         const r = pendingTarget;
+        // the page is still being put together: look once it is whole (two seconds at most)
+        const building = !win.p5 && r && shownPage.item && shownPage.item.stillBuilding;
+        if (building && targetTries < 25 && shownPage.item.stillBuilding()) {
+            targetTries++;
+            targetTimer.restart();
+            return;
+        }
+        targetTries = 0;
         pendingTarget = null;
         if (win.p5) {
             if (p5Loader.item)

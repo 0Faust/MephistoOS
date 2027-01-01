@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import qs.config
 import qs.services
 import qs.widgets
@@ -397,10 +398,29 @@ PxPage {
 
     // the groups in order; filter to only the groups wanted by this page so embedded
     // ComposedPage slices don't instantiate hundreds of hidden SettingRows on every tab switch.
-    Repeater {
-        model: root.cat ? root.cat.parts.filter(p => p.isCatGroup === true
+    readonly property var parts: root.cat ? root.cat.parts.filter(p => p.isCatGroup === true
             ? (!root.only || root.only.length === 0 || root.only.indexOf(p.name) >= 0)
             : (!root.embedded || root.loose)) : []
+    // a screenful of groups at once, the rest one per frame: a long page built in one go held
+    // the window still for up to a quarter of a second
+    property int drawn: 0
+    readonly property bool building: !cat || drawn < parts.length
+    onPartsChanged: {
+        let rows = 0, n = 0;
+        while (n < parts.length && rows < 8)
+            rows += parts[n].isCatGroup === true ? parts[n].entries.length : 1, n++;
+        drawn = Math.max(drawn, n);
+    }
+    Timer {
+        interval: 16
+        repeat: true
+        running: root.drawn < root.parts.length
+        onTriggered: root.drawn++
+    }
+    Repeater {
+        model: ScriptModel {
+            values: root.parts.slice(0, root.drawn)
+        }
         PxGroup {
             id: part
             required property var modelData

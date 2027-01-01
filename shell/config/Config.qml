@@ -140,6 +140,7 @@ Singleton {
     readonly property bool canUndo: undoStack.length > 0
     readonly property var lastStep: undoStack.length ? undoStack[undoStack.length - 1] : null
     property var _snap: null
+    property double _wroteAt: 0
     property bool _undoing: false
     function snapshot() {
         const s = {};
@@ -242,6 +243,7 @@ Singleton {
         if (!ready || readOnly)
             return;
         _record();
+        _wroteAt = Date.now();
         file.writeAdapter();
         rescue.keepLater();
     }
@@ -348,7 +350,8 @@ Singleton {
             root._migrate();
             // a load while a change waits for its save (the echo of our own last write) keeps
             // the snapshot from before it: else that change was never an Undo step
-            if (!saveTimer.running)
+            // (and right after a write the snapshot is that write's own: not taken twice)
+            if (!saveTimer.running && (!root._snap || Date.now() - root._wroteAt > 1000))
                 root._snap = root.snapshot();
             root._parsed = true;
         }

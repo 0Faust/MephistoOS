@@ -250,93 +250,102 @@ Item {
             : Qt.alpha(Theme.text, 0.12)
         anchors.fill: parent
     }
-    PxBox {
+    // the pixel looks' plate (not made for the others)
+    Loader {
         anchors.fill: parent
-        visible: !root.cozyKeycap && !root.serpBtn && !root.mephisto && !root.flatChrome && !root.barInk && !root.bare && root.pixelClassic && (!root.flat || mouse.containsMouse || root.checked)
-        cornerStep: root.cozy && !(root.cozyLit && Theme.dark) ? Theme.u : 0
-        sunken: root.cozy ? mouse.pressed : root.down
-        flat: root.cozy
-        prominent: root.accent || (!root.quietChecked && root.checked) || mouse.containsMouse
-        hell: root.hell
-        edgeColor: root.hell ? Theme.hellEdge : root.cozy ? (root.cozyLit && Theme.dark ? "#14101e" : (root.cozyLit || mouse.containsMouse ? Theme.mix(Theme.edge, root.tint, 0.55) : Theme.edge)) : root.mephisto && (root.accent || mouse.containsMouse || root.checked) ? Theme.accent : root.relic && (root.accent || mouse.containsMouse || root.checked) ? Theme.relicGold : Theme.edge
-        hiColor: root.hell ? Theme.hellHi : root.mephisto ? (root.accent || root.checked ? "#f59e36" : mouse.containsMouse ? "#d45324" : "#5c403c") : root.relic && (root.accent || root.checked) ? (Theme.relicDark ? "#b8842e" : Theme.hi) : root.relic && mouse.containsMouse ? Theme.relicGold : (mouse.containsMouse || root.checked) ? Theme.mix(Theme.hi, root.tint, 0.28) : Theme.hi
-        loColor: root.hell ? Theme.hellLo : root.relic && (root.accent || root.checked) ? (Theme.relicDark ? "#3b0912" : Theme.lo) : Theme.lo
-        // the light theme: a raised button stands on a one-pixel ink shadow, a pressed one sits on the paper
-        shadow: Theme.zine && !root.hell && !root.flat && !root.compact && !root.down
-        shadowSize: Theme.u
-        color: root.down && root.downColor.a > 0 && !root.hell && !root.accent && !root.danger ? root.downColor : root.cozy ? (root.danger && mouse.containsMouse ? Theme.danger : root.cozyLit ? root.tint : root.cozyFramedActive ? Theme.mix(Theme.faceAlt, root.tint, 0.18) : mouse.containsMouse ? Theme.mix(Theme.faceAlt, root.tint, 0.22) : Theme.mix(Theme.faceAlt, Theme.hi, 0.22)) : root.hell ? (root.accent ? (mouse.containsMouse ? Qt.lighter(Theme.hellBlood, 1.15) : Theme.hellBlood) : root.checked ? Theme.mix(Theme.hellFace, Theme.hellBlood, 0.45) : mouse.containsMouse ? Theme.mix(Theme.hellFace, Theme.hellEmber, 0.2) : Theme.hellFace) : root.mephisto ? (root.danger && mouse.containsMouse ? Theme.danger : root.accent ? (mouse.containsMouse ? "#752519" : "#5c1d15") : root.checked ? "#3b1713" : mouse.containsMouse ? "#2b1b1c" : "#1e1517") : root.accent ? (root.relic ? Theme.relicCrimson : mouse.containsMouse ? Qt.lighter(root.tint, 1.08) : root.tint) : root.danger && mouse.containsMouse ? Theme.danger : root.relic ? (root.checked ? (Theme.relicDark ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.45) : Theme.mix(Theme.face, Theme.relicCrimson, 0.16)) : mouse.containsMouse ? Theme.mix(Theme.faceAlt, Theme.relicGold, Theme.relicDark ? 0.12 : 0.10) : Theme.face) : root.checked ? Theme.mix(Theme.face, root.tint, Theme.dark ? 0.4 : 0.3) : mouse.containsMouse ? Theme.mix(Theme.face, root.tint, 0.12) : Theme.face
-        Behavior on color {
-            ColorAnimation {
-                duration: Motion.ms(110)
-            }
-        }
-        // Cozy active/checked subtle vertical single-hue sheen (clean, no clashing two-color gradient)
-        Rectangle {
-            visible: root.cozyLit && !root.danger
-            anchors {
-                fill: parent
-                margins: 1
-            }
-            gradient: Gradient {
-                GradientStop { position: 0.0; color: Theme.mix(root.tint, "#ffffff", 0.14) }
-                GradientStop { position: 1.0; color: Theme.mix(root.tint, "#000000", 0.14) }
-            }
-            Rectangle {
-                visible: Theme.dark && !mouse.pressed
-                height: 2
-                color: Theme.mix(root.tint, "#000000", 0.34)
-                anchors {
-                    left: parent.left
-                    right: parent.right
-                    bottom: parent.bottom
+        active: !root.cozyKeycap && !root.serpBtn && !root.mephisto && !root.flatChrome && !root.barInk && !root.bare && root.pixelClassic
+        sourceComponent: PxBox {
+                anchors.fill: parent
+                visible: !root.cozyKeycap && !root.serpBtn && !root.mephisto && !root.flatChrome && !root.barInk && !root.bare && root.pixelClassic && (!root.flat || mouse.containsMouse || root.checked)
+                cornerStep: root.cozy && !(root.cozyLit && Theme.dark) ? Theme.u : 0
+                sunken: root.cozy ? mouse.pressed : root.down
+                flat: root.cozy
+                prominent: root.accent || (!root.quietChecked && root.checked) || mouse.containsMouse
+                hell: root.hell
+                edgeColor: root.hell ? Theme.hellEdge : root.cozy ? (root.cozyLit && Theme.dark ? "#14101e" : (root.cozyLit || mouse.containsMouse ? Theme.mix(Theme.edge, root.tint, 0.55) : Theme.edge)) : root.mephisto && (root.accent || mouse.containsMouse || root.checked) ? Theme.accent : root.relic && (root.accent || mouse.containsMouse || root.checked) ? Theme.relicGold : Theme.edge
+                hiColor: root.hell ? Theme.hellHi : root.mephisto ? (root.accent || root.checked ? "#f59e36" : mouse.containsMouse ? "#d45324" : "#5c403c") : root.relic && (root.accent || root.checked) ? (Theme.relicDark ? "#b8842e" : Theme.hi) : root.relic && mouse.containsMouse ? Theme.relicGold : (mouse.containsMouse || root.checked) ? Theme.mix(Theme.hi, root.tint, 0.28) : Theme.hi
+                loColor: root.hell ? Theme.hellLo : root.relic && (root.accent || root.checked) ? (Theme.relicDark ? "#3b0912" : Theme.lo) : Theme.lo
+                // the light theme: a raised button stands on a one-pixel ink shadow, a pressed one sits on the paper
+                shadow: Theme.zine && !root.hell && !root.flat && !root.compact && !root.down
+                shadowSize: Theme.u
+                color: root.down && root.downColor.a > 0 && !root.hell && !root.accent && !root.danger ? root.downColor : root.cozy ? (root.danger && mouse.containsMouse ? Theme.danger : root.cozyLit ? root.tint : root.cozyFramedActive ? Theme.mix(Theme.faceAlt, root.tint, 0.18) : mouse.containsMouse ? Theme.mix(Theme.faceAlt, root.tint, 0.22) : Theme.mix(Theme.faceAlt, Theme.hi, 0.22)) : root.hell ? (root.accent ? (mouse.containsMouse ? Qt.lighter(Theme.hellBlood, 1.15) : Theme.hellBlood) : root.checked ? Theme.mix(Theme.hellFace, Theme.hellBlood, 0.45) : mouse.containsMouse ? Theme.mix(Theme.hellFace, Theme.hellEmber, 0.2) : Theme.hellFace) : root.mephisto ? (root.danger && mouse.containsMouse ? Theme.danger : root.accent ? (mouse.containsMouse ? "#752519" : "#5c1d15") : root.checked ? "#3b1713" : mouse.containsMouse ? "#2b1b1c" : "#1e1517") : root.accent ? (root.relic ? Theme.relicCrimson : mouse.containsMouse ? Qt.lighter(root.tint, 1.08) : root.tint) : root.danger && mouse.containsMouse ? Theme.danger : root.relic ? (root.checked ? (Theme.relicDark ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.45) : Theme.mix(Theme.face, Theme.relicCrimson, 0.16)) : mouse.containsMouse ? Theme.mix(Theme.faceAlt, Theme.relicGold, Theme.relicDark ? 0.12 : 0.10) : Theme.face) : root.checked ? Theme.mix(Theme.face, root.tint, Theme.dark ? 0.4 : 0.3) : mouse.containsMouse ? Theme.mix(Theme.face, root.tint, 0.12) : Theme.face
+                Behavior on color {
+                    ColorAnimation {
+                        duration: Motion.ms(110)
+                    }
+                }
+                // Cozy active/checked subtle vertical single-hue sheen (clean, no clashing two-color gradient)
+                Rectangle {
+                    visible: root.cozyLit && !root.danger
+                    anchors {
+                        fill: parent
+                        margins: 1
+                    }
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: Theme.mix(root.tint, "#ffffff", 0.14) }
+                        GradientStop { position: 1.0; color: Theme.mix(root.tint, "#000000", 0.14) }
+                    }
+                    Rectangle {
+                        visible: Theme.dark && !mouse.pressed
+                        height: 2
+                        color: Theme.mix(root.tint, "#000000", 0.34)
+                        anchors {
+                            left: parent.left
+                            right: parent.right
+                            bottom: parent.bottom
+                        }
+                    }
+                }
+                // Cozy crisp 4-sided inner bevel rim on idle/hover/framed-active buttons (clearly visible on dark slate!)
+                Rectangle {
+                    visible: root.cozy && !root.cozyLit && !mouse.pressed
+                    color: Qt.rgba(0, 0, 0, 0)
+                    border.width: 1
+                    border.color: root.cozyFramedActive ? Qt.alpha(root.tint, 0.72) : mouse.containsMouse ? Qt.alpha(Theme.mix(Theme.text, root.tint, 0.5), 0.52) : Qt.alpha(Theme.text, 0.22)
+                    anchors {
+                        fill: parent
+                        margins: 1
+                    }
+                }
+                // Cozy crisp 1px inner top highlight
+                Rectangle {
+                    visible: root.cozy && !mouse.pressed
+                    height: 1
+                    color: "#ffffff"
+                    opacity: root.cozyLit ? 0.45 : (mouse.containsMouse || root.cozyFramedActive ? 0.34 : 0.20)
+                    anchors {
+                        left: parent.left
+                        right: parent.right
+                        top: parent.top
+                        leftMargin: Theme.u
+                        rightMargin: Theme.u
+                        topMargin: 1
+                    }
+                }
+                // Cozy active/open flat button bottom accent LED pip (matches active cartridge task slot)
+                Rectangle {
+                    visible: root.cozyFramedActive && !mouse.pressed
+                    width: Math.max(Theme.u * 4, Math.min(parent.width - Theme.u * 4, Theme.u * 7))
+                    height: 2
+                    color: root.tint
+                    anchors {
+                        horizontalCenter: parent.horizontalCenter
+                        bottom: parent.bottom
+                        bottomMargin: 1
+                    }
                 }
             }
-        }
-        // Cozy crisp 4-sided inner bevel rim on idle/hover/framed-active buttons (clearly visible on dark slate!)
-        Rectangle {
-            visible: root.cozy && !root.cozyLit && !mouse.pressed
-            color: Qt.rgba(0, 0, 0, 0)
-            border.width: 1
-            border.color: root.cozyFramedActive ? Qt.alpha(root.tint, 0.72) : mouse.containsMouse ? Qt.alpha(Theme.mix(Theme.text, root.tint, 0.5), 0.52) : Qt.alpha(Theme.text, 0.22)
-            anchors {
-                fill: parent
-                margins: 1
-            }
-        }
-        // Cozy crisp 1px inner top highlight
-        Rectangle {
-            visible: root.cozy && !mouse.pressed
-            height: 1
-            color: "#ffffff"
-            opacity: root.cozyLit ? 0.45 : (mouse.containsMouse || root.cozyFramedActive ? 0.34 : 0.20)
-            anchors {
-                left: parent.left
-                right: parent.right
-                top: parent.top
-                leftMargin: Theme.u
-                rightMargin: Theme.u
-                topMargin: 1
-            }
-        }
-        // Cozy active/open flat button bottom accent LED pip (matches active cartridge task slot)
-        Rectangle {
-            visible: root.cozyFramedActive && !mouse.pressed
-            width: Math.max(Theme.u * 4, Math.min(parent.width - Theme.u * 4, Theme.u * 7))
-            height: 2
-            color: root.tint
-            anchors {
-                horizontalCenter: parent.horizontalCenter
-                bottom: parent.bottom
-                bottomMargin: 1
-            }
-        }
     }
 
-    P5Slant {
-        visible: root.p5 && (!root.flat || mouse.containsMouse || root.checked)
+    Loader {
         anchors.fill: parent
-        raised: !root.down && !root.flat
-        color: root.danger ? Theme.danger : root.checked ? Theme.p5Black : mouse.containsMouse || root.accent ? Theme.accent : Theme.p5Paper2
+        active: root.p5
+        sourceComponent: P5Slant {
+                visible: root.p5 && (!root.flat || mouse.containsMouse || root.checked)
+                anchors.fill: parent
+                raised: !root.down && !root.flat
+                color: root.danger ? Theme.danger : root.checked ? Theme.p5Black : mouse.containsMouse || root.accent ? Theme.accent : Theme.p5Paper2
+            }
     }
 
     Row {
@@ -346,41 +355,49 @@ Item {
         anchors.verticalCenterOffset: root.contentLift > 0 ? -root.contentLift : (root.cozy ? mouse.pressed : root.down) && !root.flatChrome && !root.barInk && !root.mosaicBtn ? Theme.u : 0
         spacing: Theme.u * 3
 
-        MacIcon {
+        Loader {
             id: serpGlyph
-            visible: root.serpBtn && !root.mosaicBtn && root.serpIconName !== "" && root.iconSource.toString() === ""
-            name: root.serpIconName || "sparkles"
-            size: root.compact ? 14 : 16
+            readonly property bool wanted: root.serpBtn && !root.mosaicBtn && root.serpIconName !== "" && root.iconSource.toString() === ""
+            visible: wanted
+            active: wanted
             anchors.verticalCenter: parent.verticalCenter
-            color: root.accent ? Theme.selectText : root.danger ? "#ffffff" : root.checked ? root.tint : Theme.text
+            sourceComponent: MacIcon {
+                name: root.serpIconName || "sparkles"
+                size: root.compact ? 14 : 16
+                color: root.accent ? Theme.selectText : root.danger ? "#ffffff" : root.checked ? root.tint : Theme.text
+            }
         }
-        PxIcon {
+        Loader {
             id: glyph
-            visible: root.icon !== "" && root.iconSource.toString() === "" && !serpGlyph.visible
-            name: root.icon || "heart"
-            pixel: root.iconPixel
-            // Mosaic: one size beside words and in the bar's row, and never larger than that
-            lineBox: root.mosaicBtn && !root.barInk && (root.barGrid || root.text !== "") && root.iconPixel <= Theme.u ? Theme.u * (root.barGrid ? 9 : 8) : 0
-            lineMax: root.mosaicBtn && root.iconPixel <= Theme.u ? Theme.u * 9 : 0
+            readonly property bool wanted: root.icon !== "" && root.iconSource.toString() === "" && !serpGlyph.wanted
+            visible: wanted
+            active: wanted
             anchors.verticalCenter: parent.verticalCenter
-            ink: root.barInk ? (root.checked ? Theme.hellAccent : Theme.hellBarIcon)
-                : root.hell ? Theme.hellText
-                : root.p5 ? (root.checked || root.danger ? Theme.p5Paper : Theme.p5Black)
-                : root.mosaicBtn ? (root.accent && !root.enabled ? Theme.text : root.accent ? Theme.selectText : root.danger ? "#ffffff" : root.checked ? root.tint : Theme.text)
-                : !root.pixelClassic ? (root.accent || root.checked ? Theme.selectText : Theme.text)
-                : root.mephisto && (root.accent || root.checked) ? "#fff2e2"
-                : root.cozyLit ? Theme.selectText
-                : root.accent ? Theme.selectText
-                : Theme.dark ? Theme.text : Theme.edge
-            bad: root.barInk ? Theme.hellAccent : Theme.danger
-            // the hell bar: the outline only, fills dropped (one weight for every icon)
-            palette: root.barInk ? ({
-                    "o": "none",
-                    "x": "none",
-                    "y": "none",
-                    "w": "none",
-                    "f": "none"
-                }) : ({})
+            sourceComponent: PxIcon {
+                name: root.icon || "heart"
+                pixel: root.iconPixel
+                // Mosaic: one size beside words and in the bar's row, and never larger than that
+                lineBox: root.mosaicBtn && !root.barInk && (root.barGrid || root.text !== "") && root.iconPixel <= Theme.u ? Theme.u * (root.barGrid ? 9 : 8) : 0
+                lineMax: root.mosaicBtn && root.iconPixel <= Theme.u ? Theme.u * 9 : 0
+                ink: root.barInk ? (root.checked ? Theme.hellAccent : Theme.hellBarIcon)
+                    : root.hell ? Theme.hellText
+                    : root.p5 ? (root.checked || root.danger ? Theme.p5Paper : Theme.p5Black)
+                    : root.mosaicBtn ? (root.accent && !root.enabled ? Theme.text : root.accent ? Theme.selectText : root.danger ? "#ffffff" : root.checked ? root.tint : Theme.text)
+                    : !root.pixelClassic ? (root.accent || root.checked ? Theme.selectText : Theme.text)
+                    : root.mephisto && (root.accent || root.checked) ? "#fff2e2"
+                    : root.cozyLit ? Theme.selectText
+                    : root.accent ? Theme.selectText
+                    : Theme.dark ? Theme.text : Theme.edge
+                bad: root.barInk ? Theme.hellAccent : Theme.danger
+                // the hell bar: the outline only, fills dropped (one weight for every icon)
+                palette: root.barInk ? ({
+                        "o": "none",
+                        "x": "none",
+                        "y": "none",
+                        "w": "none",
+                        "f": "none"
+                    }) : ({})
+            }
         }
         Image {
             id: customGlyph

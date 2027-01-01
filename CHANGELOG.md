@@ -24,6 +24,7 @@ All notable changes to MephistoOS are documented in this file.
 - **English README** (`README.en.md`) with language switcher in `README.md`.
 
 ### Changed
+- Settings pages come up in pieces: the first screenful at once, the rest a card per frame; buttons, boxes, icons and drop-down lists make only the parts their look needs. Switching pages takes about a third less work, the longest freeze went from 0.4 to 0.15 s, and the shell holds about 110 MB less after a tour of the settings.
 - Settings, Mosaic: a switch stands at its row's right edge, headings and fold rows match the theme, no buttons or logos hang out of their cards (the logo cards in every theme). The key sheet and Settings → Keyboard name every action and section in words, with arrows for the arrow keys. «Saved · /path…», process and uptime words are in Russian.
 - Theme studio lists the Mephisto skin; the format ring has a solid plate in Mosaic; the lock's battery sign is visible in the light mode; the screensaver says MephistoOS.
 - The task manager's window rule (Settings → Care: size, place, floating) is now really written to Umbriel's config.
@@ -33,6 +34,7 @@ All notable changes to MephistoOS are documented in this file.
 - New installs: `Mod+E` opens the default file manager and `Mod+X` the default browser.
 
 ### Fixed
+- Settings search: a result hidden under «Ещё…» opens it, scrolls to the setting and lights it up; it used to stop at the top of the page.
 - The desks overview: its layout key offered a layout that does not exist and always said Scrolling; window previews in Mosaic are sharp.
 - A right click on an app in the tray's panel opens its menu beside the icon; the panel used to close and take the menu with it.
 - The pointed-at entry of a menu is readable in the smooth themes (it was dark on dark).

@@ -338,9 +338,11 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
         }
         // a group new since you last looked (services/SettingsNews)
-        NewStar {
+        Loader {
             id: headingStar
-            visible: root.isNew
+            active: root.isNew
+            visible: active
+            sourceComponent: NewStar {}
             anchors.verticalCenter: parent.verticalCenter
         }
     }

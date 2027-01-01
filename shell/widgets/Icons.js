@@ -1253,6 +1253,15 @@ function svg(name, colors, hollow) {
     return result;
 }
 
+// its size alone, for those that draw something else in its box (Mosaic's line icons)
+function size(name) {
+    const rows = Array.isArray(name) ? name : get(name);
+    let w = 0;
+    for (const r of rows)
+        w = Math.max(w, r.length);
+    return { url: "", width: w, height: rows.length };
+}
+
 function build(name, colors, hollow) {
     const rows = Array.isArray(name) ? name : get(name);
     const h = rows.length;

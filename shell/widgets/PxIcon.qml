@@ -51,7 +51,7 @@ Image {
         } : null;
     }
 
-    readonly property var _svg: Icons.svg(_alt ? _alt.rows : bitmap && bitmap.length ? bitmap : name, Object.assign({
+    readonly property var _svg: line ? Icons.size(_alt ? _alt.rows : name) : Icons.svg(_alt ? _alt.rows : bitmap && bitmap.length ? bitmap : name, Object.assign({
         "#": Theme.hex(ink),
         "o": Theme.hex(fill),
         "x": Theme.hex(fill2),

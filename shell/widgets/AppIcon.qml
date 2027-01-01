@@ -44,10 +44,12 @@ Item {
         smooth: false
         mipmap: false
     }
-    PxIcon {
+    Loader {
         anchors.centerIn: parent
-        visible: root.resolved === "" && !root.classicDefaultArt
-        name: "window"
-        pixel: Math.max(1, Math.floor(root.size / 10))
+        active: root.resolved === "" && !root.classicDefaultArt
+        sourceComponent: PxIcon {
+            name: "window"
+            pixel: Math.max(1, Math.floor(root.size / 10))
+        }
     }
 }

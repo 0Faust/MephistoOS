@@ -286,7 +286,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         spacing: Theme.u * 2
         Repeater {
-            model: [true, false]
+            model: root.p5 ? [true, false] : []
             Item {
                 id: sw
                 required property bool modelData

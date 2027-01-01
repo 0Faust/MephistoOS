@@ -163,7 +163,11 @@ Item {
         id: popup
         y: root.height
         width: root.width
-        height: Math.min(list.contentHeight + Theme.u * 4, Theme.u * 150)
+        height: Math.min(root.items.length * optHeight + Theme.u * 4, Theme.u * 150)
+        readonly property real optHeight: Theme.sizeBody + Theme.u * 7
+        // the list is made the first time it opens: a settings page has dozens of these
+        property bool made: false
+        onAboutToShow: made = true
         // kept inside the window: near the bottom of Settings a long list (apps for a
         // shortcut) was cut off by the window edge and its last entries never showed (#80)
         margins: Theme.u * 2
@@ -230,7 +234,7 @@ Item {
         contentItem: ListView {
             id: list
             clip: true
-            model: root.items
+            model: popup.made ? root.items : []
             keyNavigationEnabled: root.activeFocusOnTab
             Keys.enabled: root.activeFocusOnTab
             Keys.onReturnPressed: chooseCurrent()
@@ -263,7 +267,7 @@ Item {
                 required property int index
                 readonly property bool highlighted: optMouse.containsMouse || (list.activeFocus && root.activeFocusOnTab && list.currentIndex === index)
                 width: list.width
-                height: Theme.sizeBody + Theme.u * 7
+                height: popup.optHeight
                 color: highlighted ? Theme.select : index === root.currentIndex ? Theme.toneOf(root.settingsSkin, "faceAlt") : "transparent"
                 Row {
                     anchors.left: parent.left

@@ -1045,8 +1045,8 @@ Singleton {
     }
 
     function hex(c) {
-        const h = v => ("0" + Math.round(v * 255).toString(16)).slice(-2);
-        return "#" + h(c.r) + h(c.g) + h(c.b);
+        // (asked tens of thousands of times while a page is built: no closure, no strings in between)
+        return "#" + (0x1000000 + Math.round(c.r * 255) * 0x10000 + Math.round(c.g * 255) * 0x100 + Math.round(c.b * 255)).toString(16).slice(1);
     }
 
     // flat palette for templates

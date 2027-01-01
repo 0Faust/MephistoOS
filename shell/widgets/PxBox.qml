@@ -40,34 +40,41 @@ Item {
     default property alias content: inner.data
 
     // hard pixel shadow (right + bottom strips so translucent boxes stay clean)
-    Rectangle {
-        visible: root.shadow && !root.mosaic
-        x: root.width
-        y: root.shadowSize
-        width: root.shadowSize
-        height: root.height
-        color: root.shadowColor
-    }
-    Rectangle {
-        visible: root.shadow && !root.mosaic
-        x: root.shadowSize
-        y: root.height
-        width: root.width
-        height: root.shadowSize
-        color: root.shadowColor
+    // (each look's parts are made for that look only: a page holds hundreds of these boxes)
+    Loader {
+        anchors.fill: parent
+        active: root.shadow && !root.mosaic
+        sourceComponent: Item {
+            Rectangle {
+                x: root.width
+                y: root.shadowSize
+                width: root.shadowSize
+                height: root.height
+                color: root.shadowColor
+            }
+            Rectangle {
+                x: root.shadowSize
+                y: root.height
+                width: root.width
+                height: root.shadowSize
+                color: root.shadowColor
+            }
+        }
     }
 
     Loader {
         anchors.fill: parent
         active: root.mosaic
         sourceComponent: Item {
-            RectangularShadow {
-                visible: root.shadow
+            Loader {
                 anchors.fill: parent
-                radius: root.corner
-                blur: 18
-                offset: Qt.vector2d(0, 4)
-                color: Qt.rgba(0, 0, 0, Theme.dark ? 0.45 : 0.22)
+                active: root.shadow
+                sourceComponent: RectangularShadow {
+                    radius: root.corner
+                    blur: 18
+                    offset: Qt.vector2d(0, 4)
+                    color: Qt.rgba(0, 0, 0, Theme.dark ? 0.45 : 0.22)
+                }
             }
             Rectangle {
                 anchors.fill: parent
@@ -86,38 +93,42 @@ Item {
         border.color: root.edgeColor
     }
     // Classic / Hell Win98 bevel: raised (hi top/left, lo bottom/right) or sunken (reversed)
-    Item {
-        visible: !root.relic && !root.mephisto && !root.mosaic && !root.flat && root.cornerStep === 0 && root.bevel > 0 && root.width > (root.ob + root.bevel) * 2 && root.height > (root.ob + root.bevel) * 2
+    Loader {
         anchors.fill: parent
-        anchors.margins: root.ob
-        Rectangle {
-            anchors.top: parent.top
-            anchors.left: parent.left
-            anchors.right: parent.right
-            height: root.bevel
-            color: root.sunken ? root.loColor : root.hiColor
-        }
-        Rectangle {
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            anchors.left: parent.left
-            width: root.bevel
-            color: root.sunken ? root.loColor : root.hiColor
-        }
-        Rectangle {
-            anchors.bottom: parent.bottom
-            anchors.left: parent.left
-            anchors.right: parent.right
-            height: root.bevel
-            color: root.sunken ? root.hiColor : root.loColor
-        }
-        Rectangle {
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            anchors.right: parent.right
-            width: root.bevel
-            color: root.sunken ? root.hiColor : root.loColor
-        }
+        active: !root.relic && !root.mephisto && !root.mosaic && !root.flat && root.cornerStep === 0 && root.bevel > 0
+        sourceComponent: Item {
+                visible: !root.relic && !root.mephisto && !root.mosaic && !root.flat && root.cornerStep === 0 && root.bevel > 0 && root.width > (root.ob + root.bevel) * 2 && root.height > (root.ob + root.bevel) * 2
+                anchors.fill: parent
+                anchors.margins: root.ob
+                Rectangle {
+                    anchors.top: parent.top
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    height: root.bevel
+                    color: root.sunken ? root.loColor : root.hiColor
+                }
+                Rectangle {
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
+                    anchors.left: parent.left
+                    width: root.bevel
+                    color: root.sunken ? root.loColor : root.hiColor
+                }
+                Rectangle {
+                    anchors.bottom: parent.bottom
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    height: root.bevel
+                    color: root.sunken ? root.hiColor : root.loColor
+                }
+                Rectangle {
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
+                    anchors.right: parent.right
+                    width: root.bevel
+                    color: root.sunken ? root.hiColor : root.loColor
+                }
+            }
     }
     Loader {
         active: !root.relic && !root.mosaic && root.cornerStep > 0
@@ -150,53 +161,57 @@ Item {
         }
     }
     // Pure QML crisp 16-bit bevels: 1u obsidian outer outline + 1u gold/bronze inner rim (no thick stacked bricks).
-    Rectangle {
-        visible: root.relic
+    Loader {
         anchors.fill: parent
-        color: root.color
-        border.width: root.outline ? Theme.u : 0
-        border.color: root.edgeColor === Theme.relicGold ? Theme.edge : root.edgeColor
-        Rectangle {
-            visible: root.outline && root.width >= Theme.u * 6 && root.height >= Theme.u * 6
-            anchors.fill: parent
-            anchors.margins: Theme.u
-            color: "transparent"
-            border.width: Theme.u
-            border.color: root.prominent && root.edgeColor === Theme.relicGold ? Theme.relicGold : root.sunken ? root.loColor : (root.prominent ? Theme.relicGold : Theme.relicBronze)
-        }
-        // Inner 1u forged bevel highlight/shadow on medium/large panels
-        Rectangle {
-            visible: root.outline && root.width >= Theme.u * 20 && root.height >= Theme.u * 18
-            x: Theme.u * 2
-            y: Theme.u * 2
-            width: parent.width - Theme.u * 4
-            height: Theme.u
-            color: root.sunken ? root.loColor : root.hiColor
-        }
-        Rectangle {
-            visible: root.outline && root.width >= Theme.u * 20 && root.height >= Theme.u * 18
-            x: Theme.u * 2
-            y: Theme.u * 2
-            width: Theme.u
-            height: parent.height - Theme.u * 4
-            color: root.sunken ? root.loColor : root.hiColor
-        }
-        Rectangle {
-            visible: root.outline && root.width >= Theme.u * 20 && root.height >= Theme.u * 18
-            x: Theme.u * 2
-            y: parent.height - Theme.u * 3
-            width: parent.width - Theme.u * 4
-            height: Theme.u
-            color: root.sunken ? root.hiColor : root.loColor
-        }
-        Rectangle {
-            visible: root.outline && root.width >= Theme.u * 20 && root.height >= Theme.u * 18
-            x: parent.width - Theme.u * 3
-            y: Theme.u * 2
-            width: Theme.u
-            height: parent.height - Theme.u * 4
-            color: root.sunken ? root.hiColor : root.loColor
-        }
+        active: root.relic
+        sourceComponent: Rectangle {
+                visible: root.relic
+                anchors.fill: parent
+                color: root.color
+                border.width: root.outline ? Theme.u : 0
+                border.color: root.edgeColor === Theme.relicGold ? Theme.edge : root.edgeColor
+                Rectangle {
+                    visible: root.outline && root.width >= Theme.u * 6 && root.height >= Theme.u * 6
+                    anchors.fill: parent
+                    anchors.margins: Theme.u
+                    color: "transparent"
+                    border.width: Theme.u
+                    border.color: root.prominent && root.edgeColor === Theme.relicGold ? Theme.relicGold : root.sunken ? root.loColor : (root.prominent ? Theme.relicGold : Theme.relicBronze)
+                }
+                // Inner 1u forged bevel highlight/shadow on medium/large panels
+                Rectangle {
+                    visible: root.outline && root.width >= Theme.u * 20 && root.height >= Theme.u * 18
+                    x: Theme.u * 2
+                    y: Theme.u * 2
+                    width: parent.width - Theme.u * 4
+                    height: Theme.u
+                    color: root.sunken ? root.loColor : root.hiColor
+                }
+                Rectangle {
+                    visible: root.outline && root.width >= Theme.u * 20 && root.height >= Theme.u * 18
+                    x: Theme.u * 2
+                    y: Theme.u * 2
+                    width: Theme.u
+                    height: parent.height - Theme.u * 4
+                    color: root.sunken ? root.loColor : root.hiColor
+                }
+                Rectangle {
+                    visible: root.outline && root.width >= Theme.u * 20 && root.height >= Theme.u * 18
+                    x: Theme.u * 2
+                    y: parent.height - Theme.u * 3
+                    width: parent.width - Theme.u * 4
+                    height: Theme.u
+                    color: root.sunken ? root.hiColor : root.loColor
+                }
+                Rectangle {
+                    visible: root.outline && root.width >= Theme.u * 20 && root.height >= Theme.u * 18
+                    x: parent.width - Theme.u * 3
+                    y: Theme.u * 2
+                    width: Theme.u
+                    height: parent.height - Theme.u * 4
+                    color: root.sunken ? root.hiColor : root.loColor
+                }
+            }
     }
     Repeater {
         model: root.relic && root.outline && root.width >= Theme.u * 60 && root.height >= Theme.u * 50 ? 4 : 0
@@ -249,19 +264,23 @@ Item {
     }
 
     // Mephisto v6 pure pixel-art 9-slice forged plate (panel_card.png, 24x24, border=6)
-    BorderImage {
-        visible: root.mephisto && root.outline && !root.flat && !root.sunken && root.width >= 20 && root.height >= 20 && root.color.a > 0
+    Loader {
         anchors.fill: parent
-        source: visible ? Qt.resolvedUrl("../assets/mephisto/panel_card.png") : ""
-        border {
-            left: 6
-            top: 6
-            right: 6
-            bottom: 6
-        }
-        horizontalTileMode: BorderImage.Stretch
-        verticalTileMode: BorderImage.Stretch
-        smooth: false
+        active: root.mephisto
+        sourceComponent: BorderImage {
+                visible: root.mephisto && root.outline && !root.flat && !root.sunken && root.width >= 20 && root.height >= 20 && root.color.a > 0
+                anchors.fill: parent
+                source: visible ? Qt.resolvedUrl("../assets/mephisto/panel_card.png") : ""
+                border {
+                    left: 6
+                    top: 6
+                    right: 6
+                    bottom: 6
+                }
+                horizontalTileMode: BorderImage.Stretch
+                verticalTileMode: BorderImage.Stretch
+                smooth: false
+            }
     }
 
     Item {

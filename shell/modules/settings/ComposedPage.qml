@@ -23,6 +23,19 @@ PxPage {
     readonly property bool hasMore: moreParts.length > 0
     readonly property bool moreOpen: hasMore && !!SettingsTree.moreOpen[pageKey]
     readonly property bool moreHasNew: hasMore && SettingsNews.moreNew(pageKey)
+    // parts still loading or putting their groups up (CatalogPage): a search waits for them
+    function stillBuilding() {
+        for (const c of partsIn(root.flick.contentItem))
+            if (c.status === Loader.Loading || (c.item && c.item.building === true))
+                return true;
+        return false;
+    }
+    function partsIn(item) {
+        let all = [];
+        for (const c of item.children)
+            all = all.concat(c.isPart === true ? [c] : partsIn(c));
+        return all;
+    }
     readonly property bool breathing: breathe.running
     function openMore() {
         if (hasMore)
@@ -39,6 +52,7 @@ PxPage {
     component Part: Loader {
         id: part
         required property var modelData
+        readonly property bool isPart: true
         asynchronous: true
         width: parent.width
         height: item ? item.implicitHeight : 0

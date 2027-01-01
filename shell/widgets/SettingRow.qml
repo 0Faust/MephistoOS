@@ -116,9 +116,11 @@ Item {
             text: root.label
             wrapMode: Text.Wrap
             lineHeight: 1.2
-            NewStar {
+            Loader {
                 id: newStar
-                visible: root.isNew
+                active: root.isNew
+                visible: active
+                sourceComponent: NewStar {}
                 x: Math.min(labelText.contentWidth, labelText.width) + Theme.u * 2
                 y: Math.max(0, (Math.min(labelText.contentHeight, labelText.font.pixelSize * 1.4) - height) / 2)
             }
