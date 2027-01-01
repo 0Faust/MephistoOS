@@ -6,7 +6,7 @@
 #                                             ("ERR fetch <git's reason>" when the repository can't be reached)
 #   dotfiles-update.sh --clone DEST [URL]     first-time download of the official repository
 #   dotfiles-update.sh REPO                   fetch, update the system (pacman -Syu), snapshot, fast-forward,
-#                                             run the installer non-interactively, wire niri, `niri validate`
+#                                             run the installer non-interactively, validate the Umbriel config
 #   dotfiles-update.sh --restore DIR [--dry-run]   undo the update that took snapshot DIR (scripts/update-txn.py)
 #   dotfiles-update.sh --last                 the last attempt: LAST <status> <stage> <dir> <old> <new>
 #
@@ -20,8 +20,8 @@
 # system (8, pacman -Syu did not finish or the password was not given), quickshell
 # (9, the new version needs a newer Quickshell than the repositories gave), snapshot (5). After it (BACKUP given, --restore undoes it): pull (6), install
 # (10, with the installer's own error line; its whole output is in <dir>/install.log),
-# niri-integration (11), niri-validate / niri-missing (12, niri is not installed, so
-# the config cannot be checked), anything unexpected (13).
+# umbriel-validate / umbriel-missing (12, Umbriel is not installed, so the config
+# cannot be checked), qml-check and anything unexpected (13).
 # "CHANGED <files> <shell 0|1>" (from update-txn.py finish) says what the attempt changed.
 # "SYSTEM <packages> <qt 0|1>": the system update went through, <packages> upgraded,
 # qt 1 = Quickshell or Qt among them (the running shell is the old one: restart it).
@@ -36,8 +36,7 @@
 # read back; without that copy nothing changes. A failed update can be undone
 # from there (--restore): only what this update changed goes back, and files
 # changed again since then stay as they are (reported as conflicts). The
-# installer itself keeps the user's changed configs (kept-updates/) and the
-# current keyboard layouts are passed through so they survive.
+# installer itself keeps the user's own Umbriel config and settings.
 set -Eeuo pipefail
 say() { printf '» %s\n' "$*"; }
 # the messages in the shell's language (MEPHISTO_LANG, Settings → Account), else the session's
@@ -48,7 +47,7 @@ OFFICIAL="https://github.com/0Faust/MephistoOS"
 STATE="${XDG_STATE_HOME:-$HOME/.local/state}/mephistoos"
 CONF="${XDG_CONFIG_HOME:-$HOME/.config}"
 TXN="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)/update-txn.py"
-NIRI_BIN="${NIRI_BIN:-niri}"   # tests point it elsewhere
+UMBRIEL_BIN="${MEPHISTO_UMBRIEL:-umbriel}"   # tests point it elsewhere
 SYSTEM_UPGRADE="${SYSTEM_UPGRADE:-1}"
 PACMAN_DB="${PACMAN_DB:-/var/lib/pacman}"
 # UPDATE_UID: the tests run as a user even in CI's root container (the pkexec path)
@@ -352,16 +351,6 @@ if ! "${move[@]}" >"$err" 2>&1; then
   fail pull "$(_ "git merge failed ($(git_reason "$err")) — the repository stayed on the old version" "git merge не прошёл ($(git_reason "$err")) — репозиторий остался на прежней версии")" 6
 fi
 
-# keep the keyboard as it is now
-input="$CONF/niri/cfg/input.kdl"
-kb_env=()
-if [[ -f "$input" ]]; then
-  layouts="$(sed -n 's/^[[:space:]]*layout[[:space:]]*"\([^"]*\)".*/\1/p' "$input" | head -1)"
-  options="$(sed -n 's/^[[:space:]]*options[[:space:]]*"\([^"]*\)".*/\1/p' "$input" | head -1)"
-  [[ "$layouts" =~ ^[a-z,]+$ ]] && kb_env+=("KB_LAYOUTS=$layouts")
-  [[ -n "$options" && "$options" =~ ^[a-z0-9_:,]+$ ]] && kb_env+=("KB_TOGGLE=$options")
-fi
-
 # Older installations carried pc-kit: its watcher re-applied its patches over every update, and
 # its game-detect patch broke game detection (Dota 2 in the Steam runtime, #176). Turn the
 # watcher off and revert the patches before the installer runs; the folder itself goes after.
@@ -389,13 +378,13 @@ fi
 STAGE=install
 say "$(_ "running the installer (no packages, SDDM or services)" "запускаю установщик (без пакетов, SDDM и служб)")"
 # MEPHISTO_RESTART=shell: the running shell asks about the restart itself (UpdatePrompt);
-# DOTFILES_STAMP: its *.bak.<stamp> backups belong to this attempt; VALIDATE_NIRI=0:
-# niri is validated once, below, after the wiring
+# DOTFILES_STAMP: its *.bak.<stamp> backups belong to this attempt; --no-session: the login
+# entry points into this repository already, and there is no terminal for sudo to ask in
 # its output goes to the log as it comes, and into the snapshot for later (install.log)
 ilog="$B/install.log"
 if ! { env MEPHISTO_RESTART=shell DOTFILES_MODE=full SKIP_PACKAGES=1 INSTALL_SDDM=0 INSTALL_VOXTYPE=0 \
-         DOWNLOAD_VOXTYPE_MODEL=0 INSTALL_WALLPAPERS=0 INSTALL_FLATPAK=0 ENABLE_SERVICES=0 DOTFILES_STAMP="$STAMP" VALIDATE_NIRI=0 \
-         "${kb_env[@]}" bash ./install.sh </dev/null 2>&1; } | tee "$ilog"; then
+         DOWNLOAD_VOXTYPE_MODEL=0 INSTALL_WALLPAPERS=0 INSTALL_FLATPAK=0 ENABLE_SERVICES=0 DOTFILES_STAMP="$STAMP" \
+         bash ./install.sh --no-session </dev/null 2>&1; } | tee "$ilog"; then
   code="${PIPESTATUS[0]}"
   # the installer's own reason (its "ERROR:" line), else its last words
   why="$(sed -e $'s/\x1b\\[[0-9;]*m//g' "$ilog" | sed -n 's/^.*\[dotfiles\] ERROR:[[:space:]]*//p' | tail -n 1)"
@@ -416,22 +405,14 @@ if ((kit_found)); then
   done
 fi
 
-STAGE=niri-integration
-if [[ -f "$CONF/mephistoos/active" ]]; then
-  say "$(_ "MephistoOS is active — wiring it into niri again" "MephistoOS активен — перепроверяю интеграцию с niri")"
-  # --no-validate: validated below; a failure is undone with the snapshot
-  python3 "$PWD/shell/scripts/switch.py" angelos --no-restart --no-validate 2>&1 ||
-    fail niri-integration "$(_ "switch.py could not wire MephistoOS into niri (see the log above)" "switch.py не смог подключить MephistoOS к niri (подробности в журнале выше)")" 11
-fi
-
-STAGE=niri-validate
-command -v "$NIRI_BIN" >/dev/null || fail niri-missing "$(_ "niri is not installed: the config can't be checked, so the update is not confirmed" "niri не найден: конфиг проверить нельзя, обновление не подтверждено")" 12
-if ! vout="$("$NIRI_BIN" validate 2>&1)"; then
+STAGE=umbriel-validate
+command -v "$UMBRIEL_BIN" >/dev/null || fail umbriel-missing "$(_ "Umbriel is not installed: the config can't be checked, so the update is not confirmed" "Umbriel не найден: конфиг проверить нельзя, обновление не подтверждено")" 12
+if ! vout="$("$UMBRIEL_BIN" config validate -c "$CONF/mephistoos/umbriel-desktop.toml" 2>&1)"; then
   printf '%s\n' "$vout" | tail -n 20 | sed 's/^/  /'
   why="$(printf '%s\n' "$vout" | grep -v '^[[:space:]]*$' | tail -n 1)"
-  fail niri-validate "$(_ "the niri config fails niri validate: $why" "конфиг niri не проходит niri validate: $why")" 12
+  fail umbriel-validate "$(_ "Umbriel does not accept the config: $why" "Umbriel не принимает конфиг: $why")" 12
 fi
-say "$(_ "niri: the config is valid" "niri: конфиг валиден")"
+say "$(_ "Umbriel: the config is valid" "Umbriel: конфиг валиден")"
 
 STAGE=qml-check
 if [[ -f "$PWD/shell/scripts/qml-check.sh" && -S "${XDG_RUNTIME_DIR:-/run/user/$UID}/${WAYLAND_DISPLAY:-wayland-1}" ]]; then

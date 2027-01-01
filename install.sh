@@ -264,7 +264,11 @@ fi
 # where a copy hides every later update: move the untouched ones aside, keep the edited ones.
 MEPHISTO_CONFIG_DIR="$CONFIG_DIR" python3 "$REPO/shell/scripts/plugin-copies.py" retire || true
 
-if [[ "$NO_SESSION" -eq 0 ]]; then
+# An update runs this without a terminal: no sudo when there is nothing to change.
+if [[ "$NO_SESSION" -eq 0 && "$(realpath -m /usr/local/bin/mephistoos-session)" == "$SESSION_SCRIPT" ]] \
+    && cmp -s "$REPO/session/mephistoos.desktop" /usr/share/wayland-sessions/mephistoos.desktop; then
+    echo "Wayland session already registered."
+elif [[ "$NO_SESSION" -eq 0 ]]; then
     echo ""
     echo "==> Registering MephistoOS Wayland session..."
     sudo install -d /usr/local/bin

@@ -12,7 +12,7 @@
       put back what this update changed, file by file. A file changed again since
       (by hand, by MephistoOS's settings) stays as it is and is reported as a
       conflict; files the update created are removed; the installer's manifest
-      (installed-files.sha256) is patched to match; then `niri validate` and,
+      (installed-files.sha256) is patched to match; then `umbriel config validate` and,
       when it still points at the update, the repository goes back to the old
       commit (so Settings → Updates offers the update again)
   update-txn.py last --state S
@@ -42,6 +42,8 @@ REPO_ROOTS = (".config/", ".local/bin/", ".local/share/", "Pictures/")
 # written by install_shell, switch.py and render-templates.py besides the repository's files
 EXTRAS = [
     ".local/bin/mephisto", ".config/mephistoos/active", ".config/mephistoos/dotfiles-source",
+    ".config/mephistoos/umbriel-desktop.toml",
+    ".config/xdg-desktop-portal/mephistoos-portals.conf",
     ".config/niri/config.kdl", ".config/niri/cfg/autostart.kdl", ".config/niri/cfg/keybinds.kdl",
     ".config/niri/cfg/keybinds-common.kdl", ".config/niri/cfg/keybinds-pixel.kdl", ".config/niri/cfg/keybinds-macos.kdl",
     ".config/niri/cfg/keybinds-desktop10.kdl",
@@ -305,11 +307,15 @@ def put(path, s, source):
     os.replace(tmp, path)
 
 
-def niri_check():
-    niri = shutil.which(os.environ.get("NIRI_BIN") or "niri")
-    if not niri:
-        return None, "niri не найден: восстановленный конфиг проверить нельзя"
-    r = subprocess.run([niri, "validate"], capture_output=True, text=True)
+def config_check():
+    """does Umbriel accept the config that is there now: (True | False | None: can't tell, text)"""
+    umbriel = shutil.which(os.environ.get("MEPHISTO_UMBRIEL") or "umbriel")
+    if not umbriel:
+        return None, "Umbriel не найден: восстановленный конфиг проверить нельзя"
+    conf = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "mephistoos/umbriel-desktop.toml"
+    if not conf.is_file():
+        return True, ""
+    r = subprocess.run([umbriel, "config", "validate", "-c", str(conf)], capture_output=True, text=True)
     return r.returncode == 0, (r.stderr or r.stdout).strip()
 
 
@@ -444,16 +450,16 @@ def cmd_restore(a):
     for p in conflicts:
         out("CONFLICT", p)
     meta.update(conflicts=conflicts, restore_dir=str(undo), restored_files=len(actions))
-    ok, text = niri_check()
+    ok, text = config_check()
     if not ok:
         meta.update(status="restore-failed", message=text.splitlines()[-1] if text else "")
         write_json(d / "meta.json", meta)
         for line in (text or "").splitlines()[-20:]:
             say("  " + line)
-        reason = "niri-missing" if ok is None else "niri"
-        msg = text if ok is None else "конфиг niri после отката не проходит проверку"
+        reason = "umbriel-missing" if ok is None else "umbriel"
+        msg = text if ok is None else "Umbriel не принимает конфиг после отката"
         raise Fail(reason, f"{msg}; файлы до отката: {undo}, снимок: {d}", 6)
-    say("niri: конфиг валиден")
+    say("Umbriel: конфиг валиден")
 
     # the repository back to the version that is installed again
     repo, old, new = meta.get("repo"), meta.get("old"), meta.get("new")

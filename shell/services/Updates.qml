@@ -86,7 +86,7 @@ Singleton {
 
     // the last attempt, as the script recorded it (survives a restart of the shell)
     property string lastStatus: ""                // ok | failed | started (cut short) | restored | restore-failed
-    property string failedStage: ""               // install, niri-validate, …
+    property string failedStage: ""               // install, umbriel-validate, …
     property string failure: ""                   // what went wrong, in words
     property string backupDir: ""                 // its snapshot
     property var conflicts: []                    // files kept on restore: changed again after the update
@@ -106,9 +106,8 @@ Singleton {
             "system": I18n.t("система не обновилась — MephistoOS не трогали", "the system was not updated — MephistoOS was left as it is"),
             "quickshell": I18n.t("новой версии нужен Quickshell новее — MephistoOS не трогали", "the new version needs a newer Quickshell — MephistoOS was left as it is"),
             "install": I18n.t("установщик завершился с ошибкой", "the installer failed"),
-            "niri-integration": I18n.t("не удалось подключить MephistoOS к niri", "MephistoOS could not be wired into niri"),
-            "niri-validate": I18n.t("конфиг niri не прошёл проверку", "the niri config failed validation"),
-            "niri-missing": I18n.t("niri не найден — конфиг нельзя проверить", "niri is not installed — the config cannot be checked"),
+            "umbriel-validate": I18n.t("Umbriel не принимает конфиг", "Umbriel does not accept the config"),
+            "umbriel-missing": I18n.t("Umbriel не найден — конфиг нельзя проверить", "Umbriel is not installed — the config cannot be checked"),
             "qml-check": I18n.t("проверка QML после обновления не прошла", "the QML check after the update failed"),
             "snapshot-started": I18n.t("обновление прервалось на середине", "the update was cut short")
         };
@@ -127,9 +126,8 @@ Singleton {
             "system": I18n.t("Ничего из MephistoOS не менялось. Причина — в сообщении: введи пароль, дождись другого менеджера пакетов или обнови систему в терминале (sudo pacman -Syu), потом «Обновить» снова.", "Nothing of MephistoOS changed. The reason is in the message: give the password, wait for the other package manager, or update the system in a terminal (sudo pacman -Syu), then Update again."),
             "quickshell": I18n.t("Ничего из MephistoOS не менялось, рабочий стол работает как прежде. Обнови пакет quickshell, когда в репозиториях появится нужная версия, и обнови снова.", "Nothing of MephistoOS changed, the desktop keeps working as it was. Update the quickshell package once the repositories have the needed version, then update again."),
             "install": I18n.t("Верни как было кнопкой ниже: система вернётся к версии до попытки. Причина — в сообщении, весь вывод установщика — в install.log в папке снимка; если повторяется, приложи его к issue (mephisto report).", "Restore with the button below: the system goes back to the version before the attempt. The reason is in the message, the installer's whole output is install.log in the snapshot folder; if it happens again, attach it to an issue (mephisto report)."),
-            "niri-integration": I18n.t("Верни как было кнопкой ниже, затем приложи журнал к issue (mephisto report).", "Restore with the button below, then attach the log to an issue (mephisto report)."),
-            "niri-validate": I18n.t("Новый конфиг niri не прошёл проверку — со следующим входом niri бы его не принял. Верни как было кнопкой ниже.", "niri refuses the new config — the next login would fail with it. Restore with the button below."),
-            "niri-missing": I18n.t("Поставь niri (sudo pacman -S niri) и обнови снова, или верни как было кнопкой ниже.", "Install niri (sudo pacman -S niri) and update again, or restore with the button below."),
+            "umbriel-validate": I18n.t("Umbriel не принимает конфиг — следующий вход мог бы не удаться. Верни как было кнопкой ниже.", "Umbriel refuses the config — the next login might fail with it. Restore with the button below."),
+            "umbriel-missing": I18n.t("Поставь umbriel (sudo pacman -S umbriel) и обнови снова, или верни как было кнопкой ниже.", "Install umbriel (sudo pacman -S umbriel) and update again, or restore with the button below."),
             "qml-check": I18n.t("Новая версия не прошла проверку QML — рабочий стол мог бы не запуститься. Верни как было кнопкой ниже.", "The new version failed the QML check — the desktop might not start. Restore with the button below."),
             "snapshot-started": I18n.t("Попытка оборвалась на середине (выключение, сбой оболочки). Верни как было кнопкой ниже и обнови снова.", "The attempt was cut short (power-off, a shell crash). Restore with the button below and update again.")
         };
