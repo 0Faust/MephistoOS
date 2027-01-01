@@ -196,7 +196,10 @@ Item {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: root.pickedId = card.it.id
+                onClicked: {
+                    root.forceActiveFocus(); // out of the search field, for the arrows
+                    root.pickedId = card.it.id;
+                }
                 onDoubleClicked: root.go()
             }
         }

@@ -197,7 +197,10 @@ Item {
         cursorShape: Qt.PointingHandCursor
         onContainsMouseChanged: if (containsMouse)
             WallPicker.hoverLook(card.modelData)
-        onClicked: WallPicker.select(card.modelData)
+        onClicked: {
+            card.forceActiveFocus(); // out of the search field, for the arrows
+            WallPicker.select(card.modelData);
+        }
         // the first click picked it (with the effect it is up with): that goes up
         onDoubleClicked: WallPicker.applySelected()
     }

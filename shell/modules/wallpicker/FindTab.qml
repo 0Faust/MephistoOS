@@ -272,7 +272,10 @@ Item {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: root.pick(card.it)
+                onClicked: {
+                    root.forceActiveFocus(); // out of the search field: the arrows and Enter are the grid's now
+                    root.pick(card.it);
+                }
                 onDoubleClicked: root.put()
             }
         }

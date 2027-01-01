@@ -349,7 +349,10 @@ Item {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: root.pick(card.modelData)
+                onClicked: {
+                    root.forceActiveFocus(); // out of the search field, for the arrows
+                    root.pick(card.modelData);
+                }
                 onDoubleClicked: root.put()
             }
         }

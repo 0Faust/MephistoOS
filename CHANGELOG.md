@@ -60,6 +60,7 @@ All notable changes to MephistoOS are documented in this file.
 - The live scenes of the Mephisto, Relic and Serpantinum themes: these themes have pictures and live wallpapers only.
 
 ### Fixed
+- In the wallpaper picker, a click on a picture after searching left the keyboard in the search field: the arrows, Enter and Del did nothing to the picture.
 - Settings search: a result hidden under «Ещё…» opens it, scrolls to the setting and lights it up; it used to stop at the top of the page.
 - The desks overview: its layout key offered a layout that does not exist and always said Scrolling; window previews in Mosaic are sharp.
 - A right click on an app in the tray's panel opens its menu beside the icon; the panel used to close and take the menu with it.
