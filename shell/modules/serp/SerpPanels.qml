@@ -168,7 +168,7 @@ PanelWindow {
     readonly property var geo: ({
             "quick": {
                 "w": Serp.px(420),
-                "h": win.height - win.padTop - win.padBottom,
+                "h": Math.min(win.height - win.padTop - win.padBottom, quickLoader.item ? quickLoader.item.wanted : Serp.px(560)),
                 "x": win.width - Serp.px(420) - win.padRight,
                 "from": "right"
             },
@@ -291,6 +291,7 @@ PanelWindow {
             }
         }
         Loader {
+            id: quickLoader
             anchors.fill: parent
             active: win.shown === "quick" && box.visible
             sourceComponent: SerpQuickPanel {

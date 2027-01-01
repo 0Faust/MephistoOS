@@ -25,7 +25,10 @@ Item {
             radius: parent.radius
             color: sl.fill
             SLit {
-                on: Qt.colorEqual(sl.fill, Serp.accent)
+                // off (muted): a plain grey
+                on: !Qt.colorEqual(sl.fill, Serp.surface2)
+                toneA: Serp.accent2
+                toneB: sl.fill
             }
             Behavior on width {
                 enabled: !ma.pressed

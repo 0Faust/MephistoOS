@@ -35,6 +35,7 @@ import signal
 import socket
 import sys
 import time
+import tomllib
 from pathlib import Path
 from typing import Any
 
@@ -278,6 +279,16 @@ FOCUSED_WINDOW_ACTIONS = {
 }
 
 
+def configured_corners() -> int:
+    """The window corner radius of the user's own compositor config (Settings > Windows)."""
+    config_dir = Path(os.environ.get("MEPHISTO_CONFIG_DIR") or (Path.home() / ".config" / "mephistoos"))
+    try:
+        config = tomllib.loads((config_dir / "umbriel-desktop.toml").read_text(encoding="utf-8"))
+        return max(0, int(config.get("appearance", {}).get("corner_radius", 4)))
+    except (OSError, ValueError, TypeError, AttributeError):
+        return 0
+
+
 def log(message: str) -> None:
     print(f"[adapter] {message}", file=sys.stderr, flush=True)
 
@@ -454,7 +465,7 @@ class Adapter:
             "classic": ("#B3779FFF", "#1A1720FF", "#1A1720FF"),
             "relic": ("#E5B34BFF", "#2B060DFF", "#2B060DFF"),
             "mephisto": ("#F4742AFF", "#2D2A34FF", "#151319FF"),
-            "serp": (f"{self.accent}FF", "#2E2A44FF", "#171428FF"),
+            "serp": (f"{self.accent}FF", "#24413CFF", "#0B1614FF"),
             "mosaic": (f"{self.accent}FF", "#3A3F44FF", "#1B1E21FF"),
         }
         focused, unfocused, outer = colors.get(self.theme, colors["classic"])
@@ -462,7 +473,7 @@ class Adapter:
             "classic": ("#B3779FFF", "#17141FFF", "#262230FF", "#C4B9CEFF"),
             "relic": ("#E5B34BFF", "#1C090EFF", "#2B060DFF", "#E5C9A8FF"),
             "mephisto": ("#F4742AFF", "#0C0606FF", "#181113FF", "#F2E8DEFF"),
-            "serp": (f"{self.accent}FF", "#14112BFF", "#1D1933FF", "#EDE9FAFF"),
+            "serp": (f"{self.accent}FF", "#0B1614FF", "#14231FFF", "#E8F7F2FF"),
             "mosaic": (f"{self.accent}FF", "#101418FF", "#1B1E21FF", "#E6EAEEFF"),
         }
         tab_active, tab_active_text, tab_bg, tab_text = tab_colors.get(self.theme, tab_colors["classic"])
@@ -470,7 +481,7 @@ class Adapter:
         plate, words, badge, close, tint = {
             "relic": ("#221116FF", "#F4E6CFFF", "#E5B34BFF", "#A61D2BFF", "#12080B70"),
             "mephisto": ("#181113FF", "#F2E8DEFF", "#E09648FF", "#D93B2BFF", "#110C0D70"),
-            "serp": ("#1D1933FF", "#EDE9FAFF", f"{self.accent}FF", "#FF7D8EFF", "#0E0B1E60"),
+            "serp": ("#14231FFF", "#E8F7F2FF", f"{self.accent}FF", "#FF7D8EFF", "#06100E60"),
             "mosaic": ("#1B1E21FF", "#E6EAEEFF", f"{self.accent}FF", "#E5484DFF", "#10141860"),
         }.get(self.theme, ("#E6DABFFF", "#17141FFF", "#7B4FC9FF", "#D8475FFF", "#10101430"))
         for key, value in (
@@ -492,6 +503,11 @@ class Adapter:
             except (TimeoutError, RuntimeError, OSError, ValueError) as error:
                 log(f"border colour not set ({key}): {error}")
                 continue
+        # Serpantinum's windows are rounded like its islands; elsewhere the user's own corners stand
+        try:
+            await self._request({"cmd": "config-set", "args": ["appearance.corner_radius", "16" if self.theme == "serp" else str(configured_corners())]})
+        except (TimeoutError, RuntimeError, OSError, ValueError) as error:
+            log(f"corner radius not set: {error}")
 
     # ---------------------------------------------------------------- state
     def snapshot(self) -> dict[str, Any]:

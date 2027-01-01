@@ -153,7 +153,14 @@ var fromPixelMap = {
     "music": "music", "fire": "zap", "arrowLeft": "chevron-left", "arrowRight": "chevron-right",
     "arrowUp": "chevron-up", "arrowDown": "chevron-down", "sun": "sun", "moon": "moon", "calendar": "calendar",
     "clock": "clock", "globe": "globe", "user": "user", "info": "info", "help": "circle-help", "home": "house",
-    "external": "external-link"
+    "external": "external-link", "taskbar": "app-window-mac", "strip": "panel-left", "bolt": "zap", "leaf": "wind",
+    "warn": "info", "phone": "bell-ring", "headphones": "music", "cd": "circle-dot", "note": "music", "pen": "type", "pin": "focus",
+    "chat": "languages", "bellOff": "bell-off", "bluetoothOff": "bluetooth", "micMute": "mic", "speakerMute": "volume-x", "wifiOff": "wifi-off",
+    "wifi1": "wifi-zero", "wifi2": "wifi-low", "next": "skip-forward", "prev": "skip-back", "logout": "log-out", "rotate": "rotate-ccw",
+    "laptop": "monitor", "touchpad": "mouse", "hdd": "hard-drive", "calc": "calculator", "ethernet": "ethernet-port", "eye-off": "eye",
+    "fingerprint": "scan", "crop": "scissors", "allDesks": "layers", "heartSmall": "heart", "heartHorns": "heart", "heartBroken": "heart",
+    "sparkleStar": "sparkles", "pill": "toggle-right", "plane": "wifi-off", "cloudSun": "cloud", "skull": "angel-horns", "ghost": "angel",
+    "coffee": "timer", "drop": "contrast", "gauge": "gauge", "caps": "type", "screen": "monitor", "maximize": "maximize", "minimize": "minimize"
 };
 function fromPixel(name) {
     const n = fromPixelMap[name] || (icons[name] ? name : "");

@@ -17,6 +17,7 @@ Item {
     property string screenName: ""
     property real progress: 1
     property bool netsOpen: false
+    readonly property real wanted: col.implicitHeight + Serp.px(20)    // SerpPanels gives it this much, when there is room
 
     function rowIn(i) {
         // each row's own share of the progress: a cascade
@@ -49,24 +50,42 @@ Item {
             // ---- you ----
             SCard {
                 width: col.width
-                height: Serp.px(58)
+                height: Serp.px(82)
                 opacity: root.rowIn(0)
                 RowLayout {
                     anchors.fill: parent
                     anchors.leftMargin: Serp.px(12)
                     anchors.rightMargin: Serp.px(8)
                     spacing: Serp.px(10)
-                    Rectangle {
-                        Layout.preferredWidth: Serp.px(36)
-                        Layout.preferredHeight: Serp.px(36)
-                        radius: width / 2
-                        color: Serp.surface1
-                        clip: true
-                        SIcon {
+                    Item {
+                        Layout.preferredWidth: Serp.px(58)
+                        Layout.preferredHeight: Serp.px(58)
+                        Rectangle {
+                            anchors.fill: parent
+                            anchors.margins: coil.girth * 0.5
+                            radius: width / 2
+                            color: "transparent"
+                            border.width: coil.girth * 2
+                            border.color: Qt.alpha(Serp.text, 0.08)
+                        }
+                        // the charge (without a battery: the whole serpent, the skin's sign)
+                        Serpent {
+                            id: coil
+                            anchors.fill: parent
+                            coil: true
+                            girth: Serp.px(4)
+                            value: Power.hasBattery ? Power.percent / 100 : 1
+                            toneA: Serp.accent2
+                            toneB: Serp.accent
+                            toneC: Serp.accent3
+                            glow: 0.5
+                        }
+                        SText {
+                            visible: Power.hasBattery
                             anchors.centerIn: parent
-                            name: "layout-grid"
-                            size: Serp.px(20)
-                            color: Serp.accent
+                            text: Power.percent
+                            size: Serp.px(15)
+                            black: true
                         }
                     }
                     Column {
@@ -80,8 +99,8 @@ Item {
                         }
                         SText {
                             width: parent.width
-                            text: Angel.demon ? "MephistoOS · ад правит" : "MephistoOS · Serpantinum"
-                            size: Serp.px(10)
+                            text: Power.hasBattery ? Power.statusText : Angel.demon ? I18n.t("MephistoOS · ад правит", "MephistoOS · hell reigns") : "MephistoOS · Serpantinum"
+                            size: Serp.px(11)
                             dim: true
                         }
                     }

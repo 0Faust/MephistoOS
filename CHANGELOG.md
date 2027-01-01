@@ -24,7 +24,11 @@ All notable changes to MephistoOS are documented in this file.
 - **English README** (`README.en.md`) with language switcher in `README.md`.
 
 ### Changed
-- **Classic, Relic, Mephisto and Serpantinum are redrawn**, each in its own material, down to every icon, menu, panel, switch and widget. Classic is brass and lacquer, Relic enamel and gold, Mephisto iron, stone and lava: painted plates and painted icons (`art/chrome`, `art/icons`). Serpantinum is coloured glass: soft lights of the wallpaper's hue inside, a rim lit from above, switches and sliders that run from one accent to another, its own palette by day and by night, a proportional font. Mosaic stays as it was.
+- **Classic, Relic and Mephisto are redrawn**, each in its own material, down to every icon, menu, panel, switch and widget. Classic is brass and lacquer, Relic enamel and gold, Mephisto iron, stone and lava: painted plates and painted icons (`art/chrome`, `art/icons`). The taskbar, its icons, the Start buttons and the battery's own gauges (cells, stars, thorny hearts) stay as they were. Mosaic stays as it was.
+- **Serpantinum is about a serpent now**: scales in its glass, a serpent that creeps from desk to desk on the bar, serpents round the gauges (battery, CPU, GPU, memory) and along the volume, its ring on the Start button, windows with round corners, its own emerald palette (the wallpaper's colours and the presets are still in its settings, and now colour the shell's shared windows too). The bar is taller; the system monitor draws real graphs.
+- The battery's panel: the gauge, the number and the switches stand on one grid in every theme.
+- The desktop widgets of Serpantinum keep off the screen's edges, their name tab no longer climbs on the bar; a sleeping second graphics card says so instead of «—».
+- Classic's studio: a painting in a frame with light behind it instead of the neon heart (`art/classic-studio/painting.py`).
 - **Win+Tab is the compositor's own overview** (the desk in the middle, the next ones above and below) in the theme's colours; Mission Control stays on F9.
 - The lock screen can follow the theme: «Как тема» (Settings → Lock), the default for new installs.
 - The theme cards in the settings and in the quick picker show small desks drawn with the real parts of each theme.

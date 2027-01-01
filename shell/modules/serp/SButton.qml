@@ -14,8 +14,8 @@ Item {
     default property alias content: box.data
     signal clicked(var mouse)
     signal wheel(var wheel)
-    implicitWidth: Math.max(Serp.px(26), box.childrenRect.width + padH * 2)
-    implicitHeight: Serp.px(26)
+    implicitWidth: Math.max(Serp.px(28), box.childrenRect.width + padH * 2)
+    implicitHeight: Serp.px(28)
     Rectangle {
         anchors.fill: parent
         radius: btn.radius

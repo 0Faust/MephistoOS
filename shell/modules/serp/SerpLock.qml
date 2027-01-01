@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.config
 import qs.services
+import qs.widgets
 import qs.modules.lock
 
 // serp-skin: the lock screen in Serpantinum's look (modules/lock/LockScreen loads it while the skin
@@ -151,9 +152,29 @@ Item {
             color: Serp.text
             elide: Text.ElideNone
         }
-        Item {
-            width: 1
-            height: Serp.px(40)
+        // a serpent between the time and the door: it creeps on while the password is checked
+        Serpent {
+            id: guard
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: Serp.px(340)
+            height: Serp.px(56)
+            girth: Serp.px(6.5)
+            amp: Serp.px(9)
+            wave: Serp.px(78)
+            property real lead: root.lockScope.busy && !Motion.still ? Serp.px(40) : 0
+            Behavior on lead {
+                NumberAnimation {
+                    duration: 900
+                    easing.type: Easing.InOutSine
+                }
+            }
+            tail: Serp.px(10) + lead
+            head: Serp.px(270) + lead
+            tongue: root.lockScope.busy ? 1 : 0
+            toneA: root.failed ? Serp.red : Serp.accent2
+            toneB: root.failed ? Serp.red : Serp.accent
+            toneC: Serp.accent3
+            glow: 0.7
         }
 
         Column {

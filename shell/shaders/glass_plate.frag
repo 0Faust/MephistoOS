@@ -18,11 +18,26 @@ layout(std140, binding = 0) uniform buf {
     vec4 rim;
     vec4 toneA;
     vec4 toneB;
+    vec4 toneC;         // what the scales shimmer with
+    float scales;       // the serpent's scales in the glass, 0..1
+    float scaleSize;    // one scale, px
 };
 
 float box(vec2 p, vec2 half_, float r) {
     vec2 q = abs(p) - half_ + r;
     return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;
+}
+// scales laid like tiles, each row over the one below: how far from its own middle (0..1), its id
+vec3 tiles(vec2 g) {
+    float row = ceil((g.y - 0.5) * 2.0);
+    for (int i = 0; i < 3; i++) {
+        float y = row + float(i), shift = mod(y, 2.0) * 0.5;
+        vec2 c = vec2(floor(g.x - shift) + 0.5 + shift, y * 0.5);
+        float d = length(g - c) * 2.0;
+        if (d <= 1.0)
+            return vec3(d, c);
+    }
+    return vec3(1.0, g);
 }
 float noise(vec2 p) {
     return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));
@@ -51,6 +66,22 @@ void main() {
     float lb = exp(-pow(length((px - vec2(itemSize.x * 0.96, itemSize.y + reach * 0.20)) / reach), 2.0) * 2.6);
     col = mix(col, toneA.rgb, la * aurora * mix(0.20, 0.16, light));
     col = mix(col, toneB.rgb, lb * aurora * mix(0.17, 0.14, light));
+
+    // the scales: they show where the two lights fall, and turn from tone to tone across the plate
+    if (scales > 0.0) {
+        vec3 t = tiles(px / scaleSize);
+        float line = smoothstep(1.0 - 2.6 / scaleSize, 1.0, t.x);
+        float flick = 0.5 + 0.5 * sin(t.y * 1.9 + t.z * 2.7);
+        float where = mix(clamp(la * 0.75 + lb * 1.15, 0.0, 1.0), 1.0, lit);
+        vec3 shine = mix(mix(toneA.rgb, toneB.rgb, 0.5 + 0.5 * sin(t.y * 0.55 - t.z * 0.8)), toneC.rgb, flick * 0.7);
+        if (lit > 0.5) {
+            col = mix(col, shine, 0.22 * scales);
+            col *= 1.0 - line * 0.20 * scales;
+            col += (1.0 - t.x) * 0.06 * scales;
+        } else {
+            col = mix(col, shine, where * scales * (line * mix(0.26, 0.30, light) + (1.0 - t.x) * flick * 0.10));
+        }
+    }
 
     // the sheen: light gathers in the upper part, a well is the other way round
     float gather = mix(1.0 - smoothstep(0.0, 0.75, down), smoothstep(0.35, 1.0, down), sunken);

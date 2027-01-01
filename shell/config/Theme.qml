@@ -558,7 +558,9 @@ Singleton {
     readonly property bool smooth: serp || mosaic
     readonly property var mosaicPalette: MosaicColors.palette(hex(Qt.color(schemeFlavor.accent)), night)
     // Serpantinum: coloured glass (Glass.js, widgets/GlassPlate)
-    readonly property var glassPalette: GlassColors.palette(hex(Qt.color(schemeFlavor.accent)), night)
+    // the skin's own palette (services/Serp: the serpent's, or a preset's colours at night); null: the wallpaper's
+    property var glassChoice: null
+    readonly property var glassPalette: glassChoice === "serpent" ? GlassColors.serpent(night) : glassChoice && night ? GlassColors.preset(glassChoice) : GlassColors.palette(hex(Qt.color(schemeFlavor.accent)), night)
     readonly property color soft: mosaic ? mosaicPalette.soft : mix(face, accent, 0.25)   // a tonal fill: picked rows, tiles
     readonly property int radius: mosaic ? 8 : serp ? 14 : 0
     // the ground of a card or a list inside a panel: a dark well, in Mosaic a flat surface
@@ -821,6 +823,13 @@ Singleton {
             if (p.settingsSkin !== undefined)
                 return p.settingsSkin;
         return "classic";
+    }
+    // on the taskbar: its icons are the plain pixel ones, one colour and one weight in a row
+    function onBar(item) {
+        for (let p = item; p; p = p.parent)
+            if (p.barGround !== undefined)
+                return true;
+        return false;
     }
     // inside the Settings window in its Windows 11 look (SettingsView.fluent): cards
     function fluentFor(item) {

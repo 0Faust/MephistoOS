@@ -117,10 +117,14 @@ Item {
         border.width: Theme.u
         border.color: root.active ? Qt.alpha(Theme.relicGold, 0.7) : Qt.alpha(Theme.relicBronze, 0.5)
     }
-    SkinPlate {
+    BorderImage {
         anchors.fill: parent
         visible: root.mephistoIcon && (hot.containsMouse || pop.visible)
-        plate: pop.visible ? "keyOn" : "keyHover"
+        source: visible ? Qt.resolvedUrl("../../../assets/mephisto/" + (pop.visible ? "btn_active.png" : "btn_hover.png")) : ""
+        border { left: 6; top: 6; right: 6; bottom: 6 }
+        horizontalTileMode: BorderImage.Stretch
+        verticalTileMode: BorderImage.Stretch
+        smooth: false
     }
     Image {
         visible: root.mephistoIcon

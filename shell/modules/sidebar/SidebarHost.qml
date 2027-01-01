@@ -71,8 +71,23 @@ Scope {
                             color: Theme.accent
                         }
                     }
+                    // Serpantinum: a serpent hangs along the tab
+                    Serpent {
+                        visible: Theme.serp
+                        anchors.centerIn: parent
+                        rotation: scope.vertical ? 90 : 0
+                        width: Theme.u * 26
+                        height: Theme.u * 9
+                        girth: Theme.u * 1.5
+                        amp: Theme.u * 1.5
+                        wave: Theme.u * 11
+                        tail: Theme.u
+                        head: width - Theme.u * 2
+                        tongue: tabMouse.containsMouse ? 1 : 0
+                        toneB: Sidebar.open || Sidebar.shown ? Theme.selectText : Theme.accent
+                    }
                     PxIcon {
-                        visible: !Theme.relic
+                        visible: !Theme.relic && !Theme.serp
                         anchors.centerIn: parent
                         name: tabMouse.pressed && Sidebar.dragging ? "sparkle" : "heart"
                         fill: !sidebarTabBox.painted && (Sidebar.open || Sidebar.shown) ? "#ffffff" : Theme.accent

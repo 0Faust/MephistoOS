@@ -7,6 +7,7 @@ import Quickshell.Io
 import qs.config
 import qs.services
 import qs.modules.serp
+import qs.widgets
 import "."
 
 // serp-skin: the system monitor in Serpantinum's face (angelOS's modules/desktop/widgets/
@@ -18,60 +19,113 @@ import "."
 //      (scripts/top-procs.py, running only while an L is on show) with a thin bar each
 // In hell the roles are hell's colours and the names are HellLook's (Heat, Inferno, Souls…).
 Item {
-    // the usage ring (inline, as the pill bar)
+    // a gauge: a trough, and the serpent that has crept as far round it as the reading is high
     component SerpRing: Item {
         id: ringRoot
 
         property real value: 0
         property color color: Serp.accent
-        property color track: Serp.surface1
         property real lineWidth: Serp.px(7)
-        // off for readings that tick every 2 s (each glide kept the desk window drawing)
-        property bool animate: false
-        property real shown: Math.max(0, Math.min(1, value))
-        Behavior on shown {
-            enabled: ringRoot.animate
-            NumberAnimation {
-                duration: Serp.normal
-                easing.type: Easing.OutCubic
-            }
-        }
+        readonly property bool known: value >= 0
 
         implicitWidth: Serp.px(64)
         implicitHeight: implicitWidth
-        readonly property real r: (Math.min(width, height) - lineWidth) / 2
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: coil.girth * 0.5
+            radius: width / 2
+            color: "transparent"
+            border.width: coil.girth * 2
+            border.color: Qt.alpha(Serp.text, 0.08)
+        }
+        Serpent {
+            id: coil
+            anchors.fill: parent
+            visible: ringRoot.known
+            coil: true
+            girth: ringRoot.lineWidth * 0.58
+            value: ringRoot.value
+            toneA: Qt.tint(ringRoot.color, Qt.rgba(0, 0, 0, 0.45))
+            toneB: ringRoot.color
+            toneC: Serp.accent3
+        }
+    }
 
+    // the last minute as a hill: the newest on the right, its crest in the reading's colour
+    component Hill: Item {
+        id: hill
+        property var values: []
+        property color color: Serp.accent
+        readonly property int slots: root.histLen
+        // a quiet minute still has a shape: the top is the minute's own peak, not below 20 %
+        readonly property real peak: Math.max(0.2, ...values) * 1.15
+        function pts() {
+            const n = values.length, step = width / (slots - 1);
+            return values.map((v, i) => Qt.point(width - (n - 1 - i) * step, height - 2 - (height - 4) * Math.max(0, v) / peak));
+        }
+        readonly property var crest: width > 0 && values.length > 1 ? pts() : []
+        function smooth(closed) {
+            if (crest.length < 2)
+                return "M 0 0";
+            const p = crest;
+            let d = closed ? `M ${p[0].x} ${height} L ${p[0].x} ${p[0].y}` : `M ${p[0].x} ${p[0].y}`;
+            for (let i = 1; i < p.length; i++) {
+                const m = (p[i - 1].x + p[i].x) / 2;
+                d += ` C ${m} ${p[i - 1].y} ${m} ${p[i].y} ${p[i].x} ${p[i].y}`;
+            }
+            return closed ? d + ` L ${p[p.length - 1].x} ${height} Z` : d;
+        }
+        Repeater {
+            model: 2
+            Rectangle {
+                required property int index
+                y: Math.round(hill.height * (index + 1) / 3)
+                width: hill.width
+                height: 1
+                color: Qt.alpha(Serp.text, 0.06)
+            }
+        }
         Shape {
             anchors.fill: parent
             preferredRendererType: Shape.CurveRenderer
             ShapePath {
-                fillColor: "transparent"
-                strokeColor: ringRoot.track
-                strokeWidth: ringRoot.lineWidth
-                capStyle: ShapePath.FlatCap
-                PathAngleArc {
-                    centerX: ringRoot.width / 2
-                    centerY: ringRoot.height / 2
-                    radiusX: ringRoot.r
-                    radiusY: ringRoot.r
-                    startAngle: 0
-                    sweepAngle: 360
+                strokeColor: "transparent"
+                fillGradient: LinearGradient {
+                    y1: 0
+                    y2: hill.height
+                    GradientStop {
+                        position: 0
+                        color: Qt.alpha(hill.color, 0.55)
+                    }
+                    GradientStop {
+                        position: 1
+                        color: Qt.alpha(hill.color, 0.04)
+                    }
+                }
+                PathSvg {
+                    path: hill.smooth(true)
                 }
             }
             ShapePath {
+                strokeColor: hill.crest.length > 1 ? hill.color : "transparent"
+                strokeWidth: Serp.px(2)
                 fillColor: "transparent"
-                strokeColor: ringRoot.shown > 0.002 ? ringRoot.color : "transparent"
-                strokeWidth: ringRoot.lineWidth
                 capStyle: ShapePath.RoundCap
-                PathAngleArc {
-                    centerX: ringRoot.width / 2
-                    centerY: ringRoot.height / 2
-                    radiusX: ringRoot.r
-                    radiusY: ringRoot.r
-                    startAngle: -90
-                    sweepAngle: Math.max(0.5, ringRoot.shown * 359.9)
+                joinStyle: ShapePath.RoundJoin
+                PathSvg {
+                    path: hill.smooth(false)
                 }
             }
+        }
+        Rectangle {
+            visible: hill.crest.length > 1
+            readonly property point at: visible ? hill.crest[hill.crest.length - 1] : Qt.point(0, 0)
+            width: Serp.px(6)
+            height: width
+            radius: width / 2
+            x: at.x - width + 1
+            y: at.y - height / 2
+            color: Serp.text
         }
     }
 
@@ -264,7 +318,9 @@ Item {
     // ---- the readings ----
     // the Repeaters count these and their delegates read them by index: a model bound to the
     // readings themselves would rebuild every gauge on each new number (2 s)
-    readonly property real vram: vramText ? parseFloat(vramText) / Math.max(1, parseFloat(vramText.split("/")[1])) : -1
+    // a laptop's second card that sleeps: no load, no temperature (scripts/gpu-stats.sh leaves it be)
+    readonly property bool gpuAsleep: gpu === 0 && gpuTemp <= 0
+    readonly property real vram: gpuAsleep ? 0 : vramText ? parseFloat(vramText) / Math.max(1, parseFloat(vramText.split("/")[1])) : -1
     function pct(v) {
         return v < 0 ? "—" : Math.round(v * 100) + "%";
     }
@@ -283,7 +339,7 @@ Item {
             "k": "GPU",
             "id": "gpu",
             "v": root.gpu,
-            "d": root.deg(root.gpuTemp),
+            "d": root.gpuAsleep ? I18n.t("спит", "asleep") : root.deg(root.gpuTemp),
             "c": Serp.blue
         },
         {
@@ -297,7 +353,7 @@ Item {
             "k": "VRAM",
             "id": "vram",
             "v": root.vram,
-            "d": root.vramText,
+            "d": root.gpuAsleep && !root.vramText ? I18n.t("спит", "asleep") : root.vramText,
             "c": Serp.teal
         }
     ]
@@ -423,38 +479,43 @@ Item {
                     readonly property var r: root.readings[index]
                     readonly property var values: index === 1 ? root.gpuHist : root.cpuHist
                     width: (rings.width - Serp.px(6)) / 2
-                    height: Serp.px(62)
+                    height: Serp.px(78)
                     radius: Serp.radiusSmall
                     color: Serp.surface0
+                    clip: true
                     SText {
-                        x: Serp.px(8)
-                        y: Serp.px(5)
+                        x: Serp.px(10)
+                        y: Serp.px(6)
                         text: root.labelOf(histCard.r)
-                        size: Serp.px(10)
+                        size: Serp.px(11)
                         bold: true
-                        color: Serp.subtext0
+                        color: Serp.subtext1
                     }
-                    Item {
-                        id: plot
+                    SText {
+                        anchors.right: parent.right
+                        anchors.rightMargin: Serp.px(10)
+                        y: Serp.px(6)
+                        text: root.pct(histCard.r.v)
+                        size: Serp.px(11)
+                        bold: true
+                        color: histCard.r.c
+                    }
+                    Hill {
+                        visible: histCard.r.v >= 0 && !(histCard.index === 1 && root.gpuAsleep)
                         anchors.fill: parent
-                        anchors.margins: Serp.px(8)
-                        anchors.topMargin: Serp.px(22)
-                        readonly property real gap: Math.max(1, Serp.px(2))
-                        readonly property real colW: (width - (root.histLen - 1) * gap) / root.histLen
-                        Repeater {
-                            model: histCard.values.length
-                            Rectangle {
-                                required property int index
-                                readonly property real v: histCard.values[index] || 0
-                                x: plot.width - (histCard.values.length - index) * (plot.colW + plot.gap) + plot.gap
-                                width: plot.colW
-                                // at least a dot, so a quiet minute still shows
-                                height: Math.max(width, v * plot.height)
-                                y: plot.height - height
-                                radius: width / 2
-                                color: Qt.alpha(histCard.r.c, 0.45 + v * 0.55)
-                            }
-                        }
+                        anchors.topMargin: Serp.px(24)
+                        anchors.bottomMargin: Serp.px(1)
+                        anchors.leftMargin: Serp.px(1)
+                        anchors.rightMargin: Serp.px(6)
+                        values: histCard.values
+                        color: histCard.r.c
+                    }
+                    SText {
+                        visible: histCard.r.v < 0 || histCard.index === 1 && root.gpuAsleep
+                        anchors.centerIn: parent
+                        text: root.gpuAsleep ? I18n.t("спит", "asleep") : "—"
+                        size: Serp.px(11)
+                        color: Serp.subtext0
                     }
                 }
             }

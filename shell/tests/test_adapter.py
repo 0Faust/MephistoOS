@@ -490,5 +490,16 @@ class ScreenTimeTests(unittest.TestCase):
         self.assertEqual(sum(d.get("kitty", 0) for d in data["days"].values()), 42)
 
 
+class WindowCorners(unittest.TestCase):
+    def test_the_users_own_corners_are_read(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"MEPHISTO_CONFIG_DIR": d}):
+            self.assertEqual(ma.configured_corners(), 0)
+            path = Path(d) / "umbriel-desktop.toml"
+            path.write_text("[appearance]\ncorner_radius = 7\n")
+            self.assertEqual(ma.configured_corners(), 7)
+            path.write_text("[appearance\n")
+            self.assertEqual(ma.configured_corners(), 0)
+
+
 if __name__ == "__main__":
     unittest.main()

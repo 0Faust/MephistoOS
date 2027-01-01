@@ -560,6 +560,7 @@ Item {
                 fill: !host.overFace
                 shadow: Config.appearance.shadows && !host.overFace
                 showName: host.nameShown
+                above: host.y / host.zoom
                 closable: DesktopWidgets.editMode
                 title: DesktopWidgets.titleOf(host.info)
                 icon: host.info ? host.info.icon : "heart"

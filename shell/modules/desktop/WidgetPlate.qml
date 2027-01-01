@@ -27,6 +27,7 @@ Item {
     readonly property alias bodyItem: inner
     readonly property alias dragArea: drag
     readonly property int tabHeight: tab.height
+    property real above: tab.height         // the room over the frame: with none the tab hangs under it
     signal closeClicked
 
     // Serpantinum frosted glass card backing for desktop widgets
@@ -56,7 +57,7 @@ Item {
     MouseArea {
         id: drag
         anchors.fill: parent
-        anchors.topMargin: tab.visible ? -tab.height : 0
+        anchors.topMargin: tab.visible ? Math.min(0, tab.y) : 0
     }
 
     Item {
@@ -100,14 +101,16 @@ Item {
     PxBox {
         id: tab
         visible: root.showName
-        x: root.bare ? 0 : Theme.u * 3
-        y: -height + (root.bare ? 0 : plate.ob)
+        x: root.serpCard ? root.padding : root.bare ? 0 : Theme.u * 3
+        // Serpantinum: a chip on the card's very edge
+        y: root.serpCard ? -Math.round(height / 2) : root.above < height ? root.height - (root.bare ? 0 : plate.ob) : -height + (root.bare ? 0 : plate.ob)
         z: 4
         width: tabRow.implicitWidth + Theme.u * 6
         height: tabRow.implicitHeight + Theme.u * 3
         hell: root.hell
         flat: true
         color: root.hell ? Theme.mix(Theme.hellFaceAlt, Theme.hellRim, 0.25) : Theme.menuHeader
+        corner: root.serpCard ? height / 2 : Math.min(Theme.radius, Math.round(height / 4))
         Row {
             id: tabRow
             anchors.centerIn: parent

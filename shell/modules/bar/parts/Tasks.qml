@@ -32,7 +32,7 @@ Item {
     property bool barInk: false
     property bool pixelBar: false
     readonly property bool pixelTasks: !barInk && pixelBar
-    readonly property bool cozyTask: Theme.plates !== "" && !barInk
+    readonly property bool cozyTask: !Theme.mephisto && !Theme.relic && !Theme.hell && !Theme.zine && !Theme.mosaic && !Serp.on && !barInk && Theme.dark
     readonly property var ws: Niri.activeWorkspace(screenName)
     // the windows of the desktop in front, and the ones minimized on this screen (dimmed, a click
     // brings one back — as Windows' taskbar keeps them); in Desktop every desk's of this screen;
@@ -436,21 +436,40 @@ Item {
                     flat: (Theme.mephisto || Theme.mosaic) && !root.barInk
                     quietChecked: !Theme.mephisto && !Theme.relic && !Theme.hell && !Theme.zine && !Theme.mosaic
                     checked: !!win && win.is_focused
-                    // the theme's socket: pressed in under the window in front
-                    SkinPlate {
-                        visible: root.cozyTask && (!btn.ghost || btn.hovered)
+                    // Classic 16-bit Cartridge / Dock-Slot socket (matches brass-trimmed Start button)
+                    Rectangle {
+                        visible: root.cozyTask
+                        z: -2
+                        anchors.fill: parent
+                        anchors.margins: 1
+                        opacity: btn.ghost && !btn.hovered ? 0.55 : 1.0
+                        color: btn.checked ? Theme.mix(Theme.face, Theme.accent, 0.16) : btn.hovered ? Theme.mix(Theme.face, Theme.accent, 0.09) : Theme.mix(Theme.sunken, "#000000", 0.28)
+                    }
+                    BorderImage {
+                        visible: root.cozyTask
                         z: -1
                         anchors.fill: parent
-                        plate: btn.checked ? "keyOn" : btn.hovered ? "keyHover" : "bay"
+                        opacity: btn.ghost && !btn.hovered ? 0.65 : 1.0
+                        source: visible ? Qt.resolvedUrl("../../../assets/classic/" + (btn.checked ? "task_active.png" : btn.hovered ? "task_hover.png" : "task_idle.png")) : ""
+                        horizontalTileMode: BorderImage.Stretch
+                        verticalTileMode: BorderImage.Stretch
+                        smooth: false
+                        asynchronous: true
+                        border {
+                            left: 6
+                            right: 6
+                            top: 6
+                            bottom: 6
+                        }
                     }
                     // Cozy hardware LED indicator (focused: wide glowing warm-brass bar w/ bright core; open: crisp pip)
                     Rectangle {
-                        visible: !Theme.hell && !Theme.zine && !Theme.mosaic && !root.barInk && !btn.ghost && (!btn.group || root.labels)
+                        visible: !Theme.mephisto && !Theme.relic && !Theme.hell && !Theme.zine && !Theme.mosaic && !root.barInk && !btn.ghost && (!btn.group || root.labels)
                         width: root.vertical ? 2 : (btn.checked ? Math.max(Theme.u * 6, Math.round(btn.width * 0.42)) : Theme.u * 3)
                         height: root.vertical ? (btn.checked ? Math.max(Theme.u * 6, Math.round(btn.height * 0.42)) : Theme.u * 3) : 2
                         x: root.vertical ? 3 : Math.round((btn.width - width) / 2)
                         y: root.vertical ? Math.round((btn.height - height) / 2) : btn.height - 4
-                        color: btn.checked ? (root.cozyTask ? MenuLook.brass : Theme.accent) : Qt.alpha(Theme.textDim, 0.55)
+                        color: btn.checked ? (root.cozyTask ? Theme.mix("#dba03c", Theme.accent, 0.25) : Theme.accent) : Qt.alpha(Theme.textDim, 0.55)
                         Rectangle {
                             visible: btn.checked
                             anchors.centerIn: parent
@@ -475,6 +494,41 @@ Item {
                                 duration: Motion.ms(160)
                                 easing.type: Easing.OutCubic
                             }
+                        }
+                    }
+                    // Noble forged-iron socket for Mephisto task buttons (matches Start button, no loud orange box)
+                    Rectangle {
+                        visible: Theme.mephisto && !root.barInk && !btn.ghost
+                        anchors.fill: parent
+                        anchors.margins: 1
+                        z: -1
+                        color: btn.checked ? "#261b1d" : (btn.hovered ? "#201719" : "#181113")
+                        border.width: 1
+                        border.color: btn.checked ? "#6e4d46" : "#3a2826"
+                    }
+                    // Sleek reliquary underline: gold for focused window, muted bronze for others.
+                    Rectangle {
+                        visible: Theme.relic && !root.barInk && !btn.ghost
+                        width: root.vertical ? Theme.u : Math.max(0, btn.width - Theme.u * 6)
+                        height: root.vertical ? Math.max(0, btn.height - Theme.u * 6) : Theme.u
+                        x: root.vertical ? Theme.u * 2 : Theme.u * 3
+                        y: root.vertical ? Theme.u * 3 : btn.height - Theme.u * 2
+                        color: btn.checked ? Theme.relicGold : Qt.alpha(Theme.relicBronze, 0.7)
+                    }
+                    // Mephisto v5 forged ember underline for focused / open task buttons.
+                    Rectangle {
+                        visible: Theme.mephisto && !root.barInk && !btn.ghost
+                        width: root.vertical ? 2 : Math.max(0, btn.width - 10)
+                        height: root.vertical ? Math.max(0, btn.height - 10) : 2
+                        x: root.vertical ? 3 : 5
+                        y: root.vertical ? 5 : btn.height - 4
+                        color: btn.checked ? "#e86224" : "#6e2918"
+                        Rectangle {
+                            visible: btn.checked
+                            anchors.centerIn: parent
+                            width: root.vertical ? 2 : Math.max(4, Math.round(parent.width * 0.45))
+                            height: root.vertical ? Math.max(4, Math.round(parent.height * 0.45)) : 2
+                            color: "#ffd978"
                         }
                     }
                     DragHandler {

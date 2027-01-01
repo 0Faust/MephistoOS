@@ -166,7 +166,7 @@ Item {
         return run >= 1 ? 13 : 2 + i + Math.max(0, Math.min(1, (width - a) / (b - a))) - (1 - untied) * 2;
     }
 
-    // ---- the lamp (2, 1, 0; by itself it is lit when it gets dark) and the neon sign ----
+    // ---- the lamp (2, 1, 0; by itself it is lit when it gets dark) and the picture's light ----
     readonly property bool dark: sun < 2
     readonly property bool dusk: dark || rain > 0
     property bool begun: false
@@ -381,7 +381,7 @@ Item {
         case "mug":
             return [I18n.t("Кофе", "Coffee"), Awake.manual ? I18n.t("допить: компьютер снова сможет засыпать", "finish it: the computer may sleep again") : I18n.t("горячий: не давать компьютеру засыпать", "a hot one: keep the computer awake")];
         case "neon":
-            return [I18n.t("Неон", "Neon sign"), neon ? I18n.t("выключить", "switch off") : I18n.t("включить", "switch on")];
+            return [I18n.t("Картина с подсветкой", "The lit picture"), neon ? I18n.t("выключить", "switch off") : I18n.t("включить", "switch on")];
         case "photos":
             return [I18n.t("Фотографии", "Photos"), I18n.t("выбрать обои", "pick a wallpaper")];
         case "keys":

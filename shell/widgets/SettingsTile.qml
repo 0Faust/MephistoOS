@@ -152,8 +152,8 @@ Rectangle {
                 "star": "star",
                 "palette": "palette",
                 "image": "image",
-                "taskbar": "layout",
-                "window": "layout",
+                "taskbar": "app-window-mac",
+                "window": "app-window",
                 "layers": "layers",
                 "monitor": "monitor",
                 "speaker": "volume",
@@ -162,11 +162,11 @@ Rectangle {
                 "keyboard": "keyboard",
                 "mouse": "mouse",
                 "battery": "battery",
-                "bolt": "bolt",
+                "bolt": "zap",
                 "chip": "cpu",
                 "gear": "settings",
-                "package": "package",
-                "plug": "plug",
+                "package": "puzzle",
+                "plug": "plug-zap",
                 "moon": "moon",
                 "lock": "lock",
                 "cursor": "mouse",
@@ -177,7 +177,7 @@ Rectangle {
                 "account": "user",
                 "search": "search",
                 "terminal": "terminal",
-                "note": "file"
+                "note": "file-text"
             })[root.icon] || "settings"
         size: Math.max(14, Math.round(root.size * 0.56))
         color: root.active ? Theme.accent : Theme.text

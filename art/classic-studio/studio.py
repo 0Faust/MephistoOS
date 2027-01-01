@@ -362,22 +362,34 @@ def room():
     box(-1.165, .848, .778, .108, .004, .134, TEAL, "poster", bv=0, rx=-.12); 
     ball(-1.185, .842, .875, .014, MUST, "poster", (1, .1, 1)); ball(-1.145, .842, .80, .03, LEAF2, "poster", (1, .05, .8)); ball(-1.185, .841, .795, .03, LEAF, "poster", (1, .05, .7))
 
-    # ----- right wall: neon, poster -----
-    hx, hz, hs = 1.30, .915, .135
-    pts = []
-    for i in range(40):
-        t = 2 * math.pi * i / 40
-        pts.append((hx + hs * 1.05 * (16 * math.sin(t) ** 3) / 17, .955, hz + hs * (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)) / 17))
-    nm = emitm("neonp", "#ff5fa2", 5); q = tube(pts, .0085, nm, "neontube", cyclic=True); q.lightgroup = "neon"
-    for s in (-1, 1):
-        q = tube([(hx + s * .045, .955, hz + .10), (hx + s * .075, .955, hz + .15), (hx + s * .125, .955, hz + .165), (hx + s * .15, .955, hz + .215)], .0075, emitm("neonv", "#b07bff", 5), "neontube"); q.lightgroup = "neon"
-        q = tube([(hx + s * .15, .955, hz + .215), (hx + s * .155, .955, hz + .15), (hx + s * .115, .955, hz + .105)], .0075, mats["neonv"], "neontube"); q.lightgroup = "neon"
-    q = tube([(hx + .0, .955, hz - .135), (hx + .03, .955, hz - .19), (hx + .1, .955, hz - .185), (hx + .15, .955, hz - .13)], .0075, mats["neonv"], "neontube"); q.lightgroup = "neon"
-    q = tube([(hx + .135, .955, hz - .15), (hx + .155, .955, hz - .115), (hx + .178, .955, hz - .14), (hx + .135, .955, hz - .15)], .006, mats["neonv"], "neontube", smooth=False); q.lightgroup = "neon"
-    bx_ = box(hx, .985, hz - .225, .42, .016, .48, mat("back", "#3a2b47", .6), "neon", bv=.01)
-    tube([(hx - .2, .975, hz - .22), (hx - .2, .975, .1)], .004, BLACK, smooth=False)
-    light("AREA", (hx, .93, hz), 1.5, "neon", "#ff5fa8", .3, (math.pi / 2, 0, 0), .3); light("POINT", (hx, .94, hz), .25, "neon", "#c86bff", .08)
-    # socket, and a strip of photos under the sign
+    # ----- right wall: a picture with light behind its frame, photos -----
+    # painting.py's pixels lie on the render's own: PX, PY is its left top corner in the scene's picture
+    import numpy as np
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import painting
+    PX, PY, pw, ph = 552, 18, painting.W, painting.H
+    def at(px, py, y): k = (D + y) / F; return (px - W / 2) * k, y, CH - (py - CY) * k
+    def slab(x0, y0, x1, y1, y, d, m, id_="neon", bv=.0015):      # a box over these pixels, its face at depth y
+        (ax, _, az), (bx, _, bz) = at(x0, y0, y), at(x1, y1, y); return box((ax + bx) / 2, y + d / 2, bz, bx - ax, d, az - bz, m, id_, bv)
+    img = bpy.data.images.new("painting", pw, ph); img.colorspace_settings.name = "sRGB"
+    px = np.ones((ph, pw, 4), np.float32); px[..., :3] = painting.im[::-1].clip(0, 255) / 255; img.pixels.foreach_set(px.ravel()); img.pack()
+    pm = bpy.data.materials.new("painting"); pm.use_nodes = True; nt = pm.node_tree; bs = nt.nodes["Principled BSDF"]
+    tx = nt.nodes.new("ShaderNodeTexImage"); tx.image = img; tx.interpolation = "Closest"
+    nt.links.new(tx.outputs[0], bs.inputs["Base Color"]); nt.links.new(tx.outputs[0], bs.inputs["Emission Color"])
+    bs.inputs["Emission Strength"].default_value = .5; bs.inputs["Roughness"].default_value = .8; bs.inputs["Specular IOR Level"].default_value = .1
+    q = quad([at(PX, PY + ph, .955), at(PX + pw, PY + ph, .955), at(PX + pw, PY, .955), at(PX, PY, .955)], pm, "neon"); q.lightgroup = "neon"
+    uv = q.data.uv_layers.new(name="uv")
+    for i, t in enumerate(((0, 0), (1, 0), (1, 1), (0, 1))): uv.data[i].uv = t
+    gilt, wood_ = mat("gilt", "#c8934a", .35, .6), mat("frame", "#43251c", .45, grain=("#5a3323", (3, 3, 60), 2, .42, .6))
+    for m, o_, i_, y, d in ((gilt, 1, 0, .945, .012), (wood_, 5, 1, .935, .03)):
+        slab(PX - o_, PY - o_, PX + pw + o_, PY - i_, y, d, m); slab(PX - o_, PY + ph + i_, PX + pw + o_, PY + ph + o_, y, d, m)
+        slab(PX - o_, PY - i_, PX - i_, PY + ph + i_, y, d, m); slab(PX + pw + i_, PY - i_, PX + pw + o_, PY + ph + i_, y, d, m)
+    slab(PX - 3, PY - 3, PX + pw + 3, PY + ph + 3, .958, .008, BLACK)
+    # the strip behind it: rose from the top and the left, violet from the right and below
+    for x0, y0, x1, y1, col in ((PX - 2, PY - 2, PX + pw + 2, PY - 1, "#ff5f9e"), (PX - 2, PY, PX - 1, PY + ph, "#ff5f9e"), (PX + pw + 1, PY, PX + pw + 2, PY + ph, "#8f6bff"), (PX - 2, PY + ph + 1, PX + pw + 2, PY + ph + 2, "#a65bff")):
+        q = slab(x0, y0, x1, y1, .972, .006, emitm("led" + col, col, 42), bv=0); q.lightgroup = "neon"; q.visible_camera = False
+    light("AREA", at(PX + pw / 2, PY + ph / 2, .9), .55, "neon", "#ff7fb0", .36, (math.pi / 2, 0, 0), .4)     # what the picture gives the room
+    # socket, and a strip of photos under it
     for i, c in enumerate([TEAL, MUST, PLUM]):
         x_ = 1.16 + i * .13; z_ = .5 + .02 * (i % 2)
         box(x_, .99, z_, .095, .006, .11, CREAM, "poster", bv=.001, ry=[.05, -.04, .03][i]); box(x_, .985, z_ + .026, .078, .004, .072, c, "poster", bv=0, ry=[.05, -.04, .03][i])

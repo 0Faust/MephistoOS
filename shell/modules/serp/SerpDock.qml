@@ -28,7 +28,7 @@ PanelWindow {
     readonly property bool autohide: Serp.dockAutohideOn
     readonly property bool fullscreen: Shell.fullscreenOn(screenName)
     property bool hover: false
-    readonly property bool shown: !fullscreen && (!autohide || hover || menu.visible)
+    readonly property bool shown: items.length > 0 && !fullscreen && (!autohide || hover || menu.visible)
 
     // ---- the apps ----
     readonly property var pins: (Serp.cfg.dockApps && Serp.cfg.dockApps.length ? Serp.cfg.dockApps : Config.bar.taskPinned || [])
@@ -55,7 +55,7 @@ PanelWindow {
                 "id": "|",
                 "pinned": false
             }
-        ] : []).concat(running.map(id => ({
+        ].slice(pins.length ? 0 : 1) : []).concat(running.map(id => ({
                 "id": id,
                 "pinned": false
             })))
@@ -357,23 +357,31 @@ PanelWindow {
                         id: dots
                         visible: !cell.sep && cell.ws.length > 0
                         anchors.horizontalCenter: parent.horizontalCenter
-                        y: win.size + Serp.px(4)
+                        y: win.size + Serp.px(1)
                         spacing: Serp.px(3)
                         readonly property bool focused: cell.ws.some(w => w.is_focused)
+                        Serpent {
+                            visible: dots.focused
+                            width: Serp.px(30)
+                            height: Serp.px(9)
+                            girth: Serp.px(2)
+                            amp: Serp.px(2)
+                            wave: Serp.px(14)
+                            tail: Serp.px(1)
+                            head: width - Serp.px(1)
+                            toneA: Serp.accent2
+                            toneB: Serp.accent
+                            toneC: Serp.accent3
+                        }
                         Repeater {
-                            model: dots.focused && cell.ws.length === 1 ? 1 : Math.min(3, cell.ws.length)
+                            model: dots.focused ? 0 : Math.min(3, cell.ws.length)
                             Rectangle {
                                 required property int index
-                                width: dots.focused && cell.ws.length === 1 ? Serp.px(16) : Serp.px(4)
-                                height: Serp.px(4)
-                                radius: height / 2
-                                color: index === 0 && dots.focused ? Serp.accent : index === 0 ? Serp.subtext0 : Serp.surface2
-                                Behavior on width {
-                                    NumberAnimation {
-                                        duration: Serp.normal
-                                        easing.type: Easing.OutCubic
-                                    }
-                                }
+                                y: Serp.px(2)
+                                width: Serp.px(5)
+                                height: width
+                                radius: width / 2
+                                color: index === 0 ? Serp.subtext0 : Serp.surface2
                             }
                         }
                     }

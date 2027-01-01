@@ -19,6 +19,7 @@ Item {
     required property string screenName
     required property var barWindow
     property bool compact: false
+    readonly property bool barGround: true      // Theme.onBar
     // a taskbar on the left or the right edge (BarLayout.vertical, like Windows 10): one column —
     // Start, the workspaces and the windows from the top, the rest (the centre's widgets
     // without the lyrics, then the right side's) at the bottom
@@ -193,15 +194,15 @@ Item {
         // the middle (they slide there and back); the lyrics then take the room on the left
         readonly property bool centered: Config.bar.taskbarAlign === "center"
 
-        // the theme's recessed bay behind the right-side utility & status icons
+        // Classic dark: recessed 16-bit studio tray bay behind right-side utility & status icons
         // (stops cleanly before the recessed LCD clock and ShowDesktop strip)
         Item {
-            id: trayBay
-            readonly property bool plated: Theme.plates !== "" && !root.hellInk
+            id: classicTrayBay
+            readonly property bool classicDark: !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && !root.hellInk && Theme.dark
             readonly property real padLeft: Theme.u * 2
             readonly property real padRight: Math.min(Theme.u * 2, Math.max(Theme.u, Math.floor(right.gap / 2)))
             readonly property real spanStart: {
-                if (!plated || !right.visible || right.width <= 0)
+                if (!classicDark || !right.visible || right.width <= 0)
                     return -1;
                 let a = Infinity;
                 for (const c of right.children) {
@@ -212,7 +213,7 @@ Item {
                 return a < Infinity ? a : -1;
             }
             readonly property real spanEnd: {
-                if (!plated || !right.visible || right.width <= 0)
+                if (!classicDark || !right.visible || right.width <= 0)
                     return -1;
                 let b = -Infinity;
                 for (const c of right.children) {
@@ -222,16 +223,73 @@ Item {
                 }
                 return b > -Infinity ? b : -1;
             }
-            visible: plated && spanStart >= 0 && spanEnd > spanStart
+            visible: classicDark && spanStart >= 0 && spanEnd > spanStart
             x: Math.round(right.x + spanStart - padLeft)
             anchors.verticalCenter: right.verticalCenter
             width: Math.round((spanEnd - spanStart) + padLeft + padRight)
-            height: root.itemHeight + Theme.u * 2
+            height: root.itemHeight + Theme.u
             z: -1
 
-            SkinPlate {
+            Rectangle {
+                color: Theme.mix(Theme.sunken, "#000000", 0.24)
+                anchors {
+                    fill: parent
+                    margins: 1
+                }
+            }
+            BorderImage {
                 anchors.fill: parent
-                plate: "bay"
+                source: parent.visible ? Qt.resolvedUrl("../../assets/classic/input_frame.png") : ""
+                horizontalTileMode: BorderImage.Stretch
+                verticalTileMode: BorderImage.Stretch
+                smooth: false
+                asynchronous: true
+                border {
+                    left: 4
+                    right: 4
+                    top: 4
+                    bottom: 4
+                }
+            }
+            Rectangle {
+                height: 1
+                color: Qt.rgba(0, 0, 0, 0.32)
+                anchors {
+                    left: parent.left
+                    right: parent.right
+                    top: parent.top
+                    leftMargin: 3
+                    rightMargin: 3
+                    topMargin: 2
+                }
+            }
+        }
+        // Recessed Sanctum obsidian-and-bronze system tray well behind right-side indicators
+        Rectangle {
+            visible: Theme.relic && !root.hellInk && right.visible && right.width > 0
+            x: right.x - Theme.u * 2
+            anchors.verticalCenter: right.verticalCenter
+            width: right.width + Theme.u * 4
+            height: root.itemHeight + Theme.u
+            color: Qt.alpha(Theme.sunken, 0.86)
+            border.width: Theme.u
+            border.color: Qt.alpha(Theme.relicBronze, 0.72)
+            z: -1
+            Rectangle {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.margins: Theme.u
+                height: Theme.u
+                color: Theme.relicDark ? Qt.alpha("#050203", 0.55) : Qt.alpha(Theme.lo, 0.45)
+            }
+            Rectangle {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                anchors.margins: Theme.u
+                height: Theme.u
+                color: Theme.relicDark ? Qt.alpha(Theme.relicGold, 0.16) : Qt.alpha(Theme.hi, 0.7)
             }
         }
         BarSection {

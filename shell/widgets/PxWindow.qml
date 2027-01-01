@@ -1,5 +1,6 @@
 import QtQuick
 import qs.config
+import "MacIcons.js" as MacIcons
 
 // NGO-style window: bevelled frame, gradient title bar, pixel buttons.
 // `hell` (Theme.realm, desktop widgets): the circle's dark frame, a blackletter title, and
@@ -80,7 +81,7 @@ Item {
         id: serpFrame
         visible: root.serpWin && root.bodyColor.a > 0
         aurora: root.active ? 1 : 0.5
-        radius: Theme.mosaic ? Theme.radius : root.compact ? 16 : 20
+        radius: Theme.mosaic ? Theme.radius : root.compact ? 16 : 18
         fill: Theme.mosaic ? root.bodyColor : Qt.rgba(Theme.panel.r, Theme.panel.g, Theme.panel.b, 0.92)
         rim: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, root.active ? 0.16 : 0.10)
         anchors.fill: parent
@@ -276,7 +277,7 @@ Item {
 
             MacIcon {
                 visible: root.serpWin && !Theme.mosaic
-                name: root.icon === "gear" ? "settings" : root.icon
+                name: MacIcons.fromPixel(root.icon) || "app-window"
                 size: root.compact ? 14 : 16
                 color: Theme.accent
                 anchors.verticalCenter: parent.verticalCenter

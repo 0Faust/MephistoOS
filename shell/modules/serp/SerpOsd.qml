@@ -297,27 +297,33 @@ PanelWindow {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
-                height: Serp.px(10)
+                anchors.bottomMargin: Serp.px(4)
+                height: Serp.px(4)
                 radius: height / 2
                 color: Serp.surface1
-                Rectangle {
-                    height: parent.height
-                    radius: height / 2
-                    width: win.meter > 0 ? Math.max(height, parent.width * Math.min(1, win.meter)) : 0
-                    color: win.over ? Serp.red : Serp.accent
-                    SLit {
-                        on: !win.over
-                    }
-                    Behavior on width {
+                // the serpent creeps to the level
+                Serpent {
+                    id: creeper
+                    readonly property real room: Serp.px(4)
+                    x: -room
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width + room * 2
+                    height: Serp.px(20)
+                    visible: win.meter > 0
+                    girth: Serp.px(4)
+                    amp: Serp.px(3)
+                    wave: Serp.px(34)
+                    tail: room
+                    head: room + Math.max(girth * 5, track.width * Math.min(1, win.meter))
+                    toneA: win.over ? Serp.red : Serp.accent2
+                    toneB: win.over ? Serp.red : Serp.accent
+                    toneC: Serp.accent3
+                    glow: 0.5
+                    Behavior on head {
                         enabled: win.visible
                         NumberAnimation {
-                            duration: Serp.quick
+                            duration: Serp.normal
                             easing.type: Easing.OutCubic
-                        }
-                    }
-                    Behavior on color {
-                        ColorAnimation {
-                            duration: Serp.quick
                         }
                     }
                 }

@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Io
 import qs.config
 import qs.services
+import "../config/Glass.js" as GlassColors
 
 // serp skin (after frostpix's pc-kit): the Serpantinum skin of angelOS — Config.settingsUi.skin "serp".
 // Its own chrome (modules/serp: islands bar, dock, panels, settings) over angelOS's own Strip,
@@ -53,7 +54,7 @@ Singleton {
         JsonAdapter {
             id: cfg
             // look
-            property string palette: "wallpaper"     // wallpaper | a preset's id (palettes below)
+            property string palette: "serpent"       // serpent | wallpaper | a preset's id (palettes below)
             property string font: "Adwaita Sans"
             property int radius: 16                  // corners of islands, panels, cards
             property real opacity: 0.8              // of the islands and panels
@@ -91,7 +92,7 @@ Singleton {
     // not in circle-root: Halo there brings half the shell and its helpers up a second time
     readonly property bool haloFloat: awake && !isCircle && Halo.skin === "float"
     readonly property int barGap: haloFloat ? Theme.u * 4 : px(8)
-    readonly property int barPill: haloFloat ? Math.round(16 * Halo.scale) * Theme.u : px(28)
+    readonly property int barPill: haloFloat ? Math.round(16 * Halo.scale) * Theme.u : px(36)
     readonly property int barHeight: barGap + barPill          // the zone the bar keeps
     readonly property bool barVertical: cfg.barPosition === "left" || cfg.barPosition === "right"
     readonly property bool dockAutohideOn: cfg.dockAutohide || Config.bar.autoHide
@@ -151,7 +152,7 @@ Singleton {
     readonly property string font: fontOk(cfg.font) ? cfg.font : Theme.fontMono
     readonly property int textSize: px(13)
     readonly property int smallSize: px(11)
-    readonly property int iconSize: px(16)
+    readonly property int iconSize: px(17)
     function fontOk(f) {
         return !!f && Qt.fontFamilies().indexOf(f) >= 0;
     }
@@ -209,8 +210,14 @@ Singleton {
     // "Обои": the shell's own colours (Theme.glassPalette, out of the wallpaper's accent) laid out
     // in Serpantinum's roles, so the islands and the shared windows are one glass
     readonly property color wallAccent: Theme.accent
+    // the shared windows wear the same colours as the islands
+    Binding {
+        target: Theme
+        property: "glassChoice"
+        value: root.cfg.palette === "serpent" ? "serpent" : root.cfg.palette === "wallpaper" ? null : root.palettes[root.cfg.palette] || null
+    }
     readonly property var wallPalette: ({
-            "name": "Обои",
+            "name": root.cfg.palette === "serpent" ? I18n.t("Змей", "Serpent") : I18n.t("Обои", "Wallpaper"),
             "base": Theme.face, "mantle": Theme.sunken, "crust": Theme.desk,
             "text": Theme.text, "subtext0": Theme.textDim, "subtext1": Theme.mix(Theme.textDim, Theme.text, 0.5),
             "surface0": Theme.mix(Theme.face, Theme.text, 0.065), "surface1": Theme.mix(Theme.face, Theme.text, 0.11), "surface2": Theme.mix(Theme.face, Theme.text, 0.18), "overlay0": Theme.mix(Theme.face, Theme.text, 0.36),
@@ -225,9 +232,18 @@ Singleton {
             "mauve": Theme.hellAccent, "blue": Theme.hellEmber, "red": Theme.hellBlood, "green": Theme.hellGold,
             "yellow": Theme.hellGold, "peach": Theme.hellFlame, "teal": Theme.hellFlame, "pink": Theme.hellEmber
         })
-    readonly property var pal: hell ? hellPalette : cfg.palette === "wallpaper" ? wallPalette : palettes[cfg.palette] || (cfg.palette === "angel" ? angelPalette : wallPalette)
+    readonly property var pal: hell ? hellPalette : cfg.palette === "wallpaper" || cfg.palette === "serpent" ? wallPalette : palettes[cfg.palette] || (cfg.palette === "angel" ? angelPalette : wallPalette)
     function paletteOf(id) {
-        return id === "wallpaper" ? wallPalette : palettes[id] || angelPalette;
+        if (id === "serpent" || id === "wallpaper") {
+            const g = id === "serpent" ? GlassColors.serpent(Theme.dark) : GlassColors.palette(Theme.hex(Qt.color(Theme.schemeFlavor.accent)), Theme.dark);
+            return {
+                "name": id === "serpent" ? I18n.t("Змей", "Serpent") : I18n.t("Обои", "Wallpaper"),
+                "base": g.face, "mantle": g.sunken, "crust": g.desk, "text": g.text, "subtext0": g.textDim, "subtext1": g.textDim,
+                "surface0": g.faceAlt, "surface1": g.faceAlt, "surface2": g.hi, "overlay0": g.hi,
+                "mauve": g.accent, "blue": g.accent2, "red": g.danger, "green": g.ok, "yellow": g.ansi[3], "peach": g.accent3, "teal": g.ansi[6], "pink": g.accent3
+            };
+        }
+        return palettes[id] || angelPalette;
     }
 
     readonly property color base: pal.base
@@ -244,6 +260,7 @@ Singleton {
     readonly property color mauve: pal.mauve
     readonly property color accent: pal.mauve
     readonly property color accent2: pal.blue       // the other end of a lit plate (widgets/GlassPlate)
+    readonly property color accent3: pal.peach     // what the scales turn to
     readonly property color onAccent: pal.on || pal.crust
     readonly property color red: pal.red
     readonly property color green: pal.green

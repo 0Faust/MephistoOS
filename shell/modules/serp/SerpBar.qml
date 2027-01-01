@@ -188,8 +188,8 @@ PanelWindow {
                 onWidthChanged: Shell.notifyStartButton()
 
                 Rectangle {
-                    implicitWidth: startBtn.showWord ? startRow.implicitWidth + Serp.px(16) : Serp.px(26)
-                    implicitHeight: Serp.px(24)
+                    implicitWidth: startBtn.showWord ? startRow.implicitWidth + Serp.px(16) : Serp.px(30)
+                    implicitHeight: Serp.px(28)
                     radius: height / 2
                     color: Qt.alpha(Serp.accent, startBtn.active ? 0.30 : startBtn.hovered ? 0.22 : 0.13)
                     border {
@@ -219,17 +219,29 @@ PanelWindow {
                         id: startRow
                         anchors.centerIn: parent
                         spacing: Serp.px(5)
-                        SIcon {
+                        // the skin's sign: the serpent holding its tail, it turns as the pointer comes
+                        Serpent {
                             anchors.verticalCenter: parent.verticalCenter
-                            name: "layout-grid"
-                            size: Serp.px(14)
-                            color: startBtn.active || startBtn.hovered ? Serp.text : Serp.accent
+                            width: Serp.px(24)
+                            height: width
+                            coil: true
+                            girth: Serp.px(2.6)
+                            toneA: Serp.accent2
+                            toneB: Serp.accent
+                            toneC: Serp.accent3
+                            rotation: startBtn.active ? 180 : startBtn.hovered ? 50 : 0
+                            Behavior on rotation {
+                                NumberAnimation {
+                                    duration: Serp.slow
+                                    easing.type: Easing.OutCubic
+                                }
+                            }
                         }
                         SText {
                             visible: startBtn.showWord
                             anchors.verticalCenter: parent.verticalCenter
                             text: startBtn.startWord
-                            size: 12
+                            size: Serp.px(13)
                             bold: true
                             color: startBtn.active || startBtn.hovered ? Serp.text : Serp.subtext1
                         }
@@ -274,9 +286,9 @@ PanelWindow {
                 id: desks
                 readonly property var list: Niri.workspacesOn(win.screenName)
                 readonly property bool numbers: Serp.cfg.deskStyle === "numbers"
-                readonly property int dot: Serp.px(numbers ? 18 : 9)
-                readonly property int wide: Serp.px(numbers ? 26 : 24)
-                readonly property int sp: Serp.px(numbers ? 4 : 7)
+                readonly property int dot: Serp.px(numbers ? 18 : 8)
+                readonly property int wide: Serp.px(numbers ? 26 : 54)
+                readonly property int sp: Serp.px(numbers ? 4 : 9)
                 readonly property int active: list.findIndex(w => w.is_active)
                 readonly property real rowW: list.length ? list.length * dot + (active >= 0 ? wide - dot : 0) + sp * (list.length - 1) : 0
                 width: list.length ? rowW + Serp.px(12) : 0
@@ -366,8 +378,10 @@ PanelWindow {
                     height: desks.numbers ? Serp.px(18) : desks.dot
                     anchors.verticalCenter: parent.verticalCenter
                     radius: desks.numbers ? Serp.px(6) : height / 2
-                    color: Serp.accent
-                    SLit {}
+                    color: desks.numbers ? Serp.accent : "transparent"
+                    SLit {
+                        on: desks.numbers
+                    }
                     SText {
                         visible: desks.numbers && desks.active >= 0
                         anchors.centerIn: parent
@@ -395,6 +409,9 @@ PanelWindow {
                     }
                     function go(to) {
                         const from = at;
+                        if (from >= 0 && to >= 0 && to !== from)
+                            snake.dir = to > from ? 1 : -1;
+                        flick.restart();
                         if (from < 0 || to < 0 || Math.abs(to - from) <= 1) {
                             // a step: the leading edge first (200 ms), the trailing one after (420 ms)
                             const right = to > from;
@@ -448,6 +465,45 @@ PanelWindow {
                                 to: 1
                                 duration: 160
                             }
+                        }
+                    }
+                }
+                // the serpent lies on the desk you are on and creeps to the next one along its wave
+                // (shaders/serpent: the wave stands still, the body runs along it)
+                Serpent {
+                    id: snake
+                    visible: !desks.numbers && desks.active >= 0
+                    readonly property real reach: Serp.px(4)
+                    x: -reach
+                    width: parent.width + reach * 2
+                    height: parent.height
+                    girth: Serp.px(3.6)
+                    amp: Serp.px(4.2)
+                    wave: Serp.px(27)
+                    tail: ind.l + reach - Serp.px(1)
+                    head: ind.r + reach + Serp.px(1)
+                    toneA: Serp.accent2
+                    toneB: Serp.accent
+                    toneC: Serp.accent3
+                    glow: 0.55
+                    opacity: ind.opacity
+                    // the tongue flicks as it sets off
+                    SequentialAnimation {
+                        id: flick
+                        NumberAnimation {
+                            target: snake
+                            property: "tongue"
+                            to: 1
+                            duration: 140
+                        }
+                        PauseAnimation {
+                            duration: 260
+                        }
+                        NumberAnimation {
+                            target: snake
+                            property: "tongue"
+                            to: 0
+                            duration: 180
                         }
                     }
                 }
@@ -1186,11 +1242,38 @@ PanelWindow {
             SButton {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: Power.hasBattery && Config.power.showBattery
-                SText {
-                    text: Power.percent + "%"
-                    size: Serp.px(11)
-                    bold: true
-                    color: Power.discharging && Power.percent <= Config.power.lowAt ? Serp.red : Power.charging ? Serp.green : Serp.text
+                Row {
+                    spacing: Serp.px(5)
+                    Item {
+                        width: Serp.px(22)
+                        height: width
+                        anchors.verticalCenter: parent.verticalCenter
+                        Serpent {
+                            readonly property bool low: Power.discharging && Power.percent <= Config.power.lowAt
+                            anchors.fill: parent
+                            coil: true
+                            girth: Serp.px(2.3)
+                            value: Power.percent / 100
+                            toneA: low ? Serp.red : Serp.accent2
+                            toneB: low ? Serp.red : Serp.accent
+                            toneC: Serp.accent3
+                        }
+                        SIcon {
+                            visible: Power.charging
+                            anchors.centerIn: parent
+                            name: "zap"
+                            size: Serp.px(9)
+                            color: Serp.yellow
+                            filled: true
+                        }
+                    }
+                    SText {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: Power.percent + "%"
+                        size: Serp.px(12)
+                        bold: true
+                        color: Power.discharging && Power.percent <= Config.power.lowAt ? Serp.red : Serp.text
+                    }
                 }
                 onClicked: Serp.togglePanel("quick", win.screenName)
             }

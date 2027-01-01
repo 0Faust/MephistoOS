@@ -10,7 +10,7 @@ PxIcon {
     property string tip: I18n.t("Новое", "New")
     // a small five-point star (a plus-like sparkle read as "+" this small)
     name: "star"
-    bitmap: Theme.mosaic ? null : ["...o...", "..ooo..", "ooowooo", ".ooooo.", "..ooo..", ".oo.oo.", ".o...o."]
+    bitmap: Theme.smooth ? null : ["...o...", "..ooo..", "ooowooo", ".ooooo.", "..ooo..", ".oo.oo.", ".o...o."]
     pixel: Math.max(1, Math.round(Theme.u * 0.75))
     ink: Theme.accent
     fill: Theme.accent

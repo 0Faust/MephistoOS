@@ -12,6 +12,7 @@ Image {
     readonly property bool p5: settingsSkin === "p5"
     readonly property string settingsSkin: Theme.settingsSkinFor(root.parent)
 
+    readonly property bool onBar: Theme.iconArt !== "" && Theme.onBar(root.parent)
     property string name: "heart"
     property var bitmap: null   // optional custom rows, overrides `name`
     property int pixel: Theme.u
@@ -66,7 +67,7 @@ Image {
     // the pixel one's box or a little over it. Art of a caller's own (a bitmap, colours, an
     // outline) and boxes too small to paint in stay pixel ones
     readonly property var painted: {
-        if (!Theme.iconArt || p5 || hollow || (bitmap && bitmap.length) || Object.keys(palette || {}).length || !Painted.names[name])
+        if (!Theme.iconArt || onBar || p5 || hollow || (bitmap && bitmap.length) || Object.keys(palette || {}).length || !Painted.names[name])
             return null;
         const own = Icons.size(name);
         const cells = Math.max(own.width, own.height);

@@ -4,19 +4,20 @@
 // Serpantinum's colours: deep glass of the wallpaper's hue and two lights in it, the accent and a
 // neighbour further round the wheel. Every text and accent is moved until it reads (4.6:1).
 
-function palette(accent, night) {
+// `own`: {ground, second, third} hues and {tint} when they aren't taken from the accent
+function palette(accent, night, own) {
     const [h, rawS, rawL] = Tone._hsl(/^#[0-9a-f]{6}$/i.test(accent) ? accent : "#a78bfa");
     const s = rawL < 0.06 || rawL > 0.96 ? 0 : rawS;
     const grey = s < 0.08;
-    const tint = grey ? 0.06 : night ? 0.34 : 0.46;
+    const tint = own ? (night ? own.tint : 0.46) : grey ? 0.06 : night ? 0.34 : 0.46;
     const vivid = grey ? 0.10 : Math.max(0.62, Math.min(0.92, s + 0.12));
     // the ground leans to the night sky: a third of the way from the accent's hue to violet
     const lean = h + (((262 - h + 540) % 360) - 180) * 0.36;
-    const ground = grey ? 262 : (lean + 360) % 360;
+    const ground = own ? own.ground : grey ? 262 : (lean + 360) % 360;
     const at = (l, k) => Tone._hex(ground, tint * (k || 1), l);
     // towards violet and blue from the cold side, towards rose from the warm one: never into mud
-    const second = (h + (h >= 150 && h < 300 ? 52 : h >= 300 || h < 20 ? 318 : h < 75 ? 325 : 60)) % 360;
-    const third = (h + 320) % 360;
+    const second = own ? own.second : (h + (h >= 150 && h < 300 ? 52 : h >= 300 || h < 20 ? 318 : h < 75 ? 325 : 60)) % 360;
+    const third = own ? own.third : (h + 320) % 360;
     const p = night ? {
         desk: at(0.065), face: at(0.115), faceAlt: at(0.175, 0.9), sunken: at(0.075),
         hi: at(0.32), lo: at(0.05), edge: at(0.27, 0.8), shadow: "#000000",
@@ -43,4 +44,21 @@ function palette(accent, night) {
     p.ansi = [night ? at(0.22) : p.text, a(352, 0.85), a(146, 0.5), a(42, 0.8), a(216, 0.8), a(286, 0.6), a(188, 0.6), night ? at(0.86) : at(0.45),
         p.textDim, a(356, 0.95), a(146, 0.65), a(42, 0.95), a(216, 0.95), a(286, 0.75), a(188, 0.75), p.text];
     return p;
+}
+
+// Serpantinum's own colours, whatever the wallpaper: an emerald serpent, sea blue along its back,
+// violet where its scales turn, on the dark of a pine wood
+function serpent(night) {
+    return palette("#3de8a0", night, {ground: 172, second: 196, third: 268, tint: 0.42});
+}
+
+// a preset of the skin (modules/serp/data/palettes.json) as the shell's colours
+function preset(p) {
+    const own = palette(p.mauve, true);
+    return Object.assign(own, {
+        desk: p.crust, face: p.base, faceAlt: p.surface0, sunken: p.mantle, hi: p.surface2, lo: p.crust, edge: p.surface2,
+        title1: p.surface0, title2: p.surface0, text: p.text, titleText: p.text, textDim: p.subtext0,
+        accent: p.mauve, accent2: p.blue, accent3: p.peach, danger: p.red, ok: p.green,
+        selectText: Tone.contrast(p.crust, p.mauve) >= Tone.contrast("#ffffff", p.mauve) ? p.crust : "#ffffff"
+    });
 }

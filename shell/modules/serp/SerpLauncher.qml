@@ -454,13 +454,16 @@ Item {
         tintAmount: Math.max(Serp.cfg.glassTint, 0.75)  // text-heavy, over windows: must read
         frost: 6
         // flat: niri blurs nothing under Start's Spotlight-like looks, so a plate that reads
-        Rectangle {
+        GlassPlate {
             visible: !card.glass
             anchors.fill: parent
             radius: card.radius
-            color: Serp.solid
-            border.width: 1
-            border.color: Qt.tint(Serp.base, Qt.alpha(Serp.text, 0.12))  // opaque: blur noise showed through the clear line
+            fill: Serp.solid
+            rim: Qt.tint(Serp.base, Qt.alpha(Serp.text, 0.16))  // opaque: blur noise showed through the clear line
+            toneA: Serp.accent
+            toneB: Serp.accent2
+            toneC: Serp.accent3
+            aurora: 1
         }
         MouseArea {
             anchors.fill: parent
