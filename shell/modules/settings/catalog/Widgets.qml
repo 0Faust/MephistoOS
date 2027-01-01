@@ -146,6 +146,7 @@ CatPage {
                 : I18n.t("Появятся, когда зайдёшь в голосовой канал", "They come when you join a voice channel")
             CatBox {
                 Row {
+                    anchors.right: Theme.mosaic ? parent.right : undefined
                     spacing: Theme.u * 3
                     PxButton {
                         visible: Config.discord.crew && DiscordVoice.state === "auth"

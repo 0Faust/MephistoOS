@@ -63,6 +63,19 @@ Singleton {
         Qt.callLater(sync);
     }
     property var catalog: []
+    // the catalog speaks English (scripts/cursors.py); a custom set keeps its own words
+    readonly property var aboutRu: ({
+            "angelos": "пиксельные курсоры в цветах MephistoOS",
+            "glitter": "MephistoOS Pixel с мерцающими блёстками",
+            "mephisto": "кованое железо и угли, 8 бит",
+            "pixel-amethyst": "сиреневый 8-битный набор",
+            "pixel-golden": "тёплый ретро-набор",
+            "pink-hearts": "розовые курсоры с сердечками",
+            "modern-xp": "курсоры Windows XP, точь-в-точь, крупные размеры есть",
+            "macos": "чёрная стрелка и руки, как в macOS, крупные размеры есть",
+            "windows": "белая стрелка и руки, как в Windows, крупные размеры есть",
+            "pixel-linux": "чёрно-белый пиксельный набор с черепом"
+        })
     readonly property var heavenly: catalog.filter(c => c.realm !== "hell" && !c.hidden)
     // the hell themes one can pick: the six and the circles' own (not their mood variations)
     readonly property var hellish: catalog.filter(c => c.realm === "hell" && !c.hidden)

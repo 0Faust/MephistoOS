@@ -102,7 +102,8 @@ CatPage {
         onExited: page.refreshGlobalShortcuts()
     }
     // modifier buttons + "press a key" field; emits the combination
-    component Recorder: Row {
+    component Recorder: Flow {
+        width: parent ? parent.width : implicitWidth
         id: rec
         property var mods: ({
                 "mod": true,
@@ -147,7 +148,8 @@ CatPage {
         }
         PxText {
             text: "+"
-            anchors.verticalCenter: parent.verticalCenter
+            height: catcher.height
+            verticalAlignment: Text.AlignVCenter
         }
         // focus it and press the key; modifiers held at the same time are taken too
         Item {
@@ -524,7 +526,7 @@ CatPage {
 
                         PxText {
                             visible: entry.newSection && entry.modelData.section !== ""
-                            text: "✧ " + entry.modelData.section
+                            text: "✧ " + Keybinds.sectionName(entry.modelData.section)
                             kind: "tiny"
                             dim: true
                             topPadding: Theme.u * 3

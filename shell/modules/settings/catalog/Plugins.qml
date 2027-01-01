@@ -169,7 +169,7 @@ CatPage {
                         onClicked: CommunityPlugins.updateAll()
                     }
                     PxButton {
-                        compact: true
+                        compact: !Theme.mosaic
                         icon: "external"
                         text: I18n.t("Опубликовать плагин", "Publish a plugin")
                         onClicked: Quickshell.execDetached(["xdg-open", "https://github.com/0Faust/MephistoOS"])
@@ -283,6 +283,7 @@ CatPage {
                                     id: pxIcon
                                     name: card.modelData.icon || "plug"
                                     pixel: Theme.u * 2
+                                    lineBox: Theme.mosaic ? Theme.u * 13 : 0
                                 }
                             }
                             Column {

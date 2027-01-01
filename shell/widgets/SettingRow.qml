@@ -19,11 +19,28 @@ Item {
     readonly property bool fluent: Theme.fluentFor(root.parent)
     property bool stackControls: false
     property bool pixelLayout: false
-    readonly property bool stacked: stackControls && width < Theme.fit(pixelLayout ? 220 : 160)
+    // Mosaic: a switch on its own stands at the row's right edge, the words take the rest (its width; 0 = a column)
+    property real tailWidth: Theme.mosaic ? loneSwitch(slot, 0) : 0
+    function loneSwitch(item, depth) {
+        const kids = item.children;
+        let seen = null;
+        for (let i = 0; i < kids.length; i++) {
+            const k = kids[i];
+            // a Repeater has no look of its own; what is hidden by a property of its own has no size either
+            if (k.bareSwitch === undefined && k.implicitWidth === 0 && k.children.length === 0)
+                continue;
+            if (seen)
+                return 0;
+            seen = k;
+        }
+        return !seen ? 0 : seen.bareSwitch === true ? seen.implicitWidth : seen.bareSwitch === undefined && depth < 4 ? loneSwitch(seen, depth + 1) : 0;
+    }
+    readonly property bool tailed: Theme.mosaic && tailWidth > 0
+    readonly property bool stacked: !tailed && stackControls && width < Theme.fit(pixelLayout ? 220 : 160)
     readonly property int stackedPadding: pixelLayout ? Theme.u * 3 : Theme.gap / 2
     readonly property int stackedGap: pixelLayout ? Theme.u * 3 : Theme.gap
     readonly property int rightInset: 0
-    property int labelWidth: stacked ? width - labels.x - rightInset : Math.min(Theme.u * 120, width * 0.45)
+    property int labelWidth: tailed ? Math.max(0, width - tailWidth - Theme.u * 7) : stacked ? width - labels.x - rightInset : Math.min(Theme.u * 120, width * 0.45)
     default property alias control: slot.data
     property string preview: ""
     property string previewVariant: ""

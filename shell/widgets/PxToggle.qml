@@ -66,6 +66,8 @@ Item {
     }
 
     readonly property string shownText: text
+    // a bare switch: a row of Mosaic stands it at its right edge (SettingRow.loneSwitch)
+    readonly property bool bareSwitch: text === ""
     implicitWidth: track.width + (label.visible ? label.implicitWidth + Theme.u * 5 : 0)
     implicitHeight: Math.max(track.height, label.implicitHeight)
     width: Math.max(track.width, Math.min(implicitWidth, room))

@@ -10,6 +10,7 @@ Item {
 
     property var plugin: null
     readonly property bool fits: Plugins.supportsCurrent(plugin)
+    visible: !Theme.mosaic || !fits || Plugins.themeKind(plugin) !== "both"
     readonly property color tint: fits ? Theme.accent : Theme.danger
 
     implicitWidth: label.implicitWidth + Theme.u * 6
@@ -17,7 +18,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        radius: 0
+        radius: Theme.mosaic ? Theme.u * 2 : 0
         color: Qt.alpha(root.tint, 0.12)
         border.width: Math.max(1, Theme.u / 2)
         border.color: root.tint

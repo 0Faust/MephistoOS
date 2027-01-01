@@ -412,7 +412,7 @@ CatPage {
                     value: "timer"
                 },
                 {
-                    label: I18n.t("Таймер и уведомления (со звуком)", "A timer's end and notifications (with sound)"),
+                    label: I18n.t("Таймер и уведомления", "Timer and notifications"),
                     value: "notify"
                 }
             ]

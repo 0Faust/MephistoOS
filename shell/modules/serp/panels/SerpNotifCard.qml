@@ -86,7 +86,7 @@ Rectangle {
                 width: parent.width
                 SText {
                     Layout.fillWidth: true
-                    text: card.modelData.appName || "angelOS"
+                    text: card.modelData.appName || "MephistoOS"
                     size: Serp.px(10)
                     dim: true
                 }

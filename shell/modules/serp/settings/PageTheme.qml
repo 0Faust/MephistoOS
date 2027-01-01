@@ -122,7 +122,7 @@ SPage {
         rowKey: "blur"
         icon: "wind"
         title: "Размытие"
-        desc: "Стекло под панелями (если размытие включено в angelOS)"
+        desc: "Стекло под панелями (если размытие включено в MephistoOS)"
         STog {
             checked: Serp.cfg.blur
             onToggled: on => Serp.cfg.blur = on

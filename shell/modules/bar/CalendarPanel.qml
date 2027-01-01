@@ -247,6 +247,8 @@ BarPopup {
                 kind: "title"
                 color: Theme.relic ? Theme.relicGold : Theme.text
                 text: I18n.t("Уведомления", "Notifications")
+                fontSizeMode: Theme.mephisto ? Text.HorizontalFit : Text.FixedSize
+                minimumPixelSize: Theme.sizeBody
                 elide: Text.ElideRight
                 width: Math.max(0, parent.width - grpToggle.width - dnd.width - clear.width - Theme.u * 6)
             }

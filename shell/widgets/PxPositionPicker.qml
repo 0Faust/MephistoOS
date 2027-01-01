@@ -81,12 +81,13 @@ Column {
 
                         // the "toast" block, hugging the edge it belongs to
                         Rectangle {
+                            radius: Theme.mosaic ? Theme.u * 1.5 : 0
                             width: Theme.u * 14
                             height: Theme.u * 6
                             x: cell.index % 3 === 0 ? Theme.u : cell.index % 3 === 2 ? parent.width - width - Theme.u : (parent.width - width) / 2
                             y: cell.index < 3 ? Theme.u : cell.index >= 6 ? parent.height - height - Theme.u : (parent.height - height) / 2
-                            color: cell.on ? Theme.accent : m.containsMouse && cell.ok ? Theme.mix(Theme.face, Theme.accent, 0.5) : "transparent"
-                            border.width: Math.max(1, Theme.u / 2)
+                            color: cell.on ? Theme.accent : m.containsMouse && cell.ok ? Theme.mix(Theme.face, Theme.accent, 0.5) : Theme.mosaic && cell.ok ? Qt.alpha(Theme.text, 0.14) : "transparent"
+                            border.width: Theme.mosaic ? 0 : Math.max(1, Theme.u / 2)
                             border.color: cell.ok ? (cell.on ? Theme.edge : Theme.textDim) : "transparent"
                         }
                         MouseArea {
@@ -110,14 +111,16 @@ Column {
             y: screen.height
             width: Theme.u * 10
             height: Theme.u * 4
-            color: Theme.lo
+            color: Theme.mosaic ? Qt.alpha(Theme.text, 0.2) : Theme.lo
+            radius: Theme.mosaic ? Theme.u : 0
         }
         Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             y: screen.height + Theme.u * 4
             width: Theme.u * 26
             height: Theme.u * 3
-            color: Theme.lo
+            color: Theme.mosaic ? Qt.alpha(Theme.text, 0.2) : Theme.lo
+            radius: Theme.mosaic ? Theme.u : 0
         }
     }
 

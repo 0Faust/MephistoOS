@@ -98,7 +98,7 @@ CatPage {
                             },
                             {
                                 "id": "star",
-                                "label": I18n.t("Звезда ✦", "Star ✦")
+                                "label": Theme.mosaic ? I18n.t("Звезда", "Star") : I18n.t("Звезда ✦", "Star ✦")
                             },
                             {
                                 "id": "cd",
@@ -110,7 +110,7 @@ CatPage {
                             required property var modelData
                             readonly property bool current: (Config.workspaces.sprite || "heart") === modelData.id
                             width: Theme.u * 34
-                            height: Theme.u * 28
+                            height: Theme.u * (Theme.mosaic ? 33 : 28)
                             sunken: current
                             color: current ? Theme.mix(Theme.toneFor("face", parent), Theme.accent, 0.3) : spriteMouse.containsMouse ? Theme.mix(Theme.toneFor("face", parent), Theme.accent, 0.1) : Theme.toneFor("face", parent)
                             WsSprite {
@@ -390,8 +390,11 @@ CatPage {
                     }
                     PxText {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: WorkspaceAnim.log
+                        // «Saved · …» is no news: only what went wrong
+                        text: /^(Saved|No changes)/.test(WorkspaceAnim.log) ? "" : WorkspaceAnim.log
                         visible: text !== ""
+                        width: Math.min(implicitWidth, Theme.u * 90)
+                        wrapMode: Text.Wrap
                         color: Theme.danger
                     }
                 }

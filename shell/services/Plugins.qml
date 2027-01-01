@@ -89,7 +89,7 @@ Singleton {
     }
     function themeLabel(p) {
         const k = themeKind(p);
-        return k === "both" ? I18n.t("обе темы", "both themes") : k === "relic" ? "Relic" : I18n.t("Классика", "Classic");
+        return k === "both" ? I18n.t("все темы", "all themes") : k === "relic" ? "Relic" : I18n.t("Классика", "Classic");
     }
     // the look on now (services/Skin)
     readonly property string currentTheme: Skin.settingsSkin === "relic" ? "relic" : "classic"

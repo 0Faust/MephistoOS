@@ -213,7 +213,7 @@ Singleton {
         const l = (tree.legacy || {})[id];
         if (l)
             return {
-                "page": l.page,
+                "page": typeof l === "string" ? l : l.page,
                 "to": l.to || ""
             };
         // a page file's id whose groups went to one page

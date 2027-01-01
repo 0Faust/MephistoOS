@@ -42,7 +42,7 @@ def main() -> int:
             })
 
     print(json.dumps({
-        "svcs": "  ·  ".join(f"{k}: {'ON' if v else 'SLEEP'}" for k, v in svcs),
+        "svcs": "  ·  ".join(f"{k}: {'✓' if v else '—'}" for k, v in svcs),
         "scx": scx_ops or f"sched_ext: {scx_state}",
         "procs": procs,
     }))

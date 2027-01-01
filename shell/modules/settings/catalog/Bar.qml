@@ -768,7 +768,7 @@ CatPage {
                         PxButton {
                             id: logoCard
                             required property var modelData
-                            width: Math.max(preview.implicitWidth, caption.implicitWidth) + Theme.u * 12
+                            width: Math.min(parent.width, Math.max(preview.implicitWidth, caption.implicitWidth) + Theme.u * (Theme.mosaic ? 8 : 12))
                             height: preview.implicitHeight + caption.implicitHeight + Theme.u * 14
                             checked: Config.bar.logoStyle === modelData.value
                             onClicked: Config.bar.logoStyle = modelData.value
@@ -776,6 +776,8 @@ CatPage {
                                 id: preview
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 y: Theme.u * 5
+                                // a narrow card: the whole word, smaller
+                                scale: Math.min(1, (logoCard.width - Theme.u * 6) / Math.max(1, implicitWidth))
                                 variant: logoCard.modelData.value
                             }
                             PxText {

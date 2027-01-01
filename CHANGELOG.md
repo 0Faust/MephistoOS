@@ -24,6 +24,9 @@ All notable changes to MephistoOS are documented in this file.
 - **English README** (`README.en.md`) with language switcher in `README.md`.
 
 ### Changed
+- Settings, Mosaic: a switch stands at its row's right edge, headings and fold rows match the theme, no buttons or logos hang out of their cards (the logo cards in every theme). The key sheet and Settings → Keyboard name every action and section in words, with arrows for the arrow keys. «Saved · /path…», process and uptime words are in Russian.
+- Theme studio lists the Mephisto skin; the format ring has a solid plate in Mosaic; the lock's battery sign is visible in the light mode; the screensaver says MephistoOS.
+- The task manager's window rule (Settings → Care: size, place, floating) is now really written to Umbriel's config.
 - Mosaic: the tray's panel shows the folded widgets as equal named tiles; the battery and the equalizer have new panels; the overview stands on the wallpaper with packed window cards and a normal search; the speed test has a smooth gauge; icons of one size on the bar, in the session menu and in the modes window.
 - Smoother windows: the settings, the wallpaper picker and the key sheet stay ready for a while after closing, so they reopen without the hitch, and the picker and the settings close without one. The settings open with a shorter pause: their search index is built when a search starts.
 - App Sleep (`windows.sleepUnseen`, Settings → Windows → Background activity) works on Umbriel and is off until turned on.

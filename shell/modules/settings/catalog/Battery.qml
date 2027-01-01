@@ -37,8 +37,15 @@ CatPage {
                                 fill: parent
                                 margins: Theme.u * 2
                             }
+                            Rectangle {
+                                visible: Theme.mosaic
+                                width: Math.max(height, parent.width * Power.percent / 100)
+                                height: parent.height
+                                radius: Theme.u * 2
+                                color: Power.discharging && Power.percent <= Config.power.lowAt ? Theme.danger : Power.plugged ? Theme.ok : Theme.accent
+                            }
                             Repeater {
-                                model: 10
+                                model: Theme.mosaic ? 0 : 10
                                 Rectangle {
                                     required property int index
                                     readonly property bool lit: Power.percent >= (index + 1) * 10 - 5

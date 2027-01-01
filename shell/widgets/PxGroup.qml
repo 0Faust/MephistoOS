@@ -317,6 +317,7 @@ Item {
             name: root.icon || "sparkle"
             anchors.verticalCenter: parent.verticalCenter
             pixel: root.classic || root.angel ? Math.max(1, Theme.u - 1) : Theme.u
+            lineBox: Theme.mosaic ? Theme.u * 8 : 0
             ink: root.p5 ? Theme.p5AccentInk : Theme.toneOf(root.settingsSkin, "textDim")
         }
         PxText {
@@ -350,6 +351,6 @@ Item {
         x: root.bare ? 0 : root.angel ? root.cardPadding : Theme.pad
         y: root.bare ? 0 : root.fluent ? head.y + head.height + Theme.u * (Theme.relic && head.visible ? 4 : root.pixelLayout ? 3 : 2) : card.y + Theme.pad
         width: root.bare ? root.width : root.width - (root.angel ? root.cardPadding * 2 : Theme.pad * 2)
-        spacing: root.angel ? 0 : root.spacing
+        spacing: root.angel ? (Theme.mosaic && !root.bare ? Theme.u * 2 : 0) : root.spacing
     }
 }

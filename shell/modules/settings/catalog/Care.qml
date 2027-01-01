@@ -206,6 +206,8 @@ CatPage {
                     hint: I18n.t(modelData.hintRu, modelData.hintEn)
                     CatBox {
                         Row {
+                            // Mosaic: the switches stand in one line at the right edge
+                            anchors.right: Theme.mosaic ? parent.right : undefined
                             spacing: Theme.u * 3
                             PxText {
                                 anchors.verticalCenter: parent.verticalCenter

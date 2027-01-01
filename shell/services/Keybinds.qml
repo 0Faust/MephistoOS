@@ -110,9 +110,29 @@ Singleton {
         return (m.mod ? "Mod+" : "") + (m.ctrl ? "Ctrl+" : "") + (m.alt ? "Alt+" : "") + (m.shift ? "Shift+" : "") + key;
     }
     // "Mod+Shift+T" as chips-friendly text
+    readonly property var keyGlyphs: ({
+            "left": "←",
+            "right": "→",
+            "up": "↑",
+            "down": "↓",
+            "slash": "/",
+            "grave": "`",
+            "equal": "=",
+            "minus": "−",
+            "comma": ",",
+            "period": ".",
+            "bracketleft": "[",
+            "bracketright": "]",
+            "return": "Enter",
+            "kp_enter": "Num Enter",
+            "print": "Print Screen"
+        })
     function pretty(key) {
-        return String(key || "").split("+").map(p => {
+        // "submap[resize],h": the mode is named by its section, the key is what is pressed
+        return String(key || "").replace(/^submap\[[^\]]*\],/, "").split("+").map(p => {
             const l = p.toLowerCase();
+            if (keyGlyphs[l])
+                return keyGlyphs[l];
             return l === "mod" || l === "super" || l === "win" ? "Win" : l === "ctrl" || l === "control" ? "Ctrl" : l === "shift" ? "Shift" : l === "alt" ? "Alt" : p.replace(/^XF86Audio/, "♪ ").replace(/^XF86MonBrightness/, "☀ ").replace(/^WheelScroll/, I18n.t("Колесо ", "Wheel ")).replace("ESCAPE", "Esc").replace("Escape", "Esc");
         }).join(" + ");
     }
@@ -179,13 +199,16 @@ Singleton {
             "workspace-focus-last": I18n.t("Прошлый рабочий стол", "Previous workspace"),
             "workspace-next": I18n.t("Следующий рабочий стол", "Next workspace"),
             "workspace-previous": I18n.t("Предыдущий рабочий стол", "Previous workspace"),
-            "workspace-set-layout": I18n.t("Раскладка окон (scrolling/dwindle/master/stacking)", "Workspace layout (scrolling/dwindle/master/stacking)"),
+            "workspace-set-layout": I18n.t("Сменить раскладку окон", "Next window layout"),
             "workspace-toggle-show-desktop": I18n.t("Показать рабочий стол", "Show desktop"),
             "layout-toggle-split": I18n.t("Разделить / объединить окно", "Toggle split"),
             "overview-toggle": I18n.t("Обзор", "Overview"),
             "scratchpad-toggle": I18n.t("Показать/скрыть scratchpad", "Toggle scratchpad"),
             "shortcuts-inhibit-toggle": I18n.t("Вернуть хоткеи у игры/окна", "Toggle shortcut inhibit"),
             "session-quit": I18n.t("Выйти из сессии", "Quit session"),
+            "scratchpad-window-cycle": I18n.t("Следующее окно scratchpad", "Next scratchpad window"),
+            "effect-border-cycle": I18n.t("Сменить эффект рамок", "Next border effect"),
+            "effect-screen-cycle": I18n.t("Сменить эффект экрана", "Next screen effect"),
             "zoom-in": I18n.t("Приблизить", "Zoom in"),
             "zoom-out": I18n.t("Отдалить", "Zoom out"),
             "zoom-reset": I18n.t("Сбросить масштаб", "Reset zoom"),
@@ -451,6 +474,37 @@ Singleton {
             out.push(m[1] !== undefined ? m[1].replace(/\\(.)/g, "$1") : m[2]);
         return out;
     }
+    // the calls and scripts a key can run that are not in the list above: their names
+    readonly property var callNames: ({
+            "notes": I18n.t("Заметки", "Notes"),
+            "projects": I18n.t("Проекты и рабочие столы", "Projects & workspaces"),
+            "settings wallpaper": I18n.t("Настройки обоев", "Wallpaper settings"),
+            "themestudio": I18n.t("Студия тем", "Theme studio"),
+            "brightness up": I18n.t("Яркость выше", "Brightness up"),
+            "brightness down": I18n.t("Яркость ниже", "Brightness down"),
+            "media pause": I18n.t("Музыка: пауза", "Media: pause")
+        })
+    readonly property var scriptNames: [[/get default-web-browser/, I18n.t("Браузер по умолчанию", "Default browser")], [/^xdg-open\s+"?\$HOME"?$/, I18n.t("Домашняя папка", "Home folder")], [/voxtype-smart\.sh/, I18n.t("Диктовка голосом", "Voice typing")], [/mephisto-ocr\.sh/, I18n.t("Скопировать текст с экрана", "Copy text from the screen")], [/mephisto-translate\.py"?\s+--ocr/, I18n.t("Перевести текст с экрана", "Translate text on the screen")], [/mephisto-translate\.py/, I18n.t("Перевести выделенное", "Translate the selection")], [/mephisto-qr\.py"?\s+scan/, I18n.t("Считать QR-код с экрана", "Read a QR code on the screen")], [/mephisto-record-region\.sh/, I18n.t("Записать область экрана", "Record a region")], [/mephisto"?\s+privacy\s+toggle/, I18n.t("Режим приватности", "Privacy mode")], [/mephisto"?\s+restart/, I18n.t("Перезапустить оболочку", "Restart the shell")]]
+    // the headings the stock profile writes (in English) over its groups of keys
+    readonly property var sectionNames: [[/^Alt\+Tab/, I18n.t("Переключение окон и обзор", "Alt+Tab & overview")], [/^Applications/, I18n.t("Программы", "Applications")], [/Shell Overlays/i, I18n.t("Окна оболочки", "Shell windows")], [/^Screenshots/, I18n.t("Снимки экрана", "Screenshots")], [/^Session/, I18n.t("Сеанс", "Session")], [/^Window Focus/, I18n.t("Фокус и перемещение окон", "Window focus & movement")], [/^Monitors/, I18n.t("Мониторы", "Monitors")], [/^Layout, Sizing/, I18n.t("Раскладка и размеры окон", "Layout & sizing")], [/^Resize Submap/, I18n.t("Режим размера (Win + Alt + M)", "Resize mode (Win + Alt + M)")], [/^Workspaces/, I18n.t("Рабочие столы", "Workspaces")], [/^Media/, I18n.t("Музыка, звук и яркость", "Media, volume & brightness")], [/GPU Effect/, I18n.t("Эффекты экрана", "Screen effects")], [/мои хоткеи|my hotkeys/i, I18n.t("Мои сочетания", "My shortcuts")]]
+    function sectionName(s) {
+        const raw = String(s || "");
+        const known = sectionNames.find(x => x[0].test(raw));
+        return known ? known[1] : raw.replace(/\s*\(.*\)\s*$/, "").replace(/^MephistoOS:\s*/, "MephistoOS · ");
+    }
+    // what follows an action's name, as a person would say it
+    function argText(name, rest) {
+        if (/-extent$/.test(name) && rest.length === 1 && isFinite(Number(rest[0])))
+            return " " + (Number(rest[0]) < 0 ? "−" : "+") + Math.round(Math.abs(Number(rest[0])) * 100) + " %";
+        if (name === "submap")
+            return rest[0] === "reset" ? I18n.t(": выйти", ": leave") : rest[0] === "resize" ? I18n.t(": размер окна", ": window size") : ": " + rest.join(" ");
+        if (/^effect-/.test(name) || name === "session-quit" || name === "workspace-set-layout")
+            return "";
+        if (/scratchpad/.test(name) && rest[0] === "main")
+            return "";
+        const shown = rest.filter(x => !x.startsWith("--"));
+        return shown.length ? " " + shown.join(" ") : "";
+    }
     // {label, detail, icon, appId}
     function describe(b) {
         const a = args(b.action);
@@ -462,12 +516,20 @@ Singleton {
                 const call = (m[1] + m[2]).trim();
                 const known = mephistoActions.find(x => x.call === call || x.call === call + ' ""' || (!x.call.includes(" ") && x.call === m[1]));
                 return {
-                    "label": known ? known.label : (b.title || call).replace(/^MephistoOS:\s*/, ""),
+                    "label": known ? known.label : (b.title || callNames[call] || call).replace(/^MephistoOS:\s*/, ""),
                     "detail": "MephistoOS · " + call,
                     "icon": known ? known.icon : "heart",
                     "appId": ""
                 };
             }
+            const script = scriptNames.find(x => x[0].test(cmd));
+            if (script)
+                return {
+                    "label": b.title || script[1],
+                    "detail": cmd,
+                    "icon": "heart",
+                    "appId": ""
+                };
             const app = name === "spawn" ? appFor(a.slice(1)) : null;
             return {
                 "label": app ? app.name : b.title || cmd,
@@ -478,7 +540,7 @@ Singleton {
         }
         const base = umbrielNames[name];
         return {
-            "label": base ? base + (a.length > 1 ? " " + a.slice(1).join(" ") : "") : b.title || b.action,
+            "label": base ? base + argText(name, a.slice(1)) : b.title || b.action,
             "detail": b.action,
             "icon": "window",
             "appId": ""

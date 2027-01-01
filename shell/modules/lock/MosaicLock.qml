@@ -129,6 +129,7 @@ Item {
                 spacing: Math.round(7 * root.s)
                 MosaicIcon {
                     name: ind.modelData.icon
+                    ink: "#ffffff"
                     size: 20 * root.s
                     anchors.verticalCenter: parent.verticalCenter
                 }
@@ -279,6 +280,7 @@ Item {
             }
             MosaicIcon {
                 id: eye
+                ink: "#ffffff"
                 visible: pw.text.length > 0
                 anchors.right: go.left
                 anchors.rightMargin: Math.round(10 * root.k)

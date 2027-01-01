@@ -87,12 +87,14 @@ PxPage {
     }
     component ToggleRow: Row {
         id: r
+        tailWidth: entry && entry.text === "" && entry.actions.length === 0 ? lone.implicitWidth : 0
         ControlFlow {
             Actions {
                 entry: r.entry
                 lead: true
             }
             PxToggle {
+                id: lone
                 activeFocusOnTab: root.keyboard
                 width: Math.min(implicitWidth, parent.width)
                 checked: r.entry.checked
@@ -277,7 +279,8 @@ PxPage {
         lineHeight: 1.2
         topPadding: Theme.u * 2
         bottomPadding: Theme.u * 2
-        text: entry.text
+        // the config scripts answer «Saved · <the backup's path>»
+        text: I18n.t(String(entry.text).replace(/^Saved · .*$/, "Сохранено").replace(/^No changes.*$/, "Без изменений"), entry.text)
         dim: entry.dim
         // an explanation as small as a line's hint (decision №22, 25.10)
         kind: entry.dim && entry.textKind === "body" ? "tiny" : entry.textKind

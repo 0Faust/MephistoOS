@@ -191,6 +191,7 @@ Column {
                     readonly property var spec: StartPrefs.keys[modelData]
                     readonly property var value: root.prefs[modelData]
                     width: grp.width
+                    tailWidth: typeof spec.def === "boolean" ? tick.implicitWidth : 0
                     label: (root.names[modelData] || [modelData])[0]
                     hint: (root.names[modelData] || ["", ""])[1] || ""
                     // a number: a slider (percent) or a spin box (counts, 0 = auto)
@@ -215,6 +216,7 @@ Column {
                         onMoved: v => StartPrefs.set(root.tune, row.modelData, Math.round(v))
                     }
                     PxToggle {
+                        id: tick
                         visible: typeof row.spec.def === "boolean"
                         height: visible ? implicitHeight : 0
                         checked: row.value === true
@@ -243,6 +245,7 @@ Column {
                                 readonly property bool on: (row.value || "") === modelData
                                 width: Theme.u * 12
                                 height: width
+                                radius: Theme.mosaic ? width / 2 : 0
                                 color: modelData || Theme.accent
                                 border.width: on ? Theme.u : Math.max(1, Theme.u / 2)
                                 border.color: on ? Theme.text : Theme.edge

@@ -40,7 +40,8 @@ CatPage {
             Rectangle {
                 width: parent.width
                 height: Theme.u * 22
-                color: Theme.dark ? "#1b1d24" : "#e9e3ec"
+                color: Theme.mosaic ? Theme.sunken : Theme.dark ? "#1b1d24" : "#e9e3ec"
+                radius: Theme.mosaic ? Theme.radius : 0
                 border.width: Math.max(1, Theme.u / 2)
                 border.color: Theme.toneFor("lo", parent)
                 Image {
@@ -65,7 +66,7 @@ CatPage {
             }
             PxText {
                 width: parent.width
-                text: card.modelData.about || ""
+                text: I18n.english ? card.modelData.about || "" : Cursors.aboutRu[card.modelData.id] || card.modelData.about || ""
                 kind: "tiny"
                 dim: true
                 wrapMode: Text.Wrap
@@ -307,7 +308,7 @@ CatPage {
                     Repeater {
                         model: [
                             {
-                                "k": "niri",
+                                "k": "Umbriel",
                                 "v": Cursors.status.niri ? Cursors.status.niri[0] : null
                             },
                             {
@@ -323,7 +324,7 @@ CatPage {
                                 "v": Cursors.status.x11
                             },
                             {
-                                "k": "gsettings",
+                                "k": "GNOME",
                                 "v": Cursors.status.gsettings
                             }
                         ].filter(x => x.v !== undefined)

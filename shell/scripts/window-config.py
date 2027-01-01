@@ -32,6 +32,8 @@ CENTER_TO_TOML = {"never": "never", "always": "always", "on-overflow": "on_overf
 CENTER_FROM_TOML = {v: k for k, v in CENTER_TO_TOML.items()}
 RULE_START = "# >>> mephistoos desktop windows\n"
 RULE_END = "# <<< mephistoos desktop windows\n"
+TASKMGR_START = "# >>> mephistoos task manager: "
+TASKMGR_END = "# <<< mephistoos task manager\n"
 PLACE_START = "# >>> mephistoos place: "
 PLACE_END = "# <<< mephistoos place\n"
 DESKTOP_RULE = (
@@ -58,6 +60,55 @@ def set_desktop_rule(text: str, on: bool) -> str:
         return text
     prefix = "" if not text or text.endswith("\n\n") else ("\n" if text.endswith("\n") else "\n\n")
     return text + prefix + DESKTOP_RULE
+
+
+def taskmgr_spec(text: str) -> dict | None:
+    """The task manager's rule as the shell asked for it, or None."""
+    for line in text.splitlines():
+        if line.startswith(TASKMGR_START):
+            try:
+                spec = json.loads(line[len(TASKMGR_START):])
+            except ValueError:
+                return None
+            return spec if isinstance(spec, dict) else None
+    return None
+
+
+def set_taskmgr_rule(text: str, spec: dict | None) -> str:
+    """The marked window_rule that floats the task manager at its size and place; None removes it."""
+    start = text.find(TASKMGR_START)
+    if start >= 0:
+        end = text.find(TASKMGR_END, start)
+        tail = text[end + len(TASKMGR_END):].lstrip("\n") if end >= 0 else ""
+        text = text[:start].rstrip("\n") + ("\n\n" + tail if tail else "\n")
+    if spec is None:
+        return text
+    ids = spec.get("appIds") if isinstance(spec, dict) else None
+    if not ids or not all(isinstance(i, str) and i and not any(c in i for c in "\r\n") for i in ids):
+        raise ValueError("taskmgr needs appIds")
+    sizes = [re.fullmatch(r"(fixed|proportion) (\d+(?:\.\d+)?)", str(spec.get(k))) for k in ("width", "height")]
+    if not all(sizes) or sizes[0][1] != sizes[1][1]:
+        raise ValueError("invalid task manager size")
+    w, h = (float(m[2]) for m in sizes)
+    if sizes[0][1] == "fixed":
+        if not (200 <= w <= 7680 and 200 <= h <= 4320):
+            raise ValueError("task manager size out of range")
+        size = f"default_floating_size_px = {{ width = {int(w)}, height = {int(h)} }}"
+    else:
+        if not (0 < w <= 1 and 0 < h <= 1):
+            raise ValueError("task manager size out of range")
+        size = f"default_floating_size = {{ width = {w}, height = {h} }}"
+    lines = [
+        TASKMGR_START + json.dumps(spec, ensure_ascii=False, separators=(",", ":")),
+        "[[window_rule]]",
+        f"match.app_id = {json.dumps('^(' + '|'.join(re.escape(i) for i in ids) + ')$', ensure_ascii=False)}",
+        "default_floating = true",
+        size,
+    ]
+    if spec.get("place") == "corner":
+        lines.append('default_position = { x = 12, y = 12, anchor = "bottom_right" }')
+    prefix = "" if not text else "\n" if text.endswith("\n") else "\n\n"
+    return text + prefix + "\n".join(lines) + "\n" + TASKMGR_END
 
 
 def set_place_rule(text: str, place: dict) -> str:
@@ -208,7 +259,7 @@ def current() -> dict:
         "inactiveDim": bool(dim.get("enabled", True)) and float(dim.get("dim", 0)) > 0,
         "floatAll": desktop_rule,
         "apps": {},
-        "taskmgr": None,
+        "taskmgr": taskmgr_spec(text),
         "places": places,
         "alttab": "switchWindow" in binds_blob,
         "lens": binding_state(keybinds, BINDINGS["lens"]),
@@ -221,7 +272,7 @@ def current() -> dict:
 
 def apply(changes: dict) -> None:
     allowed = {"gaps", "center", "defaultWidth", "presets", "frame", "pixelCorners",
-               "pixelShadow", "pixelOverview", "inactiveDim", "floatAll", "place", *BINDINGS}
+               "pixelShadow", "pixelOverview", "inactiveDim", "floatAll", "place", "taskmgr", *BINDINGS}
     unsupported = changes.keys() - allowed
     if unsupported:
         raise ValueError("Unsupported Umbriel window preferences: " + ", ".join(sorted(unsupported)))
@@ -287,6 +338,9 @@ def apply(changes: dict) -> None:
     if "floatAll" in changes:
         updated = set_desktop_rule(updated, bool(changes["floatAll"]))
 
+    if "taskmgr" in changes:
+        updated = set_taskmgr_rule(updated, changes["taskmgr"])
+
     if "place" in changes:
         updated = set_place_rule(updated, changes["place"])
 
@@ -320,4 +374,8 @@ if __name__ == "__main__":
     if len(sys.argv) == 1:
         print(json.dumps(current(), ensure_ascii=False))
     else:
-        apply(json.loads(sys.argv[1]))
+        try:
+            apply(json.loads(sys.argv[1]))
+        except (OSError, RuntimeError, ValueError) as exc:
+            # Settings show the last line as it is: words, not a traceback
+            sys.exit(str(exc))

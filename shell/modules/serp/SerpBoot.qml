@@ -54,7 +54,7 @@ Item {
 
         SText {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: "angelOS"
+            text: "MephistoOS"
             size: root.m * 0.058
             bold: true
             color: Serp.text

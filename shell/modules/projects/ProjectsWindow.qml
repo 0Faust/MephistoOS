@@ -261,6 +261,7 @@ Scope {
                                         height: win.u * 16
                                         clip: true
                                         color: mMa.containsMouse ? Theme.faceAlt : Theme.face
+                                        radius: Theme.mosaic ? Theme.radius : 0
                                         border.width: 1
                                         border.color: mMa.containsMouse ? Theme.accent : Theme.edge
                                         Row {
@@ -310,6 +311,7 @@ Scope {
                                         height: Math.max(win.u * 50, wsCardCol.implicitHeight + win.u * 8)
                                         clip: true
                                         color: modelData.is_active ? Theme.faceAlt : Theme.face
+                                        radius: Theme.mosaic ? Theme.radius : 0
                                         border.width: modelData.is_active ? 2 : 1
                                         border.color: modelData.is_active ? (Theme.relic ? Theme.relicGoldBright : Theme.accent) : Theme.edge
 
@@ -352,6 +354,7 @@ Scope {
                                                     height: win.u * 14
                                                     clip: true
                                                     color: wMa.containsMouse || modelData.is_focused ? Theme.desk : "transparent"
+                                                    radius: Theme.mosaic ? Theme.radius : 0
                                                     border.width: modelData.is_focused ? 1 : 0
                                                     border.color: Theme.accent
                                                     Row {
@@ -470,6 +473,7 @@ Scope {
                                         height: ldel.implicitHeight
                                         clip: true
                                         color: lMa.containsMouse ? Theme.faceAlt : Theme.face
+                                        radius: Theme.mosaic ? Theme.radius : 0
                                         border.width: 1
                                         border.color: Theme.edge
                                         Row {

@@ -82,7 +82,7 @@ Item {
                     y: Theme.u * 2
                     text: colBox.modelData.label
                     kind: "title"
-                    color: colBox.colId === "hidden" ? Theme.textDim : (Theme.dark ? Theme.accent : Theme.edge)
+                    color: colBox.colId === "hidden" ? Theme.textDim : (Theme.dark || Theme.mosaic ? Theme.accent : Theme.edge)
                 }
 
                 Column {
@@ -186,6 +186,8 @@ Item {
                     }
                     PxText {
                         visible: colBox.ids.length === 0
+                        width: parent.width
+                        wrapMode: Text.Wrap
                         text: I18n.t("перетащи сюда", "Drop here")
                         dim: true
                     }

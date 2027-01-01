@@ -202,7 +202,7 @@ CatPage {
                                 AppIcon {
                                     anchors.verticalCenter: parent.verticalCenter
                                     appId: hiddenApp.modelData.id
-                                    size: Theme.u * 8
+                                    size: Theme.u * (Theme.mosaic ? 12 : 8)
                                 }
                                 PxToggle {
                                     anchors.verticalCenter: parent.verticalCenter

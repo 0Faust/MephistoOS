@@ -121,7 +121,7 @@ Scope {
                             anchors.verticalCenter: parent.verticalCenter
                             kind: "title"
                             font.bold: true
-                            text: I18n.t("Студия тем и риса", "Theme & Rice Studio")
+                            text: I18n.t("Студия тем", "Theme studio")
                         }
                         PxText {
                             anchors.verticalCenter: parent.verticalCenter
@@ -187,7 +187,7 @@ Scope {
                                     width: parent.width
                                     spacing: win.u * 2
                                     Repeater {
-                                        model: [["classic", "Classic"], ["relic", "Relic"], ["serp", "Serpantinum"], ["mosaic", "Mosaic"]]
+                                        model: [["classic", "Classic"], ["relic", "Relic"], ["mephisto", "Mephisto"], ["serp", "Serpantinum"], ["mosaic", "Mosaic"]]
                                         PxButton {
                                             required property var modelData
                                             compact: true
@@ -320,7 +320,7 @@ Scope {
                                         kind: "tiny"
                                         icon: "refresh"
                                         enabled: Config.appearance.themeApps
-                                        text: I18n.t("Синк", "Sync")
+                                        text: I18n.t("Обновить", "Sync")
                                         onClicked: ThemeExport.apply()
                                     }
                                 }
@@ -394,7 +394,7 @@ Scope {
                             PxText {
                                 kind: "tiny"
                                 dim: true
-                                text: I18n.t("Сохранённые пресеты риса", "Saved rice presets")
+                                text: I18n.t("Сохранённые наборы", "Saved presets")
                             }
                             Row {
                                 width: parent.width

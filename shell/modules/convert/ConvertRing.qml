@@ -156,10 +156,11 @@ Scope {
                 Rectangle {
                     x: win.cx - width / 2
                     y: win.cy - height / 2
-                    width: (win.r1 + win.slotSize) * 2 * Math.max(0.2, win.reveal)
+                    // Mosaic's plate is solid: room for the words under the lowest slot
+                    width: (win.r1 + win.slotSize + (Theme.mosaic ? Theme.sizeTiny + win.u * 2 : 0)) * 2 * Math.max(0.2, win.reveal)
                     height: width
                     radius: width / 2
-                    color: Qt.alpha(Theme.accent, 0.1 * win.reveal)
+                    color: Theme.mosaic ? Qt.alpha(Theme.menuSurface, 0.96 * win.reveal) : Qt.alpha(Theme.accent, 0.1 * win.reveal)
                     border.width: Math.max(1, win.u / 2)
                     border.color: Qt.alpha(Theme.accent, 0.25 * win.reveal)
                 }
@@ -200,7 +201,7 @@ Scope {
                 // above the ring: the hovered slot's name, else what the ring asks
                 PxBox {
                     x: win.cx - width / 2
-                    y: win.cy - win.r1 - win.slotSize / 2 - height - win.u * 6
+                    y: win.cy - win.r1 - win.slotSize / 2 - height - win.u * 6 - (Theme.mosaic ? win.slotSize / 2 + Theme.sizeTiny : 0)
                     visible: win.reveal > 0.6
                     width: ask.implicitWidth + win.u * 8
                     height: ask.implicitHeight + win.u * 4

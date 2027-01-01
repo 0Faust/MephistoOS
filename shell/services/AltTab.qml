@@ -36,8 +36,8 @@ Singleton {
         },
         {
             "id": "niri",
-            "label": I18n.t("Как в niri", "niri's own"),
-            "hint": I18n.t("встроенный переключатель niri с живыми превью окон", "niri's built-in switcher with live window previews")
+            "label": I18n.t("Как в Umbriel", "Umbriel's own"),
+            "hint": I18n.t("встроенный переключатель Umbriel с живыми превью окон", "Umbriel's built-in switcher with live window previews")
         }
     ]
     readonly property string style: (Config.alttab.style === "angelos" ? "mephisto" : Config.alttab.style) && styles.some(s => s.id === (Config.alttab.style === "angelos" ? "mephisto" : Config.alttab.style)) ? (Config.alttab.style === "angelos" ? "mephisto" : Config.alttab.style) : "mephisto"

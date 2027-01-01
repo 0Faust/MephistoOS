@@ -84,7 +84,7 @@ CatPage {
     }
     CatGroup {
         name: "history"
-        title: I18n.t("История (", "History (") + Notifs.history.length + ")"
+        title: I18n.t("История", "History") + (Notifs.history.length ? " (" + Notifs.history.length + ")" : "")
         icon: "calendar"
         CatButton {
             text: I18n.t("Очистить", "Clear")

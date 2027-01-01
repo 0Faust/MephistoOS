@@ -72,6 +72,7 @@ Column {
             PxButton {
                 width: parent.width
                 flat: true
+                leadingContent: Theme.mosaic
                 icon: row.tuned ? "check" : "gamepad"
                 checked: root.open === row.modelData.appid
                 text: row.modelData.name + "  ·  " + ({

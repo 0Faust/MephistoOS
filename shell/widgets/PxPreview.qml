@@ -31,7 +31,7 @@ PxWindow {
     }
     onVariantChanged: restart()
 
-    title: I18n.exe("preview") + (caption ? " · " + caption : "") + (still ? I18n.t(" · кадр", " · still") : "")
+    title: (Theme.mosaic ? I18n.t("Предпросмотр", "Preview") : I18n.exe("preview")) + (caption ? " · " + caption : "") + (still ? I18n.t(" · кадр", " · still") : "")
     icon: "play"
     compact: true
     translucent: false

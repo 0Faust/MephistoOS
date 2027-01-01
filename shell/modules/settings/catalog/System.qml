@@ -160,7 +160,7 @@ CatPage {
 
         PxField {
             id: field
-            width: Theme.u * 130
+            width: pick.parent ? Math.min(Theme.u * 130, pick.parent.width) : Theme.u * 130
             visible: !pick.own
             placeholder: pick.current ? pick.current.name + "  ~$" + Math.round(pick.current.usd) : pick.empty
             // what the slot holds reads as plain text; a click empties the field for a search
@@ -441,13 +441,13 @@ CatPage {
                         columnSpacing: Theme.u * 8
                         rowSpacing: Theme.u * 2
                         Repeater {
-                            model: [[I18n.t("Система", "System"), "os"], [I18n.t("Ядро", "Kernel"), "kernel"], [I18n.t("Хост", "Host"), "host"], [I18n.t("Процессор", "CPU"), "cpu"], [I18n.t("Видеокарта", "GPU"), "gpu"], [I18n.t("Память", "Memory"), "mem"], ["Работает", "uptime"], ["Umbriel", "umbriel"], ["Quickshell", "qs"], [I18n.t("Шелл", "Shell"), "shell"]].reduce((a, r) => a.concat([
+                            model: [[I18n.t("Система", "System"), "os"], [I18n.t("Ядро", "Kernel"), "kernel"], [I18n.t("Хост", "Host"), "host"], [I18n.t("Процессор", "CPU"), "cpu"], [I18n.t("Видеокарта", "GPU"), "gpu"], [I18n.t("Память", "Memory"), "mem"], [I18n.t("Работает", "Uptime"), "uptime"], ["Umbriel", "umbriel"], ["Quickshell", "qs"], [I18n.t("Шелл", "Shell"), "shell"]].reduce((a, r) => a.concat([
                                     {
                                         "t": r[0],
                                         "dim": true
                                     },
                                     {
-                                        "t": SystemInfo.info[r[1]] || "—",
+                                        "t": r[1] === "uptime" && !I18n.english ? String(SystemInfo.info.uptime || "—").replace(/ (week|day|hour|minute)s?,?/g, (m, w) => ({"week": " нед", "day": " дн", "hour": " ч", "minute": " мин"})[w]) : SystemInfo.info[r[1]] || "—",
                                         "dim": false
                                     }
                                 ]), [])
@@ -1131,7 +1131,7 @@ CatPage {
                         spacing: Theme.u * 2
                         PxButton {
                             compact: true
-                            text: "BORE (Default)"
+                            text: I18n.t("BORE (обычный)", "BORE (default)")
                             onClicked: {
                                 Quickshell.execDetached(["scxctl", "stop"]);
                                 healthProc.refresh();
@@ -1139,7 +1139,7 @@ CatPage {
                         }
                         PxButton {
                             compact: true
-                            text: "scx_lavd · Gaming"
+                            text: I18n.t("scx_lavd · игры", "scx_lavd · gaming")
                             onClicked: {
                                 Quickshell.execDetached(["scxctl", "start", "-s", "lavd", "-m", "gaming"]);
                                 healthProc.refresh();
@@ -1147,7 +1147,7 @@ CatPage {
                         }
                         PxButton {
                             compact: true
-                            text: "scx_lavd · Powersave"
+                            text: I18n.t("scx_lavd · экономия", "scx_lavd · power saving")
                             onClicked: {
                                 Quickshell.execDetached(["scxctl", "start", "-s", "lavd", "-m", "powersave"]);
                                 healthProc.refresh();
@@ -1173,15 +1173,16 @@ CatPage {
                             spacing: Theme.u * 2
                             PxText {
                                 anchors.verticalCenter: parent.verticalCenter
-                                width: parent.width - Theme.u * 28
+                                width: parent.width - endBtn.width - parent.spacing
                                 elide: Text.ElideRight
-                                text: procRow.entry ? (procRow.entry.name + "  ·  " + procRow.entry.mb + " MB  ·  CPU " + procRow.entry.cpu + "%") : ""
+                                text: procRow.entry ? (procRow.entry.name + "  ·  " + procRow.entry.mb + I18n.t(" МБ  ·  ЦП ", " MB  ·  CPU ") + procRow.entry.cpu + "%") : ""
                             }
                             PxButton {
+                                id: endBtn
                                 compact: true
                                 danger: true
                                 icon: "close"
-                                text: "Kill"
+                                text: I18n.t("Завершить", "End")
                                 onClicked: if (procRow.entry) {
                                     Quickshell.execDetached(["kill", "-15", String(procRow.entry.pid)]);
                                     healthProc.refresh();

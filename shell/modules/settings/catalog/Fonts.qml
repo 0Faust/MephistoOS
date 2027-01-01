@@ -46,6 +46,11 @@ CatPage {
         name: "interface"
         title: I18n.t("Интерфейс", "Interface")
         icon: "document"
+        CatNote {
+            dim: true
+            visible: Theme.mosaic && [Config.appearance.fontTitle, Config.appearance.fontBody].some(f => !!Theme.fontNative[f])
+            text: I18n.t("Тема Mosaic рисует интерфейс обычным гладким шрифтом: выбранные пиксельные шрифты видны в остальных темах.", "Mosaic draws the interface in a plain smooth font: the pixel fonts chosen here show in the other themes.")
+        }
         CatChoice {
             label: I18n.t("Масштаб шрифтов", "Font scale")
             hint: I18n.t("Пиксельные шрифты растут ступенями: на ×1.25 — заголовки, на ×1.5 — весь текст.", "Pixel fonts grow in steps: at ×1.25 the headings, at ×1.5 all the text.")

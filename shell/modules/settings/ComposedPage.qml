@@ -164,10 +164,10 @@ PxPage {
             if (y < root.flick.contentY || y + height > root.flick.contentY + root.flick.height)
                 root.scrollBy(Math.max(0, y - Theme.u * 8) - root.flick.contentY);
         }
-        radius: macLook ? Theme.u * 5 : 0
-        color: macLook ? (moreMouse.containsMouse ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.09) : Qt.rgba(0, 0, 0, 0.06)) : (Theme.dark ? Qt.rgba(1, 1, 1, 0.05) : Qt.rgba(0, 0, 0, 0.035))) : moreMouse.containsMouse ? Theme.mix(Theme.faceAlt, Theme.accent, 0.12) : Theme.mix(Theme.face, Theme.faceAlt, 0.55)
+        radius: macLook ? Theme.u * 5 : Theme.mosaic ? 16 : 0
+        color: macLook ? (moreMouse.containsMouse ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.09) : Qt.rgba(0, 0, 0, 0.06)) : (Theme.dark ? Qt.rgba(1, 1, 1, 0.05) : Qt.rgba(0, 0, 0, 0.035))) : Theme.mosaic ? Qt.alpha(Theme.text, moreMouse.containsMouse ? 0.09 : 0.045) : moreMouse.containsMouse ? Theme.mix(Theme.faceAlt, Theme.accent, 0.12) : Theme.mix(Theme.face, Theme.faceAlt, 0.55)
         border.width: activeFocus ? Math.max(2, Theme.u) : macLook ? 0 : Math.max(1, Theme.u / 2)
-        border.color: activeFocus ? Theme.accent : Qt.alpha(Theme.lo, Theme.dark ? 0.9 : 0.5)
+        border.color: activeFocus ? Theme.accent : Theme.mosaic ? Qt.alpha(Theme.text, 0.12) : Qt.alpha(Theme.lo, Theme.dark ? 0.9 : 0.5)
         Column {
             id: moreTexts
             anchors.left: parent.left
@@ -222,12 +222,12 @@ PxPage {
                     height: size
                     x: -size / 2
                     y: -size / 2
-                    radius: moreFold.macLook ? size / 2 : 0
-                    rotation: moreFold.macLook ? 0 : 45
+                    radius: moreFold.macLook || Theme.mosaic ? size / 2 : 0
+                    rotation: moreFold.macLook || Theme.mosaic ? 0 : 45
                     color: "transparent"
                     border.width: Math.max(1, Math.round(Theme.u / 2))
                     border.color: Theme.accent
-                    antialiasing: moreFold.macLook
+                    antialiasing: moreFold.macLook || Theme.mosaic
                     opacity: p > 0 && p < 1 ? 0.42 * Math.pow(1 - p, 1.6) : 0
                 }
             }
@@ -252,8 +252,19 @@ PxPage {
                 }
             }
         }
+        PxIcon {
+            visible: Theme.mosaic
+            anchors.centerIn: moreArrow
+            name: root.moreOpen ? "arrowUp" : "arrowDown"
+            lineBox: Theme.u * 9
+            Binding on ink {
+                when: root.moreHasNew
+                value: Theme.accent
+            }
+        }
         PxText {
             id: moreArrow
+            opacity: Theme.mosaic ? 0 : 1
             anchors.right: parent.right
             anchors.rightMargin: Theme.u * 5
             anchors.verticalCenter: parent.verticalCenter

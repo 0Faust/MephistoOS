@@ -61,7 +61,7 @@ SPage {
                     rowKey: "angelos"
                     primary: true
                     icon: "settings"
-                    label: "Настройки angelOS"
+                    label: "Настройки MephistoOS"
                     onClicked: {
                         Serp.settingsOpen = false;
                         Shell.openSettings("", "");
