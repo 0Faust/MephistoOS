@@ -436,6 +436,9 @@ Singleton {
     readonly property string repo: source === "packs" ? packsRepo : (Config.wallpaper.pickerRepo || "")
     property string query: ""
     property string ratio: ""                // "" | 16x9 | 21x9 | 9x16 (Wallhaven)
+    property string category: ""             // "" | general | anime | people
+    property string sorting: ""              // "" (fitting, or the month's best) | toplist | date_added | random
+    property string atleast: ""              // "" (Full HD) | 2560x1440 | 3840x2160
     property int page: 1
     property int lastPage: 1
     property var items: []
@@ -455,30 +458,56 @@ Singleton {
 
     function setSource(s) {
         Config.wallpaper.pickerSource = s;
-        items = [];
         folderFilter = "";
-        page = 1;
         search();
     }
     function setRepo(r) {
         Config.wallpaper.pickerRepo = r.trim();
-        items = [];
         folderFilter = "";
         search();
     }
+    // from the first page
     function search() {
-        if (source !== "wallhaven" && !repo)
+        items = [];
+        page = 1;
+        lastPage = 1;
+        _find();
+    }
+    function more() {
+        if (loading || error || source !== "wallhaven" || page >= lastPage)
             return;
+        page++;
+        _find();
+    }
+    function _find() {
         error = "";
-        loading = true;
-        finder.command = source === "wallhaven" ? ["python3", scriptPath, "wallhaven", query, String(page), ratio] : ["python3", scriptPath, "github", repo];
         finder.running = false;
+        loading = source === "wallhaven" || repo !== "";
+        if (!loading)
+            return;
+        finder.command = source === "wallhaven" ? ["python3", scriptPath, "wallhaven", query, String(page), ratio, category, sorting, atleast] : ["python3", scriptPath, "github", repo];
         finder.running = true;
+    }
+    function errorText(e) {
+        switch (e) {
+        case "offline":
+            return I18n.t("Нет связи. Проверь интернет и попробуй ещё раз.", "No connection. Check the internet and try again.");
+        case "busy":
+            return I18n.t("Слишком много запросов подряд. Подожди минуту.", "Too many requests in a row. Wait a minute.");
+        case "site":
+            return I18n.t("Сайт не ответил как надо. Попробуй позже.", "The site did not answer properly. Try later.");
+        case "disk":
+            return I18n.t("Не получилось сохранить: проверь место на диске.", "Could not save: check the disk space.");
+        }
+        return e;
     }
     Process {
         id: finder
         stdout: StdioCollector {
             onStreamFinished: {
+                // stopped for a newer search
+                if (!text.trim())
+                    return;
                 root.loading = false;
                 try {
                     const r = JSON.parse(text);
@@ -486,38 +515,73 @@ Singleton {
                         root.error = r.error;
                         return;
                     }
-                    root.items = r.items || [];
+                    const known = new Set(root.items.map(i => i.id));
+                    root.items = root.items.concat((r.items || []).filter(i => !known.has(i.id)));
                     root.lastPage = r.last || 1;
                     if (root.folderFilter && !root.folders.includes(root.folderFilter))
                         root.folderFilter = "";
                 } catch (e) {
-                    root.error = I18n.t("Нет ответа — нет сети?", "No answer — offline?");
+                    root.error = "site";
                 }
             }
         }
     }
+    // a Wallhaven picture's tags, asked for when it is picked
+    property var tags: ({})                 // item id -> [words]
+    function wantTags(item) {
+        if (!item || !item.id.startsWith("wh-") || tags[item.id])
+            return;
+        tagger.running = false;
+        tagger.command = ["python3", scriptPath, "tags", item.id];
+        tagger.running = true;
+    }
+    Process {
+        id: tagger
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    const r = JSON.parse(text);
+                    if (r.tags)
+                        root.tags = Object.assign({}, root.tags, {
+                            [r.id]: r.tags
+                        });
+                } catch (e) {}
+            }
+        }
+    }
+    function folderOf(item) {
+        return downloadDir + (item.folder ? "/" + item.folder.split("/").pop() : "");
+    }
+    // the file it became, now or some other day; "" when it is not on the disk
+    function fileOf(item) {
+        const f = saved[item.id] || folderOf(item) + "/" + item.name;
+        return Wallpapers.images.includes(f) ? f : saved[item.id] || "";
+    }
 
     // downloads: item id -> 0..1 while it goes
     property var progress: ({})
+    property string getError: ""            // why the last one did not download
     property var saved: ({})                 // item id -> the file it became
     // then: "apply" (put up), "select" (into the panel), "" (only saved)
     function download(item, then) {
-        if (saved[item.id]) {
+        const own = fileOf(item);
+        if (own) {
             if (then === "apply")
-                apply(saved[item.id]);
+                apply(own);
             else if (then === "select") {
                 tab = "mine";
-                select(saved[item.id]);
+                select(own);
             }
             return;
         }
+        getError = "";
         if (progress[item.id] !== undefined)
             return;
         setProgress(item.id, 0);
         const p = getter.createObject(root, {
             "item": item,
             "then": then || "",
-            "command": ["python3", "-u", scriptPath, "get", item.full, downloadDir + (item.folder ? "/" + item.folder.split("/").pop() : ""), item.name]
+            "command": ["python3", "-u", scriptPath, "get", item.full, folderOf(item), item.name]
         });
         p.running = true;
     }
@@ -555,7 +619,7 @@ Singleton {
                                 root.select(r.path);
                             }
                         } else if (r.error)
-                            root.error = r.error;
+                            root.getError = r.error;
                     } catch (e) {}
                 }
             }

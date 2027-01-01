@@ -2,8 +2,12 @@
 """Wallpapers from the internet for the wallpaper picker (services/WallPicker, «Найти»): no API
 keys, nothing about the user sent along but the search words.
 
-  wallfetch.py wallhaven <query> <page> <ratio|"">   Wallhaven's safe-for-work search (no key needs
-                                                     none); "" query: the toplist
+  wallfetch.py wallhaven <query> <page> <ratio|""> [<category> [<sorting> [<at least>]]]
+                                                     Wallhaven's safe-for-work search (it needs no
+                                                     key); category: general | anime | people | "";
+                                                     sorting: relevance | toplist | date_added |
+                                                     random | "" (no query: the month's best)
+  wallfetch.py tags <id>                             a Wallhaven picture's tags: {"tags": [...]}
   wallfetch.py github <owner/repo>                   every picture of a GitHub repository (its tree
                                                      once an hour, `gh api` when logged in: no rate
                                                      limit), with the folder each is in
@@ -12,7 +16,7 @@ keys, nothing about the user sent along but the search words.
                                                      (WebP needs qt6-imageformats to be shown)
 
 Prints JSON: {"items": [{"id", "thumb", "full", "w", "h", "folder", "name", "page"}], "last": N}
-or {"error": "..."}.
+or {"error": "offline" | "busy" (asked too often) | "site" | "disk" | other words}.
 """
 import json
 import os
@@ -20,6 +24,7 @@ import re
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -33,27 +38,42 @@ def fetch(url, timeout=20):
         return r.read()
 
 
-def wallhaven(query, page, ratio):
-    q = {"categories": "111", "purity": "100", "page": str(max(1, int(page or 1)))}
+CATEGORIES = {"general": "100", "anime": "010", "people": "001"}
+SORTINGS = {"relevance", "toplist", "date_added", "random"}
+
+
+def wallhaven(query, page, ratio, category="", sorting="", atleast=""):
+    q = {"categories": CATEGORIES.get(category, "111"), "purity": "100", "page": str(max(1, int(page or 1)))}
     if query.strip():
-        q.update({"q": query.strip(), "sorting": "relevance"})
-    else:
-        q.update({"sorting": "toplist", "topRange": "1M"})
+        q["q"] = query.strip()
+    q["sorting"] = sorting if sorting in SORTINGS else "relevance" if query.strip() else "toplist"
+    if q["sorting"] == "toplist":
+        q["topRange"] = "1y" if query.strip() else "1M"
     if ratio:
         q["ratios"] = ratio
-    q["atleast"] = "1920x1080"
+    q["atleast"] = atleast if re.fullmatch(r"\d{3,5}x\d{3,5}", atleast) else "1920x1080"
     data = json.loads(fetch("https://wallhaven.cc/api/v1/search?" + urllib.parse.urlencode(q)))
     items = [{
         "id": "wh-" + w["id"],
         "thumb": w["thumbs"]["large"],
+        "whole": w["thumbs"].get("original", ""),   # the same, not cut to a shape
         "full": w["path"],
         "w": w.get("dimension_x", 0),
         "h": w.get("dimension_y", 0),
+        "size": w.get("file_size", 0),
         "folder": "",
         "name": "wallhaven-" + w["id"] + os.path.splitext(w["path"])[1],
         "page": w.get("url", ""),
     } for w in data.get("data", [])]
     return {"items": items, "last": data.get("meta", {}).get("last_page", 1)}
+
+
+def tags(wid):
+    wid = wid.removeprefix("wh-")
+    if not re.fullmatch(r"[a-z0-9]{1,12}", wid):
+        raise ValueError("id")
+    data = json.loads(fetch("https://wallhaven.cc/api/v1/w/" + wid))["data"]
+    return {"id": "wh-" + wid, "tags": [str(t["name"]) for t in data.get("tags") or [] if t.get("purity") == "sfw"]}
 
 
 def github(repo, cache):
@@ -114,7 +134,9 @@ def main(argv):
     cache = os.path.join(os.environ.get("MEPHISTO_CACHE_DIR") or os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"), "mephistoos"), "wallfetch")
     try:
         if argv[:1] == ["wallhaven"] and len(argv) >= 2:
-            out = wallhaven(argv[1], argv[2] if len(argv) > 2 else 1, argv[3] if len(argv) > 3 else "")
+            out = wallhaven(argv[1], argv[2] if len(argv) > 2 else 1, *(argv[3:7] or [""]))
+        elif argv[:1] == ["tags"] and len(argv) == 2:
+            out = tags(argv[1])
         elif argv[:1] == ["github"] and len(argv) >= 2:
             out = github(argv[1], cache)
         elif argv[:1] == ["get"] and len(argv) >= 3:
@@ -122,7 +144,14 @@ def main(argv):
         else:
             print(__doc__)
             return 2
-    except (OSError, ValueError, KeyError) as e:
+    except urllib.error.HTTPError as e:
+        out = {"error": "busy" if e.code == 429 else "site"}
+    except (urllib.error.URLError, TimeoutError):
+        out = {"error": "offline"}
+    except OSError as e:
+        # the disk's own troubles: no room, read-only, no permission
+        out = {"error": "disk" if e.errno in (13, 28, 30, 122) else "offline"}
+    except (ValueError, KeyError) as e:
         out = {"error": str(e)}
     print(json.dumps(out, ensure_ascii=False))
     return 1 if "error" in out else 0

@@ -23,7 +23,7 @@ Scope {
         PanelWindow {
             id: win
             readonly property int u: Theme.u
-            readonly property bool typing: mineFilter.input.activeFocus || whQuery.input.activeFocus || ghRepo.input.activeFocus || liveTab.typing
+            readonly property bool typing: mineFilter.input.activeFocus || findTab.typing || liveTab.typing
             property bool peekMode: false
             property bool shown: WallPicker.open
             property real reveal: Motion.still ? (WallPicker.open ? 1 : 0) : 0
@@ -142,10 +142,8 @@ Scope {
                         mineFilter.input.forceActiveFocus();
                     else if (WallPicker.tab === "live")
                         liveTab.focusSearch();
-                    else if (WallPicker.source === "wallhaven")
-                        whQuery.input.forceActiveFocus();
-                    else if (WallPicker.source === "github")
-                        ghRepo.input.forceActiveFocus();
+                    else if (WallPicker.tab === "find")
+                        findTab.focusSearch();
                 }
             }
             Shortcut {
@@ -156,7 +154,7 @@ Scope {
             Shortcut {
                 sequences: ["Return", "Enter"]
                 enabled: !win.typing
-                onActivated: WallPicker.tab === "live" ? liveTab.put() : WallPicker.applySelected()
+                onActivated: WallPicker.tab === "live" ? liveTab.put() : WallPicker.tab === "find" ? findTab.put() : WallPicker.applySelected()
             }
             Shortcut {
                 sequence: "Tab"
@@ -166,8 +164,6 @@ Scope {
                         WallPicker.tab = "live";
                     } else if (WallPicker.tab === "live") {
                         WallPicker.tab = "find";
-                        if (!WallPicker.items.length)
-                            WallPicker.search();
                     } else {
                         WallPicker.tab = "mine";
                     }
@@ -175,23 +171,23 @@ Scope {
             }
             Shortcut {
                 sequence: "Left"
-                enabled: !win.typing && (WallPicker.tab === "mine" || WallPicker.tab === "live")
-                onActivated: WallPicker.tab === "live" ? liveTab.step(-1) : win.stepMine(-1)
+                enabled: !win.typing && (WallPicker.tab === "mine" || WallPicker.tab === "live" || WallPicker.tab === "find")
+                onActivated: WallPicker.tab === "live" ? liveTab.step(-1) : WallPicker.tab === "find" ? findTab.step(-1) : win.stepMine(-1)
             }
             Shortcut {
                 sequence: "Right"
-                enabled: !win.typing && (WallPicker.tab === "mine" || WallPicker.tab === "live")
-                onActivated: WallPicker.tab === "live" ? liveTab.step(1) : win.stepMine(1)
+                enabled: !win.typing && (WallPicker.tab === "mine" || WallPicker.tab === "live" || WallPicker.tab === "find")
+                onActivated: WallPicker.tab === "live" ? liveTab.step(1) : WallPicker.tab === "find" ? findTab.step(1) : win.stepMine(1)
             }
             Shortcut {
                 sequence: "Up"
-                enabled: !win.typing && (WallPicker.tab === "mine" || WallPicker.tab === "live")
-                onActivated: WallPicker.tab === "live" ? liveTab.step(-liveTab.cols) : win.stepMine(-mine.cols)
+                enabled: !win.typing && (WallPicker.tab === "mine" || WallPicker.tab === "live" || WallPicker.tab === "find")
+                onActivated: WallPicker.tab === "live" ? liveTab.step(-liveTab.cols) : WallPicker.tab === "find" ? findTab.step(-findTab.cols) : win.stepMine(-mine.cols)
             }
             Shortcut {
                 sequence: "Down"
-                enabled: !win.typing && (WallPicker.tab === "mine" || WallPicker.tab === "live")
-                onActivated: WallPicker.tab === "live" ? liveTab.step(liveTab.cols) : win.stepMine(mine.cols)
+                enabled: !win.typing && (WallPicker.tab === "mine" || WallPicker.tab === "live" || WallPicker.tab === "find")
+                onActivated: WallPicker.tab === "live" ? liveTab.step(liveTab.cols) : WallPicker.tab === "find" ? findTab.step(findTab.cols) : win.stepMine(mine.cols)
             }
             Shortcut {
                 sequence: "Delete"
@@ -276,13 +272,9 @@ Scope {
                     PxButton {
                         compact: true
                         icon: "search"
-                        text: I18n.t("Найти", "Find")
+                        text: I18n.t("Найти в сети", "Find online")
                         checked: WallPicker.tab === "find"
-                        onClicked: {
-                            WallPicker.tab = "find";
-                            if (!WallPicker.items.length)
-                                WallPicker.search();
-                        }
+                        onClicked: WallPicker.tab = "find"
                     }
                     PxField {
                         id: mineFilter
@@ -993,214 +985,16 @@ Scope {
                     }
                 }
 
-                // ---- Найти ----
-                Item {
-                    id: find
+                // ---- Найти: Wallhaven, the packs, GitHub ----
+                FindTab {
+                    id: findTab
                     visible: WallPicker.tab === "find"
-                    anchors.left: parent.left
-                    anchors.right: panel.left
-                    anchors.top: parent.top
-                    anchors.bottom: parent.bottom
-                    anchors.topMargin: win.u * 18
-                    anchors.leftMargin: win.u * 4
-                    anchors.rightMargin: win.u * 4
-                    anchors.bottomMargin: win.u * 4
-                    Row {
-                        id: findBar
-                        spacing: win.u * 2
-                        Repeater {
-                            model: [["wallhaven", "Wallhaven"], ["packs", I18n.t("Паки MephistoOS", "MephistoOS packs")], ["github", "GitHub"]]
-                            PxButton {
-                                required property var modelData
-                                compact: true
-                                text: modelData[1]
-                                checked: WallPicker.source === modelData[0]
-                                onClicked: WallPicker.setSource(modelData[0])
-                            }
-                        }
-                        Item {
-                            width: win.u * 4
-                            height: 1
-                        }
-                        PxField {
-                            id: whQuery
-                            visible: WallPicker.source === "wallhaven"
-                            width: win.u * 90
-                            icon: "search"
-                            placeholder: I18n.t("Что ищем (пусто — лучшее за месяц)", "What to find (empty: the month's best)")
-                            onAccepted: {
-                                WallPicker.query = text;
-                                WallPicker.page = 1;
-                                WallPicker.search();
-                            }
-                        }
-                        Repeater {
-                            model: WallPicker.source === "wallhaven" ? [["", I18n.t("Любые", "Any")], ["16x9", "16:9"], ["21x9", "21:9"], ["9x16", "9:16"]] : []
-                            PxButton {
-                                required property var modelData
-                                compact: true
-                                text: modelData[1]
-                                checked: WallPicker.ratio === modelData[0]
-                                onClicked: {
-                                    WallPicker.ratio = modelData[0];
-                                    WallPicker.page = 1;
-                                    WallPicker.search();
-                                }
-                            }
-                        }
-                        PxField {
-                            id: ghRepo
-                            visible: WallPicker.source === "github"
-                            width: win.u * 100
-                            icon: "url"
-                            text: Config.wallpaper.pickerRepo
-                            placeholder: I18n.t("владелец/репозиторий с обоями", "owner/repository of wallpapers")
-                            onAccepted: WallPicker.setRepo(text)
-                        }
-                        PxCombo {
-                            visible: WallPicker.source !== "wallhaven" && WallPicker.folders.length > 1
-                            width: win.u * 80
-                            model: [
-                                {
-                                    "label": I18n.t("все папки", "All folders"),
-                                    "value": ""
-                                }
-                            ].concat(WallPicker.folders.map(f => ({
-                                        "label": f,
-                                        "value": f
-                                    })))
-                            currentValue: WallPicker.folderFilter
-                            onActivated: v => WallPicker.folderFilter = v
-                        }
-                    }
-                    Row {
-                        anchors.right: parent.right
-                        spacing: win.u * 2
-                        visible: WallPicker.source === "wallhaven"
-                        PxButton {
-                            compact: true
-                            icon: "arrowLeft"
-                            enabled: WallPicker.page > 1 && !WallPicker.loading
-                            onClicked: {
-                                WallPicker.page--;
-                                WallPicker.search();
-                            }
-                        }
-                        PxText {
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: WallPicker.page + " / " + WallPicker.lastPage
-                        }
-                        PxButton {
-                            compact: true
-                            icon: "arrowRight"
-                            enabled: WallPicker.page < WallPicker.lastPage && !WallPicker.loading
-                            onClicked: {
-                                WallPicker.page++;
-                                WallPicker.search();
-                            }
-                        }
-                    }
-                    GridView {
-                        id: findGrid
-                        anchors.top: findBar.bottom
-                        anchors.topMargin: win.u * 3
-                        anchors.bottom: parent.bottom
-                        width: parent.width
-                        clip: true
-                        readonly property int cols: Math.max(3, Math.floor(width / (win.u * 66)))
-                        cellWidth: Math.floor(width / cols)
-                        cellHeight: Math.round(cellWidth * 9 / 16)
-                        boundsBehavior: Flickable.StopAtBounds
-                        // a GitHub repo can hold hundreds: a screenful at a time as it scrolls
-                        cacheBuffer: 0
-                        model: WallPicker.shownItems
-                        delegate: Item {
-                            id: hit
-                            required property var modelData
-                            width: findGrid.cellWidth
-                            height: findGrid.cellHeight
-                            readonly property var prog: WallPicker.progress[modelData.id]
-                            readonly property bool have: !!WallPicker.saved[modelData.id]
-                            PxBox {
-                                anchors.fill: parent
-                                anchors.margins: win.u
-                                sunken: true
-                                edgeColor: hm.containsMouse ? Theme.accent : Theme.edge
-                                Image {
-                                    anchors.fill: parent
-                                    anchors.margins: 1
-                                    source: hit.modelData.thumb
-                                    sourceSize: Qt.size(Math.ceil(width / 64) * 64, Math.ceil(height / 64) * 64)
-                                    fillMode: Image.PreserveAspectCrop
-                                    asynchronous: true
-                                    PxText {
-                                        anchors.centerIn: parent
-                                        visible: parent.status === Image.Loading
-                                        kind: "tiny"
-                                        dim: true
-                                        text: "…"
-                                    }
-                                }
-                                // its download going
-                                Rectangle {
-                                    visible: hit.prog !== undefined
-                                    anchors.left: parent.left
-                                    anchors.bottom: parent.bottom
-                                    height: win.u * 2
-                                    width: parent.width * (hit.prog || 0)
-                                    color: Theme.accent
-                                }
-                                PxIcon {
-                                    visible: hit.have
-                                    anchors.right: parent.right
-                                    anchors.top: parent.top
-                                    anchors.margins: win.u * 2
-                                    name: "check"
-                                }
-                            }
-                            HoverHandler {
-                                id: hh
-                            }
-                            MouseArea {
-                                id: hm
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: WallPicker.download(hit.modelData, "select")
-                            }
-                            Row {
-                                visible: hh.hovered
-                                anchors.bottom: parent.bottom
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                anchors.bottomMargin: win.u * 3
-                                spacing: win.u * 2
-                                PxButton {
-                                    compact: true
-                                    accent: true
-                                    kind: "tiny"
-                                    text: I18n.t("Поставить", "Put up")
-                                    onClicked: WallPicker.download(hit.modelData, "apply")
-                                }
-                                PxButton {
-                                    compact: true
-                                    kind: "tiny"
-                                    icon: "download"
-                                    enabled: !hit.have
-                                    onClicked: WallPicker.download(hit.modelData, "")
-                                }
-                            }
-                        }
-                        WheelHandler {
-                            acceptedDevices: PointerDevice.AllDevices
-                            onWheel: e => findGrid.contentY = Math.max(0, Math.min(Math.max(0, findGrid.contentHeight - findGrid.height), findGrid.contentY - e.angleDelta.y))
-                        }
-                    }
-                    PxText {
-                        anchors.centerIn: findGrid
-                        visible: WallPicker.loading || WallPicker.error !== "" || (!WallPicker.shownItems.length && WallPicker.source === "github" && !WallPicker.repo)
-                        dim: !WallPicker.error
-                        color: WallPicker.error ? Theme.danger : Theme.text
-                        text: WallPicker.loading ? I18n.t("Ищу…", "Searching…") : WallPicker.error ? WallPicker.error : I18n.t("Вставь ссылку на репозиторий GitHub с картинками и нажми Enter", "Paste a GitHub repository of pictures and press Enter")
+                    anchors {
+                        fill: parent
+                        margins: sheet.serpSheet ? 14 : win.u * 4
+                        topMargin: head.y + head.height + (sheet.serpSheet ? 12 : win.u * 3)
+                        leftMargin: sheet.serpSheet ? 16 : win.u * 4
+                        rightMargin: sheet.serpSheet ? 16 : win.u * 4
                     }
                 }
             }

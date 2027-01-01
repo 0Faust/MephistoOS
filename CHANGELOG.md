@@ -5,6 +5,7 @@ All notable changes to MephistoOS are documented in this file.
 ## [Unreleased]
 
 ### Added
+- **Pictures from Wallhaven inside the picker** («Найти в сети»): search as you type, the best of the month, popular, new or random ones, by category, resolution and shape, scrolling on without end. A panel shows the whole picture, its size and its tags (a click searches for one); one click downloads it and puts it up everywhere, on one monitor or on one desk, or only saves it. Safe pictures only, no account.
 - **Live wallpapers that change by themselves** («Живые» → «Плейлисты и время»): playlists (every so many minutes or with every new song, in order or shuffled), a wallpaper or a playlist for the morning, the day, the evening and the night, and one for while music plays. The wallpaper picked before is never overwritten: turn this off and it is back.
 - **Wallpapers to music**: «Сейчас играет» shows the cover, the title and the spectrum of what the computer plays, and the «Под музыку» filter finds the Workshop wallpapers that move to it.
 - **Live wallpapers from YouTube**: search or paste a link, one click downloads and puts it up; a long video gives a piece of 3 minutes. The shell can fetch yt-dlp for itself, without a password.
