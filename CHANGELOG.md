@@ -26,6 +26,7 @@ All notable changes to MephistoOS are documented in this file.
 - New installs: `Mod+E` opens the default file manager and `Mod+X` the default browser.
 
 ### Fixed
+- A JPEG downloaded in the picker's «Найти» left an empty desktop where `qt6-imageformats` was not installed: it was re-saved as WebP. It now stays a JPEG, and the installer brings the package.
 - Settings → Updates: the update no longer stops at the installer's `sudo` or at the missing `niri`; the config is checked with `umbriel config validate`, and so is a restore. An install of v1.0.0 still has the old updater: run `git -C ~/MephistoOS pull` once.
 - Screen rotation, window widths from the menus, bug reports, telemetry, the SDDM main screen and the log archive use Umbriel instead of niri.
 - The adapter no longer stops updating the shell when the window list grows past 64 KiB, and a change made while a slow client is served is sent too.

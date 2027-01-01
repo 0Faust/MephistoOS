@@ -8,9 +8,8 @@ keys, nothing about the user sent along but the search words.
                                                      once an hour, `gh api` when logged in: no rate
                                                      limit), with the folder each is in
   wallfetch.py get <url> <dir> [<name>]              download into <dir>: "p 0.42" lines as it goes,
-                                                     then {"path"}; a JPEG photo is kept as WebP
-                                                     (smaller, the same to the eye) — PNG and the
-                                                     rest stay as they are (pixel art must not blur)
+                                                     then {"path"}; the file stays as it came
+                                                     (WebP needs qt6-imageformats to be shown)
 
 Prints JSON: {"items": [{"id", "thumb", "full", "w", "h", "folder", "name", "page"}], "last": N}
 or {"error": "..."}.
@@ -107,17 +106,6 @@ def get(url, folder, name=None):
             if total and time.time() - last > 0.15:
                 last = time.time()
                 print(f"p {done / total:.3f}", flush=True)
-    if re.search(r"\.jpe?g$", dest, re.IGNORECASE):
-        try:
-            from PIL import Image
-            webp = re.sub(r"\.jpe?g$", ".webp", dest, flags=re.IGNORECASE)
-            with Image.open(part) as im:
-                im.save(webp + ".part", "WEBP", quality=92, method=4)
-            os.replace(webp + ".part", webp)
-            os.remove(part)
-            return {"path": webp}
-        except (ImportError, OSError):
-            pass
     os.replace(part, dest)
     return {"path": dest}
 

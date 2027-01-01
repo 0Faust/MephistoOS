@@ -9,7 +9,7 @@ SKIP_PACKAGES=0
 # The default keeps the current display manager: SDDM is only enabled with --enable-sddm.
 INSTALL_ARGS=(--keep-display-manager)
 PACKAGES=(git github-cli curl python python-pillow python-numpy python-evdev python-gobject python-cairo
-    quickshell qt6-multimedia qt6-webengine umbriel
+    quickshell qt6-imageformats qt6-multimedia qt6-webengine umbriel
     xdg-desktop-portal xdg-desktop-portal-umbriel
     xdg-desktop-portal-gtk pipewire wireplumber pipewire-pulse brightnessctl upower
     power-profiles-daemon playerctl networkmanager bluez bluez-utils sddm foot
