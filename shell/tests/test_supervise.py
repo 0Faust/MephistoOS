@@ -109,6 +109,20 @@ class Supervise(unittest.TestCase):
         proc.wait(timeout=5)
         self.assertTrue(wait_for(lambda: not alive(self.started()[1])), "the replacement outlived the session")
 
+    def test_same_program_of_another_session_is_left_alone(self):
+        # a test or nested session runs the live shell's command line, in a runtime dir of its own
+        program = self.program("while :; do sleep 0.1; done")
+        other = subprocess.Popen(["bash", str(program)], env={**os.environ, "XDG_RUNTIME_DIR": str(self.root)})
+        self.procs.append(other)
+        self.assertTrue(wait_for(self.started))
+        proc = self.supervise(program)
+        self.assertTrue(wait_for(lambda: len(self.started()) == 2))
+        os.kill(self.started()[1], signal.SIGKILL)
+        self.assertTrue(wait_for(lambda: len(self.started()) == 3), "waited for another session's program")
+        proc.terminate()
+        proc.wait(timeout=5)
+        self.assertIsNone(other.poll(), "stopped another session's program")
+
     def test_rotate_keeps_five(self):
         for i in range(8):
             self.log.write_text(str(i))

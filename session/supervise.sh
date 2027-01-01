@@ -40,7 +40,18 @@ shift 3
 child=""
 pause_pid=""
 
-others() { pgrep -u "$(id -u)" -xf -- "$MATCH"; }
+# Copies of the program in this session only: a test or nested session runs the same command line
+# in a runtime directory of its own, and neither may wait for the other's program or stop it.
+others() {
+    local pid dir found=1
+    for pid in $(pgrep -u "$(id -u)" -xf -- "$MATCH"); do
+        dir="$(tr '\0' '\n' 2>/dev/null <"/proc/$pid/environ" | sed -n 's/^XDG_RUNTIME_DIR=//p')" 2>/dev/null
+        [[ "$dir" == "${XDG_RUNTIME_DIR:-}" ]] || continue
+        echo "$pid"
+        found=0
+    done
+    return "$found"
+}
 
 stop() {
     trap - TERM INT
