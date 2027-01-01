@@ -20,7 +20,7 @@ Singleton {
 
     property bool open: false
     property string screenName: ""
-    property string tab: "mine"              // mine | scenes | find
+    property string tab: "mine"              // mine | live | scenes | find
     property string target: "all"            // all | output | workspace
 
     // ---- favorites, per-skin wallpaper binding, slideshow & per-wallpaper accent overrides ----
@@ -201,6 +201,22 @@ Singleton {
         open = true;
         Achievements.note("explore", "wallpicker");
     }
+    // «Живые»: a video of one's own. The picker steps aside, the file chooser would open under it
+    property string liveAdded: ""            // the added one's id, for LiveTab to pick
+    property string liveNote: ""             // why it was not added
+    function addLiveVideo() {
+        const scr = screenName;
+        close();
+        LiveEngine.addVideo(file => {
+            root.show(scr);
+            root.tab = "live";
+            if (file)
+                LiveEngine.prepare(file, scr, (made, error) => {
+                    root.liveNote = made ? "" : error;
+                    root.liveAdded = made ? made.id : "";
+                });
+        });
+    }
     // the cards' small copies (Wallpapers.thumbs), in the order the cards stand: the recent, the folder's
     function wantThumbs() {
         const pics = (Config.wallpaper.recent || []).map(p => SceneMaker.pictureOf(p)).concat(Wallpapers.heads.filter(p => !SceneMaker.originOf(p)));
@@ -302,7 +318,9 @@ Singleton {
         const screens = targetScreens;
         open = false;
         selected = "";
-        Config.wallpaper.recent = [path].concat((Config.wallpaper.recent || []).filter(p => p !== path && SceneMaker.pictureOf(p) !== SceneMaker.pictureOf(path))).slice(0, 12);
+        // the recent ones are the pictures' row; the live ones have a tab of their own
+        if (!LiveEngine.isLive(path))
+            Config.wallpaper.recent = [path].concat((Config.wallpaper.recent || []).filter(p => p !== path && SceneMaker.pictureOf(p) !== SceneMaker.pictureOf(path))).slice(0, 12);
         if (bindBySkin) {
             const sk = Config.settingsUi.skin || "classic";
             const m = Object.assign({}, skinWalls);

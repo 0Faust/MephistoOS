@@ -261,6 +261,70 @@ CatPage {
             }
         }
     }
+    // live wallpapers (services/LiveEngine: Steam Workshop, videos), picked in the picker's «Живые»
+    CatGroup {
+        name: "engine"
+        title: I18n.t("Живые обои Steam и видео", "Live wallpapers: Steam and video")
+        icon: "play"
+        CatButton {
+            icon: "play"
+            text: I18n.t("Выбрать живые обои…", "Pick a live wallpaper…")
+            onClicked: {
+                WallPicker.show(page.output);
+                WallPicker.tab = "live";
+            }
+        }
+        CatToggle {
+            present: LiveEngine.mode
+            label: I18n.t("Пауза", "Paused")
+            hint: I18n.t("обои замирают и не тратят ресурсы", "the wallpaper stands still and costs nothing")
+            checked: Config.wallpaper.enginePaused
+            onToggled: v => Config.wallpaper.enginePaused = v
+        }
+        CatToggle {
+            label: I18n.t("Звук обоев", "Wallpaper sound")
+            checked: !Config.wallpaper.engineMuted
+            onToggled: v => Config.wallpaper.engineMuted = !v
+        }
+        CatSlider {
+            present: !Config.wallpaper.engineMuted
+            label: I18n.t("Громкость", "Volume")
+            from: 0
+            to: 100
+            stepSize: 5
+            value: Config.wallpaper.engineVolume
+            suffix: " %"
+            onMoved: v => Config.wallpaper.engineVolume = Math.round(v)
+        }
+        CatChoice {
+            label: I18n.t("Кадров в секунду", "Frames per second")
+            hint: I18n.t("60 плавнее, но тратит заметно больше ресурсов", "60 is smoother and costs noticeably more")
+            currentValue: Config.wallpaper.engineFps
+            model: [
+                { "label": "30", "value": 30 },
+                { "label": "60", "value": 60 }
+            ]
+            onActivated: v => Config.wallpaper.engineFps = v
+        }
+        CatToggle {
+            label: I18n.t("Пауза под развёрнутым окном", "Pause under a maximized window")
+            hint: I18n.t("под окном во весь экран и в играх обои стоят всегда", "under a full-screen window and in games they always pause")
+            checked: Config.wallpaper.enginePauseMaximized
+            onToggled: v => Config.wallpaper.enginePauseMaximized = v
+        }
+        CatToggle {
+            label: I18n.t("Пауза на батарее", "Pause on battery")
+            hint: I18n.t("в режиме экономии батареи обои стоят всегда", "on battery saver they always pause")
+            checked: Config.wallpaper.enginePauseBattery
+            onToggled: v => Config.wallpaper.enginePauseBattery = v
+        }
+        CatToggle {
+            label: I18n.t("Мощная видеокарта", "The strong graphics card")
+            hint: I18n.t("для тяжёлых сцен; ноутбук греется и разряжается быстрее", "for heavy scenes; a laptop gets warmer and runs down faster")
+            checked: Config.wallpaper.engineHighPerf
+            onToggled: v => Config.wallpaper.engineHighPerf = v
+        }
+    }
     // half-alive wallpapers (services/LiveWalls): what in the picture may move a little
     CatGroup {
         id: liveGroup

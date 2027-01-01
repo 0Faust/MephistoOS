@@ -35,6 +35,28 @@ Item {
     readonly property bool classicRoomIsClassic: !Theme.mephisto && !Theme.relic && !Serp.on
     readonly property Item classicRoomItem: classicRoomLoader.item
 
+    // a live wallpaper's engine draws under this window (services/LiveEngine): see-through then.
+    // Back to the still at once, so nothing but the still is ever seen without the engine
+    readonly property bool engineLive: shown !== "" && target === shown && progress >= 1 && !waitingForLoad && !anim.running && !gate.busy
+        && !!LiveEngine.showing[screenName] && LiveEngine.ready[screenName] === Wallpapers.origin(shown)
+    property real cover: 1
+    onEngineLiveChanged: {
+        uncover.stop();
+        if (engineLive)
+            uncover.start();
+        else
+            cover = 1;
+    }
+    NumberAnimation {
+        id: uncover
+        target: root
+        property: "cover"
+        to: 0
+        duration: Motion.ms(400)
+        easing.type: Easing.InOutQuad
+    }
+    opacity: cover
+
     // the part of a scene's picture SceneWall shows (its canvas inside the margin), or null
     function sceneView(p) {
         const m = Wallpapers.sceneOf(p) ? Wallpapers.meta[p] : null;
@@ -67,6 +89,17 @@ Item {
             for (const img of [fromImg, toImg])
                 if (Wallpapers.fitted[img.path])
                     img.source = root.url(img.path);
+        }
+    }
+
+    // a live wallpaper's still was lost and is made again
+    Connections {
+        target: LiveEngine
+        function onRemade(still) {
+            if (toImg.path !== still)
+                return;
+            toImg.source = "";
+            toImg.source = root.url(still);
         }
     }
 
@@ -306,7 +339,9 @@ Item {
             smooth: !sceneRect
             visible: !root.classicRoomOn && root.progress >= 1 && !live.visible && !sceneWall.covers
             onStatusChanged: {
-                if (status === Image.Error)
+                if (status === Image.Error && LiveEngine.isLive(path))
+                    LiveEngine.remake(path, root.screenName);
+                else if (status === Image.Error)
                     Wallpapers.fit(path);
                 else if (status === Image.Ready) {
                     if (toSrc.sourceItem === toImg)
@@ -341,7 +376,7 @@ Item {
             id: live
             anchors.fill: parent
             screenName: root.screenName
-            path: Wallpapers.sceneOf(root.shown) ? "" : root.shown
+            path: Wallpapers.sceneOf(root.shown) || LiveEngine.isLive(root.shown) ? "" : root.shown
             picture: toSrc
             allowed: !root.classicRoomOn && root.crop && root.progress >= 1 && !anim.running
             levels: hearing.item ? hearing.item.levels : []

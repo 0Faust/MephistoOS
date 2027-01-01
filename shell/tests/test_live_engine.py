@@ -54,7 +54,7 @@ class Engine(unittest.TestCase):
         (d / "frame-tools").write_text(ENGINE)
         (d / "frame-tools").chmod(0o755)
         (self.home / "run").mkdir()
-        env = {**os.environ, "HOME": tmp.name, "XDG_RUNTIME_DIR": str(self.home / "run"),
+        env = {**os.environ, "HOME": tmp.name, "XDG_RUNTIME_DIR": str(self.home / "run"), "WAYLAND_DISPLAY": "none",
                "MEPHISTO_LIVE_RETRIES": "0.05,0.1", "MEPHISTO_LIVE_READY_TIMEOUT": "1.5"}
         self.proc = subprocess.Popen([sys.executable, str(SCRIPT)], env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
         self.events = queue.Queue()

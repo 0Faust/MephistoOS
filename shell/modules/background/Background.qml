@@ -58,7 +58,9 @@ Variants {
 
         PanelWindow {
             screen: scope.modelData
-            color: Theme.desk
+            color: LiveEngine.mode ? "transparent" : Theme.desk
+            // decided when the window is made: an opaque one turns black instead of see-through later
+            surfaceFormat.opaque: false
             anchors {
                 top: true
                 bottom: true
@@ -66,11 +68,19 @@ Variants {
                 right: true
             }
             exclusionMode: ExclusionMode.Ignore
-            WlrLayershell.layer: WlrLayer.Background
+            // two windows on one layer stand in the order they came: with a live wallpaper this one
+            // is a layer over the engine's, whichever of them starts again
+            WlrLayershell.layer: LiveEngine.mode ? WlrLayer.Bottom : WlrLayer.Background
             WlrLayershell.namespace: "mephistoos-wallpaper"
             // Wallpaper & widget faces never take pointer input; mephistoos-desktop on Bottom owns all clicks/drags.
             mask: Region {}
 
+            Rectangle {
+                anchors.fill: parent
+                visible: LiveEngine.mode && opacity > 0
+                opacity: wallpaper.visible ? wallpaper.cover : 1
+                color: Theme.desk
+            }
             WallpaperView {
                 id: wallpaper
                 anchors.fill: parent
@@ -230,6 +240,19 @@ Variants {
 
             readonly property var modelData: scope.modelData
             screen: scope.modelData
+            // the wallpaper window came to this layer: this one comes again, to stand over it
+            visible: !remap.running
+            Timer {
+                id: remap
+                interval: 40
+            }
+            Connections {
+                target: LiveEngine
+                function onModeChanged() {
+                    if (LiveEngine.mode)
+                        remap.restart();
+                }
+            }
             color: "transparent"
             anchors {
                 top: true

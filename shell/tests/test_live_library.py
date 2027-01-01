@@ -121,6 +121,20 @@ class Library(unittest.TestCase):
         got = self.items()[item["id"]]
         self.assertEqual((got["playable"], got["reason"], got["still"]), (False, "gone", item["still"]))
 
+    def test_a_lost_still_is_made_again(self):
+        def run(cmd, env=None, timeout=0):
+            Path(cmd[-1]).write_bytes(b"png")
+            return True
+        d = self.wall("1", {"type": "web", "preview": "p.jpg"}, p_jpg="x")
+        still = Path(lib.prepare(d, "800x600", run)["still"])
+        still.unlink()
+        self.assertTrue(Path(lib.remake(still, "800x600", run)["still"]).is_file())
+        still.unlink()
+        still.with_name("live.json").unlink()
+        self.assertTrue(Path(lib.remake(still, "800x600", run)["still"]).is_file())
+        with self.assertRaises(ValueError):
+            lib.remake(self.home / "x/still.png", "800x600", run)
+
     def test_no_still_at_all_is_an_error(self):
         d = self.wall("1", {"type": "scene"})
         with self.assertRaises(ValueError):

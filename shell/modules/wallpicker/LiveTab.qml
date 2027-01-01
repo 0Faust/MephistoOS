@@ -1,0 +1,409 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import qs.config
+import qs.services
+import qs.widgets
+
+// «Живые» in the wallpaper picker (WallPickerWindow): the live wallpapers there are
+// (services/LiveEngine: Steam Workshop, Wallpaper Engine's own, videos), and on the right the
+// picked one with its sound and where it goes. Cards stand still: forty moving previews would make
+// the sheet stutter. Only «Поставить» starts an engine.
+Item {
+    id: root
+
+    readonly property int u: Theme.u
+    readonly property bool serp: Theme.serp && !Theme.hell
+    property string filter: ""
+    property string kind: ""            // "" | scene | video | web
+    property string pickedId: ""
+    property string note: ""            // why the last one did not go up
+    property bool asking: false         // Frame Rust runs: may it be quit?
+    readonly property bool typing: search.input.activeFocus
+    readonly property var list: LiveEngine.library.filter(i => (!kind || i.type === kind) && (!filter || i.title.toLowerCase().includes(filter.toLowerCase())))
+    readonly property var item: LiveEngine.library.find(i => i.id === pickedId) || null
+    readonly property alias cols: grid.cols
+    readonly property bool busy: LiveEngine.preparing !== ""
+    readonly property string problem: {
+        if (!LiveEngine.engineFound)
+            return LiveEngine.errorText("noengine");
+        if (note)
+            return LiveEngine.errorText(note);
+        if (!item)
+            return "";
+        if (!item.playable)
+            return LiveEngine.errorText(item.reason);
+        const e = item.still ? LiveEngine.errorOf(item.still) : "";
+        return e ? LiveEngine.errorText(e) : "";
+    }
+
+    function kindName(k) {
+        return k === "video" ? I18n.t("видео", "video") : k === "web" ? I18n.t("веб", "web") : I18n.t("сцена", "scene");
+    }
+    function focusSearch() {
+        search.input.forceActiveFocus();
+    }
+    function pick(i) {
+        pickedId = i.id;
+        note = "";
+        asking = false;
+    }
+    function step(delta) {
+        if (!list.length)
+            return;
+        const at = list.findIndex(i => i.id === pickedId);
+        const next = at < 0 ? 0 : Math.max(0, Math.min(list.length - 1, at + delta));
+        pick(list[next]);
+        grid.positionViewAtIndex(next, GridView.Contain);
+    }
+    function put() {
+        if (!item || !item.playable || busy || !LiveEngine.engineFound)
+            return;
+        const f = LiveEngine.foreign;
+        if (f && (f.running || f.autostart)) {
+            asking = true;
+            return;
+        }
+        putSource(item.source);
+    }
+    function putSource(source) {
+        note = "";
+        LiveEngine.prepare(source, WallPicker.screenName, (made, error) => {
+            if (!made) {
+                root.note = error;
+                return;
+            }
+            const names = Object.assign({}, Wallpapers.liveNames);
+            names[made.still] = made.title;
+            Wallpapers.liveNames = names;
+            LiveEngine.retry();
+            Config.wallpaper.enginePaused = false;
+            WallPicker.apply(made.still);
+        });
+    }
+    onVisibleChanged: if (visible) {
+        LiveEngine.refresh();
+        pickCurrent();
+    }
+    // the one that is up, once the library is read
+    function pickCurrent() {
+        const now = pickedId ? null : LiveEngine.itemOf(WallPicker.current);
+        if (now)
+            pickedId = now.id;
+    }
+    Connections {
+        target: LiveEngine
+        function onLibraryChanged() {
+            root.pickCurrent();
+        }
+    }
+    Component.onCompleted: {
+        if (visible)
+            LiveEngine.refresh();
+        takeAdded();
+    }
+    function takeAdded() {
+        if (WallPicker.liveAdded)
+            pickedId = WallPicker.liveAdded;
+        note = WallPicker.liveNote;
+        WallPicker.liveAdded = "";
+        WallPicker.liveNote = "";
+    }
+    Connections {
+        target: WallPicker
+        function onLiveAddedChanged() {
+            if (WallPicker.liveAdded)
+                root.takeAdded();
+        }
+        function onLiveNoteChanged() {
+            if (WallPicker.liveNote)
+                root.takeAdded();
+        }
+    }
+
+    Row {
+        id: bar
+        spacing: root.u * 2
+        PxField {
+            id: search
+            width: root.u * 78
+            icon: "search"
+            placeholder: I18n.t("Поиск (/)", "Search (/)")
+            onEdited: root.filter = text
+        }
+        Repeater {
+            model: [["", I18n.t("Все", "All")], ["scene", I18n.t("Сцены", "Scenes")], ["video", I18n.t("Видео", "Video")], ["web", I18n.t("Веб", "Web")]]
+            PxButton {
+                required property var modelData
+                compact: true
+                text: modelData[1]
+                checked: root.kind === modelData[0]
+                onClicked: root.kind = modelData[0]
+            }
+        }
+        PxButton {
+            compact: true
+            icon: "plus"
+            text: I18n.t("Своё видео", "Own video")
+            enabled: !root.busy
+            onClicked: WallPicker.addLiveVideo()
+        }
+    }
+
+    GridView {
+        id: grid
+        readonly property int cols: Math.max(3, Math.floor(width / (root.u * 92)))
+        anchors {
+            left: parent.left
+            right: panel.left
+            rightMargin: root.u * 4
+            top: bar.bottom
+            topMargin: root.u * 3
+            bottom: parent.bottom
+        }
+        clip: true
+        cellWidth: Math.floor(width / cols)
+        cellHeight: Math.round(cellWidth * 9 / 16)
+        cacheBuffer: cellHeight
+        boundsBehavior: Flickable.StopAtBounds
+        model: root.list
+        delegate: Item {
+            id: card
+            required property var modelData
+            readonly property bool picked: root.pickedId === modelData.id
+            readonly property bool up: modelData.still !== "" && LiveEngine.playing(modelData.still)
+            readonly property color line: Theme.relic ? Theme.relicGold : Theme.accent
+            width: grid.cellWidth
+            height: grid.cellHeight
+            opacity: modelData.playable ? 1 : 0.45
+            PxBox {
+                anchors.fill: parent
+                anchors.margins: root.u
+                sunken: !root.serp
+                flat: root.serp
+                outline: !root.serp
+                color: Theme.sunken
+                edgeColor: card.picked || hover.containsMouse ? card.line : Theme.edge
+                Image {
+                    anchors.fill: parent
+                    anchors.margins: 1
+                    // the Workshop's own small picture; an own video has none: its still
+                    readonly property string file: card.modelData.preview || card.modelData.still
+                    source: file ? "file://" + file.split("/").map(encodeURIComponent).join("/") : ""
+                    sourceSize: Qt.size(320, 180)
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    cache: true
+                }
+                Rectangle {
+                    anchors {
+                        left: parent.left
+                        right: parent.right
+                        bottom: parent.bottom
+                        margins: 1
+                    }
+                    height: root.u * 9
+                    color: Qt.alpha(Theme.desk, 0.84)
+                    PxText {
+                        anchors {
+                            fill: parent
+                            leftMargin: root.u * 2
+                            rightMargin: root.u * 2
+                        }
+                        verticalAlignment: Text.AlignVCenter
+                        elide: Text.ElideRight
+                        kind: "tiny"
+                        textFormat: Text.PlainText
+                        color: card.up ? card.line : Theme.text
+                        text: (card.up ? "● " : "") + card.modelData.title
+                    }
+                }
+                Rectangle {
+                    anchors.fill: parent
+                    color: "transparent"
+                    border.width: card.picked ? root.u * 2 : hover.containsMouse ? root.u : 0
+                    border.color: card.line
+                }
+            }
+            MouseArea {
+                id: hover
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.pick(card.modelData)
+                onDoubleClicked: root.put()
+            }
+        }
+        WheelHandler {
+            acceptedDevices: PointerDevice.AllDevices
+            onWheel: e => grid.contentY = Math.max(grid.originY, Math.min(grid.originY + Math.max(0, grid.contentHeight - grid.height), grid.contentY - e.angleDelta.y))
+        }
+    }
+    PxText {
+        anchors.centerIn: grid
+        visible: root.list.length === 0
+        width: Math.min(grid.width - root.u * 12, root.u * 200)
+        horizontalAlignment: Text.AlignHCenter
+        wrapMode: Text.Wrap
+        dim: true
+        text: !LiveEngine.loaded ? I18n.t("Смотрю, что есть…", "Looking…") : LiveEngine.library.length ? I18n.t("Ничего не нашлось", "Nothing found") : I18n.t("Живых обоев пока нет.\n\nПодпишись на обои Wallpaper Engine в Мастерской Steam или добавь своё видео.", "No live wallpapers yet.\n\nSubscribe to Wallpaper Engine wallpapers in the Steam Workshop or add a video of your own.")
+    }
+
+    PxBox {
+        id: panel
+        anchors {
+            right: parent.right
+            top: parent.top
+            bottom: parent.bottom
+        }
+        width: root.u * 126
+        sunken: !root.serp
+        flat: root.serp
+        outline: !root.serp
+        color: root.serp ? Qt.rgba(Theme.sunken.r, Theme.sunken.g, Theme.sunken.b, 0.55) : Theme.sunken
+
+        Flickable {
+            visible: !!root.item
+            anchors {
+                left: parent.left
+                right: parent.right
+                top: parent.top
+                bottom: buttons.top
+                margins: root.u * 4
+            }
+            clip: true
+            contentHeight: col.implicitHeight
+            boundsBehavior: Flickable.StopAtBounds
+            Column {
+                id: col
+                width: parent.width
+                spacing: root.u * 3
+                PxText {
+                    width: parent.width
+                    elide: Text.ElideRight
+                    font.bold: true
+                    textFormat: Text.PlainText
+                    text: root.item ? root.item.title : ""
+                }
+                Image {
+                    width: parent.width
+                    height: Math.round(width * 9 / 16)
+                    readonly property string file: root.item ? root.item.still || root.item.preview : ""
+                    source: file ? "file://" + file.split("/").map(encodeURIComponent).join("/") : ""
+                    sourceSize: Qt.size(640, 360)
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                }
+                PxText {
+                    visible: text !== ""
+                    width: parent.width
+                    wrapMode: Text.Wrap
+                    kind: "tiny"
+                    textFormat: Text.PlainText
+                    color: Theme.danger
+                    text: root.problem
+                }
+                PxText {
+                    width: parent.width
+                    kind: "tiny"
+                    dim: true
+                    text: root.item ? root.kindName(root.item.type) + " · " + Config.wallpaper.engineFps + I18n.t(" кадров/с", " fps") + (root.item.still && LiveEngine.playing(root.item.still) ? I18n.t(" · играет", " · playing") : "") : ""
+                }
+                Row {
+                    spacing: root.u * 2
+                    PxButton {
+                        compact: true
+                        icon: Config.wallpaper.engineMuted ? "volume-mute" : "volume"
+                        text: Config.wallpaper.engineMuted ? I18n.t("Без звука", "Muted") : I18n.t("Со звуком", "Sound on")
+                        checked: !Config.wallpaper.engineMuted
+                        onClicked: Config.wallpaper.engineMuted = !Config.wallpaper.engineMuted
+                    }
+                    PxButton {
+                        compact: true
+                        visible: LiveEngine.mode
+                        icon: Config.wallpaper.enginePaused ? "play" : "pause"
+                        text: Config.wallpaper.enginePaused ? I18n.t("Дальше", "Resume") : I18n.t("Пауза", "Pause")
+                        onClicked: Config.wallpaper.enginePaused = !Config.wallpaper.enginePaused
+                    }
+                }
+                PxSlider {
+                    visible: !Config.wallpaper.engineMuted
+                    width: parent.width
+                    from: 0
+                    to: 100
+                    stepSize: 5
+                    suffix: " %"
+                    value: Config.wallpaper.engineVolume
+                    onMoved: v => Config.wallpaper.engineVolume = Math.round(v)
+                }
+                Flow {
+                    width: parent.width
+                    spacing: root.u * 2
+                    Repeater {
+                        model: [["all", I18n.t("Везде", "Everywhere")], ["output", I18n.t("Монитор", "Monitor")], ["workspace", I18n.t("Стол", "Desk")]]
+                        PxButton {
+                            required property var modelData
+                            compact: true
+                            text: modelData[1]
+                            checked: WallPicker.target === modelData[0]
+                            onClicked: WallPicker.target = modelData[0]
+                        }
+                    }
+                }
+            }
+        }
+        Column {
+            id: buttons
+            visible: !!root.item
+            anchors {
+                left: parent.left
+                right: parent.right
+                bottom: parent.bottom
+                margins: root.u * 4
+            }
+            spacing: root.u * 2
+            PxText {
+                visible: root.asking
+                width: parent.width
+                wrapMode: Text.Wrap
+                kind: "tiny"
+                text: I18n.t("Отдельная программа Frame Rust тоже показывает обои и запускается при входе. Закрыть её и убрать из автозапуска? Сама программа и скачанное останутся.", "The separate Frame Rust app shows wallpapers too and starts at login. Quit it and take it out of the login start? The app and its downloads stay.")
+            }
+            PxButton {
+                visible: root.asking
+                width: parent.width
+                accent: true
+                text: I18n.t("Закрыть её и поставить", "Quit it and put up")
+                onClicked: {
+                    root.asking = false;
+                    const source = root.item.source;
+                    LiveEngine.release(() => root.putSource(source));
+                }
+            }
+            PxButton {
+                visible: root.asking
+                width: parent.width
+                text: I18n.t("Отмена", "Cancel")
+                onClicked: root.asking = false
+            }
+            PxButton {
+                visible: !root.asking
+                width: parent.width
+                accent: true
+                icon: "check"
+                enabled: !!root.item && root.item.playable && !root.busy && LiveEngine.engineFound
+                text: root.busy ? I18n.t("Готовлю…", "Preparing…") : root.item && root.item.still && LiveEngine.errorOf(root.item.still) ? I18n.t("Повторить", "Try again") : I18n.t("Поставить", "Put up") + "  ⏎"
+                onClicked: root.put()
+            }
+        }
+        PxText {
+            visible: !root.item
+            anchors.centerIn: parent
+            width: parent.width - root.u * 10
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.Wrap
+            dim: true
+            text: root.problem || I18n.t("Выбери обои: здесь их звук и куда поставить.\n\nДвойной клик ставит сразу.", "Pick a wallpaper: its sound and where it goes are here.\n\nDouble-click puts it up at once.")
+        }
+    }
+}

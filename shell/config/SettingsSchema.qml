@@ -145,6 +145,14 @@ JsonAdapter {
         property bool liveLights: true
         property bool liveEvents: true      // now and then: a glint over a ring, a pebble, a gust
         property int liveFps: 24            // 0: every frame of the screen
+        // live wallpapers (services/LiveEngine: Steam Workshop, videos), for all of them
+        property bool engineMuted: true
+        property int engineVolume: 50       // 0 … 100
+        property int engineFps: 30
+        property bool enginePaused: false
+        property bool enginePauseMaximized: true
+        property bool enginePauseBattery: false     // on battery saver it always pauses
+        property bool engineHighPerf: false         // the strong graphics card
         property var liveOverrides: ({})   // path -> {sky, water: "on"|"off", axis: 0..1}
         // the release's name, small and see-through in a free corner (widgets/ReleaseMark)
         property bool releaseMark: true

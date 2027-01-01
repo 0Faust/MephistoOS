@@ -647,6 +647,25 @@ IpcHandler {
         if (!Shell.setupLocked)
             PhoneLink.toggle();
     }
+    // live wallpapers (services/LiveEngine): status | pause | resume | retry | pick (the picker's tab)
+    function liveWallpaper(what: string): string {
+        if (what === "pause" || what === "resume")
+            Config.wallpaper.enginePaused = what === "pause";
+        else if (what === "retry")
+            LiveEngine.retry();
+        else if (what === "pick") {
+            WallPicker.show("");
+            WallPicker.tab = "live";
+        } else if (what !== "status")
+            return "status | pause | resume | retry | pick";
+        return JSON.stringify({
+            "mode": LiveEngine.mode,
+            "blocked": LiveEngine.blocked,
+            "wish": LiveEngine.wish.walls,
+            "ready": LiveEngine.ready,
+            "errors": LiveEngine.errors
+        });
+    }
     // the wallpaper picker (services/WallPicker) on the focused screen: Mod+Ctrl+W, again closes it
     function wallpicker(): void {
         WallPicker.toggle("");

@@ -27,6 +27,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import live_library as lib  # noqa: E402
+from wl_gpu import compositor_driver  # noqa: E402
 
 RETRIES = [float(s) for s in os.environ.get("MEPHISTO_LIVE_RETRIES", "1,5,15").split(",")]
 READY_TIMEOUT = float(os.environ.get("MEPHISTO_LIVE_READY_TIMEOUT", "20"))
@@ -139,7 +140,8 @@ class Supervisor:
     def start(self, job: Job):
         job.next_try = 0.0
         try:
-            source = json.loads(Path(job.still).with_name("live.json").read_text())["source"]
+            meta = json.loads(Path(job.still).with_name("live.json").read_text())
+            source = meta["source"]
         except (OSError, ValueError, KeyError, TypeError):
             return self.give_up(job, "gone")
         if not Path(source).exists():
@@ -164,7 +166,8 @@ class Supervisor:
                "--fps", str(int(self.wish.get("fps", 30))), "--volume", str(volume), "--mute" if muted else "--unmute",
                "--ready-event", name, "--live-changes"]
         cmd += ["--monitor", job.monitor] if job.monitor else ["--all-displays"]
-        if self.wish.get("highPerf"):
+        # a video decoded on the other card comes out black on a compositor that draws with NVIDIA
+        if self.wish.get("highPerf") or meta.get("type") == "video" and compositor_driver() == "nvidia":
             cmd.append("--high-perf")
         me = os.getpid()
 

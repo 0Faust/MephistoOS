@@ -4,6 +4,7 @@
   live_library.py list                          JSON list of wallpapers (Steam Workshop, Wallpaper
                                                 Engine's own, downloads, videos added by hand)
   live_library.py prepare SOURCE --size WxH     the still and its live.json; prints the item
+  live_library.py remake STILL --size WxH       a lost still again, from its live.json or its Workshop id
   live_library.py foreign                       is the separate Frame Rust app running / at login
   live_library.py release                       quit it and take it out of the login start
 
@@ -280,6 +281,20 @@ def prepare(source: Path, size: str, run=run_quiet) -> dict:
     return {**item, "still": str(still)}
 
 
+def remake(still: Path, size: str, run=run_quiet) -> dict:
+    wid = still.parent.name
+    if still != live_dir() / wid / "still.png":
+        raise ValueError("unknown")
+    try:
+        return prepare(Path(json.loads(still.with_name("live.json").read_text())["source"]), size, run)
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    for root, _ in roots():
+        if wid.isdigit() and (root / wid).is_dir():
+            return prepare(root / wid, size, run)
+    raise ValueError("gone")
+
+
 # ---- the separate Frame Rust app ----
 
 def foreign_pids() -> list[int]:
@@ -318,9 +333,9 @@ def release() -> dict:
 def main(a: list[str]) -> int:
     if a == ["list"]:
         out = {"engine": bool(engine_dir()), "items": library()}
-    elif len(a) == 4 and a[0] == "prepare" and a[2] == "--size":
+    elif len(a) == 4 and a[0] in ("prepare", "remake") and a[2] == "--size":
         try:
-            out = prepare(Path(a[1]), a[3])
+            out = (prepare if a[0] == "prepare" else remake)(Path(a[1]), a[3])
         except (ValueError, OSError) as e:
             print(json.dumps({"error": str(e) if isinstance(e, ValueError) else "disk"}))
             return 1

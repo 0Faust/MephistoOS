@@ -23,7 +23,7 @@ Scope {
         PanelWindow {
             id: win
             readonly property int u: Theme.u
-            readonly property bool typing: mineFilter.input.activeFocus || whQuery.input.activeFocus || ghRepo.input.activeFocus
+            readonly property bool typing: mineFilter.input.activeFocus || whQuery.input.activeFocus || ghRepo.input.activeFocus || liveTab.typing
             property bool peekMode: false
             property bool shown: WallPicker.open
             property real reveal: Motion.still ? (WallPicker.open ? 1 : 0) : 0
@@ -136,6 +136,8 @@ Scope {
                     win.peekMode = false;
                     if (WallPicker.tab === "mine")
                         mineFilter.input.forceActiveFocus();
+                    else if (WallPicker.tab === "live")
+                        liveTab.focusSearch();
                     else if (WallPicker.source === "wallhaven")
                         whQuery.input.forceActiveFocus();
                     else if (WallPicker.source === "github")
@@ -150,13 +152,15 @@ Scope {
             Shortcut {
                 sequences: ["Return", "Enter"]
                 enabled: !win.typing
-                onActivated: WallPicker.applySelected()
+                onActivated: WallPicker.tab === "live" ? liveTab.put() : WallPicker.applySelected()
             }
             Shortcut {
                 sequence: "Tab"
                 enabled: !win.typing
                 onActivated: {
                     if (WallPicker.tab === "mine") {
+                        WallPicker.tab = "live";
+                    } else if (WallPicker.tab === "live") {
                         WallPicker.tab = "find";
                         if (!WallPicker.items.length)
                             WallPicker.search();
@@ -167,23 +171,23 @@ Scope {
             }
             Shortcut {
                 sequence: "Left"
-                enabled: !win.typing && WallPicker.tab === "mine"
-                onActivated: win.stepMine(-1)
+                enabled: !win.typing && (WallPicker.tab === "mine" || WallPicker.tab === "live")
+                onActivated: WallPicker.tab === "live" ? liveTab.step(-1) : win.stepMine(-1)
             }
             Shortcut {
                 sequence: "Right"
-                enabled: !win.typing && WallPicker.tab === "mine"
-                onActivated: win.stepMine(1)
+                enabled: !win.typing && (WallPicker.tab === "mine" || WallPicker.tab === "live")
+                onActivated: WallPicker.tab === "live" ? liveTab.step(1) : win.stepMine(1)
             }
             Shortcut {
                 sequence: "Up"
-                enabled: !win.typing && WallPicker.tab === "mine"
-                onActivated: win.stepMine(-mine.cols)
+                enabled: !win.typing && (WallPicker.tab === "mine" || WallPicker.tab === "live")
+                onActivated: WallPicker.tab === "live" ? liveTab.step(-liveTab.cols) : win.stepMine(-mine.cols)
             }
             Shortcut {
                 sequence: "Down"
-                enabled: !win.typing && WallPicker.tab === "mine"
-                onActivated: win.stepMine(mine.cols)
+                enabled: !win.typing && (WallPicker.tab === "mine" || WallPicker.tab === "live")
+                onActivated: WallPicker.tab === "live" ? liveTab.step(liveTab.cols) : win.stepMine(mine.cols)
             }
             Shortcut {
                 sequence: "F"
@@ -299,6 +303,13 @@ Scope {
                     }
                     PxButton {
                         compact: true
+                        icon: "play"
+                        text: I18n.t("Живые", "Live")
+                        checked: WallPicker.tab === "live"
+                        onClicked: WallPicker.tab = "live"
+                    }
+                    PxButton {
+                        compact: true
                         icon: "layers"
                         text: I18n.t("Сцены", "Scenes")
                         checked: WallPicker.tab === "scenes"
@@ -365,6 +376,7 @@ Scope {
                     PxButton {
                         compact: true
                         icon: "sparkle"
+                        visible: WallPicker.tab !== "live"
                         text: I18n.t("Случайные", "Random")
                         onClicked: {
                             if (WallPicker.tab === "mine")
@@ -608,6 +620,19 @@ Scope {
                         text: mine.favOnly
                             ? I18n.t("Нет избранных обоев — нажми ★ на карточке или клавишу F", "No favorite wallpapers yet — click ★ on a card or press F")
                             : I18n.t("Ничего не нашлось", "Nothing found")
+                    }
+                }
+
+                // ---- Живые: the live wallpapers (services/LiveEngine) ----
+                LiveTab {
+                    id: liveTab
+                    visible: WallPicker.tab === "live"
+                    anchors {
+                        fill: parent
+                        margins: sheet.serpSheet ? 14 : win.u * 4
+                        topMargin: head.y + head.height + (sheet.serpSheet ? 12 : win.u * 3)
+                        leftMargin: sheet.serpSheet ? 16 : win.u * 4
+                        rightMargin: sheet.serpSheet ? 16 : win.u * 4
                     }
                 }
 

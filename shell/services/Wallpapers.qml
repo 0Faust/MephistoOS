@@ -471,7 +471,10 @@ Singleton {
         const other = members(b);
         return members(a).some(p => other.includes(p));
     }
+    property var liveNames: ({})             // a live wallpaper's still -> its title (services/LiveEngine)
     function nameOf(path) {
+        if (liveNames[path])
+            return liveNames[path];
         // a scene is called by its folder, not by its reference picture
         const sc = sceneOf(path);
         if (sc)
