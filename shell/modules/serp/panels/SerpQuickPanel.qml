@@ -184,7 +184,7 @@ Item {
                         icon: "mic"
                         value: Audio.micVolume
                         off: Audio.micMuted
-                        fill: Serp.teal
+                        fill: Serp.accent3
                         onMoved: v => {
                             if (Audio.source && Audio.source.audio)
                                 Audio.source.audio.volume = v;

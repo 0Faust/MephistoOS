@@ -460,12 +460,19 @@ class Adapter:
 
     async def _apply_borders(self) -> None:
         """Give Umbriel the AngelOS focus-ring colours of the current theme."""
+
+        def ink(part: float, alpha: str = "FF") -> str:
+            """Serpantinum's dark glass: the wallpaper's accent, `part` of its light."""
+            rgb = [int(self.accent[i : i + 2], 16) for i in (1, 3, 5)]
+            grey = sum(rgb) / 3
+            return "#" + "".join(f"{round((c * 0.6 + grey * 0.4) * part):02X}" for c in rgb) + alpha
+
         colors = {
             # angelos.kdl: focus-ring #b3779f, inactive #1a1720; relic takes the gold.
             "classic": ("#B3779FFF", "#1A1720FF", "#1A1720FF"),
             "relic": ("#E5B34BFF", "#2B060DFF", "#2B060DFF"),
             "mephisto": ("#F4742AFF", "#2D2A34FF", "#151319FF"),
-            "serp": (f"{self.accent}FF", "#24413CFF", "#0B1614FF"),
+            "serp": (f"{self.accent}FF", ink(0.26), ink(0.08)),
             "mosaic": (f"{self.accent}FF", "#3A3F44FF", "#1B1E21FF"),
         }
         focused, unfocused, outer = colors.get(self.theme, colors["classic"])
@@ -473,7 +480,7 @@ class Adapter:
             "classic": ("#B3779FFF", "#17141FFF", "#262230FF", "#C4B9CEFF"),
             "relic": ("#E5B34BFF", "#1C090EFF", "#2B060DFF", "#E5C9A8FF"),
             "mephisto": ("#F4742AFF", "#0C0606FF", "#181113FF", "#F2E8DEFF"),
-            "serp": (f"{self.accent}FF", "#0B1614FF", "#14231FFF", "#E8F7F2FF"),
+            "serp": (f"{self.accent}FF", ink(0.08), ink(0.14), "#F2F0F0FF"),
             "mosaic": (f"{self.accent}FF", "#101418FF", "#1B1E21FF", "#E6EAEEFF"),
         }
         tab_active, tab_active_text, tab_bg, tab_text = tab_colors.get(self.theme, tab_colors["classic"])
@@ -481,7 +488,7 @@ class Adapter:
         plate, words, badge, close, tint = {
             "relic": ("#221116FF", "#F4E6CFFF", "#E5B34BFF", "#A61D2BFF", "#12080B70"),
             "mephisto": ("#181113FF", "#F2E8DEFF", "#E09648FF", "#D93B2BFF", "#110C0D70"),
-            "serp": ("#14231FFF", "#E8F7F2FF", f"{self.accent}FF", "#FF7D8EFF", "#06100E60"),
+            "serp": (ink(0.14), "#F2F0F0FF", f"{self.accent}FF", "#FF7D8EFF", ink(0.05, "60")),
             "mosaic": ("#1B1E21FF", "#E6EAEEFF", f"{self.accent}FF", "#E5484DFF", "#10141860"),
         }.get(self.theme, ("#E6DABFFF", "#17141FFF", "#7B4FC9FF", "#D8475FFF", "#10101430"))
         for key, value in (
