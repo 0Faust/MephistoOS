@@ -83,6 +83,17 @@ reload_umbriel() {
     fi
 }
 
+# Is a program with this very command line already running in this session? The session's supervisor
+# (session/supervise.sh) brings a stopped one back after a second: a second copy must not start then.
+running_here() {
+    local pid dir
+    for pid in $(pgrep -u "$(id -u)" -xf -- "$(printf '%s' "$1" | sed 's/[][\.*^$+?(){}|/]/\\&/g')" || true); do
+        dir="$(tr '\0' '\n' 2>/dev/null <"/proc/$pid/environ" | sed -n 's/^XDG_RUNTIME_DIR=//p' || true)"
+        [[ "$dir" == "${XDG_RUNTIME_DIR:-}" ]] && return 0
+    done
+    return 1
+}
+
 restart_adapter() {
     mkdir -p "$LOG_DIR" "$MEPHISTO_CONFIG_DIR" "$MEPHISTO_CACHE_DIR" "$MEPHISTO_ADAPTER_DIR"
     local pid=""
@@ -95,6 +106,9 @@ restart_adapter() {
             kill -0 "$pid" 2>/dev/null || break
             sleep 0.05
         done
+    fi
+    if running_here "python3 $REPO/adapter/mephisto_adapter.py"; then
+        return 0
     fi
     bash "$REPO/session/supervise.sh" --rotate "$LOG_DIR/adapter.log"
     if command -v setsid >/dev/null 2>&1; then
@@ -158,6 +172,10 @@ restart_shell() {
         fi
     fi
 
+    if running_here "qs -p $SHELL_DIR"; then
+        echo "mephisto: shell restarted by the session (log: $LOG_DIR/shell.log)"
+        return 0
+    fi
     bash "$REPO/session/supervise.sh" --rotate "$LOG_DIR/shell.log"
     if command -v setsid >/dev/null 2>&1; then
         setsid -f env "${qs_env[@]}" \

@@ -29,6 +29,7 @@ All notable changes to MephistoOS are documented in this file.
 - New installs: `Mod+E` opens the default file manager and `Mod+X` the default browser.
 
 ### Fixed
+- `mephisto restart` could start a second copy of the shell next to the one the session had just brought back.
 - The launcher showed an empty grey tag next to every app.
 - Notes keep the last typed text when the drawer closes, take the keyboard at once, and adding a to-do works.
 - Notes and the QR window no longer draw a stray white square; popups of the bar no longer stay invisible and catch clicks.
