@@ -202,6 +202,22 @@ class ScriptsAndPaths(unittest.TestCase):
                     offenders.append(f"{rel}:{lineno}: {line.strip()[:160]}")
         self.assertEqual(offenders, [], "legacy angelos paths:\n" + "\n".join(offenders))
 
+    def test_halo_sheets_match_what_draws_them(self):
+        def size(name):
+            head = (SHELL / "assets" / name).read_bytes()[16:24]
+            return int.from_bytes(head[:4], "big"), int.from_bytes(head[4:], "big")
+
+        halo = (SHELL / "modules/halo/HaloWindow.qml").read_text(encoding="utf-8")
+        w, h = size("mephisto/halo_demon_sheet.png")
+        self.assertIn(f"sourceSize: Qt.size({w}, {h})", halo)
+        self.assertIn(f"width: mephistoDemon.width * {w // 96}", halo)
+        self.assertEqual((w % 96, size("mephisto/halo_plaque.png")), (0, (192, 40)))
+        seal = (SHELL / "widgets/RelicHaloSeal.qml").read_text(encoding="utf-8")
+        w, h = size("relic/halo_sun.png")
+        self.assertIn(f"readonly property int side: {h}\n", seal)
+        self.assertIn(f"readonly property int frames: {w // h}\n", seal)
+        self.assertEqual(size("relic/halo_plaque.png")[1], 34)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -27,6 +27,7 @@ All notable changes to MephistoOS are documented in this file.
 - **English README** (`README.en.md`) with language switcher in `README.md`.
 
 ### Changed
+- **The Halo of Relic and Mephisto redrawn**, sculpted and lit like a 32-bit sprite (`art/halo`). Relic: a gilded reliquary with rubies and a sun whose gold catches a glint; it keeps its frame for the volume and notifications too. Mephisto: wrought iron with lava running in a groove, bone wings, a demon whose eyes follow the pointer and whose throat burns to the music.
 - Painted icons never stand larger than the place laid out for them: keys, search fields, menus and lists in Classic, Relic and Mephisto.
 - **Classic, Relic and Mephisto are redrawn**, each in its own material, down to every icon, menu, panel, switch and widget. Classic is brass and lacquer, Relic enamel and gold, Mephisto iron, stone and lava: painted plates and painted icons (`art/chrome`, `art/icons`). The taskbar, its icons, the Start buttons and the battery's own gauges (cells, stars, thorny hearts) stay as they were. Mosaic stays as it was.
 - **Serpantinum is about a serpent now**: scales in its glass, a serpent that creeps from desk to desk on the bar, serpents round the gauges (battery, CPU, GPU, memory) and along the volume, its ring on the Start button, windows with round corners, its own emerald palette (the wallpaper's colours and the presets are still in its settings, and now colour the shell's shared windows too). The bar is taller; the system monitor draws real graphs.
