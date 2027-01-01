@@ -42,6 +42,10 @@ DEFAULT_THEME = "classic"
 STATE_VERSION = 1
 BROADCAST_DELAY = 0.01
 IPC_TIMEOUT = 2.0
+# One event is one line; asyncio's default limit (64 KiB) is ~100 windows with long titles.
+IPC_LINE_LIMIT = 16 * 2**20
+SCREENTIME_TICK = 60.0   # count the focused app even when nothing happens on the desktop
+SCREENTIME_GAP = 300.0   # longer than this between two ticks: the machine was asleep
 ALLOWED_ACTIONS = {
     "workspace-switch",
     "window-focus",
@@ -317,8 +321,9 @@ class Adapter:
         self.screentime_file = Path(os.environ.get("MEPHISTO_STATE_DIR") or (Path.home() / ".local" / "state" / "mephistoos")) / "screentime.json"
         self._st_days: dict[str, dict[str, int]] = self._load_screentime()
         self._st_app: str = ""
-        self._st_last_ts: float = time.time()
-        self._st_last_save: float = 0.0
+        self._st_last_ts: float = time.monotonic()
+        self._st_last_save: float = float("-inf")
+        self._st_carry: float = 0.0
         self.theme = self._load_theme()
         self.windows: list[Any] = []
         self.workspaces: list[Any] = []
@@ -333,6 +338,7 @@ class Adapter:
         self.clients: set[asyncio.StreamWriter] = set()
         self.stop_event = asyncio.Event()
         self._flush_task: asyncio.Task[None] | None = None
+        self._dirty = False
         self._ipc_task: asyncio.Task[None] | None = None
         self._layout_task: asyncio.Task[None] | None = None
         self._server: asyncio.AbstractServer | None = None
@@ -353,17 +359,25 @@ class Adapter:
             pass
         return {}
 
-    def _tick_screentime(self, focused: Any, force_save: bool = False) -> None:
-        now = time.time()
+    def _tick_screentime(self, focused: Any, force_save: bool = False, now: float | None = None) -> None:
+        if now is None:
+            now = time.monotonic()
         dt = now - self._st_last_ts
         self._st_last_ts = now
-        today = time.strftime("%Y-%m-%d", time.localtime(now))
-        if self._st_app and 1.0 <= dt <= 300.0:
-            day_map = self._st_days.setdefault(today, {})
-            day_map[self._st_app] = day_map.get(self._st_app, 0) + int(round(dt))
+        today = time.strftime("%Y-%m-%d")
+        if self._st_app and 0.0 < dt <= SCREENTIME_GAP:
+            # the file keeps whole seconds: carry the fraction over to the next tick
+            self._st_carry += dt
+            whole = int(self._st_carry)
+            if whole:
+                self._st_carry -= whole
+                day_map = self._st_days.setdefault(today, {})
+                day_map[self._st_app] = day_map.get(self._st_app, 0) + whole
         next_app = ""
         if isinstance(focused, dict):
             next_app = str(focused.get("app_id") or focused.get("class") or "").strip().lower()
+        if next_app != self._st_app:
+            self._st_carry = 0.0
         self._st_app = next_app
         if force_save or (now - self._st_last_save >= 30.0):
             self._st_last_save = now
@@ -374,7 +388,7 @@ class Adapter:
             try:
                 atomic_write(
                     self.screentime_file,
-                    json.dumps({"days": trimmed, "updated_at": int(now)}, ensure_ascii=False) + "\n",
+                    json.dumps({"days": trimmed, "updated_at": int(time.time())}, ensure_ascii=False) + "\n",
                 )
             except OSError:
                 pass
@@ -469,12 +483,16 @@ class Adapter:
 
     def _mark_dirty(self) -> None:
         self.updated_at = time.time()
+        self._dirty = True
         if self._flush_task is None or self._flush_task.done():
             self._flush_task = asyncio.create_task(self._flush_later())
 
     async def _flush_later(self) -> None:
-        await asyncio.sleep(BROADCAST_DELAY)
-        await self._publish()
+        # A change that arrives while a slow client is being served needs another round.
+        while self._dirty:
+            await asyncio.sleep(BROADCAST_DELAY)
+            self._dirty = False
+            await self._publish()
 
     async def _publish(self) -> None:
         snapshot = self.snapshot()
@@ -507,11 +525,12 @@ class Adapter:
         delay = 0.25
         while not self.stop_event.is_set():
             writer: asyncio.StreamWriter | None = None
+            failure = "compositor disconnected"
             try:
                 path = find_compositor_socket()
                 if path is None:
                     raise FileNotFoundError("Umbriel socket not found")
-                reader, writer = await asyncio.wait_for(asyncio.open_unix_connection(path), IPC_TIMEOUT)
+                reader, writer = await asyncio.wait_for(asyncio.open_unix_connection(path, limit=IPC_LINE_LIMIT), IPC_TIMEOUT)
                 request = json.dumps({"cmd": "subscribe", "events": EVENTS}) + "\n"
                 writer.write(request.encode("utf-8"))
                 await writer.drain()
@@ -525,7 +544,9 @@ class Adapter:
                         break
                     self._handle_ipc_line(line)
             except (TimeoutError, FileNotFoundError, ConnectionError, OSError) as error:
-                self._set_connected(False, f"compositor unavailable: {error}")
+                failure = f"compositor unavailable: {error}"
+            except ValueError as error:  # readline(): one line over IPC_LINE_LIMIT
+                failure = f"compositor sent an unreadable line: {error}"
             except asyncio.CancelledError:
                 break
             finally:
@@ -533,7 +554,7 @@ class Adapter:
                     writer.close()
                     with contextlib.suppress(Exception):
                         await writer.wait_closed()
-            self._set_connected(False, "compositor disconnected")
+            self._set_connected(False, failure)
             with contextlib.suppress(asyncio.TimeoutError):
                 await asyncio.wait_for(self.stop_event.wait(), delay)
             delay = min(delay * 2, 2.0)
@@ -575,7 +596,7 @@ class Adapter:
         path = find_compositor_socket()
         if path is None:
             raise RuntimeError("Umbriel socket not found")
-        reader, writer = await asyncio.wait_for(asyncio.open_unix_connection(path), timeout)
+        reader, writer = await asyncio.wait_for(asyncio.open_unix_connection(path, limit=IPC_LINE_LIMIT), timeout)
         try:
             writer.write((json.dumps(request, ensure_ascii=False) + "\n").encode("utf-8"))
             await writer.drain()
@@ -868,6 +889,12 @@ class Adapter:
             with contextlib.suppress(asyncio.TimeoutError):
                 await asyncio.wait_for(self.stop_event.wait(), 15.0)
 
+    async def _screentime_loop(self) -> None:
+        while not self.stop_event.is_set():
+            with contextlib.suppress(asyncio.TimeoutError):
+                await asyncio.wait_for(self.stop_event.wait(), SCREENTIME_TICK)
+            self._tick_screentime(self.snapshot()["focused_window"], force_save=self.stop_event.is_set())
+
     # --------------------------------------------------------------- control
     async def _send(self, writer: asyncio.StreamWriter, message: dict[str, Any]) -> None:
         writer.write((json.dumps(message, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8"))
@@ -1044,8 +1071,10 @@ class Adapter:
         await self._publish()
         self._ipc_task = asyncio.create_task(self._ipc_loop())
         self._layout_task = asyncio.create_task(self._layout_loop())
+        screentime_task = asyncio.create_task(self._screentime_loop())
         await self.stop_event.wait()
         log("stopping")
+        await screentime_task  # its last tick saves the file
         if self._ipc_task is not None:
             self._ipc_task.cancel()
             with contextlib.suppress(asyncio.CancelledError):

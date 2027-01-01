@@ -9,6 +9,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "adapter"))
@@ -312,6 +313,151 @@ class AdapterTests(unittest.TestCase):
             await asyncio.sleep(0.05)
 
         asyncio.run(run())
+
+
+class IpcAndBroadcastTests(unittest.TestCase):
+    """A fake compositor socket: what the adapter does with what it really receives."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.old_env = {k: os.environ.get(k) for k in ("UMBRIEL_SOCKET", "MEPHISTO_STATE_DIR")}
+        self.sock = self.root / "u.sock"
+        os.environ["UMBRIEL_SOCKET"] = str(self.sock)
+        os.environ["MEPHISTO_STATE_DIR"] = str(self.root / "st")
+        self.adapter = ma.Adapter(self.root / "a", self.root / "a" / "control.sock")
+
+        async def noop():
+            return None
+        self.adapter._apply_borders = noop
+
+    def tearDown(self):
+        for k, v in self.old_env.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+        self.tmp.cleanup()
+
+    def _run_ipc(self, lines, until):
+        """Serve lines[n] to the n-th connection; return the number of connections made."""
+        connections = 0
+
+        async def run():
+            async def handle(reader, writer):
+                nonlocal connections
+                line = lines[min(connections, len(lines) - 1)]
+                connections += 1
+                await reader.readline()
+                try:
+                    writer.write(line)
+                    await writer.drain()
+                    await reader.read()
+                except ConnectionError:
+                    pass
+                finally:
+                    writer.close()
+
+            server = await asyncio.start_unix_server(handle, str(self.sock))
+            task = asyncio.create_task(self.adapter._ipc_loop())
+            for _ in range(300):
+                if until() or task.done():
+                    break
+                await asyncio.sleep(0.01)
+            died = task.done()
+            self.adapter.stop_event.set()
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
+            server.close()
+            self.assertFalse(died, "the IPC task died")
+
+        asyncio.run(run())
+        return connections
+
+    @staticmethod
+    def _windows(count, title=200):
+        data = [{"id": f"w{i}", "title": "x" * title, "app_id": "firefox"} for i in range(count)]
+        return (json.dumps({"event": "windows", "data": data}) + "\n").encode()
+
+    def test_large_window_list_is_received(self):
+        self._run_ipc([self._windows(400)], lambda: len(self.adapter.windows) == 400)
+        self.assertEqual(len(self.adapter.windows), 400)
+
+    def test_oversized_line_reconnects(self):
+        with mock.patch.object(ma, "IPC_LINE_LIMIT", 4096):
+            made = self._run_ipc([self._windows(200), self._windows(2)], lambda: len(self.adapter.windows) == 2)
+        self.assertEqual(len(self.adapter.windows), 2)
+        self.assertGreaterEqual(made, 2)
+
+    def test_change_during_publish_is_sent(self):
+        sent = []
+
+        class SlowClient:
+            def write(self, payload):
+                sent.append(json.loads(payload)["submap"])
+
+            async def drain(self):
+                await asyncio.sleep(0.05)
+
+            def close(self):
+                pass
+
+        async def run():
+            self.adapter.clients.add(SlowClient())
+            self.adapter.submap = "first"
+            self.adapter._mark_dirty()
+            await asyncio.sleep(0.03)
+            self.assertEqual(sent, ["first"])
+            self.adapter.submap = "second"
+            self.adapter._mark_dirty()
+            await asyncio.sleep(0.25)
+
+        asyncio.run(run())
+        self.assertEqual(sent[-1], "second")
+
+
+class ScreenTimeTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.old = os.environ.get("MEPHISTO_STATE_DIR")
+        os.environ["MEPHISTO_STATE_DIR"] = self.tmp.name
+        root = Path(self.tmp.name)
+        self.adapter = ma.Adapter(root / "a", root / "a" / "control.sock")
+        self.adapter._tick_screentime({"app_id": "kitty"}, now=0.0)
+
+    def tearDown(self):
+        if self.old is None:
+            os.environ.pop("MEPHISTO_STATE_DIR", None)
+        else:
+            os.environ["MEPHISTO_STATE_DIR"] = self.old
+        self.tmp.cleanup()
+
+    def _total(self):
+        return sum(day.get("kitty", 0) for day in self.adapter._st_days.values())
+
+    def test_quiet_hour_is_counted_by_the_periodic_tick(self):
+        for minute in range(1, 61):
+            self.adapter._tick_screentime({"app_id": "kitty"}, now=minute * 60.0)
+        self.assertEqual(self._total(), 3600)
+
+    def test_sub_second_events_add_up(self):
+        for i in range(1, 1201):
+            self.adapter._tick_screentime({"app_id": "kitty"}, now=i * 0.5)
+        self.assertEqual(self._total(), 600)
+
+    def test_suspend_gap_is_not_counted(self):
+        self.adapter._tick_screentime({"app_id": "kitty"}, now=7200.0)
+        self.assertEqual(self._total(), 0)
+
+    def test_carry_does_not_leak_into_the_next_app(self):
+        self.adapter._tick_screentime({"app_id": "foot"}, now=0.9)
+        self.adapter._tick_screentime({"app_id": "foot"}, now=1.0)
+        self.assertEqual(self.adapter._st_days, {})
+
+    def test_forced_save_writes_the_file(self):
+        self.adapter._tick_screentime({"app_id": "kitty"}, force_save=True, now=42.0)
+        data = json.loads(self.adapter.screentime_file.read_text())
+        self.assertEqual(sum(d.get("kitty", 0) for d in data["days"].values()), 42)
 
 
 if __name__ == "__main__":
