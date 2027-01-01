@@ -64,6 +64,19 @@ class PureEdits(unittest.TestCase):
         self.assertTrue(out.endswith('[output.X]\nmode = "m"\n'))
         self.assertEqual(toml_txn.upsert_section_keys("[a]\nx = 1\n", "b", {"k": None}), "[a]\nx = 1\n")
 
+    def test_upsert_stops_at_an_array_of_tables(self):
+        text = '[input]\nrepeat = 1\n\n[[window_rule]] # note\nblur = true\n'
+        out = toml_txn.upsert_section_keys(text, "input", {"blur": False, "rate": 5})
+        self.assertEqual(out, '[input]\nrepeat = 1\nblur = false\nrate = 5\n\n[[window_rule]] # note\nblur = true\n')
+
+    def test_upsert_blur_keys_in_the_shipped_template(self):
+        text = (REPO / "session/umbriel-desktop.toml").read_text(encoding="utf-8")
+        out = toml_txn.upsert_section_keys(text, "appearance.blur", {"noise": 0.02, "saturation": 1.1})
+        section = out.split("[appearance.blur]\n", 1)[1].split("\n[", 1)[0]
+        self.assertIn("noise = 0.02", section)
+        self.assertIn("saturation = 1.1", section)
+        self.assertEqual(out.count("noise ="), 1)
+
 
 class DesktopTomlPath(unittest.TestCase):
     def setUp(self):

@@ -197,10 +197,14 @@ def upsert_section_keys(text: str, section: str, updates: dict[str, object]) -> 
 
     lines = text.splitlines(keepends=True)
     header_re = re.compile(r"^\s*\[([^\[\]]+)\]\s*(?:#.*)?$")
+    array_re = re.compile(r"^\s*\[\[[^\[\]]+\]\]\s*(?:#.*)?$")
     sec_start = -1
     sec_end = len(lines)
 
     for idx, line in enumerate(lines):
+        if sec_start >= 0 and array_re.match(line):  # [[window_rule]] ends a section too
+            sec_end = idx
+            break
         m = header_re.match(line)
         if m:
             name = m.group(1).strip()
@@ -267,6 +271,7 @@ def apply_config(
     umbriel_bin: Path = DEFAULT_UMBRIEL,
     confirm_timeout: float = 0.0,
     token_file: Path | None = None,
+    reload: bool = True,
 ) -> dict:
     target = target.resolve()
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -336,6 +341,8 @@ def apply_config(
                 result["confirm_file"] = str(tok)
                 result["confirm_timeout"] = confirm_timeout
             os.replace(tmp_path, target)
+            if not reload:  # before the compositor starts there is nothing to reload
+                return result
             try:
                 reload_compositor(umbriel_bin, target)
             except Exception:
