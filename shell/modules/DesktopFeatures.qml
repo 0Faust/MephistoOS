@@ -84,14 +84,10 @@ Scope {
         ChalkOverlay {}
     }
     LiveCropOverlays {}
-    LazyLoader {
-        active: KeySheet.shown
-        KeySheetWindow {}
-    }
-    LazyLoader {
-        active: WallPicker.open
-        WallPickerWindow {}
-    }
+    // these two build their window when it opens and keep it a while by themselves (Linger):
+    // a loader around them threw it away at once, closing animation and all
+    KeySheetWindow {}
+    WallPickerWindow {}
     LazyLoader {
         active: Shell.skinPickerOpen
         SkinPickerWindow {}

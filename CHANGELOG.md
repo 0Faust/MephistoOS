@@ -22,6 +22,7 @@ All notable changes to MephistoOS are documented in this file.
 - **English README** (`README.en.md`) with language switcher in `README.md`.
 
 ### Changed
+- Smoother windows: the settings, the wallpaper picker and the key sheet stay ready for a while after closing, so they reopen without the hitch, and the picker and the settings close without one. The settings open with a shorter pause: their search index is built when a search starts.
 - App Sleep (`windows.sleepUnseen`, Settings → Windows → Background activity) works on Umbriel and is off until turned on.
 - New installs: `Mod+E` opens the default file manager and `Mod+X` the default browser.
 

@@ -76,9 +76,13 @@ Scope {
             Connections {
                 target: WallPicker
                 function onOpenChanged() {
-                    if (WallPicker.open)
+                    if (WallPicker.open) {
                         win.playOpen();
-                    else
+                        // a kept window: no field holds the keyboard from last time, the picked card is in view
+                        sheet.forceActiveFocus();
+                        if (win.selectedIndex >= 0)
+                            mineGrid.positionViewAtIndex(win.selectedIndex, GridView.Contain);
+                    } else
                         win.playClose();
                 }
             }
@@ -810,7 +814,15 @@ Scope {
                         border.color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.10)
                         anchors.fill: parent
                     }
-                    readonly property string pic: WallPicker.selected
+                    // held while the closed sheet slides away, so the panel does not empty on the way
+                    property string pic: ""
+                    Binding {
+                        target: panel
+                        property: "pic"
+                        value: WallPicker.selected
+                        when: WallPicker.open
+                        restoreMode: Binding.RestoreNone
+                    }
                     readonly property var picPalette: panel.pic ? Wallpapers.paletteOf(panel.pic) : []
                     readonly property string picAccent: panel.pic ? WallPicker.accentOf(panel.pic) : ""
                     Flickable {

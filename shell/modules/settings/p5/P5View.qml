@@ -708,6 +708,8 @@ FocusScope {
                 "r": r
             }))
     onQueryChanged: {
+        if (query.trim())
+            SettingsSearch.load();
         const was = !!lastQuery;
         lastQuery = query;
         if (!!query !== was)

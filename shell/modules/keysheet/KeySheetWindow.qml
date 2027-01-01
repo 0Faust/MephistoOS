@@ -11,24 +11,43 @@ import qs.widgets
 // niri keys in their sections as cards. Held Meta: a look that never takes the keyboard. Mod+/:
 // it stays, takes the keyboard for its search, Esc or a click outside closes it.
 Scope {
+    // kept a minute: looked at again and again while a shortcut is being learnt
+    Linger {
+        id: keep
+        when: KeySheet.shown
+        ms: 60000
+    }
     LazyLoader {
-        active: KeySheet.shown
+        active: keep.alive
 
         PanelWindow {
             id: win
             readonly property bool open: KeySheet.mode === "open"
             readonly property int u: Theme.u
             property string query: ""
+            // by their text: the same keys read again at each opening do not make every cap anew
+            readonly property string _all: JSON.stringify(KeySheet.groups)
             readonly property var groups: {
+                const all = JSON.parse(_all);
                 const q = query.trim().toLowerCase();
                 if (!q)
-                    return KeySheet.groups;
-                return KeySheet.groups.map(g => ({
+                    return all;
+                return all.map(g => ({
                             "title": g.title,
                             "rows": g.rows.filter(r => (r.label + " " + r.keys + " " + g.title).toLowerCase().includes(q))
                         })).filter(g => g.rows.length);
             }
 
+            visible: KeySheet.shown
+            onVisibleChanged: if (visible) {
+                search.text = "";
+                query = "";
+                flick.contentY = 0;
+                shownAnim.restart();
+            }
+            // also when a held look turns into the one that stays
+            onOpenChanged: if (open)
+                search.input.forceActiveFocus()
             screen: Shell.focusedScreen
             anchors {
                 top: true
@@ -307,7 +326,7 @@ Scope {
                                                     id: tok
                                                     required property string modelData
                                                     required property int index
-                                                    anchors.verticalCenter: parent.verticalCenter
+                                                    anchors.verticalCenter: parent ? parent.verticalCenter : undefined
                                                     spacing: win.u
                                                     PxText {
                                                         visible: tok.index > 0

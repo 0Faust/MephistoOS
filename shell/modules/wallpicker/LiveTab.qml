@@ -20,11 +20,12 @@ Item {
     property string note: ""            // why the last one did not go up
     property bool asking: false         // Frame Rust runs: may it be quit?
     readonly property bool online: LiveSources.isOnline(LiveSources.source)
-    readonly property bool typing: search.input.activeFocus || find.typing
+    readonly property LiveFind find: findLoader.item as LiveFind
+    readonly property bool typing: search.input.activeFocus || (find !== null && find.typing)
     property string wanted: ""          // just downloaded: put up as soon as the library has it
     readonly property var list: LiveEngine.library.filter(i => (!kind || i.type === kind) && (!filter || i.title.toLowerCase().includes(filter.toLowerCase())))
     readonly property var item: LiveEngine.library.find(i => i.id === pickedId) || null
-    readonly property int cols: online ? find.cols : grid.cols
+    readonly property int cols: online && find ? find.cols : grid.cols
     readonly property bool busy: LiveEngine.preparing !== ""
     readonly property string problem: {
         if (!LiveEngine.engineFound)
@@ -44,7 +45,7 @@ Item {
     }
     function focusSearch() {
         if (online)
-            return find.focusSearch();
+            return find?.focusSearch();
         search.input.forceActiveFocus();
     }
     function pick(i) {
@@ -54,7 +55,7 @@ Item {
     }
     function step(delta) {
         if (online)
-            return find.step(delta);
+            return find?.step(delta);
         if (!list.length)
             return;
         const at = list.findIndex(i => i.id === pickedId);
@@ -64,7 +65,7 @@ Item {
     }
     function put() {
         if (online)
-            return find.go();
+            return find?.go();
         if (!item || !item.playable || busy || !LiveEngine.engineFound)
             return;
         const f = LiveEngine.foreign;
@@ -89,9 +90,24 @@ Item {
             WallPicker.apply(made.still);
         });
     }
-    onVisibleChanged: if (visible) {
+    onVisibleChanged: if (visible)
+        look()
+    function look() {
         LiveEngine.refresh();
         pickCurrent();
+    }
+    // the window is kept a while after it closes: opened again, the tab was visible all along
+    Connections {
+        target: WallPicker
+        function onOpenChanged() {
+            if (!root.visible)
+                return;
+            root.asking = false;
+            root.note = "";
+            root.pickedId = "";
+            if (WallPicker.open)
+                root.look();
+        }
     }
     // one from the internet that is on the disk now: among the owner's own, and up
     function putWanted(id) {
@@ -170,12 +186,17 @@ Item {
             }
         }
     }
-    LiveFind {
-        id: find
+    // built when a source on the internet is first looked at
+    Loader {
+        id: findLoader
         anchors.fill: parent
+        active: root.online || item !== null
         visible: root.online
-        inset: sources.height + root.u * 3
-        onPut: id => root.putWanted(id)
+        sourceComponent: LiveFind {
+            visible: root.online
+            inset: sources.height + root.u * 3
+            onPut: id => root.putWanted(id)
+        }
     }
 
     Row {

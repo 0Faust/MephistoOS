@@ -428,6 +428,7 @@ CatPage {
                         source: liveThumb.source
                         sourceSize: liveThumb.sourceSize
                         fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
                         smooth: false
                     }
                     LiveWall {

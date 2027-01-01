@@ -21,9 +21,13 @@ Singleton {
     // and a new index re-runs them: reindexing from there looped forever (python +
     // JSON ~4 times a second, the shell at 90 % CPU) while a query sat in a closed Start.
     function load() {
+        wanted = true;
         if (!_got)
             reload();
     }
+    // somebody searches: only then are `docs` and all that is built from them made. Opening
+    // Settings reads the entries alone; the words cost ~0.3 s of a frozen shell right after it
+    property bool wanted: false
     // a fresh index (the settings window, when it opens); the same text changes nothing
     function reload() {
         if (!indexer.running)
@@ -352,11 +356,13 @@ Singleton {
         onRunningChanged: root.settling = running
         onTriggered: {
             root.docs = root._docsNow;
-            if (root._got)
+            if (root._got && root.wanted)
                 root.loaded = true;
         }
     }
     readonly property var _docsNow: {
+        if (!wanted)
+            return [];
         const lang = I18n.english ? "en" : "ru", other = I18n.english ? "ru" : "en";
         const out = [];
         const seenPages = {};
@@ -517,14 +523,15 @@ Singleton {
         warmer.restart();
     }
     // the first keystrokes that pull in a synonym group ("ра" → размер, размытие…)
-    // would match ~30 words at once; match them in the background, a few per frame
+    // would match ~30 words at once; match them in the background, 3 ms of a frame at most
     property var _warm: []
     Timer {
         id: warmer
         interval: 16
         repeat: true
         onTriggered: {
-            for (let k = 0; k < 12 && root._warm.length; k++)
+            const end = Date.now() + 3;
+            while (root._warm.length && Date.now() < end)
                 root.hitsFor(root._warm.shift());
             if (!root._warm.length)
                 stop();

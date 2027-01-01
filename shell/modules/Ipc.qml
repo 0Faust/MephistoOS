@@ -1055,6 +1055,7 @@ IpcHandler {
         if (Shell.setupLocked)
             return "the setup wizard holds the desktop (angelos setup skip)";
         Shell.openSettings();
+        SettingsSearch.load();
         const r = SettingsSearch.search(text, 1)[0];
         if (!r)
             return "not found";

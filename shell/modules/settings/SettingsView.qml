@@ -574,6 +574,8 @@ Item {
     onQueryChanged: {
         if (!query.trim())
             results = [];
+        else
+            SettingsSearch.load();
         searchTimer.restart();
         if (query.trim().length >= 3)
             missTimer.restart();
@@ -1034,7 +1036,7 @@ Item {
             layer.enabled: win.spread
             layer.effect: inkFx
             visible: current && !win.atHome
-            active: !win.p5 && seen && (win.hostWindow ? win.hostWindow.visible || Shell.settingsWarm : true)
+            active: !win.p5 && seen && (win.hostWindow ? shownLately.alive || Shell.settingsWarm : true)
             onLoaded: if (current && win.pendingTarget)
                 targetTimer.restart()
             Component.onCompleted: setSource(Qt.resolvedUrl("ComposedPage.qml"), {
@@ -1352,6 +1354,12 @@ Item {
     }
 
     // the page itself
+    // the page stays as long as the closed window does (LazyWindows): opened again, it is there
+    Linger {
+        id: shownLately
+        when: !!win.hostWindow && win.hostWindow.visible
+        ms: 90000
+    }
     Loader {
         id: page
         parent: win.spread ? book.pageSlot : win.viewItem && win.viewItem.pageSlot ? win.viewItem.pageSlot : offstage
@@ -1361,7 +1369,7 @@ Item {
         visible: !win.atHome
         // a kept page (above) is shown by its own loader; the main window built ahead
         // (Shell.settingsWarm) keeps its page while hidden
-        active: !win.p5 && !win.keptWants.includes(want) && (win.hostWindow ? win.hostWindow.visible || (win.main && Shell.settingsWarm) : true)
+        active: !win.p5 && !win.keptWants.includes(want) && (win.hostWindow ? shownLately.alive || (win.main && Shell.settingsWarm) : true)
         onLoaded: if (win.pendingTarget)
             targetTimer.restart()
         // the page to show: a page of the tree is put together (ComposedPage) — the same file
