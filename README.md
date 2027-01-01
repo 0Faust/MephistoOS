@@ -1,174 +1,298 @@
 <div align="center">
 
-# MephistoOS
+<img src="docs/screenshots/banner.webp" alt="MephistoOS: Classic, Relic, Mephisto, Serpantinum, Mosaic" width="100%" />
 
-**Авторская Wayland-оболочка нового поколения на базе [Umbriel](https://github.com/noctalia-dev/umbriel) и [Quickshell](https://quickshell.outfoxxed.me/) (Qt 6)**
+### Оболочка рабочего стола с характером: пять тем, живая студия и обои под музыку
 
-*Читать на [английском (English)](README.en.md)*
+Для **Arch Linux** и **CachyOS**, на композиторе [Umbriel](https://github.com/noctalia-dev/umbriel) и [Quickshell](https://quickshell.outfoxxed.me/)
 
-[![Release](https://img.shields.io/badge/release-v1.0.0-ff6a2b?style=for-the-badge)](https://github.com/0Faust/MephistoOS/releases/tag/v1.0.0)
-[![Wayland](https://img.shields.io/badge/Wayland-Umbriel%20%E2%89%A5%201.1.0-1f2430?style=for-the-badge)](https://github.com/noctalia-dev/umbriel)
-[![Quickshell](https://img.shields.io/badge/Quickshell-Qt%206.10%E2%80%936.12-2d333b?style=for-the-badge)](https://quickshell.outfoxxed.me/)
-[![OS](https://img.shields.io/badge/Arch%20%7C%20CachyOS-1--Command%20Install-1793d1?style=for-the-badge)](#установка-одной-командой)
-[![License](https://img.shields.io/badge/License-MIT%20%2F%20AGPL--3.0-d4a853?style=for-the-badge)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/0Faust/MephistoOS?style=for-the-badge&label=%D1%80%D0%B5%D0%BB%D0%B8%D0%B7&color=ff6a2b&labelColor=14141c)](https://github.com/0Faust/MephistoOS/releases/latest)
+[![CI](https://img.shields.io/github/actions/workflow/status/0Faust/MephistoOS/ci.yml?branch=main&style=for-the-badge&label=%D0%BF%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D0%BA%D0%B8&labelColor=14141c)](https://github.com/0Faust/MephistoOS/actions/workflows/ci.yml)
+[![Umbriel](https://img.shields.io/badge/Wayland-Umbriel_%E2%89%A5_1.1.0-a9a4e6?style=for-the-badge&labelColor=14141c)](https://github.com/noctalia-dev/umbriel)
+[![Qt](https://img.shields.io/badge/Quickshell-Qt_6.10%E2%80%936.12-41cd52?style=for-the-badge&labelColor=14141c)](https://quickshell.outfoxxed.me/)
+[![Arch](https://img.shields.io/badge/Arch_%7C_CachyOS-1793d1?style=for-the-badge&labelColor=14141c&logo=archlinux&logoColor=white)](#-установка)
+[![License](https://img.shields.io/badge/MIT_%2F_AGPL--3.0-e3b04b?style=for-the-badge&label=%D0%BB%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F&labelColor=14141c)](#-лицензии)
 
-<br/>
+**Русский** · [English](README.en.md)
 
-<img src="docs/screenshots/theme-classic.jpg" alt="MephistoOS Classic — Adaptive 32-bit Hi-Bit Studio" width="100%" />
+[Новое в 1.1.0](#-новое-в-110) · [Темы](#-пять-тем) · [Студия](#-живая-студия) · [Обои](#-обои) · [Рабочий стол](#-рабочий-стол) · [**Установка**](#-установка) · [Клавиши](#-клавиши)
 
 </div>
 
 ---
 
-## О проекте
+## ✨ Новое в 1.1.0
 
-**MephistoOS** — самостоятельная модульная графическая среда для **Arch Linux / CachyOS** на композиторе **Umbriel** и **Quickshell**, спроектированная вокруг принципа **0% нагрузки в простое**: тяжёлые окна загружаются лениво (`LazyLoader`), анимации и телеметрия автоматически замирают в полноэкранных играх и в режиме экономии, а вся архитектура изолирована от сторонних конфигов.
+| | |
+|---|---|
+| 🧩 **Тема Mosaic** | Пятая тема: плоская, с живыми плитками в «Пуске», светлая и тёмная |
+| 🪟 **Новая студия Classic** | Комната у окна нарисована заново: настоящие погода и время суток, рыжий кот, шторы |
+| 🎨 **Перерисованы остальные темы** | Свои панели, меню и значки у Classic, Relic и Mephisto; Serpantinum берёт цвета из обоев |
+| 🎬 **Живые обои** | Steam Workshop, MotionBGS, YouTube и свои видео; плейлисты, смена по времени суток и под музыку |
+| 🔎 **Wallhaven внутри оболочки** | Поиск с фильтрами и метками, установка в один клик |
+| 🧭 **Win+Tab** | Обзор столов от самого композитора, в цветах темы |
+| 🪄 **Новый мастер настройки** | Десять шагов, от темы до недостающих программ |
+| ⚡ **Меньше нагрузка** | Памяти на треть меньше, видеокарта отдыхает ([цифры](#-лёгкость)) |
 
-В проекте переосмыслены и переработаны отдельные идеи из [AngelOS-Dotfiles](https://github.com/0Faust/AngelOS-Dotfiles) и [MixaDoDs/AngelOS-Dotfiles](https://github.com/MixaDoDs/AngelOS-Dotfiles); авторство и лицензии зафиксированы в [CREDITS.md](CREDITS.md) и [THIRD-PARTY.md](THIRD-PARTY.md).
+Полный список: [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
-## 4 фирменные темы с диегетическими 1920×1080 сценами
+## 🎭 Пять тем
 
-Каждая из 4 тем (**`classic`**, **`mephisto`**, **`relic`**, **`serp`**) обладает собственным визуальным языком, панелью, Нимбом, попапами и **живой интерактивной 1920×1080 сценой**, где часы, погода, статус/медиа/таймер и телеметрия (`SYS.MON / NET.MON / AUD.MON`) встроены **прямо внутрь физических экранов сцены** с учётом перспективы и кликаются напрямую на рабочем столе:
+У каждой темы свои панель, меню, окна, виджеты, экран блокировки и нимб (островок вверху экрана). Переключение: `Mod+Ctrl+T`.
+
+### Classic · 32-битная студия
+
+<img src="docs/screenshots/classic.webp" alt="Classic: пиксельная комната на закате, календарь и уведомления" width="100%" />
+
+Латунь, лак и пиксели. За окном большой город, на столе рабочий монитор с музыкой и приборами.
+
+### Relic · золото собора
 
 <table>
   <tr>
-    <td width="50%">
-      <img src="docs/screenshots/theme-classic.jpg" alt="Classic — 32-bit Studio" width="100%" /><br/>
-      <b>Classic · 32-bit Studio</b> — адаптивная Hi-Bit пиксельная комната с живым временем суток, погодой, шторами фокуса, ретро-CRT, PVM-телеметрией и Hi-Fi кассетным VFD-нимбом.
-    </td>
-    <td width="50%">
-      <img src="docs/screenshots/theme-mephisto.jpg" alt="Mephisto — Obsidian & Lava" width="100%" /><br/>
-      <b>Mephisto · Obsidian &amp; Lava</b> — вулканический обсидиановый санктум с коваными мониторами, живыми поднимающимися искрами, лавовыми акцентами и встроенной телеметрией.
-    </td>
-  </tr>
-  <tr>
-    <td width="50%">
-      <img src="docs/screenshots/theme-relic.jpg" alt="Relic — Cathedral Gold" width="100%" /><br/>
-      <b>Relic · Cathedral Gold</b> — готическая астрономическая обсерватория с армиллярной сферой, свечами, золотой пыльцой и наклонной латунной скрижалью <code>SYS.MON</code>.
-    </td>
-    <td width="50%">
-      <img src="docs/screenshots/theme-serp.jpg" alt="Serpantinum — Liquid Glass" width="100%" /><br/>
-      <b>Serpantinum · Liquid Glass</b> — альпийский стеклянный пентхаус с японским бонсаем, террариумом, безрамочным стеклянным монитором, плавающими островами и размытием.
-    </td>
+    <td width="50%"><img src="docs/screenshots/relic.webp" alt="Relic: календарь и уведомления" width="100%" /></td>
+    <td width="50%"><img src="docs/screenshots/relic-start.webp" alt="Relic: меню «Пуск»" width="100%" /></td>
   </tr>
 </table>
 
-### Мастер первого запуска и Настройки
+Эмаль, позолота и готический шрифт. Нимб сделан как реликварий с рубинами, батарея показана звёздами.
+
+### Mephisto · обсидиан и лава
 
 <table>
   <tr>
-    <td width="50%">
-      <img src="docs/screenshots/setup-wizard.jpg" alt="MephistoOS Control-Deck Setup Wizard" width="100%" /><br/>
-      <b>Мастер первого запуска (Control-Deck):</b> 8 разделов с кликабельной левой навигацией, живым переключением всех 4 тем, пресетами программ, каталогом пакетов и встроенной синхронизацией через <b>GitHub CLI (<code>gh</code>)</b> по QR-коду.
-    </td>
-    <td width="50%">
-      <img src="docs/screenshots/settings-serp.jpg" alt="Serpantinum Liquid Glass Settings" width="100%" /><br/>
-      <b>Нативные Настройки в каждой теме:</b> в Serpantinum — скруглённые Liquid Glass карточки и векторные иконки, в Relic — готическое золото и кармин, в Mephisto — кованый обсидиан, в Classic — 32-bit студия.
-    </td>
+    <td width="50%"><img src="docs/screenshots/mephisto.webp" alt="Mephisto: календарь и уведомления" width="100%" /></td>
+    <td width="50%"><img src="docs/screenshots/mephisto-start.webp" alt="Mephisto: меню «Пуск»" width="100%" /></td>
+  </tr>
+</table>
+
+Кованое железо, камень и огонь. Демон на нимбе следит глазами за курсором, а его горло разгорается под музыку.
+
+### Serpantinum · стекло и змей
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/serpantinum.webp" alt="Serpantinum: быстрые настройки" width="100%" /></td>
+    <td width="50%"><img src="docs/screenshots/serpantinum-start.webp" alt="Serpantinum: меню «Пуск»" width="100%" /></td>
+  </tr>
+</table>
+
+Жидкое стекло с чешуёй. Цвета берутся из обоев и плавно меняются вместе с ними, змей переползает между столами на панели.
+
+### Mosaic · плитки и тонкие линии
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/mosaic.webp" alt="Mosaic, тёмная: «Пуск» с живыми плитками" width="100%" /></td>
+    <td width="50%"><img src="docs/screenshots/mosaic-light.webp" alt="Mosaic, светлая: календарь" width="100%" /></td>
+  </tr>
+</table>
+
+Спокойная современная тема: скруглённые углы, линейные значки, поиск прямо на панели. Бывает светлой, тёмной или меняется сама по времени.
+
+---
+
+## 🌆 Живая студия
+
+<div align="center">
+<img src="docs/screenshots/studio-live.webp" alt="Студия Classic ночью под дождём, анимация" width="100%" />
+</div>
+
+Фон темы Classic живёт: за окном та же погода и то же время суток, что у вас. Идёт дождь или снег, в сумерках город зажигает окна, свет в комнате складывается из солнца, лампы, экранов и неона. Кот дышит во сне и просыпается, если его погладить. Шторы, лампа, магнитола и монитор откликаются на щелчок.
+
+<table>
+  <tr>
+    <td width="33%"><img src="docs/screenshots/studio-day.webp" alt="День" width="100%" /><p align="center">День</p></td>
+    <td width="33%"><img src="docs/screenshots/studio-sunset.webp" alt="Закат" width="100%" /><p align="center">Закат</p></td>
+    <td width="33%"><img src="docs/screenshots/studio-night.webp" alt="Ночь" width="100%" /><p align="center">Ночь</p></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/studio-snow.webp" alt="Снег" width="100%" /><p align="center">Снег</p></td>
+    <td><img src="docs/screenshots/studio-fog.webp" alt="Туман" width="100%" /><p align="center">Туман</p></td>
+    <td><img src="docs/screenshots/studio-curtains.webp" alt="Шторы закрыты" width="100%" /><p align="center">Шторы закрыты</p></td>
   </tr>
 </table>
 
 ---
 
-## Полный функционал v1.0.0
+## 🖼 Обои
 
-### Продуктивность и инструменты (0% CPU в простое)
-- **Голосовой ввод Voxtype (`Mod+Shift+V`):** локальный офлайн Whisper на **Vulkan GPU** + **Silero VAD** + режим вставки **`paste`** (без потери кириллических букв) + умный авто-сон через 15 минут простоя (**−1.6 ГБ RAM**).
-- **Мгновенный OCR экрана (`Mod+Shift+O`):** выделение области (`slurp` + `grim` + `tesseract rus+eng`) → чистый текст сразу в буфере обмена.
-- **Встроенный переводчик EN↔RU (`Mod+Shift+Y` / `Mod+Alt+O`):** перевод выделенного текста/буфера, перевод области экрана через OCR или прямо в лаунчере (`tr <текст>` / `перевод <текст>`).
-- **QR-генератор и сканер с экрана (`Mod+Alt+Q`):** генерация QR из буфера или текста (`qr <текст>` в лаунчере) для передачи на телефон и мгновенный скан QR с экрана (`zbarimg` → буфер).
-- **Боковая шторка Заметок и Todo (`Mod+Alt+N`):** интерактивный чек-лист задач + Markdown-блокнот с автосохранением в `~/.config/mephistoos/notes.md` (`LazyLoader` — 0 МБ пока закрыта).
-- **Локальные напоминания:** `напомни 18:30 созвон`, `напомни 20m снять чайник`, `напоминания` прямо из лаунчера (`~/.config/mephistoos/reminders.json`).
-- **Снимки рабочих столов (`WorkspaceSnapshots`) и Сниппеты (`;`):** сохранение/восстановление раскладок окон (`snap`) и быстрая вставка шаблонов (`;add ключ текст`).
+Всё в одном окне: `Mod+Ctrl+W`.
 
-### Лаунчер в стиле Raycast / Vicinae (`Mod+Space`)
-- Поиск приложений, настроек, файлов, окон, калькулятор, конвертер цветов (`#ff6a2b` → RGB / HSL).
-- **Dev & System команды:** `kill <процесс>`, `ports` / `port 3000`, `svc <systemd-юнит>`, `vpn`, `qr`, `uuid`, `pass [длина]`, `ts [epoch]`, `b64 <строка>`, `tr <фраза>`, `напомни ...`.
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/wallhaven.webp" alt="Поиск Wallhaven внутри оболочки" width="100%" /><br/><b>Поиск на Wallhaven.</b> Фильтры, метки, картинка целиком. Ставится на все экраны, на один монитор или на один стол.</td>
+    <td width="50%"><img src="docs/screenshots/live.webp" alt="Живые обои" width="100%" /><br/><b>Живые обои.</b> Мастерская Steam, MotionBGS, YouTube и свои видео. Звук и пауза под рукой.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/playlists.webp" alt="Плейлисты и время суток" width="100%" /><br/><b>Плейлисты и время суток.</b> Свои обои для утра, дня, вечера и ночи, и отдельные, пока играет музыка.</td>
+    <td><img src="docs/screenshots/wallpapers.webp" alt="Свои картинки" width="100%" /><br/><b>Свои картинки.</b> Слайд-шоу, эффекты, отдельная картинка для экрана блокировки. Цвета темы подстраиваются.</td>
+  </tr>
+</table>
 
-### Система, сеть, звук и железо
-- **VPN-менеджер в 1 клик:** управление профилями `NetworkManager` (WireGuard / OpenVPN / TUN) прямо из попапа сети и лаунчера (`vpn`).
-- **Per-App Audio Router:** независимая громкость и переключение устройства вывода у каждого приложения прямо в микшере (`pw-metadata`) во всех 4 темах.
-- **Здоровье системы, RAM и планировщик ядра `sched_ext` (`scxctl`):** статус Umbriel / Voxtype / PipeWire, Топ-5 процессов по RAM с кнопкой `Kill`, переключение `BORE` / `scx_lavd (Gaming / Powersave)` / `scx_bpfland` в 1 клик + авто-переключение `scx_lavd` при переходе **Сеть ↔ Батарея**.
-- **Уведомления 2.0:** кнопка **«Тихо 1ч»** (временный мьют конкретного приложения) и групповой счётчик `×N`.
-- **Визуальный редактор правил окон Umbriel:** настройка `[[window_rules]]` (рабочий стол, `floating`, `fullscreen`) с транзакционной записью и живым `config-reload`.
-- **Живая синхронизация палитры (`ThemeExport`):** автоматическое обновление тем для `kitty`, `foot`, `alacritty`, `ghostty`, `GTK 3/4`, **`btop`** и **`cava`** (с живым `SIGUSR1`).
-- **Внешние мониторы (DDC/CI):** поддержка аппаратной яркости через `ddcutil` общим ползунком и клавишами.
-- **Приватность на стриме (`Mod+Shift+X`):** скрытие выбранных окон (Telegram, Discord, Bitwarden, браузер) в захвате экрана (`block_capture`), оставляя их видимыми для тебя.
-- **Игровой режим и авто-пауза:** автоматическое отключение анимаций, шейдеров и `sysmon` в полноэкранных играх и в `Power.eco`.
+> [!NOTE]
+> Живые обои показывает отдельная программа Frame Rust (GPL-3.0). Она не входит в MephistoOS и ставится отдельно в `~/.local/opt/frame-rust`. Сценам из Мастерской нужен ещё купленный Wallpaper Engine.
 
 ---
 
-## Установка одной командой
+## 🖥 Рабочий стол
 
-Поддерживаются **Arch Linux** и **CachyOS**. Скрипт проверяет окружение, устанавливает все системные и UI-зависимости (включая `umbriel`, `quickshell`, `github-cli`, `qrencode`, `zbar`, `tesseract`, `networkmanager`, `bluez`, `fastfetch`, `nautilus`, `kitty`, `foot`), клонирует репозиторий, ставит шрифты, курсор `Mephisto-Pixel`, порталы и регистрирует Wayland-сессию:
+<img src="docs/screenshots/overview.webp" alt="Win+Tab: обзор столов" width="100%" />
+
+**`Mod+Tab`: все столы сразу.** Текущий посередине, соседние сверху и снизу. Цвета берутся из темы.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/widgets-mosaic.webp" alt="Виджеты в Mosaic" width="100%" /><br/><b>Виджеты.</b> Часы с погодой, музыка, диски, заметки, нагрузка процессора и видеокарты.</td>
+    <td width="50%"><img src="docs/screenshots/widgets-mephisto.webp" alt="Виджеты и батарея в Mephisto" width="100%" /><br/><b>В каждой теме свои.</b> Те же виджеты в Mephisto, с панелью батареи.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/launcher.webp" alt="Лаунчер" width="100%" /><br/><b>Лаунчер.</b> Программы, настройки, окна, калькулятор, перевод и команды.</td>
+    <td><img src="docs/screenshots/settings.webp" alt="Настройки" width="100%" /><br/><b>Настройки.</b> Одно окно на всё, с поиском, который подводит прямо к нужному пункту.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/desks.webp" alt="Обзор окон" width="100%" /><br/><b>Обзор окон, <code>F9</code>.</b> Поиск по окнам и перенос между столами с клавиатуры.</td>
+    <td><img src="docs/screenshots/lock-relic.webp" alt="Экран блокировки Relic" width="100%" /><br/><b>Экран блокировки.</b> Может следовать теме, здесь Relic.</td>
+  </tr>
+</table>
+
+<details>
+<summary><b>Что ещё умеет оболочка</b></summary>
+
+<br/>
+
+**Текст и речь**
+- **Голосовой ввод** (`Mod+Shift+V`): Voxtype работает без интернета, на видеокарте, и сам засыпает в простое.
+- **Текст с экрана** (`Mod+Shift+O`): выделите область, и текст окажется в буфере (русский и английский).
+- **Переводчик EN↔RU** (`Mod+Shift+Y`, с экрана `Mod+Alt+O`).
+- **QR-коды**: создать из текста, прочитать с экрана (`Mod+Alt+Q`).
+- **Заметки и дела** (`Mod+Alt+N`), **напоминания** (`напомни 20m снять чайник`), **сниппеты** (`;`).
+
+**Лаунчер** (`Mod+Space`)
+- Кроме программ: `kill`, `ports`, `svc`, `vpn`, `qr`, `uuid`, `pass`, `ts`, `b64`, `tr`, `напомни`, `#ff6a2b`.
+
+**Система**
+- VPN в один щелчок (профили NetworkManager), громкость и устройство вывода для каждой программы.
+- Здоровье системы: самые тяжёлые программы, планировщик ядра `sched_ext`, службы.
+- Уведомления с группами, поиском и «тихо на час» для отдельной программы.
+- Правила окон Umbriel в настройках, без правки файлов.
+- Палитра переходит в `kitty`, `foot`, `alacritty`, `ghostty`, GTK, `btop` и `cava`.
+- Яркость внешних мониторов (DDC/CI), предел заряда батареи, тёплый экран по вечерам.
+
+**Стримы и игры**
+- Приватность (`Mod+Shift+X`): выбранные окна не видны в записи экрана, а вы их видите.
+- В полноэкранной игре анимации и эффекты выключаются сами.
+
+**Плагины**: [docs/PLUGINS.md](docs/PLUGINS.md).
+
+</details>
+
+---
+
+## 🪄 Мастер настройки
+
+<table>
+  <tr>
+    <td width="33%"><img src="docs/screenshots/wizard-theme.webp" alt="Мастер: выбор темы" width="100%" /></td>
+    <td width="33%"><img src="docs/screenshots/wizard-walls.webp" alt="Мастер: обои" width="100%" /></td>
+    <td width="33%"><img src="docs/screenshots/wizard-parts.webp" alt="Мастер: что нужно оболочке" width="100%" /></td>
+  </tr>
+</table>
+
+Открывается при первом входе и проводит по теме, клавиатуре, окнам, обоям и батарее. В конце показывает, каких программ не хватает и зачем каждая, и ставит отмеченные с одним вводом пароля. Открыть снова: `mephisto ipc setup`.
+
+---
+
+## ⚡ Лёгкость
+
+| | До оптимизации | Сейчас |
+|---|:---:|:---:|
+| Память оболочки | 546 МБ | **330–370 МБ** |
+| Видеокарта у композитора, окна открыты | 15 % | **5 %** |
+| Студия под музыку, процессор | 30 % | **18 %** |
+| Студия под музыку, видеокарта | 23 % | **11 %** |
+
+<sub>Замеры на одном ноутбуке, 1920×1080, 144 Гц. На другом железе цифры будут другими.</sub>
+
+---
+
+## 📦 Установка
+
+Нужен **Arch Linux** или **CachyOS**. Одна команда ставит зависимости, шрифты, курсор и сеанс Wayland:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/0Faust/MephistoOS/main/install-one-command.sh | bash
 ```
 
-По умолчанию текущий дисплейный менеджер не меняется. Чтобы включить SDDM на следующую загрузку, передайте `--enable-sddm`.
+После установки выберите **MephistoOS** на экране входа. Экран входа по умолчанию не меняется; чтобы включить SDDM, добавьте `--enable-sddm`.
 
-Параметры установщика: `--help`, `--dry-run`, `--skip-packages`, `--install-dir DIR`, `--no-session`, `--enable-sddm`, `--import-angelos`.
+<details>
+<summary><b>Посмотреть, что будет сделано, ничего не меняя</b></summary>
 
 ```bash
-# Проверка без изменений в системе
+git clone https://github.com/0Faust/MephistoOS.git ~/MephistoOS
+cd ~/MephistoOS
 bash install-one-command.sh --dry-run
-./install.sh --dry-run
-
-# Тестовый запуск во вложенной сессии
-fish ~/MephistoOS/session/run.fish
 ```
 
+Параметры: `--help`, `--dry-run`, `--skip-packages`, `--install-dir DIR`, `--no-session`, `--enable-sddm`, `--import-angelos`.
+
+</details>
+
+> [!IMPORTANT]
+> **Обновление с 1.0.0.** В той версии старая программа обновления, поэтому один раз обновитесь вручную:
+> ```bash
+> git -C ~/MephistoOS pull && mephisto restart-all
+> ```
+> Дальше обновления ставятся из Настроек.
+
 ---
 
-## Основные горячие клавиши (`Mod = Super`)
+## ⌨ Клавиши
 
-| Комбинация | Действие |
+`Mod` — это `Super` (клавиша Windows). Полный список внутри оболочки: `Mod+/`.
+
+| Клавиши | Действие |
 |---|---|
-| `Mod + Space` | Лаунчер (`apps`, `kill`, `ports`, `svc`, `vpn`, `qr`, `tr`, `напомни`, `#hex`, `;сниппеты`) |
-| `Mod + S` | Настройки MephistoOS |
-| `Mod + Return` / `Mod + T` | Терминал (`foot` / `kitty`) |
-| `Mod + E` / `Mod + B` | Проводник (`Nautilus`) / Браузер по умолчанию |
-| `Mod + Shift + V` | Голосовой ввод (Voxtype Vulkan GPU + умный авто-сон) |
-| `Mod + Shift + O` | OCR — распознать текст с области экрана (`rus+eng` → буфер) |
-| `Mod + Shift + Y` / `Mod + Alt + O` | Перевод EN↔RU выделенного текста / OCR + перевод области |
-| `Mod + Alt + N` | Боковая шторка быстрых заметок и Todo (`notes.md`) |
-| `Mod + Alt + Q` | Скан QR-кода с экрана в буфер обмена |
-| `Mod + Shift + S` / `Mod + Shift + R` | Умный скриншот области / Запись видео области |
-| `Mod + Shift + X` | Приватность на стриме (`block_capture`) |
-| `Mod + V` / `Mod + Shift + C` | История буфера обмена / Пипетка цвета |
-| `Mod + ~` / `Mod + Shift + ~` | Карман окон (`scratchpad`) |
-| `Mod + Tab` / `Alt + Tab` | Обзор рабочих столов / Переключатель окон |
-| `Mod + Ctrl + W` / `Mod + Ctrl + T` | Выбор обоев / Быстрая смена темы |
-| `Mod + Ctrl + Shift + R` / `Mod + Shift + E` | Перезапуск оболочки / Выход в SDDM |
+| `Mod+Space` | Лаунчер |
+| `Mod+S` | Настройки |
+| `Mod+Return` · `Mod+T` | Терминал (`foot` · `kitty`) |
+| `Mod+E` · `Mod+X` | Файлы · браузер |
+| `Mod+Tab` · `Alt+Tab` · `F9` | Обзор столов · переключение окон · обзор окон |
+| `Mod+Q` · `Mod+F` | Закрыть окно · во весь экран |
+| `Mod+1…9` · `Mod+Shift+1…9` | Перейти на стол · перенести окно |
+| `Mod+Ctrl+W` · `Mod+Ctrl+T` | Обои · темы |
+| `Mod+V` · `Mod+Shift+C` | Буфер обмена · пипетка |
+| `Mod+Shift+S` · `Mod+Shift+R` | Снимок · запись области |
+| `Mod+Shift+V` · `Mod+Shift+O` | Голосовой ввод · текст с экрана |
+| `Mod+~` | Карман для окон |
+| `Mod+Alt+L` · `Mod+Shift+Q` | Блокировка · меню питания |
+| `Mod+Ctrl+Shift+R` | Перезапустить оболочку, окна останутся |
 
 ---
 
-## Управление живой сессией (`mephisto`)
+## 🛠 Управление и устройство
 
-- `mephisto restart` — перезапустить только Quickshell (окна и Umbriel сохраняются)
-- `mephisto reload` — провалидировать и перечитать конфиг Umbriel + перезапустить оболочку
-- `mephisto doctor` — диагностика оболочки, адаптера, версии Umbriel, сервисов и логов
-- `mephisto backup [create|list|restore <архив>]` — локальный бэкап и восстановление конфигов
-- `mephisto ipc setup` — открыть мастер настройки повторно в любой момент
-- `mephisto privacy on|off|toggle|status` — управление приватностью трансляции
-- `mephisto log` — живой лог `~/.local/state/mephistoos/shell.log`
+```text
+mephisto restart        перезапустить оболочку, окна останутся
+mephisto reload         проверить и перечитать настройки Umbriel
+mephisto doctor         найти, что не так
+mephisto backup create  сохранить настройки (list, restore ФАЙЛ)
+mephisto log            журнал оболочки
+```
 
----
+- **С композитором говорит одна программа**, [`adapter/mephisto_adapter.py`](adapter/mephisto_adapter.py); оболочка обращается только к ней.
+- **Настройки не ломаются**: каждая запись проходит проверку Umbriel, есть резервная копия и откат ([`adapter/toml_txn.py`](adapter/toml_txn.py)).
+- **Чужое не трогается**: всё своё лежит в `~/.config/mephistoos` и `~/.local/state/mephistoos`.
 
-## Архитектура и безопасность
+Подробнее: [плагины](docs/PLUGINS.md) · [сравнение с AngelOS](PARITY.md) · [журнал работ](PROGRESS.md).
 
-- **Единый адаптер композитора:** [`adapter/mephisto_adapter.py`](adapter/mephisto_adapter.py) — единственный владелец IPC Umbriel; оболочка и CLI общаются только через Unix-сокет `control.sock` и `state.json`.
-- **Транзакционный TOML:** [`adapter/toml_txn.py`](adapter/toml_txn.py) — `flock`, бэкап, валидация `umbriel config validate -c`, атомарная замена и автооткат мониторов (`--confirm-timeout`).
-- **Полная изоляция:** пользовательские данные в `~/.config/mephistoos`, логи в `~/.local/state/mephistoos/`, сторонние `~/.config/angelos` и `~/.config/niri` не затрагиваются.
-- **Совместимость и лицензии:** проверено на **Umbriel `>= 1.1.0`** и **Quickshell (Qt 6.10–6.12)**. Ядро репозитория — [MIT](LICENSE); модуль темы `Serpantinum` (`shell/modules/serp/`) — **GNU AGPL-3.0** ([THIRD-PARTY.md](THIRD-PARTY.md)).
-- **Группа `input`:** опциональна (нужна для одиночного нажатия `Super` и Caps Lock LED; даёт процессам пользователя доступ на чтение `/dev/input/event*`).
+## 📜 Лицензии
 
-## Документация
+Основа под [MIT](LICENSE), модуль темы Serpantinum (`shell/modules/serp/`) под **AGPL-3.0**. MephistoOS выросла из [AngelOS-Dotfiles](https://github.com/MixaDoDs/AngelOS-Dotfiles); все авторы и части перечислены в [CREDITS.md](CREDITS.md) и [THIRD-PARTY.md](THIRD-PARTY.md).
 
-- Матрица паритета: [PARITY.md](PARITY.md)
-- Журнал этапов: [PROGRESS.md](PROGRESS.md)
-- Плагины и Theme API: [docs/PLUGINS.md](docs/PLUGINS.md)
-- Лицензии и благодарности: [LICENSE](LICENSE) · [CREDITS.md](CREDITS.md) · [THIRD-PARTY.md](THIRD-PARTY.md)
+<div align="center">
+<sub>Картинки на снимке поиска принадлежат их авторам на wallhaven.cc.</sub>
+</div>

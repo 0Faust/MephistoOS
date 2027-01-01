@@ -76,7 +76,7 @@
 
 Umbriel принял TOML, fish и парсер QML приняли изменённые файлы. Повторный запуск у Codex остановился при создании сокета D-Bus. Графическую проверку итоговой версии выполнил пользователь вручную.
 
-В ручной чек-лист входили настройки и мониторы вложенной сессии, Alt+Enter и Alt+KP_Enter, Alt+T, Alt+S и четыре пользовательских запуска, клики по часам, звуку, колоколу и трею, уведомления, OSD и предпросмотр блокировки. Для classic и relic проверялись оформление терминала и рамки окон. Сохранённые снимки сделаны Freebuff до итоговой ручной приёмки. [Мониторы](screenshots/stage2/monitors.png) · [Клавиши](screenshots/stage2/shortcuts.png) · [Предпросмотр блокировки](screenshots/stage2/lock-preview.png) · [Заглушка перезагрузки](screenshots/stage2/reboot-blocked.png)
+В ручной чек-лист входили настройки и мониторы вложенной сессии, Alt+Enter и Alt+KP_Enter, Alt+T, Alt+S и четыре пользовательских запуска, клики по часам, звуку, колоколу и трею, уведомления, OSD и предпросмотр блокировки. Для classic и relic проверялись оформление терминала и рамки окон. Сохранённые снимки сделаны Freebuff до итоговой ручной приёмки. [Мониторы](https://github.com/0Faust/MephistoOS/blob/v1.0.0/screenshots/stage2/monitors.png) · [Клавиши](https://github.com/0Faust/MephistoOS/blob/v1.0.0/screenshots/stage2/shortcuts.png) · [Предпросмотр блокировки](https://github.com/0Faust/MephistoOS/blob/v1.0.0/screenshots/stage2/lock-preview.png) · [Заглушка перезагрузки](https://github.com/0Faust/MephistoOS/blob/v1.0.0/screenshots/stage2/reboot-blocked.png)
 
 ## Этап 3 · переключение окон и обзор рабочих столов
 
@@ -117,7 +117,7 @@ fish ~/MephistoOS/session/run.fish --headless --stage3-check ~/mephisto-stage3-c
 - `recording_classic`: 63 кадра, `public_max: 704`, `private_max: 0`
 - `recording_relic`: 67 кадров, `public_max: 703`, `private_max: 0`
 
-Снимки сохранены в `screenshots/stage3/` ([switcher-classic](screenshots/stage3/switcher-classic.png), [switcher-relic](screenshots/stage3/switcher-relic.png), [overview-classic](screenshots/stage3/overview-classic.png), [overview-relic](screenshots/stage3/overview-relic.png), [minimized-before](screenshots/stage3/minimized-before.png), [minimized-after](screenshots/stage3/minimized-after.png)). На момент приёмки этапа 3 приватность через PipeWire и портал оставалась **не проверено**; позже проверена вручную (см. раздел «Измерения и лицензии» в `PARITY.md`).
+Снимки сохранены в `screenshots/stage3/` ([switcher-classic](https://github.com/0Faust/MephistoOS/blob/v1.0.0/screenshots/stage3/switcher-classic.png), [switcher-relic](https://github.com/0Faust/MephistoOS/blob/v1.0.0/screenshots/stage3/switcher-relic.png), [overview-classic](https://github.com/0Faust/MephistoOS/blob/v1.0.0/screenshots/stage3/overview-classic.png), [overview-relic](https://github.com/0Faust/MephistoOS/blob/v1.0.0/screenshots/stage3/overview-relic.png), [minimized-before](https://github.com/0Faust/MephistoOS/blob/v1.0.0/screenshots/stage3/minimized-before.png), [minimized-after](https://github.com/0Faust/MephistoOS/blob/v1.0.0/screenshots/stage3/minimized-after.png)). На момент приёмки этапа 3 приватность через PipeWire и портал оставалась **не проверено**; позже проверена вручную (см. раздел «Измерения и лицензии» в `PARITY.md`).
 
 ## Этап 4 · чистка тем, живая сессия Umbriel и перенос функций
 

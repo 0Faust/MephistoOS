@@ -4,6 +4,8 @@ All notable changes to MephistoOS are documented in this file.
 
 ## [Unreleased]
 
+## [1.1.0] - 2027-01-02
+
 ### Added
 - **The setup wizard caught up with the shell**: all five themes with their real shots, a wallpaper step (a picture, a live one, the Classic studio; the online search can open right after the wizard), warm light in the evening, and «Для оболочки»: what the shell itself uses, what is missing and what each package is for, installed with the same one password.
 - **One list of the shell's own packages** (`shell/data/shell-packages.json`) for the wizard, the one-command installer and the offer after an update; the installer now also brings gtk-layer-shell, libvips, cava, yt-dlp, translate-shell, gpu-screen-recorder, hunspell, smartmontools, pacman-contrib and libsecret.

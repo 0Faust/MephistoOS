@@ -18,7 +18,7 @@ Upstream для сравнения с опубликованной сборко�
 
 Пользователь вручную проверил и принял этап 2 во вложенной сессии MephistoOS. В чек-лист входили настройки и экран вложенной сессии, клавиши профиля (включая обычный Enter и Enter цифрового блока), панели часов, звука, уведомлений и трея, уведомления и OSD, предпросмотр блокировки, тема терминала и рамки окон в classic и relic. Системные действия и «Обслуживание» в этой сессии представлены заглушками.
 
-Журнал различает ручную приёмку, проверки обработчиков и снимки предыдущего прогона Freebuff. [Ход проверки](PROGRESS.md#приёмка-этапа-2) · [Снимки Freebuff](screenshots/stage2/)
+Журнал различает ручную приёмку, проверки обработчиков и снимки предыдущего прогона Freebuff. [Ход проверки](PROGRESS.md#приёмка-этапа-2) · [Снимки Freebuff](https://github.com/0Faust/MephistoOS/tree/v1.0.0/screenshots/stage2)
 
 ## Приёмка этапа 3 · 13 декабря 2026
 
@@ -31,7 +31,7 @@ Upstream для сравнения с опубликованной сборко�
 | Обзор рабочих столов | `F9`, выбор окна, перенос карточки на другой стол с сохранением фокуса | `move_selected_window` — **passed** (`stage3-check-r3`) |
 | Приватные миниатюры и запись | Фильтр до запроса кадра, значок вместо изображения, правила `block_capture` во вложенном Umbriel | `recording_classic` (63 кадра, `public_max: 704`, `private_max: 0`) и `recording_relic` (67 кадров, `public_max: 703`, `private_max: 0`) — **passed** (`wf-recorder` / `grim`). Приватность через PipeWire и портал на момент приёмки этапа 3 — **не проверено**; позже проверена вручную (см. «Измерения и лицензии») |
 
-[Ход приёмки и разбор сбоя r2](PROGRESS.md#приёмка-этапа-3) · Снимки: [Alt+Tab classic](screenshots/stage3/switcher-classic.png) · [Alt+Tab relic](screenshots/stage3/switcher-relic.png) · [Обзор classic](screenshots/stage3/overview-classic.png) · [Обзор relic](screenshots/stage3/overview-relic.png) · [Свёрнутое до](screenshots/stage3/minimized-before.png) · [Свёрнутое после](screenshots/stage3/minimized-after.png)
+[Ход приёмки и разбор сбоя r2](PROGRESS.md#приёмка-этапа-3) · Снимки: [Alt+Tab classic](https://github.com/0Faust/MephistoOS/blob/v1.0.0/screenshots/stage3/switcher-classic.png) · [Alt+Tab relic](https://github.com/0Faust/MephistoOS/blob/v1.0.0/screenshots/stage3/switcher-relic.png) · [Обзор classic](https://github.com/0Faust/MephistoOS/blob/v1.0.0/screenshots/stage3/overview-classic.png) · [Обзор relic](https://github.com/0Faust/MephistoOS/blob/v1.0.0/screenshots/stage3/overview-relic.png) · [Свёрнутое до](https://github.com/0Faust/MephistoOS/blob/v1.0.0/screenshots/stage3/minimized-before.png) · [Свёрнутое после](https://github.com/0Faust/MephistoOS/blob/v1.0.0/screenshots/stage3/minimized-after.png)
 
 ## Матрица исходного аудита
 
@@ -126,7 +126,7 @@ cd ~/MephistoOS
 fish session/run.fish
 ```
 
-Снимки: [classic](screenshots/stage1/classic.png) · [relic](screenshots/stage1/relic.png) · [classic с окном](screenshots/stage1/classic-window.png) · [сравнение панелей с AngelOS](screenshots/stage1/comparison.png).
+Снимки: [classic](https://github.com/0Faust/MephistoOS/blob/v1.0.0/screenshots/stage1/classic.png) · [relic](https://github.com/0Faust/MephistoOS/blob/v1.0.0/screenshots/stage1/relic.png) · [classic с окном](https://github.com/0Faust/MephistoOS/blob/v1.0.0/screenshots/stage1/classic-window.png) · [сравнение панелей с AngelOS](https://github.com/0Faust/MephistoOS/blob/v1.0.0/screenshots/stage1/comparison.png).
 
 ## Предварительные результаты старого Umbriel
 

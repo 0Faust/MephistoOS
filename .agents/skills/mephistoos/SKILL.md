@@ -49,7 +49,7 @@ whenToUse: >-
   `qs.config.Theme`. Никаких `"#ff00aa"`, имён шрифтов и `I18n.exe()` вручную.
 - В компонентах плагинов явно выставляй `property string settingsSkin:
   Skin.settingsSkin`.
-- Поддерживаются 4 темы: `classic`, `relic`, `mephisto` и `serp`; `Theme.hell` /
+- Поддерживаются 5 тем: `classic`, `relic`, `mephisto`, `serp` и `mosaic`; `Theme.hell` /
   `Theme.realm` переключают heaven/hell. Виджет, который заявляет `realms:
   ["heaven", "hell"]`, обязан сам перерисовываться для ада.
 - Любой `Image` — с `sourceSize`; иначе полноразмерная декодировка.
