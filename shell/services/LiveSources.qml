@@ -6,15 +6,15 @@ import Quickshell
 import Quickshell.Io
 import qs.config
 
-// Live wallpapers from the internet (the picker's «Живые» → «Мастерская Steam», «MotionBGS»;
+// Live wallpapers from the internet (the picker's «Живые» → «Мастерская Steam», «MotionBGS», «YouTube»;
 // modules/wallpicker/LiveFind): scripts/live_sources.py searches and downloads. Steam downloads a
 // Workshop wallpaper itself once the owner subscribes to it there; here it is only waited for.
 Singleton {
     id: root
 
-    property string source: "mine"          // mine | steam | motionbgs: what the tab shows
+    property string source: "mine"          // mine | shows | steam | motionbgs | youtube: what the tab shows
     function isOnline(s) {
-        return s === "steam" || s === "motionbgs";
+        return s === "steam" || s === "motionbgs" || s === "youtube";
     }
     readonly property string script: Quickshell.shellDir + "/scripts/live_sources.py"
 
@@ -37,6 +37,10 @@ Singleton {
             return I18n.t("Нет связи. Проверь интернет и попробуй ещё раз.", "No connection. Check the internet and try again.");
         case "changed":
             return I18n.t("Сайт изменился, и оболочка его больше не понимает. Нужно обновление.", "The site has changed and the shell no longer understands it. It needs an update.");
+        case "notool":
+            return I18n.t("Для YouTube нужна программа yt-dlp. Оболочка может скачать её для себя с официальной страницы: около 3 МБ, без пароля.", "YouTube needs the yt-dlp program. The shell can download it for itself from its official page: about 3 MB, no password.");
+        case "oldtool":
+            return I18n.t("YouTube не отдал видео. Обычно помогает свежая yt-dlp; бывает, что само видео закрыто.", "YouTube refused. A newer yt-dlp usually helps; the video itself may be closed.");
         case "disk":
             return I18n.t("Не получилось сохранить: проверь место на диске.", "Could not save: check the disk space.");
         }
@@ -95,6 +99,35 @@ Singleton {
             }
         }
     }
+    // ---- yt-dlp for YouTube, the shell's own copy ----
+    readonly property bool tooling: toolRun.running
+    property string toolError: ""
+    property var _toolThen: null
+    function getTool(then) {
+        if (toolRun.running)
+            return;
+        toolError = "";
+        _toolThen = then || null;
+        toolRun.running = true;
+    }
+    Process {
+        id: toolRun
+        command: ["python3", root.script, "tool"]
+        stdout: SplitParser {
+            onRead: line => {
+                try {
+                    root.toolError = JSON.parse(line).error || "";
+                } catch (e) {}
+            }
+        }
+        onExited: code => {
+            if (code !== 0)
+                root.toolError = root.toolError || "offline";
+            else if (root._toolThen)
+                root._toolThen();
+        }
+    }
+
     // pictures come one by one: shown in handfuls
     property var _thumbs: ({})
     Timer {
@@ -109,7 +142,7 @@ Singleton {
         return own ? own.id : "";
     }
 
-    // ---- MotionBGS: one download at a time ----
+    // ---- MotionBGS and YouTube: one download at a time ----
     property var files: ({})                // item id -> the downloaded file
     property var getting: null              // the item
     property real progress: 0

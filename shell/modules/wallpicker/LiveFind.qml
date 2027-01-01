@@ -6,9 +6,9 @@ import qs.config
 import qs.services
 import qs.widgets
 
-// «Живые» → «Мастерская Steam» / «MotionBGS» (LiveTab): what services/LiveSources found, and on the
+// «Живые» → «Мастерская Steam» / «MotionBGS» / «YouTube» (LiveTab): what services/LiveSources found, and on the
 // right the picked one with how to get it. A Workshop one opens in Steam, where the owner presses
-// «Подписаться»; a MotionBGS video is downloaded here. One that is on the disk is put up by LiveTab.
+// «Подписаться»; a MotionBGS or YouTube video is downloaded here. One that is on the disk is put up by LiveTab.
 Item {
     id: root
 
@@ -19,6 +19,7 @@ Item {
     readonly property bool serp: Theme.smooth && !Theme.hell
     readonly property color line: Theme.relic ? Theme.relicGold : Theme.accent
     readonly property bool steam: LiveSources.source === "steam"
+    readonly property bool youtube: LiveSources.source === "youtube"
     readonly property bool typing: search.input.activeFocus
     readonly property alias cols: grid.cols
     property string pickedId: ""
@@ -49,7 +50,7 @@ Item {
             if (LiveSources.engine)
                 LiveSources.openInSteam(item);
         } else if (!LiveSources.getting)
-            LiveSources.get(item, item.picture === "4K" && Screen.width * Screen.devicePixelRatio > 1920);
+            LiveSources.get(item, (youtube || item.picture === "4K") && Screen.width * Screen.devicePixelRatio > 1920);
     }
     function ask() {
         typed.stop();
@@ -62,6 +63,9 @@ Item {
         if (search.text.trim() !== LiveSources.query)
             search.text = LiveSources.query;
         LiveSources.search(false);
+    }
+    function toolHelps(error) {
+        return youtube && (error === "notool" || error === "oldtool");
     }
     function megabytes(n) {
         return n < 1e6 ? "<1" + I18n.t(" МБ", " MB") : Math.round(n / 1e6) + I18n.t(" МБ", " MB");
@@ -92,7 +96,7 @@ Item {
             id: search
             width: root.u * 110
             icon: "search"
-            placeholder: root.steam ? I18n.t("Искать в Мастерской (/)", "Search the Workshop (/)") : I18n.t("Искать, лучше по-английски (/)", "Search (/)")
+            placeholder: root.steam ? I18n.t("Искать в Мастерской (/)", "Search the Workshop (/)") : root.youtube ? I18n.t("Поиск или ссылка на видео (/)", "Search or a video link (/)") : I18n.t("Искать, лучше по-английски (/)", "Search (/)")
             onEdited: typed.restart()
             onAccepted: root.ask()
         }
@@ -211,11 +215,20 @@ Item {
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.Wrap
             dim: true
-            text: LiveSources.error ? LiveSources.errorText(LiveSources.error) : LiveSources.loading ? I18n.t("Ищу…", "Searching…") : I18n.t("Ничего не нашлось", "Nothing found")
+            text: LiveSources.tooling ? I18n.t("Скачиваю yt-dlp…", "Downloading yt-dlp…") : LiveSources.toolError ? LiveSources.errorText(LiveSources.toolError) : LiveSources.error ? LiveSources.errorText(LiveSources.error) : LiveSources.loading ? I18n.t("Ищу…", "Searching…") : I18n.t("Ничего не нашлось", "Nothing found")
         }
         PxButton {
             anchors.horizontalCenter: parent.horizontalCenter
-            visible: LiveSources.error !== ""
+            visible: root.toolHelps(LiveSources.error)
+            accent: true
+            icon: "download"
+            enabled: !LiveSources.tooling
+            text: LiveSources.error === "notool" ? I18n.t("Скачать yt-dlp", "Download yt-dlp") : I18n.t("Обновить yt-dlp", "Update yt-dlp")
+            onClicked: LiveSources.getTool(() => LiveSources.search(true))
+        }
+        PxButton {
+            anchors.horizontalCenter: parent.horizontalCenter
+            visible: LiveSources.error !== "" && LiveSources.error !== "notool"
             text: I18n.t("Повторить", "Try again")
             onClicked: LiveSources.search(true)
         }
@@ -325,12 +338,22 @@ Item {
                         return "";
                     if (bad)
                         return root.steam ? I18n.t("Для обоев из Мастерской нужен купленный и установленный Wallpaper Engine в Steam.", "Workshop wallpapers need Wallpaper Engine bought and installed in Steam.") : LiveSources.errorText(LiveSources.getError);
+                    if (root.youtube)
+                        return root.item.long ? I18n.t("Видео длинное: скачаю кусок в 3 минуты, он будет идти по кругу.", "A long video: a piece of 3 minutes is downloaded and goes round and round.") : "";
                     if (root.waiting)
                         return I18n.t("Жду, когда Steam скачает эти обои. Если ещё не нажал «Подписаться» на их странице, нажми.", "Waiting for Steam to download this one. Press Subscribe on its page if you have not yet.");
                     if (root.steam)
                         return I18n.t("Откроется страница в Steam: нажми там «Подписаться». Когда обои скачаются, придёт уведомление с кнопкой «Поставить».", "Its page opens in Steam: press Subscribe there. A notification with a «Put up» button comes when it is downloaded.") + (root.item.needs ? "\n" + I18n.t("Это настройка к другим обоям: Steam предложит подписаться и на них, соглашайся.", "This is a preset of another wallpaper: agree when Steam offers to subscribe to that one too.") : "");
                     return "";
                 }
+            }
+            PxButton {
+                visible: !root.own && !root.getting && !!root.item && LiveSources.getErrorId === root.item.id && root.toolHelps(LiveSources.getError)
+                width: parent.width
+                icon: "download"
+                enabled: !LiveSources.tooling
+                text: LiveSources.tooling ? I18n.t("Скачиваю yt-dlp…", "Downloading yt-dlp…") : I18n.t("Обновить yt-dlp", "Update yt-dlp")
+                onClicked: LiveSources.getTool(() => root.go())
             }
             Rectangle {
                 visible: root.getting
@@ -365,7 +388,7 @@ Item {
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.Wrap
             dim: true
-            text: root.steam ? I18n.t("Без запроса здесь лучшее за неделю.\n\nВыбери обои: покажу, сколько они весят и как их скачать.\n\n✓ уже у тебя", "Without a search: the best of this week.\n\nPick a wallpaper to see its size and how to get it.\n\n✓ you have it") : I18n.t("Видео с motionbgs.com.\n\nВыбери обои: скачаются и встанут одной кнопкой.\n\n✓ уже у тебя", "Videos from motionbgs.com.\n\nPick one: a single button downloads it and puts it up.\n\n✓ you have it")
+            text: root.steam ? I18n.t("Без запроса здесь лучшее за неделю.\n\nВыбери обои: покажу, сколько они весят и как их скачать.\n\n✓ уже у тебя", "Without a search: the best of this week.\n\nPick a wallpaper to see its size and how to get it.\n\n✓ you have it") : root.youtube ? I18n.t("Ищи видео или вставь ссылку с YouTube.\n\nВыбери: скачается и встанет одной кнопкой.\n\n✓ уже у тебя", "Search, or paste a YouTube link.\n\nPick one: a single button downloads it and puts it up.\n\n✓ you have it") : I18n.t("Видео с motionbgs.com.\n\nВыбери обои: скачаются и встанут одной кнопкой.\n\n✓ уже у тебя", "Videos from motionbgs.com.\n\nPick one: a single button downloads it and puts it up.\n\n✓ you have it")
         }
     }
 }

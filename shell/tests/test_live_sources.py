@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import io
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import threading
@@ -177,6 +179,114 @@ class Wait(Base):
         acf.write_text('"AppWorkshop"\n{\n"WorkshopItemsInstalled"\n{\n"5"\n{\n"size" "1"\n}\n"77"\n{\n"size" "1"\n}\n}\n' + details + "}")
         self.assertEqual(self.said(src.wait, ["77", "bad", "77"], 0.01, 5),
                          [{"event": "arrived", "id": "77", "title": "W", "source": str(folder)}])
+
+
+
+FAKE = r'''#!/usr/bin/env python3
+import json, os, sys, time
+a = sys.argv[1:]
+home = os.environ["HOME"]
+with open(home + "/calls", "a") as f: f.write(json.dumps(a) + "\n")
+mode = open(home + "/mode").read() if os.path.exists(home + "/mode") else ""
+if mode == "refused": sys.exit("ERROR: [youtube] Sign in to confirm")
+if mode == "offline": sys.exit("ERROR: Failed to resolve www.youtube.com")
+v = lambda i, **k: {"id": i, "title": "T/ " + i, "duration": 60, "channel": "C", "filesize_approx": 100, **k}
+if "-J" in a:
+    q = a[-1]
+    print(json.dumps({"entries": [v("a" * 11), v("b" * 11, duration=7200), v("c" * 11, live_status="is_live"), v("short"), None]}
+                     if q.startswith("ytsearch") else v(q[-11:], duration=7200 if q.endswith("b") else 60)))
+else:
+    d = a[a.index("-P") + 1]
+    if mode == "slow":
+        open(d + "/video.mp4.part", "w").write("x" * 50)
+        time.sleep(30)
+    open(d + "/video.mp4", "w").write("x")
+'''
+
+
+class YouTube(Base):
+    def setUp(self):
+        super().setUp()
+        self.exe = lib.own_tool()
+        self.exe.parent.mkdir(parents=True)
+        self.exe.write_text(FAKE)
+        self.exe.chmod(0o755)
+        which = mock.patch.object(src.shutil, "which", return_value=None)
+        which.start()
+        self.addCleanup(which.stop)
+        room = mock.patch.object(src.shutil, "disk_usage", return_value=mock.Mock(free=10 ** 12))
+        room.start()
+        self.addCleanup(room.stop)
+
+    def calls(self):
+        return [json.loads(line) for line in (self.home / "calls").read_text().splitlines()]
+
+    def test_links(self):
+        for link in ("https://www.youtube.com/watch?v=abcdefghi-_&t=3", "youtu.be/abcdefghi-_?si=x", "https://m.youtube.com/shorts/abcdefghi-_",
+                     "https://www.youtube.com/watch?app=x&v=abcdefghi-_"):
+            self.assertEqual(src.video_id(link), "abcdefghi-_", link)
+        for other in ("pixel city", "https://evil.com/watch?v=abcdefghi-_", "https://youtube.com/@name", "https://youtu.be/abcdefghi-_x"):
+            self.assertEqual(src.video_id(other), "", other)
+
+    def test_search_leaves_streams_out(self):
+        r = src.youtube("city; rm -rf", "", "24")
+        self.assertEqual([(i["slug"], i["picture"], i["long"]) for i in r["items"]], [("a" * 11, "1:00", False), ("b" * 11, "2:00:00", True)])
+        call = self.calls()[0]
+        self.assertEqual(call[-2:], ["--", "ytsearch48:city; rm -rf"])
+        self.assertIn("25-48", call)
+        self.assertIn("--ignore-config", call)
+
+    def test_download_and_a_piece_of_a_long_one(self):
+        self.said(src.get, "yt-" + "a" * 11, "x", "hd")
+        self.assertNotIn("--download-sections", self.calls()[-1])
+        said = self.said(src.get, "yt-" + "b" * 11, "x", "4k")
+        call = self.calls()[-1]
+        self.assertEqual(call[call.index("--download-sections") + 1], "*30-210")
+        self.assertIn("res:2160", call[call.index("-S") + 1])
+        self.assertEqual(Path(said[-1]["source"]).name, f"T {'b' * 11} [{'b' * 11}].mp4")
+        before = len(self.calls())
+        self.assertEqual(self.said(src.get, "yt-" + "b" * 11, "x", "hd")[-1]["source"], said[-1]["source"])
+        self.assertEqual(len(self.calls()), before)     # it is there already
+        with self.assertRaises(ValueError):
+            src.get("yt-../../etc", "x", "hd")
+
+    def test_troubles(self):
+        for mode, word in (("refused", "oldtool"), ("offline", "offline")):
+            (self.home / "mode").write_text(mode)
+            with self.assertRaisesRegex(src.Trouble, word):
+                src.youtube("x", "", "")
+            with self.assertRaisesRegex(src.Trouble, word):
+                src.get("yt-" + "a" * 11, "x", "hd")
+        self.exe.unlink()
+        with self.assertRaisesRegex(src.Trouble, "notool"):
+            src.youtube("x", "", "")
+
+    def test_cancelled_leaves_nothing(self):
+        (self.home / "mode").write_text("slow")
+        script = Path(src.__file__)
+        p = subprocess.Popen([sys.executable, str(script), "get", "yt-" + "a" * 11, "x", "hd"], stdout=subprocess.PIPE, text=True,
+                             env={**os.environ, "PATH": "/nowhere:" + os.path.dirname(sys.executable)})
+        line = ""
+        while "0.5" not in line:
+            line = p.stdout.readline()
+            self.assertTrue(line)
+        p.terminate()
+        p.wait(10)
+        p.stdout.close()
+        self.assertEqual(list(src.downloads().iterdir()), [])
+
+    def test_the_tool_is_checked(self):
+        self.exe.unlink()
+        body = b"#!/usr/bin/env python3"
+        for digest, ok in ((hashlib.sha256(body).hexdigest(), True), ("0" * 64, False)):
+            self.exe.unlink(missing_ok=True)
+            sums = f"{'1' * 64}  yt-dlp.exe\n{digest}  yt-dlp\n".encode()
+            with mock.patch.object(src, "opened", side_effect=lambda url, *_: io.BytesIO(sums if "SUMS" in url else body)):
+                if ok:
+                    self.said(src.get_tool)
+                else:
+                    self.assertRaises(src.Trouble, src.get_tool)
+            self.assertEqual(os.access(self.exe, os.X_OK), ok)
 
 
 if __name__ == "__main__":

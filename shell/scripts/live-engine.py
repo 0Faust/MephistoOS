@@ -3,7 +3,8 @@
 
 stdin, one JSON line per change, always the whole wish:
   {"outputs": ["DP-1", …], "walls": {"DP-1": {"still": PATH, "paused": false}}, "fps": 30, "volume": 50,
-   "muted": true, "highPerf": false, "pauseMaximized": true, "pauseBattery": false, "retry": 0}
+   "muted": true, "highPerf": false, "pauseMaximized": true, "pauseBattery": false, "retry": 0,
+   "viz": "bars", "backdrop": "blur"}              the last two: the wallpaper of what is playing
 stdout, one JSON line per event:
   {"event": "ready" | "stopped" | "failed", "outputs": […], "still": PATH, "error": "…"}
 
@@ -51,6 +52,7 @@ class Job:
     def __init__(self, monitor: str, still: str, outputs: list[str]):
         self.monitor, self.still, self.outputs = monitor, still, outputs
         self.paused = False
+        self.music = False              # the engine's own «what is playing»
         self.proc = None
         self.sock = None
         self.sock_path = None
@@ -67,7 +69,7 @@ class Supervisor:
         self.jobs: dict[tuple[str, str], Job] = {}
         self.dying: list[tuple[subprocess.Popen, float]] = []
         self.wish: dict = {}
-        self.launch_key = None
+        self.launch_key = self.music_key = None
         self.sound = None
         self.retry = 0
         self.seq = 0
@@ -87,6 +89,8 @@ class Supervisor:
 
         launch_key = tuple(wish.get(k) for k in ("fps", "highPerf", "pauseMaximized", "pauseBattery"))
         again = launch_key != self.launch_key
+        music_key = (wish.get("viz"), wish.get("backdrop"))
+        music_again, self.music_key = music_key != self.music_key, music_key
         retry = wish.get("retry", 0) != self.retry
         self.wish, self.launch_key, self.retry = wish, launch_key, wish.get("retry", 0)
         sound = (max(0, min(100, int(wish.get("volume", 0)))), bool(wish.get("muted", True)))
@@ -96,7 +100,7 @@ class Supervisor:
             if key not in wanted:
                 self.stop(job)
                 del self.jobs[key]
-            elif again or (retry and job.failed):
+            elif again or (retry and job.failed) or (music_again and job.music):
                 self.stop(job)
                 job.crashes, job.failed, job.next_try = 0, False, 0.0
         for key, (outs, paused) in wanted.items():
@@ -144,7 +148,8 @@ class Supervisor:
             source = meta["source"]
         except (OSError, ValueError, KeyError, TypeError):
             return self.give_up(job, "gone")
-        if not Path(source).exists():
+        job.music = source == lib.MUSIC
+        if not job.music and not Path(source).exists():
             return self.give_up(job, "gone")
         engine = lib.engine_dir()
         if engine is None:
@@ -162,12 +167,20 @@ class Supervisor:
             self.close_sock(job)
             return self.give_up(job, str(e))
         volume, muted = self.sound
-        cmd = [str(engine / "frame-tools"), "run-wallpaper", source, "--no-tray", "--config", str(self.config_path()),
-               "--fps", str(int(self.wish.get("fps", 30))), "--volume", str(volume), "--mute" if muted else "--unmute",
-               "--ready-event", name, "--live-changes"]
-        cmd += ["--monitor", job.monitor] if job.monitor else ["--all-displays"]
+        common = ["--no-tray", "--config", str(self.config_path()), "--fps", str(int(self.wish.get("fps", 30))),
+                  "--ready-event", name, "--live-changes"]
+        if job.music:
+            viz, backdrop = self.music_key
+            cmd = [str(engine / "frame-tools"), "run-music", *common, "--source", "all"]
+            cmd += ["--viz-style", viz] if viz in ("bars", "mirror") else ["--no-visualizer"]
+            cmd += ["--backdrop", backdrop if backdrop in ("blur", "gradient", "minimal") else "blur"]
+        else:
+            cmd = [str(engine / "frame-tools"), "run-wallpaper", source, *common, "--volume", str(volume),
+                   "--mute" if muted else "--unmute"]
+        # without a monitor the music wallpaper is on all of them by itself
+        cmd += ["--monitor", job.monitor] if job.monitor else [] if job.music else ["--all-displays"]
         # a video decoded on the other card comes out black on a compositor that draws with NVIDIA
-        if self.wish.get("highPerf") or meta.get("type") == "video" and compositor_driver() == "nvidia":
+        if not job.music and self.wish.get("highPerf") or meta.get("type") == "video" and compositor_driver() == "nvidia":
             cmd.append("--high-perf")
         me = os.getpid()
 

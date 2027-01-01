@@ -6,6 +6,7 @@
 - `chrome/bake.py` — рамки, клавиши, поля, переключатели, ползунки трёх тем: `shell/assets/chrome/<тема>/` и `shell/widgets/Plates.js`. Рисует их `SkinPlate`, `SkinFrame`, `SkinMeter`.
 - `halo/` — нимб Реликвии и Мефисто: `sculpt.py` лепит объёмные формы и освещает их, `demon.py`, `forge.py` и `shrine.py` — сами фигуры, `bake.py [часть имени]` пишет `shell/assets/{relic,mephisto}/halo_*.png`. Номера кадров демона — в конце `demon.py`, их же знает `HaloWindow.qml`.
 - `classic-studio/` — живая сцена Classic.
+- `live/` — неподвижный кадр живых обоев «Сейчас играет» (`shell/assets/live/music.jpg`).
 
 Serpantinum картинок не имеет: его стекло считает шейдер `shell/shaders/glass_plate.frag` (виджет `GlassPlate`), цвета — `shell/config/Glass.js`. После правки шейдера:
 

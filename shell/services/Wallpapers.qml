@@ -144,7 +144,7 @@ Singleton {
     readonly property int fillMode: !desktop10 ? Image.PreserveAspectCrop
         : Config.desktop10Wall.fit === "contain" ? Image.PreserveAspectFit
         : Config.desktop10Wall.fit === "stretch" ? Image.Stretch : Image.PreserveAspectCrop
-    readonly property string stateKey: JSON.stringify([desktop10, shown.fallback, shown.outputs, shown.workspaces])
+    readonly property string stateKey: JSON.stringify([desktop10, shown === Config.wallpaper ? showWall : "", shown.fallback, shown.outputs, shown.workspaces])
     // Watch only paths this mode actually uses; the existing fitter handles files that Qt cannot decode.
     readonly property var desktop10Paths: desktop10 ? [...new Set([shown.fallback, ...Object.values(shown.outputs || {}), ...Object.values(shown.workspaces || {})]
         .filter(p => typeof p === "string" && p !== "").map(p => Config.expand(p)))] : []
@@ -210,6 +210,11 @@ Singleton {
     readonly property string dir: hellOn ? hellPack : Config.expand(Config.wallpaper.dir)
     readonly property string heavenDir: Config.expand(Config.wallpaper.dir)
 
+    // wallpapers that change by themselves (services/LiveShow): before whatever was picked, heaven's only
+    property string showWall: ""
+    // one was put up by hand
+    signal picked
+
     function key(output, idx) {
         return output + ":" + idx;
     }
@@ -219,6 +224,8 @@ Singleton {
         if (desktop10)
             return desktop10Background("workspace", output, idx);
         const w = shown;
+        if (showWall && w === Config.wallpaper)
+            return showWall;
         const p = (w.workspaces || {})[key(output, idx)] || (w.outputs || {})[output] || w.fallback || (shown === Config.wallpaper ? (releaseWall() || images[0]) : "") || "";
         return Config.expand(p);
     }
@@ -231,7 +238,7 @@ Singleton {
     }
     // the Classic skin's live scene (widgets/ClassicStudio) is up, and a still of it for whoever needs
     // a picture: the lock screen, the palette, the previews. The other skins have pictures only
-    readonly property bool classicRoomActive: Config.ready && Config.wallpaper.classicRoom && !hellOn && !Config.mephistoSkin && !Config.relicSkin && !Config.serpSkin && !Config.mosaicSkin
+    readonly property bool classicRoomActive: Config.ready && Config.wallpaper.classicRoom && !showWall && !hellOn && !Config.mephistoSkin && !Config.relicSkin && !Config.serpSkin && !Config.mosaicSkin
     function classicRoomImage() {
         const dir = Quickshell.shellDir + "/assets/classic/studio_still_";
         // (the curtains don't count: a new picture is a new palette, and the whole shell would be
@@ -245,6 +252,7 @@ Singleton {
     }
     function enableClassicRoom() {
         // the pictures picked before stay picked: they come back when the scene is switched off
+        picked();
         Config.wallpaper.classicRoom = true;
     }
 
@@ -710,6 +718,7 @@ Singleton {
         Achievements.note("wallpaper.set");
         if (hellOn)
             return _hellEdit(w => path ? w.outputs[output] = path : delete w.outputs[output]);
+        picked();
         if (path && classicRoomActive)
             Config.wallpaper.classicRoom = false;
         Config.setIn(heavenWall, "outputs", output, checkPick(path));
@@ -718,6 +727,7 @@ Singleton {
         Achievements.note("wallpaper.set");
         if (hellOn)
             return _hellEdit(w => path ? w.workspaces[key(output, idx)] = path : delete w.workspaces[key(output, idx)]);
+        picked();
         if (path && classicRoomActive)
             Config.wallpaper.classicRoom = false;
         Config.setIn(heavenWall, "workspaces", key(output, idx), checkPick(path));
@@ -753,6 +763,7 @@ Singleton {
                 w.outputs = {};
                 w.workspaces = {};
             });
+        picked();
         if (path && classicRoomActive)
             Config.wallpaper.classicRoom = false;
         heavenWall.fallback = checkPick(path);

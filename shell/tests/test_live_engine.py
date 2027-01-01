@@ -22,7 +22,7 @@ def log(**k):
     with open(home + "/calls", "a") as f: f.write(json.dumps({"pid": os.getpid(), **k}) + "\n")
 args = sys.argv[1:]
 log(args=args)
-mode = open(args[1] + "/mode").read()
+mode = "ok" if args[0] == "run-music" else open(args[1] + "/mode").read()
 if mode == "crash":
     print("Error: no Vulkan\n", file=sys.stderr); sys.exit(1)
 if mode == "nolib":
@@ -207,6 +207,25 @@ class Engine(unittest.TestCase):
         self.proc.stdin.write("nonsense\n[1]\n")
         self.say({"DP-1": self.wall("a")})
         self.event("ready")
+
+
+    def test_what_is_playing_has_its_own_command_and_looks(self):
+        a, d = self.wall("a"), self.home / "live/music"
+        d.mkdir()
+        (d / "live.json").write_text(json.dumps({"source": "music:", "type": "music"}))
+        walls = {"DP-1": str(d / "still.png"), "DP-2": a}
+        self.say(walls, viz="bars", backdrop="blur")
+        self.event("ready"), self.event("ready")
+        music = next(c["args"] for c in self.starts() if c["args"][0] == "run-music")
+        self.assertEqual(music[music.index("--viz-style") + 1], "bars")
+        self.assertEqual(music[music.index("--monitor") + 1], "DP-1")
+        self.assertNotIn("--volume", music)
+        self.say(walls, viz="off", backdrop="minimal")
+        self.assertTrue(self.until(lambda: len(self.starts()) == 3))
+        again = self.starts()[-1]["args"]
+        self.assertEqual(again[0], "run-music")         # the other wallpaper plays on
+        self.assertIn("--no-visualizer", again)
+        self.assertEqual(again[again.index("--backdrop") + 1], "minimal")
 
 
 if __name__ == "__main__":

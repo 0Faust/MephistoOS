@@ -26,7 +26,7 @@ Singleton {
     // ---- what is wanted ----
     readonly property var kept: {
         const w = Wallpapers.heavenWall;
-        return [w.fallback].concat(Object.values(w.outputs || {}), Object.values(w.workspaces || {})).map(p => Config.expand(p || "")).filter(p => isLive(p));
+        return [LiveShow.wall, w.fallback].concat(Object.values(w.outputs || {}), Object.values(w.workspaces || {})).map(p => Config.expand(p || "")).filter(p => isLive(p));
     }
     // a live wallpaper is put up somewhere: the shell's wallpaper window stands on Bottom
     readonly property bool mode: Config.ready && kept.length > 0
@@ -70,6 +70,8 @@ Singleton {
             "highPerf": cfg.engineHighPerf,
             "pauseMaximized": cfg.enginePauseMaximized,
             "pauseBattery": cfg.enginePauseBattery,
+            "viz": cfg.engineViz,
+            "backdrop": cfg.engineBackdrop,
             "retry": _retry
         };
     }
@@ -236,6 +238,9 @@ Singleton {
             onStreamFinished: {
                 try {
                     const d = JSON.parse(text);
+                    for (const i of d.items)
+                        if (i.id === "music")
+                            i.title = I18n.t("Сейчас играет", "Now playing");
                     root.library = d.items;
                     root.engineFound = d.engine;
                 } catch (e) {}

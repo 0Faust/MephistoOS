@@ -69,6 +69,10 @@ Singleton {
         slideshowMode = order[(idx + 1) % order.length];
         _savePrefs();
     }
+    function stopSlideshow() {
+        slideshowMode = "off";
+        _savePrefs();
+    }
     function slideshowLabel() {
         if (slideshowMode === "15")
             return I18n.t("Авто 15м", "Auto 15m");
@@ -165,6 +169,7 @@ Singleton {
             return out;
         };
         const next = recent.concat(Wallpapers.heads).find(p => !was(p)) || "";
+        LiveShow.forget(gone);
         favorites = favorites.filter(p => !was(p));
         skinWalls = keep(skinWalls, (skin, p) => was(p));
         wallAccents = keep(wallAccents, p => was(p));

@@ -5,6 +5,9 @@ All notable changes to MephistoOS are documented in this file.
 ## [Unreleased]
 
 ### Added
+- **Live wallpapers that change by themselves** («Живые» → «Плейлисты и время»): playlists (every so many minutes or with every new song, in order or shuffled), a wallpaper or a playlist for the morning, the day, the evening and the night, and one for while music plays. The wallpaper picked before is never overwritten: turn this off and it is back.
+- **Wallpapers to music**: «Сейчас играет» shows the cover, the title and the spectrum of what the computer plays, and the «Под музыку» filter finds the Workshop wallpapers that move to it.
+- **Live wallpapers from YouTube**: search or paste a link, one click downloads and puts it up; a long video gives a piece of 3 minutes. The shell can fetch yt-dlp for itself, without a password.
 - **The themes in Settings → Appearance are shown as they look**: a large shot of the one in use (or under the pointer) and a row of all five; the quick picker shows the same shots.
 - **Serpantinum follows the wallpaper**: the glass takes the picture's own ground, the serpent three of its bright colours, and they flow into the new ones when the wallpaper changes. The emerald «Змей» is still in its palette list.
 - **Notifications under the calendar** in Classic, Relic and Mephisto redrawn: one kind of card, a small cross inside it, a row for the quiet mode. The battery window: ten small hearts (Mephisto), whole stars (Relic), the figure in one face.

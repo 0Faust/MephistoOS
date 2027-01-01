@@ -48,7 +48,9 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-YTDLP = os.environ.get("VIDEOGRAB_YTDLP", "yt-dlp")
+# the system's, else the one the live wallpapers keep for themselves (live_sources.py tool)
+OWN_YTDLP = Path.home() / ".local/share/mephistoos/tools/yt-dlp"
+YTDLP = os.environ.get("VIDEOGRAB_YTDLP") or (str(OWN_YTDLP) if not shutil.which("yt-dlp") and os.access(OWN_YTDLP, os.X_OK) else "yt-dlp")
 RU = (os.environ.get("MEPHISTO_LANG") or os.environ.get("LANG") or "en").startswith("ru")
 
 

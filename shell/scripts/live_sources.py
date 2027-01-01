@@ -5,17 +5,21 @@ the user sent along but the search words.
   live_sources.py search steam <query> <kind> <next>      Steam Workshop (Wallpaper Engine); kind: scene |
                                                           video | web | ""; no query: this week's best
   live_sources.py search motionbgs <query> "" <next>      motionbgs.com, looping videos
-  live_sources.py get <id> <slug> <hd|4k>                 a MotionBGS video into live/downloads
+  live_sources.py search youtube <query|link> "" <next>   YouTube, through yt-dlp
+  live_sources.py get <id> <slug> <hd|4k>                 a MotionBGS or YouTube video into live/downloads
+  live_sources.py tool                                    yt-dlp for the shell alone, newest, no password
   live_sources.py wait <id>...                            until Steam has downloaded these
 
 Prints JSON lines:
   search  {"event": "items", "items": [...], "next": "", "engine": bool}, then {"event": "thumb", "id", "file"}
   get     {"event": "progress", "value"}, then {"event": "done", "id", "source"}
   wait    {"event": "arrived", "id", "title", "source"} for each
-  any     {"event": "error", "error": "offline" | "changed" | "disk" | "site"}
+  any     {"event": "error", "error": "offline" | "changed" | "disk" | "site" |
+                               "notool" (no yt-dlp) | "oldtool" (YouTube refused: a newer yt-dlp may help)}
 
 `next` is what to give back for the next page, "" at the end. A Workshop wallpaper is downloaded by
 Steam itself once the owner subscribes to it there: the shell never asks for a Steam password.
+A YouTube video longer than LONG gives a piece of CLIP seconds: it goes round and round anyway.
 """
 from __future__ import annotations
 
@@ -28,7 +32,9 @@ import os
 import re
 import shutil
 import signal
+import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.parse
@@ -41,6 +47,11 @@ UA = "MephistoOS-wallpapers/1"
 STEAM = "https://steamcommunity.com/workshop/browse/?"
 MOTION = "https://motionbgs.com"
 KINDS = {"scene": "Scene", "video": "Video", "web": "Web"}
+YOUTUBE_PAGE = 24
+YOUTUBE_FIRST = "live wallpaper loop 4k"                   # shown before anything is searched
+LONG, CLIP, INTRO = 600, 180, 30                            # seconds
+TOOL_URL = "https://github.com/yt-dlp/yt-dlp/releases/latest/download/"
+TOOL_MAX = 60 * 1024 * 1024
 PAGE_MAX = 12 * 1024 * 1024
 THUMB_HEADS = (192 * 1024, 1024 * 1024, 6 * 1024 * 1024)    # how much of a preview is read, first try first
 THUMBS_KEPT = 900
@@ -163,7 +174,185 @@ def motionbgs(query: str, _kind: str, nxt: str) -> dict:
     return {"items": items, "next": more[1] if more and items else ""}
 
 
+# ---- YouTube ----
+
+def tool() -> str:
+    """The system's yt-dlp, or the shell's own (live_sources.py tool)."""
+    return shutil.which("yt-dlp") or (str(lib.own_tool()) if os.access(lib.own_tool(), os.X_OK) else "")
+
+
+def tool_cmd(*args: str) -> list[str]:
+    exe = tool()
+    if not exe:
+        raise Trouble("notool")
+    # the owner's yt-dlp settings (cookies, folders) are for the owner's downloads
+    cmd = [exe, "--ignore-config", "--no-warnings", "--no-cache-dir", "--socket-timeout", "20"]
+    if not shutil.which("deno") and shutil.which("node"):
+        cmd += ["--js-runtimes", "node"]
+    return cmd + list(args)
+
+
+def tool_trouble(err: str) -> Trouble:
+    offline = ("Failed to resolve", "Name or service not known", "Network is unreachable", "timed out", "Connection refused",
+               "Temporary failure in name resolution")
+    return Trouble("offline" if any(w in err for w in offline) else "disk" if "No space left" in err else "oldtool")
+
+
+def video_id(text: str) -> str:
+    """The id in a YouTube link, "" for anything else."""
+    m = re.match(r"(?:https?://)?(?:www\.|m\.|music\.)?(?:youtube\.com/(?:watch\?(?:[^#\s]*&)?v=|shorts/|live/|embed/)|youtu\.be/)"
+                 r"([\w-]{11})(?![\w-])", text.strip())
+    return m[1] if m else ""
+
+
+def clock(seconds: int) -> str:
+    h, m, s = seconds // 3600, seconds // 60 % 60, seconds % 60
+    return f"{h}:{m:02}:{s:02}" if h else f"{m}:{s:02}"
+
+
+def youtube_file(vid: str) -> Path | None:
+    try:
+        return next((p for p in downloads().iterdir() if p.name.endswith(f" [{vid}].mp4")), None)
+    except OSError:
+        return None
+
+
+def youtube_item(e: dict) -> dict | None:
+    vid = str(e.get("id") or "")
+    length = int(e.get("duration") or 0)
+    # a stream has no end: nothing to download
+    if not re.fullmatch(r"[\w-]{11}", vid) or not length or e.get("live_status") in ("is_live", "is_upcoming"):
+        return None
+    file = youtube_file(vid)
+    return {"id": "yt-" + vid, "title": lib.clean(e.get("title")) or vid, "type": "video",
+            "about": lib.clean(e.get("channel") or e.get("uploader")), "size": 0, "picture": clock(length), "stars": 0,
+            "subscribers": 0, "needs": False, "preview": f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg", "long": length > LONG,
+            "page": "https://www.youtube.com/watch?v=" + vid, "slug": vid, "source": str(file) if file else ""}
+
+
+def youtube(query: str, _kind: str, nxt: str) -> dict:
+    vid = video_id(query)
+    at = int(nxt) if nxt.isdigit() and int(nxt) < 500 else 0
+    if vid:
+        cmd = tool_cmd("--no-playlist", "-J", "--", "https://www.youtube.com/watch?v=" + vid)
+    else:
+        cmd = tool_cmd("--flat-playlist", "--playlist-items", f"{at + 1}-{at + YOUTUBE_PAGE}", "-J", "--",
+                       f"ytsearch{at + YOUTUBE_PAGE}:{query or YOUTUBE_FIRST}")
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL)
+    except subprocess.TimeoutExpired:
+        raise Trouble("offline") from None
+    if r.returncode:
+        raise tool_trouble(r.stderr)
+    try:
+        d = json.loads(r.stdout)
+        found = [d] if vid else d.get("entries") or []
+        items = [i for i in (youtube_item(e) for e in found if isinstance(e, dict)) if i]
+    except (ValueError, TypeError, AttributeError):
+        raise Trouble("oldtool") from None
+    return {"items": items, "next": str(at + YOUTUBE_PAGE) if not vid and len(found) >= YOUTUBE_PAGE else ""}
+
+
+def get_youtube(vid: str, quality: str) -> None:
+    dest = youtube_file(vid)
+    if not dest:
+        dest = fetch_youtube(vid, quality)
+        small = thumb_path("yt-" + vid)
+        if small.is_file():
+            try:
+                shutil.copy2(small, dest.with_suffix(".jpg"))
+            except OSError:
+                pass
+    say("done", id=lib.wall_id(dest), source=str(dest))
+
+
+def fetch_youtube(vid: str, quality: str) -> Path:
+    url = "https://www.youtube.com/watch?v=" + vid
+    res = "2160" if quality == "4k" else "1080"
+    how = ["--no-playlist", "-f", "bv*+ba/b", "-S", f"res:{res},vcodec:h264,acodec:aac,ext:mp4:m4a"]
+    r = subprocess.run(tool_cmd(*how, "-J", "--", url), capture_output=True, text=True, timeout=90, stdin=subprocess.DEVNULL)
+    if r.returncode:
+        raise tool_trouble(r.stderr)
+    try:
+        d = json.loads(r.stdout)
+        length = int(d.get("duration") or 0)
+        size = int(d.get("filesize_approx") or float(d.get("tbr") or 0) * 125 * length)
+    except (ValueError, TypeError, AttributeError):
+        raise Trouble("oldtool") from None
+    if not length:
+        raise Trouble("site")
+    part = []
+    if length > LONG:
+        # past the beginning: that is where the titles are
+        part = ["--download-sections", f"*{INTRO}-{INTRO + CLIP}"]
+        size = size * CLIP // length
+    if size > VIDEO_MAX:
+        raise Trouble("site")
+    title = re.sub(r'[/\\:*?"<>|%]+', " ", lib.clean(d.get("title"))).strip(" .")
+    title = " ".join(title.encode()[:150].decode("utf-8", "ignore").split()) or "YouTube"
+    dest = downloads() / f"{title} [{vid}].mp4"
+    downloads().mkdir(parents=True, exist_ok=True)
+    if shutil.disk_usage(downloads()).free < size * 2 + SPARE:
+        raise Trouble("disk")
+    with tempfile.TemporaryDirectory(prefix=".yt-", dir=downloads()) as tmp, tempfile.TemporaryFile("w+") as err:
+        cmd = tool_cmd(*how, *part, "--merge-output-format", "mp4", "--remux-video", "mp4", "--no-mtime", "--quiet", "--no-progress",
+                       "-P", tmp, "-o", "video.%(ext)s", "--", url)
+        # a group of its own: cancelled, its ffmpeg goes with it
+        p = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=err, start_new_session=True)
+        try:
+            while p.poll() is None:
+                # a piece is cut by ffmpeg, which tells yt-dlp nothing: the files themselves say how far it is
+                got = 0
+                for f in Path(tmp).iterdir():
+                    try:
+                        got += f.stat().st_size
+                    except OSError:
+                        pass
+                if size:
+                    say("progress", value=round(min(0.99, got / size), 3))
+                time.sleep(0.4)
+        finally:
+            if p.poll() is None:
+                os.killpg(p.pid, signal.SIGTERM)
+                p.wait()
+        made = Path(tmp) / "video.mp4"
+        if p.returncode or not made.is_file():
+            err.seek(0)
+            raise tool_trouble(err.read())
+        os.replace(made, dest)
+    return dest
+
+
+def get_tool() -> None:
+    """The newest yt-dlp into the shell's own folder, checked against the sums published with it."""
+    dest = lib.own_tool()
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with opened(TOOL_URL + "SHA2-256SUMS") as r:
+        sums = r.read(65536).decode("utf-8", "replace")
+    want = re.search(r"^([0-9a-f]{64})\s+\*?yt-dlp$", sums, re.M)
+    if not want:
+        raise Trouble("changed")
+    with opened(TOOL_URL + "yt-dlp", 60) as r:
+        data = r.read(TOOL_MAX)
+    if hashlib.sha256(data).hexdigest() != want[1]:
+        raise Trouble("changed")
+    tmp = dest.with_name(f"{dest.name}.{os.getpid()}.tmp")
+    try:
+        tmp.write_bytes(data)
+        tmp.chmod(0o755)
+        os.replace(tmp, dest)
+    except OSError:
+        raise Trouble("disk") from None
+    finally:
+        tmp.unlink(missing_ok=True)
+    say("tool")
+
+
 def get(wid: str, slug: str, quality: str) -> None:
+    if wid.startswith("yt-"):
+        if not re.fullmatch(r"yt-[\w-]{11}", wid):
+            raise ValueError("id")
+        return get_youtube(wid[3:], quality)
     number = wid.removeprefix("mb-")
     if not number.isdigit() or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug):
         raise ValueError("id")
@@ -280,7 +469,7 @@ def tidy_thumbs() -> None:
 
 
 def search(source: str, query: str, kind: str, nxt: str) -> None:
-    found = {"steam": steam, "motionbgs": motionbgs}[source](" ".join(query.split())[:100], kind, nxt)
+    found = {"steam": steam, "motionbgs": motionbgs, "youtube": youtube}[source](" ".join(query.split())[:200], kind, nxt)
     say("items", engine=source != "steam" or steam_engine(), **found)
     thumb_dir().mkdir(parents=True, exist_ok=True)
     with concurrent.futures.ThreadPoolExecutor(6) as pool:
@@ -327,10 +516,12 @@ def main(a: list[str]) -> int:
     # cancelled: the half of a file goes too (fetch_video's finally)
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
     try:
-        if len(a) == 5 and a[0] == "search" and a[1] in ("steam", "motionbgs"):
+        if len(a) == 5 and a[0] == "search" and a[1] in ("steam", "motionbgs", "youtube"):
             search(*a[1:])
         elif len(a) == 4 and a[0] == "get" and a[3] in ("hd", "4k"):
             get(*a[1:])
+        elif a == ["tool"]:
+            get_tool()
         elif len(a) > 1 and a[0] == "wait":
             wait(a[1:])
         else:
@@ -344,6 +535,9 @@ def main(a: list[str]) -> int:
         return 1
     except urllib.error.HTTPError:
         say("error", error="site")
+        return 1
+    except subprocess.TimeoutExpired:
+        say("error", error="offline")
         return 1
     except OSError as e:
         say("error", error="disk" if e.errno in (13, 28, 30, 122) else "offline")

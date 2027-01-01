@@ -15,19 +15,22 @@ Item {
     readonly property int u: Theme.u
     readonly property bool serp: Theme.smooth && !Theme.hell
     property string filter: ""
-    property string kind: ""            // "" | scene | video | web
+    property string kind: ""            // "" | scene | video | web | music (moves to what plays)
     property string pickedId: ""
     property string note: ""            // why the last one did not go up
     property bool asking: false         // Frame Rust runs: may it be quit?
     property bool dropping: false       // may the picked one be deleted?
     readonly property string removal: LiveEngine.removal(item)
     readonly property bool online: LiveSources.isOnline(LiveSources.source)
+    readonly property bool shows: LiveSources.source === "shows"    // playlists and the time of day
+    readonly property bool mine: !online && !shows
+    readonly property LiveShows showsPage: showsLoader.item as LiveShows
     readonly property LiveFind find: findLoader.item as LiveFind
-    readonly property bool typing: search.input.activeFocus || (find !== null && find.typing)
+    readonly property bool typing: search.input.activeFocus || (find !== null && find.typing) || (showsPage !== null && showsPage.typing)
     property string wanted: ""          // just downloaded: put up as soon as the library has it
-    readonly property var list: LiveEngine.library.filter(i => (!kind || i.type === kind) && (!filter || i.title.toLowerCase().includes(filter.toLowerCase())))
+    readonly property var list: LiveEngine.library.filter(i => (!kind || (kind === "music" ? i.music : i.type === kind)) && (!filter || i.title.toLowerCase().includes(filter.toLowerCase())))
     readonly property var item: LiveEngine.library.find(i => i.id === pickedId) || null
-    readonly property int cols: online && find ? find.cols : grid.cols
+    readonly property int cols: online && find ? find.cols : shows && showsPage ? showsPage.cols : grid.cols
     readonly property bool busy: LiveEngine.preparing !== ""
     readonly property string problem: {
         if (!LiveEngine.engineFound)
@@ -42,12 +45,15 @@ Item {
         return e ? LiveEngine.errorText(e) : "";
     }
 
+    readonly property bool tunes: !!item && item.type === "music"
     function kindName(k) {
-        return k === "video" ? I18n.t("видео", "video") : k === "web" ? I18n.t("веб", "web") : I18n.t("сцена", "scene");
+        return k === "video" ? I18n.t("видео", "video") : k === "web" ? I18n.t("веб", "web") : k === "music" ? I18n.t("музыка", "music") : I18n.t("сцена", "scene");
     }
     function focusSearch() {
         if (online)
             return find?.focusSearch();
+        if (shows)
+            return showsPage?.focusSearch();
         search.input.forceActiveFocus();
     }
     function pick(i) {
@@ -58,7 +64,7 @@ Item {
     }
     // Delete asks first, the second time it does it
     function askRemove() {
-        if (online || !removal || LiveEngine.removing)
+        if (!mine || !removal || LiveEngine.removing)
             return;
         asking = false;
         if (!dropping) {
@@ -73,7 +79,7 @@ Item {
     function step(delta) {
         if (online)
             return find?.step(delta);
-        if (!list.length)
+        if (shows || !list.length)
             return;
         const at = list.findIndex(i => i.id === pickedId);
         const next = at < 0 ? 0 : Math.max(0, Math.min(list.length - 1, at + delta));
@@ -83,7 +89,7 @@ Item {
     function put() {
         if (online)
             return find?.go();
-        if (!item || !item.playable || busy || !LiveEngine.engineFound)
+        if (shows || !item || !item.playable || busy || !LiveEngine.engineFound)
             return;
         const f = LiveEngine.foreign;
         if (f && (f.running || f.autostart)) {
@@ -195,7 +201,7 @@ Item {
         id: sources
         spacing: root.u * 2
         Repeater {
-            model: [["mine", I18n.t("Мои", "Mine")], ["steam", I18n.t("Мастерская Steam", "Steam Workshop")], ["motionbgs", "MotionBGS"]]
+            model: [["mine", I18n.t("Мои", "Mine")], ["shows", I18n.t("Плейлисты и время", "Playlists and time")], ["steam", I18n.t("Мастерская Steam", "Steam Workshop")], ["motionbgs", "MotionBGS"], ["youtube", "YouTube"]]
             PxButton {
                 required property var modelData
                 compact: true
@@ -217,10 +223,20 @@ Item {
             onPut: id => root.putWanted(id)
         }
     }
+    Loader {
+        id: showsLoader
+        anchors.fill: parent
+        active: root.shows || item !== null
+        visible: root.shows
+        sourceComponent: LiveShows {
+            visible: root.shows
+            inset: sources.height + root.u * 3
+        }
+    }
 
     Row {
         id: bar
-        visible: !root.online
+        visible: root.mine
         anchors {
             top: sources.bottom
             topMargin: root.u * 3
@@ -234,7 +250,7 @@ Item {
             onEdited: root.filter = text
         }
         Repeater {
-            model: [["", I18n.t("Все", "All")], ["scene", I18n.t("Сцены", "Scenes")], ["video", I18n.t("Видео", "Video")], ["web", I18n.t("Веб", "Web")]]
+            model: [["", I18n.t("Все", "All")], ["scene", I18n.t("Сцены", "Scenes")], ["video", I18n.t("Видео", "Video")], ["web", I18n.t("Веб", "Web")], ["music", I18n.t("Под музыку", "To music")]]
             PxButton {
                 required property var modelData
                 compact: true
@@ -254,7 +270,7 @@ Item {
 
     GridView {
         id: grid
-        visible: !root.online
+        visible: root.mine
         readonly property int cols: Math.max(3, Math.floor(width / (root.u * 92)))
         anchors {
             left: parent.left
@@ -344,7 +360,7 @@ Item {
     }
     PxText {
         anchors.centerIn: grid
-        visible: !root.online && root.list.length === 0
+        visible: root.mine && root.list.length === 0
         width: Math.min(grid.width - root.u * 12, root.u * 200)
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.Wrap
@@ -354,7 +370,7 @@ Item {
 
     PxBox {
         id: panel
-        visible: !root.online
+        visible: root.mine
         anchors {
             right: parent.right
             top: parent.top
@@ -411,12 +427,51 @@ Item {
                     width: parent.width
                     kind: "tiny"
                     dim: true
-                    text: root.item ? root.kindName(root.item.type) + " · " + Config.wallpaper.engineFps + I18n.t(" кадров/с", " fps") + (root.item.still && LiveEngine.playing(root.item.still) ? I18n.t(" · играет", " · playing") : "") : ""
+                    text: root.item ? root.kindName(root.item.type) + (root.item.music && root.item.type !== "music" ? I18n.t(" · слышит музыку", " · hears music") : "") + " · " + Config.wallpaper.engineFps + I18n.t(" кадров/с", " fps") + (root.item.still && LiveEngine.playing(root.item.still) ? I18n.t(" · играет", " · playing") : "") : ""
+                }
+                // what is playing: the engine draws it, and this is how
+                PxText {
+                    visible: root.tunes
+                    width: parent.width
+                    wrapMode: Text.Wrap
+                    kind: "tiny"
+                    text: I18n.t("Обложка, название и спектр того, что играет на компьютере.", "The cover, the title and the spectrum of what the computer plays.")
+                }
+                Flow {
+                    visible: root.tunes
+                    width: parent.width
+                    spacing: root.u * 2
+                    Repeater {
+                        model: [["bars", I18n.t("Столбики", "Bars")], ["mirror", I18n.t("Зеркало", "Mirror")], ["off", I18n.t("Без спектра", "No spectrum")]]
+                        PxButton {
+                            required property var modelData
+                            compact: true
+                            text: modelData[1]
+                            checked: Config.wallpaper.engineViz === modelData[0]
+                            onClicked: Config.wallpaper.engineViz = modelData[0]
+                        }
+                    }
+                }
+                Flow {
+                    visible: root.tunes
+                    width: parent.width
+                    spacing: root.u * 2
+                    Repeater {
+                        model: [["blur", I18n.t("Фон из обложки", "The cover behind")], ["gradient", I18n.t("Переливы", "Gradient")], ["minimal", I18n.t("Тёмный", "Dark")]]
+                        PxButton {
+                            required property var modelData
+                            compact: true
+                            text: modelData[1]
+                            checked: Config.wallpaper.engineBackdrop === modelData[0]
+                            onClicked: Config.wallpaper.engineBackdrop = modelData[0]
+                        }
+                    }
                 }
                 Row {
                     spacing: root.u * 2
                     PxButton {
                         compact: true
+                        visible: !root.tunes
                         icon: Config.wallpaper.engineMuted ? "speakerMute" : "speaker"
                         text: Config.wallpaper.engineMuted ? I18n.t("Без звука", "Muted") : I18n.t("Со звуком", "Sound on")
                         checked: !Config.wallpaper.engineMuted
@@ -431,7 +486,7 @@ Item {
                     }
                 }
                 PxSlider {
-                    visible: !Config.wallpaper.engineMuted
+                    visible: !Config.wallpaper.engineMuted && !root.tunes
                     width: parent.width
                     from: 0
                     to: 100
@@ -518,6 +573,21 @@ Item {
                 enabled: !LiveEngine.removing && !root.busy
                 text: I18n.t("Удалить", "Delete")
                 onClicked: root.askRemove()
+            }
+            // into the playlist opened last
+            PxButton {
+                readonly property var list: LiveShow.listOf(root.showsPage?.listId ?? "") || LiveShow.lists[0] || null
+                readonly property bool inside: !!list && !!root.item && root.item.still !== "" && list.items.includes(root.item.still)
+                visible: !root.asking && !root.dropping && !!root.item && root.item.playable
+                width: parent.width
+                maxWidth: width
+                icon: inside ? "check" : "layers"
+                enabled: !root.busy
+                text: !list ? I18n.t("В плейлист", "Into a playlist") : inside ? I18n.t("Есть в «", "In «") + list.name + "»" : I18n.t("В «", "Into «") + list.name + "»"
+                onClicked: {
+                    const id = list ? list.id : LiveShow.addList("");
+                    LiveShow.take(root.item, still => LiveShow.toggleItem(id, still));
+                }
             }
             PxButton {
                 visible: !root.asking && !root.dropping

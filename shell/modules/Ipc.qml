@@ -647,25 +647,34 @@ IpcHandler {
         if (!Shell.setupLocked)
             PhoneLink.toggle();
     }
-    // live wallpapers (services/LiveEngine): status | pause | resume | retry | pick (the picker's tab)
-    // | steam | motionbgs (the tab at that source)
+    // live wallpapers (services/LiveEngine): status | pause | resume | retry | next | stop (a playlist,
+    // services/LiveShow) | pick (the picker's tab) | shows | steam | motionbgs | youtube (the tab at that source)
     function liveWallpaper(what: string): string {
         if (what === "pause" || what === "resume")
             Config.wallpaper.enginePaused = what === "pause";
         else if (what === "retry")
             LiveEngine.retry();
-        else if (what === "pick" || LiveSources.isOnline(what)) {
+        else if (what === "pick" || what === "shows" || LiveSources.isOnline(what)) {
             LiveSources.source = what === "pick" ? "mine" : what;
             WallPicker.show("");
             WallPicker.tab = "live";
-        } else if (what !== "status")
-            return "status | pause | resume | retry | pick | steam | motionbgs";
+        } else if (what === "next")
+            LiveShow.next();
+        else if (what === "stop")
+            LiveShow.stop();
+        else if (what !== "status")
+            return "status | pause | resume | retry | next | stop | pick | shows | steam | motionbgs | youtube";
         return JSON.stringify({
             "mode": LiveEngine.mode,
             "blocked": LiveEngine.blocked,
             "wish": LiveEngine.wish.walls,
             "ready": LiveEngine.ready,
-            "errors": LiveEngine.errors
+            "errors": LiveEngine.errors,
+            "show": {
+                "mode": LiveShow.mode,
+                "ref": LiveShow.ref,
+                "wall": LiveShow.wall
+            }
         });
     }
     // the wallpaper picker (services/WallPicker) on the focused screen: Mod+Ctrl+W, again closes it

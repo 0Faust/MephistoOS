@@ -28,6 +28,8 @@ from pathlib import Path
 ENGINE_VERSION = "3.9.0"
 APP = "431960"                       # Wallpaper Engine in Steam
 TYPES = {"scene", "video", "web"}
+MUSIC = "music:"                     # the source of the engine's own «what is playing» wallpaper
+MUSIC_PICTURE = Path(__file__).resolve().parents[1] / "assets/live/music.jpg"
 VIDEOS = {".mp4", ".webm", ".mkv", ".mov", ".avi", ".m4v"}
 AUTOSTART_ID = "io.github.frame_rust.Manager.desktop"
 MAX_JSON = 8 * 1024 * 1024
@@ -43,6 +45,11 @@ def data_dir() -> Path:
 
 def live_dir() -> Path:
     return data_dir() / "live"
+
+
+def own_tool() -> Path:
+    """yt-dlp of the shell's own, where the system has none (live_sources.py tool)."""
+    return data_dir() / "tools/yt-dlp"
 
 
 # ---- the engine ----
@@ -149,14 +156,16 @@ def item_of(source: Path, origin: str) -> dict | None:
             return None
         wid = wall_id(source)
         small = source.with_suffix(".jpg")      # a downloaded one comes with a picture (live_sources.get)
-        return {"id": wid, "title": clean(source.stem) or wid, "type": "video", "source": str(source), "origin": origin,
+        # one from YouTube keeps its id in the name, not in the title
+        title = re.sub(r" \[[\w-]{11}\]$", "", source.stem) if origin == "download" else source.stem
+        return {"id": wid, "title": clean(title) or wid, "type": "video", "source": str(source), "origin": origin,
                 "preview": str(small) if origin == "download" and small.is_file() else "",
-                "playable": True, "reason": "", "still": still_of(wid)}
+                "playable": True, "reason": "", "music": False, "still": still_of(wid)}
     project = read_project(source)
     if project is None:
         return None
     kind = str(project.get("type") or "").lower()
-    reason = ""
+    reason, heard = "", hears(project)
     dep = str(project.get("dependency") or "")
     if kind not in TYPES and dep:
         # a preset: another wallpaper with settings of its own
@@ -164,14 +173,26 @@ def item_of(source: Path, origin: str) -> dict | None:
         if base is None:
             kind, reason = "scene", "base"
         else:
-            kind = str(base.get("type") or "").lower()
+            kind, heard = str(base.get("type") or "").lower(), heard or hears(base)
     if kind not in TYPES:
         return None
     wid = wall_id(source)
     preview = inside(source, project.get("preview"))
     return {"id": wid, "title": clean(project.get("title")) or wid, "type": kind, "source": str(source),
             "origin": origin, "preview": str(preview or ""), "playable": not reason, "reason": reason,
-            "still": still_of(wid)}
+            "music": heard, "still": still_of(wid)}
+
+
+def hears(project: dict) -> bool:
+    """It moves to what the computer plays."""
+    general = project.get("general")
+    return isinstance(general, dict) and general.get("supportsaudioprocessing") is True
+
+
+def music_item() -> dict:
+    """What is playing: cover, title, spectrum. The engine draws it, there are no files."""
+    return {"id": "music", "title": "Now playing", "type": "music", "source": MUSIC, "origin": "builtin",
+            "preview": str(MUSIC_PICTURE), "playable": True, "reason": "", "music": True, "still": still_of("music")}
 
 
 def roots() -> list[tuple[Path, str]]:
@@ -193,6 +214,8 @@ def library() -> list[dict]:
             seen.add(item["id"])
             items.append(item)
 
+    if engine_dir():
+        add(music_item())
     for root, origin in roots():
         try:
             entries = sorted(root.iterdir())
@@ -207,6 +230,8 @@ def library() -> list[dict]:
     for meta in sorted(live_dir().glob("*/live.json")):
         try:
             d = json.loads(meta.read_text())
+            if d["source"] == MUSIC:
+                continue
             src = Path(d["source"])
             if src.exists():
                 add(item_of(src, "file"))
@@ -214,7 +239,7 @@ def library() -> list[dict]:
                 add({**d, "preview": "", "playable": False, "reason": "gone", "still": still_of(d["id"])})
         except (OSError, ValueError, KeyError, TypeError):
             continue
-    return sorted(items, key=lambda i: (not i["playable"], i["origin"] == "engine", i["title"].casefold()))
+    return sorted(items, key=lambda i: (not i["playable"], i["id"] != "music", i["origin"] == "engine", i["title"].casefold()))
 
 
 # ---- the still ----
@@ -249,8 +274,11 @@ def video_of(source: Path) -> Path | None:
 def prepare(source: Path, size: str, run=run_quiet) -> dict:
     if not re.fullmatch(r"[1-9]\d{1,4}x[1-9]\d{1,4}", size):
         raise ValueError("size")
-    source = Path(os.path.abspath(source))
-    item = item_of(source, "file")
+    if str(source) == MUSIC:
+        item = music_item()
+    else:
+        source = Path(os.path.abspath(source))
+        item = item_of(source, "file")
     if item is None:
         raise ValueError("unknown")
     if not item["playable"]:
@@ -304,7 +332,7 @@ def remove(wid: str, run=run_quiet) -> dict:
     item = next((i for i in library() if i["id"] == wid), None)
     if item is None:
         raise ValueError("unknown")
-    if item["reason"] != "gone" and item["origin"] in ("workshop", "engine"):
+    if item["reason"] != "gone" and item["origin"] in ("workshop", "engine", "builtin"):
         raise ValueError("steam")
     if item["reason"] != "gone" and item["origin"] == "download":
         source = Path(item["source"])

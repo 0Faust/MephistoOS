@@ -205,5 +205,39 @@ class Library(unittest.TestCase):
         self.assertIn("Exec=frame-rust", entry.read_text())
 
 
+    def test_what_hears_music(self):
+        self.wall("1", {"type": "scene", "general": {"supportsaudioprocessing": True}})
+        self.wall("2", {"type": "scene", "general": {"supportsaudioprocessing": False}})
+        self.wall("3", {"type": "scene", "general": [1]})
+        self.wall("4", {"dependency": "1", "title": "preset"})
+        self.assertEqual({k: i["music"] for k, i in self.items().items()}, {"1": True, "2": False, "3": False, "4": True})
+
+    def test_what_is_playing_is_there_with_the_engine(self):
+        self.assertNotIn("music", self.items())
+        d = self.home / ".local/opt/frame-rust"
+        d.mkdir(parents=True)
+        (d / "frame-tools").write_text("")
+        (d / "frame-tools").chmod(0o755)
+        self.assertEqual(lib.library()[0]["id"], "music")
+        self.assertTrue(lib.MUSIC_PICTURE.is_file())
+
+        def run(cmd, env=None):
+            Path(cmd[-1]).write_bytes(b"png")
+            return True
+        made = lib.prepare(Path("music:"), "1920x1080", run)
+        self.assertTrue(made["still"].endswith("/live/music/still.png"))
+        self.assertEqual(json.loads(Path(made["still"]).with_name("live.json").read_text())["source"], "music:")
+        self.assertEqual([i["id"] for i in lib.library()], ["music"])
+        self.assertEqual(lib.remake(Path(made["still"]), "1920x1080", run)["id"], "music")
+        with self.assertRaises(ValueError):
+            lib.remove("music")
+
+    def test_a_youtube_id_stays_out_of_the_title(self):
+        d = self.home / ".local/share/mephistoos/live/downloads"
+        d.mkdir(parents=True)
+        (d / "Night city [abcdefghi-_].mp4").write_text("x")
+        self.assertEqual([i["title"] for i in lib.library()], ["Night city"])
+
+
 if __name__ == "__main__":
     unittest.main()

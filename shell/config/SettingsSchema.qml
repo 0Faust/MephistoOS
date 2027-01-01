@@ -151,6 +151,8 @@ JsonAdapter {
         property int engineVolume: 50       // 0 … 100
         property int engineFps: 30
         property bool enginePaused: false
+        property string engineViz: "bars"           // bars | mirror | off: the spectrum of «what is playing»
+        property string engineBackdrop: "blur"      // blur | gradient | minimal: what is behind it
         property bool enginePauseMaximized: true
         property bool enginePauseBattery: false     // on battery saver it always pauses
         property bool engineHighPerf: false         // the strong graphics card
