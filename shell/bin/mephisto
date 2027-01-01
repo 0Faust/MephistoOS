@@ -96,10 +96,11 @@ restart_adapter() {
             sleep 0.05
         done
     fi
+    bash "$REPO/session/supervise.sh" --rotate "$LOG_DIR/adapter.log"
     if command -v setsid >/dev/null 2>&1; then
-        setsid -f python3 "$REPO/adapter/mephisto_adapter.py" >"$LOG_DIR/adapter.log" 2>&1 </dev/null
+        setsid -f python3 "$REPO/adapter/mephisto_adapter.py" >>"$LOG_DIR/adapter.log" 2>&1 </dev/null
     else
-        nohup python3 "$REPO/adapter/mephisto_adapter.py" >"$LOG_DIR/adapter.log" 2>&1 </dev/null &
+        nohup python3 "$REPO/adapter/mephisto_adapter.py" >>"$LOG_DIR/adapter.log" 2>&1 </dev/null &
     fi
     for _ in $(seq 1 30); do
         [[ -S "$MEPHISTO_ADAPTER_SOCKET" ]] && break
@@ -109,17 +110,9 @@ restart_adapter() {
 
 restart_shell() {
     mkdir -p "$LOG_DIR" "$MEPHISTO_CONFIG_DIR" "$MEPHISTO_CACHE_DIR"
-    # Seed missing built-in plugins without overwriting user edits or updated plugin copies.
-    if [[ -d "$SHELL_DIR/plugins" ]]; then
-        mkdir -p "$MEPHISTO_CONFIG_DIR/plugins"
-        rm -rf "$MEPHISTO_CONFIG_DIR/plugins/mac-eq" "$MEPHISTO_CONFIG_DIR/plugins/skin-morph"
-        local _pdir _pname
-        for _pdir in "$SHELL_DIR/plugins"/*; do
-            [[ -d "$_pdir" ]] || continue
-            _pname="$(basename "$_pdir")"
-            [[ -e "$MEPHISTO_CONFIG_DIR/plugins/$_pname" ]] || cp -R "$_pdir" "$MEPHISTO_CONFIG_DIR/plugins/$_pname" 2>/dev/null || true
-        done
-    fi
+    # Built-in plugins load from the repository; an untouched old copy would hide their updates.
+    mkdir -p "$MEPHISTO_CONFIG_DIR/plugins"
+    python3 "$SHELL_DIR/scripts/plugin-copies.py" retire || true
 
     # Refresh MEPHISTO_PRIVATE_APPS from current privacy.json.
     local privacy_json="$MEPHISTO_CONFIG_DIR/privacy.json"
@@ -165,12 +158,13 @@ restart_shell() {
         fi
     fi
 
+    bash "$REPO/session/supervise.sh" --rotate "$LOG_DIR/shell.log"
     if command -v setsid >/dev/null 2>&1; then
         setsid -f env "${qs_env[@]}" \
-            qs -p "$SHELL_DIR" >"$LOG_DIR/shell.log" 2>&1 </dev/null
+            qs -p "$SHELL_DIR" >>"$LOG_DIR/shell.log" 2>&1 </dev/null
     else
         nohup env "${qs_env[@]}" \
-            qs -p "$SHELL_DIR" >"$LOG_DIR/shell.log" 2>&1 </dev/null &
+            qs -p "$SHELL_DIR" >>"$LOG_DIR/shell.log" 2>&1 </dev/null &
     fi
     echo "mephisto: shell restarted (log: $LOG_DIR/shell.log)"
 }

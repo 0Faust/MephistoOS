@@ -128,7 +128,7 @@ if [[ "$DRY_RUN" -eq 1 ]]; then
     echo "[dry-run] Would install CozetteVector from its checksum-pinned font catalog entry"
     echo "[dry-run] Would create the built-in wallpaper if $HOME/Pictures/MephistoOS has no wallpaper"
     echo "[dry-run] Would install and apply the Mephisto-Pixel cursor"
-    echo "[dry-run] Would ensure $CONFIG_DIR and sync built-in plugins"
+    echo "[dry-run] Would ensure $CONFIG_DIR and move untouched old copies of built-in plugins aside"
     echo "[dry-run] Would seed $ACTIVE_TOML from session/umbriel-desktop.toml if missing"
     exit 0
 fi
@@ -260,13 +260,9 @@ PY
     fi
 fi
 
-# 5. Sync cleaned built-in plugins
-rm -rf "$CONFIG_DIR/plugins/mac-eq" "$CONFIG_DIR/plugins/skin-morph"
-for _pdir in "$REPO/shell/plugins"/*; do
-    [[ -d "$_pdir" ]] || continue
-    _pname="$(basename "$_pdir")"
-    [[ -e "$CONFIG_DIR/plugins/$_pname" ]] || cp -R "$_pdir" "$CONFIG_DIR/plugins/$_pname"
-done
+# 5. Built-in plugins load from the repository. Older installers copied them to the user folder,
+# where a copy hides every later update: move the untouched ones aside, keep the edited ones.
+MEPHISTO_CONFIG_DIR="$CONFIG_DIR" python3 "$REPO/shell/scripts/plugin-copies.py" retire || true
 
 if [[ "$NO_SESSION" -eq 0 ]]; then
     echo ""

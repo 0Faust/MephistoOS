@@ -315,7 +315,7 @@ Singleton {
     // scripts/chat.py listens, asks Claude, answers. The microphone is open only while it runs.
     property bool chatting: false
     property string chatState: ""      // listen | think | talk
-    readonly property string chatScript: Quickshell.env("HOME") + "/.config/mephistoos/plugins/celestia/scripts/chat.py"
+    readonly property string chatScript: decodeURIComponent(Qt.resolvedUrl("scripts/chat.py").toString().replace(/^file:\/\//, ""))
     function startChat(text) {
         if (chatting)
             return;

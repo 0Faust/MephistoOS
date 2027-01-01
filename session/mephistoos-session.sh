@@ -59,6 +59,9 @@ LOG_DIR="$MEPHISTO_STATE_DIR"
 # Seed ~/.config/mephistoos/umbriel-desktop.toml from the repo template once.
 CONFIG_TOML="$(MEPHISTO_CONFIG_DIR="$MEPHISTO_CONFIG_DIR" python3 -c 'import sys; sys.path.insert(0, sys.argv[1]); import toml_txn; print(toml_txn.desktop_toml_path())' "$REPO/adapter")"
 
+# Rules written by the removed second editor are invalid for Umbriel: move them before it starts.
+python3 "$REPO/shell/scripts/umbriel-window-rules.py" migrate >>"$LOG_DIR/session.log" 2>&1 || true
+
 # Route PipeWire ScreenCast/Screenshot to Umbriel's portal for this session only.
 # Note: xdg-desktop-portal lowercases XDG_CURRENT_DESKTOP when looking up <desktop>-portals.conf.
 PORTAL_DIR="$HOME/.config/xdg-desktop-portal"
@@ -94,16 +97,9 @@ if [[ ! -f "$MEPHISTO_CONFIG_DIR/settings.json" && -d "$HOME/.config/angelos" ]]
     rm -rf "$SEED_TMP"
 fi
 
-# Refresh built-in MephistoOS plugins (cleaned of excluded themes) without touching user plugins.
-if [[ -d "$REPO/shell/plugins" ]]; then
-    mkdir -p "$MEPHISTO_CONFIG_DIR/plugins"
-    rm -rf "$MEPHISTO_CONFIG_DIR/plugins/mac-eq" "$MEPHISTO_CONFIG_DIR/plugins/skin-morph"
-    for _pdir in "$REPO/shell/plugins"/*; do
-        [[ -d "$_pdir" ]] || continue
-        _pname="$(basename "$_pdir")"
-        [[ -e "$MEPHISTO_CONFIG_DIR/plugins/$_pname" ]] || cp -R "$_pdir" "$MEPHISTO_CONFIG_DIR/plugins/$_pname" 2>/dev/null || true
-    done
-fi
+# Built-in plugins load from the repository: untouched old copies in the user folder would hide updates.
+mkdir -p "$MEPHISTO_CONFIG_DIR/plugins"
+python3 "$REPO/shell/scripts/plugin-copies.py" retire >>"$LOG_DIR/session.log" 2>&1 || true
 
 # Generate runtime Umbriel config with privacy block_capture rules.
 RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
@@ -121,11 +117,16 @@ SHELL_PID=""
 
 cleanup() {
     local pid
-    for pid in "$SHELL_PID" "$ADAPTER_PID" "$COMPOSITOR_PID"; do
-        if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
-            kill "$pid" 2>/dev/null || true
-        fi
+    # The supervisors stop the shell and the adapter themselves, before the compositor goes.
+    for pid in "$SHELL_PID" "$ADAPTER_PID"; do
+        [[ -n "$pid" ]] && kill "$pid" 2>/dev/null || true
     done
+    for pid in "$SHELL_PID" "$ADAPTER_PID"; do
+        [[ -n "$pid" ]] && wait "$pid" 2>/dev/null || true
+    done
+    if [[ -n "$COMPOSITOR_PID" ]] && kill -0 "$COMPOSITOR_PID" 2>/dev/null; then
+        kill "$COMPOSITOR_PID" 2>/dev/null || true
+    fi
 }
 trap cleanup EXIT INT TERM
 
@@ -200,14 +201,9 @@ fi
 export MEPHISTO_ADAPTER_DIR="$RUNTIME_DIR/mephistoos-adapter"
 export MEPHISTO_ADAPTER_SOCKET="$MEPHISTO_ADAPTER_DIR/control.sock"
 
-# Supervise adapter: auto-restart on unexpected crash while compositor stays alive.
-(
-    while kill -0 "$COMPOSITOR_PID" 2>/dev/null; do
-        python3 "$REPO/adapter/mephisto_adapter.py" >>"$LOG_DIR/adapter.log" 2>&1 || true
-        kill -0 "$COMPOSITOR_PID" 2>/dev/null || break
-        sleep 1
-    done
-) &
+# Supervised: restarted after a crash while the compositor stays alive, stopped with the session.
+bash "$REPO/session/supervise.sh" "$LOG_DIR/adapter.log" "python3 $REPO/adapter/mephisto_adapter.py" -- \
+    python3 "$REPO/adapter/mephisto_adapter.py" &
 ADAPTER_PID="$!"
 
 for _ in $(seq 1 50); do
@@ -234,18 +230,9 @@ if [[ -f /usr/share/glvnd/egl_vendor.d/50_mesa.json && -f /usr/share/glvnd/egl_v
     fi
 fi
 
-# Supervise Quickshell: auto-restart on unexpected crash (skip if another qs took over via `mephisto restart`).
-(
-    while kill -0 "$COMPOSITOR_PID" 2>/dev/null; do
-        env "${QS_ENV[@]}" qs -p "$REPO/shell" >"$LOG_DIR/shell.log" 2>&1 || true
-        kill -0 "$COMPOSITOR_PID" 2>/dev/null || break
-        sleep 1
-        # If `mephisto restart` spawned a replacement qs, wait while it is alive.
-        while pgrep -f "qs -p $REPO/shell" >/dev/null 2>&1 && kill -0 "$COMPOSITOR_PID" 2>/dev/null; do
-            sleep 2
-        done
-    done
-) &
+# `mephisto restart` starts its own qs: the supervisor then waits for that one.
+bash "$REPO/session/supervise.sh" "$LOG_DIR/shell.log" "qs -p $REPO/shell" -- \
+    env "${QS_ENV[@]}" qs -p "$REPO/shell" &
 SHELL_PID="$!"
 
 # Keep session alive as long as the compositor is running.

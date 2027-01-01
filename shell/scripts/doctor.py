@@ -263,6 +263,23 @@ def check_journal() -> dict:
     }
 
 
+def check_plugins() -> dict:
+    """Edited copies of built-in plugins hide the updates of the built-in ones."""
+    rc, out = run([sys.executable, str(REPO_ROOT / "shell/scripts/plugin-copies.py"), "status"])
+    try:
+        found = json.loads(out) if rc == 0 else None
+    except ValueError:
+        found = None
+    if found is None:
+        return {"ok": True, "level": "warn", "detail": "plugin copies not checked"}
+    parts = []
+    if found["stale"]:
+        parts.append("old copies, gone after `mephisto restart`: " + ", ".join(found["stale"]))
+    if found["edited"]:
+        parts.append("your copies hide the built-in ones: " + ", ".join(found["edited"]))
+    return {"ok": not parts, "level": "warn" if parts else "ok", "detail": " · ".join(parts) or "no copies of built-in plugins"}
+
+
 def check_repo() -> dict:
     if not (REPO_ROOT / ".git").exists():
         return {"ok": True, "level": "ok", "detail": "no local git repo"}
@@ -433,6 +450,7 @@ def main() -> int:
             ("tools", check_tools()),
             ("sddm", check_sddm()),
             ("settings", check_settings()),
+            ("plugins", check_plugins()),
             ("log", check_journal()),
             ("repo", check_repo()),
         ]

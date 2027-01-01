@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""session/mephistoos-session.sh with stand-ins for Umbriel and Quickshell, in a temporary HOME."""
+from __future__ import annotations
+
+import os
+import subprocess
+import tempfile
+import time
+import unittest
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+
+UMBRIEL = '''#!/usr/bin/env python3
+import os, signal, socket, sys, time
+if sys.argv[1:2] == ["config"]:
+    sys.exit(0)
+signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
+s = socket.socket(socket.AF_UNIX)
+s.bind(os.environ["XDG_RUNTIME_DIR"] + "/umbriel-wayland-7.sock")
+s.listen(20)
+print("Xwayland listening on DISPLAY=:77", flush=True)
+end = time.time() + 4
+while time.time() < end:
+    time.sleep(0.1)
+'''
+QS = '#!/usr/bin/env bash\necho "qs up $WAYLAND_DISPLAY"\nexec -a "qs $*" sleep 300\n'
+
+
+def session_processes(root: Path) -> list[str]:
+    """whatever still runs with this test's HOME"""
+    found = []
+    for proc in Path("/proc").glob("[0-9]*"):
+        try:
+            if f"HOME={root}".encode() in (proc / "environ").read_bytes().split(b"\0"):
+                found.append((proc / "cmdline").read_bytes().replace(b"\0", b" ").decode())
+        except OSError:
+            continue
+    return [c for c in found if c]
+
+
+class Session(unittest.TestCase):
+    def test_nothing_survives_the_session(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            bin_dir = root / "bin"
+            bin_dir.mkdir()
+            (root / "run").mkdir(mode=0o700)
+            for name, text in (("umbriel", UMBRIEL), ("qs", QS), ("dbus-update-activation-environment", "#!/bin/sh\n"),
+                               ("systemctl", "#!/bin/sh\n")):
+                (bin_dir / name).write_text(text)
+                (bin_dir / name).chmod(0o755)
+            env = {"PATH": f"{bin_dir}:{os.environ['PATH']}", "HOME": str(root), "XDG_RUNTIME_DIR": str(root / "run"),
+                   "LANG": "C.UTF-8", "PYTHONDONTWRITEBYTECODE": "1"}
+            proc = subprocess.Popen(["bash", str(REPO / "session/mephistoos-session.sh")], env=env,
+                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            time.sleep(2.5)
+            during = session_processes(root)
+            out, _ = proc.communicate(timeout=30)
+            time.sleep(0.2)
+            after = session_processes(root)
+            state = root / ".local/state/mephistoos"
+            self.assertTrue(any("mephisto_adapter.py" in c and "supervise" not in c for c in during), (during, out))
+            self.assertIn("qs up wayland-7", (state / "shell.log").read_text())
+            self.assertIn("stopping", (state / "adapter.log").read_text())
+            self.assertEqual(after, [], out)
+
+
+if __name__ == "__main__":
+    unittest.main()
