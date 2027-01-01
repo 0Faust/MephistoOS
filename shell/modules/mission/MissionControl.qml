@@ -389,20 +389,20 @@ Scope {
                 y: deskStrip.y - win.u * 4
                 width: Math.min(win.width - win.u * 16, Math.max(deskStrip.width, toolbarRow.implicitWidth) + win.u * 14)
                 height: deskStrip.height + toolbarRow.height + win.u * 13
-                radius: Theme.serp ? 16 : 0
-                color: Theme.serp ? Qt.alpha(Theme.face, 0.80) : Qt.alpha(Theme.face, 0.92)
-                border.width: Theme.serp ? 1 : 2
-                border.color: Theme.serp ? Qt.alpha(Theme.text, 0.16) : Theme.edge
+                radius: Theme.smooth ? 16 : 0
+                color: Theme.smooth ? Qt.alpha(Theme.face, 0.80) : Qt.alpha(Theme.face, 0.92)
+                border.width: Theme.smooth ? 1 : 2
+                border.color: Theme.smooth ? Qt.alpha(Theme.text, 0.16) : Theme.edge
                 opacity: win.progress
                 Rectangle {
                     height: 1
                     color: Theme.accent
-                    opacity: Theme.serp ? 0.35 : 0.48
+                    opacity: Theme.smooth ? 0.35 : 0.48
                     anchors {
                         top: parent.top
                         left: parent.left
                         right: parent.right
-                        margins: Theme.serp ? 12 : 2
+                        margins: Theme.smooth ? 12 : 2
                     }
                 }
             }
@@ -541,7 +541,7 @@ Scope {
                                 y: win.u * 2
                                 width: Math.max(win.u * 8, deskIdxTxt.implicitWidth + win.u * 4)
                                 height: win.u * 8
-                                radius: Theme.serp ? 4 : 0
+                                radius: Theme.smooth ? 4 : 0
                                 color: deskTile.viewed ? Theme.accent : Qt.alpha(Theme.desk, 0.85)
                                 border.width: 1
                                 border.color: deskTile.viewed ? Theme.accent : Theme.edge
@@ -558,7 +558,7 @@ Scope {
                                 visible: deskTile.list.length > 0
                                 width: Math.max(win.u * 8, deskCntTxt.implicitWidth + win.u * 4)
                                 height: win.u * 7
-                                radius: Theme.serp ? 4 : 0
+                                radius: Theme.smooth ? 4 : 0
                                 color: Qt.alpha(Theme.desk, 0.84)
                                 border.width: 1
                                 border.color: Theme.edge
@@ -599,7 +599,7 @@ Scope {
                             y: win.deskH + win.u
                             width: parent.width
                             height: win.u * 9
-                            radius: Theme.serp ? 4 : 0
+                            radius: Theme.smooth ? 4 : 0
                             color: Theme.sunken
                             border.width: 1
                             border.color: Theme.accent
@@ -698,7 +698,7 @@ Scope {
                 Rectangle {
                     width: Math.min(win.u * 120, win.width * 0.28)
                     height: parent.height
-                    radius: Theme.serp ? 8 : 0
+                    radius: Theme.smooth ? 8 : 0
                     color: Theme.sunken
                     border.width: 1
                     border.color: searchInput.activeFocus || win.searchQuery.length > 0 ? Theme.accent : Theme.edge
@@ -779,7 +779,7 @@ Scope {
                 Rectangle {
                     width: allBtnTxt.implicitWidth + win.u * 8
                     height: parent.height
-                    radius: Theme.serp ? 8 : 0
+                    radius: Theme.smooth ? 8 : 0
                     color: win.allWindows ? Theme.accent : (allBtnHit.containsMouse ? Theme.faceAlt : Theme.sunken)
                     border.width: 1
                     border.color: win.allWindows ? Theme.accent : Theme.edge
@@ -804,7 +804,7 @@ Scope {
                 Rectangle {
                     width: layoutBtnTxt.implicitWidth + win.u * 8
                     height: parent.height
-                    radius: Theme.serp ? 8 : 0
+                    radius: Theme.smooth ? 8 : 0
                     color: layoutBtnHit.containsMouse ? Theme.faceAlt : Theme.sunken
                     border.width: 1
                     border.color: layoutBtnHit.containsMouse ? Theme.accent : Theme.edge
@@ -924,7 +924,7 @@ Scope {
                             visible: !Theme.mephisto
                             anchors.fill: parent
                             anchors.margins: -win.u * 2
-                            radius: Theme.serp ? 12 : 0
+                            radius: Theme.smooth ? 12 : 0
                             color: card.lit ? Qt.alpha(Theme.accent, 0.22) : Qt.alpha(Theme.face, 0.72)
                             border.width: card.lit ? 2 : 1
                             border.color: card.lit ? Theme.accent : Theme.edge
@@ -952,7 +952,7 @@ Scope {
                             y: win.u * 3
                             width: cardDeskTxt.implicitWidth + win.u * 5
                             height: win.u * 8
-                            radius: Theme.serp ? 5 : 0
+                            radius: Theme.smooth ? 5 : 0
                             color: Qt.alpha(Theme.desk, 0.88)
                             border.width: 1
                             border.color: Theme.accent
@@ -970,7 +970,7 @@ Scope {
                             y: parent.height + win.u * 4
                             width: Math.min(Math.max(win.u * 44, card.width), titleRow.implicitWidth + win.u * 10)
                             height: Math.max(win.u * 11, titleRow.implicitHeight + win.u * 4)
-                            radius: Theme.serp ? 8 : 0
+                            radius: Theme.smooth ? 8 : 0
                             color: card.lit ? Qt.alpha(Theme.faceAlt, 0.96) : Qt.alpha(Theme.face, 0.88)
                             border.width: 1
                             border.color: card.lit ? Theme.accent : Theme.edge
@@ -1062,7 +1062,7 @@ Scope {
                                     readonly property bool isDanger: index === 3
                                     width: win.u * 10
                                     height: win.u * 10
-                                    radius: Theme.serp ? 6 : 0
+                                    radius: Theme.smooth ? 6 : 0
                                     color: actBtnHit.containsMouse
                                         ? (actBtn.isDanger ? Theme.danger : Theme.accent)
                                         : Qt.alpha(Theme.face, 0.92)
@@ -1112,7 +1112,7 @@ Scope {
             Rectangle {
                 width: hintText.implicitWidth + win.u * 12
                 height: hintText.implicitHeight + win.u * 5
-                radius: Theme.serp ? 10 : 0
+                radius: Theme.smooth ? 10 : 0
                 color: Qt.alpha(Theme.face, 0.86)
                 border.width: 1
                 border.color: Theme.edge

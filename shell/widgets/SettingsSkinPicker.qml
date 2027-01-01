@@ -19,14 +19,15 @@ Column {
         id: skins
         width: parent.width
         spacing: root.spacing
-        readonly property int columns: Math.max(2, Math.floor((width + spacing) / (Theme.u * 92 + spacing)))
+        readonly property int fit: Math.max(2, Math.floor((width + spacing) / (Theme.u * 92 + spacing)))
+        readonly property int columns: fit === 4 ? 3 : fit   // five cards: 3 + 2, not 4 + 1
         Repeater {
-            model: ["classic", "relic", "mephisto", "serp"]
+            model: ["classic", "relic", "mephisto", "serp", "mosaic"]
             SettingsSkinCard {
                 required property string modelData
                 objectName: "settings-skin-" + modelData
                 skin: modelData
-                width: Math.min(Theme.u * 100, Math.floor((skins.width - skins.spacing * (skins.columns - 1)) / skins.columns))
+                width: Math.min(Theme.u * 130, Math.floor((skins.width - skins.spacing * (skins.columns - 1)) / skins.columns))
                 onPicked: root.pick(skin)
             }
         }

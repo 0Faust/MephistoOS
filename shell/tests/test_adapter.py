@@ -44,6 +44,15 @@ class AdapterTests(unittest.TestCase):
         b = ma.Adapter(self.root, self.root / "sock")
         self.assertEqual(b.theme, "classic")
 
+    def test_accent_checked_and_kept(self):
+        for bad in ("red", "#fff", '#112233"', "#1122334"):
+            with self.assertRaises(ValueError):
+                self.adapter.set_accent(bad)
+        self.adapter.set_accent("#a1b2c3")
+        again = ma.Adapter(self.root, self.root / "sock")
+        self.assertEqual(again.accent, "#A1B2C3")
+        self.assertEqual(again.theme, "classic")
+
     def test_toggle_cycles_and_persists(self):
         async def run():
             self.adapter.set_theme("classic")
@@ -53,6 +62,8 @@ class AdapterTests(unittest.TestCase):
             self.assertEqual(self.adapter.theme, "mephisto")
             self.adapter.toggle_theme()
             self.assertEqual(self.adapter.theme, "serp")
+            self.adapter.toggle_theme()
+            self.assertEqual(self.adapter.theme, "mosaic")
             self.adapter.toggle_theme()
             self.assertEqual(self.adapter.theme, "classic")
             await asyncio.sleep(0.05)   # let _flush_later settle

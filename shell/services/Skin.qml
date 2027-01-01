@@ -20,9 +20,9 @@ import qs.config
 Singleton {
     id: root
 
-    // Plugin Studio's check loads a draft in every approved look: "" (the real one) | "classic" | "relic" | "mephisto" | "serp"
+    // Plugin Studio's check loads a draft in every approved look: "" (the real one) | "classic" | "relic" | "mephisto" | "serp" | "mosaic"
     property string force: ""
-    readonly property string skinName: ["classic", "relic", "mephisto", "serp"].includes(force) ? force : (["relic", "mephisto", "serp"].includes(Config.settingsUi.skin) ? Config.settingsUi.skin : "classic")
+    readonly property string skinName: ["classic", "relic", "mephisto", "serp", "mosaic"].includes(force) ? force : (["relic", "mephisto", "serp", "mosaic"].includes(Config.settingsUi.skin) ? Config.settingsUi.skin : "classic")
 
     // ---- which look ----
     readonly property bool hell: Theme.hell
@@ -30,7 +30,8 @@ Singleton {
     readonly property bool mac: false
     readonly property bool mephisto: skinName === "mephisto"
     readonly property bool serp: skinName === "serp"
-    readonly property bool pixel: !mac && !serp
+    readonly property bool mosaic: skinName === "mosaic"
+    readonly property bool pixel: !mac && !serp && !mosaic
     readonly property string name: hell ? "hell" : skinName
     readonly property bool macWidgets: false
     // what the shared controls read (Theme.settingsSkinFor): hosts put it on plugin content

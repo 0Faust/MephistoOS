@@ -282,7 +282,7 @@ Item {
     ]
     readonly property string labelFont: Theme.hell ? Theme.fontHellText : Theme.fontBody
     readonly property int labelPx: Theme.hell ? Theme.hellTextPx(Theme.fs) : Theme.sizeBody
-    readonly property bool cozyCompact: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine
+    readonly property bool cozyCompact: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic
     function labelOf(r) {
         // hell: the reading's plain name first, the circle's word after it (HellLook.label)
         return Theme.hell ? HellLook.label(r.id, r.k) : r.k;

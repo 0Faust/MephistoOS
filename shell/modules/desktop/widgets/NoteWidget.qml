@@ -133,7 +133,7 @@ Item {
         border.color: Theme.hell ? Theme.hellEdge : Qt.alpha(Theme.edge, 0.35)
         // Classic 16-bit Pixelorama brass push-pin in top-right corner
         Image {
-            visible: !DesktopWidgets.macLook && !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
+            visible: !DesktopWidgets.macLook && !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && Theme.dark
             width: 24
             height: 24
             source: visible ? Qt.resolvedUrl("../../../assets/classic/note_pin.png") : ""

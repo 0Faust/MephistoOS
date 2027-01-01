@@ -22,10 +22,14 @@ Item {
     readonly property bool open: Shell.startScreen !== "" && Shell.startScreen === screenName
     readonly property bool relicLook: Theme.relic && !hellish && !barInk
     readonly property bool mephistoLook: Theme.mephisto && !hellish && !barInk
-    readonly property bool cozyStart: !hellish && !barInk && !Theme.relic && !Theme.mephisto && !Theme.zine
+    readonly property bool cozyStart: !hellish && !barInk && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic
     readonly property bool showWord: !small && Config.bar.logoText !== false
     readonly property string labelText: Config.bar.startLabel && Config.bar.startLabel !== "MephistoOS" && Config.bar.startLabel !== "angelOS" ? Config.bar.startLabel : I18n.t("Пуск", "Start")
     readonly property string lowerLabel: Config.bar.startLabel && Config.bar.startLabel !== "MephistoOS" && Config.bar.startLabel !== "angelOS" ? Config.bar.startLabel : I18n.t("пуск", "start")
+
+    // Mosaic: the button and the search box beside it, as on Windows 10's taskbar; both open
+    // Start, which takes the keyboard to its own search
+    readonly property bool mosaicLook: Theme.mosaic && !hellish && !barInk
 
     function handleClick(button) {
         if (button === Qt.LeftButton) {
@@ -38,8 +42,8 @@ Item {
         }
     }
 
-    implicitWidth: mephistoLook ? mephistoBtn.implicitWidth : relicLook ? relicBtn.implicitWidth : cozyStart ? cozyBtn.implicitWidth : capsule ? cap.implicitWidth : btn.implicitWidth
-    implicitHeight: mephistoLook ? mephistoBtn.implicitHeight : relicLook ? relicBtn.implicitHeight : cozyStart ? cozyBtn.implicitHeight : btn.implicitHeight
+    implicitWidth: mosaicLook ? mosaicRow.implicitWidth : mephistoLook ? mephistoBtn.implicitWidth : relicLook ? relicBtn.implicitWidth : cozyStart ? cozyBtn.implicitWidth : capsule ? cap.implicitWidth : btn.implicitWidth
+    implicitHeight: mosaicLook ? mosaicRow.implicitHeight : mephistoLook ? mephistoBtn.implicitHeight : relicLook ? relicBtn.implicitHeight : cozyStart ? cozyBtn.implicitHeight : btn.implicitHeight
 
     onXChanged: if (screenName)
         Shell.notifyStartButton()
@@ -49,6 +53,58 @@ Item {
         Shell.notifyStartButton()
     onHeightChanged: if (screenName)
         Shell.notifyStartButton()
+
+    Row {
+        id: mosaicRow
+        visible: root.mosaicLook
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: Theme.u * 2
+        PxButton {
+            width: Theme.fit(18)
+            height: Theme.fit(18)
+            flat: true
+            checked: root.open
+            icon: "grid"
+            Accessible.name: I18n.t("Пуск", "Start")
+            onClicked: root.handleClick(Qt.LeftButton)
+            onRightClicked: root.handleClick(Qt.RightButton)
+        }
+        Rectangle {
+            visible: root.showWord
+            anchors.verticalCenter: parent.verticalCenter
+            width: Theme.fit(110)
+            height: Theme.fit(16)
+            radius: 6
+            color: findArea.containsMouse || root.open ? Theme.mix(Theme.faceAlt, Theme.text, 0.1) : Theme.faceAlt
+            Accessible.role: Accessible.Button
+            Accessible.name: I18n.t("Поиск", "Search")
+            Accessible.onPressAction: root.handleClick(Qt.LeftButton)
+            Row {
+                x: Theme.u * 5
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: Theme.u * 4
+                PxIcon {
+                    name: "search"
+                    ink: Theme.textDim
+                    exactPixel: 1.6
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+                PxText {
+                    text: I18n.t("Найти программу или файл", "Find an app or a file")
+                    color: Theme.textDim
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+            }
+            MouseArea {
+                id: findArea
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                onClicked: e => root.handleClick(e.button)
+            }
+        }
+    }
 
     // 1. Classic: Miniature 32-bit Hi-Bit Sony PVM studio CRT terminal unit
     //    Left bay: convex CRT glass with live glowing phosphor "M_" + blinking cursor + scanline sweep.
@@ -556,7 +612,7 @@ Item {
     // 4. Fallback classic bevelled button (Hell, Zine, barInk)
     PxButton {
         id: btn
-        visible: !root.capsule && !root.mephistoLook && !root.relicLook && !root.cozyStart
+        visible: !root.mosaicLook && !root.capsule && !root.mephistoLook && !root.relicLook && !root.cozyStart
         anchors.fill: parent
         Accessible.name: I18n.t("Пуск", "Start")
         text: ""
@@ -589,7 +645,7 @@ Item {
     // 5. XP-style pixel capsule (fallback when hell/zine/barInk + capsule)
     Item {
         id: cap
-        visible: root.capsule && !root.mephistoLook && !root.relicLook && !root.cozyStart
+        visible: !root.mosaicLook && root.capsule && !root.mephistoLook && !root.relicLook && !root.cozyStart
         anchors.fill: parent
         implicitWidth: u * 3 + content.implicitWidth + u * (3 + maxInset)
 

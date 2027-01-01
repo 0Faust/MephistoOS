@@ -441,7 +441,7 @@ Item {
             title: DesktopWidgets.titleOf(host.info)
             icon: host.info ? host.info.icon : "sparkle"
             compact: true
-            cozy: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.serp
+            cozy: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.smooth
             popupChrome: true
             minimizable: false
             maximizable: false

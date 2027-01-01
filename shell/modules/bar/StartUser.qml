@@ -42,6 +42,10 @@ Row {
             visible: pic.status !== Image.Ready
             anchors.centerIn: parent
             name: "sparkle"
+            Binding on ink {
+                when: Theme.mosaic
+                value: Theme.selectText
+            }
             fill: "#ffffff"
             pixel: Math.max(1, Math.round(root.size / (Theme.u * 13)) * Theme.u)
         }

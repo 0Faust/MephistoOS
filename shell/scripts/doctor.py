@@ -224,7 +224,7 @@ def check_settings() -> dict:
     skin = d.get("settingsUi", {}).get("skin", "classic")
     live_w = d.get("wallpaper", {}).get("live", False)
     widgets = len(d.get("desktop", {}).get("widgets", []))
-    level = "warn" if skin not in ("classic", "relic", "mephisto") else "ok"
+    level = "warn" if skin not in ("classic", "relic", "mephisto", "serp", "mosaic") else "ok"
     return {
         "ok": True,
         "level": level,

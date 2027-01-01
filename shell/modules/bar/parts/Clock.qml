@@ -41,7 +41,7 @@ Item {
         precision: Config.bar.showSeconds ? SystemClock.Seconds : SystemClock.Minutes
     }
 
-    readonly property bool cozyClock: !root.barInk && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
+    readonly property bool cozyClock: !root.barInk && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && Theme.dark
 
     // Classic 16-bit recessed LCD/CRT clock dock
     Rectangle {

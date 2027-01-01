@@ -7,7 +7,7 @@ Row {
     // inside the P5 settings window: its colours (Theme.tone)
     readonly property bool p5: settingsSkin === "p5"
     readonly property string settingsSkin: Theme.settingsSkinFor(root.parent)
-    readonly property bool cozySpin: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !Theme.serp && !root.p5 && Theme.dark
+    readonly property bool cozySpin: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !Theme.smooth && !root.p5 && Theme.dark
 
     property real value: 0
     // the step just taken, shown until the owner's binding answers (as PxSlider): `value` is

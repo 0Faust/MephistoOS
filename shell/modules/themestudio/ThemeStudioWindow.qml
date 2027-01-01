@@ -187,7 +187,7 @@ Scope {
                                     width: parent.width
                                     spacing: win.u * 2
                                     Repeater {
-                                        model: [["classic", "Classic"], ["relic", "Relic"], ["serp", "Serpantinum"]]
+                                        model: [["classic", "Classic"], ["relic", "Relic"], ["serp", "Serpantinum"], ["mosaic", "Mosaic"]]
                                         PxButton {
                                             required property var modelData
                                             compact: true

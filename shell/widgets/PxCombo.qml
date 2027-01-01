@@ -53,8 +53,8 @@ Item {
     implicitWidth: parent && parent.fixedWidth === true ? Math.min(Theme.u * 100, parent.width) : Theme.u * 100
     implicitHeight: Theme.sizeBody + Theme.u * 10
 
-    readonly property bool serpCombo: Theme.serp && !Theme.hell && !root.p5
-    readonly property bool cozyCombo: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !Theme.serp && !root.p5 && Theme.dark
+    readonly property bool serpCombo: Theme.smooth && !Theme.hell && !root.p5
+    readonly property bool cozyCombo: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !Theme.smooth && !root.p5 && Theme.dark
 
     PxBox {
         visible: !root.cozyCombo && !root.serpCombo

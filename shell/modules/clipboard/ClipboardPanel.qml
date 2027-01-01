@@ -280,11 +280,11 @@ PanelWindow {
 
     PxWindow {
         id: dialog
-        readonly property bool cozyClip: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.serp && Theme.dark
+        readonly property bool cozyClip: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.smooth && Theme.dark
         anchors.centerIn: parent
         width: Theme.u * 230
         height: Theme.u * 250
-        title: (Theme.relic || Theme.serp) ? I18n.t("Буфер обмена", "Clipboard") : I18n.t("буфер_обмена.txt", "clipboard.txt")
+        title: (Theme.relic || Theme.smooth) ? I18n.t("Буфер обмена", "Clipboard") : I18n.t("буфер_обмена.txt", "clipboard.txt")
         icon: "package"
         cozy: cozyClip
         popupChrome: true

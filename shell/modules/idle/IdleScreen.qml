@@ -86,7 +86,7 @@ Variants {
         }
         // Classic 16-bit Cozy CRT Desk screensaver
         Loader {
-            readonly property bool useClassic: !win.aod && !Serp.on && !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine
+            readonly property bool useClassic: !win.aod && !Serp.on && !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic
             anchors.fill: parent
             active: useClassic
             sourceComponent: Component {

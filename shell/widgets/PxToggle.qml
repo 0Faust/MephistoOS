@@ -118,8 +118,8 @@ Item {
 
     PxBox {
         id: track
-        readonly property bool serpToggle: Theme.serp && !Theme.hell && !root.flatChrome && !root.p5
-        readonly property bool cozy: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !Theme.serp && !root.flatChrome && !root.p5
+        readonly property bool serpToggle: Theme.smooth && !Theme.hell && !root.flatChrome && !root.p5
+        readonly property bool cozy: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !Theme.smooth && !root.flatChrome && !root.p5
         readonly property bool cozyPixel: cozy && Theme.dark
         visible: !Theme.mephisto && !root.flatChrome && !root.p5 && !serpToggle
         width: root.flatChrome ? Theme.fit(22) : root.p5 ? p5Row.implicitWidth : Theme.mephisto ? mephistoToggleImg.width : cozy ? Theme.u * 20 : Theme.u * 26

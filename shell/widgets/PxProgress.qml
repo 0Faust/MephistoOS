@@ -30,8 +30,8 @@ Item {
         }
     }
 
-    readonly property bool serpProgress: Theme.serp && !Theme.hell
-    readonly property bool cozyProgress: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !Theme.serp && Theme.dark
+    readonly property bool serpProgress: Theme.smooth && !Theme.hell
+    readonly property bool cozyProgress: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !Theme.smooth && Theme.dark
 
     // Serpantinum Liquid Glass smooth progress track
     Rectangle {

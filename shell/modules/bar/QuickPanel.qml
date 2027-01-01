@@ -20,7 +20,7 @@ BarPopup {
     readonly property int smallIcon: Math.max(1, Theme.u - 1)
     readonly property color cardBg: Theme.dark ? Theme.mix(Theme.sunken, Theme.face, 0.28) : Theme.mix(Theme.face, Theme.desk, 0.16)
     readonly property color dividerColor: Qt.alpha(Theme.edge, Theme.dark ? 0.45 : 0.25)
-    readonly property bool cozyCards: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
+    readonly property bool cozyCards: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && Theme.dark
 
     title: I18n.exe(I18n.t("быстро", "quick"))
     icon: "sparkle"

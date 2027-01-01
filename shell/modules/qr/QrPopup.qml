@@ -50,7 +50,7 @@ PanelWindow {
             spacing: 12
 
             Rectangle {
-                radius: Theme.serp ? 14 : 6
+                radius: Theme.smooth ? 14 : 6
                 color: Qt.rgba(1, 1, 1, 1)
                 border.width: 2
                 border.color: Theme.accent

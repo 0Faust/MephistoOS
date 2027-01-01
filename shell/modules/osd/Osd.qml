@@ -133,8 +133,8 @@ PanelWindow {
 
     PxBox {
         id: box
-        readonly property bool serpLook: Theme.serp && !Theme.hell
-        readonly property bool cozyLook: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.serp
+        readonly property bool serpLook: Theme.smooth && !Theme.hell
+        readonly property bool cozyLook: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.smooth
         readonly property bool cozyOsdArt: cozyLook && win.kind !== "flag" && win.kind !== "hint"
         readonly property bool cozyMuted: (win.kind === "volume" && Audio.muted) || (win.kind === "mic" && Audio.micMuted)
         readonly property color cozyLedColor: cozyMuted || (Audio.volume > 1 && win.kind === "volume") ? Theme.danger : (win.kind === "brightness" || win.kind === "kbd") ? "#f0c45e" : Theme.accent

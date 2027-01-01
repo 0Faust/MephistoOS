@@ -32,7 +32,7 @@ Item {
     property bool barInk: false
     property bool pixelBar: false
     readonly property bool pixelTasks: !barInk && pixelBar
-    readonly property bool cozyTask: !Theme.mephisto && !Theme.relic && !Theme.hell && !Theme.zine && !Serp.on && !barInk && Theme.dark
+    readonly property bool cozyTask: !Theme.mephisto && !Theme.relic && !Theme.hell && !Theme.zine && !Theme.mosaic && !Serp.on && !barInk && Theme.dark
     readonly property var ws: Niri.activeWorkspace(screenName)
     // the windows of the desktop in front, and the ones minimized on this screen (dimmed, a click
     // brings one back — as Windows' taskbar keeps them); in Desktop every desk's of this screen;
@@ -433,8 +433,8 @@ Item {
                     height: root.vertical ? root.cellH : flick.height
                     barInk: root.barInk
                     bare: root.cozyTask
-                    flat: Theme.mephisto && !root.barInk
-                    quietChecked: !Theme.mephisto && !Theme.relic && !Theme.hell && !Theme.zine
+                    flat: (Theme.mephisto || Theme.mosaic) && !root.barInk
+                    quietChecked: !Theme.mephisto && !Theme.relic && !Theme.hell && !Theme.zine && !Theme.mosaic
                     checked: !!win && win.is_focused
                     // Classic 16-bit Cartridge / Dock-Slot socket (matches brass-trimmed Start button)
                     Rectangle {
@@ -464,7 +464,7 @@ Item {
                     }
                     // Cozy hardware LED indicator (focused: wide glowing warm-brass bar w/ bright core; open: crisp pip)
                     Rectangle {
-                        visible: !Theme.mephisto && !Theme.relic && !Theme.hell && !Theme.zine && !root.barInk && !btn.ghost && (!btn.group || root.labels)
+                        visible: !Theme.mephisto && !Theme.relic && !Theme.hell && !Theme.zine && !Theme.mosaic && !root.barInk && !btn.ghost && (!btn.group || root.labels)
                         width: root.vertical ? 2 : (btn.checked ? Math.max(Theme.u * 6, Math.round(btn.width * 0.42)) : Theme.u * 3)
                         height: root.vertical ? (btn.checked ? Math.max(Theme.u * 6, Math.round(btn.height * 0.42)) : Theme.u * 3) : 2
                         x: root.vertical ? 3 : Math.round((btn.width - width) / 2)
@@ -477,6 +477,23 @@ Item {
                             height: root.vertical ? Math.max(4, Math.round(parent.height * 0.45)) : 1
                             color: "#fff6d8"
                             opacity: 0.85
+                        }
+                    }
+                    // Mosaic: a line along the bottom, wide and in the accent under the window in front
+                    Rectangle {
+                        visible: Theme.mosaic && !root.barInk && !btn.ghost
+                        property int span: Math.round((root.vertical ? btn.height : btn.width) * (btn.checked ? 0.56 : btn.hovered ? 0.4 : 0.24))
+                        width: root.vertical ? 3 : span
+                        height: root.vertical ? span : 3
+                        radius: 1.5
+                        x: root.vertical ? 1 : Math.round((btn.width - width) / 2)
+                        y: root.vertical ? Math.round((btn.height - height) / 2) : btn.height - 3
+                        color: btn.checked ? Theme.accent : Qt.alpha(Theme.text, 0.45)
+                        Behavior on span {
+                            NumberAnimation {
+                                duration: Motion.ms(160)
+                                easing.type: Easing.OutCubic
+                            }
                         }
                     }
                     // Noble forged-iron socket for Mephisto task buttons (matches Start button, no loud orange box)
@@ -682,7 +699,7 @@ Item {
                     // Up to four marks for the app's windows. The wheel moves the highlight.
                     Item {
                         id: segs
-                        visible: btn.group
+                        visible: btn.group && !Theme.mosaic
                         readonly property int n: Math.min(4, btn.wins.length)
                         readonly property int front: btn.win && btn.win.is_focused ? Math.min(n - 1, btn.wins.indexOf(btn.win)) : -1
                         readonly property int w: root.pixelTasks ? Theme.u : Math.floor((btn.width - Theme.u * 4 - (n - 1) * Theme.u) / Math.max(1, n))

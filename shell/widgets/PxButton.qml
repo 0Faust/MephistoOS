@@ -37,7 +37,8 @@ Item {
     readonly property bool p5: settingsSkin === "p5" && !root.barInk && !root.hell
     readonly property bool relic: Theme.relic && !root.hell && !p5 && !root.barInk
     readonly property bool mephisto: Theme.mephisto && !root.hell && !p5 && !root.barInk
-    readonly property bool serpBtn: Theme.serp && !root.hell && !p5 && !root.barInk && !root.bare && !root.flatChrome
+    readonly property bool serpBtn: Theme.smooth && !root.hell && !p5 && !root.barInk && !root.bare && !root.flatChrome
+    readonly property bool mosaicBtn: root.serpBtn && Theme.mosaic
     readonly property bool pixelClassic: settingsSkin === "classic" || settingsSkin === "relic"
     readonly property bool cozy: !root.mephisto && !root.relic && !root.serpBtn && !root.hell && !root.p5 && !Theme.zine && !root.flatChrome && !root.barInk && !root.bare && root.pixelClassic
     readonly property bool cozyLit: root.cozy && (root.accent || (!root.quietChecked && !root.flat && root.checked))
@@ -229,14 +230,14 @@ Item {
 
     Rectangle {
         visible: root.serpBtn && (!root.flat || mouse.containsMouse || root.checked)
-        radius: root.compact ? 8 : 10
+        radius: root.mosaicBtn ? 6 : root.compact ? 8 : 10
         color: root.danger ? Qt.alpha(Theme.danger, mouse.pressed ? 0.85 : mouse.containsMouse ? 0.78 : 0.65)
             : root.accent ? (mouse.pressed ? Qt.darker(root.tint, 1.12) : mouse.containsMouse ? Qt.lighter(root.tint, 1.08) : root.tint)
             : root.checked ? Qt.alpha(root.tint, mouse.pressed ? 0.30 : mouse.containsMouse ? 0.26 : 0.20)
             : mouse.pressed ? Qt.alpha(Theme.text, 0.16)
             : mouse.containsMouse ? Qt.alpha(Theme.text, 0.11)
-            : Qt.alpha(Theme.face, 0.72)
-        border.width: 1
+            : root.mosaicBtn ? Theme.mix(Theme.faceAlt, Theme.text, 0.05) : Qt.alpha(Theme.face, 0.72)
+        border.width: root.mosaicBtn ? 0 : 1
         border.color: root.danger ? Theme.danger
             : root.accent ? root.tint
             : root.checked ? Qt.alpha(root.tint, 0.65)
@@ -336,13 +337,13 @@ Item {
     Row {
         id: row
         anchors.centerIn: parent
-        anchors.horizontalCenterOffset: (root.cozy ? mouse.pressed : root.down) && !root.flatChrome && !root.barInk ? Theme.u : 0
-        anchors.verticalCenterOffset: (root.cozy ? mouse.pressed : root.down) && !root.flatChrome && !root.barInk ? Theme.u : 0
+        anchors.horizontalCenterOffset: (root.cozy ? mouse.pressed : root.down) && !root.flatChrome && !root.barInk && !root.mosaicBtn ? Theme.u : 0
+        anchors.verticalCenterOffset: (root.cozy ? mouse.pressed : root.down) && !root.flatChrome && !root.barInk && !root.mosaicBtn ? Theme.u : 0
         spacing: Theme.u * 3
 
         MacIcon {
             id: serpGlyph
-            visible: root.serpBtn && root.serpIconName !== "" && root.iconSource.toString() === ""
+            visible: root.serpBtn && !root.mosaicBtn && root.serpIconName !== "" && root.iconSource.toString() === ""
             name: root.serpIconName || "sparkles"
             size: root.compact ? 14 : 16
             anchors.verticalCenter: parent.verticalCenter
@@ -357,6 +358,7 @@ Item {
             ink: root.barInk ? (root.checked ? Theme.hellAccent : Theme.hellBarIcon)
                 : root.hell ? Theme.hellText
                 : root.p5 ? (root.checked || root.danger ? Theme.p5Paper : Theme.p5Black)
+                : root.mosaicBtn ? (root.accent ? Theme.selectText : root.danger ? "#ffffff" : root.checked ? root.tint : Theme.text)
                 : !root.pixelClassic ? (root.accent || root.checked ? Theme.selectText : Theme.text)
                 : root.mephisto && (root.accent || root.checked) ? "#fff2e2"
                 : root.cozyLit ? Theme.selectText

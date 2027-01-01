@@ -31,8 +31,9 @@ Item {
     property bool maximizable: false
     property bool translucent: true
     property bool compact: false
-    readonly property bool serpWin: Theme.serp && !root.hell
-    property bool cozy: !root.hell && !root.relic && !root.mephisto && !root.zine && !Theme.serp && Theme.dark
+    readonly property bool serpWin: Theme.smooth && !root.hell
+    property bool cozy: !root.hell && !root.relic && !root.mephisto && !root.zine && !Theme.smooth && Theme.dark
+    readonly property bool centredTitle: root.serpWin && Theme.mosaic && !root.compact
     property bool popupChrome: false
     property int cornerStep: 0
     property bool decor: true
@@ -55,7 +56,7 @@ Item {
     signal maximizeClicked
     signal titlePressed(var mouse)
 
-    readonly property bool classic9Slice: root.cozy && !root.relic && !root.mephisto && !root.hell && !root.zine && !Theme.serp && root.bodyColor.a > 0
+    readonly property bool classic9Slice: root.cozy && !root.relic && !root.mephisto && !root.hell && !root.zine && !Theme.smooth && root.bodyColor.a > 0
 
     PxBox {
         id: frame
@@ -78,12 +79,13 @@ Item {
     Rectangle {
         id: serpFrame
         visible: root.serpWin && root.bodyColor.a > 0
-        radius: root.compact ? 16 : 20
-        color: Qt.rgba(Theme.panel.r, Theme.panel.g, Theme.panel.b, 0.92)
+        radius: Theme.mosaic ? Theme.radius : root.compact ? 16 : 20
+        color: Theme.mosaic ? root.bodyColor : Qt.rgba(Theme.panel.r, Theme.panel.g, Theme.panel.b, 0.92)
         border.width: 1
         border.color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, root.active ? 0.16 : 0.10)
         anchors.fill: parent
         Rectangle {
+            visible: !Theme.mosaic
             height: 1
             radius: 1
             color: Qt.rgba(1, 1, 1, root.active ? 0.15 : 0.08)
@@ -315,18 +317,18 @@ Item {
             spacing: root.serpWin ? 8 : Theme.u * 3
 
             MacIcon {
-                visible: root.serpWin
+                visible: root.serpWin && !Theme.mosaic
                 name: root.icon === "gear" ? "settings" : root.icon
                 size: root.compact ? 14 : 16
                 color: Theme.accent
                 anchors.verticalCenter: parent.verticalCenter
             }
             PxIcon {
-                visible: !root.cozy && !root.serpWin
+                visible: (!root.cozy && !root.serpWin) || Theme.mosaic
                 name: root.icon
                 pixel: root.compact ? Math.max(1, Theme.u - 1) : Theme.u
                 anchors.verticalCenter: parent.verticalCenter
-                ink: root.hell ? Theme.hellEdge : root.relic ? (Theme.relicDark ? "#090407" : Theme.edge) : Theme.edge
+                ink: Theme.mosaic ? Theme.accent : root.hell ? Theme.hellEdge : root.relic ? (Theme.relicDark ? "#090407" : Theme.edge) : Theme.edge
                 fill: root.hell ? Theme.hellTextDim : root.relic ? Theme.relicGold : "#ffffff"
                 light: root.hell ? Theme.hellText : root.relic ? (Theme.relicDark ? "#faecc8" : Theme.hi) : Theme.accent3
                 fill2: root.hell ? Theme.hellRim : root.relic ? Theme.relicCrimson : "#ffffff"
@@ -334,6 +336,7 @@ Item {
                 bad: root.hell ? Theme.hellAccent : Theme.danger
             }
             PxText {
+                visible: !root.centredTitle
                 text: root.title
                 kind: root.compact ? "body" : "title"
                 readonly property bool relicTitle: root.gilded && Theme.hellCovers(root.title)
@@ -349,6 +352,17 @@ Item {
                 width: Math.min(implicitWidth, bar.width - buttons.width - Theme.u * 30)
                 elide: Text.ElideRight
             }
+        }
+
+        // Plasma's way: the title in the middle of the bar
+        PxText {
+            visible: root.centredTitle && root.titleRow
+            anchors.centerIn: parent
+            width: Math.min(implicitWidth, parent.width - buttons.width * 2 - Theme.u * 20)
+            elide: Text.ElideRight
+            text: root.title
+            font.weight: Font.Medium
+            color: root.active ? Theme.text : Theme.textDim
         }
 
         Row {
@@ -441,12 +455,12 @@ Item {
                         height: width
                         Rectangle {
                             anchors.fill: parent
-                            radius: width / 2
-                            color: sbMouse.containsMouse
+                            radius: Theme.mosaic ? 6 : width / 2
+                            color: Theme.mosaic && !sbMouse.containsMouse ? "transparent" : sbMouse.containsMouse
                                 ? (sb.btnId === "close" ? Qt.alpha(Theme.danger, 0.85) : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.14))
                                 : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.06)
                             border {
-                                width: 1
+                                width: Theme.mosaic ? 0 : 1
                                 color: sbMouse.containsMouse && sb.btnId === "close"
                                     ? Qt.alpha(Theme.danger, 0.95)
                                     : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, sbMouse.containsMouse ? 0.22 : 0.10)

@@ -122,11 +122,11 @@ ShellRoot {
         target: Niri
         function onStateChanged() {
             const theme = Niri.state ? Niri.state.theme : "";
-            if (theme !== "classic" && theme !== "relic" && theme !== "mephisto" && theme !== "serp")
+            if (theme !== "classic" && theme !== "relic" && theme !== "mephisto" && theme !== "serp" && theme !== "mosaic")
                 return;
             if (root._lastAdapterTheme === "") {
                 const skin = Config.settingsUi.skin;
-                if (skin === "classic" || skin === "relic" || skin === "mephisto" || skin === "serp") {
+                if (skin === "classic" || skin === "relic" || skin === "mephisto" || skin === "serp" || skin === "mosaic") {
                     root._lastAdapterTheme = skin;
                     if (skin !== theme)
                         Niri.setTheme(skin);
@@ -146,7 +146,7 @@ ShellRoot {
         target: Config.settingsUi
         function onSkinChanged() {
             const skin = Config.settingsUi.skin;
-            if (skin !== "classic" && skin !== "relic" && skin !== "mephisto" && skin !== "serp")
+            if (skin !== "classic" && skin !== "relic" && skin !== "mephisto" && skin !== "serp" && skin !== "mosaic")
                 return;
             if (skin === root._lastAdapterTheme)
                 return;

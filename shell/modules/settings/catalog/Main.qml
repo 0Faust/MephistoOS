@@ -13,7 +13,7 @@ import qs.modules.settings.kit
 CatPage {
     id: page
 
-    readonly property bool cozyRoom: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !Theme.serp
+    readonly property bool cozyRoom: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !Theme.smooth
     readonly property string greeting: {
         const h = new Date().getHours();
         if (h < 6)
@@ -28,7 +28,8 @@ CatPage {
             "classic": "Classic",
             "relic": "Relic",
             "mephisto": "Mephisto",
-            "serp": "Serpantinum"
+            "serp": "Serpantinum",
+            "mosaic": "Mosaic"
         })[Config.settingsUi.skin] || "Classic"
     readonly property string barEdgeLabel: ({
             "bottom": I18n.t("Снизу", "Bottom"),

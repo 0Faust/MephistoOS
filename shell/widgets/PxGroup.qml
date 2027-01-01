@@ -73,7 +73,7 @@ Item {
     }
 
     readonly property bool classic: !fluent
-    readonly property bool cozyGroup: !Theme.mephisto && !Theme.relic && !Theme.serp && !Theme.hell && !Theme.zine && !root.p5 && Theme.dark
+    readonly property bool cozyGroup: !Theme.mephisto && !Theme.relic && !Theme.smooth && !Theme.hell && !Theme.zine && !root.p5 && Theme.dark
     readonly property int b: Math.max(1, Theme.u / 2)
     implicitWidth: col.implicitWidth + Theme.pad * 2
     implicitHeight: bare ? col.implicitHeight : fluent ? col.y + col.implicitHeight + Theme.u * (pixelLayout ? 5 : 4) : card.y + col.implicitHeight + Theme.pad * 2
@@ -143,7 +143,7 @@ Item {
     }
     // Serp: native Liquid Glass rounded card with subtle specular top highlight
     Rectangle {
-        visible: Theme.serp && root.angel && !root.bare && root.outlined
+        visible: Theme.smooth && root.angel && !root.bare && root.outlined
         width: root.width
         height: root.height
         radius: 16
@@ -176,7 +176,7 @@ Item {
         }
     }
     PxBox {
-        visible: !Theme.mephisto && !Theme.serp && !root.cozyGroup && root.angel && !root.bare && root.outlined
+        visible: !Theme.mephisto && !Theme.smooth && !root.cozyGroup && root.angel && !root.bare && root.outlined
         width: root.width
         height: root.height
         color: Theme.mix(Theme.toneOf(root.settingsSkin, "face"), Theme.toneOf(root.settingsSkin, "faceAlt"), 0.6)

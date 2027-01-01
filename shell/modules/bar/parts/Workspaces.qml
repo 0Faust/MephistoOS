@@ -21,7 +21,7 @@ Item {
     property bool vertical: false
 
     // Classic Dark: Hi-Bit Night-Sky Celestial Workspaces (golden crescent moon + stars + shooting comet)
-    readonly property bool cozyWs: !Theme.relic && !Theme.mephisto && !Theme.zine && !root.barInk && Theme.dark
+    readonly property bool cozyWs: !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && !root.barInk && Theme.dark
     property bool moonTwinkle: false
     // the badge only takes room while it is shown: the slot opens, then closes again
     readonly property real badgeWidth: Math.min(Theme.u * 64, badgeMetrics.advanceWidth("✧ " + flashText) + Theme.u * 10)

@@ -123,7 +123,7 @@ Item {
     // (the letter, lust's dress, is handwritten too)
     readonly property var scriptHost: grimoire || dressId === "letter" ? win.Window.window : null
     readonly property var inkHost: hellDress ? win.Window.window : null
-    readonly property string skin: ["classic", "relic", "mephisto", "serp"].includes(Config.settingsUi.skin) ? Config.settingsUi.skin : "classic"
+    readonly property string skin: ["classic", "relic", "mephisto", "serp", "mosaic"].includes(Config.settingsUi.skin) ? Config.settingsUi.skin : "classic"
     readonly property string settingsSkin: hellDress ? "classic" : fluent ? "classic" : skin
     // the P5 window (modules/settings/p5) when it is the look picked (services/SettingsLook): its own
     // frame, sections, card and search, the settings straight from the catalog; hell's dresses keep theirs
@@ -906,8 +906,8 @@ Item {
         id: pxFrame
         visible: !win.hellDress && !win.p5
         anchors.fill: parent
-        anchors.rightMargin: Theme.serp ? 0 : (Config.appearance.shadows ? Theme.u * 2 : 0)
-        anchors.bottomMargin: Theme.serp ? 0 : (Config.appearance.shadows ? Theme.u * 2 : 0)
+        anchors.rightMargin: Theme.smooth ? 0 : (Config.appearance.shadows ? Theme.u * 2 : 0)
+        anchors.bottomMargin: Theme.smooth ? 0 : (Config.appearance.shadows ? Theme.u * 2 : 0)
         // Settings have one look of their own: the desktop skins (Windose, Stream) don't dress it
         skin: ""
         decor: false
@@ -928,7 +928,7 @@ Item {
 
         // resize grip
         PxIcon {
-            visible: !Theme.serp
+            visible: !Theme.smooth
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             anchors.margins: -Theme.u * 3
@@ -943,7 +943,7 @@ Item {
             }
         }
         Item {
-            visible: Theme.serp
+            visible: Theme.smooth
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             width: 16

@@ -100,7 +100,7 @@ def main() -> int:
             # Fallback any removed skin/style to classic / angelos.
             if isinstance(data.get("settingsUi"), dict):
                 data["settingsUi"] = dict(data["settingsUi"])
-                if data["settingsUi"].get("skin") not in ("classic", "relic", "mephisto", "serp"):
+                if data["settingsUi"].get("skin") not in ("classic", "relic", "mephisto", "serp", "mosaic"):
                     data["settingsUi"]["skin"] = "classic"
             # The nested copy keeps the bar visible so a screenshot can be compared.
             if isinstance(data.get("bar"), dict):

@@ -2,6 +2,7 @@ import QtQuick
 import qs.config
 import "Icons.js" as Icons
 import "IconSets.js" as IconSets
+import "MosaicIcons.js" as MosaicIcons
 
 // Pixel-art icon rendered from an ASCII bitmap (see Icons.js).
 Image {
@@ -60,11 +61,17 @@ Image {
         "r": Theme.hex(bad)
     }, palette || {}), hollow)
 
-    source: _svg.url
-    width: Math.round(_svg.width * (_alt ? _alt.px : _px))
-    height: Math.round(_svg.height * (_alt ? _alt.px : _px))
+    // Mosaic: the line icon of the same meaning, a square as large as the pixel one
+    readonly property bool line: Theme.mosaic && !(bitmap && bitmap.length) && MosaicIcons.has(name)
+    readonly property int lineSize: line ? Math.max(10, Math.round(Math.max(_svg.width, _svg.height) * _px)) : 0
+    // an outline's colour (made for the pixel frames) would vanish on a flat ground
+    readonly property color lineInk: Qt.colorEqual(ink, Theme.edge) ? Theme.text : ink
+
+    source: line ? MosaicIcons.url(name, Theme.hex(lineInk), lineSize < 16 ? 2.2 : 1.9) : _svg.url
+    width: line ? lineSize : Math.round(_svg.width * (_alt ? _alt.px : _px))
+    height: line ? lineSize : Math.round(_svg.height * (_alt ? _alt.px : _px))
     sourceSize: Qt.size(width, height)
-    smooth: false
+    smooth: line
     mipmap: false
     cache: true
     // an icon whose source changes (the cat's frames) lost a frame while the next one loaded,

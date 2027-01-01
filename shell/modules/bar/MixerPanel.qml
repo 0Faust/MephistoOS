@@ -18,7 +18,7 @@ BarPopup {
     contentHeight: Theme.u * 236
 
     readonly property int rowH: Theme.u * 12
-    readonly property bool cozyCards: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
+    readonly property bool cozyCards: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && Theme.dark
 
     Column {
         id: col

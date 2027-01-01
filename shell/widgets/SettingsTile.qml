@@ -15,7 +15,7 @@ Rectangle {
     property real iconFill: 1
 
     readonly property string settingsSkin: Theme.settingsSkinFor(root.parent)
-    readonly property bool cozyTile: !Theme.relic && !Theme.mephisto && !Theme.serp && !Theme.hell && !Theme.zine && settingsSkin === "classic" && Theme.dark
+    readonly property bool cozyTile: !Theme.relic && !Theme.mephisto && !Theme.smooth && !Theme.hell && !Theme.zine && settingsSkin === "classic" && Theme.dark
     readonly property string hiBitArt: {
         if (!cozyTile)
             return "";
@@ -112,10 +112,10 @@ Rectangle {
 
     width: size
     height: size
-    color: Theme.serp ? (root.active ? Qt.alpha(Theme.accent, 0.24) : (Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.06))) : root.cozyTile ? Qt.rgba(0, 0, 0, 0) : root.active ? Theme.mix(Theme.sunken, Theme.accent, 0.24) : Theme.mix(Theme.toneOf(settingsSkin, "face"), Theme.toneOf(settingsSkin, "faceAlt"), 0.55)
-    radius: Theme.serp ? Math.round(size * 0.28) : 0
-    border.width: Theme.serp ? 1 : root.cozyTile ? 0 : Math.max(1, Theme.u / 2)
-    border.color: Theme.serp ? (root.active ? Qt.alpha(Theme.accent, 0.65) : (Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.10))) : root.active ? Theme.accent : Qt.alpha(Theme.toneOf(settingsSkin, "lo"), Theme.dark ? 0.9 : 0.5)
+    color: Theme.smooth ? (root.active ? Qt.alpha(Theme.accent, 0.24) : (Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.06))) : root.cozyTile ? Qt.rgba(0, 0, 0, 0) : root.active ? Theme.mix(Theme.sunken, Theme.accent, 0.24) : Theme.mix(Theme.toneOf(settingsSkin, "face"), Theme.toneOf(settingsSkin, "faceAlt"), 0.55)
+    radius: Theme.smooth ? Math.round(size * 0.28) : 0
+    border.width: Theme.smooth ? 1 : root.cozyTile ? 0 : Math.max(1, Theme.u / 2)
+    border.color: Theme.smooth ? (root.active ? Qt.alpha(Theme.accent, 0.65) : (Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.10))) : root.active ? Theme.accent : Qt.alpha(Theme.toneOf(settingsSkin, "lo"), Theme.dark ? 0.9 : 0.5)
 
     // Classic Hi-Bit recessed 16-bit socket (wallpaper-adaptive)
     Rectangle {
@@ -165,7 +165,7 @@ Rectangle {
     }
 
     MacIcon {
-        visible: Theme.serp && !root.useHiBit
+        visible: Theme.smooth && !Theme.mosaic && !root.useHiBit
         anchors.centerIn: parent
         name: ({
                 "sparkle": "sparkles",
@@ -204,7 +204,7 @@ Rectangle {
     }
 
     PxIcon {
-        visible: !Theme.serp && !root.useHiBit
+        visible: (!Theme.smooth || Theme.mosaic) && !root.useHiBit
         anchors.centerIn: parent
         name: root.icon
         pixel: Math.max(1, Math.floor((root.size * root.iconFill - Theme.u * 2) / 9))

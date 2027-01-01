@@ -198,8 +198,8 @@ Item {
     PxBox {
         id: frame
         readonly property bool isMephistoScroll: Theme.mephisto && !list.t.hellBox
-        readonly property bool isSerpMenu: Theme.serp && !list.t.hellBox
-        readonly property bool cozyMenu: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.serp && !list.t.hellBox
+        readonly property bool isSerpMenu: Theme.smooth && !list.t.hellBox
+        readonly property bool cozyMenu: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.smooth && !list.t.hellBox
         readonly property bool cozyDark: cozyMenu && Theme.dark
         readonly property int scrollPadX: isMephistoScroll ? Math.round(11 * Theme.artScaleV5(Screen.devicePixelRatio)) : isSerpMenu ? 4 : 0
         readonly property int scrollPadY: isMephistoScroll ? Math.round(18 * Theme.artScaleV5(Screen.devicePixelRatio)) : (cozyDark || isSerpMenu) ? Theme.u * 2 : 0

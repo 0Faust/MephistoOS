@@ -17,7 +17,7 @@ Item {
     property real pos: 0
     readonly property bool playing: !!p && p.isPlaying
     readonly property bool live: visible && face && !Shell.desktopCovered(screenName)
-    readonly property bool cozyArt: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine
+    readonly property bool cozyArt: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic
     readonly property var cassetteFrames: ["cassette_idle.png", "cassette_spin.png", "cassette_spin2.png", "cassette_spin3.png"]
     property int eqTick: 0
     property int reelFrame: 0

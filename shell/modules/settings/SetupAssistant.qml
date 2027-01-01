@@ -898,7 +898,7 @@ Item {
         }
     }
 
-    // All 4 MephistoOS themes with live preview on click
+    // All 5 MephistoOS themes with live preview on click
     Component {
         id: from
         Grid {
@@ -911,7 +911,7 @@ Item {
                 width: themeGrid.cardWidth
                 label: "Classic · 32-bit Studio"
                 hint: I18n.t("живая пиксельная комната, тёплый янтарь и hi-bit UI", "live pixel room, warm amber & hi-bit studio UI")
-                checked: !["relic", "mephisto", "serp"].includes(Config.settingsUi.skin)
+                checked: !["relic", "mephisto", "serp", "mosaic"].includes(Config.settingsUi.skin)
                 onPicked: root.pickSkin("classic")
                 PxIcon {
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -955,11 +955,23 @@ Item {
                     pixel: Theme.u * 4
                 }
             }
+            Choice {
+                width: themeGrid.cardWidth
+                label: "Mosaic · Tiles"
+                hint: I18n.t("плитки, ровные поверхности и цвета из обоев", "tiles, flat surfaces and colours from the wallpaper")
+                checked: Config.settingsUi.skin === "mosaic"
+                onPicked: root.pickSkin("mosaic")
+                PxIcon {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    name: "grid"
+                    pixel: Theme.u * 4
+                }
+            }
         }
     }
     function pickSkin(skin) {
         Config.setup.from = "";
-        Config.settingsUi.skin = ["classic", "relic", "mephisto", "serp"].includes(skin) ? skin : "classic";
+        Config.settingsUi.skin = ["classic", "relic", "mephisto", "serp", "mosaic"].includes(skin) ? skin : "classic";
         Config.settingsUi.skinChosen = true;
     }
     // a little picture of each system, drawn in pixels (no logos: shapes that recall them)

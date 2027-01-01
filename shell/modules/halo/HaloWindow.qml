@@ -171,7 +171,7 @@ PanelWindow {
     // Mephisto's closed bar: forged obsidian & gargoyle-wing plaque kept across rest, music, volume, seek and notifications
     readonly property bool mephistoPlaque: Theme.mephisto && !hell && open && !expanded && !earsRest
     // Classic Studio Hi-Bit matte retro CRT desk-clock skin (closed plaque + expanded card interior)
-    readonly property bool studioCard: skin === "studio" && !hell && !Theme.relic && !Theme.mephisto && !serp && Theme.dark
+    readonly property bool studioCard: skin === "studio" && !hell && !Theme.relic && !Theme.mephisto && !Theme.mosaic && !serp && Theme.dark
     readonly property bool studioPlaque: studioCard && open && !expanded && !earsRest
     property int studioAnimStep: 0
     property bool studioCardPet: false
@@ -1168,7 +1168,7 @@ PanelWindow {
 
             // Classic 16-bit woven pixel-grain texture across the Halo capsule (wallpaper-adaptive)
             Image {
-                visible: !win.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Serp.on && Theme.dark && !win.earsRest && !win.studioPlaque
+                visible: !win.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && !Serp.on && Theme.dark && !win.earsRest && !win.studioPlaque
                 source: visible ? Qt.resolvedUrl("../../assets/classic/surface_grain.png") : ""
                 sourceSize: Qt.size(16, 16)
                 fillMode: Image.Tile
@@ -3375,7 +3375,7 @@ PanelWindow {
         readonly property bool useRelicTile: Theme.relicDark && width >= 40 && height >= 32
         readonly property bool useCompactAction: useRelicTile && height < 48
         readonly property bool useSerpTile: win.serp
-        readonly property bool useClassicTile: !win.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Serp.on && Theme.dark
+        readonly property bool useClassicTile: !win.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && !Serp.on && Theme.dark
         sunken: !Theme.relic && !useClassicTile && !useSerpTile
         outline: !useRelicTile && !useClassicTile && !useSerpTile
         flat: Theme.relic || useClassicTile || useSerpTile

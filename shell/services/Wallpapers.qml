@@ -230,7 +230,7 @@ Singleton {
         return !p || desktop10Missing.includes(p) || fitFailed.includes(p) ? desktop10Default : p;
     }
     // MephistoOS Classic — Adaptive Hi-Bit Pixel Room wallpaper active state & current image path
-    readonly property bool classicRoomActive: Config.ready && Config.wallpaper.classicRoom && !hellOn && !Config.mephistoSkin && !Config.relicSkin && !Config.serpSkin
+    readonly property bool classicRoomActive: Config.ready && Config.wallpaper.classicRoom && !hellOn && !Config.mephistoSkin && !Config.relicSkin && !Config.serpSkin && !Config.mosaicSkin
     function classicRoomImage() {
         const dir = Quickshell.shellDir + "/assets/classic/";
         if (Config.wallpaper.classicRoomBlinds || Timers.focusActive)

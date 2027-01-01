@@ -39,12 +39,12 @@ Item {
         onTapped: input.forceActiveFocus()
     }
 
-    readonly property bool serpField: Theme.serp && !Theme.hell && !root.p5
-    readonly property bool cozyField: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !Theme.serp && !root.p5 && Theme.dark
+    readonly property bool serpField: Theme.smooth && !Theme.hell && !root.p5
+    readonly property bool cozyField: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !Theme.smooth && !root.p5 && Theme.dark
 
     PxBox {
         id: fieldBox
-        readonly property bool cozy: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !Theme.serp && !root.p5
+        readonly property bool cozy: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !Theme.smooth && !root.p5
         anchors.fill: parent
         visible: !Theme.relic && !root.cozyField && !root.serpField
         flat: cozy
@@ -137,7 +137,7 @@ Item {
 
     Image {
         id: cozySearchIco
-        visible: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.serp && !root.p5 && root.icon === "search"
+        visible: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.smooth && !root.p5 && root.icon === "search"
         x: Theme.u * 4
         width: 20
         height: 20

@@ -16,7 +16,7 @@ PopupWindow {
     readonly property int u: Theme.u
     readonly property int tail: u * 3
     readonly property int shadow: u * 2
-    readonly property bool cozyTip: !Theme.relic && !Theme.hell && !Theme.mephisto && !Theme.zine && Theme.dark
+    readonly property bool cozyTip: !Theme.relic && !Theme.hell && !Theme.mephisto && !Theme.zine && !Theme.mosaic && Theme.dark
     readonly property color paper: cozyTip ? "#282336" : Theme.relic ? Theme.face : "#fff3c4"
     readonly property color ink: cozyTip ? "#14101e" : Theme.relic ? (Theme.relicDark ? Theme.relicGold : Theme.text) : "#141016"
     readonly property color shadowInk: cozyTip ? "#0d0a14" : Theme.relic ? (Theme.relicDark ? "#090406" : Theme.shadow) : ink

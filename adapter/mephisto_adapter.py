@@ -11,7 +11,8 @@ Protocol (newline-delimited JSON on the control socket):
   adapter -> client   {"type":"state", ...snapshot...}
   client -> adapter   {"type":"get-state"}
                       {"type":"ping"}
-                      {"type":"theme-set","theme":"classic|relic|mephisto"}
+                      {"type":"theme-set","theme":"classic|relic|mephisto|serp|mosaic"}
+                      {"type":"accent-set","color":"#rrggbb"}   the Mosaic borders' colour
                       {"type":"theme-toggle"}
                       {"type":"action","action":"workspace-switch","workspace":2}
                       {"type":"action","action":"window-focus","window":"<id>"}
@@ -29,6 +30,7 @@ import asyncio
 import contextlib
 import json
 import os
+import re
 import signal
 import socket
 import sys
@@ -37,7 +39,9 @@ from pathlib import Path
 from typing import Any
 
 EVENTS = ["windows", "workspaces", "outputs", "theme", "keyboard_layout", "submap", "screencast"]
-THEMES = ("classic", "relic", "mephisto", "serp")
+THEMES = ("classic", "relic", "mephisto", "serp", "mosaic")
+DEFAULT_ACCENT = "#5B9BD5"   # Mosaic's borders until the shell sends the wallpaper's colour
+ACCENT = re.compile(r"#[0-9a-fA-F]{6}")
 DEFAULT_THEME = "classic"
 STATE_VERSION = 1
 BROADCAST_DELAY = 0.01
@@ -324,6 +328,7 @@ class Adapter:
         self._st_last_ts: float = time.monotonic()
         self._st_last_save: float = float("-inf")
         self._st_carry: float = 0.0
+        self.accent = DEFAULT_ACCENT
         self.theme = self._load_theme()
         self.windows: list[Any] = []
         self.workspaces: list[Any] = []
@@ -398,6 +403,9 @@ class Adapter:
         try:
             raw = json.loads(self.theme_file.read_text(encoding="utf-8"))
             theme = raw.get("theme") if isinstance(raw, dict) else None
+            accent = raw.get("accent") if isinstance(raw, dict) else None
+            if isinstance(accent, str) and ACCENT.fullmatch(accent):
+                self.accent = accent.upper()
             if theme in THEMES:
                 return theme
         except (FileNotFoundError, OSError, ValueError):
@@ -405,7 +413,7 @@ class Adapter:
         return DEFAULT_THEME
 
     def _save_theme(self) -> None:
-        atomic_write(self.theme_file, json.dumps({"theme": self.theme}, ensure_ascii=False) + "\n")
+        atomic_write(self.theme_file, json.dumps({"theme": self.theme, "accent": self.accent}, ensure_ascii=False) + "\n")
 
     def set_theme(self, theme: str) -> None:
         if theme not in THEMES:
@@ -418,6 +426,19 @@ class Adapter:
         task = asyncio.create_task(self._apply_borders())
         task.add_done_callback(lambda _: None)
         self._mark_dirty()
+
+    def set_accent(self, color: str) -> None:
+        """The wallpaper's accent, for the window borders of the Mosaic theme."""
+        if not ACCENT.fullmatch(color):
+            raise ValueError(f"not a #rrggbb colour: {color}")
+        color = color.upper()
+        if color == self.accent:
+            return
+        self.accent = color
+        self._save_theme()
+        if self.theme == "mosaic":
+            task = asyncio.create_task(self._apply_borders())
+            task.add_done_callback(lambda _: None)
 
     def toggle_theme(self) -> None:
         try:
@@ -434,6 +455,7 @@ class Adapter:
             "relic": ("#E5B34BFF", "#2B060DFF", "#2B060DFF"),
             "mephisto": ("#F4742AFF", "#2D2A34FF", "#151319FF"),
             "serp": ("#89B4FAFF", "#313244FF", "#1E1E2EFF"),
+            "mosaic": (f"{self.accent}FF", "#3A3F44FF", "#1B1E21FF"),
         }
         focused, unfocused, outer = colors.get(self.theme, colors["classic"])
         tab_colors = {
@@ -441,6 +463,7 @@ class Adapter:
             "relic": ("#E5B34BFF", "#1C090EFF", "#2B060DFF", "#E5C9A8FF"),
             "mephisto": ("#F4742AFF", "#0C0606FF", "#181113FF", "#F2E8DEFF"),
             "serp": ("#89B4FAFF", "#1E1E2EFF", "#1E1E2EFF", "#CDD6F4FF"),
+            "mosaic": (f"{self.accent}FF", "#101418FF", "#1B1E21FF", "#E6EAEEFF"),
         }
         tab_active, tab_active_text, tab_bg, tab_text = tab_colors.get(self.theme, tab_colors["classic"])
         for key, value in (
@@ -946,6 +969,9 @@ class Adapter:
         elif kind == "theme-set":
             self.set_theme(str(message.get("theme")))
             await self._send(writer, {"type": "ack", "request": "theme-set", "theme": self.theme})
+        elif kind == "accent-set":
+            self.set_accent(str(message.get("color")))
+            await self._send(writer, {"type": "ack", "request": "accent-set", "color": self.accent})
         elif kind == "theme-toggle":
             self.toggle_theme()
             await self._send(writer, {"type": "ack", "request": "theme-toggle", "theme": self.theme})

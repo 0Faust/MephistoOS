@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Макет темы Mosaic</title>
+<meta name="claude:search" content="Кликабельный макет темы рабочего стола Mosaic: нижняя панель, меню «Пуск» с плитками, быстрые настройки и окно параметров. Можно открыть и закрыть меню, сменить обои вместе с цветами и переключить светлый и тёмный вид. Desktop theme mockup.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600&family=Material+Symbols+Rounded:FILL@0..1&display=block">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.5 "Noto Sans",sans-serif;color:var(--text);background:var(--base);color-scheme:light dark;transition:background .25s}
+body{--h:205;--c:.13;--base:oklch(.955 .012 var(--h));--surf:oklch(.99 .005 var(--h));--card:oklch(.935 .016 var(--h));--hov:oklch(.89 .028 var(--h));--text:oklch(.24 .02 var(--h));--dim:oklch(.47 .025 var(--h));--line:oklch(.86 .018 var(--h));--acc:oklch(.53 var(--c) var(--h));--on:#fff;--soft:oklch(.88 .06 var(--h));--sh:0 2px 6px #0002,0 14px 38px #0003}
+body.dark{--base:oklch(.19 .015 var(--h));--surf:oklch(.235 .017 var(--h));--card:oklch(.285 .02 var(--h));--hov:oklch(.345 .03 var(--h));--text:oklch(.95 .01 var(--h));--dim:oklch(.76 .02 var(--h));--line:oklch(.37 .022 var(--h));--acc:oklch(.79 var(--c) var(--h));--on:oklch(.2 .04 var(--h));--soft:oklch(.39 .07 var(--h));--sh:0 2px 6px #0006,0 14px 38px #0008}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+i{font:normal 22px/1 "Material Symbols Rounded";display:inline-block;width:1em;height:1em;overflow:hidden;flex:none}
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding:18px max(16px,2vw)}
+h1{font-size:26px;line-height:1.1;margin:0 auto 0 0;font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{height:44px;padding:0 16px;border-radius:8px;background:var(--card);display:flex;align-items:center;gap:8px}
+.opts button:hover{background:var(--hov)}.opts [aria-pressed=true]{background:var(--acc);color:var(--on)}
+.view{overflow-x:auto;padding:0 max(16px,2vw)}
+#fit{position:relative;overflow:hidden;border-radius:10px;box-shadow:var(--sh);margin:auto}
+#desk{width:1600px;height:900px;position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;font-size:14px;line-height:1.35}
+#wall{position:absolute;inset:0;width:100%;height:100%}
+.pop{position:absolute;background:var(--surf);border:1px solid var(--line);border-radius:8px;box-shadow:var(--sh);transition:transform .2s cubic-bezier(.1,.9,.2,1),opacity .14s}
+.pop.off{opacity:0;transform:translateY(24px);pointer-events:none;visibility:hidden}
+#bar{position:absolute;left:0;right:0;bottom:0;height:48px;background:var(--surf);border-top:1px solid var(--line);display:flex;align-items:stretch}
+#bar button{width:50px;display:grid;place-items:center;position:relative}
+#bar button:hover,#bar .on{background:var(--hov)}
+#bar .run:after{content:"";position:absolute;bottom:0;left:14px;right:14px;height:3px;border-radius:3px 3px 0 0;background:var(--dim)}
+#bar .run.act:after{left:5px;right:5px;background:var(--acc)}#bar .act{background:var(--card)}
+#bar .find{width:290px;margin:7px 8px;border-radius:6px;background:var(--card);display:flex;gap:10px;align-items:center;padding:0 12px;color:var(--dim)}
+#bar .tray{width:auto;display:flex;gap:12px;align-items:center;padding:0 12px;margin-left:auto}#bar .tray i{font-size:20px}
+#bar .time{width:88px;text-align:right;padding-right:10px;font-size:13px;line-height:1.3}
+#bar .end{width:8px;border-left:1px solid var(--line)}
+.ic{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;color:#fff;flex:none}.ic i{font-size:20px}
+#start{left:8px;bottom:56px;width:724px;height:620px;display:grid;grid-template-columns:52px 246px 1fr;overflow:hidden}
+.rail{background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:end;gap:4px;padding:8px 0}
+.rail button{width:40px;height:40px;border-radius:6px;display:grid;place-items:center}.rail button:hover,.list button:hover{background:var(--hov)}
+.list{padding:12px 8px;overflow:hidden}.list b,.tiles b{display:block;font-weight:600;padding:8px;color:var(--dim);font-size:13px}
+.list button{display:flex;width:100%;gap:12px;align-items:center;padding:5px 8px;border-radius:6px;height:41px}
+.tiles{padding:12px 14px 0 6px}.grid{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:61px;gap:6px;margin-bottom:6px}
+.t{border-radius:6px;background:var(--card);padding:9px;display:flex;flex-direction:column;justify-content:space-between;grid-column:span 2;grid-row:span 2;overflow:hidden;transition:background .12s}
+.t:hover{background:var(--hov)}.t.s{grid-column:span 1;grid-row:span 1;align-items:center;justify-content:center}.t.w{grid-column:span 4}.t.a{background:var(--acc);color:var(--on)}.t.f{background:var(--soft)}
+.t i{font-size:32px}.t.s i{font-size:25px}.big{font-size:34px;line-height:1;font-weight:400}
+#quick{right:8px;bottom:56px;width:384px;padding:14px}
+.q{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.q button{height:74px;border-radius:8px;background:var(--card);padding:10px;display:flex;flex-direction:column;justify-content:space-between}
+.q button[aria-pressed=true]{background:var(--acc);color:var(--on)}
+.sl{display:flex;gap:12px;align-items:center;margin:14px 4px}.sl div{flex:1;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--acc) var(--v),var(--line) var(--v));position:relative}
+.sl div:after{content:"";position:absolute;left:var(--v);top:-7px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--acc)}
+.n{background:var(--card);border-radius:8px;padding:11px 12px;display:flex;gap:12px;margin-top:8px}.n span{color:var(--dim)}.n b{font-weight:600;display:block}
+#win{left:758px;top:76px;width:800px;height:560px;overflow:hidden;display:grid;grid-template-rows:36px 1fr}
+.tb{background:var(--card);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding-left:12px}.tb i{font-size:18px}.tb p{margin:0;font-weight:500}
+.cb{justify-self:end;display:flex;height:100%}.cb button{width:44px;display:grid;place-items:center}.cb button:hover{background:var(--hov)}.cb button:last-child:hover{background:#c42b1c;color:#fff}
+.set{display:grid;grid-template-columns:216px 1fr}.nav{padding:12px 8px;border-right:1px solid var(--line)}
+.nav button{display:flex;gap:12px;align-items:center;width:100%;height:40px;padding:0 12px;border-radius:6px;position:relative}.nav button:hover{background:var(--card)}
+.nav .on{background:var(--soft)}.nav .on:before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:2px;background:var(--acc)}
+.pg{padding:20px 24px}.pg h2{font-size:24px;font-weight:500;margin:0 0 14px}
+.row{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:8px;padding:12px 14px;margin-bottom:8px;min-height:62px}.row p{margin:0 auto 0 0}.row small{display:block;color:var(--dim);font-size:13px}
+.sw{width:42px;height:22px;border-radius:11px;background:var(--acc);position:relative}.sw:after{content:"";position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:50%;background:var(--on)}
+.sw.no{background:none;box-shadow:inset 0 0 0 2px var(--dim)}.sw.no:after{right:auto;left:4px;top:5px;width:12px;height:12px;background:var(--dim)}
+.btn{background:var(--acc);color:var(--on);border-radius:6px;padding:7px 16px}.dots{display:flex;gap:8px}.dots span{width:26px;height:26px;border-radius:50%}
+.notes{padding:20px max(16px,2vw) 40px;max-width:1100px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px 36px}.notes h2{font-size:18px;margin:0 0 4px;font-weight:600}.notes p{margin:0;color:var(--dim)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body class="dark">
+<header><h1>Mosaic</h1><div class="opts" id="opts"></div></header>
+<div class="view"><div id="fit"><div id="desk">
+<svg id="wall" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"></svg>
+<section class="pop" id="win"><div class="tb"><i>settings</i><p>Параметры</p><div class="cb"><button aria-label="Свернуть"><i>remove</i></button><button aria-label="Развернуть"><i>crop_square</i></button><button aria-label="Закрыть" data-t="win"><i>close</i></button></div></div>
+<div class="set"><nav class="nav" id="nav"></nav><div class="pg"><h2>Оформление</h2>
+<div class="row"><i>palette</i><p>Цвет из обоев<small>Кнопки, плитки и панели берут оттенок картинки</small></p><div class="sw"></div></div>
+<div class="row"><i>colorize</i><p>Свой цвет<small>Если цвет обоев не нужен</small></p><div class="dots" id="dots"></div></div>
+<div class="row"><i>blur_on</i><p>Прозрачность<small>Панель и меню немного просвечивают</small></p><div class="sw no"></div></div>
+<div class="row"><i>rounded_corner</i><p>Скругление углов<small>8 пикселей</small></p><div class="sl" style="width:170px;margin:0;flex:none"><div style="--v:45%"></div></div></div>
+<div class="row"><i>wallpaper</i><p>Обои<small>Картинки и живые обои</small></p><button class="btn">Выбрать</button></div>
+</div></div></section>
+<section class="pop" id="start"><div class="rail" id="rail"></div><div class="list" id="list"></div><div class="tiles" id="tiles"></div></section>
+<section class="pop off" id="quick"><div class="q" id="q"></div><div class="sl"><i>volume_up</i><div style="--v:62%"></div></div><div class="sl"><i>brightness_6</i><div style="--v:80%"></div></div>
+<div class="n"><i>download_done</i><div><b>Обои загружены</b><span>Уже можно поставить на стол</span></div></div><div class="n"><i>battery_5_bar</i><div><b>Заряд 68%</b><span>Хватит примерно на 3 часа</span></div></div></section>
+<div id="bar"></div>
+</div></div></div>
+<section class="notes"><div><h2>От Windows 10</h2><p>Панель внизу во всю ширину, «Пуск» со списком программ и плитками, полоска под открытыми программами, центр уведомлений справа.</p></div><div><h2>От KDE Plasma</h2><p>Заголовок окна по центру, мягкие углы, спокойные линейные значки, строгие отступы.</p></div><div><h2>От Material Design</h2><p>Цвета рождаются из обоев, ровные поверхности вместо рамок, круглые переключатели, короткие плавные движения.</p></div></section>
+<script>{
+const $=s=>document.getElementById(s),I=n=>`<i aria-hidden="true">${n}</i>`;
+const walls=[["Залив",215,.12,["#bfe3ee","#5fa9c4","#2b6f92","#154766","#0b2c45"]],["Закат",35,.13,["#ffdcae","#f19a6b","#b9574f","#713548","#3a1f33"]],["Лес",155,.1,["#dcefcf","#86bd98","#3f8468","#1f574b","#103632"]],["Сирень",310,.13,["#f3d9ee","#c493cf","#83569f","#50356f","#2a1e45"]]];
+let w=0,dark=true;
+const apps=[["Браузер","public","#2878c8"],["Музыка","music_note","#c2466f"],["Параметры","settings","#5b6b7a"],["Терминал","terminal","#2f3a45"],["Файлы","folder","#d08a1e"],["Фото","image","#3a8f6b"],["Игры","sports_esports","#6b53b5"],["Заметки","edit_note","#b5651d"],["Календарь","calendar_month","#2c7da0"],["Монитор","monitoring","#8a3ffc"],["Почта","mail","#1f6fb2"]];
+const ic=a=>`<span class="ic" style="background:${a[2]}">${I(a[1])}</span>`;
+$("list").innerHTML="<b>Часто нужны</b>"+apps.slice(0,4).map(a=>`<button>${ic(a)}${a[0]}</button>`).join("")+"<b>Все программы</b>"+apps.slice(4,12).map(a=>`<button>${ic(a)}${a[0]}</button>`).join("");
+$("rail").innerHTML=[["account_circle","Профиль"],["folder_open","Файлы"],["settings","Параметры"],["power_settings_new","Выключение"]].map(a=>`<button aria-label="${a[1]}">${I(a[0])}</button>`).join("");
+const t=(c,i,n)=>`<button class="t ${c}" aria-label="${n}">${I(i)}${c.includes("s")?"":`<span>${n}</span>`}</button>`;
+$("tiles").innerHTML=`<b>Каждый день</b><div class="grid">${t("a","public","Браузер")}<button class="t w f"><span>Пятница, 1 января</span><span class="big">14:25</span><span>Дел на сегодня нет</span></button>${t("","folder","Файлы")}${t("s","terminal","Терминал")}${t("s","mail","Почта")}${t("","image","Фото")}${t("s","edit_note","Заметки")}${t("s a","settings","Параметры")}</div><b>Отдых</b><div class="grid"><button class="t w"><span style="display:flex;gap:10px;align-items:center">${I("partly_cloudy_day")}<span class="big">+4°</span></span><span>Облачно, вечером снег</span></button>${t("a","sports_esports","Игры")}${t("f","music_note","Музыка")}<button class="t w"><span>Сейчас играет</span><span style="display:flex;gap:14px">${I("skip_previous")}${I("pause")}${I("skip_next")}</span></button></div>`;
+$("q").innerHTML=[["wifi","Wi-Fi",1],["bluetooth","Bluetooth",1],["do_not_disturb_on","Не мешать",0],["nightlight","Ночной свет",0],["battery_saver","Экономия",0],["screenshot_region","Снимок",0]].map(a=>`<button aria-pressed="${!!a[2]}">${I(a[0])}<span>${a[1]}</span></button>`).join("");
+$("nav").innerHTML=[["home","Главная"],["display_settings","Экран"],["volume_up","Звук"],["wifi","Сеть"],["brush","Оформление"],["apps","Программы"],["lock","Вход и замок"],["update","Обновления"]].map(a=>`<button class="${a[1]=="Оформление"?"on":""}">${I(a[0])}${a[1]}</button>`).join("");
+$("dots").innerHTML=[215,155,80,35,350,310].map(h=>`<span style="background:oklch(.65 .14 ${h})"></span>`).join("");
+$("bar").innerHTML=`<button data-t="start" aria-label="Пуск">${I("grid_view")}</button><button class="find">${I("search")}Найти программу или файл</button>${[0,4,3,2].map((n,i)=>`<button class="${i<1||i>2?"run":""} ${i>2?"act":""}" ${i>2?'data-t="win"':""} aria-label="${apps[n][0]}">${ic(apps[n])}</button>`).join("")}<button class="tray" data-t="quick" aria-label="Быстрые настройки">${I("expand_less")}<span>РУС</span>${I("wifi")}${I("volume_up")}${I("battery_5_bar")}</button><button class="time">14:25<br>01.01.2027</button><button data-t="quick" aria-label="Уведомления">${I("notifications")}</button><button class="end" aria-label="Показать стол"></button>`;
+const draw=()=>{const[n,h,c,p]=walls[w];document.body.className=dark?"dark":"";document.body.style.setProperty("--h",h);document.body.style.setProperty("--c",c);
+$("opts").innerHTML=walls.map((x,i)=>`<button data-w="${i}" aria-pressed="${i==w}">${x[0]}</button>`).join("")+`<button data-d="1">${I(dark?"light_mode":"dark_mode")}${dark?"Светлый вид":"Тёмный вид"}</button>`;
+$("wall").innerHTML=`<defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="${p[1]}"/><stop offset=".7" stop-color="${p[0]}"/></linearGradient></defs><path fill="url(#g)" d="M0 0h1600v900H0z"/><circle cx="1080" cy="330" r="92" fill="#fff" opacity=".75"/><path fill="${p[1]}" d="M0 520Q190 360 380 470T760 400T1180 480T1600 370V900H0z"/><path fill="${p[2]}" d="M0 610Q240 470 470 590T930 540T1320 600T1600 500V900H0z"/><path fill="${p[3]}" d="M0 720Q280 590 580 700T1120 660T1600 690V900H0z"/><path fill="${p[4]}" d="M0 820Q360 720 760 800T1600 770V900H0z"/>`;
+document.querySelectorAll("#bar [data-t]").forEach(b=>b.classList.toggle("on",b.dataset.t!="win"&&!$(b.dataset.t).classList.contains("off")))};
+const size=()=>{const W=Math.max(700,Math.min($("fit").parentElement.clientWidth-2*parseFloat(getComputedStyle($("fit").parentElement).paddingLeft),1600)),k=W/1600;$("fit").style.cssText=`width:${W}px;height:${900*k}px`;$("desk").style.transform=`scale(${k})`};
+addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.w)w=+b.dataset.w;if(b.dataset.d)dark=!dark;if(b.dataset.t)$(b.dataset.t).classList.toggle("off");if(b.parentElement.id=="q")b.ariaPressed=b.ariaPressed!="true";draw()});
+addEventListener("resize",size);size();draw();
+}</script></body></html>

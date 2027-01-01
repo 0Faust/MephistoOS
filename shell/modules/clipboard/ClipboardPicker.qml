@@ -71,8 +71,8 @@ Item {
         }
     }
 
-    readonly property bool serpPicker: Theme.serp && !Theme.hell
-    readonly property bool cozyPicker: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.serp && Theme.dark
+    readonly property bool serpPicker: Theme.smooth && !Theme.hell
+    readonly property bool cozyPicker: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.smooth && Theme.dark
 
     PxBox {
         anchors.top: combo.bottom

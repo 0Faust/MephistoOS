@@ -89,7 +89,7 @@ PxButton {
                     // Framed cozy header card
                     PxBox {
                         id: btHdrCard
-                        readonly property bool cozyCard: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
+                        readonly property bool cozyCard: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && Theme.dark
                         width: parent.width
                         height: btHdr.implicitHeight + Theme.u * 6
                         flat: true
@@ -226,7 +226,7 @@ PxButton {
                     // Sheet 2: framed sunken dark device list card
                     PxBox {
                         id: btListCard
-                        readonly property bool cozyCard: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
+                        readonly property bool cozyCard: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && Theme.dark
                         visible: Bt.enabled
                         width: parent.width
                         height: Math.max(Theme.u * 18, btDevCol.implicitHeight + Theme.u * 4)

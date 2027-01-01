@@ -139,7 +139,7 @@ Item {
                     spacing: Theme.u * 2
                     Image {
                         id: hddImg
-                        readonly property bool useArt: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
+                        readonly property bool useArt: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && Theme.dark
                         visible: useArt
                         anchors.verticalCenter: parent.verticalCenter
                         width: 24
@@ -182,7 +182,7 @@ Item {
                 }
                 PxBox {
                     id: diskBarBox
-                    readonly property bool cozyBar: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
+                    readonly property bool cozyBar: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && Theme.dark
                     width: parent.width
                     height: cozyBar ? Theme.u * 7 : Theme.u * 5
                     sunken: !cozyBar

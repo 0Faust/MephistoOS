@@ -22,8 +22,8 @@ Scope {
         PanelWindow {
             id: win
             readonly property int u: Theme.u
-            readonly property var skins: ["relic", "classic", "mephisto", "serp"]
-            readonly property int cols: Math.max(2, Math.min(4, Math.floor((width - u * 28) / (u * 96))))
+            readonly property var skins: ["relic", "classic", "mephisto", "serp", "mosaic"]
+            readonly property int cols: Math.max(2, Math.min(5, Math.floor((width - u * 28) / (u * 96))))
             property int cursor: Math.max(0, skins.indexOf(Config.settingsUi.skin || "classic"))
 
             function pick(id) {
@@ -130,11 +130,12 @@ Scope {
             Shortcut { sequence: "2"; onActivated: win.pick(win.skins[1]) }
             Shortcut { sequence: "3"; onActivated: win.pick(win.skins[2]) }
             Shortcut { sequence: "4"; onActivated: win.pick(win.skins[3]) }
+            Shortcut { sequence: "5"; onActivated: win.pick(win.skins[4]) }
 
             PxBox {
                 id: sheet
-                readonly property bool serpSheet: Theme.serp && !Theme.hell
-                readonly property bool cozySheet: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.serp && Theme.dark
+                readonly property bool serpSheet: Theme.smooth && !Theme.hell
+                readonly property bool cozySheet: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.smooth && Theme.dark
                 anchors.centerIn: parent
                 width: Math.min(parent.width - win.u * 20, grid.implicitWidth + (serpSheet ? 28 : win.u * 12))
                 height: Math.min(parent.height - win.u * 20, head.height + grid.implicitHeight + (serpSheet ? 36 : win.u * 16))
@@ -249,7 +250,7 @@ Scope {
                             kind: "tiny"
                             dim: true
                             elide: Text.ElideRight
-                            text: I18n.t("←→, 1–4 и Enter · Esc — закрыть", "←→, 1–4 & Enter · Esc closes")
+                            text: I18n.t("←→, 1–5 и Enter · Esc — закрыть", "←→, 1–5 & Enter · Esc closes")
                         }
                     }
                     PxButton {

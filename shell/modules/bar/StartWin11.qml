@@ -70,7 +70,7 @@ PxBox {
     // switching views never makes the menu jump, a long list scrolls inside
     readonly property int bodyH: rows * cellH + recPart
     readonly property color accentColor: prefs.accentColor
-    readonly property bool cozyLook: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine
+    readonly property bool cozyLook: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic
 
     MephistoFrame {
         visible: Theme.mephisto

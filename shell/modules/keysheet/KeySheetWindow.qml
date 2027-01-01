@@ -87,8 +87,8 @@ Scope {
 
             PxBox {
                 id: sheet
-                readonly property bool serpSheet: Theme.serp && !Theme.hell
-                readonly property bool cozySheet: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.serp && Theme.dark
+                readonly property bool serpSheet: Theme.smooth && !Theme.hell
+                readonly property bool cozySheet: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.smooth && Theme.dark
                 anchors.centerIn: parent
                 width: Math.min(parent.width - win.u * 24, win.u * 420)
                 height: Math.min(parent.height - win.u * 24, head.height + flick.contentHeight + win.u * 14)

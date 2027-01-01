@@ -63,7 +63,7 @@ CatPage {
     CatGroup {
         name: "classicRoom"
         wide: true
-        present: !Theme.hell && !Theme.mephisto && !Theme.relic && !Serp.on
+        present: !Theme.hell && !Theme.mephisto && !Theme.relic && !Serp.on && !Theme.mosaic
         title: I18n.t("Адаптивная комната Classic", "Classic Adaptive Room")
         icon: "sparkles"
         CatToggle {

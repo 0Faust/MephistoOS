@@ -21,7 +21,7 @@ PxButton {
     property bool above: true
     readonly property bool hell: Theme.realm === "hell"
     readonly property bool mephistoHearts: Theme.mephisto && !hell && !barInk
-    readonly property bool cozyBattery: !mephistoHearts && !hell && !Theme.relic && !barInk && !Theme.zine
+    readonly property bool cozyBattery: !mephistoHearts && !hell && !Theme.relic && !barInk && !Theme.zine && !Theme.mosaic
     readonly property bool heartsRow: !mephistoHearts && !cozyBattery
     readonly property bool mephistoAnim: mephistoHearts && Config.appearance.mephistoAnim !== false && !Motion.still
     readonly property real mephistoPs: Theme.artScaleV5(Screen.devicePixelRatio)
@@ -341,7 +341,7 @@ PxButton {
                 // Sheet 2 Hero Card (cozyBattery): centered 8-cell Energy Core Capsule + big % + status
                 PxBox {
                     id: batHeroCard
-                    readonly property bool cozyCard: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
+                    readonly property bool cozyCard: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && Theme.dark
                     visible: root.cozyBattery
                     width: parent.width
                     height: heroCol.implicitHeight + Theme.u * 8
@@ -596,7 +596,7 @@ PxButton {
                 // Sheet 2 Bottom Sunken Controls Card
                 PxBox {
                     id: batCtrlCard
-                    readonly property bool cozyCard: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
+                    readonly property bool cozyCard: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && Theme.dark
                     width: parent.width
                     height: ctrlCol.implicitHeight + Theme.u * 6
                     flat: true

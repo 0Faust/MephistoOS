@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import qs.config
+import "Mosaic.js" as MosaicColors
 
 // Pixel pink palette in the spirit of NEEDY GIRL OVERDOSE.
 // Night = "overdose" (night stream). By day the wallpaper and the programs are light and the
@@ -25,7 +26,7 @@ Singleton {
     // in a day look that is dark
     readonly property string appearanceMode: Config.appearance.mode
     readonly property bool night: appearanceMode === "dark" || (appearanceMode === "auto" && autoDark)
-    readonly property bool dark: (relic || mephisto) ? true : night || (!!dayLook && dayLook.dark === true)
+    readonly property bool dark: mosaic ? night : (relic || mephisto) ? true : night || (!!dayLook && dayLook.dark === true)
 
     // ---- the day looks (Config.appearance.dayLook): the interface by day ----
     // Each is a whole palette, the scheme's own accent aside. "scheme" = the colour scheme's
@@ -550,6 +551,13 @@ Singleton {
     // scorched ash stone (day). Every text surface is verified >= 4.61:1 WCAG 2.1.
     readonly property bool mephisto: Config.mephistoSkin && realm !== "hell"
     readonly property bool serp: Config.serpSkin && realm !== "hell"
+    // Mosaic: Windows 10's taskbar and tiles, Plasma's frames, Material's colours from the
+    // wallpaper (Mosaic.js). `smooth`: a look without pixel art, the shared windows drop theirs
+    readonly property bool mosaic: Config.mosaicSkin && realm !== "hell"
+    readonly property bool smooth: serp || mosaic
+    readonly property var mosaicPalette: MosaicColors.palette(hex(Qt.color(schemeFlavor.accent)), night)
+    readonly property color soft: mosaic ? mosaicPalette.soft : mix(face, accent, 0.25)   // a tonal fill: picked rows, tiles
+    readonly property int radius: mosaic ? 8 : 0
     readonly property color mephistoParchment: "#b3835a"
     readonly property color mephistoParchmentHi: "#c4966c"
     readonly property color mephistoParchmentLo: "#875634"
@@ -653,12 +661,12 @@ Singleton {
             ansi: [fl.desk, "#e36b78", "#8eaf73", "#d8b56b", fl.accent2, fl.accent, "#72b7b0", fl.text, fl.textDim, "#f58b98", "#aacf93", "#efd18b", fl.accent2, fl.accent, "#92d7d0", fl.text]
         }, fl);
     }
-    readonly property var base: mephisto ? mephistoPalette : relic ? relicPalette : baseOf(flavor, dark, night)
-    readonly property color menuSurface: (relic || mephisto) ? face : mix(face, accent, dark ? 0.08 : 0.04)
-    readonly property color menuHeader: (relic || mephisto) ? faceAlt : mix(faceAlt, accent, dark ? 0.16 : 0.10)
+    readonly property var base: mosaic ? mosaicPalette : mephisto ? mephistoPalette : relic ? relicPalette : baseOf(flavor, dark, night)
+    readonly property color menuSurface: (relic || mephisto || mosaic) ? face : mix(face, accent, dark ? 0.08 : 0.04)
+    readonly property color menuHeader: (relic || mephisto || mosaic) ? faceAlt : mix(faceAlt, accent, dark ? 0.16 : 0.10)
     readonly property color classicTitle1: mix(menuHeader, accent, dark ? 0.16 : 0.10)
     readonly property color classicTitle2: menuHeader
-    readonly property color menuBorder: mephisto ? accent : relic ? relicGold : mix(faceAlt, accent, 0.32)
+    readonly property color menuBorder: mosaic ? edge : mephisto ? accent : relic ? relicGold : mix(faceAlt, accent, 0.32)
 
     // ---- tokens ----
     readonly property color desk: base.desk
@@ -670,24 +678,24 @@ Singleton {
     readonly property color text: highContrast ? mix(base.text, dark ? "#ffffff" : "#000000", 0.6) : base.text
     readonly property color textDim: highContrast ? mix(base.textDim, text, 0.7) : base.textDim
     // on a window's title plate by day (PxWindow): the text colour if it reads there
-    readonly property color titleText: (relic || mephisto) ? base.titleText : zine ? inkOn(title1) : base.text
+    readonly property color titleText: (relic || mephisto || mosaic) ? base.titleText : zine ? inkOn(title1) : base.text
     readonly property color hi: base.hi
     readonly property color lo: highContrast ? mix(base.lo, dark ? "#ffffff" : "#000000", 0.35) : base.lo
     readonly property color edge: highContrast ? mix(base.edge, dark ? "#ffffff" : "#000000", 0.35) : base.edge
-    readonly property color accent: (relic || mephisto) ? base.accent : flavor.accent
-    readonly property color accent2: (relic || mephisto) ? base.accent2 : flavor.accent2
+    readonly property color accent: (relic || mephisto || mosaic) ? base.accent : flavor.accent
+    readonly property color accent2: (relic || mephisto || mosaic) ? base.accent2 : flavor.accent2
     readonly property color accent3: base.accent3
     readonly property color accent4: base.accent4
-    readonly property color title1: (relic || mephisto) ? base.title1 : flavor.title1
-    readonly property color title2: (relic || mephisto) ? base.title2 : flavor.title2
+    readonly property color title1: (relic || mephisto || mosaic) ? base.title1 : flavor.title1
+    readonly property color title2: (relic || mephisto || mosaic) ? base.title2 : flavor.title2
     readonly property color danger: base.danger
     readonly property color ok: base.ok
     readonly property color select: accent
     // the zine's spot colour may be a light one: ink on it then, white on a deep one
-    readonly property color selectText: (relic || mephisto) ? base.selectText : zine ? (luminance(accent) > 0.3 ? "#17141f" : "#ffffff") : base.selectText
+    readonly property color selectText: (relic || mephisto || mosaic) ? base.selectText : zine ? (luminance(accent) > 0.3 ? "#17141f" : "#ffffff") : base.selectText
     readonly property color shadow: base.shadow
     // by day the interface is a zine: flat boxes (widgets/PxBox), an outline, a solid shadow
-    readonly property bool zine: !night && !relic && !mephisto
+    readonly property bool zine: !night && !relic && !mephisto && !mosaic
     // the taskbar's icon keys sit flat inside the recessed studio tray bay in Classic dark
     // (Relic, Mephisto and the zine also draw flat keys)
     readonly property bool barKeyFrame: false
@@ -702,13 +710,13 @@ Singleton {
         return p && iconRev && !p.includes("?") ? p + "?fallback=angelos-rev-" + iconRev : p;
     }
     // Relic and Mephisto always use crisp pixel glyphs; other skins keep the user's choice.
-    readonly property string iconStyle: (relic || mephisto) ? "mephisto" : (Config.appearance.iconStyle === "angelos" ? "mephisto" : Config.appearance.iconStyle || "mephisto")
+    readonly property string iconStyle: (relic || mephisto || mosaic) ? "mephisto" : (Config.appearance.iconStyle === "angelos" ? "mephisto" : Config.appearance.iconStyle || "mephisto")
     // the shell's own windows and menus (PxWindow, MenuLook)
     readonly property color popShadow: Qt.alpha(shadow, shadowAlpha)
     readonly property var ansi: base.ansi
 
     // translucent panel background (blur shows through; Mephisto is strictly opaque pixel art, zero blur)
-    readonly property real panelAlpha: mephisto ? 1.0 : relic ? Math.max(0.96, Config.appearance.blur ? Config.appearance.opacity : 1) : Math.min(dayLook && dayLook.alpha || 1, Config.appearance.blur ? Config.appearance.opacity : 1)
+    readonly property real panelAlpha: mosaic ? (Config.appearance.blur ? 0.94 : 1) : mephisto ? 1.0 : relic ? Math.max(0.96, Config.appearance.blur ? Config.appearance.opacity : 1) : Math.min(dayLook && dayLook.alpha || 1, Config.appearance.blur ? Config.appearance.opacity : 1)
     readonly property color panel: Qt.alpha(face, panelAlpha)
     readonly property color panelAlt: Qt.alpha(faceAlt, panelAlpha)
     readonly property color pixelHover: mix(face, text, highContrast ? 0.18 : 0.08)
@@ -956,15 +964,19 @@ Singleton {
         return Math.round(u * n * textGrowth);
     }
     // the bars (taskbar, top bar, island…): a two-line clock and the Start wordmark fit
-    readonly property int barHeight: fit(20)
+    readonly property int barHeight: fit(mosaic ? 22 : 20)
 
     // ---- fonts (sizes are native multiples so glyphs stay crisp) ----
-    readonly property string defaultTitleFont: serp ? "Adwaita Mono" : mephisto ? fontHell : "Pixeloid Sans"
-    readonly property string defaultBodyFont: serp ? "Adwaita Mono" : mephisto ? "CozetteVectorBold" : "CozetteVector"
-    readonly property string defaultMonoFont: serp ? "Adwaita Mono" : mephisto ? fontHellText : "Pixeloid Mono"
-    readonly property string fontTitle: Config.appearance.fontTitle || defaultTitleFont
-    readonly property string fontBody: Config.appearance.fontBody || defaultBodyFont
-    readonly property string fontMono: Config.appearance.fontMono || defaultMonoFont
+    readonly property string defaultTitleFont: mosaic ? "Noto Sans" : serp ? "Adwaita Mono" : mephisto ? fontHell : "Pixeloid Sans"
+    readonly property string defaultBodyFont: mosaic ? "Noto Sans" : serp ? "Adwaita Mono" : mephisto ? "CozetteVectorBold" : "CozetteVector"
+    readonly property string defaultMonoFont: mosaic ? "Noto Sans Mono" : serp ? "Adwaita Mono" : mephisto ? fontHellText : "Pixeloid Mono"
+    readonly property string fontTitle: ownFont(Config.appearance.fontTitle) || defaultTitleFont
+    readonly property string fontBody: ownFont(Config.appearance.fontBody) || defaultBodyFont
+    readonly property string fontMono: ownFont(Config.appearance.fontMono) || defaultMonoFont
+    // the font picked in Settings; Mosaic leaves the pixel ones to the other themes
+    function ownFont(f) {
+        return mosaic && fontNative[f] ? "" : f;
+    }
     // glyph cell of known pixel fonts (scripts/fonts.py keeps the same numbers)
     readonly property var fontNative: ({
             "Pixeloid Sans": 9,
@@ -996,12 +1008,12 @@ Singleton {
             return Math.max(1, Math.round(base * fs));
         return n * Math.max(1, Math.round(Math.max(1, Math.round(base / n)) * fs));
     }
-    readonly property int sizeTiny: mephisto ? fontPx(9, "Pixeloid Sans") : fontPx(9, fontTitle)
+    readonly property int sizeTiny: mosaic ? fontPx(12, fontTitle) : mephisto ? fontPx(9, "Pixeloid Sans") : fontPx(9, fontTitle)
     readonly property int sizeBody: fontPx(13, fontBody)
-    readonly property int sizeTitle: mephisto ? fontPx(24, fontTitle) : fontPx(18, fontTitle)
-    readonly property int sizeBig: mephisto ? fontPx(36, fontTitle) : fontPx(27, fontTitle)
-    readonly property int sizeHuge: mephisto ? fontPx(48, fontTitle) : fontPx(36, fontTitle)
-    readonly property int sizeMono: fontPx(18, fontMono)
+    readonly property int sizeTitle: mosaic ? fontPx(16, fontTitle) : mephisto ? fontPx(24, fontTitle) : fontPx(18, fontTitle)
+    readonly property int sizeBig: mosaic ? fontPx(24, fontTitle) : mephisto ? fontPx(36, fontTitle) : fontPx(27, fontTitle)
+    readonly property int sizeHuge: mosaic ? fontPx(34, fontTitle) : mephisto ? fontPx(48, fontTitle) : fontPx(36, fontTitle)
+    readonly property int sizeMono: fontPx(mosaic ? 14 : 18, fontMono)
     readonly property int sizeMonoSmall: fontPx(13, fontMono)
 
     // ---- motion: stepped easing feels "pixel" ----

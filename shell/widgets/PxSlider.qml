@@ -29,7 +29,7 @@ Item {
     property int decimals: 0
     property bool showValue: true
     readonly property string settingsSkin: Theme.settingsSkinFor(root.parent)
-    readonly property bool cozySlider: !Theme.mephisto && !Theme.relic && !Theme.hell && !root.p5 && !Theme.zine && !root.flatChrome && Theme.dark
+    readonly property bool cozySlider: !Theme.mephisto && !Theme.relic && !Theme.hell && !root.p5 && !Theme.zine && !Theme.mosaic && !root.flatChrome && Theme.dark
     property real valueScale: 1
     readonly property bool dragging: mouse.pressed
     signal moved(real value)
@@ -76,8 +76,40 @@ Item {
         return Math.max(Math.min(from, to), Math.min(Math.max(from, to), v));
     }
 
+    // Mosaic: a thin line filled up to a round handle
+    readonly property bool mosaic: Theme.mosaic && !root.p5 && !root.flatChrome
+    Rectangle {
+        visible: root.mosaic
+        x: track.x
+        width: track.width
+        height: 4
+        radius: 2
+        anchors.verticalCenter: track.verticalCenter
+        color: Qt.alpha(Theme.text, 0.2)
+        Rectangle {
+            width: thumb.x - track.x + thumb.width / 2
+            height: parent.height
+            radius: 2
+            color: root.fill
+        }
+    }
+    Rectangle {
+        visible: root.mosaic
+        anchors.centerIn: thumb
+        width: mouse.containsMouse || mouse.pressed ? 20 : 16
+        height: width
+        radius: width / 2
+        color: root.fill
+        Behavior on width {
+            NumberAnimation {
+                duration: Motion.ms(120)
+            }
+        }
+    }
+
     PxBox {
         id: track
+        opacity: root.mosaic ? 0 : 1
         anchors.left: parent.left
         anchors.right: valueLabel.visible ? valueLabel.left : parent.right
         anchors.rightMargin: valueLabel.visible ? Theme.u * 4 : 0
@@ -156,6 +188,7 @@ Item {
 
     PxBox {
         id: thumb
+        opacity: root.mosaic ? 0 : 1
         visible: !Theme.mephisto && !root.cozySlider
         width: root.flatChrome ? Theme.fit(5) : Theme.u * 9
         height: root.flatChrome ? Theme.fit(10) : Theme.u * 12

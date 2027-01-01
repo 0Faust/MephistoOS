@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""Mosaic theme: readable colours from any wallpaper accent, and the theme's name known everywhere."""
+import json
+import re
+import shutil
+import subprocess
+import unittest
+from pathlib import Path
+
+SHELL = Path(__file__).resolve().parents[1]
+REPO = SHELL.parent
+SKINS = ("classic", "relic", "mephisto", "serp", "mosaic")
+ACCENTS = ["#000000", "#ffffff", "#808080", "#0a0a12", "#fffbe0", "#cb90ca", "#0078d7", "#ffff00", "#00ff00", "#ff0000",
+           "#0000ff", "#3daee9"] + [f"#{r:02x}{g:02x}{b:02x}" for r in (20, 130, 240) for g in (20, 130, 240) for b in (20, 130, 240)]
+
+
+def lum(c):
+    v = [int(c[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    v = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in v]
+    return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]
+
+
+def contrast(a, b):
+    a, b = sorted((lum(a), lum(b)), reverse=True)
+    return (a + 0.05) / (b + 0.05)
+
+
+@unittest.skipUnless(shutil.which("node"), "node is not installed")
+class Palette(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        src = re.sub(r"^\.pragma.*$", "", (SHELL / "config/Mosaic.js").read_text(), flags=re.M)
+        js = src + f"\nconsole.log(JSON.stringify({json.dumps(ACCENTS)}.flatMap(a => [true, false].map(n => [a, n, palette(a, n)]))));"
+        cls.all = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+
+    def test_readable(self):
+        for accent, night, p in self.all:
+            for ink, ground in (("text", "face"), ("text", "faceAlt"), ("text", "sunken"), ("textDim", "face"),
+                                ("textDim", "faceAlt"), ("selectText", "accent"), ("accent", "face"), ("text", "soft")):
+                with self.subTest(accent=accent, night=night, pair=(ink, ground)):
+                    self.assertGreaterEqual(contrast(p[ink], p[ground]), 4.5)
+
+    def test_dark_and_light(self):
+        for accent, night, p in self.all:
+            self.assertEqual(lum(p["face"]) < 0.1, night, accent)
+
+    def test_has_every_role(self):
+        theme = (SHELL / "config/Theme.qml").read_text()
+        roles = set(re.findall(r"\bbase\.([A-Za-z0-9]+)", theme))
+        for _, _, p in self.all[:2]:
+            self.assertEqual(roles - set(p), set())
+            self.assertEqual(len(p["ansi"]), 16)
+
+
+@unittest.skipUnless(shutil.which("node"), "node is not installed")
+class Tiles(unittest.TestCase):
+    def pack(self, sizes, cols):
+        src = re.sub(r"^\.pragma.*$", "", (SHELL / "config/Mosaic.js").read_text(), flags=re.M)
+        out = subprocess.run(["node", "-e", src + f"\nconsole.log(JSON.stringify(pack({json.dumps(sizes)}, {cols})));"],
+                             capture_output=True, text=True, check=True, timeout=10)
+        return json.loads(out.stdout)
+
+    def test_small_ones_fill_the_holes(self):
+        got = self.pack([[2, 2], [4, 2], [2, 2], [1, 1], [1, 1], [1, 1], [1, 1], [2, 2]], 6)
+        self.assertEqual(got, {"at": [[0, 0], [2, 0], [0, 2], [2, 2], [3, 2], [4, 2], [5, 2], [2, 3]], "rows": 5})
+
+    def test_never_overlap(self):
+        sizes = [[4, 2], [1, 1], [2, 2], [4, 2], [1, 1], [2, 2], [1, 1]] * 3
+        got = self.pack(sizes, 6)
+        cells = [(x + i, y + j) for (w, h), (x, y) in zip(sizes, got["at"]) for i in range(w) for j in range(h)]
+        self.assertEqual(len(cells), len(set(cells)))
+        self.assertLess(max(x for x, _ in cells), 6)
+
+    def test_nothing_and_too_wide(self):
+        self.assertEqual(self.pack([], 6), {"at": [], "rows": 0})
+        self.assertEqual(self.pack([[4, 2]], 3)["at"], [[0, 0]])
+
+
+class Names(unittest.TestCase):
+    def test_no_list_forgets_a_skin(self):
+        """Every line that names both the first and the last of the older skins names Mosaic too."""
+        bad = []
+        files = [*SHELL.rglob("*.qml"), *(REPO / "adapter").glob("*.py"), *(REPO / "session").glob("*.py"), SHELL / "scripts/doctor.py"]
+        for f in files:
+            if "modules/serp/" in str(f) or "circle-root" in str(f):
+                continue
+            for n, line in enumerate(f.read_text(errors="replace").splitlines(), 1):
+                if '"relic"' in line and '"mephisto"' in line and ('"serp"' in line or "skin not in" in line) and '"mosaic"' not in line \
+                        and "themeKind" not in line and "skinId" not in line:   # the painted rooms: Mosaic has none
+                    bad.append(f"{f.relative_to(REPO)}:{n}")
+        self.assertEqual(bad, [])
+
+    def test_adapter_knows_it(self):
+        text = (REPO / "adapter/mephisto_adapter.py").read_text()
+        self.assertEqual(text.count('"mosaic"'), 4)   # THEMES, the borders, the tabs, the accent
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -405,8 +405,8 @@ PanelWindow {
         }
         PxBox {
             id: launcherFrame
-            readonly property bool serpLook: Theme.serp && !Theme.hell
-            readonly property bool cozyLook: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.serp
+            readonly property bool serpLook: Theme.smooth && !Theme.hell
+            readonly property bool cozyLook: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.smooth
             visible: !Theme.mephisto && !cozyLook && !serpLook
             anchors.fill: parent
             color: Theme.relic ? Theme.desk : Theme.panel
@@ -700,6 +700,7 @@ PanelWindow {
                 anchors.verticalCenter: parent.verticalCenter
                 width: chipText.implicitWidth + Theme.u * 8
                 height: Theme.u * 11
+                radius: Theme.mosaic ? height / 2 : 0
                 color: win.command ? Theme.mix(Theme.face, Theme.danger, 0.35) : Theme.mix(Theme.face, Theme.accent, 0.3)
                 border.width: Math.max(1, Theme.u / 2)
                 border.color: win.command ? Theme.danger : Theme.accent
@@ -824,8 +825,8 @@ PanelWindow {
 
                 ListView {
                     id: list
-                    readonly property bool serpSelect: Theme.serp && !Theme.hell
-                    readonly property bool cozySelect: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !Theme.serp && Theme.dark
+                    readonly property bool serpSelect: Theme.smooth && !Theme.hell
+                    readonly property bool cozySelect: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !Theme.smooth && Theme.dark
                     readonly property bool darkHighlight: cozySelect || serpSelect || Theme.mephisto
                     anchors.fill: parent
                     anchors.margins: Theme.u * 3
@@ -937,7 +938,7 @@ PanelWindow {
                         Rectangle {
                             id: badge
                             readonly property string kindText: item.isApp ? "" : win.kindOf(item.modelData)
-                            visible: kindText !== ""
+                            visible: badge.kindText !== ""   // «badge.»: an id of this name lives in the details pane
                             width: Math.min(badgeText.implicitWidth + (list.cozySelect || list.serpSelect ? 12 : 0), parent.width / 3)
                             height: badgeText.implicitHeight + (list.cozySelect || list.serpSelect ? 4 : 0)
                             radius: list.serpSelect ? height / 2 : 0
@@ -1085,6 +1086,7 @@ PanelWindow {
                         Rectangle {
                             width: kindText.implicitWidth + Theme.u * 6
                             height: kindText.implicitHeight + Theme.u * 3
+                            radius: Theme.mosaic ? height / 2 : 0
                             color: Theme.mix(Theme.face, Theme.accent2, 0.3)
                             border.width: Math.max(1, Theme.u / 2)
                             border.color: Theme.accent2

@@ -48,7 +48,7 @@ BarPopup {
         return out;
     }
     readonly property bool isCurrentMonth: month.getMonth() === today.getMonth() && month.getFullYear() === today.getFullYear()
-    readonly property bool cozyCards: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
+    readonly property bool cozyCards: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && Theme.dark
     onVisibleChanged: if (visible) {
         today = new Date();
         month = today;
@@ -344,7 +344,7 @@ BarPopup {
                         bottomPadding: Theme.u * 6
                         spacing: Theme.u * 3
                         Image {
-                            visible: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
+                            visible: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && Theme.dark
                             anchors.horizontalCenter: parent.horizontalCenter
                             width: Theme.u * 24
                             height: Theme.u * 24

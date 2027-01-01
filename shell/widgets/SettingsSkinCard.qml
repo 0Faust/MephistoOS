@@ -1,6 +1,7 @@
 import QtQuick
 import qs.config
 import qs.services
+import "../config/Mosaic.js" as Mosaic
 
 // A card to pick the settings skin (Config.settingsUi.skin): a tiny drawing of the
 // window in that skin and its name. In the first-run wizard, on the settings home (until
@@ -25,13 +26,14 @@ Item {
             "classic": [I18n.t("Классика MephistoOS", "MephistoOS Classic"), I18n.t("32-bit Hi-Bit студия и живая комната", "32-bit Hi-Bit studio & adaptive room")],
             "relic": [I18n.t("Реликвия", "Relic · Cathedral"), I18n.t("кармин, позолота и готический собор", "crimson, antique gold & gothic cathedral")],
             "mephisto": [I18n.t("Мефисто", "Mephisto · Obsidian"), I18n.t("обсидиан, ковка, лава и санктум", "obsidian, forged iron, lava & sanctum")],
-            "serp": [I18n.t("Serpantinum", "Serpantinum · Glass"), I18n.t("Liquid Glass, плавное размытие и острова", "Liquid Glass, smooth blur & floating islands")]
+            "serp": [I18n.t("Serpantinum", "Serpantinum · Glass"), I18n.t("Liquid Glass, плавное размытие и острова", "Liquid Glass, smooth blur & floating islands")],
+            "mosaic": [I18n.t("Мозаика", "Mosaic"), I18n.t("плитки, тонкие линии и цвет обоев", "tiles, thin lines & the wallpaper's colour")]
         })
     implicitWidth: Theme.u * 92
     implicitHeight: pic.height + caption.implicitHeight + hint.implicitHeight + Theme.u * 12
 
     PxBox {
-        visible: !Theme.serp
+        visible: !Theme.smooth
         anchors.fill: parent
         prominent: root.checked || mouse.containsMouse
         color: root.checked ? Theme.mix(Theme.face, Theme.accent, 0.25) : mouse.containsMouse ? Theme.mix(Theme.face, Theme.accent, 0.1) : Theme.face
@@ -41,7 +43,7 @@ Item {
         sunken: root.checked
     }
     Rectangle {
-        visible: Theme.serp
+        visible: Theme.smooth
         anchors.fill: parent
         radius: 14
         color: root.checked
@@ -72,7 +74,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         visible: root.activeFocus
-        radius: Theme.serp ? 14 : 0
+        radius: Theme.smooth ? 14 : 0
         color: "transparent"
         border {
             width: 2
@@ -136,6 +138,60 @@ Item {
                     Rectangle { width: 10; height: 10; radius: 3; color: "#a6e3a1" }
                     Rectangle { width: 10; height: 10; radius: 3; color: "#f9e2af" }
                     Rectangle { width: 10; height: 10; radius: 3; color: "#cba6f7" }
+                }
+            }
+        }
+        // mosaic: the bar, the Start's tiles and a window, in the theme's own colours
+        Rectangle {
+            id: mosaicPic
+            visible: root.skin === "mosaic"
+            anchors.fill: parent
+            radius: 8
+            readonly property var pal: visible ? Mosaic.palette(String(Theme.schemeFlavor.accent), true) : null
+            readonly property real cell: height * 0.17
+            color: pal ? pal.sunken : "transparent"
+            Repeater {
+                // column, row, columns, rows, role
+                model: mosaicPic.pal ? [[0, 0, 2, 2, "accent"], [2, 0, 2, 1, "soft"], [2, 1, 1, 1, "faceAlt"], [3, 1, 1, 1, "faceAlt"], [0, 2, 1, 1, "faceAlt"], [1, 2, 3, 1, "soft"]] : []
+                Rectangle {
+                    required property var modelData
+                    x: mosaicPic.cell * 0.5 + modelData[0] * (mosaicPic.cell + 3)
+                    y: mosaicPic.cell * 0.6 + modelData[1] * (mosaicPic.cell + 3)
+                    width: modelData[2] * (mosaicPic.cell + 3) - 3
+                    height: modelData[3] * (mosaicPic.cell + 3) - 3
+                    radius: 3
+                    color: mosaicPic.pal[modelData[4]]
+                }
+            }
+            Rectangle {
+                x: mosaicPic.cell * 5.2
+                y: mosaicPic.cell * 0.6
+                width: Math.max(0, parent.width - x - mosaicPic.cell * 0.5)
+                height: mosaicPic.cell * 3 + 6
+                radius: 4
+                color: mosaicPic.pal ? mosaicPic.pal.face : "transparent"
+                border {
+                    width: 1
+                    color: mosaicPic.pal ? mosaicPic.pal.edge : "transparent"
+                }
+            }
+            Rectangle {
+                anchors {
+                    left: parent.left
+                    right: parent.right
+                    bottom: parent.bottom
+                }
+                height: mosaicPic.cell * 0.9
+                bottomLeftRadius: 8
+                bottomRightRadius: 8
+                color: mosaicPic.pal ? mosaicPic.pal.face : "transparent"
+                Rectangle {
+                    x: mosaicPic.cell * 0.5
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: parent.height * 0.5
+                    height: width
+                    radius: 2
+                    color: mosaicPic.pal ? mosaicPic.pal.accent : "transparent"
                 }
             }
         }

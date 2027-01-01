@@ -44,13 +44,14 @@ Item {
         y: titleRow.implicitHeight + s * 5
         width: parent.width
         spacing: root.gap
-        height: Math.ceil(4 / root.cols) * root.tileH + (Math.ceil(4 / root.cols) - 1) * spacing
+        height: Math.ceil(5 / root.cols) * root.tileH + (Math.ceil(5 / root.cols) - 1) * spacing
         Repeater {
             model: [
                 { id: "classic", name: "Classic", icon: "window" },
                 { id: "serp", name: "Serpantinum", icon: "layers" },
                 { id: "mephisto", name: "Mephisto", icon: "bolt" },
-                { id: "relic", name: "Relic", icon: "sparkle" }
+                { id: "relic", name: "Relic", icon: "sparkle" },
+                { id: "mosaic", name: "Mosaic", icon: "grid" }
             ]
             Item {
                 id: tile

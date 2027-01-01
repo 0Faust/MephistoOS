@@ -31,8 +31,8 @@ Item {
     // the layered scene on show (widgets/SceneWall), for the desktop widgets to stand in; else null
     readonly property Item sceneItem: sceneWall.covers ? sceneWall : null
     // MephistoOS Adaptive Interactive Scene wallpaper (ClassicRoomWall for classic, ThemeSceneWall for mephisto/relic/serp)
-    readonly property bool classicRoomOn: Config.wallpaper.classicRoom && !Theme.hell
-    readonly property bool classicRoomIsClassic: !Theme.mephisto && !Theme.relic && !Serp.on
+    readonly property bool classicRoomOn: Config.wallpaper.classicRoom && !Theme.hell && !Theme.mosaic
+    readonly property bool classicRoomIsClassic: !Theme.mephisto && !Theme.relic && !Serp.on && !Theme.mosaic
     readonly property Item classicRoomItem: classicRoomLoader.item
 
     // a live wallpaper's engine draws under this window (services/LiveEngine): see-through then.

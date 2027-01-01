@@ -21,7 +21,7 @@ Item {
     property color body: Theme.dark ? Theme.faceAlt : Theme.sunken
 
     readonly property string name: Forecast.icon(code, day)
-    readonly property bool classic: !Theme.relic && !Theme.mephisto && !Theme.hell && !Serp.on
+    readonly property bool classic: !Theme.relic && !Theme.mephisto && !Theme.hell && !Serp.on && !Theme.mosaic
     readonly property bool hasArt: ["sun", "moon", "cloudSun", "cloud", "fog", "rain", "snow", "storm"].indexOf(name) >= 0
 
     readonly property bool art: classic && hasArt

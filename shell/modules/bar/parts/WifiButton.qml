@@ -160,7 +160,7 @@ PxButton {
                     // Framed cozy header card
                     PxBox {
                         id: wifiHdrCard
-                        readonly property bool cozyCard: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
+                        readonly property bool cozyCard: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && Theme.dark
                         width: parent.width
                         height: wifiHdr.implicitHeight + Theme.u * 6
                         flat: true
@@ -300,7 +300,7 @@ PxButton {
                     // Sheet 2: framed sunken dark network list card
                     PxBox {
                         id: wifiListCard
-                        readonly property bool cozyCard: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
+                        readonly property bool cozyCard: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && Theme.dark
                         visible: Wifi.enabled
                         width: parent.width
                         height: Math.max(Theme.u * 18, netCol.implicitHeight + Theme.u * 4)

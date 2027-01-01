@@ -170,7 +170,7 @@ PxBox {
         const it = col.children[current];
         colView.contentY = Math.max(0, Math.min(colView.contentHeight - colView.height, it.y < colView.contentY ? it.y : it.y + it.height > colView.contentY + colView.height ? it.y + it.height - colView.height : colView.contentY));
     }
-    readonly property bool cozyLook: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine
+    readonly property bool cozyLook: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic
     color: cozyLook ? Qt.alpha(Theme.panel, prefs.alpha) : Qt.alpha(Theme.menuSurface, prefs.alpha)
     edgeColor: Theme.relic ? Theme.edge : cozyLook ? Theme.edge : Theme.menuBorder
     cornerStep: cozyLook ? Theme.u * 2 : 0

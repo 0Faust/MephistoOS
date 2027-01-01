@@ -128,12 +128,12 @@ PopupWindow {
 
     PxWindow {
         id: win
-        readonly property bool cozyLook: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.serp
+        readonly property bool cozyLook: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.smooth
         visible: !root.flatChrome
         width: root.contentWidth
         height: root.implicitHeight - Theme.u * 3
         transformOrigin: root.above ? Item.Bottom : Item.Top
-        title: (Theme.relic || Theme.serp) ? root.plainTitle : root.title
+        title: (Theme.relic || Theme.smooth) ? root.plainTitle : root.title
         icon: root.icon
         compact: true
         decor: false

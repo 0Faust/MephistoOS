@@ -206,8 +206,8 @@ Scope {
 
             PxBox {
                 id: sheet
-                readonly property bool serpSheet: Theme.serp && !Theme.hell
-                readonly property bool cozySheet: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.serp && Theme.dark
+                readonly property bool serpSheet: Theme.smooth && !Theme.hell
+                readonly property bool cozySheet: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.smooth && Theme.dark
                 visible: !win.peekMode
                 opacity: win.reveal
                 transform: Translate {

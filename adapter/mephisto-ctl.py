@@ -77,8 +77,8 @@ def main() -> int:
     sub.add_parser("state", help="print the current adapter snapshot")
     sub.add_parser("ping", help="check that the adapter is alive")
     theme = sub.add_parser("theme", help="set the shell theme")
-    theme.add_argument("name", choices=("classic", "relic", "mephisto", "serp"))
-    sub.add_parser("theme-toggle", help="cycle classic -> relic -> mephisto -> serp")
+    theme.add_argument("name", choices=("classic", "relic", "mephisto", "serp", "mosaic"))
+    sub.add_parser("theme-toggle", help="cycle classic -> relic -> mephisto -> serp -> mosaic")
 
     cset = sub.add_parser("config-set", help="override an Umbriel config key at runtime")
     cset.add_argument("key")

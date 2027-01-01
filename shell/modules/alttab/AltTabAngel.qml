@@ -18,8 +18,8 @@ Item {
 
     PxWindow {
         id: frame
-        readonly property bool serpLook: Theme.serp && !Theme.hell
-        readonly property bool cozyLook: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.serp
+        readonly property bool serpLook: Theme.smooth && !Theme.hell
+        readonly property bool cozyLook: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.smooth
         anchors.fill: parent
         title: Theme.relic || serpLook ? "Alt+Tab" : I18n.exe("alt+tab")
         icon: "layers"

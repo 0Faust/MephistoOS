@@ -197,7 +197,7 @@ Item {
         // (stops cleanly before the recessed LCD clock and ShowDesktop strip)
         Item {
             id: classicTrayBay
-            readonly property bool classicDark: !Theme.relic && !Theme.mephisto && !Theme.zine && !root.hellInk && Theme.dark
+            readonly property bool classicDark: !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && !root.hellInk && Theme.dark
             readonly property real padLeft: Theme.u * 2
             readonly property real padRight: Math.min(Theme.u * 2, Math.max(Theme.u, Math.floor(right.gap / 2)))
             readonly property real spanStart: {

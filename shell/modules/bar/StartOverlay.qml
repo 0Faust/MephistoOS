@@ -30,13 +30,13 @@ Variants {
         // "hell" — hell's own menu (StartHell), "" — untouched
         readonly property bool hellish: Angel.demon && Config.y2k.hellStart === "hell"
         readonly property bool hellSkin: Angel.demon && Config.y2k.hellStart === "skin"
-        readonly property string style: hellish ? "hell" : Serp.on ? "serp" : StartPrefs.current
+        readonly property string style: hellish ? "hell" : Serp.on ? "serp" : Theme.mosaic && ["classic", "win11"].includes(StartPrefs.current) ? "mosaic" : StartPrefs.current
         readonly property bool full: style === "fullscreen" || style === "xmb"
         readonly property bool spot: style === "spotlight" || style === "serp"
         property bool shown: false
         property real reveal: 0
         // this look's deep settings (services/StartPrefs: Settings → Bar → Start → Fine-tune)
-        readonly property var prefs: StartPrefs.of(style === "hell" || style === "serp" ? "classic" : style)
+        readonly property var prefs: StartPrefs.of(style === "hell" || style === "serp" ? "classic" : style === "mosaic" ? "win11" : style)
 
         screen: modelData
         visible: shown
@@ -241,14 +241,14 @@ Variants {
                 // (whole pixels at rest: the button's place comes from mapToItem and may be fractional)
                 readonly property int barGap: Theme.u * 2
                 readonly property real restY: Math.round(win.side ? Math.max(Theme.u * 4, Math.min(win.height - height - Theme.u * 4, win.button.y)) : win.above ? win.button.y - height - barGap : win.button.y + win.button.height + barGap)
-                readonly property string align: win.spot ? "center" : Config.bar.startAlign && Config.bar.startAlign !== "auto" ? Config.bar.startAlign : win.style === "win11" ? "center" : "button"
+                readonly property string align: win.spot ? "center" : win.style === "mosaic" ? (Config.bar.startAlign === "right" ? "right" : "button") : Config.bar.startAlign && Config.bar.startAlign !== "auto" ? Config.bar.startAlign : win.style === "win11" ? "center" : "button"
                 readonly property real edge: Theme.u * 4
                 readonly property real sideX: win.side === "left" ? win.button.x + win.button.width + Theme.u * 4 : win.button.x - width - Theme.u * 4
                 x: Math.round(win.full ? 0 : win.side && !win.spot && (align === "button" || align === "center") ? sideX : align === "center" ? (win.width - width) / 2 : align === "left" ? edge : align === "right" ? win.width - width - edge : Math.max(barGap, Math.min(win.width - width - barGap, win.button.x)))
                 // win11 (and anything over a centred taskbar) slides up like Windows 11;
                 // Fine-tune → Animation can make any of them fade, slide or zoom instead
                 readonly property string kind: win.prefs.animKind || "auto"
-                readonly property bool slides: kind === "slide" || (kind === "auto" && (win.style === "win11" || Config.bar.taskbarAlign === "center"))
+                readonly property bool slides: kind === "slide" || (kind === "auto" && (win.style === "win11" || win.style === "mosaic" || Config.bar.taskbarAlign === "center"))
                 readonly property bool zooms: kind === "zoom" || (kind === "auto" && (win.style === "classic" || win.style === "hell") && !slides)
                 // Spotlight: a fifth down the screen, dropping in a little
                 y: win.full ? 0 : win.spot ? Math.round(win.height * 0.2) - (kind === "auto" || kind === "slide" ? (1 - win.reveal) * Theme.u * 10 : 0) : restY + (slides && !win.side ? (win.above ? 1 : -1) * (1 - win.reveal) * Theme.u * 24 : 0) - lane.y
@@ -264,6 +264,7 @@ Variants {
                         "win11": win11Comp,
                         "spotlight": spotComp,
                         "serp": serpComp,
+                        "mosaic": mosaicComp,
                         "hell": hellComp
                     })[win.style] || classicComp
                 // hell's version of whatever look this is
@@ -343,6 +344,10 @@ Variants {
         Component {
             id: serpComp
             SerpLauncher {}
+        }
+        Component {
+            id: mosaicComp
+            StartMosaic {}
         }
         Component {
             id: hellComp
