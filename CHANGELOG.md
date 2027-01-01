@@ -5,6 +5,7 @@ All notable changes to MephistoOS are documented in this file.
 ## [Unreleased]
 
 ### Added
+- **Live wallpapers in the shell**: the picker's «Живые» tab lists Steam Workshop wallpapers (scenes, videos, web pages) and videos of your own, with sound, pause and a wallpaper per monitor or desk. The chosen one comes back by itself after a restart, over its still picture, and a failed one leaves the still. Needs the Frame Rust engine (`~/.local/opt/frame-rust`), Wallpaper Engine for scenes, and `gtk-layer-shell` for web pages.
 - **16-bit Pixelorama `classic` asset suite** (`shell/assets/classic/`):
   - 9-slice window & popup frame (`window_frame.png`) and titlebar buttons (`btn_min`, `btn_max`, `btn_close`, `btn_close_hover`) wired into `PxWindow`, `StartWin11`, `Launcher`, `Osd`, `PxMenuList`, `PxCombo`, `PxGroup`, `PxTip`, `ClipboardPanel`, and `SidebarPanel`.
   - 9-slice tactile keycaps (`keycap_idle`, `keycap_hover`, `keycap_pressed`) wired into `PxButton` (leaving taskbar buttons untouched), `PxCombo`, `PxScroll`, `AltTabAngel`, `ClipboardPicker`, and `SidebarHost`.

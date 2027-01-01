@@ -25,6 +25,8 @@ log(args=args)
 mode = open(args[1] + "/mode").read()
 if mode == "crash":
     print("Error: no Vulkan\n", file=sys.stderr); sys.exit(1)
+if mode == "nolib":
+    print("Error: WebKitGTK error: cannot load libgtk-layer-shell.so.0: dlopen failed", file=sys.stderr); sys.exit(1)
 if mode == "hang":
     time.sleep(60)
 if mode == "stubborn":
@@ -150,6 +152,11 @@ class Engine(unittest.TestCase):
         self.say({"DP-1": self.wall("a", "hang")})
         self.assertEqual(self.event("failed", 12)["error"], "timeout")
         self.assertTrue(self.until(lambda: not any(alive(c["pid"]) for c in self.starts())))
+
+    def test_a_missing_library_is_said_at_once(self):
+        self.say({"DP-1": self.wall("a", "nolib")})
+        self.assertIn("gtk-layer-shell", self.event("failed")["error"])
+        self.assertEqual(len(self.starts()), 1)
 
     def test_switch_and_off(self):
         a, b = self.wall("a"), self.wall("b", "stubborn")

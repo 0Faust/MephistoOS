@@ -313,7 +313,7 @@ Item {
                     spacing: root.u * 2
                     PxButton {
                         compact: true
-                        icon: Config.wallpaper.engineMuted ? "volume-mute" : "volume"
+                        icon: Config.wallpaper.engineMuted ? "speakerMute" : "speaker"
                         text: Config.wallpaper.engineMuted ? I18n.t("Без звука", "Muted") : I18n.t("Со звуком", "Sound on")
                         checked: !Config.wallpaper.engineMuted
                         onClicked: Config.wallpaper.engineMuted = !Config.wallpaper.engineMuted

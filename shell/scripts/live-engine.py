@@ -243,7 +243,8 @@ class Supervisor:
         if job.ready and time.monotonic() - job.started > STEADY:
             job.crashes = 0
         self.stop(job)
-        if job.crashes >= len(RETRIES):
+        # a library it needs is not installed: trying again in a moment changes nothing
+        if job.crashes >= len(RETRIES) or "cannot load lib" in error:
             return self.give_up(job, error)
         job.next_try = time.monotonic() + RETRIES[job.crashes]
         job.crashes += 1

@@ -34,12 +34,15 @@ class Gpu(unittest.TestCase):
             def serve():
                 c, _ = srv.accept()
                 with c:
-                    c.recv(4096)
+                    # as a real one: both first requests read, then an answer; then the next one
+                    got = 0
+                    while got < 24:
+                        got += len(c.recv(4096))
                     c.sendall(first)
-                    if second:
-                        c.recv(4096)
+                    if second and c.recv(4096):
                         c.sendall(second)
-                    c.recv(4096)
+                    while c.recv(4096):
+                        pass
             t = threading.Thread(target=serve, daemon=True)
             t.start()
             with mock.patch.dict(os.environ, {"WAYLAND_DISPLAY": "wl", "XDG_RUNTIME_DIR": tmp}), \
