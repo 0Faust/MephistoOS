@@ -62,16 +62,16 @@ done
 if [[ "$UNINSTALL" -eq 1 ]]; then
     if [[ "$DRY_RUN" -eq 1 ]]; then
         echo "[dry-run] rm -f $HOME/.local/bin/mephisto"
-        echo "[dry-run] rm -rf $HOME/.local/share/fonts/mephistoos $HOME/.local/share/icons/Mephisto-Pixel"
+        echo "[dry-run] rm -rf $HOME/.local/share/fonts/mephistoos $HOME/.local/share/icons/Mephisto-{Pixel,Classic,Relic,Inferno,Serpantinum,Mosaic}"
         echo "[dry-run] rm -f $HOME/.config/xdg-desktop-portal/mephistoos-portals.conf $HOME/.config/xdg-desktop-portal/umbriel-portals.conf"
         echo "[dry-run] fc-cache -f $HOME/.local/share/fonts"
     else
         rm -f "$HOME/.local/bin/mephisto"
-        rm -rf "$HOME/.local/share/fonts/mephistoos" "$HOME/.local/share/icons/Mephisto-Pixel"
+        rm -rf "$HOME/.local/share/fonts/mephistoos" "$HOME/.local/share/icons/Mephisto-"{Pixel,Classic,Relic,Inferno,Serpantinum,Mosaic}
         rm -f "$HOME/.config/xdg-desktop-portal/mephistoos-portals.conf" \
               "$HOME/.config/xdg-desktop-portal/umbriel-portals.conf"
         command -v fc-cache >/dev/null 2>&1 && fc-cache -f "$HOME/.local/share/fonts" >/dev/null 2>&1 || true
-        echo "Removed CLI, MephistoOS fonts, Mephisto-Pixel cursor, and portal config."
+        echo "Removed CLI, MephistoOS fonts, cursors, and portal config."
         echo "(~/.config/mephistoos, ~/Pictures/MephistoOS, and ~/.config/angelos were left untouched.)"
     fi
     echo "To also remove the SDDM Wayland session entry (optional):"
@@ -127,7 +127,7 @@ if [[ "$DRY_RUN" -eq 1 ]]; then
     echo "[dry-run] Would install bundled fonts into $HOME/.local/share/fonts/mephistoos"
     echo "[dry-run] Would install CozetteVector from its checksum-pinned font catalog entry"
     echo "[dry-run] Would create the built-in wallpaper if $HOME/Pictures/MephistoOS has no wallpaper"
-    echo "[dry-run] Would install and apply the Mephisto-Pixel cursor"
+    echo "[dry-run] Would install and apply the Mephisto-Classic cursor"
     echo "[dry-run] Would ensure $CONFIG_DIR and move untouched old copies of built-in plugins aside"
     echo "[dry-run] Would seed $ACTIVE_TOML from session/umbriel-desktop.toml if missing"
     exit 0
@@ -206,16 +206,16 @@ if [[ "$IMPORT_ANGELOS" -eq 1 || ! -f "$CONFIG_DIR/settings.json" ]]; then
     fi
 fi
 
-# Install the default pixel pointer before the first login. Pillow is part of the bootstrap
-# package set; cursors.py verifies downloaded source data before building the theme. Keep an
-# explicitly chosen cursor from an existing MephistoOS profile.
-if python3 "$REPO/shell/scripts/cursors.py" install mephisto >/dev/null; then
+# Install the Classic theme's own pointer before the first login (the shell changes it with the
+# theme from then on). Pillow is part of the bootstrap package set; nothing is downloaded. Keep
+# an explicitly chosen cursor from an existing MephistoOS profile.
+if python3 "$REPO/shell/scripts/cursors.py" install skin-classic >/dev/null; then
     cursor_theme=""
     if [[ -f "$CONFIG_DIR/settings.json" ]]; then
         cursor_theme="$(python3 -c 'import json,sys; print((json.load(open(sys.argv[1])).get("cursor") or {}).get("theme", ""))' "$CONFIG_DIR/settings.json" 2>/dev/null || true)"
     fi
     if [[ -z "$cursor_theme" || "$cursor_theme" == "Mephisto-Pixel" ]]; then
-        if ! python3 "$REPO/shell/scripts/cursors.py" apply Mephisto-Pixel 36 >/dev/null; then
+        if ! python3 "$REPO/shell/scripts/cursors.py" apply Mephisto-Classic 36 >/dev/null; then
             echo "WARNING: the cursor theme was installed but could not be applied; choose it in Settings → Cursor." >&2
         fi
     fi

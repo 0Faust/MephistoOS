@@ -11,7 +11,7 @@ import qs.modules.settings.kit
 CatPage {
     id: page
     heading: I18n.t("Курсор", "Cursor")
-    subtitle: I18n.t("Пиксельные курсоры одним нажатием — одинаковые во всех программах и играх.", "Pixel cursors in one click — the same in every app and game.")
+    subtitle: I18n.t("У каждой темы свой набор, и он меняется вместе с ней. Один и тот же во всех программах и играх.", "Every theme has its own set, and it changes with the theme. The same in every app and game.")
     Component.onCompleted: Cursors.refresh()
     readonly property int size: Config.cursor.size || 24
     // one theme: preview strip, about, licence and the buttons
@@ -39,7 +39,7 @@ CatPage {
             // preview strip: arrow, hand, text, wait, grab, forbidden
             Rectangle {
                 width: parent.width
-                height: Theme.u * 22
+                height: Theme.u * (card.modelData.skin ? 32 : 22)
                 color: Theme.mosaic ? Theme.sunken : Theme.dark ? "#1b1d24" : "#e9e3ec"
                 radius: Theme.radius
                 border.width: Math.max(1, Theme.u / 2)
@@ -50,16 +50,17 @@ CatPage {
                     // in the grimoire (or a dress): an engraving the right way round, not a negative
                     layer.enabled: Theme.inkWindows.length > 0 && Theme.inkWindows.includes(Window.window)
                     layer.effect: GrimoirePhoto {}
-                    source: card.modelData.preview ? "file://" + card.modelData.preview + "?" + Cursors.catalog.length : ""
+                    source: card.modelData.preview ? "file://" + card.modelData.preview + "?" + Cursors.catalog.length + (card.modelData.accent || "") : ""
                     cache: false
-                    smooth: false
-                    height: parent.height - Theme.u * 4
+                    smooth: !!card.modelData.skin && height !== 48
+                    // ours pixel for pixel, as big as on the screen: seven cells of 48 (scripts/cursors.py preview)
+                    height: card.modelData.skin ? Math.min(48, Math.floor((parent.width - Theme.u * 4) / 7)) : parent.height - Theme.u * 4
                     fillMode: Image.PreserveAspectFit
                 }
                 PxText {
                     anchors.centerIn: parent
                     visible: !card.modelData.installed
-                    text: I18n.t("ещё не скачан", "not downloaded yet")
+                    text: card.modelData.skin ? I18n.t("соберётся при первом включении", "built when first used") : I18n.t("ещё не скачан", "not downloaded yet")
                     kind: "tiny"
                     dim: true
                 }
@@ -85,10 +86,12 @@ CatPage {
                     compact: true
                     visible: !card.modelData.installed
                     enabled: !Cursors.busy
-                    icon: "download"
-                    text: card.working ? I18n.t("качаю…", "downloading…") : I18n.t("Скачать и включить", "Get and use")
+                    icon: card.modelData.skin ? "cursor" : "download"
+                    text: card.modelData.skin ? (card.working ? I18n.t("собираю…", "building…") : I18n.t("Включить", "Use")) : card.working ? I18n.t("качаю…", "downloading…") : I18n.t("Скачать и включить", "Get and use")
                     accent: true
                     onClicked: {
+                        Config.cursor.bySkin = false;
+                        Config.cursor.bySkinSettled = true;
                         Config.cursor.theme = card.modelData.theme;
                         Cursors.install(card.modelData.id, true);
                     }
@@ -100,7 +103,8 @@ CatPage {
                     text: card.working ? I18n.t("применяю…", "applying…") : I18n.t("Включить", "Use")
                     accent: true
                     onClicked: Cursors.apply(card.modelData.theme, page.size)
-                }                PxButton {
+                }
+                PxButton {
                     compact: true
                     visible: card.modelData.id === "angelos" && !!card.modelData.installed
                     enabled: !Cursors.busy
@@ -117,8 +121,38 @@ CatPage {
         }
     }
     CatGroup {
+        name: "skin-sets"
+        wide: true
+        title: I18n.t("Курсоры тем", "The themes' own cursors")
+        icon: "cursor"
+        CatToggle {
+            label: I18n.t("Свой курсор у каждой темы", "Every theme brings its own")
+            hint: I18n.t("сменится тема — сменится и курсор; у Серпантинум и Мозаики он ещё и в цвет обоев. Выбранный ниже вручную набор остаётся при любой теме.", "the cursor changes with the theme; in Serpantinum and Mosaic it also takes the wallpaper's colour. A set picked by hand below stays in any theme.")
+            checked: Cursors.bySkin
+            onToggled: c => Cursors.setBySkin(c)
+        }
+        CatCustom {
+            wide: true
+            CatBox {
+                Grid {
+                    id: skinGrid
+                    width: parent.width
+                    columns: Math.max(1, Math.floor(width / (Theme.u * 185)))
+                    spacing: Theme.u * 3
+                    Repeater {
+                        model: Cursors.skinSets
+                        CursorCard {
+                            columns: skinGrid.columns
+                            gap: skinGrid.spacing
+                        }
+                    }
+                }
+            }
+        }
+    }
+    CatGroup {
         name: "pixel-themes"
-        title: I18n.t("Пиксельные темы", "Pixel themes")
+        title: I18n.t("Другие наборы", "Other sets")
         icon: "cursor"
         CatCustom {
             wide: true
@@ -272,10 +306,7 @@ CatPage {
                     }))
             currentValue: page.size
             onActivated: v => {
-                if (Cursors.theme)
-                    Cursors.apply(Cursors.theme, v);
-                else
-                    Config.cursor.size = v;
+                Cursors.resize(v);
             }
         }
         CatToggle {

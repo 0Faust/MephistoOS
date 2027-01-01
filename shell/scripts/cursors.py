@@ -7,7 +7,9 @@
   cursors.py preview <theme>           -> PNG strip in ~/.cache/mephistoos/cursors/<theme>.png
   cursors.py x11                       -> X11's default cursor (the root window) to the theme niri wears
 
-Themes are downloaded from pinned archives (SHA-256 checked) or built from the
+The shell's five themes have sets of their own ("build": "bundled"): drawn in art/cursors,
+baked into assets/cursors, packed here; Serpantinum's and Mosaic's take the accent.
+The others are downloaded from pinned archives (SHA-256 checked) or built from the
 pixel-cursors assets (mikaeladev, GPL-3.0) recoloured with the MephistoOS palette.
 The hell themes ("realm": "hell") are pixel-cursors too: their own palettes, some
 shapes redrawn (a devil's tail, a pitchfork, claws, a skull) and two animated
@@ -24,6 +26,7 @@ GTK 3/4 (settings.ini, gsettings, xsettingsd), plain X11 clients and Steam
 and Flatpak apps. niri's config is validated before it is written.
 """
 import ctypes
+import hashlib
 import io
 import json
 import os
@@ -42,6 +45,7 @@ from pathlib import Path
 HOME = Path.home()
 SHELL = Path(__file__).resolve().parent.parent
 CIRCLES = SHELL / "story/circles.json"
+BUNDLED = SHELL / "assets/cursors"           # the five themes' own sets, baked by art/cursors
 ICONS = HOME / ".local/share/icons"
 LEGACY_ICONS = HOME / ".icons"
 CACHE = Path(os.environ.get("MEPHISTO_CACHE_DIR") or (HOME / ".cache/mephistoos")) / "cursors"
@@ -51,6 +55,17 @@ BACKUPS = Path(os.environ.get("MEPHISTO_STATE_DIR") or (HOME / ".local/state/mep
 PIXEL_SRC = ("https://codeload.github.com/mikaeladev/pixel-cursors/tar.gz/736814216bcd5558ec904287b18deeabd0b91f78",
              "679a2df495b1333208a61f01fff3fe7bfba28fd81a28e61b6508d4a2ac9d5dfb")
 CATALOG = [
+    # one for every theme of the shell, drawn for it (art/cursors); Cursors.qml changes them with it
+    {"id": "skin-classic", "theme": "Mephisto-Classic", "name": "Classic", "skin": "classic",
+     "about": "brass and ivory, the ginger cat's paw for links, a cassette while you wait", "license": "MIT (MephistoOS)", "build": "bundled"},
+    {"id": "skin-relic", "theme": "Mephisto-Relic", "name": "Relic", "skin": "relic",
+     "about": "a golden spear, a gauntlet with a ruby, a turning armillary sphere", "license": "MIT (MephistoOS)", "build": "bundled"},
+    {"id": "skin-mephisto", "theme": "Mephisto-Inferno", "name": "Mephisto", "skin": "mephisto",
+     "about": "a shard of obsidian with running lava, a demon's claws, a horned eye", "license": "MIT (MephistoOS)", "build": "bundled"},
+    {"id": "skin-serp", "theme": "Mephisto-Serpantinum", "name": "Serpantinum", "skin": "serp",
+     "about": "a glass serpent in the wallpaper's colour; it chases its tail while you wait", "license": "MIT (MephistoOS)", "build": "bundled"},
+    {"id": "skin-mosaic", "theme": "Mephisto-Mosaic", "name": "Mosaic", "skin": "mosaic",
+     "about": "clean flat shapes with one tile in the wallpaper's colour", "license": "MIT (MephistoOS)", "build": "bundled"},
     {"id": "angelos", "theme": "angelOS-Pixel", "name": "MephistoOS Pixel",
      "about": "pixel-cursors in the MephistoOS colours (accent, edge, light)", "license": "GPL-3.0 (mikaeladev/pixel-cursors)",
      "build": "pixel", "palette": None},
@@ -289,14 +304,13 @@ def legacy_link(theme):
 # ---------- xcursor ----------
 def xcursor_bytes(images):
     """images: [(nominal, w, h, xhot, yhot, delay, rgba bytes)] -> .xcursor file"""
+    from PIL import Image, ImageChops
     toc, chunks = [], []
     pos = 16 + 12 * len(images)
     for nominal, w, h, xh, yh, delay, rgba in images:
-        px = bytearray()
-        for i in range(0, len(rgba), 4):
-            r, g, b, a = rgba[i:i + 4]
-            px += bytes((b * a // 255, g * a // 255, r * a // 255, a))    # premultiplied BGRA (LE ARGB)
-        chunk = struct.pack("<9I", 36, 0xFFFD0002, nominal, 1, w, h, xh, yh, delay) + bytes(px)
+        r, g, b, a = Image.frombytes("RGBA", (w, h), bytes(rgba)).split()
+        px = Image.merge("RGBA", [ImageChops.multiply(c, a) for c in (b, g, r)] + [a])    # premultiplied BGRA (LE ARGB)
+        chunk = struct.pack("<9I", 36, 0xFFFD0002, nominal, 1, w, h, xh, yh, delay) + px.tobytes()
         toc.append(struct.pack("<3I", 0xFFFD0002, nominal, pos))
         chunks.append(chunk)
         pos += len(chunk)
@@ -634,6 +648,111 @@ def build_pixel(entry, accent=None, edge=None, light=None):
         place(out, entry["theme"])
 
 
+# ---------- the themes' own (assets/cursors, baked by art/cursors) ----------
+SKIN_ALIASES = {
+    "default": "left_ptr arrow top_left_arrow right_ptr center_ptr left-arrow right-arrow up-arrow up_arrow sb_up_arrow x-cursor X_cursor wayland-cursor",
+    "pointer": "hand hand1 hand2 pointing_hand e29285e634086352946a0e7090d73106 9d800788f1b08800ae810202380a0822",
+    "text": "xterm ibeam",
+    "vertical-text": "",
+    "wait": "watch",
+    "progress": "left_ptr_watch half-busy progress-fallback 00000000000000020006000e7e9ffc3f 08e8e1c95fe2fc01f976f1e063a24ccd 3ecb610c1bf2410f44200f48c40d3599",
+    "grab": "openhand",
+    "grabbing": "closedhand dnd-none dnd-move 4498f0e0c1937ffe01fd06f973665830 9081237383d90e509aa00f00170e968f fcf21c00b30f7e3f83fe0dfd12e71cff",
+    "crosshair": "cell plus cross cross_reverse diamond_cross tcross dotbox target pencil color-picker",
+    "move": "all-scroll all-resize fleur size_all size-all",
+    "ew-resize": "col-resize e-resize w-resize left_side right_side h_double_arrow sb_h_double_arrow split_h size_hor size-hor "
+                 "028006030e0e7ebffc7f7070c0600140 14fef782d02440884392942c11205230",
+    "ns-resize": "row-resize n-resize s-resize top_side bottom_side v_double_arrow sb_v_double_arrow double_arrow split_v size_ver size-ver "
+                 "00008160000006810000408080010102 2870a09082c103050810ffdffffe0204",
+    "nwse-resize": "nw-resize se-resize top_left_corner bottom_right_corner ul_angle lr_angle bd_double_arrow size_fdiag size-fdiag c7088f0f3e6c8088236ef8e1e3e70000",
+    "nesw-resize": "ne-resize sw-resize top_right_corner bottom_left_corner ur_angle ll_angle fd_double_arrow size_bdiag size-bdiag fcf1c3c7cd4491d801f1e1c78f100000",
+    "not-allowed": "no-drop dnd-no-drop crossed_circle forbidden circle pirate 03b6e0fcb3499374a867c041f52298f0",
+    "help": "question_arrow whats_this left_ptr_help dnd-ask d9ce0ab605698f320427677b458ad60b 5c6cd98b3f3ebcb1f9c7f1c204630408",
+    "copy": "dnd-copy alias link dnd-link 1081e37283d90000800003c07f3ef6bf 6407b0e94181790501fd1e167b474872 b66166c04f8c3109214a4fbd64a50fc8 "
+            "3085a0e285430894940527032f8b26df 640fb0e74195791501fd1ed57b41487f a2a266d0498c3104214a47bd64ab0fc8",
+    "context-menu": "",
+    "zoom-in": "zoom_in",
+    "zoom-out": "zoom_out",
+}
+
+
+def bundled_index():
+    return json.loads((BUNDLED / "cursors.json").read_text())
+
+
+def bundled_mark(skin):
+    """Changes with the pictures and with what this file makes of them: an old copy is built again."""
+    h = hashlib.sha256(json.dumps([bundled_index()[skin], SKIN_ALIASES]).encode())
+    for f in sorted((BUNDLED / skin).glob("*.png")):
+        h.update(f.read_bytes())
+    return h.hexdigest()[:16]
+
+
+def installed_mark(theme):
+    """(mark, accent) of an installed set of ours"""
+    try:
+        text = (ICONS / theme / "index.theme").read_text()
+    except OSError:
+        return "", ""
+    got = dict(re.findall(r"(?m)^X-MephistoOS-(Build|Accent)=(.*)$", text))
+    return got.get("Build", ""), got.get("Accent", "")
+
+
+def visible_accent(accent):
+    """A wallpaper's colour may be nearly black: light enough here to be found on a dark window."""
+    rgb = hex_rgb(accent)[:3]
+    lum = (.299 * rgb[0] + .587 * rgb[1] + .114 * rgb[2]) / 255
+    k = max(0.0, (.45 - lum) / max(1e-6, 1 - lum))
+    return tuple(round(c + (255 - c) * k) for c in rgb)
+
+
+def tinted(base, tint, accent):
+    """The colour back into the places left for it: dark to the accent to white, by how light they are."""
+    from PIL import Image, ImageChops
+    light, share, _ = tint.split()
+    r, g, b, a = base.split()
+    out = []
+    for c, full in zip((r, g, b), accent):
+        ramp = [round(full * v / 158) if v < 158 else round(full + (255 - full) * (v - 158) / 97) for v in range(256)]
+        out.append(ImageChops.add(c, ImageChops.multiply(light.point(ramp), share)))
+    return Image.merge("RGBA", out + [a])
+
+
+def build_bundled(entry, accent=None, edge=None, light=None):
+    from PIL import Image
+    skin = entry["skin"]
+    spec = bundled_index()[skin]
+    accent = (accent or "#8fb8ff").lower()
+    cols, sheets = spec["columns"], {}
+    for size in spec["sizes"]:
+        im = Image.open(BUNDLED / skin / f"{size}.png").convert("RGBA")
+        if spec["tint"]:
+            im = tinted(im, Image.open(BUNDLED / skin / f"{size}-tint.png").convert("RGB"), visible_accent(accent))
+        sheets[size] = (im, 1)
+    if spec["double"]:      # pixel art: a pixel becomes four
+        sheets.update({size * 2: (sheets[size][0], 2) for size in spec["sizes"] if size > 24})
+    with tempfile.TemporaryDirectory(prefix="mephisto-cursor-") as tmp:
+        out = Path(tmp) / "theme"
+        (out / "cursors").mkdir(parents=True)
+        for name, cur in spec["cursors"].items():
+            images = []
+            for nominal, (im, times) in sorted(sheets.items()):
+                w = im.width // cols
+                hot = [min(w * times - 1, int(h * nominal / 24)) for h in cur["hot"]]
+                for i in range(cur["at"], cur["at"] + cur["frames"]):
+                    x, y = i % cols * w, i // cols * w
+                    f = im.crop((x, y, x + w, y + w))
+                    if times > 1:
+                        f = f.resize((w * times, w * times), Image.NEAREST)
+                    images.append((nominal, f.width, f.height, *hot, cur["ms"], f.tobytes()))
+            (out / "cursors" / name).write_bytes(xcursor_bytes(images))
+            for alias in SKIN_ALIASES[name].split():
+                (out / "cursors" / alias).symlink_to(name)
+        (out / "index.theme").write_text(f"[Icon Theme]\nName=MephistoOS {entry['name']}\nComment={entry['about']}\n"
+                                         f"X-MephistoOS-Build={bundled_mark(skin)}\n" + (f"X-MephistoOS-Accent={accent}\n" if spec["tint"] else ""))
+        place(out, entry["theme"])
+
+
 # ---------- the circles' own (story/circles.json → cursor) ----------
 def circle_entries():
     """A theme for every circle that describes one, and its two mood variations (hidden
@@ -821,20 +940,23 @@ def preview(theme):
     root = theme_dir(theme)
     if not root:
         raise Fail("theme not installed: " + theme)
+    own = next((e for e in CATALOG if e["theme"] == theme and e.get("skin")), None)
     names = [("left_ptr", "default"), ("hand2", "pointer"), ("xterm", "text"), ("watch", "wait"), ("grabbing", "closedhand"), ("not-allowed", "crossed_circle")]
+    if own:
+        names.insert(4, ("move",))
     tiles = []
     for pair in names:
         f = next((root / "cursors" / n for n in pair if (root / "cursors" / n).exists()), None)
         if not f:
             continue
         try:
-            w, h, rgba = xcursor_first_image(f.resolve())
+            w, h, rgba = xcursor_first_image(f.resolve(), 36 if own else 32)
         except (Fail, OSError, struct.error):
             continue
         tiles.append(Image.frombytes("RGBA", (w, h), rgba))
     if not tiles:
         raise Fail("no previewable cursors")
-    cell = 40
+    cell = 48 if own else 40
     strip = Image.new("RGBA", (cell * len(tiles), cell), (0, 0, 0, 0))
     for i, t in enumerate(tiles):
         t.thumbnail((cell, cell), Image.NEAREST)
@@ -1035,6 +1157,7 @@ def status():
 
 def listing():
     dirs = theme_dirs()
+    own = bundled_index()
     items = []
     for e in catalog():
         item = {k: e[k] for k in ("id", "theme", "name", "about", "license")}
@@ -1042,6 +1165,11 @@ def listing():
         item["circle"] = e.get("circle", "")
         item["hidden"] = bool(e.get("hidden"))
         item["installed"] = e["theme"] in dirs
+        item["skin"] = e.get("skin", "")
+        if item["skin"]:
+            item["tint"] = own[item["skin"]]["tint"]
+            mark, item["accent"] = installed_mark(e["theme"])
+            item["stale"] = item["installed"] and mark != bundled_mark(item["skin"])
         prev = CACHE / f"{e['theme']}.png"
         item["preview"] = str(prev) if prev.exists() else ""
         items.append(item)
@@ -1065,6 +1193,8 @@ def main():
                 raise Fail("colours must be #rrggbb")
             if entry.get("build") == "pixel":
                 build_pixel(entry, **opts)
+            elif entry.get("build") == "bundled":
+                build_bundled(entry, **opts)
             else:
                 install_archive(entry)
             try:

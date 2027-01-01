@@ -110,11 +110,12 @@
           "ru": "Шрифты и курсор",
           "en": "Fonts & cursor",
           "icon": "cursor",
-          "hintRu": "шрифты интерфейса и пиксельные курсоры",
-          "hintEn": "interface fonts and pixel cursors",
+          "hintRu": "шрифты интерфейса и свой курсор у каждой темы",
+          "hintEn": "interface fonts and a cursor for every theme",
           "blocks": [
             "fonts/presets",
             "fonts/interface",
+            "cursor/skin-sets",
             "cursor/pixel-themes",
             "cursor/size-compatibility"
           ],

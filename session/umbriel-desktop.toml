@@ -384,7 +384,7 @@ follows_mouse = "sloppy"
 QT_QPA_PLATFORMTHEME = "qt6ct"
 
 [input.cursor]
-theme = "Mephisto-Pixel"
+theme = "Mephisto-Classic"
 size = 36
 hardware_cursor = true
 

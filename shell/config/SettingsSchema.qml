@@ -555,7 +555,9 @@ JsonAdapter {
     }
 
     property JsonObject cursor: JsonObject {
-        property string theme: ""           // "" = leave the system cursor alone
+        property bool bySkin: true          // every theme of the shell has its own set and the cursor changes with it; a set picked by hand turns this off
+        property bool bySkinSettled: false  // asked once: a cursor somebody had chosen before the sets existed stays (services/Cursors)
+        property string theme: ""           // picked by hand; "" = leave the system cursor alone
         property int size: 24
         property bool flatpak: true         // also hand the theme to Flatpak apps
         property bool shake: true           // shake the mouse to find the pointer: it grows for a moment (macOS)

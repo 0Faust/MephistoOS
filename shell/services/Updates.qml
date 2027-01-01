@@ -461,8 +461,8 @@ Singleton {
                 WorkspaceAnim.reapply();
                 if (Cursors.hellOn)
                     Cursors.put(Cursors.hellTheme, Config.cursor.size);
-                else if (Config.cursor.theme)
-                    Cursors.apply(Config.cursor.theme, Config.cursor.size);
+                else if (Cursors.pick)
+                    Cursors.put(Cursors.heavenTheme, Config.cursor.size);
                 // also after a "nothing new" run while an earlier update still waits
                 if (root.needsRestart)
                     root.askRestart = true;
