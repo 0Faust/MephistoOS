@@ -399,6 +399,31 @@ Item {
                                     pixelSize: root.labelPx
                                 }
                             }
+                            // the clock speed: between the name and the load, where the plot can't cover
+                            // it; without its unit when the line is full
+                            PxText {
+                                readonly property real room: cardVal.x - cardTitle.width - Theme.u * 4
+                                readonly property string ghz: root.cpuFreqGhz.toFixed(1)
+                                visible: !miniCard.isGpu && root.cpuFreqGhz > 0 && room >= shortGhz.width
+                                x: cardTitle.width + Theme.u * 2 + Math.round((room - width) / 2)
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: room >= longGhz.width + Theme.u * 2 ? longGhz.text : ghz
+                                color: Theme.textDim
+                                font {
+                                    family: root.labelFont
+                                    pixelSize: root.labelPx
+                                }
+                                TextMetrics {
+                                    id: longGhz
+                                    text: root.cpuFreqGhz.toFixed(1) + " " + I18n.t("ГГц", "GHz")
+                                    font: parent.font
+                                }
+                                TextMetrics {
+                                    id: shortGhz
+                                    text: root.cpuFreqGhz.toFixed(1)
+                                    font: parent.font
+                                }
+                            }
                             PxText {
                                 id: cardVal
                                 anchors.right: parent.right
@@ -447,16 +472,6 @@ Item {
                                 }
                             }
 
-                            // the clock speed: in the plot's corner, next to the load there was no room for it
-                            PxText {
-                                visible: !miniCard.isGpu && root.cpuFreqGhz > 0
-                                text: root.cpuFreqGhz.toFixed(1) + " " + I18n.t("ГГц", "GHz")
-                                color: Qt.alpha(Theme.textDim, 0.7)
-                                font {
-                                    family: root.labelFont
-                                    pixelSize: root.labelPx
-                                }
-                            }
                             Repeater {
                                 model: sparkPlot.ptCount
                                 Item {
@@ -467,7 +482,8 @@ Item {
                                     readonly property int h: Math.max(Theme.u, Math.round(v / sparkPlot.peak * (sparkPlot.height - Theme.u) / Theme.u) * Theme.u)
                                     x: Math.max(0, Math.round(sparkPlot.width - (sparkPlot.ptCount - index) * sparkPlot.colW))
                                     y: sparkPlot.height - h
-                                    width: Math.min(sparkPlot.width - x, Math.max(Theme.u, Math.ceil(sparkPlot.colW)))
+                                    // up to where the next one begins: an overlap would show as a lighter line
+                                    width: Math.max(1, Math.round(sparkPlot.width - (sparkPlot.ptCount - index - 1) * sparkPlot.colW) - x)
                                     height: h
 
                                     Rectangle {

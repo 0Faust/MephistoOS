@@ -282,7 +282,7 @@ def room():
     tube([(kbx + .05, kby + .08, .012), (kbx + .05, .12, .006), (kbx + .1, .2, .006)], .0035, GREY2)
     box(.77, -.09, 0, .2, .175, .005, mat("pad", "#4a3f72", .9), 0, bv=.002, rz=-.05)
     ball(.77, -.085, .012, .032, BEIGE, 0, (1, 1.5, .62)); box(.77, -.118, .022, .003, .04, .006, GREY, 0, bv=0)
-    tube([(.77, -.04, .012), (.80, .04, .006), (.74, .12, .006), (.66, .18, .006)], .003, GREY2)
+    tube([(.77, -.045, .016), (.775, -.005, .007), (.79, .06, .006), (.725, .15, .006), (.715, .28, .006), (.70, .42, .006), (.60, .56, .006), (.50, .62, .006)], .0034, GREY2)
 
     # ----- mug on a coaster -----
     mx_, my = -.42, .02
@@ -394,9 +394,10 @@ def room():
 
 CURT = mat("curt", "#4877a3", .9, trans=.4); BAND = mat("curtband", "#3a648d", .9, trans=.3)
 OX, W0, W1, NP = 1.07, .25, 1.074, 8          # the outer edge, a panel's width gathered and drawn, its pleats
-# what a frame is: how tight the tie-back is, how wide the panel
-FRAMES = [(1, W0), (.72, W0), (.42, W0), (.16, W0)] + [(0, W0 * (W1 / W0) ** (i / 7)) for i in range(8)]
-def curtain(fr):
+# what a frame is: how tight the tie-back is, how wide the panel. Between two frames the shader blends
+FRAMES = [(1, W0), (.5, W0)] + [(0, W0 * (W1 / W0) ** (i / 11)) for i in range(12)]
+NT = 12                                    # the tie-back's own frames: round the cloth .. hanging on its hook
+def curtain(fr, strap=False):
     tie, wd = fr; top, hem = 1.157, .2675; vt = (top - TIE_Z) / (top - hem); deep = .026 * (1 - (wd - W0) / (W1 - W0)) + .013
     for s in (-1, 1):
         nu, nv = 192, 60; vs = []; fs = []
@@ -428,53 +429,106 @@ def curtain(fr):
         pts = [[a_ + (b_ - a_) * g for a_, b_ in zip(p_, q_)] for p_, q_ in zip(tied, free)]
         # on its way it passes before the cloth, not through it
         pts = [(s * x, y - (.07 * math.sin(math.pi * g) if 0 < i < 7 else 0), z) for i, (x, y, z) in enumerate(pts)]
-        tube(pts, .0105 - .003 * g, MUST, "curtain")
+        q = tube(pts, .0105 - .003 * g, MUST, "curtain")
+        # the cloth and the tie-back are two pictures: each is drawn without the other, in its shade
+        if not strap: q.visible_camera = False
+    if strap:
+        for o in sc.objects:
+            if o.pass_index == ID["curtain"] and o.data.materials and o.data.materials[0] is not MUST: o.is_holdout = True
 
-FUR, FUR2, BELLY = mat("fur", "#85709c", .95, spec=.1), mat("fur2", "#55436c", .95, spec=.1), mat("belly", "#d9c6d6", .95, spec=.1)
+FURM = bpy.data.materials.new("fur"); FURM.use_nodes = True
+_a = FURM.node_tree.nodes.new("ShaderNodeVertexColor"); _a.layer_name = "fur"; _b = FURM.node_tree.nodes["Principled BSDF"]
+FURM.node_tree.links.new(_a.outputs[0], _b.inputs["Base Color"]); _b.inputs["Roughness"].default_value = .9; _b.inputs["Specular IOR Level"].default_value = .12
+GING, DARK, CREAM_, EAR = "#dd9350", "#a85a2c", "#f6e6cb", "#d98a86"
+FACE = {}                                  # where the middle of the face is in the picture (bake.py draws the features)
 def cat(pose):
-    X, Y, Z = -.25, .865, .262
-    br = {"s0": 0.0, "s1": .5, "s2": 1.0}.get(pose, .3); awake = pose[0] == "a"
-    def e(x, y, z, r, s, m=FUR, rot=(0, 0, 0)):
-        return ball(X + x, Y + y, Z + z, r, m, "cat", s, rot)
-    def merge(ob, m, it=10):
+    """a ginger one. s0-s2 asleep, breathing; s3 an ear twitches; w the head up, drowsy; a0-a2 sits, the tail swings; ab the eyes shut"""
+    X, Y, Z = -.235, .892, .262
+    br = {"s1": .5, "s2": 1.0}.get(pose, 0.0); lying = pose[0] in "sw"
+    def el(x, y, z, a, b, c, rot=(0, 0, 0)): return ball(x, y, z, 1, None, "cat", (a, b, c), rot)
+    def fur(ob, colour, it=8, vox=.004):
+        """one skin over the lumps, and its pattern"""
         bpy.ops.object.select_all(action="DESELECT")
         for q in ob: q.select_set(True)
-        bpy.context.view_layer.objects.active = ob[0]; bpy.ops.object.join(); b = bpy.context.object
+        bpy.context.view_layer.objects.active = ob[0]
+        bpy.ops.object.convert(target="MESH"); bpy.ops.object.join() if len(ob) > 1 else None; b = bpy.context.object
         bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-        r = b.modifiers.new("r", "REMESH"); r.mode = "VOXEL"; r.voxel_size = .005; r.use_smooth_shade = True
-        sm = b.modifiers.new("s", "SMOOTH"); sm.iterations = it; sm.factor = .6
-        return put(b, m, "cat")
-    g = 1 + .035 * br
-    if awake:
-        # sitting up, the tail hanging round its paws
-        merge([e(.03, .0, .075, .088, (1.05, .8, .86)), e(.0, -.005, .135, .066, (.95, .8, 1.15)), e(-.015, -.01, .19, .046, (1, .8, 1.1)), e(.07, -.01, .05, .062, (1, .9, .8))], FUR, 16)
-        e(-.022, -.05, .135, .04, (.85, .45, 1.55), BELLY)
-        for dx in (-.045, .0): e(dx, -.05, .045, .019, (.95, 1, 2.3), FUR); e(dx, -.066, .014, .02, (1.05, 1.15, .65), BELLY)
-        for z_, w_ in ((.1, .92), (.13, .84), (.07, .9)): e(.075, -.018, z_ - .012, .034, (.95, 1.15, .17), FUR2, (0, .5, 0))
-        hx, hy, hz = -.022, -.035, .255
+        r = b.modifiers.new("r", "REMESH"); r.mode = "VOXEL"; r.voxel_size = vox; r.use_smooth_shade = True
+        m = b.modifiers.new("s", "SMOOTH"); m.iterations = it; m.factor = .6
+        bpy.ops.object.convert(target="MESH"); b = bpy.context.object; me = b.data
+        at = me.color_attributes.new("fur", "FLOAT_COLOR", "POINT")
+        for i, v in enumerate(me.vertices): at.data[i].color = srgb(colour(v.co.x, v.co.y, v.co.z))
+        b.location = (X, Y, Z); return put(b, FURM, "cat")
+    def band(q, w): return abs((q % 1) - .5) < w / 2
+    def tail(pts, r=.0165, tip=.03):
+        # thick at the root, rings of dark fur, a pale tip
+        from mathutils.geometry import interpolate_bezier
+        P = [Vector(p) for p in pts]; path = []
+        for i in range(len(P) - 1):
+            a, b = P[i], P[i + 1]; ta = (P[i + 1] - P[max(0, i - 1)]) / 6; tb = (P[min(len(P) - 1, i + 2)] - P[i]) / 6
+            path += interpolate_bezier(a, a + ta, b - tb, b, 14)[:-1]
+        path.append(P[-1]); n = len(path); L = [0]
+        for a, b in zip(path, path[1:]): L.append(L[-1] + (b - a).length)
+        o = [el(*p, *(3 * [r * (1.08 - .3 * (k / n))])) for k, p in enumerate(path) if k % 3 == 0 or k == n - 1]
+        def col(x, y, z):
+            k = min(range(n), key=lambda i: (path[i] - Vector((x, y, z))).length_squared); l = L[k]
+            return CREAM_ if L[-1] - l < tip else DARK if band(l / .042, .42) else GING
+        fur(o, col, 4)
+    def head(hx, hy, hz, roll=0.0, ear=0.0, eyes="shut"):
+        import mathutils
+        M = mathutils.Matrix.Translation((hx, hy, hz)) @ mathutils.Matrix.Rotation(roll, 4, "Y") @ mathutils.Matrix.Scale(1.2, 4); I = M.inverted()
+        def at(x, y, z): return tuple(M @ Vector((x, y, z)))
+        K = 1.2; rot = (0, roll, 0); o = [el(*at(0, 0, 0), .060 * K, .050 * K, .0535 * K, rot)]
+        for s in (-1, 1):
+            o.append(el(*at(s * .026, -.012, -.016), .035 * K, .032 * K, .028 * K, rot)); o.append(el(*at(s * .011, -.040, -.018), .0155 * K, .014 * K, .012 * K, rot))
+            tw = ear if s > 0 else 0
+            # an ear: a flat cone, its tip a little outwards
+            bpy.ops.mesh.primitive_cone_add(vertices=20, radius1=.0285 * K, radius2=.005 * K, depth=.05 * K, location=at(s * (.035 + tw * .006), .004, .050 - tw * .008), rotation=(-.1, roll + s * (.34 + tw * .5), 0))
+            c = bpy.context.object; c.scale = (1, .52, 1); o.append(c)
+        o.append(el(*at(0, -.02, -.034), .024 * K, .02 * K, .016 * K, rot))
+        def col(x, y, z):
+            q = I @ Vector((x, y, z)); ax = abs(q.x)
+            if q.z > .030 and q.y < .004:
+                e = (ax - .0375) / .0135, (q.z - .046) / .021
+                if abs(e[0]) + max(0, e[1]) < .9 and q.z > .037: return EAR
+            if (ax / .027) ** 2 + ((q.z + .022) / .0165) ** 2 < 1 and q.y < 0: return CREAM_
+            if ax < .0045 and -.008 < q.z < .012: return GING
+            if q.z > .016 and ax < .024 and band(ax / .0165 + .5, .50): return DARK           # the M
+            if ax > .036 and -.022 < q.z < .016 and band((q.z + .003 - ax * .25) / .0175, .38): return DARK
+            return GING
+        fur(o, col, 4, .0034)
+        p = M @ Vector((0, -.05, -.003)); d = D + Y + p.y
+        FACE[pose] = (W / 2 + F * (X + p.x) / d, CY + F * (CH - Z - p.z) / d, roll, eyes)
+    if lying:
+        g = 1 + .05 * br; up = pose == "w"
+        # curled on its side: the back an arc, the haunch before it, the nose by the paws
+        def col(x, y, z):
+            h = math.hypot(x - .135, (z - .055) * 1.05)
+            if y < -.02 and h < .072: return DARK if .030 < h < .041 and z > .062 or h > .060 and z > .050 else GING
+            if y < -.045 and z < .052 + .2 * max(0, .04 - x): return CREAM_
+            k = (x + .32 * (z - .07) + .006 * math.sin(z * 90)) / .0385
+            return DARK if band(k, .40 - max(0, .085 - z) * 3.5) and z > .052 else GING
+        fur([el(.055, .004, .072 * g, .140, .078, .074 * g), el(.132, -.026, .058, .072, .056, .062), el(-.035, -.01, .062 * g, .070, .064, .060 * g), el(.0, -.03, .035, .09, .05, .035)], col, 12)
+        for x, r in ((-.128, .1), (-.078, -.1)): fur([el(x, -.088, .0155, .0235, .026, .0155), el(x + .03, -.07, .018, .035, .02, .017)], lambda x, y, z: CREAM_, 4)
+        tail([(.185, .012, .03), (.215, -.035, .024), (.17, -.082, .0185), (.10, -.098, .0175), (.03, -.100, .0175), (-.03, -.096, .0195)])
+        if up: fur([el(-.05, -.02, .085, .062, .052, .062), el(-.065, -.03, .05, .055, .05, .045)], lambda x, y, z: CREAM_ if y < -.045 else GING, 4); head(-.078, -.045, .150, -.06, 0, "drowsy")
+        else: head(-.100, -.062, .073 + .0025 * br, -.10, 1.0 if pose == "s3" else 0, "shut")
     else:
-        # a loaf, the nose on its paws
-        merge([e(.05, 0, .068 * g, .088, (1.28, .78, .76 * g)), e(-.03, 0, .06, .07, (1.2, .82, .84)), e(.12, .0, .058 * g, .066, (1, .86, .86 * g))], FUR, 18)
-        for x in (.02, .065, .11, .15): e(x, -.012, .085 * g - (x - .06) ** 2 * 3.2, .058, (.14, 1.0, .9), FUR2, (0, .2 + (x - .06) * 3, 0))
-        for dx in (-.125, -.075): e(dx, -.066, .014, .02, (1.3, 1.1, .68), BELLY)
-        hx, hy, hz = -.098, -.032, .07 + .002 * br
-    R = .064
-    merge([e(hx, hy, hz, R, (1.1, .9, .88)), e(hx - .026, hy - .012, hz - .016, .03, (1, 1, .8)), e(hx + .026, hy - .012, hz - .016, .03, (1, 1, .8))], FUR, 5)
-    for s in (-1, 1):
-        cyl(X + hx + s * .041, Y + hy, Z + hz + .032, .027, .052, FUR, "cat", r2=.003, seg=14, rot=(0, s * .3, 0)); cyl(X + hx + s * .041, Y + hy - .012, Z + hz + .034, .0155, .036, PINK, "cat", r2=.002, seg=10, rot=(.1, s * .3, 0))
-        e(hx + s * .012, hy - .05, hz - .021, .0185, (1, .7, .72), BELLY)
-    e(hx, hy - .064, hz - .012, .0066, (1.2, .6, .8), PINK)
-    for dx in (-.016, 0, .016): e(hx + dx, hy - .028, hz + .042, .014, (.28, 1.1, 1), FUR2)
-    for s in (-1, 1):
-        ex, ez = hx + s * .0285, hz + .006
-        if awake and pose != "a1":
-            e(ex, hy - .051, ez, .0158, (1, .5, 1.0), mat("eye", "#d8e86a", .3, emit="#d8e86a", strength=.3)); e(ex, hy - .0585, ez, .0078, (.72, .5, 1.5), BLACK)
-        else:
-            tube([(X + ex - .0145, Y + hy - .0585, Z + ez + .002), (X + ex, Y + hy - .061, Z + ez - .006), (X + ex + .0145, Y + hy - .0585, Z + ez + .002)], .003, BLACK, "cat", smooth=False)
-    if awake:
-        k = {"a0": 0, "a1": .0, "a2": 1}[pose]
-        tube([(X + .12, Y - .01, Z + .03), (X + .19, Y - .05, Z + .018), (X + .235, Y - .07, Z + .02 + .02 * k), (X + .255, Y - .07, Z + .035 + .06 * k)], .0145, FUR2, "cat")
-    else: tube([(X + .18, Y - .01, Z + .03), (X + .215, Y - .05, Z + .018), (X + .12, Y - .088, Z + .016), (X + .0, Y - .092, Z + .018)], .0155, FUR2, "cat"); e(.002, -.092, .018, .0155, (1.3, 1, 1), FUR2)
+        sw = {"a0": 0, "ab": 0, "a1": 1, "a2": 2}[pose]
+        def col(x, y, z):
+            if y < -.018 and ((x + .004) / .030) ** 2 + ((z - .145) / .062) ** 2 < 1: return CREAM_
+            if z > .05 and band((z + .35 * abs(x) + .004 * math.sin(x * 120)) / .034, .36) and abs(x + .004) > .028: return DARK
+            h = math.hypot(abs(x) - .058, z - .045)
+            return DARK if .036 < h < .047 and z > .05 and abs(x) > .05 else GING
+        fur([el(0, .012, .058, .088, .070, .060), el(-.002, .004, .12, .058, .052, .085), el(-.004, -.012, .165, .044, .040, .05),
+             el(-.056, -.02, .042, .036, .052, .044), el(.056, -.02, .042, .036, .052, .044)], col, 10)
+        for x in (-.024, .018):
+            fur([el(x, -.052, .05 + .016 * k, .0155, .0165, .02) for k in range(-2, 4)] + [el(x, -.064, .014, .020, .024, .0145)], lambda x, y, z: CREAM_ if z < .04 else DARK if band((z - .01) / .026, .3) else GING, 4)
+        for s in (-1, 1): fur([el(s * .060, -.062, .0125, .024, .026, .0135)], lambda x, y, z: CREAM_, 2)
+        tail([[(.075, .02, .022), (.125, .0, .017), (.172, -.03, .019), (.205, -.035, .045), (.213, -.03, .078)], [(.075, .02, .022), (.125, .0, .017), (.175, -.03, .022), (.198, -.035, .056), (.186, -.03, .088)],
+              [(.075, .02, .022), (.125, .0, .017), (.170, -.03, .017), (.212, -.04, .030), (.240, -.036, .054)]][sw], tip=.024)
+        head(-.005, -.038, .240, 0, 0, "shut" if pose == "ab" else "open")
+CATS = ("s0", "s1", "s2", "s3", "w", "a0", "ab", "a1", "a2")
 
 def hold(objs):
     for o in objs: o.is_holdout = True
@@ -522,8 +576,11 @@ else:
             for o in keep:
                 if o.type not in ("MESH", "CURVE"): continue
                 # the curtains are drawn whole: what stands before them is laid over them in the picture
-                if WHAT == "curtain" and o not in ROD: o.visible_camera = False
+                if WHAT in ("curtain", "tie") and o not in ROD: o.visible_camera = False
                 else: o.is_holdout = True
             shoot(n_); wipe(keep)
     if WHAT == "curtain": solo(curtain, [("curt%d" % i, f) for i, f in enumerate(FRAMES) if ONLY is None or i in ONLY])
-    if WHAT == "cat": solo(cat, [("cat_" + q, q) for q in ("s0", "s1", "s2", "a0", "a1", "a2")])
+    if WHAT == "tie": solo(lambda t: curtain((t, W0), True), [("tie%d" % i, 1 - i / (NT - 1)) for i in range(NT) if ONLY is None or i in ONLY])
+    if WHAT == "cat":
+        solo(cat, [("cat_" + q, q) for i, q in enumerate(CATS) if ONLY is None or i in ONLY])
+        import json; f = os.path.join(OUT, "cat.json"); was = json.load(open(f)) if os.path.exists(f) else {}; json.dump({**was, **FACE}, open(f, "w"))

@@ -15,7 +15,7 @@ Item {
 
     required property string screenName
     property var levels: []                  // the music's 16 bands (MusicSpectrum, from WallpaperView)
-    readonly property bool ready: room.status === Image.Ready && curtain.status === Image.Ready && cat.status === Image.Ready && city.status === Image.Ready && sky.status === Image.Ready
+    readonly property bool ready: room.status === Image.Ready && curtain.status === Image.Ready && cat.status === Image.Ready && city.status === Image.Ready && sky.status === Image.Ready && ties.status === Image.Ready
     readonly property bool awake: visible && ready && !Motion.still && !Power.eco && !Shell.stillScreen(screenName) && !Shell.desktopCovered(screenName)
     readonly property bool hearsMusic: awake && Lyrics.playing
     readonly property var cfg: Config.wallpaper
@@ -110,21 +110,60 @@ Item {
 
     // ---- the curtains: drawn by hand and for the time of a focus ----
     readonly property bool shut: Timers.focusActive || cfg.classicRoomBlinds
-    property real curtain_: shut ? 1 : 0
-    Behavior on curtain_ {
-        NumberAnimation {
-            duration: Motion.ms(1700)
+    // The cloth is moved here every frame, not by an animation: a tie-back is let go (phase 0 … 0.24), then
+    // the panel runs along the rod; its hem is a weight on a spring behind it and swings out at the end.
+    // A frame that comes late makes the move longer, never a jump
+    property real phase: 0
+    property real run: 0                     // how far the panels are drawn
+    property real hem: 0                     // the same for their lower edge
+    property real hemSpeed: 0
+    readonly property bool drawing: mover.running
+    readonly property real curtain_: run
+    // (also while the room is asleep to save power: a click on them is answered all the same)
+    readonly property bool watched: visible && ready && !Motion.still && !Shell.desktopCovered(screenName)
+    onWatchedChanged: if (!watched && mover.running) {
+        mover.stop();
+        settle();
+    }
+    onShutChanged: if (!watched) {
+        mover.stop();
+        settle();
+    } else
+        mover.start()
+    function settle() {
+        phase = run = hem = shut ? 1 : 0;
+        hemSpeed = 0;
+    }
+    function ease(t) {
+        t = Math.max(0, Math.min(1, t));
+        return t * t * t * (t * (t * 6 - 15) + 10);
+    }
+    FrameAnimation {
+        id: mover
+        onTriggered: {
+            const dt = Math.min(frameTime, 0.024), to = root.shut ? 1 : 0;
+            root.phase = to ? Math.min(1, root.phase + dt / 1.7) : Math.max(0, root.phase - dt / 1.7);
+            root.run = root.ease((root.phase - 0.14) / 0.86);
+            root.hemSpeed += ((root.run - root.hem) * 150 - root.hemSpeed * 11) * dt;
+            root.hem += root.hemSpeed * dt;
+            if (root.phase === to && Math.abs(root.hem - to) < 0.0015 && Math.abs(root.hemSpeed) < 0.01) {
+                root.settle();
+                stop();
+            }
         }
     }
-    // first the tie-back is let go (frames 0 … 4), then the cloth runs along the rod (4 … 11): of the
-    // frames the nearest in width, stretched to the width wanted. W0, W1: as in studio.py
-    readonly property var drape: {
-        const untie = 0.26, grow = 1.074 / 0.25;
-        if (curtain_ < untie)
-            return { "frame": Math.round(curtain_ / untie * 4), "warp": 1, "shut": 0 };
-        const s = (curtain_ - untie) / (1 - untie), e = s * s * s * (s * (s * 6 - 15) + 10), width = 1 + (grow - 1) * e;
-        const i = Math.round(Math.log(width) / Math.log(grow) * 7), drawn = Math.pow(grow, i / 7);
-        return { "frame": 4 + i, "warp": e <= 0 || e >= 1 ? 1 : drawn / width, "shut": e };
+    onAwakeChanged: if (awake) {
+        now = new Date();
+        screens.all();
+    }
+    // the drawn frames (studio.py): 0 tied, 2 let go, … 13 drawn, each 1.14 times as wide as the one before
+    readonly property real untied: ease(phase / 0.24)
+    readonly property real drape: {
+        if (run <= 0)
+            return untied * 2;
+        const grow = 1.074 / 0.25, width = 1 + (grow - 1) * run, i = Math.min(10, Math.floor(Math.log(width) / Math.log(grow) * 11 + 1e-6));
+        const a = Math.pow(grow, i / 11), b = Math.pow(grow, (i + 1) / 11);
+        return run >= 1 ? 13 : 2 + i + Math.max(0, Math.min(1, (width - a) / (b - a))) - (1 - untied) * 2;
     }
 
     // ---- the lamp (2, 1, 0; by itself it is lit when it gets dark) and the neon sign ----
@@ -172,10 +211,14 @@ Item {
     property bool catUp: false
     property int catStep: 0
     property real love: 0
-    readonly property int catFrame: catUp ? [3, 3, 3, 5, 5, 3, 4, 3][catStep % 8] : [0, 1, 2, 1][catStep % 4]
+    property bool drowsy: false              // about to lie down again
+    // 0-2 breathes in its sleep, 3 an ear twitches, 4 the head up, 5 sits, 6 its eyes shut, 7 8 the tail
+    readonly property int catFrame: !catUp ? (catStep % 19 === 13 ? 3 : [0, 1, 2, 1][catStep % 4]) : catStep === 0 || drowsy ? 4 : love > 0 && love < 1 ? 6 : [5, 7, 7, 5, 8, 8, 5, 6][(catStep - 1) % 8]
     function wake(ms) {
+        if (!catUp)
+            catStep = 0;
         catUp = true;
-        catStep = 0;
+        drowsy = false;
         nap.interval = ms;
         nap.restart();
     }
@@ -183,17 +226,24 @@ Item {
         id: nap
         onTriggered: {
             // not while someone is looking
-            if (root.hover === "cat")
+            if (root.hover === "cat") {
+                root.drowsy = false;
                 restart();
-            else
+            } else if (!root.drowsy) {
+                root.drowsy = true;
+                interval = 900;
+                restart();
+            } else {
                 root.catUp = false;
+                root.catStep = 0;
+            }
         }
     }
     Timer {
-        interval: root.catUp ? (root.catFrame === 4 ? 160 : 620) : 900
+        interval: [900, 900, 900, 170, 520, 560, 170, 560, 560][root.catFrame]
         running: root.awake
         repeat: true
-        onTriggered: root.catStep = (root.catStep + 1) % 8
+        onTriggered: root.catStep = root.catStep % 760 + 1
     }
     NumberAnimation {
         id: purr
@@ -295,10 +345,6 @@ Item {
             root.now = date;
             screens.draw("clock radio");
         }
-    }
-    onAwakeChanged: if (awake) {
-        now = new Date();
-        screens.all();
     }
 
     // ---- what the things do ----
@@ -426,6 +472,7 @@ Item {
     onLivelyChanged: count(lively)
     Component.onDestruction: count(false)
     Component.onCompleted: {
+        settle();
         Forecast.wanted = true;
         begun = true;
         count(lively);
@@ -461,6 +508,7 @@ Item {
     }
     Sheet { id: room; source: Qt.resolvedUrl("../assets/classic/studio_room.png") }
     Sheet { id: curtain; source: Qt.resolvedUrl("../assets/classic/studio_curtains.png") }
+    Sheet { id: ties; source: Qt.resolvedUrl("../assets/classic/studio_ties.png") }
     Sheet { id: cat; source: Qt.resolvedUrl("../assets/classic/studio_cat.png") }
     Sheet { id: city; source: Qt.resolvedUrl("../assets/classic/studio_city.png") }
     Sheet { id: sky; source: Qt.resolvedUrl("../assets/classic/studio_sky.png") }
@@ -504,6 +552,7 @@ Item {
         property var cityTex: city
         property var scrTex: glass
         property var skyTex: sky
+        property var tieTex: ties
         property real time: root.time
         property vector3d lSky: root.mixed(root.hour.sky, 1, root.overcast * 0.7).times(shade)
         property vector3d lSun: root.times(root.hour.sun, 1 - root.overcast * 0.94)
@@ -530,9 +579,12 @@ Item {
         property real cloud: root.cloud
         property real flash: root.flash
         property real bolt: root.bolt
-        property real curtFrame: root.drape.frame
-        property real curtWarp: root.drape.warp
-        property real curtShut: root.drape.shut
+        property real curtPos: Math.max(0, root.drape)
+        property real curtSway: root.drawing ? (root.hem - root.run) * 172 : 0
+        // while it moves the cloth is drawn between the pixels too, and comes to rest on them
+        property real curtSoft: !root.drawing ? 0 : Math.min(1, root.phase * 12, (1 - root.phase) * 12 + Math.abs(root.hem - root.run) * 60)
+        property real curtShut: root.run
+        property real tieFrame: Math.round(root.untied * 11)
         property real catFrame: root.catFrame
         property real love: root.love
         property real hover: root.ids[root.hover] || 0

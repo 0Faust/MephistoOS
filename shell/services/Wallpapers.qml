@@ -234,8 +234,8 @@ Singleton {
     readonly property bool classicRoomActive: Config.ready && Config.wallpaper.classicRoom && !hellOn && !Config.mephistoSkin && !Config.relicSkin && !Config.serpSkin && !Config.mosaicSkin
     function classicRoomImage() {
         const dir = Quickshell.shellDir + "/assets/classic/studio_still_";
-        if (Config.wallpaper.classicRoomBlinds || Timers.focusActive)
-            return dir + "closed.png";
+        // (the curtains don't count: a new picture is a new palette, and the whole shell would be
+        // painted over while they move)
         const h = new Date().getHours(), mode = Config.wallpaper.classicRoomTime;
         if (mode === "day" || mode === "night")
             return dir + mode + ".png";

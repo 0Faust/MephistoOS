@@ -5,8 +5,11 @@
 //   roomTex   4x3 tiles of 640x360: sky sun set fill / lamp crt pvm neon / air fairy map —
 //             (map: R the thing * 12, G outline + lit edge, B 100 = a screen's glass, 200 = outside,
 //             + 25 = it stands before the curtains)
-//   curtTex   12 frames down (0 tied back … 4 let go … 11 drawn), 6 lights across: sky sun set fill lamp rest
-//   catTex    6 frames down (asleep 3, awake 3), the 10 lights across
+//   curtTex   14 frames down (0 tied back, 2 let go … 13 drawn), 6 lights across: sky sun set fill lamp rest,
+//             each the left panel and the right one (mirrored), every row of them pulled out to 228 columns;
+//             the last two columns say how wide that row really is
+//   tieTex    the tie-backs: 12 frames down (round the cloth … on the hook), the same lights across
+//   catTex    9 frames down (asleep 4, drowsy, awake 4), the 10 lights across
 //   cityTex   far, mid, near across; their colours above, their lights below
 //             (R: when it comes on, G: its colour, B: what it does)
 //   skyTex    clouds: small far ones, heaps, a grey day's deck (R the tone, G when it comes, A its shape)
@@ -21,7 +24,7 @@ layout(std140, binding = 0) uniform buf {
     vec3 skyTop; vec3 skyMid; vec3 skyLow; vec3 cityAmb; vec3 cityDir;
     float stars; float windowsOn; float moon; float sunUp;
     float rain; float snow; float fog; float cloud; float flash; float bolt;
-    float curtFrame; float curtWarp; float curtShut; float catFrame; float love;
+    float curtPos; float curtSway; float curtSoft; float curtShut; float tieFrame; float catFrame; float love;
     float hover; float steam; float notes; float calm;
 };
 layout(binding = 1) uniform sampler2D roomTex;
@@ -30,6 +33,7 @@ layout(binding = 3) uniform sampler2D catTex;
 layout(binding = 4) uniform sampler2D cityTex;
 layout(binding = 5) uniform sampler2D scrTex;
 layout(binding = 6) uniform sampler2D skyTex;
+layout(binding = 7) uniform sampler2D tieTex;
 
 const vec2 R = vec2(640.0, 360.0);
 float h12(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
@@ -185,15 +189,41 @@ float bayer(vec2 p) { // 4x4
     float x = a.x + a.y * 2.0 - 4.0 * a.x * a.y + a.y, y = b.x + b.y * 2.0 - 4.0 * b.x * b.y + b.y;
     return (x * 4.0 + y + 0.5) / 16.0 - 0.5;
 }
-// between two frames the cloth is stretched from its outer edge, so it moves by pixels and not by frames
-vec4 curt(vec2 p, float i) {
-    if (curtWarp != 1.0) {
-        float from = p.x; p.x = from < 228.0 ? floor(5.5 + (from - 5.0) * curtWarp) : floor(450.5 - (450.0 - from) * curtWarp);
-        if ((p.x < 228.0) != (from < 228.0)) return vec4(0.0);          // past this half's edge: the gap
-    }
-    return texture(curtTex, (vec2(p.x + i * 460.0, p.y + curtFrame * 208.0) + 0.5) / vec2(2760.0, 2496.0));
+// the curtains. A row's width is mixed between two frames (and its hem lags behind, curtSway), its cloth
+// is blended between them fold on fold: nothing in it moves by steps. At rest all is taken as it was drawn
+const vec2 CT = vec2(2738.0, 2912.0);
+float wideAt(float y, float side, float f) { return texture(curtTex, (vec2(2736.0 + side, y + f * 208.0) + 0.5) / CT).r * 255.0; }
+// x: across the cloth, 0 … 228 from its outer edge; y: the row; z: which panel; w: how much of this pixel it covers
+vec4 clothAt(vec2 px) {
+    float y = px.y - 4.0, side = px.x < 320.0 ? 0.0 : 1.0;
+    if (y < 0.0 || y > 207.0 || px.x < 97.0 || px.x > 542.0) return vec4(0.0);
+    float at = side < 0.5 ? px.x - 97.0 : 542.0 - px.x, f = floor(curtPos), k = curtPos - f;
+    float w = wideAt(y, side, f);
+    if (k > 0.0) w = mix(w, wideAt(y, side, f + 1.0), k);
+    float v = clamp((px.y - 11.0) / 186.0, 0.0, 1.0);
+    w = clamp(w + curtSway * v * sqrt(v), 8.0, 223.0);
+    return vec4((at + 0.5) / w * 228.0, y, side, clamp(w - at, 0.0, 1.0));
 }
-vec4 kitty(vec2 p, float i) { return texture(catTex, (vec2(p.x + i * 100.0, p.y + catFrame * 80.0) + 0.5) / vec2(1000.0, 480.0)); }
+vec4 clothOne(vec3 c, float i, float f) {
+    vec2 o = vec2((i * 2.0 + c.z) * 228.0, c.y + f * 208.0);
+    if (curtSoft <= 0.0) return texture(curtTex, (vec2(min(floor(c.x), 227.0), 0.0) + o + 0.5) / CT);
+    float x = clamp(c.x - 0.5, 0.0, 227.0), a = floor(x), k = x - a;
+    k = mix(step(0.5, k), k, curtSoft);
+    return mix(texture(curtTex, (vec2(a, 0.0) + o + 0.5) / CT), texture(curtTex, (vec2(min(a + 1.0, 227.0), 0.0) + o + 0.5) / CT), k);
+}
+vec4 cloth(vec3 c, float i) {
+    float f = floor(curtPos), k = curtPos - f;
+    vec4 a = clothOne(c, i, f);
+    return k > 0.0 ? mix(a, clothOne(c, i, f + 1.0), k) : a;
+}
+vec3 litBy(float i, vec3 fl) { return i < 0.5 ? lSky + fl * 2.0 : i < 1.5 ? lSun : i < 2.5 ? lSet : i < 3.5 ? lFill : i < 4.5 ? lLamp : lNeon * 0.6 + lFairy * 0.4; }
+vec4 tieAt(vec2 px, float i) {
+    float side = px.x < 320.0 ? 0.0 : 1.0; vec2 p = px - vec2(side < 0.5 ? 86.0 : 508.0, 112.0);
+    if (p.x < 0.0 || p.y < 0.0 || p.x > 45.0 || p.y > 51.0) return vec4(0.0);
+    return texture(tieTex, (p + vec2((i * 2.0 + side) * 46.0, tieFrame * 52.0) + 0.5) / vec2(552.0, 624.0));
+}
+bool curtainAt(vec2 px) { vec4 c = clothAt(px); return (c.w > 0.5 && cloth(c.xyz, 0.0).a > 0.5) || tieAt(px, 0.0).a > 0.5; }
+vec4 kitty(vec2 p, float i) { return texture(catTex, (vec2(p.x + i * 110.0, p.y + catFrame * 88.0) + 0.5) / vec2(1100.0, 792.0)); }
 bool inBox(vec2 p, vec2 s) { return p.x >= 0.0 && p.y >= 0.0 && p.x < s.x && p.y < s.y; }
 vec3 scr(vec2 p) { return texture(scrTex, (p + 0.5) / vec2(192.0, 104.0)).rgb; }
 
@@ -240,20 +270,30 @@ void main() {
             if (s > 0.72 && floor(q.x) == floor(s * 20.0) && floor(q.y) == floor(h12(c) * 22.0) && beam > 90.0 && beam < 190.0) x += vec3(0.35, 0.28, 0.18) * min(1.0, mote);
         }
     }
-    // the curtains
-    vec2 cu = px - vec2(92.0, 4.0);
-    if (!front && inBox(cu, vec2(460.0, 208.0))) {
-        vec4 c0 = curt(cu, 0.0);
-        if (c0.a > 0.5) {
-            keep = vec3(-1.0); id = 14.0;
-            // from inside they are lit by the same room; what comes through the cloth is the window's
-            x = dec(c0.rgb) * (lSky + fl * 2.0) + dec(curt(cu, 1.0).rgb) * lSun + dec(curt(cu, 2.0).rgb) * lSet + dec(curt(cu, 3.0).rgb) * lFill + dec(curt(cu, 4.0).rgb) * lLamp + dec(curt(cu, 5.0).rgb) * (lNeon * 0.6 + lFairy * 0.4);
+    // the curtains: from inside they are lit by the same room; what comes through the cloth is the window's
+    if (!front) {
+        vec4 cu = clothAt(px);
+        if (cu.w > 0.0) {
+            vec4 c0 = cloth(cu.xyz, 0.0); float cov = cu.w * c0.a;
+            if (curtSoft <= 0.0) cov = step(0.5, cov);
+            if (cov > 0.0) {
+                vec3 s = vec3(0.0);
+                // (half-seen pixels of the blend are dark by their missing part: back to the cloth's own)
+                for (int i = 0; i < 6; i++) { float f = float(i); s += dec(min((i == 0 ? c0.rgb : cloth(cu.xyz, f).rgb) / max(c0.a, 0.05), 0.995)) * litBy(f, fl); }
+                x = mix(x, s, cov);
+                if (cov > 0.5) { keep = vec3(-1.0); id = 14.0; }
+            }
+        }
+        vec4 tb = tieAt(px, 0.0);
+        if (tb.a > 0.5) {
+            keep = vec3(-1.0); id = 14.0; x = vec3(0.0);
+            for (int i = 0; i < 6; i++) { float f = float(i); x += dec(tieAt(px, f).rgb) * litBy(f, fl); }
         }
     }
     // the cat
-    vec2 ca = px - vec2(228.0, 128.0);
+    vec2 ca = px - vec2(224.0, 120.0);
     bool cat = false;
-    if (inBox(ca, vec2(100.0, 80.0))) {
+    if (inBox(ca, vec2(110.0, 88.0))) {
         vec4 c0 = kitty(ca, 0.0);
         if (c0.a > 0.5) {
             keep = vec3(-1.0); id = 15.0; cat = true;
@@ -282,7 +322,7 @@ void main() {
     }
     // a heart over the cat that was stroked
     if (love > 0.001 && love < 0.999) {
-        vec2 d = px - floor(vec2(262.0 + 2.5 * sin(love * 9.0), 124.0 - love * 22.0)); float w = max(0.0, d.y - 2.0);
+        vec2 d = px - floor(vec2(290.0 + 2.5 * sin(love * 9.0), 146.0 - love * 24.0)); float w = max(0.0, d.y - 2.0);
         bool on = d.y == 0.0 ? (d.x == 1.0 || d.x == 2.0 || d.x == 4.0 || d.x == 5.0) : d.y > 0.0 && d.y < 6.0 && d.x >= w && d.x <= 6.0 - w;
         if (on && (love < 0.75 || bayer(px) + 0.5 > (love - 0.75) * 4.0)) c = d.x == 1.0 && d.y == 1.0 ? vec3(1.0, 0.85, 0.9) : vec3(0.96, 0.33, 0.47);
     }
@@ -291,9 +331,9 @@ void main() {
         bool in2 = id == hover, near_ = false;
         vec2 dd[4]; dd[0] = vec2(1, 0); dd[1] = vec2(-1, 0); dd[2] = vec2(0, 1); dd[3] = vec2(0, -1);
         for (int i = 0; i < 4; i++) {
-            vec2 p = px + dd[i]; vec3 mp = map(p); float o = thing(mp); vec2 k = p - vec2(228.0, 128.0), u = p - vec2(92.0, 4.0);
-            if (fract(mp.b * 2.55 + 0.05) < 0.15 && inBox(u, vec2(460.0, 208.0)) && curt(u, 0.0).a > 0.5) o = 14.0;
-            if (inBox(k, vec2(100.0, 80.0)) && kitty(k, 0.0).a > 0.5) o = 15.0;
+            vec2 p = px + dd[i]; vec3 mp = map(p); float o = thing(mp); vec2 k = p - vec2(224.0, 120.0);
+            if (fract(mp.b * 2.55 + 0.05) < 0.15 && curtainAt(p)) o = 14.0;
+            if (inBox(k, vec2(110.0, 88.0)) && kitty(k, 0.0).a > 0.5) o = 15.0;
             if (o == hover) near_ = true;
         }
         // (the curtains only get lighter: an edge around them would cut the whole window out)
