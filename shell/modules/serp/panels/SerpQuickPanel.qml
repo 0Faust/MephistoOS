@@ -26,8 +26,8 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: Math.min(Serp.radius * 1.4, 24)
-        color: Serp.ground
-        border.width: 1
+        color: Serp.panelGround
+        border.width: Serp.glassOn ? 1 : 0
         border.color: Qt.tint(Serp.base, Qt.alpha(Serp.text, 0.12))  // opaque: blur noise showed through the clear line
     }
     MouseArea {
@@ -206,6 +206,9 @@ Item {
                         radius: Serp.radiusSmall
                         opacity: present ? 1 : 0.35
                         color: on ? Serp.accent : tma.containsMouse ? Serp.surface1 : Serp.surface0
+                        SLit {
+                            on: parent.on
+                        }
                         scale: tma.pressed ? 0.95 : 1
                         Behavior on color {
                             ColorAnimation {

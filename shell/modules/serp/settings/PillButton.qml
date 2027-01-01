@@ -14,6 +14,9 @@ Rectangle {
     implicitHeight: Serp.px(34)
     radius: Serp.radiusSmall
     color: primary ? (ma.containsMouse ? Qt.lighter(Serp.accent, 1.08) : Serp.accent) : (ma.containsMouse ? Serp.surface2 : Serp.surface1)
+    SLit {
+        on: pb.primary
+    }
     scale: ma.pressed ? 0.96 : 1
     Behavior on scale {
         NumberAnimation {

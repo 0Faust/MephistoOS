@@ -95,8 +95,8 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: Serp.radius
-        color: Serp.ground
-        border.width: 1
+        color: Serp.panelGround
+        border.width: Serp.glassOn ? 1 : 0
         border.color: Qt.tint(Serp.base, Qt.alpha(Serp.text, 0.12))  // opaque: blur noise showed through the clear line
     }
 

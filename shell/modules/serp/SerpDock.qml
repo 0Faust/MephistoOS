@@ -192,6 +192,7 @@ PanelWindow {
         }
         // Specular Liquid Glass dock crystal rim + top highlight
         Rectangle {
+            visible: Serp.glassOn
             z: 5
             radius: slab.radius
             color: Qt.rgba(0, 0, 0, 0)
@@ -205,6 +206,7 @@ PanelWindow {
             }
         }
         Rectangle {
+            visible: Serp.glassOn
             z: 5
             height: 1
             color: Qt.rgba(1, 1, 1, 0.28)

@@ -1,5 +1,6 @@
 import QtQuick
 import qs.services
+import qs.modules.serp
 
 // serp-skin settings: Serpantinum's Toggle — a 44×24 pill, the knob springs across (OutBack)
 Item {
@@ -19,6 +20,9 @@ Item {
         anchors.fill: parent
         radius: height / 2
         color: t.checked ? Serp.accent : Serp.surface2
+        SLit {
+            on: t.checked
+        }
         Behavior on color {
             ColorAnimation {
                 duration: Serp.normal

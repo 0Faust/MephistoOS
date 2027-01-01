@@ -113,26 +113,14 @@ Scope {
                 transform: Translate {
                     id: sheetSlide
                 }
-                Rectangle {
+                GlassPlate {
                     visible: sheet.serpSheet
                     radius: 20
-                    color: Qt.rgba(Theme.panel.r, Theme.panel.g, Theme.panel.b, 0.94)
-                    border.width: 1
-                    border.color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.16)
+                    aurora: 1
+                    fill: Qt.rgba(Theme.panel.r, Theme.panel.g, Theme.panel.b, 0.94)
+                    rim: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.16)
                     anchors.fill: parent
-                    Rectangle {
-                        height: 1
-                        radius: 1
-                        color: Qt.rgba(1, 1, 1, 0.15)
-                        anchors {
-                            left: parent.left
-                            right: parent.right
-                            top: parent.top
-                            leftMargin: 20
-                            rightMargin: 20
-                            topMargin: 1
-                        }
-                    }
+                    sheen: 0.15
                 }
                 // the theme's painted window
                 SkinFrame {
@@ -204,7 +192,7 @@ Scope {
                                 readonly property bool isCursor: win.cursor === index
                                 width: Math.floor((col.width - win.u * 4 * (win.cols - 1)) / win.cols)
                                 height: win.u * 56
-                                radius: Theme.mosaic ? Theme.radius : 0
+                                radius: Theme.radius
                                 clip: true
                                 color: isActive || cardMa.containsMouse || isCursor ? Theme.faceAlt : Theme.face
                                 border.width: isActive || isCursor ? 2 : 1

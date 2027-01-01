@@ -264,7 +264,7 @@ Item {
                                     : 1
                                 readonly property int segs: Math.max(1, Math.min(5, level))
                                 width: Theme.u * 2
-                                height: parent.height
+                                height: parent ? parent.height : 0
                                 Column {
                                     anchors.bottom: parent.bottom
                                     spacing: 1

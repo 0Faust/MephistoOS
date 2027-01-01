@@ -113,6 +113,7 @@ PanelWindow {
         }
         // Specular Liquid Glass rim + top refraction highlight
         Rectangle {
+            visible: Serp.glassOn
             z: 5
             radius: isl.radius
             color: Qt.rgba(0, 0, 0, 0)
@@ -126,6 +127,7 @@ PanelWindow {
             }
         }
         Rectangle {
+            visible: Serp.glassOn
             z: 5
             height: 1
             radius: 1
@@ -365,6 +367,7 @@ PanelWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     radius: desks.numbers ? Serp.px(6) : height / 2
                     color: Serp.accent
+                    SLit {}
                     SText {
                         visible: desks.numbers && desks.active >= 0
                         anchors.centerIn: parent

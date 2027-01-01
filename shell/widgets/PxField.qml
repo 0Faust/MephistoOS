@@ -50,14 +50,14 @@ Item {
         edgeColor: input.activeFocus ? Theme.accent : Theme.toneOf(root.settingsSkin, "edge")
     }
     // Serpantinum Liquid Glass input field
-    Rectangle {
+    GlassPlate {
         visible: root.serpField
         radius: 10
-        color: Qt.rgba(Theme.sunken.r, Theme.sunken.g, Theme.sunken.b, 0.74)
-        border.width: 1
-        border.color: input.activeFocus ? Qt.alpha(Theme.accent, 0.78) : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.14)
+        sunken: true
+        fill: Qt.rgba(Theme.sunken.r, Theme.sunken.g, Theme.sunken.b, 0.74)
+        rim: input.activeFocus ? Qt.alpha(Theme.accent, 0.78) : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.14)
         anchors.fill: parent
-        Behavior on border.color {
+        Behavior on rim {
             ColorAnimation {
                 duration: Motion.ms(120)
             }

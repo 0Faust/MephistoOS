@@ -202,19 +202,20 @@ Item {
         "layout-grid": "layout-grid"
     })[root.icon] || ""
 
-    Rectangle {
+    GlassPlate {
         visible: root.serpBtn && (!root.flat || mouse.containsMouse || root.checked)
         radius: root.mosaicBtn ? 6 : root.compact ? 8 : 10
-        color: root.danger && root.mosaicBtn && !Theme.dark ? Qt.darker(Theme.danger, mouse.pressed ? 1.3 : mouse.containsMouse ? 1.15 : 1)
+        lit: !root.danger && (root.accent || root.checked) && Qt.colorEqual(root.tint, Theme.accent)
+        fill: root.danger && root.mosaicBtn && !Theme.dark ? Qt.darker(Theme.danger, mouse.pressed ? 1.3 : mouse.containsMouse ? 1.15 : 1)
             : root.danger ? Qt.alpha(Theme.danger, mouse.pressed ? 0.85 : mouse.containsMouse ? 0.78 : 0.65)
             : root.accent && root.mosaicBtn && !root.enabled ? Qt.alpha(Theme.text, 0.14)
             : root.accent ? (mouse.pressed ? Qt.darker(root.tint, 1.12) : mouse.containsMouse ? Qt.lighter(root.tint, 1.08) : root.tint)
-            : root.checked ? Qt.alpha(root.tint, mouse.pressed ? 0.30 : mouse.containsMouse ? 0.26 : 0.20)
+            : root.checked ? Qt.alpha(root.tint, (mouse.pressed ? 0.30 : mouse.containsMouse ? 0.26 : 0.20) + (root.mosaicBtn ? 0 : 0.14))
             : mouse.pressed ? Qt.alpha(Theme.text, 0.16)
             : mouse.containsMouse ? Qt.alpha(Theme.text, 0.11)
-            : root.mosaicBtn ? Theme.mix(Theme.faceAlt, Theme.text, 0.05) : Qt.alpha(Theme.face, 0.72)
-        border.width: root.mosaicBtn ? 0 : 1
-        border.color: root.danger ? Theme.danger
+            : root.mosaicBtn ? Theme.mix(Theme.faceAlt, Theme.text, 0.05) : Qt.alpha(Theme.text, Theme.dark ? 0.07 : 0.05)
+        rim: root.mosaicBtn ? "transparent"
+            : root.danger ? Theme.danger
             : root.accent ? root.tint
             : root.checked ? Qt.alpha(root.tint, 0.65)
             : mouse.containsMouse ? Qt.alpha(root.tint, 0.40)

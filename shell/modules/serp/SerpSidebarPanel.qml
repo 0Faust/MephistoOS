@@ -137,6 +137,9 @@ Item {
                                 height: Serp.px(62)
                                 radius: Serp.radiusSmall
                                 color: on ? Serp.accent : tileMouse.containsMouse ? Qt.lighter(Serp.surface1, 1.15) : Serp.surface1
+                                SLit {
+                                    on: tile.on
+                                }
                                 Behavior on color {
                                     ColorAnimation {
                                         duration: Serp.quick

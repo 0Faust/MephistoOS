@@ -94,26 +94,15 @@ Item {
         height: head.y + head.height + Theme.u * 2
     }
     // Serp: native Liquid Glass rounded card with subtle specular top highlight
-    Rectangle {
+    GlassPlate {
         visible: Theme.smooth && root.angel && !root.bare && root.outlined
         width: root.width
         height: root.height
         radius: 16
-        color: Theme.dark ? Qt.rgba(1, 1, 1, 0.045) : Qt.rgba(1, 1, 1, 0.68)
-        border.width: 1
-        border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(0, 0, 0, 0.09)
-        Rectangle {
-            height: 1
-            color: Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(1, 1, 1, 0.90)
-            anchors {
-                top: parent.top
-                left: parent.left
-                right: parent.right
-                leftMargin: 16
-                rightMargin: 16
-                topMargin: 1
-            }
-        }
+        aurora: 0.6
+        fill: Theme.dark ? Qt.rgba(1, 1, 1, 0.045) : Qt.rgba(1, 1, 1, 0.68)
+        rim: Theme.dark ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(0, 0, 0, 0.09)
+        sheen: Theme.dark ? 0.22 : 0.90
         Rectangle {
             visible: head.visible
             y: head.y + head.height + Theme.u * 2

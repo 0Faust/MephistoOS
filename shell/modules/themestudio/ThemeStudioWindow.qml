@@ -241,7 +241,7 @@ Scope {
                                             readonly property bool active: (Config.appearance.customAccent || "").toLowerCase() === modelData.toLowerCase()
                                             width: win.u * 12
                                             height: win.u * 12
-                                            radius: Theme.mosaic ? 6 : 0
+                                            radius: Theme.smooth ? 6 : 0
                                             color: modelData
                                             border.width: active ? 2 : 1
                                             border.color: active ? (Theme.relic ? Theme.relicGoldBright : Theme.text) : Theme.edge
@@ -433,7 +433,7 @@ Scope {
                                         width: prow.width - pdel.implicitWidth - win.u * 2
                                         height: pdel.implicitHeight
                                         clip: true
-                                        radius: Theme.mosaic ? Theme.radius : 0
+                                        radius: Theme.radius
                                         color: pMa.containsMouse ? Theme.faceAlt : Theme.face
                                         border.width: 1
                                         border.color: Theme.edge

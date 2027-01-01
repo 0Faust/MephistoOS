@@ -54,9 +54,9 @@ Singleton {
             id: cfg
             // look
             property string palette: "wallpaper"     // wallpaper | a preset's id (palettes below)
-            property string font: "Adwaita Mono"
-            property int radius: 10                  // corners of islands, panels, cards
-            property real opacity: 0.92              // of the islands and panels
+            property string font: "Adwaita Sans"
+            property int radius: 16                  // corners of islands, panels, cards
+            property real opacity: 0.8              // of the islands and panels
             property bool blur: true
             property bool glass: false               // Serpantinum's liquid glass (the wallpaper refracted) instead of flat
             property real glassTint: 0.35            // 0 clear … 1 tinted
@@ -206,22 +206,16 @@ Singleton {
         repeat: true
         onTriggered: tick++
     }
-    // "Обои": angelOS's OWN wallpaper colours (Appearance → colours from the wallpaper:
-    // PaletteGenerator → Theme), laid out in Serpantinum's roles — the panels match the rest of
-    // the desktop. The grounds go deep (Serpantinum's base is darker than its cards), the accents
-    // keep their hue and are lifted to read on dark.
-    function lift(c, l) {
-        c = Qt.color(c);
-        return c.hslLightness >= l ? c : Qt.hsla(Math.max(0, c.hslHue), Math.max(c.hslSaturation, 0.35), l, 1);
-    }
+    // "Обои": the shell's own colours (Theme.glassPalette, out of the wallpaper's accent) laid out
+    // in Serpantinum's roles, so the islands and the shared windows are one glass
     readonly property color wallAccent: Theme.accent
     readonly property var wallPalette: ({
             "name": "Обои",
-            "base": Theme.mix(Theme.face, "#000000", 0.5), "mantle": Theme.mix(Theme.face, "#000000", 0.62), "crust": Theme.mix(Theme.face, "#000000", 0.78),
-            "text": Theme.dark ? Theme.text : "#ececf0", "subtext0": lift(Theme.textDim, 0.6), "subtext1": lift(Theme.mix(Theme.textDim, Theme.text, 0.5), 0.72),
-            "surface0": Theme.mix(Theme.face, "#000000", 0.25), "surface1": Theme.mix(Theme.face, "#000000", 0.1), "surface2": Theme.mix(Theme.faceAlt, Theme.text, 0.1), "overlay0": Theme.mix(Theme.faceAlt, Theme.text, 0.3),
-            "mauve": lift(Theme.accent, 0.66), "blue": lift(Theme.accent2, 0.7), "red": lift(Theme.danger, 0.66), "green": lift(Theme.ok, 0.66),
-            "yellow": lift(Theme.title2, 0.72), "peach": lift(Theme.accent3, 0.7), "teal": lift(Theme.accent4, 0.66), "pink": lift(Theme.mix(Theme.accent, Theme.accent2, 0.5), 0.72)
+            "base": Theme.face, "mantle": Theme.sunken, "crust": Theme.desk,
+            "text": Theme.text, "subtext0": Theme.textDim, "subtext1": Theme.mix(Theme.textDim, Theme.text, 0.5),
+            "surface0": Theme.mix(Theme.face, Theme.text, 0.065), "surface1": Theme.mix(Theme.face, Theme.text, 0.11), "surface2": Theme.mix(Theme.face, Theme.text, 0.18), "overlay0": Theme.mix(Theme.face, Theme.text, 0.36),
+            "mauve": Theme.accent, "blue": Theme.accent2, "red": Theme.danger, "green": Theme.ok,
+            "yellow": Theme.ansi[3], "peach": Theme.accent3, "teal": Theme.ansi[6], "pink": Theme.mix(Theme.accent, Theme.accent2, 0.5), "on": Theme.selectText
         })
     readonly property var hellPalette: ({
             "name": "Ад",
@@ -249,7 +243,8 @@ Singleton {
     readonly property color overlay: pal.overlay0
     readonly property color mauve: pal.mauve
     readonly property color accent: pal.mauve
-    readonly property color onAccent: pal.crust
+    readonly property color accent2: pal.blue       // the other end of a lit plate (widgets/GlassPlate)
+    readonly property color onAccent: pal.on || pal.crust
     readonly property color red: pal.red
     readonly property color green: pal.green
     readonly property color yellow: pal.yellow
@@ -257,7 +252,9 @@ Singleton {
     readonly property color peach: pal.peach
     readonly property color teal: pal.teal
     readonly property color pink: pal.pink
-    readonly property color ground: glassOn ? Qt.alpha(base, 0.06) : Qt.alpha(base, Math.max(0.5, Math.min(1, cfg.opacity)))
+    readonly property color ground: glassOn ? Qt.alpha(base, 0.06) : Qt.alpha(base, Math.max(0.5, Math.min(1, Theme.dark ? cfg.opacity : 1 - (1 - cfg.opacity) * 0.35)))
+    readonly property color panelGround: glassOn ? ground : "transparent"   // a panel stands on its SGlass
+    readonly property color pane: Qt.alpha(surface2, 0.42)                  // a card on a panel
     readonly property color hover: Qt.alpha(text, 0.08)
     readonly property color selected: Qt.alpha(accent, 0.2)
     readonly property color line: Qt.alpha(text, 0.08)

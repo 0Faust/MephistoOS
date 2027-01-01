@@ -30,13 +30,15 @@ Item {
     signal closeClicked
 
     // Serpantinum frosted glass card backing for desktop widgets
-    Rectangle {
+    GlassPlate {
         visible: root.serpCard && root.fill
         anchors.fill: parent
         radius: Math.min(Serp.px(24), Math.round(Serp.radius * 1.4))
-        color: Serp.cardFill
-        border.width: 1
-        border.color: Qt.alpha(Serp.text, 0.22)
+        fill: Serp.cardFill
+        rim: Qt.alpha(Serp.text, 0.16)
+        toneA: Serp.accent
+        toneB: Serp.accent2
+        aurora: 1
     }
 
     PxBox {

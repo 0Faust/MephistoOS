@@ -51,12 +51,13 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
 
         // Serpantinum Liquid Glass rounded checkbox
-        Rectangle {
+        GlassPlate {
             visible: root.serpCheck
             radius: 6
-            color: root.shown ? Qt.alpha(Theme.accent, 0.28) : Qt.rgba(Theme.sunken.r, Theme.sunken.g, Theme.sunken.b, 0.72)
-            border.width: 1
-            border.color: root.shown ? Qt.alpha(Theme.accent, 0.75) : mouse.containsMouse ? Qt.alpha(Theme.accent, 0.45) : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.18)
+            lit: root.shown
+            sunken: !root.shown
+            fill: root.shown ? Qt.alpha(Theme.accent, 0.28) : Qt.rgba(Theme.sunken.r, Theme.sunken.g, Theme.sunken.b, 0.72)
+            rim: root.shown ? Qt.alpha(Theme.accent, 0.75) : mouse.containsMouse ? Qt.alpha(Theme.accent, 0.45) : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.18)
             anchors.fill: parent
         }
 

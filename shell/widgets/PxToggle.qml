@@ -85,17 +85,18 @@ Item {
     }
 
     // Serpantinum Liquid Glass pill switch
-    Rectangle {
+    GlassPlate {
         id: serpToggleTrack
         visible: track.serpToggle
         width: 40
         height: 22
         radius: 11
         anchors.verticalCenter: parent.verticalCenter
-        color: root.shown ? Qt.alpha(Theme.accent, 0.85) : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.16)
-        border.width: 1
-        border.color: root.shown ? Theme.accent : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.18)
-        Behavior on color {
+        lit: root.shown
+        sunken: !root.shown
+        fill: root.shown ? Qt.alpha(Theme.accent, Theme.mosaic ? 0.85 : 1) : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.16)
+        rim: root.shown ? Theme.accent : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.18)
+        Behavior on fill {
             ColorAnimation {
                 duration: Motion.ms(140)
             }

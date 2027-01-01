@@ -45,7 +45,7 @@ PxButton {
         y: Theme.u * 2
         width: Theme.u * 4
         height: Theme.u * 4
-        radius: Theme.mosaic ? width / 2 : 0
+        radius: Theme.smooth ? width / 2 : 0
         color: Config.notifications.dnd ? Theme.textDim : Theme.accent
         border.width: Theme.mosaic ? 0 : Theme.u
         border.color: Theme.edge

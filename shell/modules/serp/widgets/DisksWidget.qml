@@ -40,6 +40,9 @@ Item {
             height: pillRoot.height
             radius: pillRoot.radius
             color: pillRoot.fill
+            SLit {
+                on: Qt.colorEqual(pillRoot.fill, Serp.accent)
+            }
         }
     }
 

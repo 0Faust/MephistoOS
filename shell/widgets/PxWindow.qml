@@ -76,28 +76,16 @@ Item {
         shadowColor: root.hell ? Qt.alpha(Theme.shadow, Theme.shadowAlpha) : Theme.popShadow
     }
     // Serpantinum Specular Liquid Glass window frame (Notifications, Alt+Tab, AI Hub, Clipboard, etc.)
-    Rectangle {
+    GlassPlate {
         id: serpFrame
         visible: root.serpWin && root.bodyColor.a > 0
+        aurora: root.active ? 1 : 0.5
         radius: Theme.mosaic ? Theme.radius : root.compact ? 16 : 20
-        color: Theme.mosaic ? root.bodyColor : Qt.rgba(Theme.panel.r, Theme.panel.g, Theme.panel.b, 0.92)
-        border.width: 1
-        border.color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, root.active ? 0.16 : 0.10)
+        fill: Theme.mosaic ? root.bodyColor : Qt.rgba(Theme.panel.r, Theme.panel.g, Theme.panel.b, 0.92)
+        rim: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, root.active ? 0.16 : 0.10)
         anchors.fill: parent
-        Rectangle {
-            visible: !Theme.mosaic
-            height: 1
-            radius: 1
-            color: Qt.rgba(1, 1, 1, root.active ? 0.15 : 0.08)
-            anchors {
-                left: parent.left
-                right: parent.right
-                top: parent.top
-                leftMargin: serpFrame.radius
-                rightMargin: serpFrame.radius
-                topMargin: 1
-            }
-        }
+        sheen: Theme.mosaic ? 0 : root.active ? 0.15 : 0.08
+        sheenInset: serpFrame.radius
     }
     // Cozy stepped-corner Classic desktop widgets & popups: fallback inner rim when 9-slice is off
     PxBox {

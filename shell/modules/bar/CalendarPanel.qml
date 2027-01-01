@@ -183,7 +183,7 @@ BarPopup {
                             anchors.centerIn: parent
                             width: Theme.u * 11
                             height: Theme.u * 9
-                            radius: Theme.mosaic ? height / 2 : 0
+                            radius: Theme.smooth ? height / 2 : 0
                             color: Theme.accent
                             border.width: Theme.mosaic ? 0 : 1
                             border.color: Theme.edge
@@ -402,7 +402,7 @@ BarPopup {
                                             anchors.verticalCenter: parent.verticalCenter
                                             width: cntTxt.implicitWidth + Theme.u * 4
                                             height: cntTxt.implicitHeight + Theme.u
-                                            radius: Theme.mosaic ? height / 2 : 0
+                                            radius: Theme.smooth ? height / 2 : 0
                                             color: Theme.relic ? Theme.relicCrimson : Theme.accent
                                             PxText {
                                                 id: cntTxt

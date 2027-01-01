@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import qs.config
 import "Mosaic.js" as MosaicColors
+import "Glass.js" as GlassColors
 
 // Pixel pink palette in the spirit of NEEDY GIRL OVERDOSE.
 // Night = "overdose" (night stream). By day the wallpaper and the programs are light and the
@@ -26,7 +27,7 @@ Singleton {
     // in a day look that is dark
     readonly property string appearanceMode: Config.appearance.mode
     readonly property bool night: appearanceMode === "dark" || (appearanceMode === "auto" && autoDark)
-    readonly property bool dark: mosaic ? night : (relic || mephisto) ? true : night || (!!dayLook && dayLook.dark === true)
+    readonly property bool dark: smooth ? night : (relic || mephisto) ? true : night || (!!dayLook && dayLook.dark === true)
 
     // ---- the day looks (Config.appearance.dayLook): the interface by day ----
     // Each is a whole palette, the scheme's own accent aside. "scheme" = the colour scheme's
@@ -556,10 +557,12 @@ Singleton {
     readonly property bool mosaic: Config.mosaicSkin && realm !== "hell"
     readonly property bool smooth: serp || mosaic
     readonly property var mosaicPalette: MosaicColors.palette(hex(Qt.color(schemeFlavor.accent)), night)
+    // Serpantinum: coloured glass (Glass.js, widgets/GlassPlate)
+    readonly property var glassPalette: GlassColors.palette(hex(Qt.color(schemeFlavor.accent)), night)
     readonly property color soft: mosaic ? mosaicPalette.soft : mix(face, accent, 0.25)   // a tonal fill: picked rows, tiles
-    readonly property int radius: mosaic ? 8 : 0
+    readonly property int radius: mosaic ? 8 : serp ? 14 : 0
     // the ground of a card or a list inside a panel: a dark well, in Mosaic a flat surface
-    readonly property color well: mosaic ? faceAlt : mix(sunken, "#000000", 0.36)
+    readonly property color well: mosaic ? faceAlt : serp ? Qt.alpha(sunken, 0.55) : mix(sunken, "#000000", 0.36)
     readonly property color mephistoParchment: "#b3835a"
     readonly property color mephistoParchmentHi: "#c4966c"
     readonly property color mephistoParchmentLo: "#875634"
@@ -663,12 +666,12 @@ Singleton {
             ansi: [fl.desk, "#e36b78", "#8eaf73", "#d8b56b", fl.accent2, fl.accent, "#72b7b0", fl.text, fl.textDim, "#f58b98", "#aacf93", "#efd18b", fl.accent2, fl.accent, "#92d7d0", fl.text]
         }, fl);
     }
-    readonly property var base: mosaic ? mosaicPalette : mephisto ? mephistoPalette : relic ? relicPalette : baseOf(flavor, dark, night)
-    readonly property color menuSurface: (relic || mephisto || mosaic) ? face : mix(face, accent, dark ? 0.08 : 0.04)
-    readonly property color menuHeader: (relic || mephisto || mosaic) ? faceAlt : mix(faceAlt, accent, dark ? 0.16 : 0.10)
+    readonly property var base: mosaic ? mosaicPalette : serp ? glassPalette : mephisto ? mephistoPalette : relic ? relicPalette : baseOf(flavor, dark, night)
+    readonly property color menuSurface: (relic || mephisto || smooth) ? face : mix(face, accent, dark ? 0.08 : 0.04)
+    readonly property color menuHeader: (relic || mephisto || smooth) ? faceAlt : mix(faceAlt, accent, dark ? 0.16 : 0.10)
     readonly property color classicTitle1: mix(menuHeader, accent, dark ? 0.16 : 0.10)
     readonly property color classicTitle2: menuHeader
-    readonly property color menuBorder: mosaic ? edge : mephisto ? accent : relic ? relicGold : mix(faceAlt, accent, 0.32)
+    readonly property color menuBorder: smooth ? edge : mephisto ? accent : relic ? relicGold : mix(faceAlt, accent, 0.32)
 
     // ---- tokens ----
     readonly property color desk: base.desk
@@ -680,27 +683,27 @@ Singleton {
     readonly property color text: highContrast ? mix(base.text, dark ? "#ffffff" : "#000000", 0.6) : base.text
     readonly property color textDim: highContrast ? mix(base.textDim, text, 0.7) : base.textDim
     // on a window's title plate by day (PxWindow): the text colour if it reads there
-    readonly property color titleText: (relic || mephisto || mosaic) ? base.titleText : zine ? inkOn(title1) : base.text
+    readonly property color titleText: (relic || mephisto || smooth) ? base.titleText : zine ? inkOn(title1) : base.text
     readonly property color hi: base.hi
     readonly property color lo: highContrast ? mix(base.lo, dark ? "#ffffff" : "#000000", 0.35) : base.lo
     readonly property color edge: highContrast ? mix(base.edge, dark ? "#ffffff" : "#000000", 0.35) : base.edge
-    readonly property color accent: (relic || mephisto || mosaic) ? base.accent : flavor.accent
+    readonly property color accent: (relic || mephisto || smooth) ? base.accent : flavor.accent
     // a figure or a word that stands out: Relic's crimson is too dark to read small, its gold is not
     readonly property color mark: relic ? relicGold : accent
-    readonly property color accent2: (relic || mephisto || mosaic) ? base.accent2 : flavor.accent2
+    readonly property color accent2: (relic || mephisto || smooth) ? base.accent2 : flavor.accent2
     readonly property color accent3: base.accent3
     readonly property color accent4: base.accent4
-    readonly property color title1: (relic || mephisto || mosaic) ? base.title1 : flavor.title1
-    readonly property color title2: (relic || mephisto || mosaic) ? base.title2 : flavor.title2
+    readonly property color title1: (relic || mephisto || smooth) ? base.title1 : flavor.title1
+    readonly property color title2: (relic || mephisto || smooth) ? base.title2 : flavor.title2
     readonly property color danger: base.danger
     readonly property color ok: base.ok
     readonly property color select: accent
     // the zine's spot colour may be a light one: ink on it then, white on a deep one
-    readonly property color selectText: (relic || mephisto || mosaic) ? base.selectText : zine ? (luminance(accent) > 0.3 ? "#17141f" : "#ffffff") : base.selectText
+    readonly property color selectText: (relic || mephisto || smooth) ? base.selectText : zine ? (luminance(accent) > 0.3 ? "#17141f" : "#ffffff") : base.selectText
     readonly property color shadow: base.shadow
     // by day the interface is a zine: flat boxes (widgets/PxBox), an outline, a solid shadow
     // (a dark day look wears the night's painted chrome)
-    readonly property bool zine: !dark && !relic && !mephisto && !mosaic
+    readonly property bool zine: !dark && !relic && !mephisto && !smooth
     // the taskbar's icon keys sit flat inside the recessed studio tray bay in Classic dark
     // (Relic, Mephisto and the zine also draw flat keys)
     readonly property bool barKeyFrame: false
@@ -721,7 +724,7 @@ Singleton {
     readonly property int plateScale: Math.max(1, Math.round(u / 2))
     // the painted icons (assets/icons, art/icons): a set for each of the pixel looks; "" = none
     readonly property string iconArt: smooth || realm === "hell" ? "" : mephisto ? "mephisto" : relic ? "relic" : iconStyle === "mephisto" ? "classic" : ""
-    readonly property string iconStyle: (relic || mephisto || mosaic) ? "mephisto" : (Config.appearance.iconStyle === "angelos" ? "mephisto" : Config.appearance.iconStyle || "mephisto")
+    readonly property string iconStyle: (relic || mephisto || smooth) ? "mephisto" : (Config.appearance.iconStyle === "angelos" ? "mephisto" : Config.appearance.iconStyle || "mephisto")
     // the shell's own windows and menus (PxWindow, MenuLook)
     readonly property color popShadow: Qt.alpha(shadow, shadowAlpha)
     readonly property var ansi: base.ansi

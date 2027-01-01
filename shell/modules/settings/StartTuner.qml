@@ -245,7 +245,7 @@ Column {
                                 readonly property bool on: (row.value || "") === modelData
                                 width: Theme.u * 12
                                 height: width
-                                radius: Theme.mosaic ? width / 2 : 0
+                                radius: Theme.smooth ? width / 2 : 0
                                 color: modelData || Theme.accent
                                 border.width: on ? Theme.u : Math.max(1, Theme.u / 2)
                                 border.color: on ? Theme.text : Theme.edge

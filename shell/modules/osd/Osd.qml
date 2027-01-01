@@ -164,27 +164,15 @@ PanelWindow {
             }
         }
         // Serpantinum Specular Liquid Glass capsule OSD
-        Rectangle {
+        GlassPlate {
             visible: box.serpLook
+            aurora: 1
             radius: Theme.mosaic ? Theme.radius : win.kind === "hint" ? 18 : height / 2
-            color: Qt.rgba(Theme.panel.r, Theme.panel.g, Theme.panel.b, 0.90)
-            border.width: 1
-            border.color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.16)
+            fill: Qt.rgba(Theme.panel.r, Theme.panel.g, Theme.panel.b, 0.90)
+            rim: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.16)
             anchors.fill: parent
-            Rectangle {
-                visible: !Theme.mosaic
-                height: 1
-                radius: 1
-                color: Qt.rgba(1, 1, 1, 0.16)
-                anchors {
-                    left: parent.left
-                    right: parent.right
-                    top: parent.top
-                    leftMargin: Math.min(parent.radius, 18)
-                    rightMargin: Math.min(parent.radius, 18)
-                    topMargin: 1
-                }
-            }
+            sheen: Theme.mosaic ? 0 : 0.16
+            sheenInset: Math.min(radius, 18)
         }
         SkinFrame {
             visible: box.plated

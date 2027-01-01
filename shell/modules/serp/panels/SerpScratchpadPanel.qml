@@ -15,8 +15,8 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: Math.min(Serp.radius * 1.4, 24)
-        color: Serp.ground
-        border.width: 1
+        color: Serp.panelGround
+        border.width: Serp.glassOn ? 1 : 0
         border.color: Qt.tint(Serp.base, Qt.alpha(Serp.text, 0.12))
     }
     MouseArea {

@@ -4,7 +4,7 @@ import qs.config
 // A pill (or a rounded card) with pixel corners: each corner a staircase of whole art pixels
 // (Theme.u), no antialiasing, no blur. radius is in screen pixels; it never goes past half the
 // height, so a short one is a full pill and a tall one a card with round corners.
-// Mosaic: one smooth rectangle with a thin line instead.
+// The smooth looks: one smooth rectangle with a thin line instead.
 // edge: a one-pixel outline in its own staircase ("transparent" = none).
 Item {
     id: root
@@ -18,7 +18,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        visible: Theme.mosaic
+        visible: Theme.smooth
         color: root.color
         radius: Math.min(root.radius, height / 2)
         topLeftRadius: root.flatTop ? 0 : radius
@@ -31,10 +31,10 @@ Item {
     PillShape {
         anchors.fill: parent
         fill: root.edge
-        visible: !Theme.mosaic && root.edge.a > 0
+        visible: !Theme.smooth && root.edge.a > 0
     }
     PillShape {
-        visible: !Theme.mosaic
+        visible: !Theme.smooth
         anchors.fill: parent
         anchors.margins: root.edge.a > 0 ? root.u : 0
         anchors.topMargin: root.flatTop ? 0 : anchors.margins
@@ -53,7 +53,7 @@ Item {
             color: shape.fill
         }
         Repeater {
-            model: Theme.mosaic ? 0 : shape.n
+            model: Theme.smooth ? 0 : shape.n
             Item {
                 id: step
                 required property int index

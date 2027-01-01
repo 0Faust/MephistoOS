@@ -80,26 +80,14 @@ Scope {
                     id: sheetSlide
                 }
                 // Serpantinum Specular Liquid Glass AI Hub sheet
-                Rectangle {
+                GlassPlate {
                     visible: sheet.serpSheet
                     radius: 20
-                    color: Qt.rgba(Theme.panel.r, Theme.panel.g, Theme.panel.b, 0.94)
-                    border.width: 1
-                    border.color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.16)
+                    aurora: 1
+                    fill: Qt.rgba(Theme.panel.r, Theme.panel.g, Theme.panel.b, 0.94)
+                    rim: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.16)
                     anchors.fill: parent
-                    Rectangle {
-                        height: 1
-                        radius: 1
-                        color: Qt.rgba(1, 1, 1, 0.15)
-                        anchors {
-                            left: parent.left
-                            right: parent.right
-                            top: parent.top
-                            leftMargin: 20
-                            rightMargin: 20
-                            topMargin: 1
-                        }
-                    }
+                    sheen: 0.15
                 }
                 // the theme's painted window
                 SkinFrame {
@@ -183,12 +171,12 @@ Scope {
                     flat: sheet.serpSheet
                     outline: !sheet.serpSheet
                     color: sheet.serpSheet ? Qt.rgba(0, 0, 0, 0) : Theme.sunken
-                    Rectangle {
+                    GlassPlate {
                         visible: sheet.serpSheet
                         radius: 14
-                        color: Qt.rgba(Theme.sunken.r, Theme.sunken.g, Theme.sunken.b, 0.55)
-                        border.width: 1
-                        border.color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.10)
+                        sunken: true
+                        fill: Qt.rgba(Theme.sunken.r, Theme.sunken.g, Theme.sunken.b, 0.55)
+                        rim: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.10)
                         anchors.fill: parent
                     }
 
@@ -223,6 +211,14 @@ Scope {
                                     color: sheet.plated ? Qt.rgba(0, 0, 0, 0) : active ? Theme.accent : (plugMa.containsMouse ? Theme.faceAlt : Theme.face)
                                     border.width: sheet.plated ? 0 : 1
                                     border.color: active ? Theme.accent : Theme.edge
+                                    GlassPlate {
+                                        visible: Theme.serp && plugRow.active
+                                        anchors.fill: parent
+                                        radius: parent.radius
+                                        lit: true
+                                        fill: Theme.accent
+                                        rim: Qt.rgba(1, 1, 1, 0.14)
+                                    }
                                     SkinPlate {
                                         visible: sheet.plated
                                         anchors.fill: parent
@@ -238,7 +234,7 @@ Scope {
                                             anchors.verticalCenter: parent.verticalCenter
                                             name: plugRow.modelData.icon || "bot"
                                             Binding on ink {
-                                                when: Theme.mosaic && plugRow.active
+                                                when: Theme.smooth && plugRow.active
                                                 value: Theme.selectText
                                             }
                                         }
@@ -247,7 +243,7 @@ Scope {
                                             width: parent.width - win.u * 14
                                             elide: Text.ElideRight
                                             font.bold: plugRow.active
-                                            color: !plugRow.active ? Theme.text : sheet.plated ? "#fff6e0" : Theme.mosaic ? Theme.selectText : Theme.desk
+                                            color: !plugRow.active ? Theme.text : sheet.plated ? "#fff6e0" : Theme.smooth ? Theme.selectText : Theme.desk
                                             text: AiHub.shortName(plugRow.modelData)
                                         }
                                     }
@@ -355,12 +351,12 @@ Scope {
                     flat: sheet.serpSheet
                     outline: !sheet.serpSheet
                     color: sheet.serpSheet ? Qt.rgba(0, 0, 0, 0) : Theme.sunken
-                    Rectangle {
+                    GlassPlate {
                         visible: sheet.serpSheet
                         radius: 14
-                        color: Qt.rgba(Theme.sunken.r, Theme.sunken.g, Theme.sunken.b, 0.55)
-                        border.width: 1
-                        border.color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.10)
+                        sunken: true
+                        fill: Qt.rgba(Theme.sunken.r, Theme.sunken.g, Theme.sunken.b, 0.55)
+                        rim: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.10)
                         anchors.fill: parent
                     }
 

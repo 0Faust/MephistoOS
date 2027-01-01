@@ -40,12 +40,12 @@ Item {
         }
     }
     // Serpantinum Liquid Glass rounded quick-action tile
-    Rectangle {
+    GlassPlate {
         visible: root.serpMenu && (root.lit || root.on)
         radius: 10
-        color: root.on ? Qt.alpha(Theme.accent, 0.24) : Qt.alpha(Theme.text, 0.08)
-        border.width: 1
-        border.color: root.on ? Qt.alpha(Theme.accent, 0.58) : Qt.alpha(Theme.text, 0.14)
+        lit: root.on
+        fill: root.on ? Qt.alpha(Theme.accent, 0.24) : Qt.alpha(Theme.text, 0.08)
+        rim: root.on ? Qt.alpha(Theme.accent, 0.58) : Qt.alpha(Theme.text, 0.14)
         anchors {
             fill: parent
             margins: 1

@@ -81,7 +81,7 @@ Column {
 
                         // the "toast" block, hugging the edge it belongs to
                         Rectangle {
-                            radius: Theme.mosaic ? Theme.u * 1.5 : 0
+                            radius: Theme.smooth ? Theme.u * 1.5 : 0
                             width: Theme.u * 14
                             height: Theme.u * 6
                             x: cell.index % 3 === 0 ? Theme.u : cell.index % 3 === 2 ? parent.width - width - Theme.u : (parent.width - width) / 2
@@ -112,7 +112,7 @@ Column {
             width: Theme.u * 10
             height: Theme.u * 4
             color: Theme.mosaic ? Qt.alpha(Theme.text, 0.2) : Theme.lo
-            radius: Theme.mosaic ? Theme.u : 0
+            radius: Theme.smooth ? Theme.u : 0
         }
         Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
@@ -120,7 +120,7 @@ Column {
             width: Theme.u * 26
             height: Theme.u * 3
             color: Theme.mosaic ? Qt.alpha(Theme.text, 0.2) : Theme.lo
-            radius: Theme.mosaic ? Theme.u : 0
+            radius: Theme.smooth ? Theme.u : 0
         }
     }
 

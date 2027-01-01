@@ -12,7 +12,7 @@ Protocol (newline-delimited JSON on the control socket):
   client -> adapter   {"type":"get-state"}
                       {"type":"ping"}
                       {"type":"theme-set","theme":"classic|relic|mephisto|serp|mosaic"}
-                      {"type":"accent-set","color":"#rrggbb"}   the Mosaic borders' colour
+                      {"type":"accent-set","color":"#rrggbb"}   the borders' colour in Mosaic and Serpantinum
                       {"type":"theme-toggle"}
                       {"type":"action","action":"workspace-switch","workspace":2}
                       {"type":"action","action":"window-focus","window":"<id>"}
@@ -428,7 +428,7 @@ class Adapter:
         self._mark_dirty()
 
     def set_accent(self, color: str) -> None:
-        """The wallpaper's accent, for the window borders of the Mosaic theme."""
+        """The wallpaper's accent, for the window borders of Mosaic and Serpantinum."""
         if not ACCENT.fullmatch(color):
             raise ValueError(f"not a #rrggbb colour: {color}")
         color = color.upper()
@@ -436,7 +436,7 @@ class Adapter:
             return
         self.accent = color
         self._save_theme()
-        if self.theme == "mosaic":
+        if self.theme in ("mosaic", "serp"):
             task = asyncio.create_task(self._apply_borders())
             task.add_done_callback(lambda _: None)
 
@@ -454,7 +454,7 @@ class Adapter:
             "classic": ("#B3779FFF", "#1A1720FF", "#1A1720FF"),
             "relic": ("#E5B34BFF", "#2B060DFF", "#2B060DFF"),
             "mephisto": ("#F4742AFF", "#2D2A34FF", "#151319FF"),
-            "serp": ("#89B4FAFF", "#313244FF", "#1E1E2EFF"),
+            "serp": (f"{self.accent}FF", "#2E2A44FF", "#171428FF"),
             "mosaic": (f"{self.accent}FF", "#3A3F44FF", "#1B1E21FF"),
         }
         focused, unfocused, outer = colors.get(self.theme, colors["classic"])
@@ -462,7 +462,7 @@ class Adapter:
             "classic": ("#B3779FFF", "#17141FFF", "#262230FF", "#C4B9CEFF"),
             "relic": ("#E5B34BFF", "#1C090EFF", "#2B060DFF", "#E5C9A8FF"),
             "mephisto": ("#F4742AFF", "#0C0606FF", "#181113FF", "#F2E8DEFF"),
-            "serp": ("#89B4FAFF", "#1E1E2EFF", "#1E1E2EFF", "#CDD6F4FF"),
+            "serp": (f"{self.accent}FF", "#14112BFF", "#1D1933FF", "#EDE9FAFF"),
             "mosaic": (f"{self.accent}FF", "#101418FF", "#1B1E21FF", "#E6EAEEFF"),
         }
         tab_active, tab_active_text, tab_bg, tab_text = tab_colors.get(self.theme, tab_colors["classic"])
@@ -470,7 +470,7 @@ class Adapter:
         plate, words, badge, close, tint = {
             "relic": ("#221116FF", "#F4E6CFFF", "#E5B34BFF", "#A61D2BFF", "#12080B70"),
             "mephisto": ("#181113FF", "#F2E8DEFF", "#E09648FF", "#D93B2BFF", "#110C0D70"),
-            "serp": ("#1E1E2EFF", "#CDD6F4FF", "#89B4FAFF", "#F38BA8FF", "#11111B60"),
+            "serp": ("#1D1933FF", "#EDE9FAFF", f"{self.accent}FF", "#FF7D8EFF", "#0E0B1E60"),
             "mosaic": ("#1B1E21FF", "#E6EAEEFF", f"{self.accent}FF", "#E5484DFF", "#10141860"),
         }.get(self.theme, ("#E6DABFFF", "#17141FFF", "#7B4FC9FF", "#D8475FFF", "#10101430"))
         for key, value in (

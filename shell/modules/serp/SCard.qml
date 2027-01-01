@@ -1,10 +1,15 @@
 import QtQuick
 import qs.services
+import qs.widgets
 
-// serp-skin: a card on a panel — surface0, the skin's radius, a hair of a line
+// serp-skin: a card on a panel — a lighter pane of the same glass
 Rectangle {
     radius: Serp.radius
-    color: Serp.surface0
-    border.width: 1
-    border.color: Qt.tint(Serp.base, Qt.alpha(Serp.text, 0.12))  // opaque: blur noise showed through the clear line
+    color: Serp.pane
+    GlassPlate {
+        anchors.fill: parent
+        radius: parent.radius
+        fill: "transparent"
+        rim: Qt.alpha(Serp.text, 0.10)
+    }
 }

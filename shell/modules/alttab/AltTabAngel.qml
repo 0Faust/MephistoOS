@@ -66,12 +66,12 @@ Item {
                                 plate: card.picked ? "keyOn" : "keyHover"
                             }
                             // Serpantinum Liquid Glass selection card
-                            Rectangle {
+                            GlassPlate {
+                                lit: card.picked
                                 visible: frame.serpLook && (card.picked || mouse.containsMouse)
                                 radius: 14
-                                color: card.picked ? Qt.alpha(Theme.accent, 0.22) : Qt.alpha(Theme.text, 0.08)
-                                border.width: 1
-                                border.color: card.picked ? Qt.alpha(Theme.accent, 0.72) : Qt.alpha(Theme.text, 0.14)
+                                fill: card.picked ? Qt.alpha(Theme.accent, Theme.mosaic ? 0.22 : 0.34) : Qt.alpha(Theme.text, 0.08)
+                                rim: card.picked ? Qt.alpha(Theme.accent, 0.72) : Qt.alpha(Theme.text, 0.14)
                                 anchors {
                                     fill: parent
                                     margins: 1

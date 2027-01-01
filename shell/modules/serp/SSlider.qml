@@ -24,6 +24,9 @@ Item {
             height: parent.height
             radius: parent.radius
             color: sl.fill
+            SLit {
+                on: Qt.colorEqual(sl.fill, Serp.accent)
+            }
             Behavior on width {
                 enabled: !ma.pressed
                 NumberAnimation {

@@ -18,7 +18,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        radius: Theme.mosaic ? Theme.u * 2 : 0
+        radius: Theme.smooth ? Theme.u * 2 : 0
         color: Qt.alpha(root.tint, 0.12)
         border.width: Math.max(1, Theme.u / 2)
         border.color: root.tint

@@ -221,30 +221,19 @@ Item {
         shadowSize: Theme.u * list.t.shadowU
 
         // Serpantinum Specular Liquid Glass context menu surface (Halo, desktop, tray)
-        Rectangle {
+        GlassPlate {
             visible: frame.isSerpMenu
             radius: 14
-            color: Qt.rgba(Theme.panel.r, Theme.panel.g, Theme.panel.b, 0.92)
-            border.width: 1
-            border.color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.14)
+            aurora: 0.8
+            fill: Qt.rgba(Theme.panel.r, Theme.panel.g, Theme.panel.b, 0.92)
+            rim: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.14)
             z: -2
             anchors {
                 fill: parent
                 margins: -frame.inset
             }
-            Rectangle {
-                height: 1
-                radius: 1
-                color: Qt.rgba(1, 1, 1, 0.12)
-                anchors {
-                    left: parent.left
-                    right: parent.right
-                    top: parent.top
-                    leftMargin: 12
-                    rightMargin: 12
-                    topMargin: 1
-                }
-            }
+            sheen: 0.12
+            sheenInset: 12
         }
 
 

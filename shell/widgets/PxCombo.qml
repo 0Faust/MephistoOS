@@ -64,12 +64,12 @@ Item {
         edgeColor: popup.opened ? Theme.accent : Theme.toneOf(root.settingsSkin, "edge")
     }
     // Serpantinum Liquid Glass rounded dropdown field
-    Rectangle {
+    GlassPlate {
         visible: root.serpCombo
         radius: 10
-        color: Qt.rgba(Theme.sunken.r, Theme.sunken.g, Theme.sunken.b, 0.72)
-        border.width: 1
-        border.color: (mouse.containsMouse || popup.opened) ? Qt.alpha(Theme.accent, 0.65) : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.14)
+        sunken: true
+        fill: Qt.rgba(Theme.sunken.r, Theme.sunken.g, Theme.sunken.b, 0.72)
+        rim: (mouse.containsMouse || popup.opened) ? Qt.alpha(Theme.accent, 0.65) : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.14)
         anchors.fill: parent
     }
     PxText {

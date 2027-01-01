@@ -262,13 +262,13 @@ PanelWindow {
         // the panel's glass under its own (then nearly clear) ground
         SGlass {
             anchors.fill: parent
-            visible: Serp.glassOn
             backdrop: glassBack
             radius: Math.min(Serp.radius * 1.4, 24)
             bezel: Serp.px(12)  // the islands' thin lens edge (a 26 px one framed the panel and streaked)
         }
         // Specular Liquid Glass crystal rim + top refraction highlight across ALL Serp taskbar popups
         Rectangle {
+            visible: Serp.glassOn
             z: 20
             radius: Math.min(Serp.radius * 1.4, 24)
             color: Qt.rgba(0, 0, 0, 0)
@@ -277,6 +277,7 @@ PanelWindow {
             anchors.fill: parent
         }
         Rectangle {
+            visible: Serp.glassOn
             z: 20
             height: 1
             color: Qt.rgba(1, 1, 1, 0.28)

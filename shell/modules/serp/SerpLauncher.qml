@@ -659,6 +659,7 @@ Item {
                 height: root.rowH
                 radius: Serp.radiusSmall
                 color: Serp.accent
+                SLit {}
                 y: root.rowYs[Math.max(0, Math.min(root.current, root.rowYs.length - 1))] || 0
                 opacity: valid ? 1 : 0
                 Behavior on y {
@@ -704,6 +705,7 @@ Item {
                 height: emojiGrid.cellHeight - Serp.px(6)
                 radius: Serp.radiusSmall
                 color: Serp.accent
+                SLit {}
                 opacity: valid ? 1 : 0
                 Behavior on x {
                     NumberAnimation {

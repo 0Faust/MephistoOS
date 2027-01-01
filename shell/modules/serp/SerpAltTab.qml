@@ -99,6 +99,9 @@ Item {
                     height: Serp.px(18)
                     radius: height / 2
                     color: card.picked ? Serp.accent : Serp.surface1
+                    SLit {
+                        on: card.picked
+                    }
                     SText {
                         id: badge
                         anchors.centerIn: parent

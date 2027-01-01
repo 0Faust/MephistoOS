@@ -128,7 +128,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         color: root.paper
-        radius: DesktopWidgets.macLook ? DesktopWidgets.mpx(10) : Theme.mosaic ? Theme.radius : 0
+        radius: DesktopWidgets.macLook ? DesktopWidgets.mpx(10) : Theme.radius
         border.width: DesktopWidgets.macLook || Theme.mosaic ? 0 : Math.max(1, Theme.u / 2)
         border.color: Theme.hell ? Theme.hellEdge : Qt.alpha(Theme.edge, 0.35)
         // Classic 16-bit Pixelorama brass push-pin in top-right corner

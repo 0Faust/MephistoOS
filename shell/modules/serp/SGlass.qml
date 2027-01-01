@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.services
+import qs.widgets
 
 // serp skin (after frostpix's pc-kit): a surface of Serpantinum's liquid glass, used in place of a flat
 // Rectangle (shaders/serp_liquid_glass.frag, from ilyamiro/serpantinum, GNU AGPL v3: a separate work, THIRD-PARTY.md).
@@ -40,6 +41,7 @@ Item {
     property real bottomLeftRadius: radius
     property color tint: Serp.base
     property real tintAmount: Serp.cfg.glassTint
+    property real aurora: 1              // the plate's inner lights while it isn't refracting
     property real rim: 0.45
     property real frost: 2.7             // blur radius, px (his panel glass: 2.5 × 1.08)
     property real hover: 0               // 0..1: the bulge and the light follow `cursor`
@@ -57,14 +59,15 @@ Item {
     readonly property real pad: shadow > 0 ? 12 : 0
 
     // ---- the flat island ----
-    Rectangle {
+    GlassPlate {
         anchors.fill: parent
         visible: !root.glass
         radius: root.radius
-        color: Serp.ground
-        border.width: 1
-        // opaque: the 92 %-clear line let niri's blur noise through — a grainy, broken-looking rim
-        border.color: Qt.tint(Serp.base, Qt.alpha(Serp.text, 0.12))
+        fill: Serp.ground
+        rim: Qt.alpha(Serp.text, 0.13 + 0.10 * root.hover)
+        toneA: Serp.accent
+        toneB: Serp.accent2
+        aurora: root.aurora
     }
 
     // ---- the glass ----

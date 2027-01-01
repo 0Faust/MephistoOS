@@ -305,6 +305,9 @@ PanelWindow {
                     radius: height / 2
                     width: win.meter > 0 ? Math.max(height, parent.width * Math.min(1, win.meter)) : 0
                     color: win.over ? Serp.red : Serp.accent
+                    SLit {
+                        on: !win.over
+                    }
                     Behavior on width {
                         enabled: win.visible
                         NumberAnimation {

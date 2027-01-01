@@ -302,8 +302,8 @@ Singleton {
         _send({ "type": "theme-set", "theme": theme });
     }
 
-    // Mosaic: the focused window's border in the wallpaper's colour
-    readonly property string borderAccent: ready && Theme.mosaic ? Theme.hex(Theme.accent) : ""
+    // the smooth looks: the focused window's border in the wallpaper's colour
+    readonly property string borderAccent: ready && Theme.smooth ? Theme.hex(Theme.accent) : ""
     onBorderAccentChanged: if (borderAccent)
         _send({ "type": "accent-set", "color": borderAccent })
 

@@ -3391,27 +3391,18 @@ PanelWindow {
             plate: !well.clickable ? (well.lit ? "fieldOn" : "field") : wellTap.pressed ? "keyDown" : well.lit ? "keyOn" : well.hovered ? "keyHover" : "key"
         }
         // Serpantinum Liquid Glass inner tile card
-        Rectangle {
+        GlassPlate {
             visible: well.useSerpTile
             radius: Serp.radiusSmall
-            color: well.lit ? Qt.alpha(Serp.accent, 0.20) : well.clickable && well.hovered ? Serp.hover : Qt.alpha(Serp.surface0, Serp.glassOn ? 0.55 : 0.85)
-            border.width: 1
-            border.color: well.lit ? Qt.alpha(Serp.accent, 0.58) : well.clickable && well.hovered ? Qt.alpha(Serp.accent, 0.36) : Qt.alpha(Serp.text, 0.08)
+            lit: well.lit
+            toneA: Serp.accent
+            toneB: Serp.accent2
+            fill: well.lit ? Qt.alpha(Serp.accent, 0.24) : well.clickable && well.hovered ? Serp.hover : Qt.alpha(Serp.surface0, Serp.glassOn ? 0.55 : 0.85)
+            rim: well.lit ? Qt.alpha(Serp.accent, 0.58) : well.clickable && well.hovered ? Qt.alpha(Serp.accent, 0.36) : Qt.alpha(Serp.text, 0.08)
             z: -1
             anchors.fill: parent
-            Rectangle {
-                height: 1
-                radius: 1
-                color: Qt.rgba(1, 1, 1, well.lit || well.hovered ? 0.12 : 0.07)
-                anchors {
-                    left: parent.left
-                    right: parent.right
-                    top: parent.top
-                    leftMargin: 8
-                    rightMargin: 8
-                    topMargin: 1
-                }
-            }
+            sheen: well.lit || well.hovered ? 0.12 : 0.07
+            sheenInset: 8
         }
         HoverHandler {
             id: wellHov
@@ -3698,7 +3689,7 @@ PanelWindow {
                     hell: win.hell
                     icon: "prev"
                     iconPixel: Math.max(1, win.u - 1)
-                    enabled: !!Lyrics.player && Lyrics.player.canGoPrevious
+                    enabled: !!(Lyrics.player && Lyrics.player.canGoPrevious)
                     onClicked: Lyrics.player.previous()
                 }
                 PxButton {
@@ -3726,7 +3717,7 @@ PanelWindow {
                     hell: win.hell
                     icon: "next"
                     iconPixel: Math.max(1, win.u - 1)
-                    enabled: !!Lyrics.player && Lyrics.player.canGoNext
+                    enabled: !!(Lyrics.player && Lyrics.player.canGoNext)
                     onClicked: Lyrics.player.next()
                 }
                 // osu!mini's rhythm mode on this track (plugin osu-mini, while it is on)
@@ -5418,7 +5409,7 @@ PanelWindow {
         property int gap
         readonly property var b: modelData.b
         readonly property bool on: b.kind === "toggle" && HaloButtons.on(b.id)
-        readonly property bool studioTile: win.studioCard
+        readonly property bool studioTile: Theme.plates !== "" && !win.hell
         readonly property bool serpTile: win.serp
         readonly property string serpIcon: ({
             "coffee": "timer",
@@ -5431,65 +5422,24 @@ PanelWindow {
         width: b.wide ? cell * 2 + gap : cell
 
         // Serpantinum Liquid Glass quick action tile
-        Rectangle {
+        GlassPlate {
             visible: qt.serpTile
             radius: Serp.radiusSmall
-            color: qt.on ? Qt.alpha(Serp.accent, 0.22) : qtTap.pressed ? Serp.selected : qtHover.hovered ? Serp.hover : Qt.alpha(Serp.surface0, Serp.glassOn ? 0.55 : 0.85)
-            border.width: 1
-            border.color: qt.on ? Qt.alpha(Serp.accent, 0.65) : qtHover.hovered ? Qt.alpha(Serp.accent, 0.40) : Qt.alpha(Serp.text, 0.08)
+            lit: qt.on
+            toneA: Serp.accent
+            toneB: Serp.accent2
+            fill: qt.on ? Qt.alpha(Serp.accent, 0.34) : qtTap.pressed ? Serp.selected : qtHover.hovered ? Serp.hover : Qt.alpha(Serp.surface0, Serp.glassOn ? 0.55 : 0.85)
+            rim: qt.on ? Qt.alpha(Serp.accent, 0.65) : qtHover.hovered ? Qt.alpha(Serp.accent, 0.40) : Qt.alpha(Serp.text, 0.08)
             anchors.fill: parent
-            Rectangle {
-                height: 1
-                radius: 1
-                color: Qt.rgba(1, 1, 1, qt.on || qtHover.hovered ? 0.14 : 0.08)
-                anchors {
-                    left: parent.left
-                    right: parent.right
-                    top: parent.top
-                    leftMargin: 8
-                    rightMargin: 8
-                    topMargin: 1
-                }
-            }
+            sheen: qt.on || qtHover.hovered ? 0.14 : 0.08
+            sheenInset: 8
         }
 
-        // Classic Studio: matte recessed studio key with warm amber/accent LED (no blinding solid accent box!)
-        Item {
+        // the theme's painted key
+        SkinPlate {
             visible: qt.studioTile
             anchors.fill: parent
-            Rectangle {
-                color: qt.on ? Theme.mix(Theme.sunken, win.accent, 0.24) : qtHover.hovered ? Theme.mix(Theme.sunken, Theme.faceAlt, 0.55) : Theme.mix(Theme.sunken, "#000000", 0.26)
-                anchors {
-                    fill: parent
-                    margins: 1
-                }
-            }
-            BorderImage {
-                anchors.fill: parent
-                source: parent.visible ? Qt.resolvedUrl("../../assets/classic/input_frame.png") : ""
-                horizontalTileMode: BorderImage.Stretch
-                verticalTileMode: BorderImage.Stretch
-                smooth: false
-                asynchronous: true
-                border {
-                    left: 5
-                    right: 5
-                    top: 5
-                    bottom: 5
-                }
-            }
-            Rectangle {
-                visible: qt.on || qtHover.hovered
-                width: Math.max(12, Math.min(parent.width - 14, 28))
-                height: 2
-                color: qt.on ? "#e2b25c" : win.accent
-                opacity: qt.on ? 0.95 : 0.65
-                anchors {
-                    horizontalCenter: parent.horizontalCenter
-                    bottom: parent.bottom
-                    bottomMargin: 2
-                }
-            }
+            plate: qt.on ? "keyOn" : qtTap.pressed ? "keyDown" : qtHover.hovered ? "keyHover" : "key"
         }
         PxBox {
             visible: !qt.studioTile && !qt.serpTile
@@ -5506,7 +5456,7 @@ PanelWindow {
                 visible: !qt.serpTile
                 anchors.horizontalCenter: parent.horizontalCenter
                 name: qt.b.icon
-                ink: qt.studioTile ? (qt.on ? "#f0d494" : qtHover.hovered ? "#fff4dc" : Theme.text) : (qt.on ? Theme.selectText : (Theme.dark ? Theme.text : Theme.edge))
+                ink: qt.studioTile ? (qt.on ? "#fff6e0" : qtHover.hovered ? "#fff4dc" : Theme.text) : (qt.on ? Theme.selectText : (Theme.dark ? Theme.text : Theme.edge))
             }
             MacIcon {
                 visible: qt.serpTile

@@ -89,26 +89,14 @@ Scope {
                 transform: Translate {
                     id: sheetSlide
                 }
-                Rectangle {
+                GlassPlate {
                     visible: sheet.serpSheet
                     radius: 20
-                    color: Qt.rgba(Theme.panel.r, Theme.panel.g, Theme.panel.b, 0.94)
-                    border.width: 1
-                    border.color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.16)
+                    aurora: 1
+                    fill: Qt.rgba(Theme.panel.r, Theme.panel.g, Theme.panel.b, 0.94)
+                    rim: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.16)
                     anchors.fill: parent
-                    Rectangle {
-                        height: 1
-                        radius: 1
-                        color: Qt.rgba(1, 1, 1, 0.15)
-                        anchors {
-                            left: parent.left
-                            right: parent.right
-                            top: parent.top
-                            leftMargin: 20
-                            rightMargin: 20
-                            topMargin: 1
-                        }
-                    }
+                    sheen: 0.15
                 }
                 // the theme's painted window
                 SkinFrame {
@@ -213,7 +201,7 @@ Scope {
                                         height: win.u * 16
                                         clip: true
                                         color: mMa.containsMouse ? Theme.faceAlt : Theme.face
-                                        radius: Theme.mosaic ? Theme.radius : 0
+                                        radius: Theme.radius
                                         border.width: 1
                                         border.color: mMa.containsMouse ? Theme.accent : Theme.edge
                                         Row {
@@ -263,7 +251,7 @@ Scope {
                                         height: Math.max(win.u * 50, wsCardCol.implicitHeight + win.u * 8)
                                         clip: true
                                         color: modelData.is_active ? Theme.faceAlt : Theme.face
-                                        radius: Theme.mosaic ? Theme.radius : 0
+                                        radius: Theme.radius
                                         border.width: modelData.is_active ? 2 : 1
                                         border.color: modelData.is_active ? (Theme.relic ? Theme.relicGoldBright : Theme.accent) : Theme.edge
 
@@ -306,7 +294,7 @@ Scope {
                                                     height: win.u * 14
                                                     clip: true
                                                     color: wMa.containsMouse || modelData.is_focused ? Theme.desk : "transparent"
-                                                    radius: Theme.mosaic ? Theme.radius : 0
+                                                    radius: Theme.radius
                                                     border.width: modelData.is_focused ? 1 : 0
                                                     border.color: Theme.accent
                                                     Row {
@@ -425,7 +413,7 @@ Scope {
                                         height: ldel.implicitHeight
                                         clip: true
                                         color: lMa.containsMouse ? Theme.faceAlt : Theme.face
-                                        radius: Theme.mosaic ? Theme.radius : 0
+                                        radius: Theme.radius
                                         border.width: 1
                                         border.color: Theme.edge
                                         Row {

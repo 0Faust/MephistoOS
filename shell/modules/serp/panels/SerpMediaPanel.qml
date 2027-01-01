@@ -528,20 +528,20 @@ Item {
                         Transport {
                             anchors.verticalCenter: parent.verticalCenter
                             icon: "skip-back"
-                            enabledHere: !!root.player && root.player.canGoPrevious
+                            enabledHere: !!(root.player && root.player.canGoPrevious)
                             onClicked: root.player.previous()
                         }
                         Transport {
                             anchors.verticalCenter: parent.verticalCenter
                             big: true
                             icon: root.playing ? "pause" : "play"
-                            enabledHere: !!root.player && root.player.canTogglePlaying
+                            enabledHere: !!(root.player && root.player.canTogglePlaying)
                             onClicked: root.player.togglePlaying()
                         }
                         Transport {
                             anchors.verticalCenter: parent.verticalCenter
                             icon: "skip-forward"
-                            enabledHere: !!root.player && root.player.canGoNext
+                            enabledHere: !!(root.player && root.player.canGoNext)
                             onClicked: root.player.next()
                         }
                     }

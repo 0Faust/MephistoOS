@@ -34,21 +34,25 @@ Item {
     readonly property bool serpProgress: Theme.smooth && !Theme.hell
 
     // Serpantinum Liquid Glass smooth progress track
-    Rectangle {
+    GlassPlate {
         visible: root.serpProgress
+        sunken: true
         height: 6
         radius: 3
-        color: Qt.alpha(Theme.text, 0.14)
+        fill: Qt.alpha(Theme.text, 0.14)
+        rim: "transparent"
         anchors {
             left: parent.left
             right: parent.right
             verticalCenter: parent.verticalCenter
         }
-        Rectangle {
+        GlassPlate {
             width: Math.max(0, Math.round(parent.width * root.shown))
             height: parent.height
             radius: 3
-            color: root.fill
+            rim: "transparent"
+            lit: Qt.colorEqual(root.fill, Theme.accent)
+            fill: root.fill
         }
     }
 

@@ -17,7 +17,10 @@ Item {
     readonly property bool mephisto: Theme.mephisto && !hell && !p5
     // Mosaic: a flat surface with soft corners and a hairline
     readonly property bool mosaic: Theme.mosaic && !hell && !p5
-    property real corner: Math.min(Theme.radius, Math.round(Math.min(width, height) / 4))
+    // Serpantinum: a small plate of glass
+    readonly property bool glass: Theme.serp && !hell && !p5
+    readonly property bool soft: mosaic || glass
+    property real corner: Math.min(Theme.radius, Math.round(Math.min(width, height) / (glass ? 2.8 : 4)))
     property color color: hell ? Theme.hellFace : p5 ? Theme.p5Paper2 : Theme.face
     property int bevel: Theme.u
     property bool sunken: false
@@ -29,7 +32,7 @@ Item {
     readonly property bool plated: Theme.plates !== "" && !hell && !p5 && (!flat || relic) && outline && cornerStep === 0
     readonly property bool lit: prominent || !Qt.colorEqual(edgeColor, Theme.edge) && edgeColor.a > 0.5
     readonly property color relicFrame: prominent ? Theme.relicGold : Theme.relicBronze
-    property bool flat: !relic && (p5 || mosaic || (Theme.zine && !hell))
+    property bool flat: !relic && (p5 || soft || (Theme.zine && !hell))
     property bool shadow: false
     property int shadowSize: Theme.u * 2
     property color shadowColor: Qt.alpha(Theme.shadow, Theme.shadowAlpha)
@@ -47,7 +50,7 @@ Item {
     // (each look's parts are made for that look only: a page holds hundreds of these boxes)
     Loader {
         anchors.fill: parent
-        active: root.shadow && !root.mosaic
+        active: root.shadow && !root.soft
         sourceComponent: Item {
             Rectangle {
                 x: root.width
@@ -68,7 +71,7 @@ Item {
 
     Loader {
         anchors.fill: parent
-        active: root.mosaic
+        active: root.soft
         sourceComponent: Item {
             Loader {
                 anchors.fill: parent
@@ -80,7 +83,18 @@ Item {
                     color: Qt.rgba(0, 0, 0, Theme.dark ? 0.45 : 0.22)
                 }
             }
+            Loader {
+                anchors.fill: parent
+                active: root.glass
+                sourceComponent: GlassPlate {
+                    radius: root.corner
+                    sunken: root.sunken
+                    fill: root.color
+                    rim: !root.outline ? "transparent" : root.lit ? root.edgeColor : Qt.alpha(Theme.text, 0.13)
+                }
+            }
             Rectangle {
+                visible: root.mosaic
                 anchors.fill: parent
                 radius: root.corner
                 color: root.color
@@ -91,7 +105,7 @@ Item {
     }
     Rectangle {
         anchors.fill: parent
-        visible: !root.relic && !root.mosaic && !root.plated && root.cornerStep === 0
+        visible: !root.relic && !root.soft && !root.plated && root.cornerStep === 0
         color: root.color
         border.width: root.ob
         border.color: root.edgeColor
@@ -99,9 +113,9 @@ Item {
     // Classic / Hell Win98 bevel: raised (hi top/left, lo bottom/right) or sunken (reversed)
     Loader {
         anchors.fill: parent
-        active: !root.plated && !root.relic && !root.mephisto && !root.mosaic && !root.flat && root.cornerStep === 0 && root.bevel > 0
+        active: !root.plated && !root.relic && !root.mephisto && !root.soft && !root.flat && root.cornerStep === 0 && root.bevel > 0
         sourceComponent: Item {
-                visible: !root.relic && !root.mephisto && !root.mosaic && !root.flat && root.cornerStep === 0 && root.bevel > 0 && root.width > (root.ob + root.bevel) * 2 && root.height > (root.ob + root.bevel) * 2
+                visible: !root.relic && !root.mephisto && !root.soft && !root.flat && root.cornerStep === 0 && root.bevel > 0 && root.width > (root.ob + root.bevel) * 2 && root.height > (root.ob + root.bevel) * 2
                 anchors.fill: parent
                 anchors.margins: root.ob
                 Rectangle {
@@ -135,7 +149,7 @@ Item {
             }
     }
     Loader {
-        active: !root.relic && !root.mosaic && root.cornerStep > 0
+        active: !root.relic && !root.soft && root.cornerStep > 0
         anchors.fill: parent
         sourceComponent: Shape {
             ShapePath {

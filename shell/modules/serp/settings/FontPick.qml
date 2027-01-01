@@ -9,7 +9,7 @@ SetRow {
     rowKey: "font"
     icon: "type"
     title: "Шрифт"
-    desc: "Моноширинный по вкусу Serpantinum"
+    desc: "По умолчанию Adwaita Sans"
     readonly property var all: Qt.fontFamilies()
     readonly property var mono: all.filter(f => /mono|code|term|consol|courier|hack|iosevka|fixed|nerd|cascadia|victor|menlo|meslo|source code/i.test(f))
     readonly property var shown: {

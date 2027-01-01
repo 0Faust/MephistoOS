@@ -459,20 +459,20 @@ Item {
                     Transport {
                         anchors.verticalCenter: parent.verticalCenter
                         icon: "skip-back"
-                        enabledHere: !!root.player && root.player.canGoPrevious
+                        enabledHere: !!(root.player && root.player.canGoPrevious)
                         onClicked: root.player.previous()
                     }
                     Transport {
                         anchors.verticalCenter: parent.verticalCenter
                         big: true
                         icon: root.playing ? "pause" : "play"
-                        enabledHere: !!root.player && root.player.canTogglePlaying
+                        enabledHere: !!(root.player && root.player.canTogglePlaying)
                         onClicked: root.player.togglePlaying()
                     }
                     Transport {
                         anchors.verticalCenter: parent.verticalCenter
                         icon: "skip-forward"
-                        enabledHere: !!root.player && root.player.canGoNext
+                        enabledHere: !!(root.player && root.player.canGoNext)
                         onClicked: root.player.next()
                     }
                 }
@@ -494,6 +494,9 @@ Item {
             anchors.fill: parent
             radius: width / 2
             color: tb.big ? (tbMa.containsMouse ? Qt.lighter(Serp.accent, 1.1) : Serp.accent) : tbMa.containsMouse ? Serp.surface1 : Serp.surface0
+            SLit {
+                on: tb.big
+            }
             border.width: tb.big ? 0 : 1
             border.color: Qt.tint(Serp.base, Qt.alpha(Serp.text, 0.12))  // opaque: blur noise showed through the clear line
             scale: tbMa.pressed ? 0.94 : 1

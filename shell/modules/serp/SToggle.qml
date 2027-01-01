@@ -12,6 +12,9 @@ Item {
         anchors.fill: parent
         radius: height / 2
         color: t.checked ? Serp.accent : Serp.surface2
+        SLit {
+            on: t.checked
+        }
         Behavior on color {
             ColorAnimation {
                 duration: Serp.normal

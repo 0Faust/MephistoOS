@@ -93,6 +93,43 @@ Item {
             color: root.fill
         }
     }
+    readonly property bool glass: Theme.serp && !root.p5 && !root.flatChrome
+    Loader {
+        active: root.glass
+        x: track.x
+        width: track.width
+        height: 10
+        anchors.verticalCenter: track.verticalCenter
+        sourceComponent: GlassPlate {
+            radius: height / 2
+            sunken: true
+            fill: Qt.alpha(Theme.text, 0.14)
+            rim: Qt.alpha(Theme.text, 0.10)
+            GlassPlate {
+                width: Math.max(height, thumb.x - track.x + thumb.width / 2 + 5)
+                height: parent.height
+                radius: height / 2
+                lit: Qt.colorEqual(root.fill, Theme.accent)
+                fill: root.fill
+                rim: "transparent"
+            }
+        }
+    }
+    Rectangle {
+        visible: root.glass
+        anchors.centerIn: thumb
+        width: mouse.containsMouse || mouse.pressed ? 20 : 18
+        height: width
+        radius: width / 2
+        color: "#ffffff"
+        border.width: 4
+        border.color: root.fill
+        Behavior on width {
+            NumberAnimation {
+                duration: Motion.ms(120)
+            }
+        }
+    }
     Rectangle {
         visible: root.mosaic
         anchors.centerIn: thumb
@@ -109,7 +146,7 @@ Item {
 
     PxBox {
         id: track
-        opacity: root.mosaic || root.plated ? 0 : 1
+        opacity: root.mosaic || root.glass || root.plated ? 0 : 1
         anchors.left: parent.left
         anchors.right: valueLabel.visible ? valueLabel.left : parent.right
         anchors.rightMargin: valueLabel.visible ? Theme.u * 4 : 0
@@ -132,7 +169,7 @@ Item {
 
     PxBox {
         id: thumb
-        opacity: root.mosaic || root.plated ? 0 : 1
+        opacity: root.mosaic || root.glass || root.plated ? 0 : 1
         width: root.flatChrome ? Theme.fit(5) : root.plated ? 18 * Theme.plateScale : Theme.u * 9
         height: root.flatChrome ? Theme.fit(10) : root.plated ? 24 * Theme.plateScale : Theme.u * 12
         flat: root.flatChrome || root.p5 || Theme.zine

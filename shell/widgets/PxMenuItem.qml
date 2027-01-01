@@ -108,12 +108,12 @@ Item {
     }
 
     // Serpantinum Liquid Glass rounded hover pill
-    Rectangle {
+    GlassPlate {
         visible: !root.separator && root.serpMenu && root.lit
         radius: 8
-        color: Qt.alpha(Theme.accent, 0.18)
-        border.width: 1
-        border.color: Qt.alpha(Theme.accent, 0.42)
+        lit: true
+        fill: Qt.alpha(Theme.accent, Theme.mosaic ? 0.18 : 0.30)
+        rim: Qt.alpha(Theme.accent, Theme.mosaic ? 0.42 : 0.30)
         anchors {
             fill: parent
             leftMargin: Theme.u * 2

@@ -41,7 +41,7 @@ CatPage {
                 width: parent.width
                 height: Theme.u * 22
                 color: Theme.mosaic ? Theme.sunken : Theme.dark ? "#1b1d24" : "#e9e3ec"
-                radius: Theme.mosaic ? Theme.radius : 0
+                radius: Theme.radius
                 border.width: Math.max(1, Theme.u / 2)
                 border.color: Theme.toneFor("lo", parent)
                 Image {

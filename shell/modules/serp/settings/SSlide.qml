@@ -34,6 +34,7 @@ Item {
             height: parent.height
             radius: parent.radius
             color: Serp.accent
+            SLit {}
         }
     }
     Rectangle {
@@ -43,6 +44,7 @@ Item {
         radius: height / 2
         x: sl.frac * sl.travel
         color: Serp.accent
+        SLit {}
         border.width: Serp.px(2)
         border.color: Serp.base
         scale: ma.pressed ? 1.06 : 1

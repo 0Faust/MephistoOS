@@ -1,5 +1,6 @@
 import QtQuick
 import qs.services
+import qs.widgets
 
 // serp-skin: a press target with Serpantinum's soft hover plate; `active` = the accent's plate
 Item {
@@ -24,6 +25,16 @@ Item {
                 duration: Serp.quick
             }
         }
+    }
+    GlassPlate {
+        anchors.fill: parent
+        radius: btn.radius
+        visible: btn.active
+        lit: true
+        toneA: Serp.accent
+        toneB: Serp.accent2
+        fill: Qt.rgba(1, 1, 1, 0.26)
+        rim: Qt.alpha(Serp.accent, 0.35)
     }
     Item {
         id: box
