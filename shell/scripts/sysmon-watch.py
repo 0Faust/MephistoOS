@@ -109,11 +109,12 @@ def read_gpu_once(has_nvsmi: bool, nv_pm: str, state: dict) -> list[float] | Non
 
 def read_sys_meta() -> dict:
     freq_ghz = 0.0
-    try:
-        khz = int(Path("/sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq").read_text().strip())
-        freq_ghz = round(khz / 1_000_000.0, 1)
-    except (OSError, ValueError):
-        pass
+    # the fastest core: each has a speed of its own, and the first one often sleeps while others work
+    for p in glob.glob("/sys/devices/system/cpu/cpu[0-9]*/cpufreq/scaling_cur_freq"):
+        try:
+            freq_ghz = max(freq_ghz, round(int(Path(p).read_text()) / 1_000_000.0, 1))
+        except (OSError, ValueError):
+            continue
     disk_pct = -1
     try:
         st = os.statvfs("/")

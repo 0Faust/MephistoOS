@@ -152,10 +152,6 @@ Item {
         repeat: true
         triggeredOnStart: true
         onTriggered: {
-            if (root.size === "l") {
-                root.cpuHist = root.pushHist(root.cpuHist, root.cpu);
-                root.gpuHist = root.pushHist(root.gpuHist, root.gpu);
-            }
             stat.reload();
             mem.reload();
             net.reload();
@@ -169,8 +165,13 @@ Item {
         onLoaded: {
             const f = text().split("\n")[0].trim().split(/\s+/).slice(1).map(Number);
             const idle = f[3] + f[4], total = f.reduce((a, b) => a + b, 0);
-            if (root._cpuLast && total > root._cpuLast.t)
+            if (root._cpuLast && total > root._cpuLast.t) {
                 root.cpu = 1 - (idle - root._cpuLast.i) / (total - root._cpuLast.t);
+                if (root.size === "l") {
+                    root.cpuHist = root.pushHist(root.cpuHist, root.cpu);
+                    root.gpuHist = root.pushHist(root.gpuHist, root.gpu);
+                }
+            }
             root._cpuLast = {
                 "t": total,
                 "i": idle

@@ -110,10 +110,6 @@ Item {
         repeat: true
         triggeredOnStart: true
         onTriggered: {
-            if (root.size === "l" || (root.cozyCompact && root.size === "m")) {
-                root.cpuHist = root.pushHist(root.cpuHist, root.cpu);
-                root.gpuHist = root.pushHist(root.gpuHist, root.gpu);
-            }
             stat.reload();
             mem.reload();
             net.reload();
@@ -127,13 +123,26 @@ Item {
         onLoaded: {
             const f = text().split("\n")[0].trim().split(/\s+/).slice(1).map(Number);
             const idle = f[3] + f[4], total = f.reduce((a, b) => a + b, 0);
-            if (root._cpuLast && total > root._cpuLast.t)
+            if (root._cpuLast && total > root._cpuLast.t) {
                 root.cpu = Math.max(0, Math.min(1, 1 - (idle - root._cpuLast.i) / (total - root._cpuLast.t)));
+                if (root.size === "l" || (root.cozyCompact && root.size === "m")) {
+                    root.cpuHist = root.pushHist(root.cpuHist, root.cpu);
+                    root.gpuHist = root.pushHist(root.gpuHist, root.gpu);
+                }
+            } else {
+                // a load is the difference of two readings: the second one soon, not in 5 s
+                secondLook.start();
+            }
             root._cpuLast = {
                 "t": total,
                 "i": idle
             };
         }
+    }
+    Timer {
+        id: secondLook
+        interval: 700
+        onTriggered: stat.reload()
     }
     FileView {
         id: mem
@@ -232,7 +241,7 @@ Item {
 
     // ---- pixel and hell ----
     function vramOf() {
-        return root.vramText ? parseFloat(root.vramText) / Math.max(1, parseFloat(root.vramText.split("/")[1])) : 0;
+        return root.vramText.includes("/") ? parseFloat(root.vramText) / Math.max(1, parseFloat(root.vramText.split("/")[1])) : 0;
     }
     readonly property var readings: [
         {
@@ -371,7 +380,7 @@ Item {
                                 id: cardTitle
                                 anchors.left: parent.left
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: miniCard.isGpu ? "GPU" : (root.cpuFreqGhz > 0 ? ("CPU · " + root.cpuFreqGhz.toFixed(1) + " GHz") : "CPU")
+                                text: miniCard.isGpu ? "GPU" : "CPU"
                                 color: Theme.textDim
                                 font {
                                     bold: true
@@ -399,6 +408,9 @@ Item {
                             readonly property int slots: root.histLen
                             readonly property real colW: width / slots
                             readonly property int ptCount: Math.min(slots, miniCard.isGpu ? root.gpuHist.length : root.cpuHist.length)
+                            // the plot's top is the busiest moment on it (a quarter at least), so an
+                            // ordinary load shows its shape; the bar below is the plain percentage
+                            readonly property real peak: Math.max(0.25, ...(miniCard.isGpu ? root.gpuHist : root.cpuHist))
                             readonly property int ptOffset: Math.max(0, (miniCard.isGpu ? root.gpuHist.length : root.cpuHist.length) - ptCount)
                             width: parent.width
                             height: Theme.u * 16
@@ -424,6 +436,16 @@ Item {
                                 }
                             }
 
+                            // the clock speed: in the plot's corner, next to the load there was no room for it
+                            PxText {
+                                visible: !miniCard.isGpu && root.cpuFreqGhz > 0
+                                text: root.cpuFreqGhz.toFixed(1) + " " + I18n.t("ГГц", "GHz")
+                                color: Qt.alpha(Theme.textDim, 0.7)
+                                font {
+                                    family: root.labelFont
+                                    pixelSize: root.labelPx
+                                }
+                            }
                             Repeater {
                                 model: sparkPlot.ptCount
                                 Item {
@@ -431,7 +453,7 @@ Item {
                                     required property int index
                                     readonly property int srcIdx: sparkPlot.ptOffset + index
                                     readonly property real v: Math.max(0, Math.min(1, (miniCard.isGpu ? root.gpuHist[srcIdx] : root.cpuHist[srcIdx]) || 0))
-                                    readonly property int h: Math.max(Theme.u, Math.round(v * (sparkPlot.height - Theme.u) / Theme.u) * Theme.u)
+                                    readonly property int h: Math.max(Theme.u, Math.round(v / sparkPlot.peak * (sparkPlot.height - Theme.u) / Theme.u) * Theme.u)
                                     x: Math.max(0, Math.round(sparkPlot.width - (sparkPlot.ptCount - index) * sparkPlot.colW))
                                     y: sparkPlot.height - h
                                     width: Math.min(sparkPlot.width - x, Math.max(Theme.u, Math.ceil(sparkPlot.colW)))
