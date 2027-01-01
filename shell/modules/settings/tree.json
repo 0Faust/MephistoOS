@@ -232,7 +232,6 @@
             "windows/window-places",
             "windows/background-apps",
             "windows/umbriel-rules",
-            "windows/umbriel-window-rules",
             "windows/umbriel-tools",
             "windows/@"
           ]

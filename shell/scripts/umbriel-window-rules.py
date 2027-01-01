@@ -3,19 +3,16 @@
 
 Usage:
   umbriel-window-rules.py list
-  umbriel-window-rules.py upsert <app_id> [--floating] [--block-capture] [--blur] [--workspace N]
+  umbriel-window-rules.py upsert <app_id> [--floating] [--block-capture] [--blur] [--fullscreen] [--workspace N]
   umbriel-window-rules.py delete <app_id>
+  umbriel-window-rules.py migrate     rules of the removed second editor moved here; no reload
 """
 from __future__ import annotations
 
 import argparse
 import json
-import os
 import re
-import shutil
 import sys
-import tempfile
-import time
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -25,6 +22,8 @@ import toml_txn
 START_MARK = "# --- mephisto-window-rules:start ---"
 END_MARK = "# --- mephisto-window-rules:end ---"
 META_PREFIX = "# rule-json: "
+LEGACY_MARK = "# ─── MephistoOS Managed Window Rules (UI) ───"
+LEGACY_HEADER = re.compile(r"[ \t]*\[\[window_rules\]\][ \t]*# mephisto-ui-rule")
 
 
 def _parse_rules(text: str) -> list[dict]:
@@ -59,13 +58,16 @@ def _render_block(rules: list[dict]) -> str:
             "floating": bool(r.get("floating")),
             "block_capture": bool(r.get("block_capture")),
             "blur": bool(r.get("blur")),
+            "fullscreen": bool(r.get("fullscreen")),
             "workspace": int(r.get("workspace") or 0),
         }
         lines.append(META_PREFIX + json.dumps(meta, separators=(",", ":"), ensure_ascii=False))
         lines.append("[[window_rule]]")
-        lines.append(f"match.app_id = {json.dumps(app_id)}")
+        lines.append(f"match.app_id = {json.dumps('^' + re.escape(app_id) + '$', ensure_ascii=False)}")
         if meta["floating"]:
-            lines.append("floating = true")
+            lines.append("default_floating = true")
+        if meta["fullscreen"]:
+            lines.append("default_fullscreen = true")
         if meta["block_capture"]:
             lines.append("block_capture = true")
         if meta["blur"]:
@@ -73,7 +75,7 @@ def _render_block(rules: list[dict]) -> str:
             lines.append("blur_optimized = true")
             lines.append("blur_ignore_alpha = 0.05")
         if meta["workspace"] > 0:
-            lines.append(f"workspace = {meta['workspace']}")
+            lines.append(f"default_workspace = {meta['workspace']}")
         lines.append("")
     lines.append(END_MARK)
     return "\n".join(lines) + "\n"
@@ -90,29 +92,43 @@ def _replace_block(text: str, block: str) -> str:
     return cleaned + "\n" + block
 
 
-def _write_transactional(target: Path, new_text: str) -> None:
-    umbriel_bin = toml_txn._default_umbriel()
-    with toml_txn.locked(target):
-        fd, tmp_name = tempfile.mkstemp(prefix=".rules-", suffix=".toml", dir=str(target.parent))
-        tmp = Path(tmp_name)
-        try:
-            with os.fdopen(fd, "w", encoding="utf-8") as fh:
-                fh.write(new_text)
-            ok, err = toml_txn.validate_toml(umbriel_bin, tmp)
-            if not ok:
-                raise RuntimeError(f"umbriel validation failed: {err}")
-            backups = toml_txn.state_backups_dir()
-            backups.mkdir(parents=True, exist_ok=True)
-            if target.exists():
-                shutil.copy2(target, backups / f"{target.name}.{int(time.time())}.bak")
-                toml_txn.prune_backups(backups, target.name)
-            tmp.replace(target)
-        finally:
-            tmp.unlink(missing_ok=True)
-    try:
-        toml_txn.reload_compositor(umbriel_bin, target)
-    except (OSError, RuntimeError) as err:
-        print(f"reload warning: {err}", file=sys.stderr)
+def _migrate_legacy(text: str) -> tuple[str, list[dict]]:
+    """Move rules of the removed second editor ([[window_rules]], a key Umbriel does not have) here.
+
+    Returns the new text and all rules. Only blocks that editor marked are touched; when both
+    editors had a rule for an app, the one from this editor wins.
+    """
+    rules = _parse_rules(text)
+    known = {r["app_id"] for r in rules}
+    kept: list[str] = []
+    found = False
+    for block in re.split(r"(?m)^(?=[ \t]*\[)", text):
+        if not LEGACY_HEADER.match(block):
+            kept.append(block)
+            continue
+        found = True
+        app = re.search(r'(?m)^\s*app_id\s*=\s*"([^"]+)"', block)
+        if app and app.group(1) not in known:
+            known.add(app.group(1))
+            workspace = re.search(r"(?m)^\s*workspace\s*=\s*(\d+)", block)
+            rules.append({
+                "app_id": app.group(1),
+                "workspace": int(workspace.group(1)) if workspace else 0,
+                "floating": bool(re.search(r"(?m)^\s*floating\s*=\s*true", block)),
+                "fullscreen": bool(re.search(r"(?m)^\s*fullscreen\s*=\s*true", block)),
+            })
+        # comments after the last key belong to whatever follows the block
+        kept.append("\n" + "".join(l for l in block.splitlines(keepends=True)[1:] if l.lstrip().startswith("#")))
+    if not found:
+        return text, rules
+    cleaned = "".join(kept).replace(LEGACY_MARK + "\n", "")
+    return _replace_block(cleaned, _render_block(rules)), rules
+
+
+def _write(target: Path, new_text: str, reload: bool = True) -> None:
+    result = toml_txn.apply_config(target, new_text, toml_txn._default_umbriel(), reload=reload)
+    if not result.get("ok"):
+        raise RuntimeError(f"rule not saved ({result.get('stage')}): {result.get('error')}")
 
 
 def main() -> int:
@@ -124,47 +140,51 @@ def main() -> int:
     p_up.add_argument("--floating", action="store_true")
     p_up.add_argument("--block-capture", action="store_true")
     p_up.add_argument("--blur", action="store_true")
+    p_up.add_argument("--fullscreen", action="store_true")
     p_up.add_argument("--workspace", type=int, default=0)
     p_del = sub.add_parser("delete")
     p_del.add_argument("app_id")
+    sub.add_parser("migrate")
 
     args = parser.parse_args()
     target = toml_txn.desktop_toml_path()
-    text = target.read_text(encoding="utf-8") if target.exists() else ""
-    rules = _parse_rules(text)
+    original = target.read_text(encoding="utf-8") if target.exists() else ""
+    text, rules = _migrate_legacy(original)
 
-    if args.cmd == "list":
-        print(json.dumps(rules, ensure_ascii=False))
+    if args.cmd in ("list", "migrate"):
+        if text != original:
+            try:
+                _write(target, text, reload=args.cmd == "list")
+            except RuntimeError as err:
+                print(err, file=sys.stderr)
+                if args.cmd == "migrate":
+                    return 1
+        if args.cmd == "list":
+            print(json.dumps(rules, ensure_ascii=False))
         return 0
 
+    app_id = args.app_id.strip()
+    rules = [r for r in rules if r.get("app_id") != app_id]
     if args.cmd == "upsert":
-        app_id = args.app_id.strip()
         if not app_id:
             sys.exit("app_id is required")
         ws = max(0, min(9, int(args.workspace or 0)))
-        if not (args.floating or args.block_capture or args.blur or ws > 0):
+        if not (args.floating or args.block_capture or args.blur or args.fullscreen or ws > 0):
             sys.exit("select at least one rule option")
-        entry = {
+        rules.append({
             "app_id": app_id,
-            "floating": bool(args.floating),
-            "block_capture": bool(args.block_capture),
-            "blur": bool(args.blur),
+            "floating": args.floating,
+            "block_capture": args.block_capture,
+            "blur": args.blur,
+            "fullscreen": args.fullscreen,
             "workspace": ws,
-        }
-        rules = [r for r in rules if r.get("app_id") != app_id]
-        rules.append(entry)
-        _write_transactional(target, _replace_block(text, _render_block(rules)))
-        print(json.dumps(rules, ensure_ascii=False))
-        return 0
-
-    if args.cmd == "delete":
-        app_id = args.app_id.strip()
-        rules = [r for r in rules if r.get("app_id") != app_id]
-        _write_transactional(target, _replace_block(text, _render_block(rules)))
-        print(json.dumps(rules, ensure_ascii=False))
-        return 0
-
-    return 1
+        })
+    try:
+        _write(target, _replace_block(text, _render_block(rules)))
+    except RuntimeError as err:
+        sys.exit(str(err))
+    print(json.dumps(rules, ensure_ascii=False))
+    return 0
 
 
 if __name__ == "__main__":

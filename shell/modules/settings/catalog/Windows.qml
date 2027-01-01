@@ -28,6 +28,7 @@ CatPage {
     property bool ruleFloating: true
     property bool ruleBlockCapture: false
     property bool ruleBlur: false
+    property bool ruleFullscreen: false
     property int ruleWorkspace: 0
     property string ruleError: ""
     function refreshUmbrielRules() {
@@ -48,6 +49,8 @@ CatPage {
             cmd.push("--block-capture");
         if (ruleBlur)
             cmd.push("--blur");
+        if (ruleFullscreen)
+            cmd.push("--fullscreen");
         if (ruleWorkspace > 0)
             cmd.push("--workspace", String(ruleWorkspace));
         rulesProc.command = cmd;
@@ -1900,12 +1903,18 @@ CatPage {
                         }
                         PxButton {
                             compact: true
+                            checked: page.ruleFullscreen
+                            text: I18n.t("Во весь экран", "Fullscreen")
+                            onClicked: page.ruleFullscreen = !page.ruleFullscreen
+                        }
+                        PxButton {
+                            compact: true
                             checked: page.ruleWorkspace === 0
                             text: I18n.t("Стол: Авто", "Desk: Auto")
                             onClicked: page.ruleWorkspace = 0
                         }
                         Repeater {
-                            model: 4
+                            model: 5
                             PxButton {
                                 required property int index
                                 compact: true
@@ -1921,7 +1930,7 @@ CatPage {
                         PxButton {
                             compact: true
                             text: I18n.t("Сохранить правило", "Save rule")
-                            enabled: page.ruleAppId.trim() !== "" && (page.ruleFloating || page.ruleBlockCapture || page.ruleBlur || page.ruleWorkspace > 0)
+                            enabled: page.ruleAppId.trim() !== "" && (page.ruleFloating || page.ruleBlockCapture || page.ruleBlur || page.ruleFullscreen || page.ruleWorkspace > 0)
                             onClicked: page.saveUmbrielRule()
                         }
                         PxButton {
@@ -1953,6 +1962,7 @@ CatPage {
                                             r.floating ? I18n.t("плавающее", "floating") : "",
                                             r.block_capture ? I18n.t("приватное", "private") : "",
                                             r.blur ? "blur" : "",
+                                            r.fullscreen ? I18n.t("во весь экран", "fullscreen") : "",
                                             r.workspace > 0 ? I18n.t("стол ", "desk ") + r.workspace : ""
                                         ].filter(Boolean).join(", ")
                                     kind: "tiny"
@@ -2079,155 +2089,6 @@ CatPage {
                         compact: true
                         text: I18n.t("Удалить VIRTUAL-1", "Destroy VIRTUAL-1")
                         onClicked: Niri.destroyVirtualOutput("VIRTUAL-1")
-                    }
-                }
-            }
-        }
-    }
-    CatGroup {
-        id: umbrielWinRulesGroup
-        property string rulesJson: "[]"
-        property string ruleApp: ""
-        property int ruleWs: 0
-        property bool ruleFloating: false
-        property bool ruleFullscreen: false
-        name: "umbriel-window-rules"
-        title: I18n.t("Правила окон Umbriel", "Umbriel Window Rules")
-        icon: "window"
-        Component.onCompleted: umbrielRulesProc.runList()
-        Process {
-            id: umbrielRulesProc
-            property string _buf: ""
-            property string _cmdJson: "[]"
-            property bool _active: false
-            command: JSON.parse(_cmdJson)
-            running: _active
-            function _exec(args) {
-                _buf = "";
-                _cmdJson = JSON.stringify(args);
-                _active = true;
-            }
-            function runList() {
-                _exec(["python3", Quickshell.shellDir + "/scripts/umbriel-rules.py", "list"]);
-            }
-            function runAdd(app, ws, fl, fs) {
-                const cmd = ["python3", Quickshell.shellDir + "/scripts/umbriel-rules.py", "add", "--app", app];
-                if (ws > 0) {
-                    cmd.push("--ws");
-                    cmd.push(String(ws));
-                }
-                if (fl)
-                    cmd.push("--floating");
-                if (fs)
-                    cmd.push("--fullscreen");
-                _exec(cmd);
-            }
-            function runRemove(app) {
-                _exec(["python3", Quickshell.shellDir + "/scripts/umbriel-rules.py", "remove", "--app", app]);
-            }
-            stdout: SplitParser {
-                onRead: line => { umbrielRulesProc._buf += line; }
-            }
-            onExited: code => {
-                umbrielRulesProc._active = false;
-                if (code === 0 && umbrielRulesProc._buf.trim().startsWith("["))
-                    umbrielWinRulesGroup.rulesJson = umbrielRulesProc._buf.trim();
-            }
-        }
-        CatNote {
-            dim: true
-            text: I18n.t("Автоматически раскладывать приложения по столам, делать плавающими или во весь экран (сохраняется прямо в umbriel-desktop.toml).", "Automatically assign apps to workspaces, floating, or fullscreen (saved directly to umbriel-desktop.toml).")
-        }
-        CatCustom {
-            wide: true
-            CatBox {
-                Column {
-                    width: parent.width
-                    spacing: Theme.u * 3
-                    Row {
-                        width: parent.width
-                        spacing: Theme.u * 2
-                        PxField {
-                            id: umbrielRuleAppField
-                            width: Math.max(Theme.u * 80, parent.width - Theme.u * 88)
-                            placeholder: I18n.t("app_id (например firefox, org.telegram.desktop)", "app_id (e.g. firefox, kitty)")
-                            text: umbrielWinRulesGroup.ruleApp
-                            onEdited: umbrielWinRulesGroup.ruleApp = text
-                        }
-                        PxCombo {
-                            width: Theme.u * 42
-                            model: [
-                                { "label": I18n.t("Любой стол", "Any desk"), "value": 0 },
-                                { "label": "WS 1", "value": 1 },
-                                { "label": "WS 2", "value": 2 },
-                                { "label": "WS 3", "value": 3 },
-                                { "label": "WS 4", "value": 4 },
-                                { "label": "WS 5", "value": 5 }
-                            ]
-                            currentValue: umbrielWinRulesGroup.ruleWs
-                            onActivated: v => umbrielWinRulesGroup.ruleWs = v
-                        }
-                        PxButton {
-                            compact: true
-                            accent: true
-                            icon: "plus"
-                            text: I18n.t("Добавить", "Add")
-                            enabled: umbrielWinRulesGroup.ruleApp.trim() !== "" && !umbrielRulesProc.running
-                            onClicked: {
-                                umbrielRulesProc.runAdd(umbrielWinRulesGroup.ruleApp.trim(), umbrielWinRulesGroup.ruleWs, umbrielWinRulesGroup.ruleFloating, umbrielWinRulesGroup.ruleFullscreen);
-                                umbrielWinRulesGroup.ruleApp = "";
-                                umbrielWinRulesGroup.ruleWs = 0;
-                                umbrielWinRulesGroup.ruleFloating = false;
-                                umbrielWinRulesGroup.ruleFullscreen = false;
-                            }
-                        }
-                    }
-                    Flow {
-                        width: parent.width
-                        spacing: Theme.u * 3
-                        PxCheck {
-                            text: I18n.t("Плавающее окно", "Floating")
-                            checked: umbrielWinRulesGroup.ruleFloating
-                            onToggled: c => umbrielWinRulesGroup.ruleFloating = c
-                        }
-                        PxCheck {
-                            text: I18n.t("Во весь экран", "Fullscreen")
-                            checked: umbrielWinRulesGroup.ruleFullscreen
-                            onToggled: c => umbrielWinRulesGroup.ruleFullscreen = c
-                        }
-                        Repeater {
-                            model: (Niri.windows || []).map(w => String(w.app_id || "")).filter((v, i, a) => v !== "" && a.indexOf(v) === i).slice(0, 6)
-                            PxButton {
-                                required property string modelData
-                                compact: true
-                                text: "+ " + modelData
-                                onClicked: umbrielWinRulesGroup.ruleApp = modelData
-                            }
-                        }
-                    }
-                    Repeater {
-                        readonly property var rules: JSON.parse(umbrielWinRulesGroup.rulesJson || "[]")
-                        model: rules.length
-                        Row {
-                            id: ruleRow
-                            required property int index
-                            readonly property var entry: JSON.parse(umbrielWinRulesGroup.rulesJson || "[]")[index]
-                            width: parent.width
-                            spacing: Theme.u * 2
-                            PxText {
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: parent.width - Theme.u * 24
-                                elide: Text.ElideRight
-                                text: ruleRow.entry ? (ruleRow.entry.app_id + (ruleRow.entry.workspace > 0 ? ("  ·  WS " + ruleRow.entry.workspace) : "") + (ruleRow.entry.floating ? "  ·  floating" : "") + (ruleRow.entry.fullscreen ? "  ·  fullscreen" : "")) : ""
-                            }
-                            PxButton {
-                                compact: true
-                                danger: true
-                                icon: "trash"
-                                onClicked: if (ruleRow.entry)
-                                    umbrielRulesProc.runRemove(ruleRow.entry.app_id)
-                            }
-                        }
                     }
                 }
             }
