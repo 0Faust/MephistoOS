@@ -20,6 +20,12 @@ All notable changes to MephistoOS are documented in this file.
 - **English README** (`README.en.md`) with language switcher in `README.md`.
 
 ### Fixed
+- The adapter no longer stops updating the shell when the window list grows past 64 KiB, and a change made while a slow client is served is sent too.
+- Screen time counts quiet hours and sub-second switches, and skips suspend.
+- Blur noise and saturation are saved to `[appearance.blur]` instead of the `[[layer_rule]]` after it.
+- One window-rule editor in Settings, writing the keys Umbriel documents (`default_floating`, `default_workspace`, `default_fullscreen`); rules of the removed second editor are moved over.
+- Signing out stops the adapter and the shell. The last five `shell.log` / `adapter.log` files are kept, and the pause between crash restarts grows up to 30 s.
+- Updates of built-in plugins reach existing installs: untouched old copies in `~/.config/mephistoos/plugins` move to `~/.local/state/mephistoos/bundled-plugin-copies`.
 - `Skin.skinName` now exposes `"mephisto"` (with `Skin.mephisto`) while keeping `settingsSkin: "classic"` for pixel controls; aligned 4-theme documentation (`classic`, `relic`, `mephisto`, `serp`).
 - `install.sh --uninstall` now removes `mephistoos-portals.conf` (in addition to legacy `umbriel-portals.conf`) and reports all removed paths in `--dry-run`.
 - Eliminated `relicInset` binding loop on `PxMenuList` frame.
