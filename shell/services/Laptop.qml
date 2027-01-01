@@ -320,7 +320,7 @@ Singleton {
             }
         }
     }
-    // the accelerometer's side that is up → niri's transform (counter-clockwise)
+    // the accelerometer's side that is up → the output's transform (counter-clockwise)
     function turn(o) {
         const t = ({
                 "normal": "normal",
@@ -331,11 +331,11 @@ Singleton {
         if (!t || !panel || t === orientation)
             return;
         orientation = t;
-        Quickshell.execDetached(["niri", "msg", "output", panel, "transform", t]);
+        Niri.umbrielConfigSet("output." + panel + ".transform", JSON.stringify(t));
     }
     onRotatingChanged: if (!rotating && orientation !== "normal" && panel) {
         orientation = "normal";
-        Quickshell.execDetached(["niri", "msg", "output", panel, "transform", "normal"]);
+        Niri.umbrielConfigUnset("output." + panel + ".transform");
     }
     function setRotationLock(on) {
         Config.laptop.rotationLock = on;

@@ -39,7 +39,6 @@ WORKERS = {
     "caps": ("caps-watch.py", "main", "plain"),
     "usb": ("usb-watch.py", "main", "plain"),
     "waiting": ("waiting.py", "main", "plain"),
-    "shots": ("screenshot-sort.py", "watch", "plain"),
     "metatap": ("meta-tap.py", "main", "stop_argv"),
     "gestures": ("gesture-watch.py", "main", "stop_argv"),
     "focusboost": ("mephisto-game-mode.py", "focus_watch", "plain"),
@@ -226,7 +225,7 @@ def die_with_parent() -> None:
 
 def main(argv: list[str]) -> int:
     die_with_parent()
-    names = [a for a in argv if a in WORKERS] or ["cam", "caps", "usb", "waiting", "shots"]
+    names = [a for a in argv if a in WORKERS] or ["cam", "caps", "usb", "waiting"]
     real_out = sys.stdout
     writer = ThreadMuxWriter(real_out)
     sys.stdout = writer

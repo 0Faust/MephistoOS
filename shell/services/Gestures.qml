@@ -80,7 +80,7 @@ Singleton {
             "value": "sidebar"
         },
         {
-            "label": I18n.t("обзор niri", "niri's overview"),
+            "label": I18n.t("обзор Umbriel", "Umbriel's overview"),
             "value": "overview"
         },
         {

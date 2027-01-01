@@ -17,16 +17,10 @@ Singleton {
     property string log: ""
 
     // "proportion 0.5" -> "50%", "fixed 900" -> "900" (niri msg action set-window-width)
-    function niriArg(w) {
-        const m = String(w).match(/^(proportion|fixed)\s+([\d.]+)$/);
-        if (!m)
-            return "";
-        return m[1] === "proportion" ? Math.round(parseFloat(m[2]) * 1000) / 10 + "%" : String(Math.round(parseFloat(m[2])));
-    }
     function label(w) {
         const m = String(w || "").match(/^(proportion|fixed)\s+([\d.]+)$/);
         if (!m)
-            return I18n.t("как у niri", "niri default");
+            return I18n.t("как у Umbriel", "Umbriel default");
         if (m[1] === "fixed")
             return m[2] + " px";
         const p = parseFloat(m[2]);
@@ -78,11 +72,13 @@ Singleton {
             applyLive(appId, width);
     }
     function applyLive(appId, width) {
-        const arg = niriArg(width);
-        if (!arg)
-            return;
-        for (const w of Niri.windows.filter(w => w.app_id === appId && !w.is_floating))
-            Quickshell.execDetached(["niri", "msg", "action", "set-window-width", "--id", String(w.id), arg]);
+        const focused = Niri.focusedWindowId;
+        const open = Niri.windows.filter(w => w.app_id === appId && !w.is_floating);
+        for (const w of open)
+            Niri.setWindowWidth(w.id, width);
+        // Umbriel resizes the focused window: give the focus back
+        if (open.length && focused >= 0)
+            Niri.focusWindow(focused);
     }
     // Settings → Windows → Desktop: every new window floats (a niri rule, ThemeExport), and the
     // open ones follow right away. Off (the Strip): the windows this floated go back to the

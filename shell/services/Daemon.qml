@@ -57,7 +57,7 @@ Singleton {
         id: proc
         stdinEnabled: true
         running: root.wanted
-        command: ["python3", "-u", Quickshell.shellDir + "/scripts/mephistoos-daemon.py", "cam", "caps", "usb", "waiting", "shots", "focusboost"]
+        command: ["python3", "-u", Quickshell.shellDir + "/scripts/mephistoos-daemon.py", "cam", "caps", "usb", "waiting", "focusboost"]
         onStarted: {
             const w = JSON.parse(root._workersJson);
             for (const name of Object.keys(w))

@@ -770,6 +770,11 @@ class Adapter:
                 raise ValueError(f"{action} needs numeric fraction")
             if not 0.05 <= frac <= 1.0:
                 raise ValueError(f"{action} fraction must be 0.05 to 1.0")
+            if message.get("window") is not None:  # Umbriel resizes the focused window
+                target = str(message["window"])
+                if not self._known_window(target):
+                    raise ValueError(f"unknown window: {target}")
+                await self._request({"cmd": "action", "action": "window-focus", "window": target})
             request["args"] = [str(round(frac, 4))]
         elif action == "window-move-by":
             try:

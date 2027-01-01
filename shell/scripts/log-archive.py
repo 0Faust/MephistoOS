@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
-"""MephistoOS's own log history: the journal keeps ~50 MB here (a day or so), so "the logs of all
-time" were gone when they were asked for (2026-10-15). Each finished day of the shell and
-niri is kept as one compressed file:
+"""MephistoOS's own log history: only the last five logs of a session part are kept, so each
+finished day goes into one compressed file:
 
   ~/.local/state/mephistoos/logs/YYYY-MM-DD.log.zst   (.log.gz without zstd)
 
-  log-archive.py [--days-back 3]     the finished days not kept yet (as far back as the journal
-                                     still has them); quiet, idempotent, run by the shell daily
+  log-archive.py [--days-back 3]     the finished days not kept yet; quiet, idempotent, run by the shell daily
 Files are only added; nothing is ever removed here.
 """
 import argparse
@@ -18,14 +16,17 @@ import subprocess
 from pathlib import Path
 
 STATE = Path(os.environ.get("MEPHISTO_STATE_DIR") or (Path.home() / ".local/state/mephistoos")) / "logs"
-UNITS = ["mephistoos.service", "niri.service", "mem-janitor.service"]
+LOGS = ("session", "compositor", "adapter", "shell")
 
 
 def day_log(day):
-    since, until = day.isoformat() + " 00:00:00", (day + datetime.timedelta(days=1)).isoformat() + " 00:00:00"
-    r = subprocess.run(["journalctl", "--no-pager", "-q", "-o", "short-iso", "--since", since, "--until", until, "--user"]
-                       + [arg for u in UNITS for arg in ("-u", u)], capture_output=True, text=True, timeout=120)
-    return r.stdout if r.stdout.strip() else ""
+    """the session's own logs last written that day (session/supervise.sh keeps five old ones)"""
+    parts = []
+    for name in LOGS:
+        for path in sorted(STATE.parent.glob(name + ".log*"), key=lambda p: p.stat().st_mtime):
+            if datetime.date.fromtimestamp(path.stat().st_mtime) == day:
+                parts.append(f"==> {path.name} <==\n" + path.read_text(errors="replace"))
+    return "\n".join(parts)
 
 
 def keep(day, text):

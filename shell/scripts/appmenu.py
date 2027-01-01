@@ -47,11 +47,13 @@ import faulthandler
 import json
 import os
 import signal
-import subprocess
 import sys
 import time
 import warnings
 import xml.etree.ElementTree as ET
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import umbriel_state
 
 try:
     from gi.repository import Gio, GLib
@@ -762,11 +764,8 @@ def dump(pids):
     finder = Finder(bus, None)
     wins = []
     if not pids:
-        try:
-            wins = json.loads(subprocess.run(["niri", "msg", "-j", "windows"], capture_output=True, text=True, timeout=5).stdout)
-        except (OSError, ValueError, subprocess.TimeoutExpired):
-            wins = []
-        pids = sorted({w.get("pid") for w in wins if w.get("pid")})
+        wins = umbriel_state.rows(umbriel_state.snapshot(), "windows")
+        pids = sorted({w["pid"] for w in wins if (w.get("pid") or 0) > 0})
     names = {w.get("pid"): w.get("app_id") for w in wins}
 
     def labels(items, depth=0):

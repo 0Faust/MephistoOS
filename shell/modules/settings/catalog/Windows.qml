@@ -731,6 +731,12 @@ CatPage {
         name: "background-apps"
         title: I18n.t("Работа в фоне", "Background activity")
         icon: "play"
+        CatToggle {
+            label: I18n.t("Сон программ", "App Sleep")
+            hint: I18n.t("Программы, которых не видно дольше ", "Programs out of sight for over ") + (Config.windows.appSleepMin || 15) + I18n.t(" минут, замирают и освобождают память; окно снова на виду — просыпаются сразу. Не засыпают: терминалы, музыка, игры, загрузки и всё во время показа экрана.", " minutes freeze and free their memory; they wake the moment their window is seen. Never asleep: terminals, music, games, downloads, and everything while the screen is shared.")
+            checked: Config.windows.sleepUnseen
+            onToggled: on => Config.windows.sleepUnseen = on
+        }
         CatNote {
             text: I18n.t("Выбранные приложения продолжают обновлять окно после сворачивания и не попадают в «Сон программ». Это увеличивает нагрузку на процессор и видеокарту.", "Selected apps keep updating their windows when minimized and are excluded from App Sleep. This increases CPU and GPU usage.")
         }

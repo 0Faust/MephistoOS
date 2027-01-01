@@ -6,9 +6,8 @@ import Quickshell
 import Quickshell.Io
 import qs.config
 
-// Niri Projects & Workspaces Hub (Mod+Ctrl+S, `angelos projects`):
-// visual overview of Niri workspaces, instant global window search, inline
-// workspace renaming, and 1-click Niri layout save/restore via niri-session.py.
+// Projects & Workspaces Hub (Mod+Ctrl+S): visual overview of the workspaces, instant global window search, inline
+// workspace renaming, and 1-click layout save/restore via umbriel-layouts.py.
 Singleton {
     id: root
 

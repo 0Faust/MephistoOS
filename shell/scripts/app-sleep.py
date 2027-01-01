@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Programs nobody sees go to sleep (services/AppSleep, settings.json → appSleep).
+"""Programs nobody sees go to sleep (services/AppSleep, settings.json → windows.sleepUnseen).
 
 A program whose every window has been out of sight (another desk, minimized) for --after
 minutes, that plays and records nothing, holds no camera, downloads nothing and has been
@@ -11,7 +11,9 @@ idle (CPU) goes to sleep:
           squeezed into zram, so messages and notifications still come; a window seen,
           a call, a sound — back at once. A messenger with no window (in the tray) naps too.
 Never: the --never list (Spotify, terminals with agents in them, Steam and its games,
-OBS…), X11 programs (niri knows only xwayland-satellite's pid for them), the shell, niri.
+OBS…), the shell, Umbriel. Only programs in a scope of their own can sleep: those started from
+MephistoOS's launcher and menus, and Flatpaks. While a screen or a window is being shared, or a
+camera is on, nobody goes to sleep: Umbriel does not say which hidden window is in the picture.
 
 Everything is woken when this script ends — SIGTERM, the shell gone (PR_SET_PDEATHSIG) —
 and on start, whatever a killed copy left asleep ($XDG_RUNTIME_DIR/mephistoos/app-sleep.json).
@@ -30,12 +32,15 @@ import sys
 import threading
 import time
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import umbriel_state
+
 APP_SLICE = "/sys/fs/cgroup/user.slice/user-%d.slice/user@%d.service/app.slice" % (os.getuid(), os.getuid())
 STATE = os.environ.get("APP_SLEEP_STATE") or os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "mephistoos", "app-sleep.json")
 NAP = {"discord", "vesktop", "telegram", "freshgram", "ayugram", "64gram", "materialgram"}
 NEVER = {"spotify", "kitty", "foot", "alacritty", "wezterm", "konsole", "ghostty", "gnome-terminal", "claude",
          "steam", "steamwebhelper", "gamescope", "wine", "wineserver", "proton", "obs", "resolve", "qemu",
-         "quickshell", "niri", "xwayland", "gpu-screen-recorder", "pw-record", "pw-cat"}
+         "quickshell", "qs", "umbriel", "xwayland", "gpu-screen-recorder", "pw-record", "pw-cat"}
 IDLE_CPU = 0.05        # of one core, averaged over IDLE_WINDOW
 IDLE_WINDOW = 120      # s
 TICK = 10              # s
@@ -87,35 +92,32 @@ def processes():
     return out
 
 
-def niri_state(cast_windows):
-    try:
-        wins = json.loads(run(["niri", "msg", "-j", "windows"]).stdout)
-        wss = json.loads(run(["niri", "msg", "-j", "workspaces"]).stdout)
-    except (ValueError, OSError, subprocess.TimeoutExpired):
+def window_state(state):
+    """the windows as the decisions need them, None while Umbriel is not known. A window under a
+    maximized one is still on the desk in front of you: seen."""
+    if not state.get("connected"):
         return None
-    shown = {w["id"] for w in wss if w.get("is_active")}
+    shown = {w.get("id") for w in umbriel_state.rows(state, "workspaces") if w.get("active")}
     return [{"pid": w.get("pid"), "app": w.get("app_id") or "",
-             "seen": w.get("id") in cast_windows or
-                     (w.get("workspace_id") in shown and not w.get("is_minimized"))} for w in wins]
-
-
-def cast_window_ids(event):
-    return {cast["target"]["Window"]["id"]
-            for cast in event["CastsChanged"]["casts"]
-            if cast.get("is_active") and "Window" in cast.get("target", {})}
+             "seen": bool(w.get("visible") or w.get("pinned")
+                          or (w.get("workspace") in shown and not w.get("minimized")))}
+            for w in umbriel_state.rows(state, "windows")]
 
 
 def sounding():
-    """pids and binaries with a running audio stream (playing or recording)"""
-    pids, bins = set(), set()
+    """pids and binaries with a running audio stream (playing or recording), and whether a picture
+    is being taken: a running video source is a camera or the portal's screencast"""
+    pids, bins, video = set(), set(), False
     try:
         d = json.loads(run(["pw-dump"]).stdout)
     except (ValueError, OSError, subprocess.TimeoutExpired):
-        return pids, bins
+        return pids, bins, True      # unknown: nobody goes to sleep
     clients = {o["id"]: o["info"]["props"] for o in d if o.get("type", "").endswith("Client") and o.get("info")}
     for o in d:
         info = o.get("info") or {}
         p = info.get("props") or {}
+        if p.get("media.class") == "Video/Source" and info.get("state") == "running":
+            video = True
         if o.get("type", "").endswith("Node") and p.get("media.class", "").startswith("Stream/") and info.get("state") == "running":
             c = clients.get(p.get("client.id"), {})
             for k in ("application.process.id", "pipewire.sec.pid"):
@@ -123,7 +125,7 @@ def sounding():
                     pids.add(int(c[k]))
             if c.get("application.process.binary"):
                 bins.add(c["application.process.binary"].lower()[:15])
-    return pids, bins
+    return pids, bins, video
 
 
 def holds_busy_files(pids):
@@ -274,7 +276,7 @@ class Sleeper:
         self.cpu = {}             # key → [(t, usec)]
         self.background_apps = set()
         self.clip_pid = None      # the focused window's pid when the clipboard last changed
-        self.cast_windows = set()  # windows still in use through a capture, including live desktop clips
+        self.state = {}           # the adapter's last snapshot
         self.recover()
 
     def save(self, tell=True):
@@ -325,8 +327,8 @@ class Sleeper:
                 self.wake(key)
 
     def quick(self):
-        """a niri event: wake what is seen again — niri's lists only, no /proc walk"""
-        wins = niri_state(self.cast_windows)
+        """something changed: wake what is seen again — the snapshot only, no /proc walk"""
+        wins = window_state(self.state)
         if wins is None:
             return
         seen = {w["pid"] for w in wins if w["seen"]}
@@ -335,7 +337,7 @@ class Sleeper:
 
     def look(self):
         """decide who sleeps and who wakes"""
-        wins = niri_state(self.cast_windows)
+        wins = window_state(self.state)
         if wins is None:
             return
         procs = processes()
@@ -362,7 +364,7 @@ class Sleeper:
                 hist.pop(0)
             span = hist[-1][0] - hist[0][0]
             cpu = (hist[-1][1] - hist[0][1]) / 1e6 / span if span >= IDLE_WINDOW / 2 else 1.0
-            busy = (bool(app["pids"] & snd[0] or app["comms"] & snd[1]) or self.clip_pid in app["pids"]
+            busy = (snd[2] or bool(app["pids"] & snd[0] or app["comms"] & snd[1]) or self.clip_pid in app["pids"]
                     or holds_busy_files(app["pids"]))
             d = decide(app, now - self.hidden.get(key, now), cpu if key not in self.asleep else 0, busy, self.after)
             if d == "wake" and key in self.asleep:
@@ -446,11 +448,16 @@ def self_test():
     assert decide(a, 16 * 60, 0.30, False, 15 * 60) == "stay", "busy CPU: not idle"
     assert decide(a, 16 * 60, 0.01, True, 15 * 60) == "wake", "a sound / camera / download"
     assert decide(by["gedit"], 99 * 60, 0, False, 15 * 60) == "wake", "a window in sight"
-    assert cast_window_ids({"CastsChanged": {"casts": [
-        {"is_active": True, "target": {"Window": {"id": 11}}},
-        {"is_active": False, "target": {"Window": {"id": 12}}},
-        {"is_active": True, "target": {"Output": {"name": "HDMI-A-1"}}},
-    ]}}) == {11}
+    desks = [{"id": "a", "active": True}, {"id": "b", "active": False}]
+    seen = {w["app"]: w["seen"] for w in window_state({"connected": True, "workspaces": desks, "windows": [
+        {"app_id": "here", "pid": 1, "workspace": "a", "visible": True},
+        {"app_id": "covered", "pid": 2, "workspace": "a", "visible": False},
+        {"app_id": "minimized", "pid": 3, "workspace": "a", "visible": False, "minimized": True},
+        {"app_id": "elsewhere", "pid": 4, "workspace": "b", "visible": False},
+        {"app_id": "pinned", "pid": 5, "workspace": "b", "visible": False, "pinned": True},
+    ]})}
+    assert seen == {"here": True, "covered": True, "minimized": False, "elsewhere": False, "pinned": True}, seen
+    assert window_state({}) is None, "no adapter: nothing is known"
     print("app-sleep ok")
 
 
@@ -488,15 +495,18 @@ def main():
             ctypes.CDLL(None).prctl(1, signal.SIGTERM)  # PR_SET_PDEATHSIG
         except (OSError, AttributeError):
             pass
-    events = subprocess.Popen(["niri", "msg", "-j", "event-stream"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                              bufsize=0, preexec_fn=die_with_us)
+    try:
+        events = umbriel_state.connect()
+    except OSError as e:
+        sys.exit(f"app-sleep: no adapter ({e})")
+    events.settimeout(None)
     clip = subprocess.Popen(["wl-paste", "--watch", "echo", "."], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                             bufsize=0, preexec_fn=die_with_us)
-    ev, cl, inp = events.stdout.fileno(), clip.stdout.fileno(), sys.stdin.fileno()
+    ev, cl, inp = events.fileno(), clip.stdout.fileno(), sys.stdin.fileno()
     pending = b""
     event_pending = b""
     full = 0.0
-    due = None                                   # a quick look after niri's events
+    due = None                                   # a quick look after a change
     newcomers_at = 0.0
     try:
         while True:
@@ -507,10 +517,7 @@ def main():
             wait = 1.0 if due is None else max(0.0, due - now)
             r, _, _ = select.select([ev, inp, cl], [], [], wait)
             if cl in r and os.read(cl, 65536):
-                try:
-                    s.clip_pid = json.loads(run(["niri", "msg", "-j", "focused-window"]).stdout or "null")["pid"]
-                except (ValueError, TypeError, KeyError, OSError, subprocess.TimeoutExpired):
-                    s.clip_pid = None
+                s.clip_pid = (s.state.get("focused_window") or {}).get("pid")
             if inp in r:
                 chunk = os.read(inp, 4096)
                 if not chunk:
@@ -528,14 +535,17 @@ def main():
             if ev in r:
                 chunk = os.read(ev, 65536)
                 if not chunk:
-                    break                        # niri gone
+                    break                        # the adapter is gone: unseen windows are unknown, wake everybody (finally)
                 *event_lines, event_pending = (event_pending + chunk).split(b"\n")
                 for line in event_lines:
-                    if line.startswith(b'{"CastsChanged":'):
-                        try:
-                            s.cast_windows = cast_window_ids(json.loads(line))
-                        except (ValueError, TypeError, KeyError):
-                            pass
+                    try:
+                        state = json.loads(line)
+                    except ValueError:
+                        continue
+                    if isinstance(state, dict) and state.get("type") == "state":
+                        s.state = state
+                if s.state and not s.state.get("connected"):
+                    s.wake_all()
                 if s.asleep and due is None:
                     due = time.monotonic() + 0.02    # a burst of events: one look
             if due is not None and time.monotonic() >= due:
@@ -546,7 +556,7 @@ def main():
                 s.newcomers()
     finally:
         s.wake_all()
-        events.kill()
+        events.close()
         clip.kill()
 
 

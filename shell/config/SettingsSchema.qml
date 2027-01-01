@@ -244,9 +244,9 @@ JsonAdapter {
         property real cobwebGravity: 1   // thread sag (0–2.5)
         // programs nobody sees go to sleep: frozen + squeezed into zram, messengers only nap (services/AppSleep)
         property var backgroundApps: []    // exact app ids allowed to keep drawing while hidden
-        property bool appSleep: true
         property int appSleepMin: 15        // minutes out of sight before it sleeps
         property string appSleepNever: ""   // more programs never put to sleep: "obsidian,strata" (app id or process name)
+        property bool sleepUnseen: false    // App Sleep: off until asked for (the old key, appSleep, never worked on Umbriel)
     }
 
     property JsonObject alttab: JsonObject {

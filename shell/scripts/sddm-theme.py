@@ -42,6 +42,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import umbriel_state
+
 HERE = Path(__file__).resolve().parent.parent           # the MephistoOS folder
 SRC = HERE / "extras" / "sddm" / "mephistoos"
 HOME = Path.home()
@@ -78,13 +81,8 @@ def settings():
         return {}
 
 
-def niri_outputs():
-    try:
-        r = subprocess.run(["niri", "msg", "--json", "outputs"], capture_output=True, text=True, timeout=5)
-        out = json.loads(r.stdout) if r.returncode == 0 else {}
-        return out if isinstance(out, dict) else {}
-    except (OSError, ValueError, subprocess.SubprocessError):
-        return {}
+def screen_outputs():
+    return {str(o.get("name")): o for o in umbriel_state.outputs()}
 
 
 SAFE = re.compile(r"[^\w .,()+/&'-]")
@@ -96,7 +94,7 @@ def primary_keys(name=None, outs=None):
     name = SAFE.sub("", str(name))[:40]
     if not name:
         return {}
-    o = (outs if outs is not None else niri_outputs()).get(name) or {}
+    o = (outs if outs is not None else screen_outputs()).get(name) or {}
     clean = lambda v: SAFE.sub("", str(v or ""))[:80] if v not in (None, "None") else ""
     return {"primary": name, "primaryMake": clean(o.get("make")), "primaryModel": clean(o.get("model")), "primarySerial": clean(o.get("serial"))}
 

@@ -31,11 +31,11 @@ Singleton {
                 try {
                     const r = JSON.parse(text);
                     if (r.error)
-                        root.primaryLog = I18n.t("niri: ", "niri: ") + r.error;
+                        root.primaryLog = I18n.t("Umbriel: ", "Umbriel: ") + r.error;
                     else if (r.focused)
                         root.niriFocused = r.focused;
                     else if (r.ok)
-                        root.primaryLog = r.changed.length ? I18n.t("niri теперь фокусирует его при входе (", "niri now focuses it at login (") + r.changed.join(", ") + ")" : "";
+                        root.primaryLog = r.changed.length ? I18n.t("Umbriel теперь фокусирует его при входе (", "Umbriel now focuses it at login (") + r.changed.join(", ") + ")" : "";
                 } catch (e) {}
             }
         }

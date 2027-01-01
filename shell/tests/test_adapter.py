@@ -315,6 +315,25 @@ class AdapterTests(unittest.TestCase):
         asyncio.run(run())
 
 
+class PrimaryExtent(unittest.TestCase):
+    def test_named_window_is_focused_first(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            adapter = ma.Adapter(Path(tmp), Path(tmp) / "s")
+            adapter.windows = [{"id": "w1"}]
+            sent = []
+
+            async def request(message, timeout=0):
+                sent.append(message)
+                return True
+            adapter._request = request
+            message = {"action": "window-set-primary-extent", "window": "w1", "fraction": 0.5}
+            asyncio.run(adapter._run_action(message))
+            self.assertEqual([m["action"] for m in sent], ["window-focus", "window-set-primary-extent"])
+            self.assertEqual(sent[1]["args"], ["0.5"])
+            with self.assertRaises(ValueError):
+                asyncio.run(adapter._run_action({**message, "window": "gone"}))
+
+
 class IpcAndBroadcastTests(unittest.TestCase):
     """A fake compositor socket: what the adapter does with what it really receives."""
 

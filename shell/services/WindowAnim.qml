@@ -27,7 +27,7 @@ Singleton {
         {
             "id": "default",
             "label": I18n.t("Обычная", "Default"),
-            "hint": I18n.t("как у niri: окно проявляется и чуть подрастает", "niri's own: the window fades in and grows a little")
+            "hint": I18n.t("как у Umbriel: окно проявляется и чуть подрастает", "Umbriel's own: the window fades in and grows a little")
         },
         {
             "id": "pop",
@@ -99,7 +99,7 @@ Singleton {
         {
             "id": "default",
             "label": I18n.t("Обычная", "Default"),
-            "hint": I18n.t("как у niri: окно тает и чуть уменьшается", "niri's own: the window fades and shrinks a little")
+            "hint": I18n.t("как у Umbriel: окно тает и чуть уменьшается", "Umbriel's own: the window fades and shrinks a little")
         },
         {
             "id": "pixel",
@@ -180,7 +180,7 @@ Singleton {
         if (id === anims[kind].preset && Math.abs(sp - speedOf(kind)) < 0.005)
             return;
         if (Shell.dev) {
-            log = I18n.t("В dev-режиме конфиг niri не изменяется", "Dev mode does not modify niri");
+            log = I18n.t("В dev-режиме конфиг Umbriel не изменяется", "Dev mode does not modify Umbriel");
             return;
         }
         // one write at a time: both kinds edit the same file

@@ -3,10 +3,10 @@
 
   report.py [--out DIR] [--open] [--json]
 
-Collects versions (MephistoOS, Quickshell, Qt, niri, kernel, GPU), the shell's
+Collects versions (MephistoOS, Quickshell, Qt, Umbriel, kernel, GPU), the shell's
 service state and restarts, what it costs (CPU, memory, helpers) and daemons
 running twice, the log of the running shell, the last Quickshell crash
-reports, the niri config check, plugins and the settings — with personal
+reports, the Umbriel config check, plugins and the settings — with personal
 bits taken out: the home path and user name become ~ and <user>, launcher
 history, workspace names, plugin data and free texts are left out. Nothing is
 sent anywhere; the archive lands in ~/ (or --out) and the path is printed with
@@ -23,9 +23,14 @@ import re
 import shlex
 import shutil
 import subprocess
+import sys
 import tarfile
 import time
 from pathlib import Path
+
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[2] / "adapter")]
+import toml_txn
+import umbriel_state
 
 HOME = str(Path.home())
 USER = getpass.getuser()
@@ -109,19 +114,18 @@ def versions():
         if os.path.exists(q):
             lines.append("Qt: " + run([q, "--qt-version"]))
             break
-    lines.append("niri: " + run(["niri", "--version"]))
-    # "it feels like 60 fps": the mode niri runs against the fastest one at that size
+    lines.append("umbriel: " + run(["umbriel", "--version"]))
+    # "it feels like 60 fps": the mode in use against the fastest one at that size
     try:
-        for name, o in sorted(json.loads(run(["niri", "msg", "--json", "outputs"]) or "{}").items()):
-            if o.get("current_mode") is None:
-                lines.append(f"output {name}: off")
+        for o in umbriel_state.outputs():
+            pair = umbriel_state.modes(o)
+            if pair is None:
+                lines.append(f"output {o['name']}: off")
                 continue
-            cur = o["modes"][o["current_mode"]]
-            top = max((m for m in o["modes"] if (m["width"], m["height"]) == (cur["width"], cur["height"])),
-                      key=lambda m: m["refresh_rate"])
-            lines.append(f"output {name}: {cur['width']}x{cur['height']}@{cur['refresh_rate'] / 1000:.2f}"
-                         f" (max {top['refresh_rate'] / 1000:.2f}), scale {(o.get('logical') or {}).get('scale')},"
-                         f" vrr {'on' if o.get('vrr_enabled') else 'off'}")
+            cur, top = pair
+            lines.append(f"output {o['name']}: {cur['width']}x{cur['height']}@{cur['refresh_mhz'] / 1000:.2f}"
+                         f" (max {top['refresh_mhz'] / 1000:.2f}), scale {o.get('scale')},"
+                         f" vrr {'on' if o.get('adaptive_sync') else 'off'}")
     except (ValueError, KeyError, TypeError):
         pass
     lines.append("kernel: " + run(["uname", "-r"]))
@@ -179,9 +183,16 @@ def crash_reports(limit=3):
     return out
 
 
+def log_tail(name, lines=400):
+    try:
+        return "\n".join((toml_txn.state_backups_dir().parent / name).read_text(errors="replace").splitlines()[-lines:])
+    except OSError:
+        return "(none)"
+
+
 def load(seconds=2):
     """What the shell costs (CPU measured over a moment, memory, its helpers) and daemons running
-    twice: a shell that eats a core at idle, or Voxtype started both by niri and by its service
+    twice: a shell that eats a core at idle, or Voxtype started both by the session and by its service
     (the service then restarting every 5 s for good), show up here."""
     lines = []
     pid = shell_pid()
@@ -227,7 +238,8 @@ def main():
         "session.txt": scrub(run(["ps", "-o", "pid,ppid,pcpu,rss,etime,args", "-p", pid]) if pid else "MephistoOS Quickshell process was not found"),
         "shell-log.txt": scrub(run([qs, "log", "-p", shell_path(), "--no-color", "-t", "4000"], timeout=20)),
         "load.txt": scrub(load()),
-        "niri-validate.txt": scrub(run(["niri", "validate"])),
+        "umbriel-validate.txt": scrub(run(["umbriel", "config", "validate", "-c", str(toml_txn.desktop_toml_path())])),
+        "adapter-log.txt": scrub(log_tail("adapter.log")),
         "settings.json": settings(),
         "plugins.txt": scrub("\n".join(sorted(p.name for p in (CONF / "mephistoos/plugins").glob("*") if p.is_dir())) or "(none)"),
         "README.txt": "MephistoOS bug report made by `mephisto report`.\n"

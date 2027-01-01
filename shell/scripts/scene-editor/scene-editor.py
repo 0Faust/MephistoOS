@@ -32,8 +32,9 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 SHELL = HERE.parents[1]
-sys.path.insert(0, str(HERE))
+sys.path[:0] = [str(HERE), str(HERE.parent)]
 import scene_core as sc
+import umbriel_state
 
 last_ping = time.time()
 POKES = ["glint", "pebble", "gust", "eye", "rings"]
@@ -105,12 +106,7 @@ def scene_payload(pic, rle=False):
 
 def show_screens():
     """(the connected outputs by name, the ones the user marked as streamed)"""
-    names, streamed = [], []
-    try:
-        r = subprocess.run(["niri", "msg", "--json", "outputs"], capture_output=True, text=True, timeout=5)
-        names = sorted(json.loads(r.stdout)) if r.returncode == 0 else []
-    except (OSError, ValueError, subprocess.TimeoutExpired):
-        pass
+    names, streamed = sorted(str(o.get("name")) for o in umbriel_state.outputs()), []
     try:
         conf = Path(os.environ.get("MEPHISTO_CONFIG_DIR") or (Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "mephistoos")) / "settings.json"
         streamed = [str(n) for n in (json.loads(conf.read_text()).get("stream") or {}).get("screens") or []]

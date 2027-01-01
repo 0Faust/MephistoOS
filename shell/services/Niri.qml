@@ -905,6 +905,16 @@ Singleton {
     function maximizeWindow(id) {
         _action("window-toggle-maximize", id !== undefined && id >= 0 ? { "window": _raw(id) } : {});
     }
+    // "proportion 0.5" of the screen or "fixed 800" pixels, as WindowConfig keeps widths
+    function setWindowWidth(id, width) {
+        const m = String(width || "").match(/^(proportion|fixed)\s+([\d.]+)$/);
+        if (!m)
+            return;
+        if (m[1] === "proportion")
+            _action("window-set-primary-extent", { "window": _raw(id), "fraction": Number(m[2]) });
+        else
+            action("SetWindowWidth", { "id": id, "change": { "SetFixed": Number(m[2]) } });
+    }
     function toggleFloating(id) {
         _action("window-toggle-floating", id !== undefined && id >= 0 ? { "window": _raw(id) } : {});
     }

@@ -27,6 +27,9 @@ import urllib.request
 import uuid
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import umbriel_state
+
 CONF = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
 STATE = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local/state")) / "mephistoos"
 CACHE = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "mephistoos"
@@ -151,12 +154,13 @@ def gpus():
 def screens():
     res = []
     try:
-        for o in json.loads(run(["niri", "msg", "--json", "outputs"]) or "{}").values():
-            if o.get("current_mode") is None:
+        for o in umbriel_state.outputs():
+            pair = umbriel_state.modes(o)
+            if pair is None:
                 continue
-            m = o["modes"][o["current_mode"]]
-            res.append({"mode": "%dx%d@%d" % (m["width"], m["height"], round(m["refresh_rate"] / 1000)),
-                        "scale": (o.get("logical") or {}).get("scale")})
+            m = pair[0]
+            res.append({"mode": "%dx%d@%d" % (m["width"], m["height"], round(m["refresh_mhz"] / 1000)),
+                        "scale": o.get("scale")})
     except (ValueError, KeyError, TypeError, IndexError):
         pass
     return res
@@ -187,7 +191,7 @@ def report(rid):
         "angelos": angelos_version(),
         "quickshell": first_line_version([qs, "--version"]),
         "qt": qt_version(),
-        "niri": first_line_version(["niri", "--version"]),
+        "umbriel": first_line_version(["umbriel", "--version"]),
         "os": {"distro": distro(), "kernel": run(["uname", "-r"])},
         "cpu": cpu(),
         "ram_gb": ram_gb(),

@@ -26,7 +26,7 @@ Singleton {
         if (busy || !supported)
             return;
         if (Shell.dev) {
-            log = I18n.t("В dev-режиме конфиг niri не изменяется", "Dev mode does not modify niri");
+            log = I18n.t("В dev-режиме конфиг Umbriel не изменяется", "Dev mode does not modify Umbriel");
             return;
         }
         writer.command = ["python3", Quickshell.shellDir + "/scripts/blur-config.py", JSON.stringify(changes)];
@@ -48,7 +48,7 @@ Singleton {
                     root.supported = true;
                 } catch (e) {
                     root.supported = false;
-                    root.log = I18n.t("Не найден блок blur в конфиге niri", "No blur block found in the niri config");
+                    root.log = I18n.t("Не найден блок blur в конфиге Umbriel", "No blur block found in the Umbriel config");
                 }
             }
         }

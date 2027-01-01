@@ -50,7 +50,7 @@ Singleton {
             "id": "spring",
             "niri": "spring",
             "label": I18n.t("Пружина", "Spring"),
-            "hint": I18n.t("пружинная физика niri: чуть перелетает и возвращается", "niri's spring physics: overshoots a touch and settles back")
+            "hint": I18n.t("пружинная физика Umbriel: чуть перелетает и возвращается", "Umbriel's spring physics: overshoots a touch and settles back")
         },
         {
             "id": "snap",
@@ -176,7 +176,7 @@ Singleton {
         if (s.niri === niriPreset && route === routed && speedSynced(s))
             return;
         if (Shell.dev) {
-            log = I18n.t("В dev-режиме конфиг niri не изменяется", "Dev mode does not modify niri");
+            log = I18n.t("В dev-режиме конфиг Umbriel не изменяется", "Dev mode does not modify Umbriel");
             return;
         }
         write(s, route);
@@ -479,7 +479,7 @@ Singleton {
             onStreamFinished: {
                 try {
                     const r = JSON.parse(text);
-                    root.log = r.error ? I18n.t("niri: ", "niri: ") + r.error : "";
+                    root.log = r.error ? I18n.t("Umbriel: ", "Umbriel: ") + r.error : "";
                 } catch (e) {
                     root.log = text.trim();
                 }

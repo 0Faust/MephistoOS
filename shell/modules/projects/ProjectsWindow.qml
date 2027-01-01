@@ -414,7 +414,7 @@ Scope {
                             PxText {
                                 kind: "tiny"
                                 dim: true
-                                text: I18n.t("Раскладки Niri", "Niri Layouts")
+                                text: I18n.t("Раскладки Umbriel", "Umbriel Layouts")
                             }
                             Row {
                                 width: parent.width

@@ -874,7 +874,7 @@ PanelWindow {
                     width: parent.width
                     spacing: Theme.u * 2
                     PxText {
-                        text: I18n.t("Сочетания клавиш niri", "niri's shortcuts")
+                        text: I18n.t("Сочетания клавиш Umbriel", "Umbriel's shortcuts")
                         kind: "title"
                         color: Theme.dark ? Theme.accent : Theme.edge
                     }

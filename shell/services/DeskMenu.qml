@@ -796,7 +796,7 @@ Singleton {
             return w.is_floating ? null : with_({
                 "choices": WindowConfig.choices.map(c => ({
                             "label": c.label,
-                            "run": () => Quickshell.execDetached(["niri", "msg", "action", "set-window-width", "--id", String(w.id), WindowConfig.niriArg(c.value)])
+                            "run": () => Niri.setWindowWidth(w.id, c.value)
                         }))
             });
         case "pinTask":

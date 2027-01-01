@@ -798,7 +798,7 @@ Singleton {
         blockLoading: true
         printErrors: false
     }
-    readonly property string session: (Quickshell.env("NIRI_SOCKET") || "") + ":" + bootId.text().trim()
+    readonly property string session: (Quickshell.env("UMBRIEL_SOCKET") || "") + ":" + bootId.text().trim()
     readonly property string file: Config.stateDir + "/cobweb.json"
     property bool _loaded: false
     AsyncFile {

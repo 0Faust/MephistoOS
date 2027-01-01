@@ -315,7 +315,7 @@ Singleton {
             Quickshell.execDetached(["notify-send", "-a", "MephistoOS", I18n.t("Мгновенный повтор выключен", "Instant replay is off"), canReplay ? I18n.t("Настройки → Скриншоты и запись → «Мгновенный повтор»", "Settings → Screenshots and recording → “Instant replay”") : I18n.t("Нужен gpu-screen-recorder", "It needs gpu-screen-recorder")]);
     }
     function record() {
-        launch(recordTool, 'notify-send -a MephistoOS "' + I18n.t("Запись экрана не установлена: нет niri-record-region", "Screen recording isn't installed: niri-record-region is missing") + '"');
+        launch(recordTool, 'notify-send -a MephistoOS "' + I18n.t("Запись экрана не установлена: нет mephisto-record-region", "Screen recording isn't installed: mephisto-record-region is missing") + '"');
     }
     // each call its own timer: one shared, a second call within 220 ms dropped the first
     function launch(tool, fallback, args) {

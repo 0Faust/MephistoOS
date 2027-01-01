@@ -118,14 +118,14 @@ Singleton {
             "demo": "overview",
             "keys": keysFor("toggle-overview", macKeys ? ["Mod", "Alt", "Tab"] : ["Mod", "Tab"]),
             "title": I18n.t("Все столы лентой", "Every desk in a ribbon"),
-            "text": I18n.t("Обзор niri: все рабочие столы друг под другом, окна мелко — перетаскивай их между столами. ", "niri's overview: every workspace one under another, the windows small; drag them between desks. ") + (macKeys ? "Mod+Alt+← →" : "Mod+← →") + I18n.t(" листают ленту окон.", " scroll the window ribbon.")
+            "text": I18n.t("Обзор Umbriel: все рабочие столы друг под другом, окна мелко — перетаскивай их между столами. ", "Umbriel's overview: every workspace one under another, the windows small; drag them between desks. ") + (macKeys ? "Mod+Alt+← →" : "Mod+← →") + I18n.t(" листают ленту окон.", " scroll the window ribbon.")
         },
         {
             "key": "keys:mission",
             "demo": "mission",
             "keys": keysFor("open mission", macKeys ? ["Ctrl", "↑"] : ["Mod", "W"]),
             "title": "Mission Control",
-            "text": I18n.t("Окна этого стола крупно и без наложений, столы — полоской сверху. Клик — к окну, окно на стол — переедет. Ищешь окно — сюда; переставляешь столы — в обзор niri.", "This desk's windows big and side by side, the desks in a strip on top. A click goes to a window, a window dropped on a desk moves there. Looking for a window: here; rearranging desks: niri's overview.")
+            "text": I18n.t("Окна этого стола крупно и без наложений, столы — полоской сверху. Клик — к окну, окно на стол — переедет. Ищешь окно — сюда; переставляешь столы — в обзор Umbriel.", "This desk's windows big and side by side, the desks in a strip on top. A click goes to a window, a window dropped on a desk moves there. Looking for a window: here; rearranging desks: Umbriel's overview.")
         },
         {
             "key": "keys:settings",
@@ -168,7 +168,7 @@ Singleton {
             "demo": "keys",
             "keys": ["Mod", "Shift", "Esc"],
             "title": I18n.t("Все сочетания", "Every shortcut"),
-            "text": I18n.t("Шпаргалка niri поверх всего. Свои клавиши — Настройки → Клавиатура.", "niri's cheat sheet over everything. Your own keys: Settings → Keyboard.")
+            "text": I18n.t("Шпаргалка Umbriel поверх всего. Свои клавиши — Настройки → Клавиатура.", "Umbriel's cheat sheet over everything. Your own keys: Settings → Keyboard.")
         },
         {
             "key": "end",
