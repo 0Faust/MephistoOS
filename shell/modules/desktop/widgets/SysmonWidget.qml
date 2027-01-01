@@ -95,7 +95,7 @@ Item {
     onCpuTempPathChanged: if (cpuTempPath)
         temp.reload()
 
-    implicitWidth: mosaicView.item ? mosaicView.item.implicitWidth : size === "s" ? sGrid.implicitWidth : Theme.u * (size === "l" ? 156 : (cozyCompact ? 148 : 130))
+    implicitWidth: mosaicView.item ? mosaicView.item.implicitWidth : size === "s" ? sGrid.implicitWidth : Theme.u * (size === "l" ? 156 : (panels ? 148 : 130))
     implicitHeight: mosaicView.item ? mosaicView.item.implicitHeight : size === "s" ? sGrid.implicitHeight : col.implicitHeight
 
     function human(bps) {
@@ -126,7 +126,7 @@ Item {
             const idle = f[3] + f[4], total = f.reduce((a, b) => a + b, 0);
             if (root._cpuLast && total > root._cpuLast.t) {
                 root.cpu = Math.max(0, Math.min(1, 1 - (idle - root._cpuLast.i) / (total - root._cpuLast.t)));
-                if (root.size === "l" || ((root.cozyCompact || Theme.mosaic) && root.size === "m")) {
+                if (root.size === "l" || ((root.panels || Theme.mosaic) && root.size === "m")) {
                     root.cpuHist = root.pushHist(root.cpuHist, root.cpu);
                     root.gpuHist = root.pushHist(root.gpuHist, root.gpu);
                 }
@@ -283,7 +283,7 @@ Item {
     ]
     readonly property string labelFont: Theme.hell ? Theme.fontHellText : Theme.fontBody
     readonly property int labelPx: Theme.hell ? Theme.hellTextPx(Theme.fs) : Theme.sizeBody
-    readonly property bool cozyCompact: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic
+    readonly property bool panels: Theme.plates !== "" && !Theme.hell
     function labelOf(r) {
         // hell: the reading's plain name first, the circle's word after it (HellLook.label)
         return Theme.hell ? HellLook.label(r.id, r.k) : r.k;
@@ -334,11 +334,11 @@ Item {
         id: col
         visible: root.size !== "s" && !mosaicView.active
         width: parent.width
-        spacing: root.cozyCompact ? Theme.u * 3 : Theme.u * 3
+        spacing: Theme.u * 3
 
         // ---- Classic Cozy Option B: Twin CPU/GPU mini-cards with stepped sparklines + continuous load bars ----
         Row {
-            visible: root.cozyCompact
+            visible: root.panels
             width: parent.width
             spacing: Theme.u * 3
 
@@ -361,19 +361,9 @@ Item {
                     color: Theme.mix(Theme.sunken, Theme.face, 0.32)
 
                     // Classic 16-bit Pixelorama recessed card frame (wallpaper-adaptive)
-                    BorderImage {
+                    SkinPlate {
                         anchors.fill: parent
-                        source: Qt.resolvedUrl("../../../assets/classic/input_frame.png")
-                        horizontalTileMode: BorderImage.Stretch
-                        verticalTileMode: BorderImage.Stretch
-                        smooth: false
-                        asynchronous: true
-                        border {
-                            left: 6
-                            right: 6
-                            top: 6
-                            bottom: 6
-                        }
+                        plate: "fieldRim"
                     }
 
                     Column {
@@ -402,6 +392,7 @@ Item {
                             // the clock speed: between the name and the load, where the plot can't cover
                             // it; without its unit when the line is full
                             PxText {
+                                id: ghzText
                                 readonly property real room: cardVal.x - cardTitle.width - Theme.u * 4
                                 readonly property string ghz: root.cpuFreqGhz.toFixed(1)
                                 visible: !miniCard.isGpu && root.cpuFreqGhz > 0 && room >= shortGhz.width
@@ -416,12 +407,12 @@ Item {
                                 TextMetrics {
                                     id: longGhz
                                     text: root.cpuFreqGhz.toFixed(1) + " " + I18n.t("ГГц", "GHz")
-                                    font: parent.font
+                                    font: ghzText.font
                                 }
                                 TextMetrics {
                                     id: shortGhz
                                     text: root.cpuFreqGhz.toFixed(1)
-                                    font: parent.font
+                                    font: ghzText.font
                                 }
                             }
                             PxText {
@@ -499,54 +490,11 @@ Item {
                             }
                         }
 
-                        // 16-bit Pixelorama 9-slice recessed load bar + beveled LED cells
-                        BorderImage {
+                        SkinMeter {
                             width: parent.width
-                            height: Theme.u * 6
-                            source: Qt.resolvedUrl("../../../assets/classic/progress_frame.png")
-                            horizontalTileMode: BorderImage.Stretch
-                            verticalTileMode: BorderImage.Stretch
-                            smooth: false
-                            asynchronous: true
-                            border {
-                                left: 4
-                                right: 4
-                                top: 3
-                                bottom: 3
-                            }
-
-                            Row {
-                                spacing: 1
-                                anchors {
-                                    fill: parent
-                                    margins: 2
-                                }
-                                Repeater {
-                                    model: 10
-                                    Rectangle {
-                                        required property int index
-                                        readonly property bool lit: index < Math.round(miniCard.pct * 10)
-                                        width: parent ? (parent.width - 9) / 10 : 0
-                                        height: parent ? parent.height : 0
-                                        color: !lit ? Theme.mix(Theme.sunken, Theme.face, 0.16) : Theme.mix(miniCard.c1, miniCard.c2, index / 9)
-                                        Rectangle {
-                                            visible: parent.lit
-                                            width: parent.width
-                                            height: 1
-                                            color: "#ffffff"
-                                            opacity: 0.42
-                                        }
-                                        Rectangle {
-                                            visible: parent.lit
-                                            anchors.bottom: parent.bottom
-                                            width: parent.width
-                                            height: 1
-                                            color: "#000000"
-                                            opacity: 0.28
-                                        }
-                                    }
-                                }
-                            }
+                            height: 14 * Theme.plateScale
+                            value: miniCard.pct
+                            tint: miniCard.c1
                         }
                     }
                 }
@@ -555,7 +503,7 @@ Item {
 
         // ---- Classic Cozy Option B: Compact continuous bars for iGPU (if any), RAM, VRAM ----
         Column {
-            visible: root.cozyCompact
+            visible: root.panels
             width: parent.width
             spacing: Theme.u * 2
             Repeater {
@@ -581,56 +529,12 @@ Item {
                             pixelSize: root.labelPx
                         }
                     }
-                    // 16-bit Pixelorama 9-slice recessed bar + beveled LED cells
-                    BorderImage {
+                    SkinMeter {
                         width: Math.max(Theme.u * 32, parent.width - Theme.u * 24 - Theme.u * 44 - parent.spacing * 2)
-                        height: Theme.u * 7
+                        height: 14 * Theme.plateScale
                         anchors.verticalCenter: parent.verticalCenter
-                        source: Qt.resolvedUrl("../../../assets/classic/progress_frame.png")
-                        horizontalTileMode: BorderImage.Stretch
-                        verticalTileMode: BorderImage.Stretch
-                        smooth: false
-                        asynchronous: true
-                        border {
-                            left: 4
-                            right: 4
-                            top: 3
-                            bottom: 3
-                        }
-
-                        Row {
-                            spacing: 1
-                            anchors {
-                                fill: parent
-                                margins: 2
-                            }
-                            Repeater {
-                                model: 14
-                                Rectangle {
-                                    required property int index
-                                    readonly property bool lit: index < Math.round(memRow.pct * 14)
-                                    readonly property color baseCol: memRow.rowId === "vram" ? Theme.accent3 : Theme.accent2
-                                    width: parent ? (parent.width - 13) / 14 : 0
-                                    height: parent ? parent.height : 0
-                                    color: !lit ? Theme.mix(Theme.sunken, Theme.face, 0.16) : Theme.mix(baseCol, Theme.accent, index / 13)
-                                    Rectangle {
-                                        visible: parent.lit
-                                        width: parent.width
-                                        height: 1
-                                        color: "#ffffff"
-                                        opacity: 0.42
-                                    }
-                                    Rectangle {
-                                        visible: parent.lit
-                                        anchors.bottom: parent.bottom
-                                        width: parent.width
-                                        height: 1
-                                        color: "#000000"
-                                        opacity: 0.28
-                                    }
-                                }
-                            }
-                        }
+                        value: memRow.pct
+                        tint: memRow.rowId === "vram" ? Theme.accent3 : Theme.accent2
                     }
                     PxText {
                         width: Theme.u * 44
@@ -648,26 +552,16 @@ Item {
 
         // ---- Classic Cozy Option B: Recessed NET strip with 16-bit frame ----
         PxBox {
-            visible: root.cozyCompact
+            visible: root.panels
             width: parent.width
             height: Theme.u * 12
             flat: true
             outline: false
             edgeColor: Theme.mix(Theme.edge, Theme.face, 0.35)
             color: Theme.mix(Theme.sunken, Theme.face, 0.24)
-            BorderImage {
+            SkinPlate {
                 anchors.fill: parent
-                source: Qt.resolvedUrl("../../../assets/classic/input_frame.png")
-                horizontalTileMode: BorderImage.Stretch
-                verticalTileMode: BorderImage.Stretch
-                smooth: false
-                asynchronous: true
-                border {
-                    left: 6
-                    right: 6
-                    top: 6
-                    bottom: 6
-                }
+                plate: "fieldRim"
             }
             Row {
                 spacing: Theme.u * 4
@@ -695,7 +589,7 @@ Item {
                     text: "↑" + root.human(root.tx)
                     font.family: root.labelFont
                     font.pixelSize: root.labelPx
-                    color: Theme.accent
+                    color: Theme.mark
                 }
             }
             Row {
@@ -724,7 +618,7 @@ Item {
 
         // ---- Non-cozy skins (Hell, Relic, Mephisto, Zine): stacked label + full-width meter ----
         Repeater {
-            model: root.cozyCompact || mosaicView.active ? 0 : root.readings.length
+            model: root.panels || mosaicView.active ? 0 : root.readings.length
             Column {
                 id: r
                 required property int index
@@ -808,7 +702,7 @@ Item {
             }
         }
         Row {
-            visible: !root.cozyCompact
+            visible: !root.panels
             spacing: Theme.u * 6
             PxText {
                 text: "↓ " + root.human(root.rx)
@@ -825,13 +719,13 @@ Item {
         }
         // L: divider + section header
         Rectangle {
-            visible: root.size === "l" && !root.cozyCompact
+            visible: root.size === "l" && !root.panels
             width: parent.width
             height: Math.max(1, Theme.u / 2)
             color: Theme.hell ? Theme.hellRim : Qt.alpha(Theme.text, 0.2)
         }
         PxText {
-            visible: root.size === "l" && root.cozyCompact
+            visible: root.size === "l" && root.panels
             text: I18n.t("ПРОЦЕССЫ", "TOP PROCESSES")
             kind: "tiny"
             color: Theme.textDim
@@ -852,14 +746,14 @@ Item {
                         id: proc
                         required property var modelData
                         required property int index
-                        readonly property bool topRow: root.cozyCompact && proc.index === 0
+                        readonly property bool topRow: root.panels && proc.index === 0
                         readonly property real loadFrac: Math.min(1, (proc.modelData.cpu || 0) / 25)
                         width: procsCol.width
                         height: procRow.implicitHeight + (topRow ? Theme.u * 2 : Theme.u)
 
                         // Proportional subtle load fill behind each row
                         Rectangle {
-                            visible: root.cozyCompact
+                            visible: root.panels
                             width: Math.max(Theme.u * 2, Math.round(parent.width * proc.loadFrac))
                             color: Qt.alpha(Theme.accent, proc.topRow ? 0.18 : 0.08)
                             anchors {
@@ -904,7 +798,7 @@ Item {
                             }
                             PxText {
                                 id: ramCol
-                                visible: root.cozyCompact && (proc.modelData.ram_mb || 0) > 0
+                                visible: root.panels && (proc.modelData.ram_mb || 0) > 0
                                 width: visible ? Theme.u * 30 : 0
                                 horizontalAlignment: Text.AlignRight
                                 text: root.fmtRamMb(proc.modelData.ram_mb)

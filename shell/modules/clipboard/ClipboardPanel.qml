@@ -280,15 +280,14 @@ PanelWindow {
 
     PxWindow {
         id: dialog
-        readonly property bool cozyClip: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.smooth && Theme.dark
         anchors.centerIn: parent
         width: Theme.u * 230
         height: Theme.u * 250
         title: (Theme.relic || Theme.smooth) ? I18n.t("Буфер обмена", "Clipboard") : I18n.t("буфер_обмена.txt", "clipboard.txt")
         icon: "package"
-        cozy: cozyClip
+        cozy: false
         popupChrome: true
-        cornerStep: cozyClip ? Theme.u * 2 : 0
+        cornerStep: 0
         onCloseClicked: Shell.clipboardOpen = false
 
         MouseArea {
@@ -438,43 +437,16 @@ PanelWindow {
             y: kinds.y + kinds.height + Theme.gap
             width: parent.width
             height: parent.height - y
-            sunken: !dialog.cozyClip
-            flat: dialog.cozyClip
-            outline: !dialog.cozyClip
+            sunken: true
+            flat: false
             color: Qt.alpha(Theme.sunken, 0.82)
 
-            // Classic 16-bit Pixelorama 9-slice recessed history well
-            BorderImage {
-                visible: dialog.cozyClip
-                anchors.fill: parent
-                source: visible ? Qt.resolvedUrl("../../assets/classic/input_frame.png") : ""
-                horizontalTileMode: BorderImage.Stretch
-                verticalTileMode: BorderImage.Stretch
-                smooth: false
-                asynchronous: true
-                border {
-                    left: 6
-                    right: 6
-                    top: 6
-                    bottom: 6
-                }
-            }
 
             Column {
                 visible: win.count === 0
                 anchors.centerIn: parent
                 width: parent.width - Theme.u * 20
                 spacing: Theme.u * 4
-                Image {
-                    visible: dialog.cozyClip
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    width: Theme.u * 32
-                    height: Theme.u * 36
-                    source: visible ? Qt.resolvedUrl("../../assets/classic/clipboard_empty.png") : ""
-                    sourceSize: Qt.size(64, 72)
-                    smooth: false
-                    mipmap: false
-                }
                 PxText {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter

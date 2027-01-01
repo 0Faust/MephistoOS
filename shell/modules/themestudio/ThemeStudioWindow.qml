@@ -78,21 +78,18 @@ Scope {
                 anchors.centerIn: parent
                 width: Math.min(parent.width - win.u * 16, win.u * 420)
                 height: Math.min(parent.height - win.u * 20, win.u * 260)
-                prominent: Theme.relic
                 shadow: true
                 focus: true
                 transform: Translate {
                     id: sheetSlide
                 }
 
-                Image {
-                    visible: Theme.relic
-                    anchors.fill: parent
-                    source: visible ? Qt.resolvedUrl("../../assets/relic/sanctum_damask_64x64.png") : ""
-                    fillMode: Image.Tile
-                    opacity: 0.35
-                    smooth: false
-                    asynchronous: true
+                SkinFrame {
+                    visible: Theme.plates !== ""
+                    x: -sheet.inset
+                    y: -sheet.inset
+                    width: sheet.width
+                    height: sheet.height
                 }
                 MouseArea {
                     anchors.fill: parent

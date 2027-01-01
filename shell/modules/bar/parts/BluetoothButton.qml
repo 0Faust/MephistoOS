@@ -89,30 +89,12 @@ PxButton {
                     // Framed cozy header card
                     PxBox {
                         id: btHdrCard
-                        readonly property bool cozyCard: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && Theme.dark
                         width: parent.width
                         height: btHdr.implicitHeight + Theme.u * 6
                         flat: true
-                        outline: !cozyCard
                         edgeColor: Theme.edge
                         color: Theme.well
-                        BorderImage {
-                            visible: btHdrCard.cozyCard
-                            anchors.fill: parent
-                            source: visible ? Qt.resolvedUrl("../../../assets/classic/input_frame.png") : ""
-                            horizontalTileMode: BorderImage.Stretch
-                            verticalTileMode: BorderImage.Stretch
-                            smooth: false
-                            asynchronous: true
-                            border {
-                                left: 6
-                                right: 6
-                                top: 6
-                                bottom: 6
-                            }
-                        }
                         Rectangle {
-                            visible: !btHdrCard.cozyCard
                             color: Qt.rgba(0, 0, 0, 0)
                             border.width: 1
                             border.color: Qt.alpha(Theme.text, 0.20)
@@ -130,17 +112,6 @@ PxButton {
                                 verticalCenter: parent.verticalCenter
                                 leftMargin: Theme.u * 3
                                 rightMargin: Theme.u * 3
-                            }
-                            Image {
-                                visible: btHdrCard.cozyCard
-                                width: 48
-                                height: 48
-                                anchors.verticalCenter: parent.verticalCenter
-                                source: visible ? Qt.resolvedUrl("../../../assets/classic/set_bluetooth.png") : ""
-                                sourceSize: Qt.size(48, 48)
-                                smooth: false
-                                mipmap: false
-                                asynchronous: true
                             }
                             PxToggle {
                                 anchors.verticalCenter: parent.verticalCenter
@@ -226,31 +197,13 @@ PxButton {
                     // Sheet 2: framed sunken dark device list card
                     PxBox {
                         id: btListCard
-                        readonly property bool cozyCard: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && Theme.dark
                         visible: Bt.enabled
                         width: parent.width
                         height: Math.max(Theme.u * 18, btDevCol.implicitHeight + Theme.u * 4)
                         flat: true
-                        outline: !cozyCard
                         edgeColor: Theme.edge
                         color: Theme.well
-                        BorderImage {
-                            visible: btListCard.cozyCard
-                            anchors.fill: parent
-                            source: visible ? Qt.resolvedUrl("../../../assets/classic/input_frame.png") : ""
-                            horizontalTileMode: BorderImage.Stretch
-                            verticalTileMode: BorderImage.Stretch
-                            smooth: false
-                            asynchronous: true
-                            border {
-                                left: 6
-                                right: 6
-                                top: 6
-                                bottom: 6
-                            }
-                        }
                         Rectangle {
-                            visible: !btListCard.cozyCard
                             color: Qt.rgba(0, 0, 0, 0)
                             border.width: 1
                             border.color: Qt.alpha(Theme.text, 0.20)

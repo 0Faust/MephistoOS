@@ -67,14 +67,13 @@ Scope {
             PxBox {
                 id: sheet
                 readonly property bool serpSheet: Theme.smooth && !Theme.hell
-                readonly property bool cozySheet: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.smooth && Theme.dark
+                readonly property bool plated: Theme.plates !== ""
                 anchors.centerIn: parent
                 width: Math.min(parent.width - win.u * 16, win.u * 460)
                 height: Math.min(parent.height - win.u * 20, win.u * 290)
-                color: serpSheet ? Qt.rgba(0, 0, 0, 0) : Theme.mephisto ? "#160e10" : Theme.relic ? Theme.desk : Theme.panel
-                flat: cozySheet || serpSheet
-                outline: !cozySheet && !serpSheet
-                prominent: Theme.relic
+                color: plated || serpSheet ? Qt.rgba(0, 0, 0, 0) : Theme.panel
+                flat: plated || serpSheet
+                outline: !plated && !serpSheet
                 shadow: !serpSheet
                 focus: true
                 transform: Translate {
@@ -102,62 +101,12 @@ Scope {
                         }
                     }
                 }
-                // Mephisto Obsidian & Molten-Ember rim
-                Rectangle {
-                    visible: Theme.mephisto && !Theme.hell
-                    color: Qt.rgba(0, 0, 0, 0)
-                    border.width: 1
-                    border.color: "#8a2b25"
+                // the theme's painted window
+                SkinFrame {
+                    visible: sheet.plated
                     anchors.fill: parent
-                    Rectangle {
-                        height: 1
-                        color: "#c94a1f"
-                        opacity: 0.85
-                        anchors {
-                            left: parent.left
-                            right: parent.right
-                            top: parent.top
-                            margins: 1
-                        }
-                    }
-                }
-                BorderImage {
-                    visible: sheet.cozySheet
-                    anchors.fill: parent
-                    source: visible ? Qt.resolvedUrl("../../assets/classic/window_frame.png") : ""
-                    horizontalTileMode: BorderImage.Stretch
-                    verticalTileMode: BorderImage.Stretch
-                    smooth: false
-                    asynchronous: true
-                    border {
-                        left: 8
-                        right: 8
-                        top: 8
-                        bottom: 8
-                    }
-                    Image {
-                        source: parent.visible ? Qt.resolvedUrl("../../assets/classic/surface_grain.png") : ""
-                        sourceSize: Qt.size(16, 16)
-                        fillMode: Image.Tile
-                        smooth: false
-                        mipmap: false
-                        opacity: 0.72
-                        anchors {
-                            fill: parent
-                            margins: 5
-                        }
-                    }
                 }
 
-                Image {
-                    visible: Theme.relic
-                    anchors.fill: parent
-                    source: visible ? Qt.resolvedUrl("../../assets/relic/sanctum_damask_64x64.png") : ""
-                    fillMode: Image.Tile
-                    opacity: 0.35
-                    smooth: false
-                    asynchronous: true
-                }
                 MouseArea {
                     anchors.fill: parent
                 }
@@ -271,9 +220,14 @@ Scope {
                                     height: win.u * 16
                                     clip: true
                                     radius: Theme.radius
-                                    color: active ? (Theme.relic ? Theme.faceAlt : Theme.accent) : (plugMa.containsMouse ? Theme.faceAlt : Theme.face)
-                                    border.width: 1
-                                    border.color: active ? (Theme.relic ? Theme.relicGoldBright : Theme.accent) : Theme.edge
+                                    color: sheet.plated ? Qt.rgba(0, 0, 0, 0) : active ? Theme.accent : (plugMa.containsMouse ? Theme.faceAlt : Theme.face)
+                                    border.width: sheet.plated ? 0 : 1
+                                    border.color: active ? Theme.accent : Theme.edge
+                                    SkinPlate {
+                                        visible: sheet.plated
+                                        anchors.fill: parent
+                                        plate: plugRow.active ? "row" : plugMa.containsMouse ? "keyHover" : "key"
+                                    }
 
                                     Row {
                                         anchors.fill: parent
@@ -293,7 +247,7 @@ Scope {
                                             width: parent.width - win.u * 14
                                             elide: Text.ElideRight
                                             font.bold: plugRow.active
-                                            color: plugRow.active ? (Theme.relic ? Theme.relicGoldBright : Theme.mosaic ? Theme.selectText : Theme.desk) : Theme.text
+                                            color: !plugRow.active ? Theme.text : sheet.plated ? "#fff6e0" : Theme.mosaic ? Theme.selectText : Theme.desk
                                             text: AiHub.shortName(plugRow.modelData)
                                         }
                                     }

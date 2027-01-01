@@ -72,7 +72,6 @@ Item {
     }
 
     readonly property bool serpPicker: Theme.smooth && !Theme.hell
-    readonly property bool cozyPicker: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.smooth && Theme.dark
 
     PxBox {
         anchors.top: combo.bottom
@@ -80,10 +79,10 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        sunken: !root.cozyPicker && !root.serpPicker
-        flat: root.cozyPicker || root.serpPicker
-        outline: !root.cozyPicker && !root.serpPicker
-        color: (root.cozyPicker || root.serpPicker) ? Qt.rgba(0, 0, 0, 0) : Qt.alpha(Theme.sunken, 0.75)
+        sunken: !root.serpPicker
+        flat: root.serpPicker
+        outline: !root.serpPicker
+        color: root.serpPicker ? Qt.rgba(0, 0, 0, 0) : Qt.alpha(Theme.sunken, 0.75)
 
         Rectangle {
             visible: root.serpPicker
@@ -94,21 +93,6 @@ Item {
             anchors.fill: parent
         }
 
-        BorderImage {
-            visible: root.cozyPicker
-            anchors.fill: parent
-            source: visible ? Qt.resolvedUrl("../../assets/classic/input_frame.png") : ""
-            horizontalTileMode: BorderImage.Stretch
-            verticalTileMode: BorderImage.Stretch
-            smooth: false
-            asynchronous: true
-            border {
-                left: 6
-                right: 6
-                top: 6
-                bottom: 6
-            }
-        }
 
         GridView {
             id: grid
@@ -141,38 +125,9 @@ Item {
                     anchors.fill: parent
                     anchors.rightMargin: Theme.gap
                     anchors.bottomMargin: Theme.gap
-                    flat: root.cozyPicker
-                    outline: !root.cozyPicker
-                    color: root.cozyPicker ? Qt.rgba(0, 0, 0, 0) : cell.chosen ? Theme.select : pointer.containsMouse ? Theme.mix(Theme.face, Theme.accent, 0.18) : Theme.face
-                    sunken: !root.cozyPicker && pointer.pressed
-                    BorderImage {
-                        visible: root.cozyPicker
-                        anchors.fill: parent
-                        source: visible ? Qt.resolvedUrl("../../assets/classic/" + (pointer.pressed ? "keycap_pressed.png" : (cell.chosen || pointer.containsMouse) ? "keycap_hover.png" : "keycap_idle.png")) : ""
-                        horizontalTileMode: BorderImage.Stretch
-                        verticalTileMode: BorderImage.Stretch
-                        smooth: false
-                        asynchronous: true
-                        border {
-                            left: 5
-                            top: 5
-                            right: 5
-                            bottom: 5
-                        }
-                        Rectangle {
-                            visible: cell.chosen
-                            height: Theme.u
-                            color: Theme.accent
-                            anchors {
-                                left: parent.left
-                                right: parent.right
-                                top: parent.top
-                                leftMargin: 2
-                                rightMargin: 2
-                                topMargin: 1
-                            }
-                        }
-                    }
+                    flat: false
+                    color: cell.chosen ? Theme.select : pointer.containsMouse ? Theme.mix(Theme.face, Theme.accent, 0.18) : Theme.face
+                    sunken: pointer.pressed
                     Text {
                         anchors.centerIn: parent
                         text: cell.modelData[0]

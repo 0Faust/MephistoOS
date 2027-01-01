@@ -34,7 +34,7 @@ PxBox {
     readonly property int iu: prefs.iu              // the art pixel of icons, a whole number
     // THE inset, from the outer edge: all four sides, above the footer, the footer's sides
     // (PxBox puts the content `inset` in from its edge: the frame; that is taken off)
-    readonly property int pad: Theme.mephisto ? Math.max(px(8), 16) : px(8)
+    readonly property int pad: plated ? Math.max(px(8), 16) : px(8)
     readonly property int gap: px(4)                // inside a section: rows, a row's own padding
     readonly property int sectionGap: px(6)         // between search, heading and body
     readonly property int innerW: width - pad * 2   // the column's width
@@ -53,7 +53,7 @@ PxBox {
     readonly property int recGap: px(2)
     readonly property int recRows: Math.ceil(recommended.length / 2)
     // Cozy Sheet 1: clean padded cards for Pinned & Recommended (no negative-y hacks!)
-    readonly property int cardPad: cozyLook ? px(4) : 0
+    readonly property int cardPad: plated ? px(4) : 0
     readonly property int recPart: recOn ? sectionGap + cardPad * 2 + Math.ceil(recHead.implicitHeight) + gap + recRows * recH + (recRows - 1) * recGap : 0
     readonly property int headH: Math.ceil(Math.max(head.implicitHeight, allBtn.implicitHeight))
     readonly property int footerH: prefs.user || prefs.power ? px(20) : 0
@@ -70,15 +70,17 @@ PxBox {
     // switching views never makes the menu jump, a long list scrolls inside
     readonly property int bodyH: rows * cellH + recPart
     readonly property color accentColor: prefs.accentColor
-    readonly property bool cozyLook: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic
 
-    MephistoFrame {
-        visible: Theme.mephisto
+    // the theme's painted window, `alpha` see-through
+    readonly property bool plated: Theme.plates !== ""
+    SkinFrame {
+        id: skinFrame
+        visible: root.plated
+        ground: Qt.alpha(Theme.relic ? Theme.desk : Theme.mephisto ? Theme.face : Theme.menuSurface, root.prefs.alpha)
         x: -root.inset
         y: -root.inset
         width: root.width
         height: root.height
-        active: true
         z: -1
     }
     readonly property var appList: StartPrefs.sorted("win11", StartApps.apps)
@@ -207,91 +209,17 @@ PxBox {
 
     width: Math.round(prefs.unit * 250 * sizeFactor)
     height: chrome + bodyH
-    color: Theme.mephisto || cozyLook ? Qt.rgba(0, 0, 0, 0) : Qt.alpha(Theme.relic ? Theme.desk : Theme.menuSurface, prefs.alpha)
-    outline: !Theme.mephisto && !cozyLook
+    color: plated ? Qt.rgba(0, 0, 0, 0) : Qt.alpha(Theme.menuSurface, prefs.alpha)
+    outline: !plated
     cornerStep: 0
-    edgeColor: cozyLook || Theme.relic ? Theme.edge : Theme.menuBorder
-    prominent: Theme.relic
+    edgeColor: Theme.menuBorder
     flat: true
     shadow: Config.appearance.shadows && prefs.shadow
 
-    // Wallpaper-adaptive base panel inset 1px so 16-bit notched window corners stay crisp
-    Rectangle {
-        visible: root.cozyLook
-        z: -2
-        color: Qt.alpha(Theme.menuSurface, root.prefs.alpha)
-        anchors {
-            fill: parent
-            margins: 1
-        }
-    }
-    // Classic 16-bit Aseprite 9-slice frame + woven pixel grain + top accent hairline
-    BorderImage {
-        visible: root.cozyLook
-        z: -1
-        anchors.fill: parent
-        source: visible ? Qt.resolvedUrl("../../assets/classic/window_frame.png") : ""
-        horizontalTileMode: BorderImage.Stretch
-        verticalTileMode: BorderImage.Stretch
-        smooth: false
-        asynchronous: true
-        border {
-            left: 8
-            right: 8
-            top: 8
-            bottom: 8
-        }
-        Image {
-            source: parent.visible ? Qt.resolvedUrl("../../assets/classic/surface_grain.png") : ""
-            sourceSize: Qt.size(16, 16)
-            fillMode: Image.Tile
-            smooth: false
-            mipmap: false
-            opacity: 0.72
-            anchors {
-                fill: parent
-                margins: 5
-            }
-        }
-    }
-    Rectangle {
-        visible: root.cozyLook
-        z: 1
-        height: Math.max(1, Math.round(Theme.u / 2))
-        color: Theme.accent
-        opacity: 0.75
-        anchors {
-            left: parent.left
-            right: parent.right
-            top: parent.top
-            leftMargin: Theme.u * 3
-            rightMargin: Theme.u * 3
-            topMargin: Theme.u * 2
-        }
-    }
 
-    // Relic: subtle gothic damask background inside the Start Menu
-    Image {
-        visible: Theme.relic
-        anchors.fill: parent
-        source: visible ? Qt.resolvedUrl("../../assets/relic/damask-tile.png") : ""
-        fillMode: Image.Tile
-        opacity: Theme.relicDark ? 0.55 : 0.08
-        smooth: false
-        asynchronous: true
-    }
 
     readonly property int selBorder: Math.max(1, Math.floor(iu / 2))
 
-    Image {
-        visible: Theme.relic
-        anchors.fill: parent
-        source: visible ? Qt.resolvedUrl("../../assets/relic/sanctum_damask_64x64.png") : ""
-        fillMode: Image.Tile
-        opacity: Theme.relicDark ? 0.55 : 0.08
-        smooth: false
-        asynchronous: true
-    }
 
     component Tile: Item {
         id: tile
@@ -303,9 +231,16 @@ PxBox {
         Rectangle {
             anchors.fill: parent
             anchors.margins: root.iu
-            color: tile.sel ? (Theme.relic ? Theme.mix(Theme.face, Theme.relicCrimson, 0.55) : Qt.alpha(root.accentColor, 0.3)) : tm.containsMouse ? (Theme.relic ? Theme.mix(Theme.faceAlt, Theme.relicGold, 0.16) : Qt.alpha(root.accentColor, 0.14)) : "transparent"
-            border.width: tile.sel || (Theme.relic && tm.containsMouse) ? root.selBorder : 0
-            border.color: Theme.relic ? Theme.relicGold : root.accentColor
+            visible: !root.plated
+            color: tile.sel ? Qt.alpha(root.accentColor, 0.3) : tm.containsMouse ? Qt.alpha(root.accentColor, 0.14) : "transparent"
+            border.width: tile.sel ? root.selBorder : 0
+            border.color: root.accentColor
+        }
+        SkinPlate {
+            visible: root.plated && (tile.sel || tm.containsMouse)
+            anchors.fill: parent
+            anchors.margins: root.iu
+            plate: tm.pressed ? "keyDown" : tile.sel ? "keyOn" : "keyHover"
         }
         Column {
             anchors.centerIn: parent
@@ -394,21 +329,21 @@ PxBox {
 
         // Spacer so Card 1's top padding never touches the search bar
         Item {
-            visible: root.cozyLook && root.prefs.search
+            visible: root.plated && root.prefs.search
             width: 1
             height: root.cardPad
         }
 
         // the heading and "All apps ›": cleanly padded inside Card 1
         Item {
-            x: root.cozyLook ? root.cardPad : 0
-            width: parent.width - (root.cozyLook ? root.cardPad * 2 : 0)
+            x: root.plated ? root.cardPad : 0
+            width: parent.width - (root.plated ? root.cardPad * 2 : 0)
             height: root.headH
             z: 2
             PxText {
                 id: head
-                text: (Theme.relic ? "✦ " : "") + (root.query ? (root.results.length ? I18n.t("Лучшие совпадения", "Best matches") : I18n.t("Ничего не нашлось", "Nothing found")) : root.showAll ? I18n.t("Все приложения", "All apps") : I18n.t("Закреплённые", "Pinned"))
-                color: Theme.relic ? Theme.relicGold : Theme.text
+                text: (root.query ? (root.results.length ? I18n.t("Лучшие совпадения", "Best matches") : I18n.t("Ничего не нашлось", "Nothing found")) : root.showAll ? I18n.t("Все приложения", "All apps") : I18n.t("Закреплённые", "Pinned"))
+                color: root.plated ? MenuLook.brass : Theme.text
                 kind: "title"
                 anchors.verticalCenter: parent.verticalCenter
             }
@@ -447,9 +382,14 @@ PxBox {
                     readonly property bool isFile: modelData.kind === "file"
                     width: resultList.width
                     height: isCalc ? root.px(22) : root.px(16)
-                    color: sel ? Qt.alpha(root.accentColor, 0.3) : hm.containsMouse ? Qt.alpha(root.accentColor, 0.14) : "transparent"
-                    border.width: sel ? root.selBorder : 0
+                    color: root.plated ? "transparent" : sel ? Qt.alpha(root.accentColor, 0.3) : hm.containsMouse ? Qt.alpha(root.accentColor, 0.14) : "transparent"
+                    border.width: sel && !root.plated ? root.selBorder : 0
                     border.color: root.accentColor
+                    SkinPlate {
+                        visible: root.plated && hit.sel
+                        anchors.fill: parent
+                        plate: "row"
+                    }
                     RowIcon {
                         app: hit.modelData.kind === "app" ? hit.modelData.app : null
                         file: hit.isFile ? hit.modelData.file : null
@@ -511,35 +451,14 @@ PxBox {
                 }
             }
 
-            // Classic 16-bit Hybrid Aseprite 9-slice card enclosing pinned grid
-            Item {
-                visible: root.cozyLook && !root.showAll && !root.searching
+            PxBox {
+                visible: root.plated && !root.showAll && !root.searching
                 x: -root.cardPad
                 y: -(root.headH + root.sectionGap + root.cardPad)
                 width: parent.width + root.cardPad * 2
                 height: grid.height + root.headH + root.sectionGap + root.cardPad * 2
                 z: -1
-                Rectangle {
-                    color: Theme.mix(Theme.sunken, Theme.face, 0.36)
-                    anchors {
-                        fill: parent
-                        margins: 1
-                    }
-                }
-                BorderImage {
-                    anchors.fill: parent
-                    source: parent.visible ? Qt.resolvedUrl("../../assets/classic/card_frame.png") : ""
-                    horizontalTileMode: BorderImage.Stretch
-                    verticalTileMode: BorderImage.Stretch
-                    smooth: false
-                    asynchronous: true
-                    border {
-                        left: 6
-                        right: 6
-                        top: 6
-                        bottom: 6
-                    }
-                }
+                color: Qt.alpha(Theme.sunken, Theme.dark ? 0.55 : 0.35)
             }
 
             // pinned grid, centred: the leftover pixels are its side padding
@@ -563,52 +482,25 @@ PxBox {
                 width: parent.width
                 height: recCol.implicitHeight
 
-                // Classic 16-bit Hybrid Aseprite 9-slice card enclosing "Рекомендуем"
-                Item {
-                    visible: root.cozyLook
+                PxBox {
+                    visible: root.plated
                     x: -root.cardPad
                     y: -root.cardPad
                     width: parent.width + root.cardPad * 2
                     height: parent.height + root.cardPad * 2
                     z: -1
-                    Rectangle {
-                        color: Theme.mix(Theme.sunken, Theme.face, 0.36)
-                        anchors {
-                            fill: parent
-                            margins: 1
-                        }
-                    }
-                    BorderImage {
-                        anchors.fill: parent
-                        source: parent.visible ? Qt.resolvedUrl("../../assets/classic/card_frame.png") : ""
-                        horizontalTileMode: BorderImage.Stretch
-                        verticalTileMode: BorderImage.Stretch
-                        smooth: false
-                        asynchronous: true
-                        border {
-                            left: 6
-                            right: 6
-                            top: 6
-                            bottom: 6
-                        }
-                    }
+                    color: Qt.alpha(Theme.sunken, Theme.dark ? 0.55 : 0.35)
                 }
 
                 Column {
                     id: recCol
-                    x: root.cozyLook ? root.cardPad : 0
-                    width: parent.width - (root.cozyLook ? root.cardPad * 2 : 0)
+                    x: root.plated ? root.cardPad : 0
+                    width: parent.width - (root.plated ? root.cardPad * 2 : 0)
                     spacing: root.gap
-                Rectangle {
-                    visible: Theme.relic
-                    width: parent.width
-                    height: Math.max(1, Math.floor(Theme.u / 2))
-                    color: Qt.alpha(Theme.relicBronze, Theme.relicDark ? 0.5 : 0.45)
-                }
                 PxText {
                     id: recHead
-                    text: (Theme.relic ? "✦ " : "") + I18n.t("Рекомендуем", "Recommended")
-                    color: Theme.relic ? Theme.relicGold : Theme.text
+                    text: I18n.t("Рекомендуем", "Recommended")
+                    color: root.plated ? MenuLook.brass : Theme.text
                     kind: "title"
                 }
                 Grid {
@@ -624,7 +516,12 @@ PxBox {
                             // two whole-pixel halves; an odd pixel goes to the right one
                             width: rec.index % 2 ? root.innerW - root.recGap - Math.floor((root.innerW - root.recGap) / 2) : Math.floor((root.innerW - root.recGap) / 2)
                             height: root.recH
-                            color: rm.containsMouse ? (Theme.relic ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.45) : Qt.alpha(root.accentColor, 0.14)) : "transparent"
+                            color: rm.containsMouse && !root.plated ? Qt.alpha(root.accentColor, 0.14) : "transparent"
+                            SkinPlate {
+                                visible: root.plated && rm.containsMouse
+                                anchors.fill: parent
+                                plate: "row"
+                            }
                             RowIcon {
                                 icon: rec.modelData.icon
                             }
@@ -689,7 +586,12 @@ PxBox {
                         y: li.letterH
                         width: allList.width
                         height: root.px(14)
-                        color: root.current === li.index ? Qt.alpha(root.accentColor, 0.3) : lm.containsMouse ? Qt.alpha(root.accentColor, 0.14) : "transparent"
+                        color: root.plated ? "transparent" : root.current === li.index ? Qt.alpha(root.accentColor, 0.3) : lm.containsMouse ? Qt.alpha(root.accentColor, 0.14) : "transparent"
+                        SkinPlate {
+                            visible: root.plated && root.current === li.index
+                            anchors.fill: parent
+                            plate: "row"
+                        }
                         RowIcon {
                             app: li.modelData
                             appSize: root.iu * Math.round(10 * root.prefs.icons)
@@ -728,29 +630,23 @@ PxBox {
     Rectangle {
         id: footer
         visible: root.footerH > 0
-        x: root.cozyLook ? Theme.u * 2 : 0
-        width: root.cozyLook ? parent.width - Theme.u * 4 : parent.width
+        readonly property int side: root.plated ? skinFrame.edge - root.inset : 0
+        x: side
+        width: parent.width - side * 2
         height: root.footerH
-        color: Theme.mephisto ? "#1a1214" : Theme.relic ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.22) : root.cozyLook ? Theme.mix(Theme.sunken, "#000000", 0.36) : Qt.alpha(Theme.menuHeader, 0.55)
+        color: root.plated ? Qt.alpha(Theme.sunken, Theme.dark ? 0.7 : 0.4) : Qt.alpha(Theme.menuHeader, 0.55)
         anchors {
             bottom: parent.bottom
-            bottomMargin: root.cozyLook ? Theme.u * 2 : 0
+            bottomMargin: footer.side
         }
         Rectangle {
             width: parent.width
-            height: root.iu
-            color: Theme.mephisto ? "#6a3424" : Theme.relic ? Theme.relicGold : root.cozyLook ? Theme.edge : Theme.menuBorder
-        }
-        Rectangle {
-            visible: root.cozyLook
-            y: root.iu
-            width: parent.width
-            height: 1
-            color: Qt.alpha(Theme.text, 0.20)
+            height: root.plated ? Theme.plateScale : root.iu
+            color: root.plated ? Qt.alpha(MenuLook.brass, 0.5) : Theme.menuBorder
         }
         StartUser {
             visible: root.prefs.user
-            x: root.pad - root.inset
+            x: root.pad - root.inset - footer.side
             y: Math.floor((parent.height - height) / 2)
             size: root.iu * 13
             frameColor: root.accentColor
@@ -759,10 +655,10 @@ PxBox {
         // the buttons (the user's, Settings → Start buttons): horizontal labeled pills in Cozy Sheet 1
         StartButtonRow {
             visible: root.prefs.power
-            horizontalLabel: root.cozyLook
+            horizontalLabel: root.plated
             unit: root.prefs.unit
             iu: root.iu
-            x: parent.width - (root.pad - root.inset) - width
+            x: parent.width - (root.pad - root.inset - footer.side) - width
             y: Math.floor((parent.height - height) / 2)
         }
     }

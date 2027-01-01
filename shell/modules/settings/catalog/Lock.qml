@@ -25,6 +25,10 @@ CatPage {
             preview: "LockScreen"
             model: [
                 {
+                    "label": I18n.t("Как тема", "As the theme"),
+                    "value": "theme"
+                },
+                {
                     "label": I18n.t("Классика 16-bit", "Classic 16-bit"),
                     "value": "classic"
                 },
@@ -53,7 +57,7 @@ CatPage {
                     "value": "broadcast"
                 }
             ]
-            currentValue: ["classic", "mosaic", "mephisto", "gothic", "2004", "sanctuary", "broadcast"].includes(Config.lock.style) ? Config.lock.style : Config.lock.style === "heaven" ? "sanctuary" : Config.lock.style === "ngo" ? "broadcast" : "mephisto"
+            currentValue: ["theme", "classic", "mosaic", "mephisto", "gothic", "2004", "sanctuary", "broadcast"].includes(Config.lock.style) ? Config.lock.style : Config.lock.style === "heaven" ? "sanctuary" : Config.lock.style === "ngo" ? "broadcast" : "mephisto"
             onActivated: v => {
                 Config.lock.style = v;
                 const found = model.find(m => m.value === v);

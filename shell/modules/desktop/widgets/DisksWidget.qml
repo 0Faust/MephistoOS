@@ -151,7 +151,7 @@ Item {
                     spacing: Theme.u * 2
                     Image {
                         id: hddImg
-                        readonly property bool useArt: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && Theme.dark
+                        readonly property bool useArt: Theme.plates === "classic"
                         visible: useArt
                         anchors.verticalCenter: parent.verticalCenter
                         width: 24
@@ -166,7 +166,7 @@ Item {
                         visible: !hddImg.useArt
                         anchors.verticalCenter: parent.verticalCenter
                         name: "hdd"
-                        pixel: Math.max(1, Theme.u - 1)
+                        pixel: Theme.plates !== "" ? Theme.u : Math.max(1, Theme.u - 1)
                         ink: Theme.hell ? Theme.hellEdge : Theme.relic ? "#090407" : Theme.edge
                         fill: Theme.hell ? Theme.hellBlood : Theme.relic ? Theme.relicGold : Theme.accent
                         fill2: Theme.hell ? Theme.hellRim : Theme.relic ? Theme.relicCrimson : Theme.accent2
@@ -192,35 +192,27 @@ Item {
                         color: Theme.hell ? Theme.hellText : Theme.relic ? Theme.relicInkDim : Theme.textDim
                     }
                 }
+                SkinMeter {
+                    id: diskMeter
+                    visible: plated && !Theme.hell
+                    width: parent.width
+                    height: 12 * Theme.plateScale
+                    value: d.v
+                    tint: d.v > 0.9 ? Theme.danger : Theme.accent
+                }
                 PxBox {
                     id: diskBarBox
-                    readonly property bool cozyBar: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && Theme.dark
+                    visible: !diskMeter.visible
                     width: parent.width
-                    height: cozyBar ? Theme.u * 7 : Theme.u * 5
-                    sunken: !cozyBar
-                    flat: cozyBar
-                    outline: !cozyBar
+                    height: Theme.u * 5
+                    sunken: true
+                    flat: false
                     hell: Theme.hell
                     edgeColor: Theme.relic ? Theme.relicBronze : Theme.edge
                     color: Theme.hell ? Theme.hellSunken : Theme.sunken
-                    BorderImage {
-                        visible: diskBarBox.cozyBar
-                        anchors.fill: parent
-                        source: visible ? Qt.resolvedUrl("../../../assets/classic/progress_frame.png") : ""
-                        horizontalTileMode: BorderImage.Stretch
-                        verticalTileMode: BorderImage.Stretch
-                        smooth: false
-                        asynchronous: true
-                        border {
-                            left: 4
-                            right: 4
-                            top: 3
-                            bottom: 3
-                        }
-                    }
                     Row {
                         anchors.fill: parent
-                        anchors.margins: diskBarBox.cozyBar ? 2 : 0
+                        anchors.margins: 0
                         spacing: Math.max(1, Theme.u / 2)
                         Repeater {
                             model: 16

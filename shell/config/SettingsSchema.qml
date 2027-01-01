@@ -260,7 +260,7 @@ JsonAdapter {
     }
 
     property JsonObject alttab: JsonObject {
-        property string style: "mephisto"   // mephisto (MephistoOS's own switcher; old "angelos" is read as it) | y2k | niri
+        property string style: "theme"      // theme (goes with the shell's theme) | mephisto (MephistoOS's own switcher; old "angelos" is read as it) | y2k | niri
         property string scope: "all"        // all | output (this monitor) | workspace (this desk)
         property int delayMs: 150           // a quick Alt+Tab tap switches without showing anything
         property bool titles: true          // window titles under the icons
@@ -412,7 +412,7 @@ JsonAdapter {
         property bool logo: true            // the MephistoOS logo above the clock
         property bool stream: false         // NGO stream overlay: LIVE badge, viewers, cute chat
         property string streamTitle: ""      // legacy stream caption (hidden)
-        property string style: "mephisto"   // mephisto (the MephistoOS lock: castle under a blood moon) | gothic (bronze medallion) | 2004 (a game on pause) | mosaic (plain: a light clock, a round portrait)
+        property string style: "theme"      // theme (goes with the shell's theme) | mephisto (the MephistoOS lock: castle under a blood moon) | gothic (bronze medallion) | 2004 (a game on pause) | mosaic (plain: a light clock, a round portrait)
         property string passwordOn: "main"  // main (Settings → Monitor → Main screen; keys typed on any screen reach it) | focus (where niri's focus is)
         property real size: 1.5             // the login window: ×1 … ×2, kept to whole screen pixels
         property string unlockFx: "auto"    // auto (the look's own) | pixels | crt | none

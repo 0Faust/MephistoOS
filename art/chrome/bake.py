@@ -656,11 +656,6 @@ def mephisto():
             "....#34#..........",
             ".....##...........",
         ], q)
-        # a rivet on each beam
-        for x in (28,):
-            for X, Y in ((x, 2), (x, 53), (2, x), (53, x)):
-                w.px(X, Y, S[0])
-                w.px(min(55, X + 1), Y, L)
         w.tile = False
         return w
     p["window"], p["windowOff"] = frame(True), frame(False)

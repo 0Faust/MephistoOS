@@ -49,29 +49,19 @@ Scope {
 
                 PxBox {
                     id: sidebarTabBox
-                    readonly property bool cozyTab: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !Theme.smooth && Theme.dark
+                    readonly property bool painted: Theme.plates === "classic" || Theme.plates === "mephisto"
                     visible: !(Theme.relic && scope.vertical)
                     anchors.fill: parent
-                    flat: cozyTab
-                    outline: !cozyTab
+                    flat: painted
+                    outline: !painted
                     prominent: Sidebar.open || Sidebar.shown || tabMouse.containsMouse
                     color: Theme.relic ? (Sidebar.open || Sidebar.shown ? Theme.relicCrimson : tabMouse.containsMouse ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.45) : Theme.desk) : (Sidebar.open || Sidebar.shown ? Theme.accent : tabMouse.containsMouse ? Theme.mix(Theme.face, Theme.accent, 0.3) : Theme.panel)
                     edgeColor: Theme.relic ? Theme.edge : Theme.menuBorder
                     // Classic 16-bit Pixelorama 9-slice edge pull-tab
-                    BorderImage {
-                        visible: sidebarTabBox.cozyTab
+                    SkinPlate {
+                        visible: sidebarTabBox.painted
                         anchors.fill: parent
-                        source: visible ? Qt.resolvedUrl("../../assets/classic/" + (tabMouse.pressed ? "keycap_pressed.png" : (Sidebar.open || Sidebar.shown || tabMouse.containsMouse) ? "keycap_hover.png" : "keycap_idle.png")) : ""
-                        horizontalTileMode: BorderImage.Stretch
-                        verticalTileMode: BorderImage.Stretch
-                        smooth: false
-                        asynchronous: true
-                        border {
-                            left: 5
-                            top: 5
-                            right: 5
-                            bottom: 5
-                        }
+                        plate: tabMouse.pressed ? "keyDown" : (Sidebar.open || Sidebar.shown || tabMouse.containsMouse) ? "keyHover" : "key"
                         Rectangle {
                             visible: Sidebar.open || Sidebar.shown || tabMouse.containsMouse
                             width: scope.vertical ? Theme.u : parent.width - 4
@@ -85,7 +75,7 @@ Scope {
                         visible: !Theme.relic
                         anchors.centerIn: parent
                         name: tabMouse.pressed && Sidebar.dragging ? "sparkle" : "heart"
-                        fill: !sidebarTabBox.cozyTab && (Sidebar.open || Sidebar.shown) ? "#ffffff" : Theme.accent
+                        fill: !sidebarTabBox.painted && (Sidebar.open || Sidebar.shown) ? "#ffffff" : Theme.accent
                     }
                     RelicCross {
                         visible: Theme.relic

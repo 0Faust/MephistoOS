@@ -160,30 +160,13 @@ PxButton {
                     // Framed cozy header card
                     PxBox {
                         id: wifiHdrCard
-                        readonly property bool cozyCard: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && Theme.dark
                         width: parent.width
                         height: wifiHdr.implicitHeight + Theme.u * 6
                         flat: true
-                        outline: !cozyCard
                         edgeColor: Theme.edge
                         color: Theme.well
-                        BorderImage {
-                            visible: wifiHdrCard.cozyCard
-                            anchors.fill: parent
-                            source: visible ? Qt.resolvedUrl("../../../assets/classic/input_frame.png") : ""
-                            horizontalTileMode: BorderImage.Stretch
-                            verticalTileMode: BorderImage.Stretch
-                            smooth: false
-                            asynchronous: true
-                            border {
-                                left: 6
-                                right: 6
-                                top: 6
-                                bottom: 6
-                            }
-                        }
                         Rectangle {
-                            visible: !wifiHdrCard.cozyCard && !Theme.mosaic
+                            visible: !Theme.mosaic
                             color: Qt.rgba(0, 0, 0, 0)
                             border.width: 1
                             border.color: Qt.alpha(Theme.text, 0.20)
@@ -202,17 +185,6 @@ PxButton {
                                 leftMargin: Theme.u * 3
                                 rightMargin: Theme.u * 3
                             }
-                            Image {
-                                visible: wifiHdrCard.cozyCard
-                                width: 48
-                                height: 48
-                                anchors.verticalCenter: parent.verticalCenter
-                                source: visible ? Qt.resolvedUrl("../../../assets/classic/set_network.png") : ""
-                                sourceSize: Qt.size(48, 48)
-                                smooth: false
-                                mipmap: false
-                                asynchronous: true
-                            }
                             PxToggle {
                                 anchors.verticalCenter: parent.verticalCenter
                                 checked: Wifi.enabled
@@ -220,7 +192,7 @@ PxButton {
                             }
                             Column {
                                 anchors.verticalCenter: parent.verticalCenter
-                                width: Math.max(0, parent.width - Theme.u * (wifiHdrCard.cozyCard ? 64 : 36))
+                                width: Math.max(0, parent.width - Theme.u * 36)
                                 PxText {
                                     width: parent.width
                                     elide: Text.ElideRight
@@ -300,31 +272,14 @@ PxButton {
                     // Sheet 2: framed sunken dark network list card
                     PxBox {
                         id: wifiListCard
-                        readonly property bool cozyCard: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && Theme.dark
                         visible: Wifi.enabled
                         width: parent.width
                         height: Math.max(Theme.u * 18, netCol.implicitHeight + Theme.u * 4)
                         flat: true
-                        outline: !cozyCard
                         edgeColor: Theme.edge
                         color: Theme.well
-                        BorderImage {
-                            visible: wifiListCard.cozyCard
-                            anchors.fill: parent
-                            source: visible ? Qt.resolvedUrl("../../../assets/classic/input_frame.png") : ""
-                            horizontalTileMode: BorderImage.Stretch
-                            verticalTileMode: BorderImage.Stretch
-                            smooth: false
-                            asynchronous: true
-                            border {
-                                left: 6
-                                right: 6
-                                top: 6
-                                bottom: 6
-                            }
-                        }
                         Rectangle {
-                            visible: !wifiListCard.cozyCard && !Theme.mosaic
+                            visible: !Theme.mosaic
                             color: Qt.rgba(0, 0, 0, 0)
                             border.width: 1
                             border.color: Qt.alpha(Theme.text, 0.20)

@@ -38,14 +38,13 @@ Item {
     height: Math.round(width * 9 / 16)
 
     readonly property bool serpCard: Theme.smooth && !Theme.hell
-    readonly property bool cozyCard: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.smooth && Theme.dark
 
     PxBox {
         anchors.fill: parent
         anchors.margins: card.u
-        sunken: !card.cozyCard && !card.serpCard
-        flat: card.cozyCard || card.serpCard
-        outline: !card.cozyCard && !card.serpCard
+        sunken: !card.serpCard
+        flat: card.serpCard
+        outline: !card.serpCard
         color: card.serpCard ? Qt.rgba(0, 0, 0, 0) : Theme.sunken
         edgeColor: card.picked || mouse.containsMouse ? (Theme.relic ? Theme.relicGold : Theme.accent) : (Theme.relic ? Theme.relicBronze : Theme.edge)
         Rectangle {
@@ -55,21 +54,6 @@ Item {
             border.width: card.picked ? 2 : 1
             border.color: card.picked ? Theme.accent : mouse.containsMouse ? Qt.alpha(Theme.accent, 0.55) : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.14)
             anchors.fill: parent
-        }
-        BorderImage {
-            visible: card.cozyCard
-            anchors.fill: parent
-            source: visible ? Qt.resolvedUrl("../../assets/classic/input_frame.png") : ""
-            horizontalTileMode: BorderImage.Stretch
-            verticalTileMode: BorderImage.Stretch
-            smooth: false
-            asynchronous: true
-            border {
-                left: 6
-                right: 6
-                top: 6
-                bottom: 6
-            }
         }
         Rectangle {
             id: serpThumbMask
@@ -82,7 +66,7 @@ Item {
         Image {
             id: thumbImg
             anchors.fill: parent
-            anchors.margins: card.cozyCard ? 2 : 1
+            anchors.margins: 1
             readonly property string full: Wallpapers.display(Wallpapers.pick(card.picture, WallPicker.screenName))
             // its small copy made once (Wallpapers.thumbFor), not the picture decoded at every opening
             readonly property string shown: Wallpapers.thumbFor(full)

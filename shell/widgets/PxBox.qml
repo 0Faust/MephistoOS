@@ -26,7 +26,7 @@ Item {
     property bool prominent: false
     // the theme's painted rim over the box's own colour (SkinPlate); a flat box or one of the P5
     // window's keeps its lines
-    readonly property bool plated: Theme.plates !== "" && !hell && !p5 && !flat && outline && cornerStep === 0
+    readonly property bool plated: Theme.plates !== "" && !hell && !p5 && (!flat || relic) && outline && cornerStep === 0
     readonly property bool lit: prominent || !Qt.colorEqual(edgeColor, Theme.edge) && edgeColor.a > 0.5
     readonly property color relicFrame: prominent ? Theme.relicGold : Theme.relicBronze
     property bool flat: !relic && (p5 || mosaic || (Theme.zine && !hell))
@@ -38,7 +38,7 @@ Item {
     property color edgeColor: hell ? Theme.hellEdge : p5 ? Theme.p5Black : Theme.edge
     readonly property int ob: outline ? bevel : 0
     // Crisp 1u obsidian outline + 1u gold/bronze rim (2u inset on buttons, 3u on large panels).
-    property bool largeRelicFrame: width >= Theme.u * 60 && height >= Theme.u * 50
+    property bool largeRelicFrame: !plated && width >= Theme.u * 60 && height >= Theme.u * 50
     readonly property int relicInset: outline ? (largeRelicFrame ? Theme.u * 3 : Theme.u * 2) : Theme.u
     readonly property int inset: relic ? relicInset : ob + (flat ? 0 : bevel)
     default property alias content: inner.data

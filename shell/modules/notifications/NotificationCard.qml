@@ -17,14 +17,12 @@ PxWindow {
     property real remaining: 1
     signal menuAsked(real x, real y)        // a right click: NotificationPopups opens Notifs.menuFor
 
-    readonly property bool cozyLook: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.smooth
+    readonly property bool plated: Theme.plates !== ""
     readonly property int appBadgeCount: notification && notification.appName ? Notifs.appUnreadCount(notification.appName) : 0
     title: notification ? ((notification.appName || I18n.t("уведомление", "notification")) + (appBadgeCount > 1 ? ("  ×" + appBadgeCount) : "")) : ""
     icon: critical ? "warn" : "bell"
     compact: true
-    cozy: cozyLook
     popupChrome: true
-    cornerStep: cozyLook ? Theme.u * 2 : 0
     decor: false
     implicitHeight: titleHeight + body.implicitHeight + Theme.pad * 2 + Theme.u * 8 + (Theme.mephisto ? 12 : 0)
     opacity: Motion.still ? 1 : 0
@@ -87,7 +85,7 @@ PxWindow {
             spacing: Theme.u * 4
 
             Rectangle {
-                visible: root.cozyLook && Theme.dark
+                visible: root.plated
                 width: 2
                 height: Math.max(iconBox.height, notifTextCol.implicitHeight)
                 color: root.critical ? Theme.danger : Theme.accent
@@ -112,8 +110,7 @@ PxWindow {
                             "software-install": "download"
                         })[m[1]] || "";
                 }
-                readonly property bool useCozyBell: root.cozyLook && (img === "" || iconImage.status === Image.Error)
-                visible: img !== "" || root.cozyLook
+                visible: img !== "" || root.plated
                 width: Theme.u * 24
                 height: width
                 Rectangle {
@@ -130,25 +127,8 @@ PxWindow {
                 PxBox {
                     visible: iconBox.lineName === ""
                     anchors.fill: parent
-                    sunken: !root.cozyLook
-                    flat: root.cozyLook && Theme.dark
-                    outline: !(root.cozyLook && Theme.dark)
+                    sunken: true
                     color: Theme.sunken
-                    BorderImage {
-                        visible: root.cozyLook && Theme.dark
-                        anchors.fill: parent
-                        source: visible ? Qt.resolvedUrl("../../assets/classic/input_frame.png") : ""
-                        horizontalTileMode: BorderImage.Stretch
-                        verticalTileMode: BorderImage.Stretch
-                        smooth: false
-                        asynchronous: true
-                        border {
-                            left: 6
-                            right: 6
-                            top: 6
-                            bottom: 6
-                        }
-                    }
                     Image {
                         id: iconImage
                         source: iconBox.img
@@ -158,24 +138,13 @@ PxWindow {
                         visible: iconBox.img !== "" && status !== Image.Error
                         anchors {
                             fill: parent
-                            margins: root.cozyLook && Theme.dark ? 4 : 0
+                            margins: 0
                         }
-                    }
-                    Image {
-                        visible: iconBox.useCozyBell
-                        width: 32
-                        height: 32
-                        anchors.centerIn: parent
-                        source: visible ? Qt.resolvedUrl("../../assets/classic/notif_bell.png") : ""
-                        sourceSize: Qt.size(48, 48)
-                        smooth: true
-                        mipmap: true
-                        asynchronous: true
                     }
                     // a name the icon theme can't draw (Qt doesn't follow every inherited
                     // theme GTK does): a bell, not the pink-and-black checkerboard (#47)
                     PxIcon {
-                        visible: !root.cozyLook && iconImage.status === Image.Error
+                        visible: iconBox.img === "" || iconImage.status === Image.Error
                         anchors.centerIn: parent
                         name: "bell"
                     }
@@ -184,7 +153,7 @@ PxWindow {
 
             Column {
                 id: notifTextCol
-                width: parent.width - (iconBox.visible ? iconBox.width + Theme.u * 4 : 0) - (root.cozyLook && Theme.dark ? Theme.u * 4 + 2 : 0)
+                width: parent.width - (iconBox.visible ? iconBox.width + Theme.u * 4 : 0) - (root.plated ? Theme.u * 4 + 2 : 0)
                 spacing: Theme.u * 2
                 PxText {
                     width: parent.width
@@ -289,71 +258,13 @@ PxWindow {
             radius: 1.5
             color: Theme.accent
         }
-        // timeout: draining bar (16-bit Pixelorama recessed trough in Classic)
-        PxBox {
-            id: notifBarBox
-            readonly property bool cozyBar: root.cozyLook && Theme.dark
+        // timeout: the theme's meter running down
+        SkinMeter {
             visible: root.timeout > 0 && !Theme.mosaic
             width: parent.width
-            height: cozyBar ? Theme.u * 5 : Theme.u * 4
-            sunken: !cozyBar
-            flat: cozyBar
-            outline: !cozyBar
-            edgeColor: Theme.relic ? Theme.relicBronze : Theme.edge
-            color: Theme.sunken
-            BorderImage {
-                visible: notifBarBox.cozyBar
-                anchors.fill: parent
-                source: visible ? Qt.resolvedUrl("../../assets/classic/progress_frame.png") : ""
-                horizontalTileMode: BorderImage.Stretch
-                verticalTileMode: BorderImage.Stretch
-                smooth: false
-                asynchronous: true
-                border {
-                    left: 4
-                    right: 4
-                    top: 3
-                    bottom: 3
-                }
-            }
-            Rectangle {
-                x: notifBarBox.cozyBar ? 2 : 0
-                y: notifBarBox.cozyBar ? 2 : 0
-                height: notifBarBox.cozyBar ? Math.max(0, parent.height - 4) : parent.height - Theme.u * 2
-                width: Math.max(0, (parent.width - (notifBarBox.cozyBar ? 4 : Theme.u * 2)) * root.remaining)
-                color: Theme.mephisto ? "#240e0e" : Theme.relic ? Theme.relicCrimson : Theme.accent
-                clip: true
-                Rectangle {
-                    visible: root.cozyLook && Theme.dark && parent.width > 0
-                    width: parent.width
-                    height: 1
-                    color: "#ffffff"
-                    opacity: 0.40
-                }
-                Rectangle {
-                    visible: root.cozyLook && Theme.dark && parent.width > 0
-                    anchors.bottom: parent.bottom
-                    width: parent.width
-                    height: 1
-                    color: "#000000"
-                    opacity: 0.25
-                }
-                Image {
-                    visible: Theme.mephisto && parent.width > 0
-                    anchors.fill: parent
-                    source: visible ? Qt.resolvedUrl("../../assets/mephisto/lava_fill.png") : ""
-                    fillMode: Image.TileHorizontally
-                    smooth: false
-                    mipmap: false
-                }
-                Rectangle {
-                    visible: Theme.relic && parent.width > 0
-                    width: parent.width
-                    height: Math.max(1, Theme.u / 2)
-                    color: Theme.relicGold
-                    opacity: 0.75
-                }
-            }
+            height: plated ? 10 * Theme.plateScale : Theme.u * 4
+            value: root.remaining
+            tint: root.critical ? Theme.danger : Theme.accent
         }
     }
 

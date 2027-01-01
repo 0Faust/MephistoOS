@@ -135,15 +135,14 @@ Scope {
             PxBox {
                 id: sheet
                 readonly property bool serpSheet: Theme.smooth && !Theme.hell
-                readonly property bool cozySheet: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.smooth && Theme.dark
+                readonly property bool plated: Theme.plates !== ""
                 anchors.centerIn: parent
                 width: Math.min(parent.width - win.u * 20, grid.implicitWidth + (serpSheet ? 28 : win.u * 12))
                 height: Math.min(parent.height - win.u * 20, head.height + grid.implicitHeight + (serpSheet ? 36 : win.u * 16))
-                prominent: Theme.relic
-                flat: cozySheet || serpSheet
-                outline: !Theme.mephisto && !cozySheet && !serpSheet
-                color: (Theme.mephisto || serpSheet) ? Qt.rgba(0, 0, 0, 0) : Theme.face
-                shadow: !Theme.mephisto && !cozySheet && !serpSheet
+                flat: plated || serpSheet
+                outline: !plated && !serpSheet
+                color: plated || serpSheet ? Qt.rgba(0, 0, 0, 0) : Theme.face
+                shadow: !serpSheet
                 transform: Translate {
                     id: sheetRise
                 }
@@ -171,50 +170,12 @@ Scope {
                     }
                 }
 
-                BorderImage {
-                    visible: sheet.cozySheet
+                // the theme's painted window
+                SkinFrame {
+                    visible: sheet.plated
                     anchors.fill: parent
-                    source: visible ? Qt.resolvedUrl("../../assets/classic/window_frame.png") : ""
-                    horizontalTileMode: BorderImage.Stretch
-                    verticalTileMode: BorderImage.Stretch
-                    smooth: false
-                    asynchronous: true
-                    border {
-                        left: 8
-                        right: 8
-                        top: 8
-                        bottom: 8
-                    }
-                    Rectangle {
-                        height: 1
-                        color: Theme.accent
-                        opacity: 0.50
-                        anchors {
-                            left: parent.left
-                            right: parent.right
-                            top: parent.top
-                            leftMargin: 3
-                            rightMargin: 3
-                            topMargin: 2
-                        }
-                    }
                 }
 
-                MephistoFrame {
-                    visible: Theme.mephisto
-                    anchors.fill: parent
-                    anchors.margins: -win.u * 3
-                    active: true
-                }
-                Image {
-                    visible: Theme.relic
-                    anchors.fill: parent
-                    source: visible ? Qt.resolvedUrl("../../assets/relic/sanctum_damask_64x64.png") : ""
-                    fillMode: Image.Tile
-                    opacity: 0.35
-                    smooth: false
-                    asynchronous: true
-                }
 
                 MouseArea {
                     anchors.fill: parent
@@ -316,22 +277,12 @@ Scope {
                                 height: win.u * 9
                                 radius: sheet.serpSheet ? 6 : 0
                                 color: Qt.alpha(Theme.face, 0.88)
-                                border.width: sheet.cozySheet ? 0 : 1
+                                border.width: sheet.plated ? 0 : 1
                                 border.color: cell.focused ? (Theme.relic ? Theme.relicGold : Theme.accent) : Theme.edge
-                                BorderImage {
-                                    visible: sheet.cozySheet
+                                SkinPlate {
+                                    visible: sheet.plated
                                     anchors.fill: parent
-                                    source: visible ? Qt.resolvedUrl("../../assets/classic/" + (cell.focused ? "keycap_hover.png" : "keycap_idle.png")) : ""
-                                    horizontalTileMode: BorderImage.Stretch
-                                    verticalTileMode: BorderImage.Stretch
-                                    smooth: false
-                                    asynchronous: true
-                                    border {
-                                        left: 5
-                                        top: 5
-                                        right: 5
-                                        bottom: 5
-                                    }
+                                    plate: cell.focused ? "keyHover" : "key"
                                 }
                                 PxText {
                                     anchors.centerIn: parent

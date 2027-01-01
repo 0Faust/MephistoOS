@@ -106,15 +106,6 @@ PanelWindow {
         icon: "power"
         onCloseClicked: Shell.sessionOpen = false
 
-        Image {
-            visible: Theme.relic
-            anchors.fill: parent
-            source: visible ? Qt.resolvedUrl("../../assets/relic/sanctum_damask_64x64.png") : ""
-            fillMode: Image.Tile
-            opacity: Theme.relicDark ? 0.55 : 0.08
-            smooth: false
-            asynchronous: true
-        }
 
         Item {
             id: keys
@@ -160,21 +151,12 @@ PanelWindow {
             }
 
             Item {
-                width: row.implicitWidth + (dialog.cozy ? 16 : 0)
-                height: row.implicitHeight + (dialog.cozy ? 16 : 0)
-                BorderImage {
-                    visible: dialog.cozy
+                width: row.implicitWidth + (dialog.plated ? 16 : 0)
+                height: row.implicitHeight + (dialog.plated ? 16 : 0)
+                SkinPlate {
+                    visible: dialog.plated
                     anchors.fill: parent
-                    source: visible ? Qt.resolvedUrl("../../assets/classic/input_frame.png") : ""
-                    horizontalTileMode: BorderImage.Stretch
-                    verticalTileMode: BorderImage.Stretch
-                    smooth: false
-                    border {
-                        left: 5
-                        right: 5
-                        top: 5
-                        bottom: 5
-                    }
+                    plate: "fieldRim"
                 }
                 Row {
                     id: row
@@ -194,42 +176,21 @@ PanelWindow {
                             // Uniform equal width across all 6 cards so the grid is 100% symmetrical
                             width: Theme.u * 58
                             height: Theme.u * 62
-                            checked: !dialog.cozy && selected
-                            danger: actionId === "poweroff" && !dialog.cozy
+                            checked: selected
+                            danger: actionId === "poweroff"
                             tint: actionId === "poweroff" ? Theme.danger : actionId === "reboot" ? "#f0c45e" : Theme.accent
                             onClicked: win.run(actionId)
                             onHoveredChanged: if (hovered)
                                 win.current = index
-                            // Crisp raised studio frame on the currently focused card in Classic
-                            Rectangle {
-                                visible: dialog.cozy && b.selected
-                                z: 2
-                                color: Qt.alpha(b.tint, 0.10)
-                                border.width: 1
-                                border.color: Qt.alpha(b.tint, 0.85)
-                                anchors {
-                                    fill: parent
-                                    margins: 1
-                                }
-                                Rectangle {
-                                    height: 2
-                                    color: b.tint
-                                    anchors {
-                                        left: parent.left
-                                        right: parent.right
-                                        bottom: parent.bottom
-                                    }
-                                }
-                            }
                             Column {
                                 id: btnCol
-                                readonly property bool cozyArt: dialog.cozy
+                                readonly property bool drawnArt: Theme.plates === "classic"
                                 readonly property int iconPx: Theme.u * 32
                                 readonly property string artFile: b.actionId === "poweroff" ? "power_off.png" : "power_" + b.actionId + ".png"
                                 anchors.centerIn: parent
                                 spacing: Theme.u * 3
                                 Image {
-                                    visible: btnCol.cozyArt
+                                    visible: btnCol.drawnArt
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     width: btnCol.iconPx
                                     height: btnCol.iconPx
@@ -239,7 +200,7 @@ PanelWindow {
                                     mipmap: btnCol.iconPx !== 64
                                 }
                                 PxIcon {
-                                    visible: !btnCol.cozyArt
+                                    visible: !btnCol.drawnArt
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     name: b.actionIcon
                                     Binding on ink {
@@ -257,18 +218,18 @@ PanelWindow {
                                 }
                                 Rectangle {
                                     anchors.horizontalCenter: parent.horizontalCenter
-                                    width: keyLbl.implicitWidth + (dialog.cozy ? 12 : 4)
-                                    height: keyLbl.implicitHeight + (dialog.cozy ? 4 : 0)
-                                    color: dialog.cozy ? (b.selected ? Qt.alpha(b.tint, 0.22) : Qt.rgba(0, 0, 0, 0.35)) : Qt.rgba(0, 0, 0, 0)
-                                    border.width: dialog.cozy ? 1 : 0
-                                    border.color: b.selected ? Qt.alpha(b.tint, 0.75) : Qt.rgba(1, 1, 1, 0.12)
+                                    width: keyLbl.implicitWidth + (dialog.plated ? 12 : 4)
+                                    height: keyLbl.implicitHeight + (dialog.plated ? 4 : 0)
+                                    color: dialog.plated ? (Qt.rgba(0, 0, 0, 0.35)) : Qt.rgba(0, 0, 0, 0)
+                                    border.width: dialog.plated ? 1 : 0
+                                    border.color: b.selected ? Qt.rgba(1, 0.93, 0.78, 0.4) : Qt.rgba(1, 1, 1, 0.12)
                                     PxText {
                                         id: keyLbl
                                         anchors.centerIn: parent
-                                        text: dialog.cozy ? b.actionKey : "[" + b.actionKey + "]"
+                                        text: dialog.plated ? b.actionKey : "[" + b.actionKey + "]"
                                         kind: "tiny"
                                         dim: !b.selected
-                                        color: Theme.mosaic && b.danger ? "#ffffff" : b.selected ? b.tint : Theme.textDim
+                                        color: Theme.mosaic && b.danger ? "#ffffff" : b.selected ? (dialog.plated ? "#fff6e0" : b.tint) : Theme.textDim
                                     }
                                 }
                             }

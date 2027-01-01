@@ -195,98 +195,144 @@ Item {
                 }
             }
         }
-        // mephisto: forged iron frame + horned Mephistopheles mask
-        Item {
-            visible: root.skin === "mephisto"
+        // classic, relic, mephisto: a corner of their desk, drawn with their own plates at 1:1
+        Loader {
             anchors.fill: parent
-            BorderImage {
-                anchors.fill: parent
-                source: visible ? Qt.resolvedUrl("../assets/mephisto/window_frame_active.png") : ""
-                border { left: 21; top: 21; right: 21; bottom: 21 }
-                smooth: false
-            }
-            Image {
-                anchors.centerIn: parent
-                width: 36
-                height: 36
-                source: visible ? Qt.resolvedUrl("../assets/mephisto/start_mask.png") : ""
-                smooth: false
-                mipmap: false
-                fillMode: Image.PreserveAspectFit
-            }
-        }
-        // relic: gilded frame and crimson seal
-        Rectangle {
-            visible: root.skin === "relic"
-            anchors.fill: parent
-            color: "#0e090d"
-            Rectangle {
-                x: Theme.u * 2
-                y: Theme.u * 2
-                width: parent.width - Theme.u * 4
-                height: parent.height - Theme.u * 4
-                color: "#1e151d"
-                border.width: Theme.u
-                border.color: "#cfa04a"
+            active: ["classic", "relic", "mephisto"].includes(root.skin)
+            sourceComponent: Item {
+                id: desk
+                readonly property string skin: root.skin
+                readonly property string cloth: ({
+                        "classic": "classic/surface_grain.png",
+                        "relic": "relic/damask-tile.png",
+                        "mephisto": "mephisto/window_bg.png"
+                    })[skin]
                 Rectangle {
                     anchors.fill: parent
-                    anchors.margins: Theme.u * 2
-                    color: "#271c25"
-                    border.width: Theme.u
-                    border.color: "#42303c"
+                    color: ({
+                            "classic": "#3a2c47",
+                            "relic": "#22080d",
+                            "mephisto": "#1b1416"
+                        })[desk.skin]
                 }
-                Repeater {
-                    model: 4
-                    Item {
-                        required property int index
-                        readonly property int s: Theme.u
-                        x: index % 2 ? parent.width - s * 6 : s * 3
-                        y: index >= 2 ? parent.height - s * 6 : s * 3
-                        width: s * 3
-                        height: s * 3
-                        Rectangle { x: Theme.u; width: Theme.u; height: parent.height; color: "#cfa04a" }
-                        Rectangle { y: Theme.u; width: parent.width; height: Theme.u; color: "#cfa04a" }
-                    }
-                }
-                Rectangle {
-                    anchors.centerIn: parent
-                    width: parent.height * 0.42
-                    height: width
-                    color: "#cfa04a"
-                    Rectangle {
+                component Cloth: Rectangle {
+                    color: ({
+                            "classic": "#241f30",
+                            "relic": "#14070a",
+                            "mephisto": "#120d0f"
+                        })[desk.skin]
+                    Image {
                         anchors.fill: parent
-                        anchors.margins: Theme.u * 2
-                        color: "#c93848"
-                        Rectangle { anchors.centerIn: parent; width: Theme.u * 2; height: parent.height * 0.68; color: "#efe4d4" }
-                        Rectangle { anchors.centerIn: parent; width: parent.width * 0.68; height: Theme.u * 2; color: "#efe4d4" }
+                        source: Qt.resolvedUrl("../assets/" + desk.cloth)
+                        fillMode: Image.Tile
+                        opacity: 0.7
+                        smooth: false
+                        asynchronous: true
                     }
                 }
-            }
-        }
-        Rectangle {
-            visible: root.skin === "classic"
-            anchors.fill: parent
-            color: Theme.face
-            border.width: Math.max(1, Theme.u / 2)
-            border.color: Theme.edge
-            Rectangle {
-                width: parent.width
-                height: parent.height * 0.16
-                color: Theme.menuHeader
-            }
-            Grid {
-                x: parent.width * 0.08
-                y: parent.height * 0.26
-                columns: 4
-                spacing: parent.width * 0.03
-                Repeater {
-                    model: 8
-                    Rectangle {
-                        width: pic.width * 0.19
-                        height: pic.height * 0.28
-                        color: Theme.faceAlt
-                        border.width: 1
-                        border.color: Theme.hi
+                component Plate: SkinPlate {
+                    skin: desk.skin
+                    k: 1
+                }
+                component Glyph: Image {
+                    property string name: "start"
+                    source: Qt.resolvedUrl("../assets/icons/" + desk.skin + "/" + width + "/" + name + ".png")
+                    width: 16
+                    height: width
+                    smooth: false
+                    asynchronous: true
+                }
+                // the window
+                Item {
+                    id: pane
+                    x: 12
+                    y: 10
+                    width: desk.width - 24
+                    height: desk.height - 52
+                    Cloth {
+                        anchors.fill: parent
+                        anchors.margins: 2
+                    }
+                    Plate {
+                        plate: "title"
+                        x: 5
+                        y: 5
+                        width: parent.width - 10
+                        height: 24
+                    }
+                    Glyph {
+                        x: 11
+                        y: 8
+                        name: "sparkle"
+                    }
+                    Plate {
+                        plate: "close"
+                        x: parent.width - 29
+                        y: 5
+                        width: 22
+                        height: 22
+                    }
+                    Row {
+                        x: 14
+                        y: 38
+                        spacing: 6
+                        Repeater {
+                            model: ["keyOn", "key", "key"]
+                            Plate {
+                                required property string modelData
+                                required property int index
+                                plate: modelData
+                                width: Math.floor((pane.width - 40) / 3)
+                                height: Math.max(18, pane.height - 50)
+                                Glyph {
+                                    anchors.centerIn: parent
+                                    name: ["palette", "moon", "speaker"][parent.index]
+                                }
+                            }
+                        }
+                    }
+                    Plate {
+                        plate: "window"
+                        anchors.fill: parent
+                    }
+                }
+                // the taskbar
+                Plate {
+                    plate: "bar"
+                    y: desk.height - height
+                    width: desk.width
+                    height: 36
+                    Plate {
+                        plate: "start"
+                        x: 6
+                        y: 6
+                        width: 34
+                        height: 27
+                        Glyph {
+                            anchors.centerIn: parent
+                            width: 24
+                        }
+                    }
+                    Plate {
+                        id: vial
+                        plate: "vial"
+                        x: parent.width - width - 10
+                        y: 11
+                        width: 48
+                        height: 18
+                        Item {
+                            x: 9
+                            y: 4
+                            width: 18
+                            height: 10
+                            clip: true
+                            z: -1
+                            Plate {
+                                plate: "vialFill"
+                                width: 30
+                                height: 10
+                            }
+                        }
                     }
                 }
             }
@@ -300,7 +346,7 @@ Item {
         width: parent.width - Theme.u * 6
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.Wrap
-        text: (root.checked ? "✦ " : "") + (root.names[root.skin] || [root.skin])[0]
+        text: (root.names[root.skin] || [root.skin])[0]
         font.bold: true
     }
     PxText {

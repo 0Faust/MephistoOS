@@ -13,7 +13,8 @@ import qs.modules.settings.kit
 CatPage {
     id: page
 
-    readonly property bool cozyRoom: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !Theme.smooth
+    readonly property bool painted: Theme.plates !== "" && !Theme.hell     // the theme's plates
+    readonly property bool cozyRoom: Theme.plates === "classic"
     readonly property string greeting: {
         const h = new Date().getHours();
         if (h < 6)
@@ -388,19 +389,9 @@ CatPage {
                         }
 
                         // Crisp sunken pixel frame
-                        BorderImage {
+                        SkinPlate {
                             anchors.fill: parent
-                            source: roomBanner.visible ? Qt.resolvedUrl("../../../assets/classic/input_frame.png") : ""
-                            horizontalTileMode: BorderImage.Stretch
-                            verticalTileMode: BorderImage.Stretch
-                            smooth: false
-                            asynchronous: true
-                            border {
-                                left: 6
-                                right: 6
-                                top: 6
-                                bottom: 6
-                            }
+                            plate: "fieldRim"
                         }
 
                         Timer {
@@ -475,48 +466,15 @@ CatPage {
                                 readonly property bool picked: page.keysOn && page.tilePick === index
                                 readonly property bool hovered: cardMouse.containsMouse || picked
                                 width: grid.cell
-                                height: page.cozyRoom ? 76 : Theme.u * 34
+                                height: page.painted ? 76 : Theme.u * 34
 
-                                // Card surface: Hybrid 16-bit Aseprite 9-slice card_frame in Classic
-                                Rectangle {
-                                    visible: page.cozyRoom
-                                    color: cardItem.hovered ? Theme.mix(Theme.toneFor("face", parent), Theme.accent, 0.14) : Theme.mix(Theme.toneFor("face", parent), Theme.toneFor("faceAlt", parent), 0.42)
-                                    anchors {
-                                        fill: parent
-                                        margins: 1
-                                    }
-                                }
-                                BorderImage {
-                                    visible: page.cozyRoom
+                                SkinPlate {
+                                    visible: page.painted
                                     anchors.fill: parent
-                                    source: visible ? Qt.resolvedUrl("../../../assets/classic/card_frame.png") : ""
-                                    horizontalTileMode: BorderImage.Stretch
-                                    verticalTileMode: BorderImage.Stretch
-                                    smooth: false
-                                    asynchronous: true
-                                    border {
-                                        left: 6
-                                        right: 6
-                                        top: 6
-                                        bottom: 6
-                                    }
-                                    Rectangle {
-                                        visible: cardItem.hovered
-                                        height: 1
-                                        color: Theme.accent
-                                        opacity: 0.85
-                                        anchors {
-                                            left: parent.left
-                                            right: parent.right
-                                            top: parent.top
-                                            leftMargin: 2
-                                            rightMargin: 2
-                                            topMargin: 1
-                                        }
-                                    }
+                                    plate: cardMouse.pressed ? "keyDown" : cardItem.hovered ? "keyHover" : "key"
                                 }
                                 PxBox {
-                                    visible: !page.cozyRoom
+                                    visible: !page.painted
                                     anchors.fill: parent
                                     flat: true
                                     bevel: Math.max(1, Theme.u / 2)
@@ -527,12 +485,12 @@ CatPage {
                                 // Sunken Hi-Bit icon socket on left
                                 PxBox {
                                     id: iconWell
-                                    width: page.cozyRoom ? 56 : Theme.u * 20
-                                    height: page.cozyRoom ? 56 : Theme.u * 20
+                                    width: page.painted ? 56 : Theme.u * 20
+                                    height: page.painted ? 56 : Theme.u * 20
                                     flat: true
-                                    outline: !page.cozyRoom
+                                    outline: !page.painted
                                     bevel: Math.max(1, Theme.u / 2)
-                                    color: page.cozyRoom ? Qt.rgba(0, 0, 0, 0) : Theme.sunken
+                                    color: page.painted ? Qt.rgba(0, 0, 0, 0) : Theme.sunken
                                     edgeColor: cardItem.hovered ? Qt.alpha(Theme.accent, 0.7) : Qt.alpha(Theme.lo, 0.8)
                                     anchors {
                                         left: parent.left
@@ -540,27 +498,17 @@ CatPage {
                                         verticalCenter: parent.verticalCenter
                                     }
                                     Rectangle {
-                                        visible: page.cozyRoom
+                                        visible: page.painted
                                         color: Theme.sunken
                                         anchors {
                                             fill: parent
                                             margins: 1
                                         }
                                     }
-                                    BorderImage {
-                                        visible: page.cozyRoom
+                                    SkinPlate {
+                                        visible: page.painted
                                         anchors.fill: parent
-                                        source: visible ? Qt.resolvedUrl("../../../assets/classic/input_frame.png") : ""
-                                        horizontalTileMode: BorderImage.Stretch
-                                        verticalTileMode: BorderImage.Stretch
-                                        smooth: false
-                                        asynchronous: true
-                                        border {
-                                            left: 4
-                                            right: 4
-                                            top: 4
-                                            bottom: 4
-                                        }
+                                        plate: "fieldRim"
                                     }
                                     Image {
                                         visible: page.cozyRoom
@@ -804,35 +752,25 @@ CatPage {
                         id: statusIconBox
                         anchors.left: parent.left
                         anchors.verticalCenter: parent.verticalCenter
-                        width: page.cozyRoom ? 56 : Theme.u * 20
-                        height: page.cozyRoom ? 56 : Theme.u * 20
+                        width: page.painted ? 56 : Theme.u * 20
+                        height: page.painted ? 56 : Theme.u * 20
                         flat: true
-                        outline: !page.cozyRoom
+                        outline: !page.painted
                         bevel: Math.max(1, Theme.u / 2)
-                        color: page.cozyRoom ? Qt.rgba(0, 0, 0, 0) : Updates.available ? Theme.mix(Theme.sunken, Theme.accent, 0.22) : Theme.sunken
+                        color: page.painted ? Qt.rgba(0, 0, 0, 0) : Updates.available ? Theme.mix(Theme.sunken, Theme.accent, 0.22) : Theme.sunken
                         edgeColor: Updates.available ? Theme.accent : Qt.alpha(Theme.lo, 0.8)
                         Rectangle {
-                            visible: page.cozyRoom
+                            visible: page.painted
                             color: Updates.available ? Theme.mix(Theme.sunken, Theme.accent, 0.22) : Theme.sunken
                             anchors {
                                 fill: parent
                                 margins: 1
                             }
                         }
-                        BorderImage {
-                            visible: page.cozyRoom
+                        SkinPlate {
+                            visible: page.painted
                             anchors.fill: parent
-                            source: visible ? Qt.resolvedUrl("../../../assets/classic/input_frame.png") : ""
-                            horizontalTileMode: BorderImage.Stretch
-                            verticalTileMode: BorderImage.Stretch
-                            smooth: false
-                            asynchronous: true
-                            border {
-                                left: 4
-                                right: 4
-                                top: 4
-                                bottom: 4
-                            }
+                            plate: "fieldRim"
                         }
                         Image {
                             visible: page.cozyRoom

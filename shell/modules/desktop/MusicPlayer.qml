@@ -18,7 +18,7 @@ Item {
     property real pos: 0
     readonly property bool playing: !!p && p.isPlaying
     readonly property bool live: visible && face && !Shell.desktopCovered(screenName)
-    readonly property bool cozyArt: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic
+    readonly property bool tapeArt: Theme.plates === "classic"
     readonly property var cassetteFrames: ["cassette_idle.png", "cassette_spin.png", "cassette_spin2.png", "cassette_spin3.png"]
     property int eqTick: 0
     property int reelFrame: 0
@@ -44,7 +44,7 @@ Item {
 
     Timer {
         interval: 140
-        running: root.live && root.cozyArt && (!root.p || !Lyrics.title) && idleCassetteHover.containsMouse && !Motion.still
+        running: root.live && root.tapeArt && (!root.p || !Lyrics.title) && idleCassetteHover.containsMouse && !Motion.still
         repeat: true
         onTriggered: root.reelFrame = (root.reelFrame + 1) % 4
     }
@@ -72,7 +72,7 @@ Item {
         anchors.centerIn: parent
         spacing: Theme.u * 3
         Image {
-            visible: root.cozyArt
+            visible: root.tapeArt
             anchors.horizontalCenter: parent.horizontalCenter
             width: Theme.u * 40
             height: Theme.u * 26
@@ -138,7 +138,7 @@ Item {
                 }
                 // Classic 4-frame clockwise spinning 16-bit cassette when track has no album cover
                 Image {
-                    visible: root.cozyArt && coverArt.status !== Image.Ready
+                    visible: root.tapeArt && coverArt.status !== Image.Ready
                     anchors.centerIn: parent
                     width: 40
                     height: 26
@@ -292,41 +292,18 @@ Item {
             PxBox {
                 width: parent.width - (timeLbl.visible ? timeLbl.implicitWidth + parent.spacing : 0)
                 anchors.verticalCenter: parent.verticalCenter
-                height: root.cozyArt ? Theme.u * 6 : Theme.u * 4
-                sunken: !root.cozyArt
-                flat: root.cozyArt
-                outline: !root.cozyArt
+                visible: !seek.visible
+                height: Theme.u * 4
+                sunken: true
                 hell: Theme.hell
                 color: Theme.hell ? Theme.hellSunken : Theme.sunken
-                BorderImage {
-                    visible: root.cozyArt
-                    anchors.fill: parent
-                    source: visible ? Qt.resolvedUrl("../../assets/classic/progress_frame.png") : ""
-                    horizontalTileMode: BorderImage.Stretch
-                    verticalTileMode: BorderImage.Stretch
-                    smooth: false
-                    asynchronous: true
-                    border {
-                        left: 4
-                        right: 4
-                        top: 3
-                        bottom: 3
-                    }
-                }
                 Item {
                     anchors.fill: parent
-                    anchors.margins: root.cozyArt ? Theme.u : 0
+                    anchors.margins: 0
                     Rectangle {
                         height: parent.height
                         width: root.p && root.p.length > 0 ? parent.width * Math.min(1, root.pos / root.p.length) : 0
                         color: Theme.hell ? Theme.hellBlood : Theme.relic ? Theme.relicCrimson : Theme.accent
-                        Rectangle {
-                            visible: root.cozyArt
-                            width: parent.width
-                            height: Math.max(1, Math.round(Theme.u / 2))
-                            color: "#ffffff"
-                            opacity: 0.38
-                        }
                         Rectangle {
                             visible: !Theme.hell && parent.width >= Theme.u
                             x: parent.width - Theme.u
@@ -336,6 +313,14 @@ Item {
                         }
                     }
                 }
+            }
+            SkinMeter {
+                id: seek
+                visible: plated && !Theme.hell
+                width: parent.width - (timeLbl.visible ? timeLbl.implicitWidth + parent.spacing : 0)
+                anchors.verticalCenter: parent.verticalCenter
+                height: 12 * Theme.plateScale
+                value: root.p && root.p.length > 0 ? root.pos / root.p.length : 0
             }
             PxText {
                 id: timeLbl

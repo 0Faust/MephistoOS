@@ -170,25 +170,31 @@ PxBox {
         const it = col.children[current];
         colView.contentY = Math.max(0, Math.min(colView.contentHeight - colView.height, it.y < colView.contentY ? it.y : it.y + it.height > colView.contentY + colView.height ? it.y + it.height - colView.height : colView.contentY));
     }
-    readonly property bool cozyLook: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic
-    color: cozyLook ? Qt.alpha(Theme.panel, prefs.alpha) : Qt.alpha(Theme.menuSurface, prefs.alpha)
-    edgeColor: Theme.relic ? Theme.edge : cozyLook ? Theme.edge : Theme.menuBorder
-    cornerStep: cozyLook ? Theme.u * 2 : 0
+    color: plated ? Qt.rgba(0, 0, 0, 0) : Qt.alpha(Theme.menuSurface, prefs.alpha)
+    outline: !plated
+    edgeColor: Theme.menuBorder
     flat: true
     shadow: Config.appearance.shadows && prefs.shadow
 
-    // Cozy stepped inner bevel rim + matte vertical depth (keeps original Start menu layout intact!)
-    PxBox {
-        visible: root.cozyLook
-        cornerStep: Theme.u
-        outline: true
-        flat: true
-        color: Qt.rgba(0, 0, 0, 0)
-        edgeColor: Qt.alpha(Theme.mix(Theme.hi, Theme.accent, 0.25), 0.5)
-        anchors {
-            fill: parent
-            margins: Theme.u
-        }
+    // the theme's painted window: the cloth under the rows, the frame over their ends
+    readonly property bool plated: Theme.plates !== ""
+    SkinFrame {
+        visible: root.plated
+        ground: Qt.alpha(Theme.relic ? Theme.desk : Theme.mephisto ? Theme.face : Theme.menuSurface, root.prefs.alpha)
+        x: -root.inset
+        y: -root.inset
+        width: root.width
+        height: root.height
+        z: -1
+    }
+    SkinPlate {
+        visible: root.plated
+        plate: "window"
+        x: -root.inset
+        y: -root.inset
+        width: root.width
+        height: root.height
+        z: 5
     }
 
     Rectangle {

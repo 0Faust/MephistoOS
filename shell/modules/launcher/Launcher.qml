@@ -398,31 +398,15 @@ PanelWindow {
             anchors.fill: parent
         }
 
-        MephistoFrame {
-            visible: Theme.mephisto
-            anchors.fill: parent
-            anchors.margins: -Theme.u * 3
-            active: true
-        }
         PxBox {
             id: launcherFrame
             readonly property bool serpLook: Theme.smooth && !Theme.hell
-            readonly property bool cozyLook: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.smooth
-            visible: !Theme.mephisto && !cozyLook && !serpLook
+            readonly property bool plated: Theme.plates !== ""
+            visible: !plated && !serpLook
             anchors.fill: parent
-            color: Theme.relic ? Theme.desk : Theme.panel
-            prominent: Theme.relic
+            color: Theme.panel
             shadow: Config.appearance.shadows
             shadowSize: Theme.u * 3
-            Image {
-                visible: Theme.relic
-                anchors.fill: parent
-                source: visible ? Qt.resolvedUrl("../../assets/relic/sanctum_damask_64x64.png") : ""
-                fillMode: Image.Tile
-                opacity: Theme.relicDark ? 0.35 : 0.06
-                smooth: false
-                asynchronous: true
-            }
         }
         // Serpantinum Specular Liquid Glass Launcher frame
         Rectangle {
@@ -446,81 +430,22 @@ PanelWindow {
                 }
             }
         }
-        Rectangle {
-            visible: launcherFrame.cozyLook || Theme.mephisto
-            color: Theme.mephisto ? "#120a0d" : Theme.panel
-            anchors {
-                fill: parent
-                margins: 1
-            }
-        }
-        BorderImage {
-            visible: Theme.mephisto
+        // the theme's painted window
+        SkinFrame {
+            visible: launcherFrame.plated
             anchors.fill: parent
-            source: visible ? Qt.resolvedUrl("../../assets/mephisto/window_frame_active.png") : ""
-            horizontalTileMode: BorderImage.Stretch
-            verticalTileMode: BorderImage.Stretch
-            smooth: false
-            asynchronous: true
-            border {
-                left: 10
-                right: 10
-                top: 10
-                bottom: 10
-            }
-        }
-        Rectangle {
-            visible: Theme.mephisto
-            height: 2
-            color: "#e0443e"
-            opacity: 0.85
-            anchors {
-                left: parent.left
-                right: parent.right
-                top: parent.top
-                leftMargin: 8
-                rightMargin: 8
-                topMargin: 2
-            }
-        }
-        BorderImage {
-            visible: launcherFrame.cozyLook
-            anchors.fill: parent
-            source: visible ? Qt.resolvedUrl("../../assets/classic/menu_frame.png") : ""
-            horizontalTileMode: BorderImage.Stretch
-            verticalTileMode: BorderImage.Stretch
-            smooth: false
-            asynchronous: true
-            border {
-                left: 8
-                right: 8
-                top: 8
-                bottom: 8
-            }
-            Image {
-                source: parent.visible ? Qt.resolvedUrl("../../assets/classic/surface_grain.png") : ""
-                sourceSize: Qt.size(16, 16)
-                fillMode: Image.Tile
-                smooth: false
-                mipmap: false
-                opacity: 0.42
-                anchors {
-                    fill: parent
-                    margins: 4
-                }
-            }
         }
         // the ribbon: calm accent hairline in Classic dark, title gradient in Relic/Zine
         Rectangle {
             id: ribbon
-            visible: !Theme.mephisto && !launcherFrame.serpLook
-            x: launcherFrame.cozyLook ? Theme.u * 3 : Theme.u * 2
-            y: launcherFrame.cozyLook ? Theme.u : Theme.u * 2
+            visible: !launcherFrame.plated && !launcherFrame.serpLook
+            x: Theme.u * 2
+            y: Theme.u * 2
             width: parent.width - x * 2
-            height: launcherFrame.cozyLook ? Math.max(1, Math.round(Theme.u / 2)) : Theme.u * 4
-            color: launcherFrame.cozyLook ? Theme.accent : Theme.title1
-            opacity: launcherFrame.cozyLook ? 0.8 : 1
-            gradient: launcherFrame.cozyLook ? null : ribbonGrad
+            height: Theme.u * 4
+            color: Theme.title1
+            opacity: 1
+            gradient: ribbonGrad
             Gradient {
                 id: ribbonGrad
                 orientation: Gradient.Horizontal
@@ -542,7 +467,7 @@ PanelWindow {
                 color: Theme.relicGold
             }
             Repeater {
-                model: launcherFrame.cozyLook ? 0 : 7
+                model: 7
                 Rectangle {
                     required property int index
                     width: Theme.u
@@ -577,9 +502,9 @@ PanelWindow {
             }
             PxBox {
                 anchors.fill: parent
-                sunken: !(launcherFrame.cozyLook && Theme.dark) && !launcherFrame.serpLook
-                flat: (launcherFrame.cozyLook && Theme.dark) || launcherFrame.serpLook
-                outline: !(launcherFrame.cozyLook && Theme.dark) && !launcherFrame.serpLook
+                sunken: !launcherFrame.serpLook
+                flat: launcherFrame.serpLook
+                outline: !launcherFrame.serpLook
                 color: launcherFrame.serpLook ? Qt.rgba(0, 0, 0, 0) : Theme.sunken
                 edgeColor: input.activeFocus ? (Theme.relic ? Theme.relicGold : Theme.accent) : Theme.edge
                 Rectangle {
@@ -590,38 +515,13 @@ PanelWindow {
                     border.color: input.activeFocus ? Qt.alpha(Theme.accent, 0.65) : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.12)
                     anchors.fill: parent
                 }
-                BorderImage {
-                    visible: launcherFrame.cozyLook && Theme.dark
-                    anchors.fill: parent
-                    source: visible ? Qt.resolvedUrl("../../assets/classic/input_frame.png") : ""
-                    horizontalTileMode: BorderImage.Stretch
-                    verticalTileMode: BorderImage.Stretch
-                    smooth: false
-                    asynchronous: true
-                    border {
-                        left: 6
-                        right: 6
-                        top: 6
-                        bottom: 6
-                    }
-                }
             }
             Item {
                 id: lens
                 x: Theme.u * 6
                 anchors.verticalCenter: parent.verticalCenter
-                width: launcherFrame.cozyLook ? 24 : lensIcon.implicitWidth
-                height: launcherFrame.cozyLook ? 24 : lensIcon.implicitHeight
-                Image {
-                    visible: launcherFrame.cozyLook
-                    anchors.centerIn: parent
-                    width: 24
-                    height: 24
-                    source: visible ? Qt.resolvedUrl("../../assets/classic/" + (win.command ? "launcher_term.png" : "launcher_search.png")) : ""
-                    sourceSize: Qt.size(32, 32)
-                    smooth: true
-                    mipmap: true
-                }
+                width: lensIcon.implicitWidth
+                height: lensIcon.implicitHeight
                 MacIcon {
                     id: serpLensIcon
                     visible: launcherFrame.serpLook
@@ -632,7 +532,7 @@ PanelWindow {
                 }
                 PxIcon {
                     id: lensIcon
-                    visible: !launcherFrame.cozyLook && !launcherFrame.serpLook
+                    visible: !launcherFrame.serpLook
                     anchors.centerIn: parent
                     name: win.command ? "terminal" : "search"
                     pixel: Theme.u * 2
@@ -734,13 +634,19 @@ PanelWindow {
                     width: pillTxt.implicitWidth + Theme.u * 8
                     height: Theme.u * 11
 
+                    SkinPlate {
+                        visible: launcherFrame.plated
+                        anchors.fill: parent
+                        plate: pillMouse.pressed ? "keyDown" : pillMouse.containsMouse ? "keyHover" : "key"
+                    }
                     Rectangle {
+                        visible: !launcherFrame.plated
                         anchors.fill: parent
                         radius: launcherFrame.serpLook ? height / 2 : 0
                         color: pillMouse.containsMouse ? Qt.alpha(Theme.accent, 0.24) : Qt.alpha(Theme.face, launcherFrame.serpLook ? 0.55 : 0.85)
                         border {
                             width: 1
-                            color: pillMouse.containsMouse ? Theme.accent : (Theme.relic ? Qt.alpha(Theme.relicGold, 0.45) : Qt.alpha(Theme.text, 0.18))
+                            color: pillMouse.containsMouse ? Theme.accent : Qt.alpha(Theme.text, 0.18)
                         }
                     }
                     PxText {
@@ -748,7 +654,7 @@ PanelWindow {
                         anchors.centerIn: parent
                         kind: "tiny"
                         text: pill.label
-                        color: pillMouse.containsMouse ? Theme.accent : Theme.textDim
+                        color: launcherFrame.plated ? (pillMouse.containsMouse ? "#fff6e0" : Theme.text) : pillMouse.containsMouse ? Theme.accent : Theme.textDim
                     }
                     MouseArea {
                         id: pillMouse
@@ -780,9 +686,9 @@ PanelWindow {
                 id: listBox
                 width: body.split ? Math.round(body.width * 0.58) : body.width
                 height: parent.height
-                sunken: !(launcherFrame.cozyLook && Theme.dark) && !launcherFrame.serpLook
-                flat: (launcherFrame.cozyLook && Theme.dark) || launcherFrame.serpLook
-                outline: !(launcherFrame.cozyLook && Theme.dark) && !launcherFrame.serpLook
+                sunken: !launcherFrame.serpLook
+                flat: launcherFrame.serpLook
+                outline: !launcherFrame.serpLook
                 color: launcherFrame.serpLook ? Qt.rgba(0, 0, 0, 0) : Qt.alpha(Theme.sunken, 0.82)
                 Rectangle {
                     visible: launcherFrame.serpLook
@@ -791,21 +697,6 @@ PanelWindow {
                     border.width: 1
                     border.color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.10)
                     anchors.fill: parent
-                }
-                BorderImage {
-                    visible: launcherFrame.cozyLook && Theme.dark
-                    anchors.fill: parent
-                    source: visible ? Qt.resolvedUrl("../../assets/classic/input_frame.png") : ""
-                    horizontalTileMode: BorderImage.Stretch
-                    verticalTileMode: BorderImage.Stretch
-                    smooth: false
-                    asynchronous: true
-                    border {
-                        left: 6
-                        right: 6
-                        top: 6
-                        bottom: 6
-                    }
                 }
 
                 PxText {
@@ -827,8 +718,8 @@ PanelWindow {
                 ListView {
                     id: list
                     readonly property bool serpSelect: Theme.smooth && !Theme.hell
-                    readonly property bool cozySelect: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !Theme.smooth && Theme.dark
-                    readonly property bool darkHighlight: cozySelect || serpSelect || Theme.mephisto
+                    readonly property bool darkHighlight: serpSelect
+                    readonly property color pickInk: launcherFrame.plated ? "#fff6e0" : darkHighlight ? Theme.text : Theme.selectText
                     anchors.fill: parent
                     anchors.margins: Theme.u * 3
                     clip: true
@@ -840,22 +731,22 @@ PanelWindow {
                     highlight: Item {
                         width: list.width
                         height: body.rowHeight
-                        Rectangle {
+                        SkinPlate {
+                            visible: launcherFrame.plated
                             anchors.fill: parent
-                            radius: list.serpSelect ? 10 : 0
-                            color: Theme.mephisto ? Qt.rgba(0.75, 0.14, 0.16, 0.30) : Theme.relic ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.55) : (list.cozySelect || list.serpSelect) ? Qt.alpha(Theme.accent, 0.18) : Theme.select
-                            border.width: Theme.relic ? Theme.u : (list.cozySelect || list.serpSelect || Theme.mephisto) ? 1 : 0
-                            border.color: Theme.mephisto ? "#e0443e" : Theme.relic ? Theme.relicGold : Qt.alpha(Theme.accent, 0.55)
+                            plate: "row"
                         }
                         Rectangle {
-                            visible: list.cozySelect || Theme.mephisto
-                            width: 2
-                            height: parent.height
-                            color: Theme.mephisto ? "#f59e3d" : Theme.accent
+                            visible: !launcherFrame.plated
+                            anchors.fill: parent
+                            radius: list.serpSelect ? 10 : 0
+                            color: list.serpSelect ? Qt.alpha(Theme.accent, 0.18) : Theme.select
+                            border.width: list.serpSelect ? 1 : 0
+                            border.color: Qt.alpha(Theme.accent, 0.55)
                         }
                         // notched corners: pixel art, not a rounded rect
                         Repeater {
-                            model: Theme.relic || list.cozySelect || list.serpSelect ? 0 : 4
+                            model: launcherFrame.plated || list.serpSelect ? 0 : 4
                             Rectangle {
                                 required property int index
                                 width: Theme.u
@@ -864,15 +755,6 @@ PanelWindow {
                                 x: index % 2 ? parent.width - width : 0
                                 y: index < 2 ? 0 : parent.height - height
                             }
-                        }
-                        PxIcon {
-                            visible: !list.cozySelect && !list.serpSelect
-                            x: Theme.u * 2
-                            anchors.verticalCenter: parent.verticalCenter
-                            name: "sparkle"
-                            pixel: Math.max(1, Math.round(Theme.u / 2))
-                            ink: Theme.relic ? "#090407" : Theme.selectText
-                            fill: Theme.relic ? Theme.relicGold : Theme.selectText
                         }
                     }
                     delegate: Item {
@@ -912,7 +794,7 @@ PanelWindow {
                                 anchors.centerIn: parent
                                 visible: !item.isApp && !item.r.image && !rowThumb.ok
                                 name: item.r.icon || "sparkle"
-                                ink: item.sel ? (list.darkHighlight ? Theme.accent : Theme.selectText) : (Theme.dark ? Theme.text : Theme.edge)
+                                ink: item.sel ? (launcherFrame.plated ? "#fff6e0" : list.darkHighlight ? Theme.accent : Theme.selectText) : (Theme.dark ? Theme.text : Theme.edge)
                             }
                         }
                         Column {
@@ -925,7 +807,7 @@ PanelWindow {
                                 width: parent.width
                                 text: win.titleOf(item.modelData)
                                 elide: item.modelData.file ? Text.ElideMiddle : Text.ElideRight
-                                color: item.sel ? (list.darkHighlight ? Theme.text : Theme.selectText) : Theme.text
+                                color: item.sel ? list.pickInk : Theme.text
                                 font.bold: item.sel
                             }
                             PxText {
@@ -933,18 +815,18 @@ PanelWindow {
                                 visible: text !== "" && !body.split
                                 text: win.subtitleOf(item.modelData)
                                 elide: Text.ElideRight
-                                color: item.sel ? (list.darkHighlight ? Theme.textDim : Theme.selectText) : Theme.textDim
+                                color: item.sel ? (launcherFrame.plated ? "#e0cfae" : list.darkHighlight ? Theme.textDim : Theme.selectText) : Theme.textDim
                             }
                         }
                         Rectangle {
                             id: badge
                             readonly property string kindText: item.isApp ? "" : win.kindOf(item.modelData)
                             visible: badge.kindText !== ""   // «badge.»: an id of this name lives in the details pane
-                            width: Math.min(badgeText.implicitWidth + (list.cozySelect || list.serpSelect ? 12 : 0), parent.width / 3)
-                            height: badgeText.implicitHeight + (list.cozySelect || list.serpSelect ? 4 : 0)
+                            width: Math.min(badgeText.implicitWidth + (list.serpSelect ? 12 : 0), parent.width / 3)
+                            height: badgeText.implicitHeight + (list.serpSelect ? 4 : 0)
                             radius: list.serpSelect ? height / 2 : 0
-                            color: (list.cozySelect || list.serpSelect) ? (item.sel ? Qt.alpha(Theme.accent, 0.18) : Qt.rgba(0, 0, 0, 0.30)) : Qt.rgba(0, 0, 0, 0)
-                            border.width: (list.cozySelect || list.serpSelect) ? 1 : 0
+                            color: list.serpSelect ? (item.sel ? Qt.alpha(Theme.accent, 0.18) : Qt.rgba(0, 0, 0, 0.30)) : Qt.rgba(0, 0, 0, 0)
+                            border.width: list.serpSelect ? 1 : 0
                             border.color: item.sel ? Qt.alpha(Theme.accent, 0.55) : Qt.rgba(1, 1, 1, 0.10)
                             anchors {
                                 right: parent.right
@@ -953,12 +835,12 @@ PanelWindow {
                             }
                             PxText {
                                 id: badgeText
-                                width: Math.min(implicitWidth, parent.width - (list.cozySelect || list.serpSelect ? 8 : 0))
+                                width: Math.min(implicitWidth, parent.width - (list.serpSelect ? 8 : 0))
                                 anchors.centerIn: parent
                                 elide: Text.ElideRight
                                 text: badge.kindText
-                                kind: (list.cozySelect || list.serpSelect) ? "tiny" : "body"
-                                color: item.sel ? (list.darkHighlight ? Theme.accent2 : Theme.selectText) : Theme.textDim
+                                kind: list.serpSelect ? "tiny" : "body"
+                                color: item.sel ? (launcherFrame.plated ? "#e0cfae" : list.darkHighlight ? Theme.accent2 : Theme.selectText) : Theme.textDim
                             }
                         }
                         MouseArea {
@@ -985,8 +867,8 @@ PanelWindow {
                 x: listBox.width + Theme.u * 5
                 width: body.width - x
                 height: parent.height
-                flat: (launcherFrame.cozyLook && Theme.dark) || launcherFrame.serpLook
-                outline: !(launcherFrame.cozyLook && Theme.dark) && !launcherFrame.serpLook
+                flat: launcherFrame.serpLook
+                outline: !launcherFrame.serpLook
                 color: launcherFrame.serpLook ? Qt.rgba(0, 0, 0, 0) : Qt.alpha(Theme.faceAlt, 0.72)
                 readonly property var row: win.command ? null : win.picked
                 readonly property var f: row && row.builtin === "file" ? row.file : null
@@ -997,21 +879,6 @@ PanelWindow {
                     border.width: 1
                     border.color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.10)
                     anchors.fill: parent
-                }
-                BorderImage {
-                    visible: launcherFrame.cozyLook && Theme.dark
-                    anchors.fill: parent
-                    source: visible ? Qt.resolvedUrl("../../assets/classic/input_frame.png") : ""
-                    horizontalTileMode: BorderImage.Stretch
-                    verticalTileMode: BorderImage.Stretch
-                    smooth: false
-                    asynchronous: true
-                    border {
-                        left: 6
-                        right: 6
-                        top: 6
-                        bottom: 6
-                    }
                 }
 
                 Flickable {

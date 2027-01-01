@@ -685,6 +685,8 @@ Singleton {
     readonly property color lo: highContrast ? mix(base.lo, dark ? "#ffffff" : "#000000", 0.35) : base.lo
     readonly property color edge: highContrast ? mix(base.edge, dark ? "#ffffff" : "#000000", 0.35) : base.edge
     readonly property color accent: (relic || mephisto || mosaic) ? base.accent : flavor.accent
+    // a figure or a word that stands out: Relic's crimson is too dark to read small, its gold is not
+    readonly property color mark: relic ? relicGold : accent
     readonly property color accent2: (relic || mephisto || mosaic) ? base.accent2 : flavor.accent2
     readonly property color accent3: base.accent3
     readonly property color accent4: base.accent4

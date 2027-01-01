@@ -29,10 +29,10 @@ Item {
     property bool searchOpen: false
     readonly property bool rail: narrow && !searchOpen
     readonly property real railWidth: Theme.u * (pixelLayout ? 24 : 22)
-    readonly property real navWidth: rail ? railWidth : narrow ? Math.min(Theme.u * 170, width - railWidth) : Math.floor(Math.min(Theme.u * 128, width * (Theme.relic ? 0.27 : 0.29)))
+    readonly property real navWidth: rail ? railWidth : narrow ? Math.min(Theme.u * 170, width - railWidth) : Math.floor(Math.min(Theme.u * 128, width * 0.29))
     readonly property string here: root.view.settingsNav.settingsPage
     readonly property string hereSection: root.view.sectionOf(here)
-    readonly property bool cozySidebar: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && !Theme.smooth && Theme.dark
+    readonly property bool plated: Theme.plates !== "" && !Theme.hell    // rows as the theme's plates
 
     function groupHeaderFor(sectionId) {
         if (sectionId === "personal")
@@ -179,8 +179,8 @@ Item {
     Item {
         id: nav
         readonly property int inset: Theme.gap
-        readonly property int labelStart: root.cozySidebar ? 48 : Theme.u * 17
-        readonly property int tileSize: root.cozySidebar ? 36 : Theme.u * 11
+        readonly property int labelStart: root.plated ? 48 : Theme.u * 17
+        readonly property int tileSize: root.plated ? 36 : Theme.u * 11
         readonly property int rowInset: Theme.u * 3
         readonly property int listEnd: inset + (root.pixelLayout ? cats.scrollbarGutter : 0)
         property Item tipAnchor: null
@@ -214,28 +214,12 @@ Item {
             anchors.fill: parent
             anchors.margins: -Theme.u * 2
             anchors.rightMargin: 0
-            color: Theme.smooth ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.03) : Qt.rgba(1, 1, 1, 0.45)) : Theme.mephisto ? "#140e10" : Theme.relic ? Theme.faceAlt : Theme.mix(Theme.face, Theme.sunken, Theme.dark ? 0.62 : 0.4)
+            color: Theme.smooth ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.03) : Qt.rgba(1, 1, 1, 0.45)) : root.plated ? Qt.alpha(Theme.sunken, Theme.dark ? 0.55 : 0.4) : Theme.mix(Theme.face, Theme.sunken, Theme.dark ? 0.62 : 0.4)
             Rectangle {
                 anchors.right: parent.right
-                width: Theme.smooth ? 1 : Theme.relic ? Theme.u * 3 : Theme.mephisto ? 2 : Theme.u
+                width: Theme.smooth ? 1 : root.plated ? 2 * Theme.plateScale : Theme.u
                 height: parent.height
-                color: Theme.smooth ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.08)) : Theme.mephisto ? "#5c403c" : Theme.relic ? Theme.relicGold : Theme.pixelDivider
-            }
-            Rectangle {
-                visible: Theme.mephisto
-                anchors.right: parent.right
-                anchors.rightMargin: 2
-                width: 1
-                height: parent.height
-                color: "#090607"
-            }
-            Rectangle {
-                visible: Theme.relic
-                anchors.right: parent.right
-                anchors.rightMargin: Theme.u * 4
-                width: Theme.u
-                height: parent.height
-                color: Theme.relicDark ? "#543421" : "#c19d59"
+                color: Theme.smooth ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.08)) : root.plated ? Theme.mix(Theme.sunken, MenuLook.brass, 0.5) : Theme.pixelDivider
             }
         }
 
@@ -243,18 +227,10 @@ Item {
         Item {
             id: searchSlot
             visible: !root.rail
-            x: Theme.relic ? Theme.u * 2 : nav.inset
-            y: Theme.relic ? Theme.u * 2 : nav.inset
-            width: Theme.relic ? parent.width - Theme.u * 6 : parent.width - x - nav.listEnd
+            x: nav.inset
+            y: nav.inset
+            width: parent.width - x - nav.listEnd
             height: visible ? root.view.searchFieldHeight : 0
-        }
-        Rectangle {
-            visible: Theme.relic && !root.rail
-            x: Theme.u * 2
-            y: searchSlot.y + searchSlot.height + Theme.u
-            width: parent.width - Theme.u * 6
-            height: Theme.u
-            color: Qt.alpha(Theme.relicBronze, Theme.relicDark ? 0.55 : 0.45)
         }
         PxButton {
             id: lens
@@ -274,11 +250,11 @@ Item {
             readonly property bool sel: root.hereSection === "account"
             flat: true
             bevel: Math.max(1, Math.floor(Theme.u / 2))
-            visible: !root.view.searching && !Theme.relic
+            visible: !root.view.searching
             x: root.rail ? (root.pixelLayout ? cats.scrollbarGutter : Theme.u * 2) : nav.inset
             y: (root.rail ? lens.y + lens.height : searchSlot.y + searchSlot.height) + Theme.gap
             width: parent.width - x - (root.rail ? x : nav.listEnd)
-            height: root.rail ? (root.pixelLayout ? Theme.u * 20 : Theme.fit(20)) : (root.cozySidebar ? 48 : Theme.fit(24))
+            height: root.rail ? (root.pixelLayout ? Theme.u * 20 : Theme.fit(20)) : (root.plated ? 48 : Theme.fit(24))
             color: sel ? Theme.pixelSelected : youMouse.containsMouse ? Theme.pixelHover : Theme.face
             edgeColor: sel ? Theme.accent : Theme.pixelDivider
             PxBox {
@@ -300,7 +276,7 @@ Item {
                     visible: status === Image.Ready
                 }
                 Image {
-                    visible: avatarPic.status !== Image.Ready && root.cozySidebar
+                    visible: avatarPic.status !== Image.Ready && Theme.plates === "classic"
                     anchors.centerIn: parent
                     width: 32
                     height: 32
@@ -311,7 +287,7 @@ Item {
                     asynchronous: true
                 }
                 PxIcon {
-                    visible: avatarPic.status !== Image.Ready && !root.cozySidebar
+                    visible: avatarPic.status !== Image.Ready && Theme.plates !== "classic"
                     anchors.centerIn: parent
                     name: "sparkle"
                     ink: Theme.accent
@@ -360,17 +336,17 @@ Item {
             id: cats
             visible: !root.view.searching
             anchors.fill: parent
-            anchors.topMargin: Theme.relic ? searchSlot.y + searchSlot.height + Theme.u * 3 : you.y + you.height + Theme.gap
-            anchors.leftMargin: Theme.relic ? 0 : root.rail ? (root.pixelLayout ? scrollbarGutter : 0) : nav.inset
-            anchors.rightMargin: Theme.relic ? Theme.u * 2 : root.rail ? 0 : nav.inset
-            reserveScrollbar: !Theme.relic && root.pixelLayout
-            compactScrollbar: !Theme.relic && root.pixelLayout && root.rail
+            anchors.topMargin: you.y + you.height + Theme.gap
+            anchors.leftMargin: root.rail ? (root.pixelLayout ? scrollbarGutter : 0) : nav.inset
+            anchors.rightMargin: root.rail ? 0 : nav.inset
+            reserveScrollbar: root.pixelLayout
+            compactScrollbar: root.pixelLayout && root.rail
             contentHeight: catCol.implicitHeight + Theme.u * 4
 
             Column {
                 id: catCol
                 width: parent.width
-                spacing: root.cozySidebar ? Theme.u * 2 : Theme.u
+                spacing: root.plated ? Theme.u * 2 : Theme.u
                 Repeater {
                     model: root.view.visibleSections
                     Column {
@@ -379,7 +355,7 @@ Item {
                         readonly property bool open: root.hereSection === modelData.id
                         // its pages under it, like a tree (a category of one page is that page)
                         readonly property bool tree: open && !root.rail && modelData.pages.length > 1
-                        readonly property string groupTitle: root.cozySidebar && !root.rail ? root.groupHeaderFor(modelData.id) : ""
+                        readonly property string groupTitle: root.plated && !root.rail ? root.groupHeaderFor(modelData.id) : ""
                         width: catCol.width
 
                         // Subtle micro-group header separating Overview / Interface / Hardware / System
@@ -416,35 +392,27 @@ Item {
                             id: categoryRow
                             readonly property bool picked: cat.open && (!cat.tree || root.here.startsWith("cat:"))
                             width: parent.width
-                            height: root.pixelLayout && root.rail ? Theme.u * 17 : (root.cozySidebar ? 44 : Theme.fit(19))
+                            height: root.pixelLayout && root.rail ? Theme.u * 17 : (root.plated ? 44 : Theme.fit(19))
                             radius: Theme.smooth ? 10 : 0
-                            color: Theme.smooth ? (cat.open ? Qt.alpha(Theme.accent, 0.18) : catMouse.containsMouse ? Qt.rgba(1, 1, 1, Theme.dark ? 0.06 : 0.5) : Qt.rgba(0, 0, 0, 0)) : Theme.relic && cat.open ? Theme.mix(Theme.relicCrimson, Theme.face, 0.15) : cat.open && root.cozySidebar ? Theme.mix(Theme.face, Theme.accent, picked ? 0.18 : 0.10) : picked ? Theme.mix(Theme.face, Theme.text, Theme.dark ? 0.10 : 0.06) : catMouse.containsMouse ? Theme.pixelHover : (root.cozySidebar ? Theme.mix(Theme.face, Theme.sunken, 0.35) : Qt.rgba(0, 0, 0, 0))
-                            border.width: Theme.smooth ? (cat.open ? 1 : 0) : (root.pixelLayout ? picked : cat.open) && root.view.navActive ? Math.max(1, Theme.u / 2) : (root.cozySidebar ? 1 : 0)
-                            border.color: Theme.smooth ? Qt.alpha(Theme.accent, 0.45) : (root.pixelLayout ? picked : cat.open) && root.view.navActive ? Theme.accent : (root.cozySidebar ? (cat.open ? Qt.alpha(Theme.accent, 0.55) : Qt.alpha(Theme.lo, 0.65)) : Qt.rgba(0, 0, 0, 0))
+                            color: Theme.smooth ? (cat.open ? Qt.alpha(Theme.accent, 0.18) : catMouse.containsMouse ? Qt.rgba(1, 1, 1, Theme.dark ? 0.06 : 0.5) : Qt.rgba(0, 0, 0, 0)) : root.plated ? Qt.rgba(0, 0, 0, 0) : picked ? Theme.mix(Theme.face, Theme.text, Theme.dark ? 0.10 : 0.06) : catMouse.containsMouse ? Theme.pixelHover : Qt.rgba(0, 0, 0, 0)
+                            border.width: Theme.smooth ? (cat.open ? 1 : 0) : (root.pixelLayout ? picked : cat.open) && root.view.navActive ? Math.max(1, Theme.u / 2) : 0
+                            border.color: Theme.smooth ? Qt.alpha(Theme.accent, 0.45) : Theme.accent
+                            SkinPlate {
+                                visible: root.plated && (cat.open || catMouse.containsMouse)
+                                anchors.fill: parent
+                                anchors.margins: categoryRow.border.width
+                                plate: categoryRow.picked ? "row" : cat.open ? "key" : "keyHover"
+                            }
                             SelectionMark {
-                                visible: !Theme.relic && !Theme.smooth && (root.cozySidebar ? cat.open : categoryRow.picked) && (root.pixelLayout || !root.view.navActive)
-                            }
-                            Rectangle {
-                                visible: Theme.relic && cat.open
-                                width: Theme.u
-                                height: parent.height
-                                color: Theme.relicGold
-                            }
-                            Rectangle {
-                                visible: Theme.relic
-                                anchors.bottom: parent.bottom
-                                x: Theme.u * 2
-                                width: Math.max(0, parent.width - Theme.u * 4)
-                                height: Theme.u
-                                color: cat.open ? Theme.relicGold : Qt.alpha(Theme.relicBronze, Theme.relicDark ? 0.35 : 0.3)
+                                visible: !root.plated && !Theme.smooth && categoryRow.picked && (root.pixelLayout || !root.view.navActive)
                             }
                             SettingsTile {
                                 x: root.rail ? Math.floor((parent.width - width) / 2) : nav.rowInset
                                 anchors.verticalCenter: parent.verticalCenter
                                 size: nav.tileSize
                                 icon: cat.modelData.icon
-                                active: cat.open && !Theme.relic
-                                tint: Theme.relic ? Theme.relicGold : cat.modelData.tint
+                                active: cat.open
+                                tint: cat.modelData.tint
                             }
                             PxText {
                                 visible: !root.rail
@@ -454,11 +422,11 @@ Item {
                                 elide: Text.ElideRight
                                 text: cat.modelData.label
                                 font.bold: cat.open
-                                color: cat.open && Theme.relic ? Theme.relicGold : cat.open ? Theme.text : Theme.mix(Theme.text, Theme.textDim, 0.25)
+                                color: categoryRow.picked && root.plated ? "#fff6e0" : cat.open ? Theme.text : Theme.mix(Theme.text, Theme.textDim, 0.25)
                             }
                             PxText {
                                 id: catChevron
-                                visible: !root.rail && root.cozySidebar && cat.modelData.pages.length > 1 && !catStar.visible
+                                visible: !root.rail && root.plated && cat.modelData.pages.length > 1 && !catStar.visible
                                 kind: "tiny"
                                 text: cat.open ? "▾" : "▸"
                                 color: cat.open ? Theme.accent : Theme.textDim
@@ -495,10 +463,10 @@ Item {
                         Item {
                             visible: cat.tree
                             width: parent.width
-                            height: cat.tree ? subCol.implicitHeight + (root.cozySidebar ? Theme.u * 2 : 0) : 0
+                            height: cat.tree ? subCol.implicitHeight + (root.plated ? Theme.u * 2 : 0) : 0
 
                             Rectangle {
-                                visible: root.cozySidebar
+                                visible: root.plated
                                 anchors.fill: parent
                                 color: Theme.mix(Theme.sunken, Theme.face, 0.45)
                                 border.width: 1
@@ -508,53 +476,37 @@ Item {
                             Column {
                                 id: subCol
                                 width: parent.width
-                                y: root.cozySidebar ? Theme.u : 0
+                                y: root.plated ? Theme.u : 0
                                 Repeater {
                                     model: cat.tree ? cat.modelData.pages : []
                                     Item {
                                         id: sub
                                         required property string modelData
                                         readonly property bool sel: root.here === modelData
-                                        readonly property int highlightStart: Theme.relic ? Theme.u * 14 : root.cozySidebar ? Theme.u * 2 : root.pixelLayout ? 0 : nav.labelStart - Theme.gap
+                                        readonly property int highlightStart: root.plated ? Theme.u * 2 : root.pixelLayout ? 0 : nav.labelStart - Theme.gap
                                         width: subCol.width
-                                        height: root.cozySidebar ? 34 : Theme.fit(15)
-                                        // Relic: vertical tree guide & branch tick for sub-pages
-                                        Rectangle {
-                                            visible: Theme.relic
-                                            x: Theme.u * 6
-                                            width: Theme.u
-                                            height: parent.height
-                                            color: Qt.alpha(Theme.relicBronze, Theme.relicDark ? 0.45 : 0.4)
-                                        }
-                                        Rectangle {
-                                            visible: Theme.relic
-                                            x: Theme.u * 7
-                                            y: Math.floor(parent.height / 2)
-                                            width: sub.sel ? Theme.u * 2 : Theme.u * 4
-                                            height: Theme.u
-                                            color: sub.sel ? Theme.relicGold : Qt.alpha(Theme.relicBronze, Theme.relicDark ? 0.45 : 0.4)
-                                        }
+                                        height: root.plated ? 34 : Theme.fit(15)
                                         SelectionMark {
-                                            visible: !Theme.relic && sub.sel
+                                            visible: !root.plated && sub.sel
                                             x: sub.highlightStart
                                             z: 1
                                         }
                                         Rectangle {
                                             x: sub.highlightStart
-                                            width: parent.width - x - (root.cozySidebar ? Theme.u * 2 : 0)
+                                            width: parent.width - x - (root.plated ? Theme.u * 2 : 0)
                                             height: parent.height
-                                            color: sub.sel ? (Theme.relic ? Theme.mix(Theme.relicCrimson, Theme.face, 0.25) : root.cozySidebar ? Theme.mix(Theme.face, Theme.accent, 0.16) : Theme.mix(Theme.face, Theme.text, Theme.dark ? 0.10 : 0.06)) : subMouse.containsMouse ? Theme.pixelHover : Qt.rgba(0, 0, 0, 0)
-                                            border.width: !Theme.relic && root.pixelLayout && sub.sel && root.view.navActive ? Math.max(1, Theme.u / 2) : 0
+                                            color: root.plated ? Qt.rgba(0, 0, 0, 0) : sub.sel ? Theme.mix(Theme.face, Theme.text, Theme.dark ? 0.10 : 0.06) : subMouse.containsMouse ? Theme.pixelHover : Qt.rgba(0, 0, 0, 0)
+                                            border.width: root.pixelLayout && sub.sel && root.view.navActive ? Math.max(1, Theme.u / 2) : 0
                                             border.color: Theme.accent
-                                            Rectangle {
-                                                visible: Theme.relic && sub.sel
-                                                width: Theme.u
-                                                height: parent.height
-                                                color: Theme.relicGold
+                                            SkinPlate {
+                                                visible: root.plated && (sub.sel || subMouse.containsMouse)
+                                                anchors.fill: parent
+                                                anchors.margins: parent.border.width
+                                                plate: sub.sel ? "row" : "keyHover"
                                             }
                                             Image {
                                                 id: subHiBit
-                                                readonly property string art: root.cozySidebar ? root.hiBitIconOf(root.pageIconOf(sub.modelData), sub.modelData) : ""
+                                                readonly property string art: Theme.plates === "classic" ? root.hiBitIconOf(root.pageIconOf(sub.modelData), sub.modelData) : ""
                                                 visible: art !== ""
                                                 x: Theme.u * 4
                                                 width: 24
@@ -568,7 +520,7 @@ Item {
                                             }
                                             PxIcon {
                                                 id: subIcon
-                                                visible: root.cozySidebar && !subHiBit.visible
+                                                visible: root.plated && !subHiBit.visible
                                                 x: Theme.u * 4
                                                 anchors.verticalCenter: parent.verticalCenter
                                                 name: root.pageIconOf(sub.modelData)
@@ -581,26 +533,19 @@ Item {
                                                 body: Theme.faceAlt
                                             }
                                             PxText {
-                                                x: Theme.relic ? Theme.u * 3 : root.cozySidebar ? (subHiBit.visible ? subHiBit.x + subHiBit.width : subIcon.x + subIcon.width) + Theme.u * 4 : root.pixelLayout ? nav.labelStart + Theme.u * 2 : Theme.gap
+                                                x: root.plated ? (subHiBit.visible ? subHiBit.x + subHiBit.width : subIcon.x + subIcon.width) + Theme.u * 4 : root.pixelLayout ? nav.labelStart + Theme.u * 2 : Theme.gap
                                                 width: Math.max(0, parent.width - x - nav.rowInset - (subStar.visible ? subStar.width + Theme.u : 0))
                                                 anchors.verticalCenter: parent.verticalCenter
                                                 elide: Text.ElideRight
-                                                text: (Theme.relic && sub.sel ? "◆ " : "") + root.view.labelOf(sub.modelData)
+                                                text: root.view.labelOf(sub.modelData)
                                                 font.bold: sub.sel
-                                                color: sub.sel ? (Theme.relic ? Theme.relicGold : Theme.text) : subMouse.containsMouse ? Theme.text : Theme.textDim
+                                                color: sub.sel ? (root.plated ? "#fff6e0" : Theme.text) : subMouse.containsMouse ? Theme.text : Theme.textDim
                                             }
                                             NewStar {
                                                 id: subStar
                                                 visible: SettingsNews.pageNew(sub.modelData)
                                                 x: parent.width - width - (root.pixelLayout ? nav.rowInset : Theme.u * 2)
                                                 anchors.verticalCenter: parent.verticalCenter
-                                            }
-                                            Rectangle {
-                                                visible: Theme.relic && !sub.sel
-                                                anchors.bottom: parent.bottom
-                                                width: parent.width
-                                                height: Theme.u
-                                                color: Qt.alpha(Theme.relicBronze, 0.16)
                                             }
                                         }
                                         MouseArea {
@@ -637,46 +582,29 @@ Item {
         anchors.right: parent.right
         height: parent.height
 
-        // Relic: subtle tiled gothic damask texture behind the Settings pages
-        Image {
-            visible: Theme.relic
-            anchors.fill: parent
-            source: Theme.relic ? Qt.resolvedUrl("../../../assets/relic/damask-tile.png") : ""
-            fillMode: Image.Tile
-            opacity: Theme.relicDark ? 0.65 : 0.08
-            smooth: false
-            asynchronous: true
-        }
 
         // where you are: the page's tile, «Category › Page ›» small, the last one big
         readonly property var crumbs: root.view.crumbs
         readonly property var entry: root.view.currentPage
         Item {
             id: header
-            x: Theme.relic ? 0 : Theme.gap
-            width: parent.width - x * 2 - (!Theme.relic && root.pixelLayout && root.view.pageItem && root.view.pageItem.reserveScrollbar ? root.view.pageItem.scrollbarGutter : 0)
-            height: Math.max(badge.height, relicBadge.height, titles.implicitHeight, undo.visible ? undo.height : newWin.height) + (Theme.relic ? Theme.u * 4 : Theme.gap * 2)
+            x: Theme.gap
+            width: parent.width - x * 2 - (root.pixelLayout && root.view.pageItem && root.view.pageItem.reserveScrollbar ? root.view.pageItem.scrollbarGutter : 0)
+            height: Math.max(badge.height, titles.implicitHeight, undo.visible ? undo.height : newWin.height) + (Theme.gap * 2)
             SettingsTile {
                 id: badge
-                visible: !Theme.relic
                 anchors.verticalCenter: parent.verticalCenter
-                size: Theme.relic ? 0 : root.cozySidebar ? 56 : Theme.u * 20
+                size: root.plated ? 56 : Theme.u * 20
                 iconFill: 0.72
-                active: !Theme.relic
+                active: true
                 pageId: root.here
                 icon: main.entry ? main.entry.icon || "gear" : "gear"
                 tint: Theme.accent
             }
-            RelicCross {
-                id: relicBadge
-                visible: Theme.relic
-                anchors.verticalCenter: parent.verticalCenter
-                pixel: Theme.u
-            }
             Column {
                 id: titles
-                anchors.left: Theme.relic ? relicBadge.right : badge.right
-                anchors.leftMargin: Theme.relic ? Theme.u * 5 : Theme.gap
+                anchors.left: badge.right
+                anchors.leftMargin: Theme.gap
                 anchors.right: undo.visible ? undo.left : newWin.left
                 anchors.rightMargin: Theme.gap
                 anchors.verticalCenter: parent.verticalCenter
@@ -731,7 +659,7 @@ Item {
             // this page in one more window (Ctrl+N; a middle click on a category does the same)
             PxButton {
                 id: newWin
-                visible: !root.cozySidebar
+                visible: !root.plated
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 compact: true

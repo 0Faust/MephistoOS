@@ -12,13 +12,10 @@ import qs.modules.desktop.widgets
 PxWindow {
     id: root
 
-    readonly property bool cozyLook: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.smooth
     title: I18n.exe("sidebar")
     icon: "layers"
     compact: true
-    cozy: cozyLook
     popupChrome: true
-    cornerStep: cozyLook ? Theme.u * 2 : 0
     width: Theme.u * 150
     implicitHeight: titleHeight + col.implicitHeight + Theme.pad * 2 + Theme.u * 8
     onCloseClicked: Sidebar.open = false
@@ -51,7 +48,7 @@ PxWindow {
                         width: (col.width - Theme.u * 4) / 3
                         height: Theme.u * 26
                         checked: !!modelData.on
-                        quietChecked: Theme.relic
+                        quietChecked: false
                         onClicked: modelData.act()
                         Column {
                             anchors.centerIn: parent
@@ -59,7 +56,7 @@ PxWindow {
                             PxIcon {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 name: tgl.modelData.icon
-                                ink: root.cozyLook && tgl.checked ? Theme.selectText : (Theme.dark ? Theme.text : Theme.edge)
+                                ink: Theme.plates !== "" && tgl.checked ? "#fff6e0" : (Theme.dark ? Theme.text : Theme.edge)
                             }
                             PxText {
                                 anchors.horizontalCenter: parent.horizontalCenter
@@ -68,7 +65,7 @@ PxWindow {
                                 elide: Text.ElideRight
                                 text: tgl.modelData.label
                                 kind: "tiny"
-                                color: root.cozyLook && tgl.checked ? Theme.selectText : Theme.text
+                                color: Theme.plates !== "" && tgl.checked ? "#fff6e0" : Theme.text
                             }
                         }
                     }
@@ -128,21 +125,11 @@ PxWindow {
                         enabled: modelData.ready
                         PxButton {
                             compact: true
-                            width: root.cozyLook && Theme.dark ? 28 : implicitWidth
-                            height: root.cozyLook && Theme.dark ? 26 : implicitHeight
-                            icon: root.cozyLook && Theme.dark ? "" : vol.modelData.icon
+                            width: implicitWidth
+                            height: implicitHeight
+                            icon: vol.modelData.icon
                             anchors.verticalCenter: parent.verticalCenter
                             onClicked: vol.modelData.mute()
-                            Image {
-                                visible: root.cozyLook && Theme.dark
-                                anchors.centerIn: parent
-                                width: 24
-                                height: 24
-                                source: visible ? Qt.resolvedUrl("../../assets/classic/" + vol.modelData.art) : ""
-                                sourceSize: Qt.size(48, 48)
-                                smooth: false
-                                mipmap: false
-                            }
                         }
                         PxSlider {
                             width: vol.width - x

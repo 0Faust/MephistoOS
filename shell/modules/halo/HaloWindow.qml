@@ -3372,16 +3372,24 @@ PanelWindow {
         readonly property bool hovered: wellHov.hovered
         signal clicked
         hell: win.hell
-        readonly property bool useRelicTile: Theme.relicDark && width >= 40 && height >= 32
-        readonly property bool useCompactAction: useRelicTile && height < 48
+        readonly property bool painted: Theme.plates !== "" && !win.hell && !win.serp
         readonly property bool useSerpTile: win.serp
-        readonly property bool useClassicTile: !win.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && !Serp.on && Theme.dark
-        sunken: !Theme.relic && !useClassicTile && !useSerpTile
-        outline: !useRelicTile && !useClassicTile && !useSerpTile
-        flat: Theme.relic || useClassicTile || useSerpTile
-        readonly property color base: win.hell ? Theme.hellSunken : win.studioCard ? Theme.mix(Theme.sunken, "#000000", 0.28) : Theme.sunken
-        color: (useRelicTile || useSerpTile) ? "transparent" : Theme.relic ? (lit ? (Theme.relicDark ? Theme.relicCrimson : Theme.mix(Theme.face, Theme.relicCrimson, 0.22)) : clickable && wellHov.hovered ? (Theme.relicDark ? "#261318" : Theme.faceAlt) : (Theme.relicDark ? "#1c0b10" : Theme.sunken)) : (lit || (clickable && wellHov.hovered) ? Theme.mix(base, win.accent, 0.18) : base)
-        edgeColor: Theme.relic ? (lit || (clickable && wellHov.hovered) ? Theme.relicGold : Theme.edge) : (lit ? win.accent : win.hell ? Theme.hellEdge : Theme.edge)
+        sunken: !painted && !useSerpTile
+        outline: !painted && !useSerpTile
+        flat: painted || useSerpTile
+        readonly property color base: win.hell ? Theme.hellSunken : Theme.sunken
+        color: painted || useSerpTile ? "transparent" : lit || (clickable && wellHov.hovered) ? Theme.mix(base, win.accent, 0.18) : base
+        edgeColor: lit ? win.accent : win.hell ? Theme.hellEdge : Theme.edge
+        // the theme's plate: a key to press, a well to look into
+        SkinPlate {
+            visible: well.painted
+            x: -well.inset
+            y: -well.inset
+            z: -1
+            width: well.width
+            height: well.height
+            plate: !well.clickable ? (well.lit ? "fieldOn" : "field") : wellTap.pressed ? "keyDown" : well.lit ? "keyOn" : well.hovered ? "keyHover" : "key"
+        }
         // Serpantinum Liquid Glass inner tile card
         Rectangle {
             visible: well.useSerpTile
@@ -3405,68 +3413,12 @@ PanelWindow {
                 }
             }
         }
-        BorderImage {
-            visible: well.useClassicTile
-            anchors.fill: parent
-            source: visible ? Qt.resolvedUrl("../../assets/classic/input_frame.png") : ""
-            horizontalTileMode: BorderImage.Stretch
-            verticalTileMode: BorderImage.Stretch
-            smooth: false
-            asynchronous: true
-            border {
-                left: 6
-                right: 6
-                top: 6
-                bottom: 6
-            }
-        }
-        // Classic Studio: subtle 1px inner top shadow + warm amber/accent LED bar when hovered or active
-        Rectangle {
-            visible: well.useClassicTile && win.studioCard
-            height: 1
-            color: Qt.rgba(0, 0, 0, 0.36)
-            anchors {
-                left: parent.left
-                right: parent.right
-                top: parent.top
-                leftMargin: 3
-                rightMargin: 3
-                topMargin: 2
-            }
-        }
-        Rectangle {
-            visible: well.useClassicTile && win.studioCard && (well.lit || (well.clickable && well.hovered))
-            width: Math.max(16, Math.min(parent.width - 16, 42))
-            height: 2
-            color: well.lit ? "#e2b25c" : win.accent
-            opacity: 0.88
-            anchors {
-                horizontalCenter: parent.horizontalCenter
-                bottom: parent.bottom
-                bottomMargin: 2
-            }
-        }
-        BorderImage {
-            visible: well.useRelicTile
-            anchors.fill: parent
-            z: -1
-            source: visible ? Qt.resolvedUrl(well.useCompactAction ? "../../assets/relic/halo_action_9slice_48x32.png" : (well.lit || (well.clickable && well.hovered)) ? "../../assets/relic/halo_tile_active_clean_9slice_48x48.png" : "../../assets/relic/halo_tile_clean_9slice_48x48.png") : ""
-            border {
-                left: well.useCompactAction ? Math.max(1, Math.round(win.u * 4.5)) : win.u * 6
-                right: well.useCompactAction ? Math.max(1, Math.round(win.u * 4.5)) : win.u * 6
-                top: well.useCompactAction ? win.u * 4 : win.u * 6
-                bottom: well.useCompactAction ? win.u * 4 : win.u * 6
-            }
-            horizontalTileMode: BorderImage.Stretch
-            verticalTileMode: BorderImage.Stretch
-            smooth: false
-            asynchronous: true
-        }
         HoverHandler {
             id: wellHov
             cursorShape: well.clickable ? Qt.PointingHandCursor : Qt.ArrowCursor
         }
         TapHandler {
+            id: wellTap
             enabled: well.clickable
             onTapped: well.clicked()
         }
@@ -3493,27 +3445,15 @@ PanelWindow {
             running: bb.value < 0 && !bb.paused && bb.visible && win.shown
             onTriggered: bb.runAt = (bb.runAt + 1) % bb.n
         }
-        Rectangle {
-            visible: Theme.relic && bb.value >= 0
+        SkinMeter {
+            id: bbMeter
+            visible: plated && !win.hell && bb.value >= 0
             width: parent.width
-            height: bb.cell
-            color: Theme.lo
-            border.width: 1
-            border.color: Theme.edge
-            Rectangle {
-                x: 1
-                y: 1
-                width: Math.max(0, Math.round((parent.width - 2) * Math.max(0, Math.min(1, bb.value))))
-                height: Math.max(1, parent.height - 2)
-                color: bb.paused ? Theme.textDim : Theme.relicCrimson
-                Rectangle {
-                    visible: parent.width > 0
-                    width: parent.width
-                    height: 1
-                    color: Theme.relicGold
-                    opacity: 0.45
-                }
-            }
+            height: Math.max(10 * Theme.plateScale, bb.cell)
+            anchors.verticalCenter: parent.verticalCenter
+            value: bb.value
+            tint: bb.paused ? Theme.textDim : win.accent
+            opacity: bb.paused ? 0.7 : 1
         }
         // Serpantinum Liquid Glass smooth progress track
         Rectangle {
@@ -3540,7 +3480,7 @@ PanelWindow {
             }
         }
         Row {
-            visible: !(Theme.relic && bb.value >= 0) && !(win.serp && bb.value >= 0)
+            visible: !bbMeter.visible && !(win.serp && bb.value >= 0)
             spacing: bb.gap
             Repeater {
                 model: bb.n

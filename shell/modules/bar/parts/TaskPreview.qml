@@ -45,17 +45,15 @@ PopupWindow {
         id: box
         width: tiles.implicitWidth + Theme.u * 8
         height: tiles.implicitHeight + Theme.u * 8
-        color: Theme.relic ? Theme.desk : Theme.panel
-        prominent: Theme.relic
+        color: Theme.panel
         shadow: Config.appearance.shadows
-        Image {
-            visible: Theme.relic
-            anchors.fill: parent
-            source: visible ? Qt.resolvedUrl("../../../assets/relic/sanctum_damask_64x64.png") : ""
-            fillMode: Image.Tile
-            opacity: Theme.relicDark ? 0.35 : 0.06
-            smooth: false
-            asynchronous: true
+        SkinFrame {
+            visible: Theme.plates !== ""
+            plate: "menu"
+            x: -box.inset
+            y: -box.inset
+            width: box.width
+            height: box.height
         }
 
         HoverHandler {

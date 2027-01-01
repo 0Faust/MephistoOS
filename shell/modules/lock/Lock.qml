@@ -25,6 +25,12 @@ Scope {
     readonly property bool shown: Shell.locked || previewing
     // Settings → Lock → Look; the unlock picked there ("auto": the look's own)
     function lookForStyle(style) {
+        if (style === "theme")              // the look goes with the shell's theme
+            return ({
+                    "classic": "classic",
+                    "relic": "gothic",
+                    "mephisto": "mephisto"
+                })[Config.settingsUi.skin] || "mosaic";
         if (["classic", "mephisto", "gothic", "2004", "mosaic"].includes(style))
             return style;
         if (style === "sanctuary" || style === "heaven")

@@ -207,7 +207,7 @@ Scope {
             PxBox {
                 id: sheet
                 readonly property bool serpSheet: Theme.smooth && !Theme.hell
-                readonly property bool cozySheet: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.smooth && Theme.dark
+                readonly property bool plated: Theme.plates !== ""
                 visible: !win.peekMode
                 opacity: win.reveal
                 transform: Translate {
@@ -218,11 +218,10 @@ Scope {
                 anchors.bottomMargin: win.u * 6 + (BarLayout.edge === "bottom" ? Theme.barHeight : 0)
                 width: Math.min(parent.width - win.u * 12, win.u * 560)
                 height: sheet.serpSheet ? Math.min(parent.height * 0.66, win.u * 272) : Math.min(parent.height * 0.6, win.u * 250)
-                prominent: Theme.relic
-                flat: cozySheet || serpSheet
-                outline: !Theme.mephisto && !cozySheet && !serpSheet
-                color: (Theme.mephisto || serpSheet) ? Qt.rgba(0, 0, 0, 0) : Theme.face
-                shadow: !Theme.mephisto && !cozySheet && !serpSheet
+                flat: plated || serpSheet
+                outline: !plated && !serpSheet
+                color: plated || serpSheet ? Qt.rgba(0, 0, 0, 0) : Theme.face
+                shadow: !serpSheet
                 focus: true
 
                 // Serpantinum Specular Liquid Glass sheet
@@ -248,50 +247,12 @@ Scope {
                     }
                 }
 
-                BorderImage {
-                    visible: sheet.cozySheet
+                // the theme's painted window
+                SkinFrame {
+                    visible: sheet.plated
                     anchors.fill: parent
-                    source: visible ? Qt.resolvedUrl("../../assets/classic/window_frame.png") : ""
-                    horizontalTileMode: BorderImage.Stretch
-                    verticalTileMode: BorderImage.Stretch
-                    smooth: false
-                    asynchronous: true
-                    border {
-                        left: 8
-                        right: 8
-                        top: 8
-                        bottom: 8
-                    }
-                    Rectangle {
-                        height: 1
-                        color: Theme.accent
-                        opacity: 0.50
-                        anchors {
-                            left: parent.left
-                            right: parent.right
-                            top: parent.top
-                            leftMargin: 3
-                            rightMargin: 3
-                            topMargin: 2
-                        }
-                    }
                 }
 
-                MephistoFrame {
-                    visible: Theme.mephisto
-                    anchors.fill: parent
-                    anchors.margins: -win.u * 3
-                    active: true
-                }
-                Image {
-                    visible: Theme.relic
-                    anchors.fill: parent
-                    source: visible ? Qt.resolvedUrl("../../assets/relic/sanctum_damask_64x64.png") : ""
-                    fillMode: Image.Tile
-                    opacity: 0.35
-                    smooth: false
-                    asynchronous: true
-                }
                 // its own clicks are not clicks above it
                 MouseArea {
                     anchors.fill: parent
@@ -922,6 +883,7 @@ Scope {
                             }
                             PxButton {
                                 compact: true
+                                icon: "pin"
                                 checked: WallPicker.bindBySkin
                                 text: I18n.t("По скину", "Per skin")
                                 onClicked: WallPicker.setBindBySkin(!WallPicker.bindBySkin)

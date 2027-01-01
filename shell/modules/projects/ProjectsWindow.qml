@@ -77,15 +77,14 @@ Scope {
             PxBox {
                 id: sheet
                 readonly property bool serpSheet: Theme.smooth && !Theme.hell
-                readonly property bool cozySheet: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.smooth && Theme.dark
+                readonly property bool plated: Theme.plates !== ""
                 anchors.centerIn: parent
                 width: Math.min(parent.width - win.u * 16, win.u * 460)
                 height: Math.min(parent.height - win.u * 20, win.u * 280)
-                color: (Theme.mephisto || serpSheet) ? Qt.rgba(0, 0, 0, 0) : Theme.relic ? Theme.desk : Theme.face
-                flat: cozySheet || serpSheet
-                outline: !Theme.mephisto && !cozySheet && !serpSheet
-                prominent: Theme.relic
-                shadow: !Theme.mephisto && !serpSheet
+                color: plated || serpSheet ? Qt.rgba(0, 0, 0, 0) : Theme.face
+                flat: plated || serpSheet
+                outline: !plated && !serpSheet
+                shadow: !serpSheet
                 focus: true
                 transform: Translate {
                     id: sheetSlide
@@ -111,59 +110,12 @@ Scope {
                         }
                     }
                 }
-                MephistoFrame {
-                    visible: Theme.mephisto && !Theme.hell
+                // the theme's painted window
+                SkinFrame {
+                    visible: sheet.plated
                     anchors.fill: parent
-                    anchors.margins: -win.u * 3
-                    active: true
-                }
-                Image {
-                    visible: Theme.relic && !Theme.hell
-                    anchors.fill: parent
-                    source: visible ? Qt.resolvedUrl("../../assets/relic/sanctum_damask_64x64.png") : ""
-                    sourceSize: Qt.size(64, 64)
-                    fillMode: Image.Tile
-                    opacity: 0.35
-                    smooth: false
-                    asynchronous: true
-                }
-                BorderImage {
-                    visible: sheet.cozySheet
-                    anchors.fill: parent
-                    source: visible ? Qt.resolvedUrl("../../assets/classic/window_frame.png") : ""
-                    horizontalTileMode: BorderImage.Stretch
-                    verticalTileMode: BorderImage.Stretch
-                    smooth: false
-                    asynchronous: true
-                    border {
-                        left: 8
-                        right: 8
-                        top: 8
-                        bottom: 8
-                    }
-                    Image {
-                        source: parent.visible ? Qt.resolvedUrl("../../assets/classic/surface_grain.png") : ""
-                        sourceSize: Qt.size(16, 16)
-                        fillMode: Image.Tile
-                        smooth: false
-                        mipmap: false
-                        opacity: 0.72
-                        anchors {
-                            fill: parent
-                            margins: 5
-                        }
-                    }
                 }
 
-                Image {
-                    visible: Theme.relic
-                    anchors.fill: parent
-                    source: visible ? Qt.resolvedUrl("../../assets/relic/sanctum_damask_64x64.png") : ""
-                    fillMode: Image.Tile
-                    opacity: 0.35
-                    smooth: false
-                    asynchronous: true
-                }
                 MouseArea {
                     anchors.fill: parent
                 }

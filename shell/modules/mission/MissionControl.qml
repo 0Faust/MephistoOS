@@ -469,19 +469,9 @@ Scope {
                         id: zeroBox
                         width: win.deskW
                         height: win.deskH
-                        color: Theme.mephisto ? "transparent" : (zeroTile.hot ? Theme.accent : Theme.face)
+                        color: zeroTile.hot ? (Theme.plates !== "" ? Theme.mix(Theme.face, Theme.accent, 0.4) : Theme.accent) : Theme.face
                         edgeColor: win.zero && win.zero.is_active ? Theme.accent : Theme.edge
-                        outline: !Theme.mephisto
-                        flat: Theme.zine
-                        BorderImage {
-                            visible: Theme.mephisto
-                            anchors.fill: parent
-                            source: visible ? Qt.resolvedUrl("../../assets/mephisto/" + (zeroTile.hot || (win.zero && win.zero.is_active) ? "btn_active.png" : "btn_idle.png")) : ""
-                            border { left: 6; top: 6; right: 6; bottom: 6 }
-                            horizontalTileMode: BorderImage.Stretch
-                            verticalTileMode: BorderImage.Stretch
-                            smooth: false
-                        }
+                                                flat: Theme.zine
                         PxIcon {
                             anchors.centerIn: parent
                             name: "plus"
@@ -526,19 +516,9 @@ Scope {
                             id: deskBox
                             width: win.deskW
                             height: win.deskH
-                            color: Theme.mephisto ? "transparent" : (win.dropDesk === deskTile.modelData.id ? Theme.accent : Theme.face)
+                            color: win.dropDesk === deskTile.modelData.id ? (Theme.plates !== "" ? Theme.mix(Theme.face, Theme.accent, 0.4) : Theme.accent) : Theme.face
                             edgeColor: deskTile.viewed ? Theme.accent : (deskTile.current ? Theme.accent2 : Theme.edge)
-                            outline: !Theme.mephisto
-                            flat: Theme.zine
-                            BorderImage {
-                                visible: Theme.mephisto
-                                anchors.fill: parent
-                                source: visible ? Qt.resolvedUrl("../../assets/mephisto/" + (win.dropDesk === deskTile.modelData.id || deskTile.viewed ? "btn_active.png" : "btn_idle.png")) : ""
-                                border { left: 6; top: 6; right: 6; bottom: 6 }
-                                horizontalTileMode: BorderImage.Stretch
-                                verticalTileMode: BorderImage.Stretch
-                                smooth: false
-                            }
+                                                        flat: Theme.zine
                             readonly property var minis: win.grid(deskTile.list.map(w => win.sizeOf(w)), width - win.u * 6, height - win.u * 6, win.u * 2)
                             Repeater {
                                 model: deskTile.list.length
@@ -956,18 +936,14 @@ Scope {
                         readonly property bool lit: pick.containsMouse || actHover.hovered || win.sel === index || dragging
                         HoverHandler { id: actHover }
 
-                        BorderImage {
-                            visible: Theme.mephisto
+                        SkinPlate {
+                            visible: Theme.plates !== ""
                             anchors.fill: parent
                             anchors.margins: -win.u * 2
-                            source: visible ? Qt.resolvedUrl("../../assets/mephisto/" + (card.lit ? "btn_active.png" : "btn_idle.png")) : ""
-                            border { left: 6; top: 6; right: 6; bottom: 6 }
-                            horizontalTileMode: BorderImage.Stretch
-                            verticalTileMode: BorderImage.Stretch
-                            smooth: false
+                            plate: card.lit ? "keyOn" : "key"
                         }
                         Rectangle {
-                            visible: !Theme.mephisto
+                            visible: Theme.plates === ""
                             anchors.fill: parent
                             anchors.margins: -win.u * 2
                             radius: Theme.smooth ? 12 : 0

@@ -19,15 +19,14 @@ Item {
     PxWindow {
         id: frame
         readonly property bool serpLook: Theme.smooth && !Theme.hell
-        readonly property bool cozyLook: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.smooth
+        readonly property bool plated: Theme.plates !== ""
         anchors.fill: parent
         title: Theme.relic || serpLook ? "Alt+Tab" : I18n.exe("alt+tab")
         icon: "layers"
         active: true
         compact: true
-        cozy: cozyLook
         popupChrome: true
-        cornerStep: cozyLook ? Theme.u * 2 : (Config.windows.pixelCorners ? 2 : 0)
+        cornerStep: Config.windows.pixelCorners ? 2 : 0
         closable: false
         translucent: true
         implicitWidth: gridHolder.width + chrome * 2 + bodyPadding * 2
@@ -37,23 +36,13 @@ Item {
             spacing: Theme.u * 4
             Item {
                 id: gridHolder
-                readonly property int pad: frame.cozyLook && Theme.dark ? 10 : 0
+                readonly property int pad: frame.plated ? 10 : 0
                 width: grid.width + pad * 2
                 height: grid.height + pad * 2
-                BorderImage {
-                    visible: frame.cozyLook && Theme.dark
+                SkinPlate {
+                    visible: frame.plated
                     anchors.fill: parent
-                    source: visible ? Qt.resolvedUrl("../../assets/classic/input_frame.png") : ""
-                    horizontalTileMode: BorderImage.Stretch
-                    verticalTileMode: BorderImage.Stretch
-                    smooth: false
-                    asynchronous: true
-                    border {
-                        left: 5
-                        right: 5
-                        top: 5
-                        bottom: 5
-                    }
+                    plate: "fieldRim"
                 }
                 Grid {
                     id: grid
@@ -70,35 +59,11 @@ Item {
                             readonly property string itemAppName: AltTab.items[index] ? root.host.appName(AltTab.items[index]) : ""
                             width: root.cell
                             height: root.cell + (Config.alttab.titles ? Theme.u * 10 : 0)
-                            BorderImage {
+                            // the theme's key: lit for the pick
+                            SkinPlate {
+                                visible: Theme.plates !== "" && (card.picked || mouse.containsMouse)
                                 anchors.fill: parent
-                                visible: Theme.mephisto
-                                source: visible ? Qt.resolvedUrl("../../assets/mephisto/" + (card.picked ? "btn_active.png" : mouse.containsMouse ? "btn_hover.png" : "btn_idle.png")) : ""
-                                horizontalTileMode: BorderImage.Stretch
-                                verticalTileMode: BorderImage.Stretch
-                                smooth: false
-                                border { left: 6; top: 6; right: 6; bottom: 6 }
-                            }
-                            // Classic Studio CRT recessed tile highlight + bottom LED bar (zero hearts)
-                            Rectangle {
-                                visible: frame.cozyLook && Theme.dark && (card.picked || mouse.containsMouse)
-                                color: card.picked ? Qt.alpha(Theme.accent, 0.15) : Qt.rgba(1, 1, 1, 0.05)
-                                border.width: 1
-                                border.color: card.picked ? Qt.alpha(Theme.accent, 0.85) : Qt.rgba(1, 1, 1, 0.12)
-                                anchors {
-                                    fill: parent
-                                    margins: 1
-                                }
-                                Rectangle {
-                                    visible: card.picked
-                                    height: 2
-                                    color: Theme.accent
-                                    anchors {
-                                        left: parent.left
-                                        right: parent.right
-                                        bottom: parent.bottom
-                                    }
-                                }
+                                plate: card.picked ? "keyOn" : "keyHover"
                             }
                             // Serpantinum Liquid Glass selection card
                             Rectangle {
@@ -114,11 +79,11 @@ Item {
                             }
                             PxBox {
                                 anchors.fill: parent
-                                visible: !Theme.mephisto && !frame.serpLook && !(frame.cozyLook && Theme.dark)
-                                cornerStep: frame.cozyLook && (card.picked || mouse.containsMouse) ? Theme.u : 0
-                                sunken: card.picked && !Theme.relic && !frame.cozyLook
+                                visible: Theme.plates === "" && !frame.serpLook
+                                cornerStep: frame.plated && (card.picked || mouse.containsMouse) ? Theme.u : 0
+                                sunken: card.picked && !Theme.relic && !frame.plated
                                 prominent: Theme.relic && card.picked
-                                flat: !card.picked || frame.cozyLook
+                                flat: !card.picked || frame.plated
                                 outline: card.picked || mouse.containsMouse
                                 color: card.picked ? (Theme.relic ? (Theme.relicDark ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.5) : Theme.mix(Theme.face, Theme.relicCrimson, 0.18)) : Theme.mix(Theme.faceAlt, Theme.accent, 0.24)) : mouse.containsMouse ? (Theme.relic ? Theme.mix(Theme.faceAlt, Theme.relicGold, Theme.relicDark ? 0.14 : 0.10) : Theme.mix(Theme.faceAlt, Theme.accent, 0.12)) : Qt.rgba(0, 0, 0, 0)
                                 edgeColor: card.picked ? (Theme.relic ? Theme.relicGold : Theme.accent) : Theme.edge
@@ -137,7 +102,7 @@ Item {
                                 elide: Text.ElideRight
                                 text: card.itemAppName
                                 kind: "tiny"
-                                color: card.picked ? Theme.text : Theme.textDim
+                                color: card.picked ? (frame.plated ? "#fff6e0" : Theme.text) : Theme.textDim
                                 anchors {
                                     horizontalCenter: parent.horizontalCenter
                                     bottom: parent.bottom
@@ -145,7 +110,7 @@ Item {
                                 }
                             }
                             WsSprite {
-                                visible: card.picked && !Theme.mephisto && !frame.cozyLook && !frame.serpLook
+                                visible: card.picked && Theme.plates === "" && !frame.serpLook
                                 lit: true
                                 pixel: Theme.u
                                 anchors {
@@ -172,42 +137,32 @@ Item {
             Item {
                 id: footerBox
                 width: gridHolder.width
-                height: footer.implicitHeight + (frame.cozyLook && Theme.dark ? 12 : 0)
-                BorderImage {
-                    visible: frame.cozyLook && Theme.dark
+                height: footer.implicitHeight + (frame.plated ? 12 : 0)
+                SkinPlate {
+                    visible: frame.plated
                     anchors.fill: parent
-                    source: visible ? Qt.resolvedUrl("../../assets/classic/input_frame.png") : ""
-                    horizontalTileMode: BorderImage.Stretch
-                    verticalTileMode: BorderImage.Stretch
-                    smooth: false
-                    asynchronous: true
-                    border {
-                        left: 5
-                        right: 5
-                        top: 5
-                        bottom: 5
-                    }
+                    plate: "fieldRim"
                 }
                 Column {
                     id: footer
-                    width: parent.width - (frame.cozyLook && Theme.dark ? 16 : 0)
+                    width: parent.width - (frame.plated ? 16 : 0)
                     anchors.centerIn: parent
                     spacing: Theme.u
                     PxText {
                         width: parent.width
                         horizontalAlignment: Text.AlignHCenter
                         elide: Text.ElideMiddle
-                        text: (Theme.mephisto ? "◆ " : "✦ ") + (AltTab.current ? (Niri.titleOf(AltTab.current) || root.host.appName(AltTab.current)) : "")
+                        text: (AltTab.current ? (Niri.titleOf(AltTab.current) || root.host.appName(AltTab.current)) : "")
                         font.bold: true
-                        color: frame.cozyLook ? Theme.text : Theme.text
+                        color: Theme.text
                     }
                     PxText {
                         width: parent.width
                         horizontalAlignment: Text.AlignHCenter
                         text: root.host.place(AltTab.current)
                         kind: "tiny"
-                        dim: !frame.cozyLook
-                        color: frame.cozyLook ? Theme.accent2 : Theme.textDim
+                        dim: !frame.plated
+                        color: frame.plated ? Theme.accent2 : Theme.textDim
                     }
                 }
             }

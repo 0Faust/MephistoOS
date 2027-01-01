@@ -135,18 +135,17 @@ PanelWindow {
     PxBox {
         id: box
         readonly property bool serpLook: Theme.smooth && !Theme.hell
-        readonly property bool cozyLook: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.smooth
-        readonly property bool cozyOsdArt: cozyLook && win.kind !== "flag" && win.kind !== "hint"
-        readonly property bool cozyMuted: (win.kind === "volume" && Audio.muted) || (win.kind === "mic" && Audio.micMuted)
-        readonly property color cozyLedColor: cozyMuted || (Audio.volume > 1 && win.kind === "volume") ? Theme.danger : (win.kind === "brightness" || win.kind === "kbd") ? "#f0c45e" : Theme.accent
+        readonly property bool plated: Theme.plates !== ""
+        readonly property bool osdArt: Theme.plates === "classic" && win.kind !== "flag" && win.kind !== "hint"
+        readonly property bool mutedNow: (win.kind === "volume" && Audio.muted) || (win.kind === "mic" && Audio.micMuted)
+        readonly property color ledColor: mutedNow || (Audio.volume > 1 && win.kind === "volume") ? Theme.danger : (win.kind === "brightness" || win.kind === "kbd") ? "#f0c45e" : Theme.accent
         readonly property string osdArtFile: win.kind === "brightness" ? "osd_bright.png" : (win.kind === "kbd" || win.kind === "layout") ? "osd_kbd.png" : win.kind === "mic" ? (Audio.micMuted ? "osd_mic_mute.png" : "osd_mic.png") : (Audio.muted ? "osd_mute.png" : "osd_volume.png")
         width: (win.kind === "hint" ? hint.implicitWidth : row.implicitWidth) + Theme.u * (win.compactLayout ? 10 : 12)
         height: win.kind === "hint" ? hint.implicitHeight + Theme.u * 10 : win.compactLayout ? Theme.u * 20 : Theme.u * 24
-        color: (Theme.mephisto || serpLook) ? Qt.rgba(0, 0, 0, 0) : Theme.relic ? Theme.desk : Theme.panel
-        flat: cozyLook || serpLook
-        outline: !Theme.mephisto && !cozyLook && !serpLook
-        prominent: Theme.relic
-        shadow: !Theme.mephisto && !serpLook && Config.appearance.shadows
+        color: plated || serpLook ? Qt.rgba(0, 0, 0, 0) : Theme.panel
+        flat: plated || serpLook
+        outline: !plated && !serpLook
+        shadow: !serpLook && Config.appearance.shadows
         opacity: win.shown ? 1 : 0
         transform: Translate {
             y: win.shown ? 0 : 6
@@ -187,50 +186,13 @@ PanelWindow {
                 }
             }
         }
-        BorderImage {
-            visible: box.cozyLook
-            anchors.fill: parent
-            source: visible ? Qt.resolvedUrl("../../assets/classic/menu_frame.png") : ""
-            horizontalTileMode: BorderImage.Stretch
-            verticalTileMode: BorderImage.Stretch
-            smooth: false
-            asynchronous: true
-            border {
-                left: 8
-                right: 8
-                top: 8
-                bottom: 8
-            }
-            Image {
-                source: parent.visible ? Qt.resolvedUrl("../../assets/classic/surface_grain.png") : ""
-                sourceSize: Qt.size(16, 16)
-                fillMode: Image.Tile
-                smooth: false
-                mipmap: false
-                opacity: 0.45
-                anchors {
-                    fill: parent
-                    margins: 4
-                }
-            }
-        }
-        BorderImage {
-            visible: Theme.mephisto
-            anchors.fill: parent
-            source: visible ? Qt.resolvedUrl("../../assets/mephisto/btn_active.png") : ""
-            border { left: 6; top: 6; right: 6; bottom: 6 }
-            horizontalTileMode: BorderImage.Stretch
-            verticalTileMode: BorderImage.Stretch
-            smooth: false
-        }
-        Image {
-            visible: Theme.relic
-            anchors.fill: parent
-            source: visible ? Qt.resolvedUrl("../../assets/relic/sanctum_damask_64x64.png") : ""
-            fillMode: Image.Tile
-            opacity: Theme.relicDark ? 0.38 : 0.07
-            smooth: false
-            asynchronous: true
+        SkinFrame {
+            visible: box.plated
+            plate: "menu"
+            x: -box.inset
+            y: -box.inset
+            width: box.width
+            height: box.height
         }
 
         MouseArea {
@@ -273,22 +235,13 @@ PanelWindow {
             spacing: Theme.u * 4
 
             Item {
-                visible: box.cozyOsdArt
+                visible: box.osdArt
                 width: 38
                 height: 38
                 anchors.verticalCenter: parent.verticalCenter
-                BorderImage {
+                SkinPlate {
                     anchors.fill: parent
-                    source: parent.visible ? Qt.resolvedUrl("../../assets/classic/input_frame.png") : ""
-                    horizontalTileMode: BorderImage.Stretch
-                    verticalTileMode: BorderImage.Stretch
-                    smooth: false
-                    border {
-                        left: 4
-                        right: 4
-                        top: 4
-                        bottom: 4
-                    }
+                    plate: "fieldRim"
                 }
                 Image {
                     anchors.centerIn: parent
@@ -301,83 +254,22 @@ PanelWindow {
                 }
             }
             PxIcon {
-                visible: !box.cozyOsdArt
+                visible: !box.osdArt
                 anchors.verticalCenter: parent.verticalCenter
                 name: win.kind === "flag" ? win.flagIcon : win.kind === "brightness" ? "sun" : win.kind === "kbd" ? "keyboard" : win.kind === "mic" ? (Audio.micMuted ? "micMute" : "mic") : win.kind === "layout" ? "keyboard" : (Audio.muted ? "speakerMute" : "speaker")
                 fill: Theme.relic ? Theme.relicGold : Theme.accent
             }
-            Item {
-                id: crtMeter
-                visible: !win.compactLayout && (box.cozyOsdArt || Theme.mephisto || Theme.relic) && win.kind !== "layout"
-                width: 148
-                height: 18
+            SkinMeter {
+                visible: !win.compactLayout && box.plated && win.kind !== "layout"
+                width: 168
+                height: 16 * Theme.plateScale
                 anchors.verticalCenter: parent.verticalCenter
-                Rectangle {
-                    visible: Theme.mephisto || Theme.relic
-                    color: Theme.relic ? Theme.mix(Theme.desk, "#000000", 0.35) : "#120a0d"
-                    border.width: 1
-                    border.color: box.cozyMuted ? Theme.danger : Theme.relic ? Theme.relicBronze : "#6b2329"
-                    anchors.fill: parent
-                }
-                BorderImage {
-                    visible: !Theme.mephisto && !Theme.relic
-                    anchors.fill: parent
-                    source: visible ? Qt.resolvedUrl("../../assets/classic/input_frame.png") : ""
-                    horizontalTileMode: BorderImage.Stretch
-                    verticalTileMode: BorderImage.Stretch
-                    smooth: false
-                    border {
-                        left: 4
-                        right: 4
-                        top: 4
-                        bottom: 4
-                    }
-                }
-                Row {
-                    spacing: 3
-                    anchors {
-                        fill: parent
-                        margins: 4
-                    }
-                    Repeater {
-                        model: 12
-                        Rectangle {
-                            required property int index
-                            readonly property real frac: (index + 1) / 12.0
-                            readonly property bool lit: !box.cozyMuted && win.meter >= (index / 12.0 + 0.02)
-                            readonly property color segCol: Theme.mephisto
-                                ? (index >= 9 ? "#ffd166" : index >= 5 ? "#f58536" : "#d9363e")
-                                : Theme.relic
-                                    ? (index >= 10 ? Theme.relicGold : Theme.relicCrimson)
-                                    : box.cozyLedColor
-                            width: 9
-                            height: parent.height
-                            color: lit ? segCol : Qt.rgba(1, 1, 1, 0.05)
-                            Behavior on color {
-                                ColorAnimation {
-                                    duration: Motion.durMicro
-                                    easing.type: Easing.OutCubic
-                                }
-                            }
-                            border.width: lit ? 0 : 1
-                            border.color: Qt.rgba(1, 1, 1, 0.04)
-                            Rectangle {
-                                visible: parent.lit
-                                height: 2
-                                color: Theme.relic ? Theme.relicGold : Qt.rgba(1, 1, 1, 0.35)
-                                opacity: Theme.relic ? 0.72 : 1.0
-                                anchors {
-                                    left: parent.left
-                                    right: parent.right
-                                    top: parent.top
-                                }
-                            }
-                        }
-                    }
-                }
+                value: box.mutedNow ? 0 : win.meter
+                tint: box.ledColor
+                glide: true
             }
             PxHearts {
-                visible: !win.compactLayout && !box.cozyOsdArt && !Theme.mephisto && !Theme.relic
+                visible: !win.compactLayout && !box.plated
                 anchors.verticalCenter: parent.verticalCenter
                 count: 10
                 pixel: Math.max(1, Theme.u - 1)
@@ -387,8 +279,8 @@ PanelWindow {
             PxText {
                 anchors.verticalCenter: parent.verticalCenter
                 text: win.kind === "flag" ? win.flagText : win.kind === "brightness" || win.kind === "kbd" ? Math.round(win.meter * 100) + "%" : win.kind === "layout" ? Niri.layoutShort : win.kind === "mic" ? (Audio.micMuted ? I18n.t("выкл", "off") : Math.round(Audio.micVolume * 100) + "%") : (Audio.muted ? I18n.t("тихо", "Quiet") : Math.round(Audio.volume * 100) + "%")
-                font.bold: win.compactLayout || Theme.relic || box.cozyOsdArt
-                color: box.cozyOsdArt ? (box.cozyMuted ? Theme.danger : Theme.text) : Theme.relic ? (win.compactLayout ? Theme.relicGold : Theme.relicInk) : Theme.text
+                font.bold: win.compactLayout || Theme.relic || box.osdArt
+                color: box.osdArt ? (box.mutedNow ? Theme.danger : Theme.text) : Theme.relic ? (win.compactLayout ? Theme.relicGold : Theme.relicInk) : Theme.text
             }
         }
     }

@@ -322,8 +322,8 @@ Item {
     Row {
         id: row
         anchors.centerIn: parent
-        anchors.horizontalCenterOffset: root.leadingContent ? Math.round((width - root.width) / 2) + Theme.u * 5 : (root.cozy ? mouse.pressed : root.down) && !root.flatChrome && !root.barInk && !root.mosaicBtn ? Theme.u : 0
-        anchors.verticalCenterOffset: root.contentLift > 0 ? -root.contentLift : (root.cozy ? mouse.pressed : root.down) && !root.flatChrome && !root.barInk && !root.mosaicBtn ? Theme.u : 0
+        anchors.horizontalCenterOffset: root.leadingContent ? Math.round((width - root.width) / 2) + Theme.u * 5 : (root.cozy || root.plated ? mouse.pressed : root.down) && !root.flatChrome && !root.barInk && !root.mosaicBtn ? Theme.u : 0
+        anchors.verticalCenterOffset: root.contentLift > 0 ? -root.contentLift : (root.cozy || root.plated ? mouse.pressed : root.down) && !root.flatChrome && !root.barInk && !root.mosaicBtn ? Theme.u : 0
         spacing: Theme.u * 3
 
         Loader {
