@@ -14,7 +14,7 @@ npx -y skills add anthropics/skills --skill frontend-design -a antigravity -y
 ```
 
 3. Прочитай все их файлы, включая скрипты. Расскажи, что они запускают и куда ходят по сети. Подозрительное не оставляй без согласия владельца.
-4. Добавь содержимое `antigravity/RULES.md` в конец `AGENTS.md`, после `<!-- entire-agent:end -->`. Не дублируй, если раздел уже есть.
+4. Добавь содержимое `antigravity/RULES.md` в конец `AGENTS.md`. Не дублируй, если раздел уже есть.
 5. Проверь:
 
 ```bash

@@ -65,9 +65,10 @@ case "${1:-}" in
   all)
     binary "${2:-en}"
     model
-    step "$(_ 'starting dictation (Mod+Shift+V)' 'включаю диктовку (Mod+Shift+V)')"
+    step "$(_ 'setting up dictation (Mod+Shift+V)' 'настраиваю диктовку (Mod+Shift+V)')"
     "$BIN" setup systemd >/dev/null 2>&1 || true
-    systemctl --user enable --now voxtype.service >/dev/null 2>&1 || true ;;
+    # not at login: voxtype-smart.sh starts it when dictation is called
+    systemctl --user disable --now voxtype.service >/dev/null 2>&1 || true ;;
   *) sed -n '2,12p' "$0"; exit 2 ;;
 esac
 echo DONE

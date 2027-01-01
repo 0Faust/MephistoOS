@@ -21,11 +21,11 @@ Scope {
     readonly property bool shown: (Config.voxtype.indicator === "mephisto" || Config.voxtype.indicator === "angelos") && (loading || recording || working)
     property bool hasVoxtype: false
 
-    // Auto-unload voxtype daemon after 15 min idle to free ~1.6 GB RAM;
+    // Auto-unload voxtype daemon after 2 min idle to free ~1.6 GB RAM;
     // voxtype-smart.sh wakes it automatically on Mod+Shift+V.
     Timer {
         id: idleUnloadTimer
-        interval: 15 * 60 * 1000
+        interval: 2 * 60 * 1000
         running: root.hasVoxtype && root.fileThere && root.state === "idle" && !Shell.dev
         repeat: false
         onTriggered: {

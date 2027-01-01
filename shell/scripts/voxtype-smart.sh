@@ -24,6 +24,7 @@ printf 'loading\n' >"$STATE_FILE"
 
 if ! systemctl --user cat voxtype.service >/dev/null 2>&1; then
   "$BIN" setup systemd >/dev/null 2>&1 || true
+  systemctl --user disable voxtype.service >/dev/null 2>&1 || true
 fi
 systemctl --user start voxtype.service >/dev/null 2>&1 || {
   printf 'idle\n' >"$STATE_FILE"
