@@ -242,13 +242,17 @@ PanelWindow {
                                     visible: !btnCol.cozyArt
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     name: b.actionIcon
+                                    Binding on ink {
+                                        when: Theme.mosaic && b.danger
+                                        value: "#ffffff"
+                                    }
                                     pixel: Theme.u * 2
                                 }
                                 PxText {
                                     id: lbl
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     text: b.actionLabel
-                                    color: Theme.text
+                                    color: Theme.mosaic && b.danger ? "#ffffff" : Theme.text
                                 }
                                 Rectangle {
                                     anchors.horizontalCenter: parent.horizontalCenter
@@ -263,7 +267,7 @@ PanelWindow {
                                         text: dialog.cozy ? b.actionKey : "[" + b.actionKey + "]"
                                         kind: "tiny"
                                         dim: !b.selected
-                                        color: b.selected ? b.tint : Theme.textDim
+                                        color: Theme.mosaic && b.danger ? "#ffffff" : b.selected ? b.tint : Theme.textDim
                                     }
                                 }
                             }

@@ -270,6 +270,7 @@ Scope {
                                     width: railCol.width
                                     height: win.u * 16
                                     clip: true
+                                    radius: Theme.radius
                                     color: active ? (Theme.relic ? Theme.faceAlt : Theme.accent) : (plugMa.containsMouse ? Theme.faceAlt : Theme.face)
                                     border.width: 1
                                     border.color: active ? (Theme.relic ? Theme.relicGoldBright : Theme.accent) : Theme.edge
@@ -282,13 +283,17 @@ Scope {
                                         PxIcon {
                                             anchors.verticalCenter: parent.verticalCenter
                                             name: plugRow.modelData.icon || "bot"
+                                            Binding on ink {
+                                                when: Theme.mosaic && plugRow.active
+                                                value: Theme.selectText
+                                            }
                                         }
                                         PxText {
                                             anchors.verticalCenter: parent.verticalCenter
                                             width: parent.width - win.u * 14
                                             elide: Text.ElideRight
                                             font.bold: plugRow.active
-                                            color: plugRow.active ? (Theme.relic ? Theme.relicGoldBright : Theme.desk) : Theme.text
+                                            color: plugRow.active ? (Theme.relic ? Theme.relicGoldBright : Theme.mosaic ? Theme.selectText : Theme.desk) : Theme.text
                                             text: AiHub.shortName(plugRow.modelData)
                                         }
                                     }

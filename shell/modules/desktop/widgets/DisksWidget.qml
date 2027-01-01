@@ -180,8 +180,23 @@ Item {
                         color: Theme.hell ? Theme.hellText : Theme.relic ? Theme.relicInkDim : Theme.textDim
                     }
                 }
+                // Mosaic: one thin rounded line
+                Rectangle {
+                    visible: Theme.mosaic
+                    width: parent.width
+                    height: 5
+                    radius: 2.5
+                    color: Qt.alpha(Theme.text, 0.16)
+                    Rectangle {
+                        width: Math.round(parent.width * Math.max(0, Math.min(1, d.v)))
+                        height: parent.height
+                        radius: 2.5
+                        color: d.v > 0.85 ? Theme.danger : Theme.accent
+                    }
+                }
                 PxBox {
                     id: diskBarBox
+                    visible: !Theme.mosaic
                     readonly property bool cozyBar: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && Theme.dark
                     width: parent.width
                     height: cozyBar ? Theme.u * 7 : Theme.u * 5

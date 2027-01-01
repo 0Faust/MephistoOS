@@ -166,7 +166,7 @@ PxButton {
                         flat: true
                         outline: !cozyCard
                         edgeColor: Theme.edge
-                        color: Theme.mix(Theme.sunken, "#000000", 0.36)
+                        color: Theme.well
                         BorderImage {
                             visible: wifiHdrCard.cozyCard
                             anchors.fill: parent
@@ -183,7 +183,7 @@ PxButton {
                             }
                         }
                         Rectangle {
-                            visible: !wifiHdrCard.cozyCard
+                            visible: !wifiHdrCard.cozyCard && !Theme.mosaic
                             color: Qt.rgba(0, 0, 0, 0)
                             border.width: 1
                             border.color: Qt.alpha(Theme.text, 0.20)
@@ -307,7 +307,7 @@ PxButton {
                         flat: true
                         outline: !cozyCard
                         edgeColor: Theme.edge
-                        color: Theme.mix(Theme.sunken, "#000000", 0.36)
+                        color: Theme.well
                         BorderImage {
                             visible: wifiListCard.cozyCard
                             anchors.fill: parent
@@ -324,7 +324,7 @@ PxButton {
                             }
                         }
                         Rectangle {
-                            visible: !wifiListCard.cozyCard
+                            visible: !wifiListCard.cozyCard && !Theme.mosaic
                             color: Qt.rgba(0, 0, 0, 0)
                             border.width: 1
                             border.color: Qt.alpha(Theme.text, 0.20)

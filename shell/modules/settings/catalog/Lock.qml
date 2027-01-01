@@ -21,12 +21,16 @@ CatPage {
         CatChoice {
             id: lookRow
             label: I18n.t("Облик", "Look")
-            hint: I18n.t("Облики MephistoOS: замок и угли, готический медальон, MephistoOS 98, светлое святилище и эфирная заставка.", "MephistoOS looks: the ember-lit castle, a gothic medallion, MephistoOS 98, a bright sanctuary and a broadcast waiting screen.")
+            hint: I18n.t("Облики MephistoOS: простая «Мозаика», замок и угли, готический медальон, MephistoOS 98, светлое святилище и эфирная заставка.", "MephistoOS looks: plain Mosaic, the ember-lit castle, a gothic medallion, MephistoOS 98, a bright sanctuary and a broadcast waiting screen.")
             preview: "LockScreen"
             model: [
                 {
                     "label": I18n.t("Классика 16-bit", "Classic 16-bit"),
                     "value": "classic"
+                },
+                {
+                    "label": I18n.t("Мозаика", "Mosaic"),
+                    "value": "mosaic"
                 },
                 {
                     "label": "MephistoOS",
@@ -49,7 +53,7 @@ CatPage {
                     "value": "broadcast"
                 }
             ]
-            currentValue: ["classic", "mephisto", "gothic", "2004", "sanctuary", "broadcast"].includes(Config.lock.style) ? Config.lock.style : Config.lock.style === "heaven" ? "sanctuary" : Config.lock.style === "ngo" ? "broadcast" : "mephisto"
+            currentValue: ["classic", "mosaic", "mephisto", "gothic", "2004", "sanctuary", "broadcast"].includes(Config.lock.style) ? Config.lock.style : Config.lock.style === "heaven" ? "sanctuary" : Config.lock.style === "ngo" ? "broadcast" : "mephisto"
             onActivated: v => {
                 Config.lock.style = v;
                 const found = model.find(m => m.value === v);
@@ -312,6 +316,12 @@ CatPage {
                 "icon": "window",
                 "name": I18n.t("Классика 16-bit", "Classic 16-bit"),
                 "hint": I18n.t("уютный 16-битный ночной стол с CRT-монитором, лампой, паром от кофе и живым пиксельным котом", "cozy 16-bit night desk with a CRT monitor, warm lamp, steaming coffee and a reactive pixel cat")
+            },
+            {
+                "id": "mosaic",
+                "icon": "grid",
+                "name": I18n.t("Мозаика", "Mosaic"),
+                "hint": I18n.t("обои, тонкие часы, круглый портрет и одно поле, как в теме «Мозаика»", "the wallpaper, a light clock, a round portrait and one field, as in the Mosaic theme")
             },
             {
                 "id": "mephisto",

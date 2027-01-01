@@ -6,7 +6,7 @@
       pixel fonts, the wallpaper shader, the wallpapers (walls/wide.jpg for landscape screens,
       walls/tall.jpg for portrait ones; --tall defaults to --wallpaper) and a theme.conf with
       the desktop's own colours (~/.cache/mephistoos/palette.json, the default), the look
-      (mephisto, gothic, retro, quiet — see extras/sddm/mephistoos/Main.qml) and the
+      (mephisto, mosaic, gothic, retro, quiet — see extras/sddm/mephistoos/Main.qml) and the
       shell's language
   sddm-theme.py install [same options]
       builds it, then asks for the admin password (pkexec) to copy it to
@@ -53,7 +53,8 @@ CONFIG = Path(os.environ.get("MEPHISTO_CONFIG_DIR") or (Path(os.environ.get("XDG
 FONTS = Path(os.environ.get("XDG_DATA_HOME", HOME / ".local" / "share")) / "fonts" / "pixel"
 TARGET = Path("/usr/share/sddm/themes/mephistoos")
 # Canonical MephistoOS looks plus legacy IDs kept for existing theme.conf files.
-LOOKS = ("classic", "mephisto", "gothic", "retro", "quiet", "sanctuary", "inferno", "broadcast", "heaven", "hell", "stream")
+ICONS = ("MosaicIcons.js", "MacIcons.js")     # the line icons of the mosaic look
+LOOKS = ("classic", "mosaic", "mephisto", "gothic", "retro", "quiet", "sanctuary", "inferno", "broadcast", "heaven", "hell", "stream")
 CLASSIC_ASSETS = (
     "desk_scene.png", "desk_scene_day.png", "crt_glare.png",
     "cat_sleep_0.png", "cat_sleep_1.png", "cat_alert.png", "cat_angry.png", "cat_happy.png",
@@ -196,6 +197,8 @@ def build(out: Path, wallpaper, palette_name, tall=None, look="mephisto"):
     shutil.copytree(SRC, out)
     # SRC contains only the selectable MephistoOS login looks and their shared pieces.
     shutil.copy2(HERE / "shaders" / "sddm_wall.frag.qsb", out / "sddm_wall.frag.qsb")
+    for name in ICONS:
+        shutil.copy2(HERE / "widgets" / name, out / name)
     fonts = out / "fonts"
     fonts.mkdir(exist_ok=True)
     found = []
@@ -284,6 +287,7 @@ def source_fingerprint(here: Path = HERE, fonts: Path = FONTS):
               here / "data" / "fonts" / "Jacquard12Hell-Regular.ttf",
               here / "scripts" / "sddm-theme.py"]
     inputs.extend((here / "extras" / "sddm" / "mephistoos").rglob("*"))
+    inputs.extend(here / "widgets" / name for name in ICONS)
     inputs.extend((here / "assets" / "gothic_login").rglob("*"))
     inputs.extend(here / "assets" / "classic" / name for name in CLASSIC_ASSETS)
     inputs.extend(filter(None, (font_file(name, fonts) for name in ("PixeloidSans.ttf", "PixeloidSans-Bold.ttf", "CozetteVector.ttf"))))

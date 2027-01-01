@@ -125,6 +125,7 @@ PopupWindow {
     // the box's own size, bound (as PxMenu's): a kept submenu window shows lists of every size
     Region {
         id: blurRegion
+        radius: Theme.radius
         x: menuList.x
         y: menuList.y
         width: menuList.width

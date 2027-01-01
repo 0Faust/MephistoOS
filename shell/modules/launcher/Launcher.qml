@@ -342,6 +342,7 @@ PanelWindow {
     BackgroundEffect.blurRegion: Config.appearance.blur ? blurRegion : null
     Region {
         id: blurRegion
+        radius: Theme.radius
         item: dialog
     }
 

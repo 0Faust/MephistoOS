@@ -348,7 +348,7 @@ PxButton {
                     flat: true
                     outline: !cozyCard
                     edgeColor: Theme.edge
-                    color: Theme.mix(Theme.sunken, "#000000", 0.36)
+                    color: Theme.well
                     BorderImage {
                         visible: batHeroCard.cozyCard
                         anchors.fill: parent
@@ -365,7 +365,7 @@ PxButton {
                         }
                     }
                     Rectangle {
-                        visible: !batHeroCard.cozyCard
+                        visible: !batHeroCard.cozyCard && !Theme.mosaic
                         color: Qt.rgba(0, 0, 0, 0)
                         border.width: 1
                         border.color: Qt.alpha(Theme.text, 0.20)
@@ -602,7 +602,7 @@ PxButton {
                     flat: true
                     outline: !cozyCard
                     edgeColor: Theme.edge
-                    color: Theme.mix(Theme.sunken, "#000000", 0.36)
+                    color: Theme.well
                     BorderImage {
                         visible: batCtrlCard.cozyCard
                         anchors.fill: parent
@@ -619,7 +619,7 @@ PxButton {
                         }
                     }
                     Rectangle {
-                        visible: !batCtrlCard.cozyCard
+                        visible: !batCtrlCard.cozyCard && !Theme.mosaic
                         color: Qt.rgba(0, 0, 0, 0)
                         border.width: 1
                         border.color: Qt.alpha(Theme.text, 0.20)

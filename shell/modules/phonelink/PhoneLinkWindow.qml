@@ -45,7 +45,7 @@ Scope {
                 id: side
                 x: win.u * 4
                 y: win.u * 4
-                width: win.u * 62
+                width: win.u * (Theme.mosaic ? 88 : 62)
                 spacing: win.u
                 Repeater {
                     model: [["home", "phone", I18n.t("Телефон", "Phone")], ["notes", "bell", I18n.t("Уведомления", "Notifications") + (PhoneLink.notifications.length ? "  " + PhoneLink.notifications.length : "")], ["sms", "chat", I18n.t("Сообщения", "Messages")], ["screen", "monitor", I18n.t("Экран и приложения", "Screen and apps")], ["cam", "camera", I18n.t("Камера и микрофон", "Camera and mic")]]

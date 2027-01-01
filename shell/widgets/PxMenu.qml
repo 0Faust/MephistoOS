@@ -306,6 +306,7 @@ PopupWindow {
     // the right or the bottom edge, 21.10)
     Region {
         id: blurRegion
+        radius: Theme.radius
         x: list.x
         y: list.y
         width: list.width

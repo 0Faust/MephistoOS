@@ -558,6 +558,8 @@ Singleton {
     readonly property var mosaicPalette: MosaicColors.palette(hex(Qt.color(schemeFlavor.accent)), night)
     readonly property color soft: mosaic ? mosaicPalette.soft : mix(face, accent, 0.25)   // a tonal fill: picked rows, tiles
     readonly property int radius: mosaic ? 8 : 0
+    // the ground of a card or a list inside a panel: a dark well, in Mosaic a flat surface
+    readonly property color well: mosaic ? faceAlt : mix(sunken, "#000000", 0.36)
     readonly property color mephistoParchment: "#b3835a"
     readonly property color mephistoParchmentHi: "#c4966c"
     readonly property color mephistoParchmentLo: "#875634"

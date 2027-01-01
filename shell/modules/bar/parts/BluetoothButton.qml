@@ -95,7 +95,7 @@ PxButton {
                         flat: true
                         outline: !cozyCard
                         edgeColor: Theme.edge
-                        color: Theme.mix(Theme.sunken, "#000000", 0.36)
+                        color: Theme.well
                         BorderImage {
                             visible: btHdrCard.cozyCard
                             anchors.fill: parent
@@ -233,7 +233,7 @@ PxButton {
                         flat: true
                         outline: !cozyCard
                         edgeColor: Theme.edge
-                        color: Theme.mix(Theme.sunken, "#000000", 0.36)
+                        color: Theme.well
                         BorderImage {
                             visible: btListCard.cozyCard
                             anchors.fill: parent

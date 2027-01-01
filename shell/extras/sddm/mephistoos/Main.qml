@@ -6,6 +6,7 @@ import QtQuick.Window
 // kept in theme.conf's `look` — theme.conf.user (a link into walls/, the user's own part of
 // the theme) overrides it, so changing the look needs no password:
 //   mephisto  a dark castle under a blood moon, embers and a system-style login panel (MephistoLook.qml)
+//   mosaic    the wallpaper, a light clock, a round portrait and one field (MosaicLook.qml)
 //   gothic    a bronze portrait medallion whose rings answer the password, a serif clock (GothicLook.qml)
 //   retro     MephistoOS 98: the logon dialog of a Y2K desktop (RetroLook.qml)
 //   quiet     just the wallpaper, a big clock and a slim field (QuietLook.qml)
@@ -26,6 +27,7 @@ Rectangle {
     }
     readonly property var looks: ({
             "classic": "ClassicLook.qml",
+            "mosaic": "MosaicLook.qml",
             "mephisto": "MephistoLook.qml",
             "gothic": "GothicLook.qml",
             "retro": "RetroLook.qml",

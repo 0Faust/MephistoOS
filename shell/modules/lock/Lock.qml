@@ -25,7 +25,7 @@ Scope {
     readonly property bool shown: Shell.locked || previewing
     // Settings → Lock → Look; the unlock picked there ("auto": the look's own)
     function lookForStyle(style) {
-        if (["classic", "mephisto", "gothic", "2004"].includes(style))
+        if (["classic", "mephisto", "gothic", "2004", "mosaic"].includes(style))
             return style;
         if (style === "sanctuary" || style === "heaven")
             return "sanctuary";
@@ -35,7 +35,7 @@ Scope {
     }
     readonly property string look: lookForStyle(Config.lock.style)
     readonly property var fxStyles: ["pixels", "melt", "crt"]
-    readonly property string fx: !Config.lock.reactions || Config.lock.unlockFx === "none" ? "none" : fxStyles.includes(Config.lock.unlockFx) ? Config.lock.unlockFx : "pixels"
+    readonly property string fx: !Config.lock.reactions || Config.lock.unlockFx === "none" || look === "mosaic" && !fxStyles.includes(Config.lock.unlockFx) ? "none" : fxStyles.includes(Config.lock.unlockFx) ? Config.lock.unlockFx : "pixels"
 
     signal shake
     signal success

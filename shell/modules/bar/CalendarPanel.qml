@@ -128,7 +128,7 @@ BarPopup {
             flat: true
             outline: !root.cozyCards
             edgeColor: Theme.relic ? Theme.relicBronze : Theme.edge
-            color: Theme.relic ? Theme.desk : Theme.mix(Theme.sunken, "#000000", 0.36)
+            color: Theme.relic ? Theme.desk : Theme.well
             BorderImage {
                 visible: root.cozyCards
                 anchors.fill: parent
@@ -145,7 +145,7 @@ BarPopup {
                 }
             }
             Rectangle {
-                visible: !Theme.relic && !root.cozyCards
+                visible: !Theme.relic && !root.cozyCards && !Theme.mosaic
                 color: Qt.rgba(0, 0, 0, 0)
                 border.width: 1
                 border.color: Qt.alpha(Theme.text, 0.20)
@@ -200,10 +200,12 @@ BarPopup {
                             anchors.centerIn: parent
                             width: Theme.u * 11
                             height: Theme.u * 9
+                            radius: Theme.mosaic ? height / 2 : 0
                             color: Theme.accent
-                            border.width: 1
+                            border.width: Theme.mosaic ? 0 : 1
                             border.color: Theme.edge
                             Rectangle {
+                                visible: !Theme.mosaic
                                 x: 1
                                 y: 1
                                 width: parent.width - 2
@@ -293,7 +295,7 @@ BarPopup {
             flat: true
             outline: !Theme.relic && !root.cozyCards
             edgeColor: Theme.edge
-            color: Theme.relic ? Qt.alpha(Theme.sunken, 0.72) : Theme.mix(Theme.sunken, "#000000", 0.36)
+            color: Theme.relic ? Qt.alpha(Theme.sunken, 0.72) : Theme.well
 
             BorderImage {
                 visible: root.cozyCards
@@ -311,7 +313,7 @@ BarPopup {
                 }
             }
             Rectangle {
-                visible: !Theme.relic && !root.cozyCards
+                visible: !Theme.relic && !root.cozyCards && !Theme.mosaic
                 color: Qt.rgba(0, 0, 0, 0)
                 border.width: 1
                 border.color: Qt.alpha(Theme.text, 0.20)
@@ -375,8 +377,9 @@ BarPopup {
                             Rectangle {
                                 visible: grp.multi
                                 anchors.fill: parent
+                                radius: Theme.radius
                                 color: Theme.relic ? Qt.alpha(Theme.face, 0.55) : Qt.alpha(Theme.face, 0.45)
-                                border.width: Theme.u
+                                border.width: Theme.mosaic ? 0 : Theme.u
                                 border.color: Theme.relic ? Qt.alpha(Theme.relicBronze, 0.65) : Theme.edge
                             }
 
@@ -429,6 +432,7 @@ BarPopup {
                                             anchors.verticalCenter: parent.verticalCenter
                                             width: cntTxt.implicitWidth + Theme.u * 4
                                             height: cntTxt.implicitHeight + Theme.u
+                                            radius: Theme.mosaic ? height / 2 : 0
                                             color: Theme.relic ? Theme.relicCrimson : Theme.accent
                                             PxText {
                                                 id: cntTxt

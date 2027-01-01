@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Mosaic theme: readable colours from any wallpaper accent, and the theme's name known everywhere."""
 import json
+import os
 import re
 import shutil
 import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -93,6 +96,25 @@ class Names(unittest.TestCase):
     def test_adapter_knows_it(self):
         text = (REPO / "adapter/mephisto_adapter.py").read_text()
         self.assertEqual(text.count('"mosaic"'), 4)   # THEMES, the borders, the tabs, the accent
+
+    def test_lock_and_login_know_the_look(self):
+        """The Mosaic lock and login are offered, shown, and built with the icons they draw."""
+        read = lambda f: (SHELL / f).read_text()
+        for f in ("modules/lock/Lock.qml", "modules/settings/catalog/Lock.qml", "extras/sddm/mephistoos/Main.qml", "scripts/sddm-theme.py"):
+            self.assertIn('"mosaic"', read(f), f)
+        self.assertIn("MosaicLock {", read("modules/lock/LockScreen.qml"))
+        icons = read("widgets/MosaicIcons.js") + read("widgets/MacIcons.js")
+        for f in ("modules/lock/MosaicLock.qml", "extras/sddm/mephistoos/MosaicLook.qml"):
+            for name in re.findall(r'name: (?:[\w.]+ \? )?"([\w-]+)"', read(f)):
+                self.assertIn(f'"{name}":', icons, f"{f}: {name}")
+        with tempfile.TemporaryDirectory() as tmp:
+            env = {**os.environ, "XDG_CONFIG_HOME": tmp, "XDG_CACHE_HOME": tmp}
+            out = Path(tmp) / "theme"
+            subprocess.run([sys.executable, str(SHELL / "scripts/sddm-theme.py"), "build", "--look", "mosaic", "--out", str(out)],
+                           env=env, check=True, capture_output=True, timeout=60)
+            self.assertIn("look=mosaic", (out / "theme.conf").read_text())
+            for name in ("MosaicLook.qml", "MosaicIcons.js", "MacIcons.js"):
+                self.assertTrue((out / name).is_file(), name)
 
 
 if __name__ == "__main__":

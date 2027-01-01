@@ -16,9 +16,9 @@ BarPopup {
     readonly property int gap: Theme.u * 2
     readonly property int cardPad: Theme.u * 4
     readonly property int btnH: Theme.u * 15
-    readonly property int tileH: Theme.u * 31
+    readonly property int tileH: Theme.u * (Theme.mosaic ? 36 : 31)
     readonly property int smallIcon: Math.max(1, Theme.u - 1)
-    readonly property color cardBg: Theme.dark ? Theme.mix(Theme.sunken, Theme.face, 0.28) : Theme.mix(Theme.face, Theme.desk, 0.16)
+    readonly property color cardBg: Theme.mosaic ? Theme.faceAlt : Theme.dark ? Theme.mix(Theme.sunken, Theme.face, 0.28) : Theme.mix(Theme.face, Theme.desk, 0.16)
     readonly property color dividerColor: Qt.alpha(Theme.edge, Theme.dark ? 0.45 : 0.25)
     readonly property bool cozyCards: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && Theme.dark
 
@@ -54,6 +54,10 @@ BarPopup {
                         return Theme.mix(Theme.face, tile.ledTint, tile.danger ? 0.26 : 0.18);
                     return tileMa.containsMouse ? Theme.pixelHover : Theme.face;
                 }
+                if (Theme.mosaic) {
+                    const ground = tile.active ? tile.ledTint : Theme.faceAlt;
+                    return tileMa.containsMouse ? Theme.mix(ground, Theme.text, tileMa.pressed ? 0.16 : 0.08) : ground;
+                }
                 if (tile.danger && tile.active)
                     return Theme.danger;
                 if (tile.active)
@@ -66,7 +70,8 @@ BarPopup {
                 fill: parent
                 margins: root.cozyCards ? 1 : 0
             }
-            border.width: root.cozyCards ? 0 : 1
+            radius: Theme.radius
+            border.width: root.cozyCards || Theme.mosaic ? 0 : 1
             border.color: tile.active ? tile.ledTint : Theme.edge
         }
 
@@ -150,13 +155,14 @@ BarPopup {
                 PxIcon {
                     name: tile.iconName
                     pixel: Theme.u
-                    ink: tile.active ? (root.cozyCards ? tile.ledTint : Theme.sunken) : (tileMa.containsMouse ? Theme.text : Theme.mix(Theme.text, Theme.textDim, 0.35))
+                    ink: tile.active ? (root.cozyCards ? tile.ledTint : Theme.mosaic ? Theme.selectText : Theme.sunken) : (tileMa.containsMouse ? Theme.text : Theme.mix(Theme.text, Theme.textDim, 0.35))
                     anchors.centerIn: parent
                 }
             }
 
             // Crisp 16-bit hardware LED pip
             Rectangle {
+                visible: !Theme.mosaic
                 width: Theme.u * 3
                 height: Theme.u * 3
                 color: Theme.sunken
@@ -204,7 +210,7 @@ BarPopup {
                 width: parent.width
                 kind: "tiny"
                 elide: Text.ElideRight
-                color: !root.cozyCards && tile.active ? Theme.sunken : Theme.text
+                color: !root.cozyCards && tile.active ? (Theme.mosaic ? Theme.selectText : Theme.sunken) : Theme.text
                 font.bold: true
                 text: tile.titleText
             }
@@ -213,8 +219,8 @@ BarPopup {
                 width: parent.width
                 kind: "tiny"
                 elide: Text.ElideRight
-                opacity: tile.active ? 0.92 : 0.72
-                color: !root.cozyCards && tile.active ? Theme.sunken : (tile.active ? tile.ledTint : Theme.textDim)
+                opacity: Theme.mosaic ? 1 : tile.active ? 0.92 : 0.72
+                color: !root.cozyCards && tile.active ? (Theme.mosaic ? Theme.selectText : Theme.sunken) : (tile.active ? tile.ledTint : Theme.textDim)
                 text: tile.subText
             }
         }
@@ -515,7 +521,7 @@ BarPopup {
             }
 
             Rectangle {
-                visible: !root.cozyCards
+                visible: !root.cozyCards && !Theme.mosaic
                 color: Qt.rgba(0, 0, 0, 0)
                 border.width: 1
                 border.color: Qt.alpha(Theme.hi, 0.28)
@@ -721,7 +727,7 @@ BarPopup {
             }
 
             Rectangle {
-                visible: !root.cozyCards
+                visible: !root.cozyCards && !Theme.mosaic
                 color: Qt.rgba(0, 0, 0, 0)
                 border.width: 1
                 border.color: Qt.alpha(Theme.hi, 0.28)

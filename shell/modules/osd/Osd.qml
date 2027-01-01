@@ -62,6 +62,7 @@ PanelWindow {
     BackgroundEffect.blurRegion: Config.appearance.blur ? blurRegion : null
     Region {
         id: blurRegion
+        radius: Theme.radius
         item: box
     }
 
@@ -166,12 +167,13 @@ PanelWindow {
         // Serpantinum Specular Liquid Glass capsule OSD
         Rectangle {
             visible: box.serpLook
-            radius: win.kind === "hint" ? 18 : height / 2
+            radius: Theme.mosaic ? Theme.radius : win.kind === "hint" ? 18 : height / 2
             color: Qt.rgba(Theme.panel.r, Theme.panel.g, Theme.panel.b, 0.90)
             border.width: 1
             border.color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.16)
             anchors.fill: parent
             Rectangle {
+                visible: !Theme.mosaic
                 height: 1
                 radius: 1
                 color: Qt.rgba(1, 1, 1, 0.16)

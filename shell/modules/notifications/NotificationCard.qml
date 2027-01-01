@@ -96,11 +96,39 @@ PxWindow {
             Item {
                 id: iconBox
                 readonly property string img: Notifs.iconFor(root.notification)
+                // Mosaic: a system icon as a line icon, in colour and without a frame
+                readonly property string lineName: {
+                    if (!Theme.mosaic || !root.notification)
+                        return "";
+                    const m = (String(root.notification.image || "") + " " + String(root.notification.appIcon || "")).match(/(dialog-(warning|error|information)|edit-copy|battery|audio-volume|network|software-install)/);
+                    return !m ? "" : ({
+                            "dialog-warning": "warn",
+                            "dialog-error": "warn",
+                            "dialog-information": "info",
+                            "edit-copy": "document",
+                            "battery": "battery",
+                            "audio-volume": "speaker",
+                            "network": "wifi",
+                            "software-install": "download"
+                        })[m[1]] || "";
+                }
                 readonly property bool useCozyBell: root.cozyLook && (img === "" || iconImage.status === Image.Error)
                 visible: img !== "" || root.cozyLook
                 width: Theme.u * 24
                 height: width
+                Rectangle {
+                    visible: iconBox.lineName !== ""
+                    anchors.fill: parent
+                    radius: Theme.radius
+                    color: Theme.soft
+                    PxIcon {
+                        anchors.centerIn: parent
+                        name: iconBox.lineName || "bell"
+                        ink: root.critical ? Theme.danger : Theme.text
+                    }
+                }
                 PxBox {
+                    visible: iconBox.lineName === ""
                     anchors.fill: parent
                     sunken: !root.cozyLook
                     flat: root.cozyLook && Theme.dark
@@ -253,11 +281,19 @@ PxWindow {
             }
         }
 
+        // timeout in Mosaic: a thin line
+        Rectangle {
+            visible: root.timeout > 0 && Theme.mosaic
+            width: parent.width * root.remaining
+            height: 3
+            radius: 1.5
+            color: Theme.accent
+        }
         // timeout: draining bar (16-bit Pixelorama recessed trough in Classic)
         PxBox {
             id: notifBarBox
             readonly property bool cozyBar: root.cozyLook && Theme.dark
-            visible: root.timeout > 0
+            visible: root.timeout > 0 && !Theme.mosaic
             width: parent.width
             height: cozyBar ? Theme.u * 5 : Theme.u * 4
             sunken: !cozyBar

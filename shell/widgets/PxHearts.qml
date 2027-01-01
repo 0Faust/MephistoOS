@@ -1,7 +1,7 @@
 import QtQuick
 import qs.config
 
-// Meter made of hearts (value 0..1).
+// Meter made of hearts (value 0..1). In Mosaic one rounded line, as wide.
 Row {
     id: root
 
@@ -13,8 +13,21 @@ Row {
 
     spacing: pixel
 
+    Rectangle {
+        visible: Theme.mosaic
+        width: root.count * root.pixel * 10
+        height: Math.max(4, root.pixel * 3)
+        radius: height / 2
+        color: Qt.alpha(Theme.text, 0.18)
+        Rectangle {
+            width: parent.width * Math.max(0, Math.min(1, root.value))
+            height: parent.height
+            radius: parent.radius
+            color: root.fill
+        }
+    }
     Repeater {
-        model: root.count
+        model: Theme.mosaic ? 0 : root.count
         Item {
             id: cell
             required property int index

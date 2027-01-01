@@ -40,6 +40,7 @@ Item {
         }
         sourceComponent: Serp.on ? serp
             : root.lockScope.look === "classic" ? classic
+            : root.lockScope.look === "mosaic" ? mosaic
             : root.lockScope.look === "2004" ? save
             : root.lockScope.look === "gothic" ? gothic
             : root.lockScope.look === "sanctuary" ? sanctuary
@@ -59,6 +60,16 @@ Item {
     Component {
         id: classic
         ClassicLock {
+            screenName: root.screenName
+            primary: root.primary
+            lockScope: root.lockScope
+            now: clock.date
+            preview: root.preview
+        }
+    }
+    Component {
+        id: mosaic
+        MosaicLock {
             screenName: root.screenName
             primary: root.primary
             lockScope: root.lockScope

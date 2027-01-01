@@ -51,7 +51,22 @@ Item {
         interval: 700
     }
 
+    Rectangle {
+        visible: Theme.mosaic
+        width: parent.width
+        height: 6
+        radius: 3
+        anchors.verticalCenter: parent.verticalCenter
+        color: Qt.alpha(Theme.text, 0.16)
+        Rectangle {
+            width: parent.width * root.shown
+            height: parent.height
+            radius: 3
+            color: root.clipping ? Theme.danger : Theme.accent
+        }
+    }
     PxBox {
+        visible: !Theme.mosaic
         anchors.fill: parent
         sunken: true
         color: Theme.sunken
@@ -62,7 +77,7 @@ Item {
         anchors.margins: Theme.u * 2
         spacing: Math.max(1, Theme.u / 2)
         Repeater {
-            model: root.segments
+            model: Theme.mosaic ? 0 : root.segments
             Rectangle {
                 required property int index
                 readonly property real at: (index + 1) / root.segments

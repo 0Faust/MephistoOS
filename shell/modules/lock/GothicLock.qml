@@ -637,6 +637,13 @@ Item {
                 root.successBurst = 0;
         }
     }
+    // again once the surface is up: asked for while it is built, the focus is lost on a real lock
+    Timer {
+        interval: 300
+        running: root.primary
+        onTriggered: if (root.primary)
+            pw.forceActiveFocus()
+    }
     Component.onCompleted: if (primary)
         pw.forceActiveFocus()
 }

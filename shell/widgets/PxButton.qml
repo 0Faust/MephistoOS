@@ -231,7 +231,9 @@ Item {
     Rectangle {
         visible: root.serpBtn && (!root.flat || mouse.containsMouse || root.checked)
         radius: root.mosaicBtn ? 6 : root.compact ? 8 : 10
-        color: root.danger ? Qt.alpha(Theme.danger, mouse.pressed ? 0.85 : mouse.containsMouse ? 0.78 : 0.65)
+        color: root.danger && root.mosaicBtn && !Theme.dark ? Qt.darker(Theme.danger, mouse.pressed ? 1.3 : mouse.containsMouse ? 1.15 : 1)
+            : root.danger ? Qt.alpha(Theme.danger, mouse.pressed ? 0.85 : mouse.containsMouse ? 0.78 : 0.65)
+            : root.accent && root.mosaicBtn && !root.enabled ? Qt.alpha(Theme.text, 0.14)
             : root.accent ? (mouse.pressed ? Qt.darker(root.tint, 1.12) : mouse.containsMouse ? Qt.lighter(root.tint, 1.08) : root.tint)
             : root.checked ? Qt.alpha(root.tint, mouse.pressed ? 0.30 : mouse.containsMouse ? 0.26 : 0.20)
             : mouse.pressed ? Qt.alpha(Theme.text, 0.16)
@@ -358,7 +360,7 @@ Item {
             ink: root.barInk ? (root.checked ? Theme.hellAccent : Theme.hellBarIcon)
                 : root.hell ? Theme.hellText
                 : root.p5 ? (root.checked || root.danger ? Theme.p5Paper : Theme.p5Black)
-                : root.mosaicBtn ? (root.accent ? Theme.selectText : root.danger ? "#ffffff" : root.checked ? root.tint : Theme.text)
+                : root.mosaicBtn ? (root.accent && !root.enabled ? Theme.text : root.accent ? Theme.selectText : root.danger ? "#ffffff" : root.checked ? root.tint : Theme.text)
                 : !root.pixelClassic ? (root.accent || root.checked ? Theme.selectText : Theme.text)
                 : root.mephisto && (root.accent || root.checked) ? "#fff2e2"
                 : root.cozyLit ? Theme.selectText
@@ -393,7 +395,7 @@ Item {
             text: root.text
             kind: root.kind
             anchors.verticalCenter: parent.verticalCenter
-            color: root.serpBtn ? (root.accent ? Theme.selectText : root.danger ? "#ffffff" : Theme.text) : root.barInk ? (root.checked ? Theme.hellAccent : Theme.hellText) : root.hell ? Theme.hellText : root.p5 ? (root.checked || root.danger ? Theme.p5Paper : Theme.p5Black) : !root.pixelClassic ? (root.danger ? "#ffffff" : root.accent || root.checked ? Theme.selectText : Theme.text) : root.mephisto && (root.accent || root.checked) ? "#fff2e2" : root.cozyLit ? Theme.selectText : root.accent ? Theme.selectText : root.danger && mouse.containsMouse ? "#ffffff" : Theme.text
+            color: root.serpBtn ? (root.accent && root.mosaicBtn && !root.enabled ? Theme.text : root.accent ? Theme.selectText : root.danger ? "#ffffff" : Theme.text) : root.barInk ? (root.checked ? Theme.hellAccent : Theme.hellText) : root.hell ? Theme.hellText : root.p5 ? (root.checked || root.danger ? Theme.p5Paper : Theme.p5Black) : !root.pixelClassic ? (root.danger ? "#ffffff" : root.accent || root.checked ? Theme.selectText : Theme.text) : root.mephisto && (root.accent || root.checked) ? "#fff2e2" : root.cozyLit ? Theme.selectText : root.accent ? Theme.selectText : root.danger && mouse.containsMouse ? "#ffffff" : Theme.text
             font.bold: root.checked || root.accent || root.p5
         }
     }

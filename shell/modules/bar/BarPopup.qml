@@ -22,6 +22,7 @@ PopupWindow {
     property int contentHeight: Theme.u * 80
     default property alias content: holder.data
     readonly property string plainTitle: String(title).replace(/\.(exe|sh|bin)$/i, "")
+    readonly property string shownTitle: Theme.mosaic ? plainTitle.charAt(0).toUpperCase() + plainTitle.slice(1) : Theme.relic || Theme.smooth ? plainTitle : title
     Component.onCompleted: PopupManager.registerPopup(root)
     Component.onDestruction: PopupManager.unregisterPopup(root)
 
@@ -123,6 +124,7 @@ PopupWindow {
     BackgroundEffect.blurRegion: root.flatChrome ? null : Config.appearance.blur ? blurRegion : null
     Region {
         id: blurRegion
+        radius: Theme.radius
         item: win
     }
 
@@ -133,7 +135,7 @@ PopupWindow {
         width: root.contentWidth
         height: root.implicitHeight - Theme.u * 3
         transformOrigin: root.above ? Item.Bottom : Item.Top
-        title: (Theme.relic || Theme.smooth) ? root.plainTitle : root.title
+        title: root.shownTitle
         icon: root.icon
         compact: true
         decor: false

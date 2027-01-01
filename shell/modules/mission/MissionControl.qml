@@ -331,7 +331,7 @@ Scope {
                 opacity: win.progress
                 gradient: Gradient {
                     GradientStop { position: 0.0; color: Qt.alpha(Theme.desk, Mission.desktopUnder ? 0.42 : 0.86) }
-                    GradientStop { position: 0.5; color: Qt.alpha("#09080c", Mission.desktopUnder ? 0.30 : 0.76) }
+                    GradientStop { position: 0.5; color: Qt.alpha(Theme.mosaic ? Theme.desk : "#09080c", Mission.desktopUnder ? 0.30 : 0.76) }
                     GradientStop { position: 1.0; color: Qt.alpha(Theme.desk, Mission.desktopUnder ? 0.48 : 0.88) }
                 }
             }

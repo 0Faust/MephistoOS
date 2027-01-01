@@ -56,7 +56,7 @@ PxButton {
                     flat: true
                     outline: true
                     edgeColor: Theme.edge
-                    color: Theme.mix(Theme.sunken, "#000000", 0.36)
+                    color: Theme.well
                     Rectangle {
                         color: Qt.rgba(0, 0, 0, 0)
                         border.width: 1

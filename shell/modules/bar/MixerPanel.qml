@@ -32,7 +32,7 @@ BarPopup {
             flat: true
             outline: !root.cozyCards
             edgeColor: Theme.edge
-            color: Theme.mix(Theme.sunken, "#000000", 0.36)
+            color: Theme.well
             BorderImage {
                 visible: root.cozyCards
                 anchors.fill: parent
@@ -49,7 +49,7 @@ BarPopup {
                 }
             }
             Rectangle {
-                visible: !root.cozyCards
+                visible: !root.cozyCards && !Theme.mosaic
                 color: Qt.rgba(0, 0, 0, 0)
                 border.width: 1
                 border.color: Qt.alpha(Theme.text, 0.20)
@@ -117,7 +117,7 @@ BarPopup {
             flat: true
             outline: !root.cozyCards
             edgeColor: Theme.edge
-            color: Theme.mix(Theme.sunken, "#000000", 0.36)
+            color: Theme.well
             BorderImage {
                 visible: root.cozyCards
                 anchors.fill: parent
@@ -134,7 +134,7 @@ BarPopup {
                 }
             }
             Rectangle {
-                visible: !root.cozyCards
+                visible: !root.cozyCards && !Theme.mosaic
                 color: Qt.rgba(0, 0, 0, 0)
                 border.width: 1
                 border.color: Qt.alpha(Theme.text, 0.20)

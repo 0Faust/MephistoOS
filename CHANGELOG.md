@@ -5,7 +5,7 @@ All notable changes to MephistoOS are documented in this file.
 ## [Unreleased]
 
 ### Added
-- **Mosaic theme** (Settings → Appearance): a flat look with rounded corners, line icons and a smooth font, coloured from the wallpaper's own accent, day and night. Start has live tiles (clock, weather, music) next to the app list, and a search box sits on the bar.
+- **Mosaic theme** (Settings → Appearance): a flat look with rounded corners, line icons and a smooth font, coloured from the wallpaper's own accent, day and night. Start has live tiles (clock, weather, music) next to the app list, and a search box sits on the bar. Quick settings, notifications, the volume display, all windows and the desktop widgets follow it. The lock and the login screen have a matching look, «Мозаика» (Settings → Lock), which works with any theme.
 - **Deleting wallpapers**: «Удалить» (or Del) in the picker, asked twice. A picture goes to the trash with its night version and copies, a downloaded video too; an own video only leaves the list; a Workshop one opens in Steam to unsubscribe from. Where a deleted one was up, another takes its place.
 - **Live wallpapers from the internet**: «Живые» searches the Steam Workshop and MotionBGS. A Workshop one opens in Steam to subscribe to, and the shell says when it has arrived; a MotionBGS video downloads and goes up in one click. No keys or passwords.
 - **Live wallpapers in the shell**: the picker's «Живые» tab lists Steam Workshop wallpapers (scenes, videos, web pages) and videos of your own, with sound, pause and a wallpaper per monitor or desk. The chosen one comes back by itself after a restart, over its still picture, and a failed one leaves the still. Needs the Frame Rust engine (`~/.local/opt/frame-rust`), Wallpaper Engine for scenes, and `gtk-layer-shell` for web pages.
@@ -29,6 +29,7 @@ All notable changes to MephistoOS are documented in this file.
 - New installs: `Mod+E` opens the default file manager and `Mod+X` the default browser.
 
 ### Fixed
+- The gothic lock takes typing at once: on a real lock the password field had no focus until a click.
 - `mephisto restart` could start a second copy of the shell next to the one the session had just brought back.
 - The launcher showed an empty grey tag next to every app.
 - Notes keep the last typed text when the drawer closes, take the keyboard at once, and adding a to-do works.

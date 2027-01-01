@@ -9,6 +9,7 @@ import qs.widgets
 Scene {
     id: root
 
+    readonly property bool mosaic: variant === "mosaic"
     readonly property bool gothic: variant === "gothic"
     readonly property bool retro: variant === "2004"
     readonly property string fx: variant.indexOf("fx:") === 0 ? variant.slice(3) : ""
@@ -165,6 +166,65 @@ Scene {
                     text: "M"
                     kind: "title"
                     color: root.bone
+                }
+            }
+        }
+    }
+
+    // Mosaic: a light clock in the corner, a round portrait and one rounded field
+    Item {
+        visible: root.mosaic
+        anchors.fill: parent
+        readonly property real k: height / 200
+        Rectangle {
+            anchors.fill: parent
+            gradient: Gradient {
+                GradientStop { position: 0; color: Theme.mix(Theme.accent, "#16171b", 0.55) }
+                GradientStop { position: 1; color: "#16171b" }
+            }
+        }
+        Column {
+            x: 14 * parent.k
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 10 * parent.k
+            Text {
+                text: "12:00"
+                color: "#ffffff"
+                font.family: "Noto Sans"
+                font.weight: Font.Light
+                font.pixelSize: Math.max(12, 30 * root.height / 200)
+            }
+        }
+        Column {
+            anchors.centerIn: parent
+            spacing: 10 * parent.k
+            Rectangle {
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: root.height * 0.24
+                height: width
+                radius: width / 2
+                color: "#e8eaf0"
+            }
+            Rectangle {
+                width: root.height * 0.66
+                height: root.height * 0.11
+                radius: 4
+                color: Qt.rgba(0, 0, 0, 0.45)
+                border.width: 1
+                border.color: Qt.rgba(1, 1, 1, 0.5)
+                Row {
+                    x: parent.height * 0.4
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 3
+                    Repeater {
+                        model: root.typed
+                        Rectangle {
+                            width: 5
+                            height: 5
+                            radius: 2.5
+                            color: "#ffffff"
+                        }
+                    }
                 }
             }
         }
