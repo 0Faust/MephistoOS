@@ -127,7 +127,7 @@ CatPage {
         icon: "cursor"
         CatToggle {
             label: I18n.t("Свой курсор у каждой темы", "Every theme brings its own")
-            hint: I18n.t("сменится тема — сменится и курсор; у Серпантинум и Мозаики он ещё и в цвет обоев. Выбранный ниже вручную набор остаётся при любой теме.", "the cursor changes with the theme; in Serpantinum and Mosaic it also takes the wallpaper's colour. A set picked by hand below stays in any theme.")
+            hint: I18n.t("сменится тема — сменится и курсор; у Серпантинум и Мозаики в нём есть и цвет обоев. Выбранный ниже вручную набор остаётся при любой теме.", "the cursor changes with the theme; in Serpantinum and Mosaic it also takes the wallpaper's colour. A set picked by hand below stays in any theme.")
             checked: Cursors.bySkin
             onToggled: c => Cursors.setBySkin(c)
         }

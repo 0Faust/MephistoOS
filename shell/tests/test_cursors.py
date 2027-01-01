@@ -80,7 +80,7 @@ class CursorSets(unittest.TestCase):
     def test_the_colour_follows_the_wallpaper(self):
         for skin in ("serp", "mosaic"):
             e = self.sets[skin]
-            path = self.folder(skin) / "default"
+            path = self.folder(skin) / "wait"
             before = path.read_bytes()
             self.assertEqual(self.m.installed_mark(e["theme"]), (self.m.bundled_mark(skin), "#3366cc"))
             self.m.build_bundled(e, accent="#cc3333")

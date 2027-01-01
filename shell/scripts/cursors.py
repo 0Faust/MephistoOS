@@ -57,15 +57,15 @@ PIXEL_SRC = ("https://codeload.github.com/mikaeladev/pixel-cursors/tar.gz/736814
 CATALOG = [
     # one for every theme of the shell, drawn for it (art/cursors); Cursors.qml changes them with it
     {"id": "skin-classic", "theme": "Mephisto-Classic", "name": "Classic", "skin": "classic",
-     "about": "brass and ivory, the ginger cat's paw for links, a cassette while you wait", "license": "MIT (MephistoOS)", "build": "bundled"},
+     "about": "warm ivory with a brown line, brass in the waiting ring", "license": "MIT (MephistoOS)", "build": "bundled"},
     {"id": "skin-relic", "theme": "Mephisto-Relic", "name": "Relic", "skin": "relic",
-     "about": "a golden spear, a gauntlet with a ruby, a turning armillary sphere", "license": "MIT (MephistoOS)", "build": "bundled"},
+     "about": "light gold, ruby in the waiting ring", "license": "MIT (MephistoOS)", "build": "bundled"},
     {"id": "skin-mephisto", "theme": "Mephisto-Inferno", "name": "Mephisto", "skin": "mephisto",
-     "about": "a shard of obsidian with running lava, a demon's claws, a horned eye", "license": "MIT (MephistoOS)", "build": "bundled"},
+     "about": "pale ash turning to ember red", "license": "MIT (MephistoOS)", "build": "bundled"},
     {"id": "skin-serp", "theme": "Mephisto-Serpantinum", "name": "Serpantinum", "skin": "serp",
-     "about": "a glass serpent in the wallpaper's colour; it chases its tail while you wait", "license": "MIT (MephistoOS)", "build": "bundled"},
+     "about": "soft, in the wallpaper's colour", "license": "MIT (MephistoOS)", "build": "bundled"},
     {"id": "skin-mosaic", "theme": "Mephisto-Mosaic", "name": "Mosaic", "skin": "mosaic",
-     "about": "clean flat shapes with one tile in the wallpaper's colour", "license": "MIT (MephistoOS)", "build": "bundled"},
+     "about": "plain white, the waiting ring in the wallpaper's colour", "license": "MIT (MephistoOS)", "build": "bundled"},
     {"id": "angelos", "theme": "angelOS-Pixel", "name": "MephistoOS Pixel",
      "about": "pixel-cursors in the MephistoOS colours (accent, edge, light)", "license": "GPL-3.0 (mikaeladev/pixel-cursors)",
      "build": "pixel", "palette": None},
@@ -728,22 +728,18 @@ def build_bundled(entry, accent=None, edge=None, light=None):
         im = Image.open(BUNDLED / skin / f"{size}.png").convert("RGBA")
         if spec["tint"]:
             im = tinted(im, Image.open(BUNDLED / skin / f"{size}-tint.png").convert("RGB"), visible_accent(accent))
-        sheets[size] = (im, 1)
-    if spec["double"]:      # pixel art: a pixel becomes four
-        sheets.update({size * 2: (sheets[size][0], 2) for size in spec["sizes"] if size > 24})
+        sheets[size] = im
     with tempfile.TemporaryDirectory(prefix="mephisto-cursor-") as tmp:
         out = Path(tmp) / "theme"
         (out / "cursors").mkdir(parents=True)
         for name, cur in spec["cursors"].items():
             images = []
-            for nominal, (im, times) in sorted(sheets.items()):
+            for nominal, im in sorted(sheets.items()):
                 w = im.width // cols
-                hot = [min(w * times - 1, int(h * nominal / 24)) for h in cur["hot"]]
+                hot = [min(w - 1, int(h * nominal / 24)) for h in cur["hot"]]
                 for i in range(cur["at"], cur["at"] + cur["frames"]):
                     x, y = i % cols * w, i // cols * w
                     f = im.crop((x, y, x + w, y + w))
-                    if times > 1:
-                        f = f.resize((w * times, w * times), Image.NEAREST)
                     images.append((nominal, f.width, f.height, *hot, cur["ms"], f.tobytes()))
             (out / "cursors" / name).write_bytes(xcursor_bytes(images))
             for alias in SKIN_ALIASES[name].split():
