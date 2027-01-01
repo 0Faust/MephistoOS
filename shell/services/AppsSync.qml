@@ -21,8 +21,12 @@ Singleton {
     property var apps: []          // catalog ids
     property var suggest: []       // a system that never picked: the author's other apps, once
     property var packages: []      // base package names
+    property var parts: []         // what the shell itself started to need (data/shell-packages.json ids)
+    property bool forShell: false  // the window holds nothing but those
+    readonly property string newTitle: forShell ? I18n.t("Новое для оболочки", "New for the shell") : I18n.t("Новое от автора", "New from the author")
+    readonly property string newBody: forShell ? I18n.t("Оболочка научилась новому, и ей нужны эти пакеты. Без них эти возможности не работают, остальное — как раньше.", "The shell has learned new things and needs these packages. Without them those things don't work; the rest is as before.") : I18n.t("Автор MephistoOS добавил это уже после твоей установки. Отмечено то, что подходит к твоему выбору — сними лишнее.", "MephistoOS's author added these after your install. Ticked is what fits your pick: untick what you don't need.")
     property bool fish: false      // the login shell is still bash: the author's fish is offered
-    readonly property int count: apps.length + suggest.length + packages.length + (fish ? 1 : 0)
+    readonly property int count: apps.length + suggest.length + parts.length + packages.length + (fish ? 1 : 0)
     property string _told: ""
     property var _names: ({})
     property var _cat: ({})
@@ -63,7 +67,8 @@ Singleton {
             const a = _cat[i] || {};
             return row(i, a.ru || i, a.en || i, a.hintRu || "", a.hintEn || "", a.icon || "package", false, on);
         };
-        let list = apps.map(i => app(i, true));
+        forShell = parts.length > 0 && parts.length === count;
+        let list = parts.concat(apps).map(i => app(i, true));
         if (fish)
             list.push(row("fish", "fish вместо bash", "fish instead of bash", "оболочка терминала как у автора: prompt pure, fastfetch, eza", "the terminal's shell as the author has it: the pure prompt, fastfetch, eza", "terminal", true, true));
         list = list.concat(packages.map(n => row("pkg:" + n, n, n, "системный пакет MephistoOS", "an MephistoOS system package", "package", true, true)));
@@ -136,6 +141,7 @@ Singleton {
             // seen (the script acked): nothing left to offer
             apps = [];
             suggest = [];
+            parts = [];
             packages = [];
             fish = false;
             status = I18n.t("готово ♡", "done ♡");
@@ -163,6 +169,7 @@ Singleton {
             Quickshell.execDetached(["python3", script, "ack", "--repo", Updates.repo || ""]);
         apps = [];
         suggest = [];
+        parts = [];
         packages = [];
         fish = false;
         open = false;
@@ -171,6 +178,7 @@ Singleton {
     function simulate(pending, evs) {
         apps = pending.apps || [];
         suggest = pending.suggest || [];
+        parts = pending.parts || [];
         packages = pending.packages || [];
         fish = !!pending.fish;
         running = false;
@@ -190,6 +198,7 @@ Singleton {
             return JSON.stringify({
                 "apps": apps,
                 "suggest": suggest,
+                "parts": parts,
                 "packages": packages,
                 "fish": fish,
                 "open": open,
@@ -255,15 +264,27 @@ Singleton {
         printErrors: false
         onLoaded: {
             try {
-                const names = {}, cat = {};
-                for (const a of JSON.parse(text()).apps) {
-                    names[a.id] = I18n.t(a.ru, a.en);
-                    cat[a.id] = a;
-                }
-                root._names = names;
-                root._cat = cat;
+                root._know(JSON.parse(text()).apps);
             } catch (e) {}
         }
+    }
+    FileView {
+        path: Quickshell.shellDir + "/data/shell-packages.json"
+        printErrors: false
+        onLoaded: {
+            try {
+                root._know(JSON.parse(text()).parts);
+            } catch (e) {}
+        }
+    }
+    function _know(list) {
+        const names = Object.assign({}, _names), cat = Object.assign({}, _cat);
+        for (const a of list) {
+            names[a.id] = I18n.t(a.ru, a.en);
+            cat[a.id] = a;
+        }
+        _names = names;
+        _cat = cat;
     }
     Process {
         id: probe
@@ -276,6 +297,7 @@ Singleton {
                     const p = JSON.parse(text);
                     root.apps = p.apps || [];
                     root.suggest = p.suggest || [];
+                    root.parts = p.parts || [];
                     root.packages = p.packages || [];
                     root.fish = !!p.fish;
                 } catch (e) {
@@ -286,13 +308,14 @@ Singleton {
         }
     }
     function tell() {
-        const key = apps.concat(suggest, packages).join(",") + (fish ? ",fish" : "");
+        const key = parts.concat(apps, suggest, packages).join(",") + (fish ? ",fish" : "");
         if (count === 0 || key === _told)
             return;
         _told = key;
-        const list = (fish ? [I18n.t("fish вместо bash", "fish instead of bash")] : []).concat(apps.concat(suggest).map(i => _names[i] || i), packages);
+        const list = (fish ? [I18n.t("fish вместо bash", "fish instead of bash")] : []).concat(parts.concat(apps, suggest).map(i => _names[i] || i), packages);
         const shown = list.slice(0, 6).join(", ") + (list.length > 6 ? I18n.t(" и ещё ", " and ") + (list.length - 6) : "");
-        notifier.command = ["notify-send", "-a", "MephistoOS", "-i", "system-software-install", "--wait", "-A", "install=" + I18n.t("Поставить", "Install"), "-A", "skip=" + I18n.t("Не надо", "No, thanks"), I18n.t("Как у автора MephistoOS", "As MephistoOS's author has it"), shown + I18n.t(" — как у автора. Поставить? (всё отмечено — сними лишнее; пароль спросят один раз)", " — as the author has them. Install? (all ticked: untick what you don't want; the password is asked once)")];
+        const own = parts.length === count;
+        notifier.command = ["notify-send", "-a", "MephistoOS", "-i", "system-software-install", "--wait", "-A", "install=" + I18n.t("Поставить", "Install"), "-A", "skip=" + I18n.t("Не надо", "No, thanks"), own ? I18n.t("Оболочке нужны новые пакеты", "The shell needs new packages") : I18n.t("Как у автора MephistoOS", "As MephistoOS's author has it"), own ? shown + I18n.t(". Поставить? Пароль спросят один раз", ". Install? The password is asked once") : shown + I18n.t(" — как у автора. Поставить? (всё отмечено — сними лишнее; пароль спросят один раз)", " — as the author has them. Install? (all ticked: untick what you don't want; the password is asked once)")];
         notifier.running = true;
     }
     Process {

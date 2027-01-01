@@ -62,7 +62,7 @@ Scope {
         WifiAuthDialog {}
     }
     LazyLoader {
-        active: Shell.setupLocked || (Config.ready && !Config.setup.complete)
+        active: Shell.setupLocked || Shell.setupAfter || (Config.ready && !Config.setup.complete)
         SetupWizard {}
     }
     LazyLoader {

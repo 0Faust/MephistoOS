@@ -1,0 +1,172 @@
+{
+  "_comment": "The packages the shell itself uses (not the user's apps: those are apps-catalog.json). Read by the setup wizard's «What the shell needs» step, by the offer after an update (scripts/apps-install.py, services/AppsSync) and by tests/test_shell_packages.py, which keeps install-one-command.sh and the code in step with it: a new external program in the shell goes here first. need: base = nothing works right without it; yes = ticked; maybe = offered, unticked. pacman: the packages; have: package -> a command that stands in for it (a build of one's own, pipx); when: laptop = only shown there. starter: what the one-command installer adds for a complete system, never asked for afterwards.",
+  "starter": ["umbriel", "sddm", "foot", "kitty", "nautilus", "firefox", "playerctl"],
+  "parts": [
+    {
+      "id": "part-base",
+      "need": "base",
+      "ru": "Основа оболочки",
+      "en": "The shell's base",
+      "hintRu": "звук, сеть, снимки экрана, чтение текста с экрана, шрифты",
+      "hintEn": "sound, network, screenshots, reading text off the screen, fonts",
+      "icon": "window",
+      "pacman": ["git", "github-cli", "curl", "python", "python-pillow", "python-numpy", "python-evdev", "python-gobject", "python-cairo", "quickshell", "qt6-imageformats", "qt6-multimedia", "qt6-webengine", "gtk3", "gtk4", "gtk-layer-shell", "xdg-desktop-portal", "xdg-desktop-portal-umbriel", "xdg-desktop-portal-gtk", "pipewire", "wireplumber", "pipewire-pulse", "brightnessctl", "upower", "power-profiles-daemon", "networkmanager", "bluez", "bluez-utils", "fastfetch", "grim", "slurp", "wl-clipboard", "wtype", "util-linux", "iproute2", "procps-ng", "wf-recorder", "ffmpeg", "libvips", "tesseract", "tesseract-data-eng", "tesseract-data-rus", "qrencode", "zbar", "flatpak", "polkit", "xdg-utils", "xdg-user-dirs", "fontconfig", "noto-fonts", "noto-fonts-cjk", "noto-fonts-emoji", "ttf-dejavu", "gsettings-desktop-schemas", "libnotify"]
+    },
+    {
+      "id": "part-music",
+      "need": "yes",
+      "ru": "Музыка в оформлении",
+      "en": "Music in the looks",
+      "hintRu": "спектр в виджетах, в студии и на панели",
+      "hintEn": "the spectrum in the widgets, the studio and the bar",
+      "icon": "music",
+      "pacman": ["cava"]
+    },
+    {
+      "id": "part-video",
+      "need": "yes",
+      "ru": "Обои и видео из YouTube",
+      "en": "Wallpapers and videos from YouTube",
+      "hintRu": "поиск живых обоев и скачивание роликов",
+      "hintEn": "finding live wallpapers and downloading videos",
+      "icon": "download",
+      "pacman": ["yt-dlp"],
+      "have": {"yt-dlp": "yt-dlp"}
+    },
+    {
+      "id": "part-translate",
+      "need": "yes",
+      "ru": "Переводчик",
+      "en": "The translator",
+      "hintRu": "перевод выделенного и текста с экрана",
+      "hintEn": "translates a selection and text on the screen",
+      "icon": "chat",
+      "pacman": ["translate-shell"],
+      "have": {"translate-shell": "trans"}
+    },
+    {
+      "id": "part-record",
+      "need": "yes",
+      "ru": "Лёгкая запись экрана",
+      "en": "Light screen recording",
+      "hintRu": "пишет видеокарта, процессор почти не занят",
+      "hintEn": "the graphics card records, the processor stays free",
+      "icon": "camera",
+      "pacman": ["gpu-screen-recorder"],
+      "have": {"gpu-screen-recorder": "gpu-screen-recorder"}
+    },
+    {
+      "id": "part-spell",
+      "need": "yes",
+      "ru": "Проверка орфографии",
+      "en": "Spell checking",
+      "hintRu": "русский и английский словари",
+      "hintEn": "the Russian and English dictionaries",
+      "icon": "pen",
+      "pacman": ["hunspell", "hunspell-en_us", "hunspell-ru"]
+    },
+    {
+      "id": "part-care",
+      "need": "yes",
+      "ru": "Обслуживание системы",
+      "en": "System care",
+      "hintRu": "здоровье диска и уборка старых пакетов",
+      "hintEn": "the disk's health and clearing out old packages",
+      "icon": "hdd",
+      "pacman": ["smartmontools", "pacman-contrib"]
+    },
+    {
+      "id": "part-vault",
+      "need": "yes",
+      "ru": "Хранилище паролей",
+      "en": "Keeping passwords",
+      "hintRu": "вход в менеджеры паролей из меню «Пуск»",
+      "hintEn": "password managers from the Start menu",
+      "icon": "lock",
+      "pacman": ["libsecret"]
+    },
+    {
+      "id": "part-phone",
+      "need": "maybe",
+      "ru": "Связь с телефоном",
+      "en": "Your phone",
+      "hintRu": "уведомления, файлы и экран Android на компьютере",
+      "hintEn": "notifications, files and an Android screen on the computer",
+      "icon": "phone",
+      "pacman": ["kdeconnect", "scrcpy", "android-tools"]
+    },
+    {
+      "id": "part-files",
+      "need": "maybe",
+      "ru": "Кнопки оболочки в «Файлах»",
+      "en": "The shell's buttons in Files",
+      "hintRu": "«отправить» и «открыть терминал» по правой кнопке",
+      "hintEn": "«share» and «open a terminal» on a right click",
+      "icon": "folder",
+      "pacman": ["nautilus-python"]
+    },
+    {
+      "id": "part-monitor",
+      "need": "maybe",
+      "ru": "Яркость внешнего монитора",
+      "en": "An external monitor's brightness",
+      "hintRu": "ползунок яркости для мониторов по кабелю",
+      "hintEn": "the brightness slider for monitors on a cable",
+      "icon": "monitor",
+      "pacman": ["ddcutil"]
+    },
+    {
+      "id": "part-mirror",
+      "need": "maybe",
+      "ru": "Повтор экрана",
+      "en": "Screen mirroring",
+      "hintRu": "одна картинка на ноутбуке и на проекторе",
+      "hintEn": "one picture on the laptop and the projector",
+      "icon": "allDesks",
+      "pacman": ["wl-mirror"]
+    },
+    {
+      "id": "part-headset",
+      "need": "maybe",
+      "ru": "Заряд наушников",
+      "en": "The headset's battery",
+      "hintRu": "игровые гарнитуры с USB-приёмником",
+      "hintEn": "gaming headsets with a USB receiver",
+      "icon": "headphones",
+      "pacman": ["headsetcontrol"]
+    },
+    {
+      "id": "part-speed",
+      "need": "maybe",
+      "ru": "Проверка скорости интернета",
+      "en": "Internet speed test",
+      "hintRu": "для виджета «Скорость» на панели",
+      "hintEn": "for the «Speed» widget on the bar",
+      "icon": "gauge",
+      "pacman": ["speedtest-cli"],
+      "have": {"speedtest-cli": "speedtest-cli"}
+    },
+    {
+      "id": "part-finger",
+      "need": "maybe",
+      "when": "laptop",
+      "ru": "Вход по отпечатку",
+      "en": "Fingerprint login",
+      "hintRu": "если у ноутбука есть сканер",
+      "hintEn": "if the laptop has a reader",
+      "icon": "fingerprint",
+      "pacman": ["fprintd"]
+    },
+    {
+      "id": "part-rotate",
+      "need": "maybe",
+      "when": "laptop",
+      "ru": "Поворот экрана",
+      "en": "Turning the screen",
+      "hintRu": "для ноутбуков-планшетов с датчиком",
+      "hintEn": "for laptops that fold into a tablet",
+      "icon": "rotate",
+      "pacman": ["iio-sensor-proxy"]
+    }
+  ]
+}

@@ -5,6 +5,8 @@ All notable changes to MephistoOS are documented in this file.
 ## [Unreleased]
 
 ### Added
+- **The setup wizard caught up with the shell**: all five themes with their real shots, a wallpaper step (a picture, a live one, the Classic studio; the online search can open right after the wizard), warm light in the evening, and «Для оболочки»: what the shell itself uses, what is missing and what each package is for, installed with the same one password.
+- **One list of the shell's own packages** (`shell/data/shell-packages.json`) for the wizard, the one-command installer and the offer after an update; the installer now also brings gtk-layer-shell, libvips, cava, yt-dlp, translate-shell, gpu-screen-recorder, hunspell, smartmontools, pacman-contrib and libsecret.
 - **Pictures from Wallhaven inside the picker** («Найти в сети»): search as you type, the best of the month, popular, new or random ones, by category, resolution and shape, scrolling on without end. A panel shows the whole picture, its size and its tags (a click searches for one); one click downloads it and puts it up everywhere, on one monitor or on one desk, or only saves it. Safe pictures only, no account.
 - **Live wallpapers that change by themselves** («Живые» → «Плейлисты и время»): playlists (every so many minutes or with every new song, in order or shuffled), a wallpaper or a playlist for the morning, the day, the evening and the night, and one for while music plays. The wallpaper picked before is never overwritten: turn this off and it is back.
 - **Wallpapers to music**: «Сейчас играет» shows the cover, the title and the spectrum of what the computer plays, and the «Под музыку» filter finds the Workshop wallpapers that move to it.
@@ -61,6 +63,9 @@ All notable changes to MephistoOS are documented in this file.
 - The live scenes of the Mephisto, Relic and Serpantinum themes: these themes have pictures and live wallpapers only.
 
 ### Fixed
+- The setup wizard opened a second time checked the apps, browsers and GitHub forever, and its tips never came after «Начать работу».
+- The wizard named keys that do nothing (the browser is Mod+X, the list of shortcuts Mod+/); its right-hand cards were cut by the scrollbar; its titles could not be read in light Mosaic.
+- Looking over the apps takes a third of a second instead of ten.
 - In the wallpaper picker, a click on a picture after searching left the keyboard in the search field: the arrows, Enter and Del did nothing to the picture.
 - Settings search: a result hidden under «Ещё…» opens it, scrolls to the setting and lights it up; it used to stop at the top of the page.
 - The desks overview: its layout key offered a layout that does not exist and always said Scrolling; window previews in Mosaic are sharp.

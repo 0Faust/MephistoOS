@@ -20,6 +20,7 @@ Singleton {
     // nothing. The first run lets go only when it is done (or `angelos setup skip`); opened
     // again from Settings (or `angelos setup`) it has "Close", and Settings come back after.
     property bool setupFirstRun: false
+    property bool setupAfter: false           // the wizard is closed but still has something to show (its tips, the wallpaper search)
     // the next opening plays the first run's intro too (Settings → Account, in debug mode)
     property bool setupIntroOnce: false
     // the first run's intro alone, over the desktop: once for everyone after an update brings a

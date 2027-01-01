@@ -18,6 +18,7 @@ Scope {
     property var assistant: null
     readonly property var github: null
     readonly property var appsToInstall: []
+    readonly property var toInstall: []
     // the screen the questions are on (the others show the ground only)
     readonly property var host: Shell.focusedScreen
 

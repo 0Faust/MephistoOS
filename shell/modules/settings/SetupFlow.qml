@@ -34,10 +34,10 @@ Scope {
     property string hostName: ""
     readonly property var host: Shell.screenByName(hostName) || Shell.focusedScreen || Shell.screens[0] || null
 
-    // The questions, in order (a laptop gets one more, "laptop"): ten for someone who has just come from another system — the
-    // language, where they come from (the look and the keys follow), the game, the keys and
-    // the pointer, how windows work here (niri's ribbon, the biggest difference), light or
-    // dark, the wallpaper, fastfetch, motion, GitHub (the author's tools) and the keys to start with. `blocks`: the
+    // The questions, in order: the language, the look (theme, light, motion), the screen and the
+    // input, windows and widgets, the wallpaper (a picture, a live one, the Classic studio), the
+    // laptop (on one), the packages the shell itself needs, who one is and the browser, the apps,
+    // the modules and the keys to start with. `blocks`: the
     // groups of the settings tree (tree.json) a step shows as they are on their Settings page
     // — the page is found by the group, wherever the tree puts it. A step with `when: false`
     // is skipped. `attention`: where the pulsing outline points first — "answer" (until
@@ -48,29 +48,36 @@ Scope {
             "icon": "sparkle",
             "short": I18n.t("Приветствие", "Welcome"),
             "title": I18n.t("Добро пожаловать в MephistoOS", "Welcome to MephistoOS"),
-            "text": I18n.t("Выбери язык интерфейса и переходи к настройке — можно кликать по любым разделам слева.", "Choose your interface language and jump to any section in the left rail.")
+            "text": I18n.t("Выбери язык. Шаги можно проходить по порядку или открывать слева, в любом порядке.", "Pick a language. Go through the steps in order, or open any of them on the left.")
         },
         {
             "id": "theme",
             "icon": "palette",
             "short": I18n.t("Стиль и тема", "Theme & style"),
             "title": I18n.t("Стиль, палитра и анимации", "Theme, palette & motion"),
-            "text": I18n.t("Четыре фирменных стиля MephistoOS с мгновенным предпросмотром, режим день/ночь и интенсивность анимаций.", "Four signature MephistoOS themes with instant live preview, day/night mode, and animation level.")
+            "text": I18n.t("Пять тем: нажми на любую, и мастер сразу в неё переоденется. Ниже день и ночь, цвет папок и анимации.", "Five themes: click one and the wizard puts it on at once. Below: day and night, the folders' colour and motion.")
         },
         {
             "id": "input",
             "icon": "keyboard",
             "short": I18n.t("Экран и ввод", "Display & input"),
             "title": I18n.t("Экран, клавиатура и мышь", "Display, keyboard & mouse"),
-            "text": I18n.t("Ориентация и частота мониторов, раскладки клавиатуры, ускорение мыши и прокрутка.", "Monitor orientation & refresh rate, keyboard layouts, mouse speed, and scrolling."),
+            "text": I18n.t("Поворот и частота экрана, тёплый свет по вечерам, раскладки клавиатуры, мышь и тачпад.", "The screen's rotation and refresh rate, warm light in the evening, keyboard layouts, mouse and touchpad."),
             "blocks": ["keyboard/keyboard-layouts"]
         },
         {
             "id": "workspace",
             "icon": "window",
-            "short": I18n.t("Окна и обои", "Windows & desktop"),
-            "title": I18n.t("Окна, обои и виджеты", "Windows, wallpaper & widgets"),
-            "text": I18n.t("Режим окон (Desktop или лента Umbriel), обои рабочего стола, виджеты и стиль fastfetch в терминале.", "Window mode (Desktop or Umbriel strip), wallpaper, desktop widgets, and terminal fastfetch style.")
+            "short": I18n.t("Окна и виджеты", "Windows & widgets"),
+            "title": I18n.t("Окна, виджеты и терминал", "Windows, widgets & terminal"),
+            "text": I18n.t("Как ведут себя окна, что стоит на рабочем столе и чем встречает терминал.", "How windows behave, what stands on the desktop and what the terminal greets you with.")
+        },
+        {
+            "id": "walls",
+            "icon": "image",
+            "short": I18n.t("Обои", "Wallpaper"),
+            "title": I18n.t("Обои: картинка, живые или студия", "Wallpaper: a picture, a live one or the studio"),
+            "text": I18n.t("Выбранное сразу встаёт на рабочий стол за мастером. Цвета оболочки берутся из обоев.", "What you pick goes onto the desktop behind the wizard at once. The shell takes its colours from the wallpaper.")
         },
         {
             "id": "laptop",
@@ -82,31 +89,38 @@ Scope {
             "when": Laptop.isLaptop
         },
         {
+            "id": "parts",
+            "icon": "plug",
+            "short": I18n.t("Для оболочки", "For the shell"),
+            "title": I18n.t("Что нужно самой оболочке", "What the shell itself needs"),
+            "text": I18n.t("Мастер проверил систему: ✓ уже стоит, отмеченное поставится на последнем шаге.", "The wizard has checked the system: ✓ is there already, what is ticked goes in at the last step.")
+        },
+        {
             "id": "preset",
             "icon": "layers",
             "short": I18n.t("Пресет и браузер", "Preset & browser"),
             "title": I18n.t("Пресет программ и браузер", "App preset & default browser"),
-            "text": I18n.t("Выбери профиль задач для авто-подбора пакетов и основной браузер для Mod+B и ссылок.", "Pick a workflow preset to pre-select packages and choose your default browser for Mod+B and links.")
+            "text": I18n.t("Скажи, чем занимаешься, и мастер отметит подходящие программы. Браузер будет открываться по Mod+X и по ссылкам.", "Say what you do and the wizard ticks the apps for it. The browser opens on Mod+X and on links.")
         },
         {
             "id": "apps",
             "icon": "package",
-            "short": I18n.t("Пакеты", "Packages"),
-            "title": I18n.t("Выбор программ для установки", "Select packages to install"),
-            "text": I18n.t("Уже установленные пакеты отмечены ✓. Всё выбранное поставится на финальном шаге с одним запросом пароля.", "Already installed packages are marked ✓. Selected items install at the final step with a single password prompt.")
+            "short": I18n.t("Программы", "Apps"),
+            "title": I18n.t("Какие программы поставить", "Which apps to install"),
+            "text": I18n.t("✓ уже стоит. Отмеченное поставится на последнем шаге, пароль спросят один раз.", "✓ is there already. What is ticked goes in at the last step, the password is asked once.")
         },
         {
             "id": "ready",
             "icon": "bolt",
             "short": I18n.t("Модули и старт", "Modules & launch"),
             "title": I18n.t("Модули MephistoOS и запуск", "MephistoOS modules & launch"),
-            "text": I18n.t("Включи нужные системные модули, при желании привяжи GitHub и запускай рабочий стол.", "Toggle system modules, optionally link GitHub sync, and launch your desktop.")
+            "text": I18n.t("Включи нужное, при желании привяжи GitHub, и можно начинать.", "Switch on what you need, link GitHub if you like, and off you go.")
         },
         {
             "id": "install",
             "icon": "package",
             "short": I18n.t("Установка", "Installing"),
-            "title": setupInstall.done ? (setupInstall.failed.length || setupInstall.auth ? I18n.t("Установка завершена с ошибками", "Installation finished with issues") : I18n.t("Программы установлены", "Apps installed")) : I18n.t("Установка программ…", "Installing apps…"),
+            "title": setupInstall.done ? (setupInstall.failed.length || setupInstall.auth ? I18n.t("Установка завершена с ошибками", "Installation finished with issues") : I18n.t("Всё установлено", "Everything is installed")) : I18n.t("Установка…", "Installing…"),
             "text": setupInstall.done ? (setupInstall.auth ? I18n.t("Без пароля администратора программы не поставить. Попробуй ещё раз или пропусти — потом: Настройки → Обновления.", "The apps can't go in without the admin password. Try again or skip: later, Settings → Updates.") : setupInstall.failed.length ? I18n.t("Не все поставились — можно повторить, а можно идти дальше.", "Not all of them made it: try again, or go on.") : I18n.t("Всё на месте. Можно начинать.", "Everything is in place. Let's start.")) : I18n.t("Пароль спросят один раз. Рабочий стол откроется, когда всё встанет.", "The password is asked once. The desktop opens when everything is in."),
             "when": setupInstall.active
         }
@@ -124,7 +138,7 @@ Scope {
     // (scripts/apps-install.py browsers); current = the default browser now
     property var browserList: []
     property string browserNow: ""
-    // the one Mod+B and links will open: the pick, else what is the default now, else Helium
+    // the one Mod+X and links will open: the pick, else what is the default now, else Helium
     readonly property string browser: Config.setup.browser || browserNow || "helium"
     function isCatalogBrowser(id) {
         return (catalog.browsers || []).includes(id);
@@ -165,6 +179,27 @@ Scope {
                 root.catalog = JSON.parse(text());
             } catch (e) {}
             root.seedApps();
+        }
+    }
+    // ---- what the shell itself needs (data/shell-packages.json; its state comes with appStatus) ----
+    property var partList: []
+    readonly property var parts: partList.filter(p => p.when !== "laptop" || Laptop.isLaptop)
+    property var partsPick: []          // the ticked ones: all but the optional, until changed
+    function togglePart(id, on) {
+        const now = partsPick.filter(p => p !== id);
+        partsPick = on ? now.concat([id]) : now;
+    }
+    readonly property var partsToInstall: appsChecked ? parts.filter(p => partsPick.includes(p.id) && !(appStatus[p.id] || {}).installed && (appStatus[p.id] || {}).via).map(p => p.id) : []
+    // needed or advised and not there: the first step says so
+    readonly property int partsLacking: appsChecked ? parts.filter(p => p.need !== "maybe" && !(appStatus[p.id] || {}).installed).length : 0
+    FileView {
+        path: Quickshell.shellDir + "/data/shell-packages.json"
+        printErrors: false
+        onLoaded: {
+            try {
+                root.partList = JSON.parse(text()).parts;
+                root.partsPick = root.partList.filter(p => p.need !== "maybe").map(p => p.id);
+            } catch (e) {}
         }
     }
     // what the installer's menu picked (scripts/apps-install.py remembers it)
@@ -324,7 +359,7 @@ Scope {
         setupInstall.of = ids.length;
         setupInstall.status = I18n.t("начинаю…", "starting…");
         setupInstall.items = ids.map(i => {
-            const a = (catalog.apps || []).find(x => x.id === i) || {};
+            const a = (catalog.apps || []).concat(partList).find(x => x.id === i) || {};
             return {
                 "id": i,
                 "ru": a.ru || i,
@@ -353,8 +388,8 @@ Scope {
     }
     // «Ещё раз»: only what didn't make it
     function retryInstall() {
-        const again = setupInstall.auth ? appsToInstall : setupInstall.failed.filter(i => (appStatus[i] || {}).via !== "");
-        startInstall(again.length ? again : appsToInstall);
+        const again = setupInstall.auth ? toInstall : setupInstall.failed.filter(i => (appStatus[i] || {}).via !== "");
+        startInstall(again.length ? again : toInstall);
     }
     // ---- «What else MephistoOS can do» (scripts/features.py): game mode, the mouse in games, voice
     // input (installed with the apps: catalog id "voxtype"), and the keys of the rest ----
@@ -402,8 +437,10 @@ Scope {
 
     // what is left to install: ticked and not there yet (wait until appProbe finishes)
     readonly property var appsToInstall: appsChecked ? (Config.setup.apps || []).filter(a => !(appStatus[a] || {}).installed && (appStatus[a] || {}).via) : []
+    // … the shell's own first: they are small, and it is the shell that waits for them
+    readonly property var toInstall: partsToInstall.concat(appsToInstall)
     function installApps() {
-        const ids = appsToInstall;
+        const ids = toInstall;
         if (Shell.dev || Quickshell.env("MEPHISTO_TEST") === "1")
             return;
         // the pick is remembered either way (install remembers all it is given, skips what is
@@ -474,13 +511,17 @@ Scope {
         // the telemetry step passed with neither card picked: that is a no
         if (!Config.setup.telemetry && Telemetry.hasEndpoint)
             Telemetry.setConsent("no");
-        // the tips start where the questions were answered, once the wizard's screens are gone
-        tipsOn = tipsAfter ? (host ? host.name : "") || "-" : "";
+        // the tips start where the questions were answered, once the wizard's screens are gone;
+        // the search for wallpapers after them
+        endedOn = host ? host.name : "";
+        tipsOn = tipsAfter ? endedOn || "-" : "";
+        wallsWaiting = wallsAfter;
+        wallsAfter = false;
         if (!setupInstall.active)
             installApps();
         setupInstall.active = false;
         close();
-        if (tipsOn)
+        if (tipsOn || wallsWaiting)
             tipsTimer.start();
     }
     // `mephisto setup skip`: done for now; Settings → Account has it again
@@ -492,6 +533,24 @@ Scope {
     // not a fixed wait: the wizard's windows (Shell.setupCovers) are gone first, then one more
     // turn of the event loop; 3 s at the most
     property string tipsOn: ""
+    // «Найти ещё в сети» of the wallpaper step: the picker can't open over the wizard
+    property bool wallsAfter: false
+    property bool wallsWaiting: false
+    property string endedOn: ""
+    function showWalls() {
+        if (!wallsWaiting || Shell.setupLocked)
+            return;
+        wallsWaiting = false;
+        WallPicker.tab = "find";
+        WallPicker.show(endedOn);
+    }
+    Connections {
+        target: Tour
+        function onRunningChanged() {
+            if (!Tour.running)
+                root.showWalls();
+        }
+    }
     Timer {
         id: tipsTimer
         interval: 50
@@ -504,6 +563,10 @@ Scope {
             if (Shell.setupCovers > 0 && waited < 3000)
                 return;
             stop();
+            if (!root.tipsOn) {
+                Qt.callLater(root.showWalls);
+                return;
+            }
             const where = root.tipsOn === "-" ? "" : root.tipsOn;
             root.tipsOn = "";
             Qt.callLater(() => Tour.start(where));
@@ -521,18 +584,31 @@ Scope {
                 root.later();
         }
         function onSetupOpenChanged() {
-            if (Shell.setupOpen) {
-                githubLogin.refresh();
-                touchpadProbe.running = true;
-                appProbe.running = true;
-                browserProbe.running = true;
-                featureProbe.running = true;
-            }
-            root.pickHost();
+            root.opened();
         }
         function onIntroOpenChanged() {
             root.pickHost();
         }
+    }
+
+    // what the system has, looked up each time the wizard opens. This file is loaded by the opening
+    // itself (DesktopFeatures), after its signal: so once more when it is there
+    Component.onCompleted: opened()
+    function opened() {
+        if (Shell.setupOpen) {
+            githubLogin.refresh();
+            touchpadProbe.running = true;
+            appProbe.running = true;
+            browserProbe.running = true;
+            featureProbe.running = true;
+        }
+        pickHost();
+    }
+    // … and let go of with the closing: not before the tips and the search have had their turn
+    Binding {
+        target: Shell
+        property: "setupAfter"
+        value: root.tipsOn !== "" || root.wallsWaiting
     }
 
     // the questions (and the update's intro) on the screen in use when they open

@@ -15,7 +15,7 @@ bringing in what the author adds later.
                                     Flathub's per user; then checks each app is really there and
                                     says which are not and why (exit 1 then); waits for Enter at
                                     the end unless --no-wait. Remembers the pick (see below).
-                                    --browser: the wizard's «Which browser?» — made the default (Mod+B,
+                                    --browser: the wizard's «Which browser?» — made the default (Mod+X,
                                     links) once it is there; auto: the first ticked one (install.sh).
                                     --events: the wizard's run, no terminal — the admin password once
                                     through pkexec (scripts/apps-root.py), progress as lines
@@ -30,7 +30,7 @@ bringing in what the author adds later.
   apps-install.py browser ID        make ID the default browser: a catalog id, or desktop:<file.desktop>
                                     for one installed some other way
   apps-install.py pending [--repo DIR]
-                                    JSON {"apps": [id…], "suggest": [id…], "packages": [name…], "fish": bool}: what the author added
+                                    JSON {"apps": [id…], "suggest": [id…], "parts": [id…], "packages": [name…], "fish": bool}: what the author added
                                     since this system last looked — apps in the groups the user took,
                                     and the base packages of DIR/packages (the dotfiles repository) —
                                     and that is not installed; fish: the login shell is still bash
@@ -52,6 +52,10 @@ bringing in what the author adds later.
                                     the window asks again or acks itself
   apps-install.py ack [--repo DIR]  the same without installing: "not needed"
 
+The shell's own packages (data/shell-packages.json, ids part-…) go the same way as the apps: status
+says what is missing of each, install puts in the missing ones, pending offers those that became
+needed since the system last looked ("knownParts": [package names seen]).
+
 Each app: its pacman package(s) — on Arch Linux the author's repositories (CachyOS's and
 multilib, scripts/cachyos-repos.sh) go in first when pacman doesn't have it yet —, its AUR
 package(s) when pacman has none, its Flathub id when neither. "prefer": "flatpak" puts Flathub
@@ -69,6 +73,7 @@ picked; an app the author adds to it later is offered by `pending` / `sync` (Set
 and the shell's start). Nothing is ever removed. Without the file (systems from before it) the
 pick is the catalog's apps that are installed.
 """
+import functools
 import hashlib
 import importlib.util
 import json
@@ -84,6 +89,7 @@ import urllib.request
 from pathlib import Path
 
 CATALOG = Path(__file__).resolve().parents[1] / "data/apps-catalog.json"
+PARTS = Path(__file__).resolve().parents[1] / "data/shell-packages.json"
 REPOS = Path(__file__).resolve().parent / "cachyos-repos.sh"
 DEFAULT_APPS = Path(__file__).resolve().parent / "default-apps.py"
 APPS_ROOT = Path(__file__).resolve().parent / "apps-root.py"
@@ -106,8 +112,30 @@ def catalog():
     return json.loads(CATALOG.read_text())
 
 
+def parts():
+    """what the shell itself uses (data/shell-packages.json): items like the catalog's, ids part-…"""
+    return {p["id"]: p for p in json.loads(PARTS.read_text())["parts"]}
+
+
 def apps():
-    return {a["id"]: a for a in catalog()["apps"]}
+    return {a["id"]: a for a in catalog()["apps"]} | parts()
+
+
+def is_part(a):
+    return "need" in a
+
+
+def part_missing(a):
+    """a part's packages that are not here (have: a command that stands in for the package)"""
+    have = a.get("have") or {}
+    own = Path.home() / ".local/share/mephistoos/tools"   # the shell's own yt-dlp
+    left = [n for n in pkgs(a, "pacman")
+            if not (n in have and (shutil.which(have[n]) or os.access(own / have[n], os.X_OK)))]
+    return absent(left) if left else []
+
+
+def part_packages():
+    return {n for a in parts().values() for n in pkgs(a, "pacman")}
 
 
 def on_cachyos():
@@ -127,17 +155,46 @@ def pkgs(a, key):
     return v
 
 
+ABSENT = {}     # package -> is it missing; filled by ask_all for a listing, never during an install
+
+
+def absent(names):
+    """those of names that are not installed (something that provides one counts)"""
+    if all(n in ABSENT for n in names):
+        return [n for n in names if ABSENT[n]]
+    return run(["pacman", "-T", *names]).stdout.split() if shutil.which("pacman") else list(names)
+
+
+def ask_all(items):
+    """one question to pacman for a whole listing instead of one (65 ms) per app"""
+    names = {n for a in items for k in ("pacman", "aur", "extra") for n in pkgs(a, k)}
+    names |= {n for a in items for g in [a.get("github") or {}] for n in [g.get("package"), *g.get("packages", [])] if n}
+    gone = set(absent(sorted(names)))
+    ABSENT.update({n: n in gone for n in names})
+
+
 def pacman_installed(names):
     """every one of names is installed (none given: False)"""
-    return bool(names) and run(["pacman", "-T", *names]).returncode == 0
+    return bool(names) and not absent(names)
+
+
+@functools.lru_cache(maxsize=None)
+def repo_names():
+    """every package of the repositories, asked once: a pacman -Si each took ten seconds in all"""
+    return frozenset(run(["pacman", "-Slq"]).stdout.split()) if shutil.which("pacman") else frozenset()
 
 
 def pacman_has(name):
-    return bool(name) and bool(shutil.which("pacman")) and run(["pacman", "-Si", name]).returncode == 0
+    return bool(name) and name in repo_names()
+
+
+@functools.lru_cache(maxsize=None)
+def flatpak_apps():
+    return frozenset(run(["flatpak", "list", "--app", "--columns=application"]).stdout.split()) if shutil.which("flatpak") else frozenset()
 
 
 def flatpak_installed(app_id):
-    return bool(app_id) and bool(shutil.which("flatpak")) and run(["flatpak", "info", app_id]).returncode == 0
+    return bool(app_id) and app_id in flatpak_apps()
 
 
 def aur_helper():
@@ -156,6 +213,8 @@ def archive_bin(a):
 
 
 def installed(a):
+    if is_part(a):
+        return not part_missing(a)
     if archive_bin(a):
         # its own installer's copy counts too, and a package of it (strata-bin, once in the AUR)
         return archive_bin(a).is_file() or pacman_installed(a["github"].get("packages", [])[:1])
@@ -175,6 +234,8 @@ def resolve(a, repos_coming=False):
     """(installed, via); repos_coming: the author's repositories get added before installing"""
     if installed(a):
         return True, ""
+    if is_part(a):
+        return False, "pacman" if any(pacman_has(n) for n in part_missing(a)) or repos_coming else ""
     if a.get("script"):
         return False, "script"
     pac, aur, flat = pkgs(a, "pacman"), pkgs(a, "aur"), a.get("flatpak")
@@ -195,15 +256,17 @@ def resolve(a, repos_coming=False):
 def status():
     out = {}
     coming = arch_without_repos()
+    ask_all(apps().values())
     for i, a in apps().items():
         inst, via = resolve(a, coming)
-        out[i] = {"installed": inst, "via": via}
+        out[i] = {"installed": inst, "via": via} | ({"missing": part_missing(a)} if is_part(a) else {})
     print(json.dumps(out))
 
 
 def groups():
     cat = catalog()
     by = {a["id"]: a for a in cat["apps"]}
+    ask_all(by.values())
     out = []
     for g in cat["groups"]:
         row = {k: g[k] for k in ("id", "ru", "en", "default")}
@@ -261,9 +324,11 @@ def save_state(st):
 
 
 def remember(ids):
-    """the user picked ids (more may come later): every app of the catalog is seen now"""
+    """the user picked ids (more may come later): every app of the catalog is seen now, and every
+    package of the shell's own (the wizard showed them)"""
     st = load_state()
-    cat = apps()
+    cat = {a["id"]: a for a in catalog()["apps"]}
+    st["knownParts"] = sorted(set(st.get("knownParts", [])) | part_packages())
     st["apps"] = sorted(set(st.get("apps", [])) | {i for i in ids if i in cat})
     st["known"] = sorted(set(st.get("known", [])) | set(cat))
     save_state(st)
@@ -341,6 +406,7 @@ def pending(repo):
     st = load_state()
     cat = catalog()
     by = {a["id"]: a for a in cat["apps"]}
+    ask_all([*by.values(), *parts().values()])
     if "known" in st:
         picked, known = set(st.get("apps", [])), set(st["known"])
     else:  # a system from before the pick was kept: what it has of the catalog is its pick
@@ -355,16 +421,22 @@ def pending(repo):
     base = [p for p in base_packages(repo) if p not in seen]
     missing = run(["pacman", "-T", *base]).stdout.split() if base and shutil.which("pacman") else []
     new_pkgs = [p for p in missing if pacman_has(p)]
-    return {"apps": new_apps, "suggest": suggest, "packages": new_pkgs, "fish": fish_wanted(st)}
+    # a package the shell started to need since this system last looked (the optional ones: the wizard)
+    known_parts = set(st.get("knownParts", []))
+    new_parts = [i for i, a in parts().items() if a["need"] != "maybe"
+                 and any(n not in known_parts and pacman_has(n) for n in part_missing(a))]
+    return {"apps": new_apps, "suggest": suggest, "parts": new_parts, "packages": new_pkgs, "fish": fish_wanted(st)}
 
 
 def ack(repo, shown_apps=(), fish_shown=True):
     st = load_state()
     if fish_shown:
         st["fishAsked"] = True
+    cat = {a["id"]: a for a in catalog()["apps"]}
     if "known" not in st:
-        st["apps"] = sorted({i for i, a in apps().items() if installed(a)} | set(st.get("apps", [])))
-    st["known"] = sorted(set(st.get("known", [])) | set(apps()) | set(shown_apps))
+        st["apps"] = sorted({i for i, a in cat.items() if installed(a)} | set(st.get("apps", [])))
+    st["known"] = sorted(set(st.get("known", [])) | set(cat) | {i for i in shown_apps if i in cat})
+    st["knownParts"] = sorted(set(st.get("knownParts", [])) | part_packages())
     st["knownBase"] = sorted(set(st.get("knownBase", [])) | set(base_packages(repo)))
     save_state(st)
 
@@ -400,9 +472,9 @@ def choose(labels, ticked=None):
 def sync_events(repo, take=None):
     """sync for the shell's window: no picker (the window ticked: take), no terminal"""
     p = pending(repo)
-    offered = p["apps"] + p["suggest"]
+    offered = p["parts"] + p["apps"] + p["suggest"]
     if take is None:
-        take = p["apps"] + ["pkg:" + n for n in p["packages"]] + (["fish"] if p["fish"] else [])
+        take = p["parts"] + p["apps"] + ["pkg:" + n for n in p["packages"]] + (["fish"] if p["fish"] else [])
     extra = []
     if p["fish"] and "fish" in take:
         extra.append({"id": "fish", "ru": "fish вместо bash", "en": "fish instead of bash", "icon": "terminal",
@@ -423,7 +495,7 @@ def sync(repo, wait=True):
     cat = apps()
     labels, items = [], []
     unticked = set()
-    for i in p["apps"] + p["suggest"]:
+    for i in p["parts"] + p["apps"] + p["suggest"]:
         a = cat[i]
         if i in p["suggest"]:
             unticked.add(len(items))
@@ -657,6 +729,7 @@ def default_apps():
 def browsers():
     cat = catalog()
     by = {a["id"]: a for a in cat["apps"]}
+    ask_all([by[i] for i in cat.get("browsers", []) if i in by])
     coming = arch_without_repos()
     out, ids_of = [], {}
     for i in cat.get("browsers", []):
@@ -703,7 +776,7 @@ def claim_defaults(items):
 
 
 def set_browser(bid):
-    """the wizard's browser becomes the default one (Mod+B, links, xdg-settings) once it is there"""
+    """the wizard's browser becomes the default one (Mod+X, links, xdg-settings) once it is there"""
     if not bid:
         return True
     st = load_state()
@@ -770,8 +843,16 @@ def stop_root(helper):
 
 def install_one(a, via, aur_gone):
     """one app from its source; the truth is installed() afterwards"""
+    try:
+        _install_one(a, via, aur_gone)
+    finally:
+        flatpak_apps.cache_clear()
+
+
+def _install_one(a, via, aur_gone):
     if via == "pacman":
-        names = pkgs(a, "pacman")
+        # a part: only what is missing and there is (one unknown name would fail them all)
+        names = [n for n in part_missing(a) if pacman_has(n)] if is_part(a) else pkgs(a, "pacman")
         if a["id"] == "steam":
             names = [d for d in vulkan_drivers() if not pacman_installed([d])] + names
         names += [p for p in pkgs(a, "extra") if not pacman_installed([p]) and pacman_has(p)]
@@ -815,6 +896,7 @@ def install(ids, wait=True, browser="", events=False, extra=()):
     packages, fish) — [{id, ru, en, icon, run: () -> bool}]."""
     global EVENTS
     EVENTS = events
+    ABSENT.clear()
     cat = apps()
     remember(ids)
     coming = arch_without_repos()
@@ -853,10 +935,12 @@ def install(ids, wait=True, browser="", events=False, extra=()):
             say(t("подключаю репозитории автора (CachyOS и multilib), чтобы всё ставилось через pacman",
                   "adding the author's repositories (CachyOS's and multilib), so everything installs with pacman"))
             subprocess.run(root("bash", str(REPOS)))
+            repo_names.cache_clear()
         # the package lists and the system first: a plain -S on an old list fails halfway with 404s
         if extra or any(v in ("pacman", "aur", "github") for _, v in todo):
             ev("step", text=t("обновляю списки пакетов", "refreshing the package lists"))
             subprocess.run(root("pacman", "-Syu", "--noconfirm"))
+            repo_names.cache_clear()
         aur_gone = aur_missing([n for a, v in todo if v == "aur" for n in pkgs(a, "aur")])
         total = len(extra) + len(todo)
         for n, x in enumerate(extra):

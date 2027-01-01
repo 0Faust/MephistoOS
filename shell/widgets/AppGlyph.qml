@@ -11,7 +11,7 @@ Item {
     property int size: Theme.u * 9
     width: size
     height: size
-    readonly property string own: app && app.id && !app.plain ? Quickshell.shellDir + "/data/app-icons/" + app.id + ".png" : ""
+    readonly property string own: app && app.id && !app.plain && !app.id.startsWith("part-") ? Quickshell.shellDir + "/data/app-icons/" + app.id + ".png" : ""
     Image {
         id: ownIcon
         anchors.fill: parent

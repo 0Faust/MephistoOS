@@ -8,16 +8,18 @@ DRY_RUN=0
 SKIP_PACKAGES=0
 # The default keeps the current display manager: SDDM is only enabled with --enable-sddm.
 INSTALL_ARGS=(--keep-display-manager)
+# the same list as shell/data/shell-packages.json (base, starter and the ticked parts): this file is
+# also run alone through curl, so it carries its own copy; shell/tests/test_shell_packages.py compares
 PACKAGES=(git github-cli curl python python-pillow python-numpy python-evdev python-gobject python-cairo
-    quickshell qt6-imageformats qt6-multimedia qt6-webengine umbriel
-    xdg-desktop-portal xdg-desktop-portal-umbriel
-    xdg-desktop-portal-gtk pipewire wireplumber pipewire-pulse brightnessctl upower
-    power-profiles-daemon playerctl networkmanager bluez bluez-utils sddm foot
-    kitty nautilus firefox fastfetch grim slurp wl-clipboard wtype util-linux iproute2 procps-ng
-    wf-recorder ffmpeg tesseract tesseract-data-eng tesseract-data-rus qrencode zbar
-    flatpak polkit xdg-utils xdg-user-dirs
-    fontconfig noto-fonts noto-fonts-cjk noto-fonts-emoji ttf-dejavu gtk3 gtk4
-    gsettings-desktop-schemas libnotify)
+    quickshell qt6-imageformats qt6-multimedia qt6-webengine gtk3 gtk4 gtk-layer-shell
+    xdg-desktop-portal xdg-desktop-portal-umbriel xdg-desktop-portal-gtk pipewire wireplumber
+    pipewire-pulse brightnessctl upower power-profiles-daemon networkmanager bluez bluez-utils
+    fastfetch grim slurp wl-clipboard wtype util-linux iproute2 procps-ng wf-recorder ffmpeg
+    libvips tesseract tesseract-data-eng tesseract-data-rus qrencode zbar flatpak polkit
+    xdg-utils xdg-user-dirs fontconfig noto-fonts noto-fonts-cjk noto-fonts-emoji ttf-dejavu
+    gsettings-desktop-schemas libnotify umbriel sddm foot kitty nautilus firefox playerctl cava
+    yt-dlp translate-shell gpu-screen-recorder hunspell hunspell-en_us hunspell-ru smartmontools
+    pacman-contrib libsecret)
 
 usage() {
     cat <<'EOF'

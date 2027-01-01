@@ -94,6 +94,15 @@ Item {
         onTriggered: root.waited = true
     }
     readonly property var gh: wizard ? wizard.github : null
+    readonly property int leftToInstall: wizard && wizard.toInstall ? wizard.toInstall.length : 0
+    readonly property string browserName: {
+        const id = wizard && wizard.browser ? wizard.browser : "";
+        const b = (wizard && wizard.browserList || []).concat(wizard && wizard.catalog ? wizard.catalog.apps : []).find(x => x.id === id);
+        return b ? I18n.t(b.ru, b.en) : id || "—";
+    }
+    // what stands on the desktop: a picture, a live wallpaper or the Classic studio
+    readonly property string wallKind: Wallpapers.classicRoomActive ? "studio" : LiveEngine.isLive(wallPicked) ? "live" : "picture"
+    readonly property string wallKindName: wallKind === "studio" ? I18n.t("студия", "studio") : wallKind === "live" ? I18n.t("живые", "live") : I18n.t("картинка", "picture")
     readonly property string attention: {
         if (!shown)
             return "";
@@ -128,7 +137,7 @@ Item {
             // as tall as the question needs (the picture beside it at least this tall), never
             // past the screen: past that the question scrolls
             readonly property real needs: (root.wide ? 0 : art.height + Theme.u * 8) + page.implicitHeight + Theme.u * 12 + footer.height
-            height: Math.min(parent.height - Theme.u * 16, Math.max(root.wide ? Theme.u * 320 : 0, needs))
+            height: Math.min(parent.height - Theme.u * (root.wide ? 48 : 16), Math.max(root.wide ? Theme.u * 320 : 0, needs))
 
             // ---- MephistoOS Clickable Navigation Rail + Live Build Summary ----
             PxBox {
@@ -289,14 +298,14 @@ Item {
                             elide: Text.ElideRight
                             kind: "tiny"
                             dim: true
-                            text: I18n.t("Браузер: ", "Browser: ") + (root.wizard ? root.wizard.browser : "—")
+                            text: I18n.t("Обои: ", "Wallpaper: ") + root.wallKindName + "  ·  " + I18n.t("Браузер: ", "Browser: ") + root.browserName
                         }
                         PxText {
                             width: parent.width
                             elide: Text.ElideRight
                             kind: "tiny"
-                            color: root.wizard && root.wizard.appsToInstall.length > 0 ? Theme.accent : Theme.textDim
-                            text: !root.wizard || !root.wizard.appsChecked ? I18n.t("Пакеты: проверка…", "Packages: checking…") : root.wizard.appsToInstall.length > 0 ? I18n.t("К установке: ", "To install: ") + root.wizard.appsToInstall.length + I18n.t(" прог.", " apps") : I18n.t("Все выбранные пакеты стоят ✓", "All selected packages installed ✓")
+                            color: root.leftToInstall > 0 ? Theme.accent : Theme.textDim
+                            text: !root.wizard || !root.wizard.appsChecked ? I18n.t("Смотрю, что уже стоит…", "Checking what you have…") : root.leftToInstall > 0 ? I18n.t("К установке: ", "To install: ") + root.leftToInstall : I18n.t("Всё выбранное стоит ✓", "All you picked is installed ✓")
                         }
                     }
                 }
@@ -321,7 +330,8 @@ Item {
                     Item {
                         id: page
                         x: Theme.u * 5
-                        width: scroll.width - Theme.u * 10
+                        // (the bar takes its part of the width while it is there)
+                        width: scroll.flick.width - Theme.u * 10
                         // centred while it fits, from the top once it scrolls
                         y: Math.max(0, (scroll.height - implicitHeight) / 2)
                         implicitHeight: col.implicitHeight
@@ -446,7 +456,7 @@ Item {
                                     width: parent.width
                                     wrapMode: Text.Wrap
                                     kind: "big"
-                                    color: Theme.dark ? Theme.accent : Theme.edge
+                                    color: Theme.dark || Theme.smooth ? Theme.accent : Theme.edge
                                     text: root.shown ? root.shown.title : ""
                                 }
                             }
@@ -468,6 +478,8 @@ Item {
                                         "theme": themeStep,
                                         "input": inputStep,
                                         "workspace": workspaceStep,
+                                        "walls": wallsStep,
+                                        "parts": partsStep,
                                         "preset": presetStep,
                                         "apps": apps,
                                         "ready": modulesAndReadyStep,
@@ -547,7 +559,7 @@ Item {
                             readonly property var inst: root.wizard ? root.wizard.installState : null
                             enabled: !(inst && inst.running)
                             opacity: enabled ? 1 : 0.5
-                            text: root.shown && root.shown.nextText ? root.shown.nextText : root.shown && root.shown.id === "install" ? (inst && inst.done && (inst.failed.length || inst.auth) ? I18n.t("Пропустить", "Skip") : I18n.t("Начать работу", "Start using MephistoOS")) : root.shown && root.shown.id === "ready" && root.wizard && root.wizard.appsToInstall.length && !(inst && inst.active) ? I18n.t("Поставить программы", "Install the apps") : root.shownIndex >= root.count - 1 ? I18n.t("Начать работу", "Start using MephistoOS") : root.shown && root.shown.id === "github" && root.gh && !root.gh.settled ? I18n.t("Пропустить", "Skip") : I18n.t("Продолжить", "Continue")
+                            text: root.shown && root.shown.nextText ? root.shown.nextText : root.shown && root.shown.id === "install" ? (inst && inst.done && (inst.failed.length || inst.auth) ? I18n.t("Пропустить", "Skip") : I18n.t("Начать работу", "Start using MephistoOS")) : root.shown && root.shown.id === "ready" && root.leftToInstall > 0 && !(inst && inst.active) ? I18n.t("Поставить и начать", "Install and start") : root.shownIndex >= root.count - 1 ? I18n.t("Начать работу", "Start using MephistoOS") : root.shown && root.shown.id === "github" && root.gh && !root.gh.settled ? I18n.t("Пропустить", "Skip") : I18n.t("Продолжить", "Continue")
                             onClicked: root.wizard.next()
                         }
                     }
@@ -790,6 +802,7 @@ Item {
         property string label: ""
         property string hint: ""
         property bool checked: false
+        property int lines: 99          // the name's, the rest is cut
         default property alias picture: pic.data
         signal picked
         implicitHeight: pic.height + name.implicitHeight + about.implicitHeight + Theme.u * 16
@@ -832,6 +845,8 @@ Item {
             width: parent.width - Theme.u * 10
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.Wrap
+            maximumLineCount: choice.lines
+            elide: Text.ElideRight
             kind: "title"
             font.bold: choice.checked
             color: choice.checked ? Theme.accent : Theme.text
@@ -861,9 +876,10 @@ Item {
         }
     }
     // a row of cards as wide as the column, all the same height
-    component Choices: Row {
+    component Choices: Grid {
         id: row
         property int n: 2
+        columns: n
         readonly property int cardWidth: Math.floor((width - spacing * (n - 1)) / n)
         readonly property real cardHeight: {
             let h = 0;
@@ -877,102 +893,50 @@ Item {
 
     Component {
         id: hello
-        Choices {
-            n: 2
-            Repeater {
-                model: [["ru", "Русский", "интерфейс по-русски"], ["en", "English", "the interface in English"]]
-                Choice {
-                    required property var modelData
-                    width: parent.cardWidth
-                    label: modelData[1]
-                    hint: modelData[2]
-                    checked: Config.appearance.language === modelData[0]
-                    onPicked: Config.appearance.language = modelData[0]
-                    PxText {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        kind: "huge"
-                        text: modelData[0] === "ru" ? "Аа" : "Aa"
+        Column {
+            spacing: Theme.u * 6
+            Choices {
+                width: parent.width
+                n: 2
+                Repeater {
+                    model: [["ru", "Русский", "интерфейс по-русски"], ["en", "English", "the interface in English"]]
+                    Choice {
+                        required property var modelData
+                        width: parent.cardWidth
+                        label: modelData[1]
+                        hint: modelData[2]
+                        checked: Config.appearance.language === modelData[0]
+                        onPicked: Config.appearance.language = modelData[0]
+                        PxText {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            kind: "huge"
+                            text: modelData[0] === "ru" ? "Аа" : "Aa"
+                        }
                     }
                 }
+            }
+            // the system was looked over while the language was read
+            PxText {
+                readonly property bool known: !!root.wizard && root.wizard.appsChecked
+                readonly property int lacking: root.wizard ? root.wizard.partsLacking : 0
+                width: parent.width
+                wrapMode: Text.Wrap
+                horizontalAlignment: Text.AlignHCenter
+                color: lacking ? Theme.accent : Theme.textDim
+                text: !known ? I18n.t("Проверяю, всё ли есть для оболочки…", "Checking that the shell has all it needs…") : lacking ? I18n.t("Не всё, что нужно оболочке, стоит в системе. Чего нет и зачем оно, написано на шаге «Для оболочки»; поставить можно отсюда же.", "Some of what the shell uses is not installed. The step «For the shell» says what and why, and installs it.") : I18n.t("✓ Всё, что нужно оболочке, уже стоит", "✓ Everything the shell needs is installed")
             }
         }
     }
 
-    // All 5 MephistoOS themes with live preview on click
+    // the themes as Settings show them: a large shot, its words, a row of all
     Component {
         id: from
-        Grid {
-            id: themeGrid
-            width: parent.width
-            columns: 2
-            spacing: Theme.u * 4
-            readonly property int cardWidth: Math.floor((width - spacing) / 2)
-            Choice {
-                width: themeGrid.cardWidth
-                label: "Classic · 32-bit Studio"
-                hint: I18n.t("живая пиксельная комната, тёплый янтарь и hi-bit UI", "live pixel room, warm amber & hi-bit studio UI")
-                checked: !["relic", "mephisto", "serp", "mosaic"].includes(Config.settingsUi.skin)
-                onPicked: root.pickSkin("classic")
-                PxIcon {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    name: "window"
-                    pixel: Theme.u * 4
-                }
-            }
-            Choice {
-                width: themeGrid.cardWidth
-                label: "Serp · Liquid Glass"
-                hint: I18n.t("полупрозрачное стекло, плавное размытие и скругления", "translucent liquid glass, smooth blur & soft corners")
-                checked: Config.settingsUi.skin === "serp"
-                onPicked: root.pickSkin("serp")
-                PxIcon {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    name: "layers"
-                    pixel: Theme.u * 4
-                }
-            }
-            Choice {
-                width: themeGrid.cardWidth
-                label: "Mephisto · Obsidian"
-                hint: I18n.t("тёмный обсидиан, лавовые акценты и кованые рамки", "dark obsidian, lava accents & forged frames")
-                checked: Config.settingsUi.skin === "mephisto"
-                onPicked: root.pickSkin("mephisto")
-                PxIcon {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    name: "bolt"
-                    pixel: Theme.u * 4
-                }
-            }
-            Choice {
-                width: themeGrid.cardWidth
-                label: "Relic · Cathedral"
-                hint: I18n.t("античная графика, золотая палитра и чёткие линии", "antique graphics, cathedral gold & crisp lines")
-                checked: Config.settingsUi.skin === "relic"
-                onPicked: root.pickSkin("relic")
-                PxIcon {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    name: "sparkle"
-                    pixel: Theme.u * 4
-                }
-            }
-            Choice {
-                width: themeGrid.cardWidth
-                label: "Mosaic · Tiles"
-                hint: I18n.t("плитки, ровные поверхности и цвета из обоев", "tiles, flat surfaces and colours from the wallpaper")
-                checked: Config.settingsUi.skin === "mosaic"
-                onPicked: root.pickSkin("mosaic")
-                PxIcon {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    name: "grid"
-                    pixel: Theme.u * 4
-                }
+        SettingsSkinPicker {
+            onCurrentChanged: {
+                root.touched = true;
+                Config.setup.from = "";
             }
         }
-    }
-    function pickSkin(skin) {
-        Config.setup.from = "";
-        Config.settingsUi.skin = ["classic", "relic", "mephisto", "serp", "mosaic"].includes(skin) ? skin : "classic";
-        Config.settingsUi.skinChosen = true;
     }
     // a little picture of each system, drawn in pixels (no logos: shapes that recall them)
     component FromPic: Item {
@@ -1750,12 +1714,10 @@ Item {
     // ---- who are you: four templates, each ticks its apps on the next step ----
     Component {
         id: who
-        Grid {
+        Choices {
             id: whoGrid
             width: parent.width
-            columns: 2
-            spacing: Theme.u * 4
-            readonly property int cardWidth: Math.floor((width - spacing) / 2)
+            n: root.wide ? 5 : 2
             Repeater {
                 model: root.wizard ? root.wizard.catalog.personas : []
                 Choice {
@@ -1776,7 +1738,7 @@ Item {
         }
     }
     // ---- which browser: one card each (the catalog's, then the ones installed some other way);
-    // the picked one opens on Mod+B and links (scripts/apps-install.py browser) ----
+    // the picked one opens on Mod+X and links (scripts/apps-install.py browser) ----
     Component {
         id: browserStep
         Column {
@@ -2003,7 +1965,7 @@ Item {
                     model: [
                         ["eye", I18n.t("Приватность на стриме", "Privacy on stream"), "Mod+Shift+X", I18n.t("мессенджеры, пароли, браузер — чёрные в эфире, у тебя живые", "Messengers, passwords, browser go black on stream, stay live for you"), "privacy"],
                         ["camera", I18n.t("Скриншот и OCR", "Screenshot & OCR"), "Mod+Shift+S / Mod+Shift+O", I18n.t("умный скриншот области или мгновенное распознавание текста (rus+eng) в буфер", "Smart region screenshot or instant rus+eng OCR directly to clipboard"), "circle"],
-                        ["note", I18n.t("Переводчик и Заметки", "Translator & Notes"), "Mod+Shift+Y / Mod+Alt+N", I18n.t("мгновенный перевод EN↔RU выделенного текста и боковая Todo-шторка", "Instant EN↔RU translation of selection and quick Todo/Notes drawer"), ""],
+                        ["note", I18n.t("Переводчик и Заметки", "Translator & Notes"), "Mod+Shift+Y / Mod+Alt+N", I18n.t("мгновенный перевод EN↔RU выделенного текста и боковая Todo-шторка", "Instant EN↔RU translation of selection and quick Todo/Notes drawer"), "translate"],
                         ["play", I18n.t("Запись экрана и QR", "Recording & QR Scan"), "Mod+Shift+R / Mod+Alt+Q", I18n.t("запись выбранной области в Видео или скан QR-кода прямо с экрана", "Record screen region to Videos or scan a QR code directly from screen"), "record"]
                     ]
                     PxBox {
@@ -2029,7 +1991,7 @@ Item {
                                 PxText {
                                     anchors.verticalCenter: parent.verticalCenter
                                     font.bold: true
-                                    text: keyCard.modelData[1]
+                                    text: keyCard.modelData[1] + (keyCard.there ? "" : I18n.t(" — нужен пакет, шаг «Для оболочки»", " — needs a package, step «For the shell»"))
                                 }
                             }
                             PxText {
@@ -2191,7 +2153,7 @@ Item {
                 wrapMode: Text.Wrap
                 kind: "tiny"
                 dim: true
-                text: !root.wizard || !root.wizard.appsChecked ? I18n.t("проверяю, что уже стоит…", "checking what you have…") : root.wizard.appsToInstall.length ? I18n.t("к установке: ", "to install: ") + root.wizard.appsToInstall.length + I18n.t(" — поставятся прямо здесь после нажатия «Поставить программы».", " — will install right here after clicking “Install the apps”.") : I18n.t("все выбранные программы уже установлены ✓", "all selected apps are already installed ✓")
+                text: !root.wizard || !root.wizard.appsChecked ? I18n.t("проверяю, что уже стоит…", "checking what you have…") : root.wizard.appsToInstall.length ? I18n.t("к установке: ", "to install: ") + root.wizard.appsToInstall.length + I18n.t(" — поставятся на последнем шаге.", " — they go in at the last step.") : I18n.t("все выбранные программы уже установлены ✓", "all selected apps are already installed ✓")
             }
         }
     }
@@ -2202,7 +2164,9 @@ Item {
         readonly property var st: (root.wizard ? root.wizard.appStatus : {})[modelData.id] || {}
         readonly property bool have: !!st.installed
         readonly property bool none: root.wizard && root.wizard.appsChecked && !have && !st.via
-        readonly property bool on: (Config.setup.apps || []).includes(modelData.id)
+        // one of the shell's own (data/shell-packages.json); there already: nothing to tick
+        readonly property bool part: modelData.need !== undefined
+        readonly property bool on: part ? !have && root.wizard.partsPick.includes(modelData.id) : (Config.setup.apps || []).includes(modelData.id)
         readonly property bool main: !!root.wizard && root.wizard.browser === modelData.id
         width: parent ? Math.floor((parent.width - Theme.u * 3) / 2) : Theme.u * 112
         height: Theme.u * 22
@@ -2248,10 +2212,12 @@ Item {
             id: chipMouse
             anchors.fill: parent
             hoverEnabled: true
-            enabled: !chip.none
+            enabled: !chip.none && !(chip.part && chip.have)
             cursorShape: Qt.PointingHandCursor
             onClicked: {
                 root.touched = true;
+                if (chip.part)
+                    return root.wizard.togglePart(chip.modelData.id, !chip.on);
                 root.wizard.toggleApp(chip.modelData.id, !chip.on);
             }
         }
@@ -2345,7 +2311,7 @@ Item {
         Column {
             spacing: Theme.u * 4
             Repeater {
-                model: [[["Mod", "Space"], I18n.t("программы", "apps")], [["Mod", "S"], I18n.t("настройки", "Settings")], [["Mod", "Q"], I18n.t("закрыть окно", "close a window")], [["Mod", "←", "→"], I18n.t("листать ленту окон", "scroll the window ribbon")], [["Mod", "Shift", "Esc"], I18n.t("все сочетания клавиш", "every shortcut")]]
+                model: [[["Mod", "Space"], I18n.t("программы", "apps")], [["Mod", "S"], I18n.t("настройки", "Settings")], [["Mod", "Q"], I18n.t("закрыть окно", "close a window")], [["Mod", "Tab"], I18n.t("обзор всех окон", "all the windows at a glance")], [["Mod", "←", "→"], I18n.t("к соседнему окну", "to the next window")], [["Mod", "Ctrl", "W"], I18n.t("обои: свои, живые, из сети", "wallpapers: yours, live, online")], [["Mod", "V"], I18n.t("буфер обмена", "the clipboard")], [["Mod", "/"], I18n.t("все сочетания клавиш", "every shortcut")]]
                 Item {
                     id: keyRow
                     required property var modelData
@@ -2453,7 +2419,52 @@ Item {
                 kind: "tiny"
                 color: Theme.accent
                 topPadding: Theme.u * 4
-                text: I18n.t("2 · РАСКЛАДКИ КЛАВИАТУРЫ", "2 · KEYBOARD LAYOUTS")
+                text: I18n.t("2 · НОЧНОЙ СВЕТ", "2 · NIGHT LIGHT")
+            }
+            FeatureRow {
+                id: nightRow
+                width: parent.width
+                icon: "moon"
+                title: I18n.t("Тёплый экран по вечерам", "A warm screen in the evening")
+                about: I18n.t("Меньше синего света, глаза устают меньше. Включается и выключается сам, по часам.", "Less blue light, easier on the eyes. It comes and goes by the clock.")
+                readonly property var hours: (from, to, now) => {
+                    const l = [];
+                    for (let h = from; h <= to; h++)
+                        l.push(h);
+                    return (l.includes(now) ? l : l.concat([now])).map(h => ({
+                                "label": h + ":00",
+                                "value": h
+                            }));
+                }
+                Row {
+                    spacing: Theme.u * 3
+                    PxCombo {
+                        visible: Config.umbriel.autoNight
+                        model: nightRow.hours(17, 23, Config.umbriel.autoNightStart)
+                        currentValue: Config.umbriel.autoNightStart
+                        onActivated: v => Config.umbriel.autoNightStart = v
+                    }
+                    PxCombo {
+                        visible: Config.umbriel.autoNight
+                        model: nightRow.hours(5, 11, Config.umbriel.autoNightEnd)
+                        currentValue: Config.umbriel.autoNightEnd
+                        onActivated: v => Config.umbriel.autoNightEnd = v
+                    }
+                    PxToggle {
+                        anchors.verticalCenter: parent.verticalCenter
+                        checked: Config.umbriel.autoNight
+                        onToggled: c => {
+                            root.touched = true;
+                            Config.umbriel.autoNight = c;
+                        }
+                    }
+                }
+            }
+            PxText {
+                kind: "tiny"
+                color: Theme.accent
+                topPadding: Theme.u * 4
+                text: I18n.t("3 · РАСКЛАДКИ КЛАВИАТУРЫ", "3 · KEYBOARD LAYOUTS")
             }
             Loader {
                 width: parent.width
@@ -2463,7 +2474,7 @@ Item {
                 kind: "tiny"
                 color: Theme.accent
                 topPadding: Theme.u * 4
-                text: I18n.t("3 · МЫШЬ И ТАЧПАД", "3 · MOUSE & TOUCHPAD")
+                text: I18n.t("4 · МЫШЬ И ТАЧПАД", "4 · MOUSE & TOUCHPAD")
             }
             Loader {
                 width: parent.width
@@ -2490,19 +2501,7 @@ Item {
                 kind: "tiny"
                 color: Theme.accent
                 topPadding: Theme.u * 4
-                visible: Wallpapers.images.length > 0
-                text: I18n.t("2 · ОБОИ РАБОЧЕГО СТОЛА", "2 · DESKTOP WALLPAPER")
-            }
-            Loader {
-                visible: Wallpapers.images.length > 0
-                width: parent.width
-                sourceComponent: wallpaper
-            }
-            PxText {
-                kind: "tiny"
-                color: Theme.accent
-                topPadding: Theme.u * 4
-                text: I18n.t("3 · ВИДЖЕТЫ РАБОЧЕГО СТОЛА", "3 · DESKTOP WIDGETS")
+                text: I18n.t("2 · ВИДЖЕТЫ РАБОЧЕГО СТОЛА", "2 · DESKTOP WIDGETS")
             }
             Loader {
                 width: parent.width
@@ -2513,12 +2512,238 @@ Item {
                 color: Theme.accent
                 topPadding: Theme.u * 4
                 visible: FastfetchLogo.installed
-                text: I18n.t("4 · СТИЛЬ ТЕРМИНАЛА (FASTFETCH)", "4 · TERMINAL STYLE (FASTFETCH)")
+                text: I18n.t("3 · СТИЛЬ ТЕРМИНАЛА (FASTFETCH)", "3 · TERMINAL STYLE (FASTFETCH)")
             }
             Loader {
                 visible: FastfetchLogo.installed
                 width: parent.width
                 sourceComponent: fastfetch
+            }
+        }
+    }
+
+    // ---- the wallpaper: which kind, then the ones to pick from ----
+    Component {
+        id: wallsStep
+        Column {
+            id: wallsCol
+            width: parent.width
+            spacing: Theme.u * 4
+            property string kind: root.wallKind
+            readonly property var live: LiveEngine.library.filter(i => i.playable)
+            property string note: ""
+            Component.onCompleted: LiveEngine.refresh()
+            PxText {
+                kind: "tiny"
+                color: Theme.accent
+                text: I18n.t("1 · ЧТО НА РАБОЧЕМ СТОЛЕ", "1 · WHAT IS ON THE DESKTOP")
+            }
+            Choices {
+                width: parent.width
+                n: 3
+                Repeater {
+                    model: [["picture", I18n.t("Картинка", "A picture"), I18n.t("свои фото или с Wallhaven", "your own or from Wallhaven")], ["live", I18n.t("Живые обои", "A live wallpaper"), I18n.t("сцены Steam, видео, обои под музыку", "Steam scenes, videos, ones that follow music")], ["studio", I18n.t("Живая студия", "The live studio"), I18n.t("комната с окном, погодой и котом", "a room with a window, the weather and a cat")]]
+                    Choice {
+                        id: kindCard
+                        required property var modelData
+                        readonly property string what: modelData[0]
+                        readonly property bool foreign: what === "studio" && Skin.skinName !== "classic"
+                        width: parent.cardWidth
+                        enabled: !foreign
+                        opacity: foreign ? 0.45 : 1
+                        label: modelData[1]
+                        hint: foreign ? I18n.t("только в теме «Классика»", "in the Classic theme only") : modelData[2]
+                        checked: wallsCol.kind === what
+                        onPicked: {
+                            wallsCol.kind = what;
+                            if (what === "studio")
+                                Wallpapers.enableClassicRoom();
+                            else if (what === "picture")
+                                Config.wallpaper.classicRoom = false;
+                        }
+                        Image {
+                            width: parent.width
+                            height: Math.round(width * 9 / 16)
+                            source: {
+                                if (kindCard.what === "studio")
+                                    return "file://" + Wallpapers.classicRoomImage();
+                                if (kindCard.what === "live")
+                                    return "file://" + (root.wallKind === "live" ? root.wallPicked : Quickshell.shellDir + "/assets/live/music.jpg");
+                                const own = root.wallKind === "picture" ? root.wallPicked : root.wallChoices.length ? root.wallChoices[0].path : "";
+                                return own ? "file://" + Wallpapers.display(Wallpapers.pick(own, root.wallScreen)) : "";
+                            }
+                            sourceSize: Qt.size(640, 360)
+                            fillMode: Image.PreserveAspectCrop
+                            mipmap: true
+                            asynchronous: true
+                        }
+                    }
+                }
+            }
+            PxText {
+                kind: "tiny"
+                color: Theme.accent
+                topPadding: Theme.u * 4
+                visible: wallsCol.kind !== "studio"
+                text: wallsCol.kind === "live" ? I18n.t("2 · КАКИЕ ЖИВЫЕ", "2 · WHICH LIVE ONE") : I18n.t("2 · КАКАЯ КАРТИНКА", "2 · WHICH PICTURE")
+            }
+            Loader {
+                active: wallsCol.kind === "picture" && Wallpapers.images.length > 0
+                visible: active
+                width: parent.width
+                sourceComponent: wallpaper
+            }
+            Choices {
+                visible: wallsCol.kind === "live"
+                width: parent.width
+                n: 4
+                Repeater {
+                    model: wallsCol.kind === "live" && LiveEngine.engineFound ? wallsCol.live.slice(0, 8) : []
+                    Choice {
+                        id: liveCard
+                        required property var modelData
+                        width: parent.cardWidth
+                        lines: 1
+                        label: modelData.title
+                        hint: LiveEngine.preparing === modelData.source ? I18n.t("готовлю…", "getting it ready…") : modelData.type === "video" ? I18n.t("видео", "video") : modelData.type === "web" ? I18n.t("веб", "web") : modelData.type === "music" ? I18n.t("под музыку", "follows music") : I18n.t("сцена", "scene")
+                        checked: root.wallKind === "live" && !!modelData.still && Wallpapers.origin(root.wallPicked) === modelData.still
+                        onPicked: wallsCol.putLive(modelData.source)
+                        Image {
+                            width: parent.width
+                            height: Math.round(width * 9 / 16)
+                            source: liveCard.modelData.preview ? "file://" + liveCard.modelData.preview : ""
+                            sourceSize: Qt.size(320, 320)
+                            fillMode: Image.PreserveAspectCrop
+                            asynchronous: true
+                        }
+                    }
+                }
+            }
+            // the picker's own way (WallPicker.putLive), but it must not open under the wizard
+            function putLive(source) {
+                const f = LiveEngine.foreign;
+                if (!f || f.running || f.autostart) {
+                    note = I18n.t("Включена отдельная программа Frame Rust: живые обои поставь после мастера, там её предложат выключить.", "The separate Frame Rust app is on: put a live wallpaper up after the wizard, it will offer to switch the app off.");
+                    return;
+                }
+                note = "";
+                LiveEngine.prepare(source, root.wallScreen, (made, error) => {
+                    if (!made) {
+                        wallsCol.note = LiveEngine.errorText(error);
+                        return;
+                    }
+                    LiveEngine.retry();
+                    Config.wallpaper.enginePaused = false;
+                    Wallpapers.setEverywhere(made.still);
+                });
+            }
+            PxText {
+                visible: text !== ""
+                width: parent.width
+                wrapMode: Text.Wrap
+                dim: !wallsCol.note
+                color: wallsCol.note ? Theme.accent : Theme.textDim
+                text: {
+                    if (wallsCol.kind === "studio")
+                        return I18n.t("Время суток и погода за окном настоящие, монитор на столе показывает загрузку системы. Настроить: Настройки → Обои.", "The time of day and the weather outside are real, the monitor on the desk shows the system's load. To adjust it: Settings → Wallpaper.");
+                    if (wallsCol.kind === "picture")
+                        return Wallpapers.images.length ? "" : I18n.t("В папке обоев пока пусто. Отметь поиск ниже, и найдём.", "The wallpaper folder is empty. Tick the search below and let's find some.");
+                    if (wallsCol.note)
+                        return wallsCol.note;
+                    if (!LiveEngine.loaded)
+                        return I18n.t("Смотрю, что есть…", "Looking…");
+                    if (!LiveEngine.engineFound)
+                        return I18n.t("Живые обои рисует отдельная программа Frame Rust, а её в системе нет. Мастер её не ставит: поставь её сам, и живые обои появятся здесь и в окне обоев.", "Live wallpapers are drawn by a separate program, Frame Rust, and it is not installed. The wizard doesn't install it: once you do, live wallpapers show up here and in the wallpaper window.");
+                    return wallsCol.live.length > 8 ? I18n.t("Это первые восемь из ", "The first eight of ") + wallsCol.live.length + I18n.t(". Все остальные, плейлисты и смена по времени суток: Mod+Ctrl+W → «Живые».", ". The rest, playlists and changing by the time of day: Mod+Ctrl+W → «Live».") : "";
+                }
+            }
+            FeatureRow {
+                icon: "search"
+                title: I18n.t("Найти ещё в сети", "Find more online")
+                about: I18n.t("Картинки с Wallhaven, живые обои из Steam, MotionBGS и YouTube. Поиск откроется сразу после мастера; потом он всегда на Mod+Ctrl+W.", "Pictures from Wallhaven, live wallpapers from Steam, MotionBGS and YouTube. The search opens right after the wizard; later it is always on Mod+Ctrl+W.")
+                PxToggle {
+                    checked: !!root.wizard && root.wizard.wallsAfter
+                    onToggled: c => {
+                        root.touched = true;
+                        root.wizard.wallsAfter = c;
+                    }
+                }
+            }
+        }
+    }
+
+    // ---- what the shell itself needs (data/shell-packages.json): the base, the advised, the rest ----
+    Component {
+        id: partsStep
+        Column {
+            id: partsCol
+            width: parent.width
+            spacing: Theme.u * 4
+            readonly property var parts: root.wizard ? root.wizard.parts : []
+            readonly property bool known: !!root.wizard && root.wizard.appsChecked
+            readonly property var base: parts.find(p => p.need === "base") || null
+            readonly property var lacks: known && base ? (root.wizard.appStatus[base.id] || {}).missing || [] : []
+            PxBox {
+                visible: !!partsCol.base
+                width: parent.width
+                height: baseText.implicitHeight + Theme.u * 10
+                color: partsCol.lacks.length ? Theme.mix(Theme.face, Theme.accent, 0.25) : Theme.face
+                PxIcon {
+                    id: baseIcon
+                    x: Theme.u * 5
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: partsCol.known && !partsCol.lacks.length ? "check" : "window"
+                }
+                Column {
+                    id: baseText
+                    x: baseIcon.x + baseIcon.width + Theme.u * 5
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width - x - Theme.u * 5
+                    spacing: Theme.u
+                    PxText {
+                        width: parent.width
+                        wrapMode: Text.Wrap
+                        font.bold: true
+                        text: !partsCol.base ? "" : I18n.t(partsCol.base.ru, partsCol.base.en) + ": " + (!partsCol.known ? I18n.t("проверяю…", "checking…") : partsCol.lacks.length ? I18n.t("не хватает ", "missing ") + partsCol.lacks.length + I18n.t(" из ", " of ") + partsCol.base.pacman.length : I18n.t("всё на месте", "all there"))
+                    }
+                    PxText {
+                        width: parent.width
+                        wrapMode: Text.Wrap
+                        kind: "tiny"
+                        dim: true
+                        text: !partsCol.base ? "" : partsCol.lacks.length ? partsCol.lacks.join(", ") : I18n.t(partsCol.base.hintRu, partsCol.base.hintEn)
+                    }
+                }
+            }
+            Repeater {
+                model: [["yes", I18n.t("СОВЕТУЮ: БЕЗ НИХ ЧАСТЬ ОБОЛОЧКИ МОЛЧИТ", "ADVISED: WITHOUT THEM PARTS OF THE SHELL STAY SILENT")], ["maybe", I18n.t("ПО ЖЕЛАНИЮ: ЕСЛИ ЕСТЬ ТАКОЕ ЖЕЛЕЗО ИЛИ НУЖДА", "OPTIONAL: FOR THE HARDWARE OR THE NEED")]]
+                Column {
+                    id: partGroup
+                    required property var modelData
+                    width: partsCol.width
+                    spacing: Theme.u * 3
+                    PxText {
+                        kind: "tiny"
+                        color: Theme.accent
+                        topPadding: Theme.u * 3
+                        text: partGroup.modelData[1]
+                    }
+                    Flow {
+                        width: parent.width
+                        spacing: Theme.u * 3
+                        Repeater {
+                            model: partsCol.parts.filter(p => p.need === partGroup.modelData[0])
+                            AppChip {}
+                        }
+                    }
+                }
+            }
+            PxText {
+                width: parent.width
+                wrapMode: Text.Wrap
+                kind: "tiny"
+                dim: true
+                text: I18n.t("Если есть что ставить, перед этим обновится вся система: так пакеты не поссорятся друг с другом. Появится у оболочки что-то новое — она предложит сама после обновления.", "When there is something to install, the whole system is updated first, so packages don't clash. When the shell starts to need something new, it offers it by itself after an update.")
             }
         }
     }
@@ -2531,7 +2756,7 @@ Item {
             PxText {
                 kind: "tiny"
                 color: Theme.accent
-                text: I18n.t("1 · ПРОФИЛЬ ЗАДАЧ (АВТО-ПОДБОР ПАКЕТОВ)", "1 · WORKFLOW PRESET (AUTO-SELECT PACKAGES)")
+                text: I18n.t("1 · ЧЕМ ТЫ ЗАНИМАЕШЬСЯ", "1 · WHAT YOU DO")
             }
             Loader {
                 width: parent.width
@@ -2541,7 +2766,7 @@ Item {
                 kind: "tiny"
                 color: Theme.accent
                 topPadding: Theme.u * 4
-                text: I18n.t("2 · ОСНОВНОЙ БРАУЗЕР (MOD+B И ССЫЛКИ)", "2 · DEFAULT BROWSER (MOD+B & LINKS)")
+                text: I18n.t("2 · ОСНОВНОЙ БРАУЗЕР", "2 · DEFAULT BROWSER")
             }
             Loader {
                 width: parent.width

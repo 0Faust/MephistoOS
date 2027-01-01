@@ -511,6 +511,10 @@ Singleton {
             return mephistoFor(isDark);
         if (relic)
             return relicFor(isDark);
+        if (mosaic)
+            return MosaicColors.palette(hex(Qt.color(schemeFlavor.accent)), isDark);
+        if (serp)
+            return glassWall(isDark);
         const look = isDark || dayLookId === "scheme" ? null : dayLooks[dayLookId];
         if (look)
             return Object.assign({}, legacyFor(look.dark), look);

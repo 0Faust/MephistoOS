@@ -2,7 +2,7 @@
 """MephistoOS's little programs for the setup wizard's «Scripts» step (and Settings → Games):
 what is there, what runs, switching the services.
 
-  features.py status                 JSON {gameMode, mouse, voice, privacy, ocr, shot, record}:
+  features.py status                 JSON {gameMode, mouse, voice, privacy, ocr, circle, translate, shot, record}:
                                      {"installed", "enabled"} each; mouse also "devices" (the
                                      USB mice) and "uinput" (a virtual mouse may be made); voice
                                      also "model" (the Whisper model is there)
@@ -101,6 +101,8 @@ def status():
         # Circle to Search (scripts/circle.py): reading needs tesseract, translating needs trans
         "circle": {"installed": bool(shutil.which("tesseract") and shutil.which("grim")), "enabled": True,
                    "translate": bool(shutil.which("trans"))},
+        # the translator (scripts/mephisto-translate.py)
+        "translate": {"installed": bool(shutil.which("trans")), "enabled": True},
         # region screenshot (services/Capture.qml screenshotTool, mephisto-record-region.sh)
         "shot": {"installed": script("mephisto-screenshot-region.py") and bool(shutil.which("grim")), "enabled": True},
         # region recording: the script, its region selector, and a recorder it can use
