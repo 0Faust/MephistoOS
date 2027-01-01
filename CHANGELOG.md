@@ -19,7 +19,13 @@ All notable changes to MephistoOS are documented in this file.
 - **Qt6 CI QML syntax verification** (`qml-qt6` job in `.github/workflows/ci.yml`).
 - **English README** (`README.en.md`) with language switcher in `README.md`.
 
+### Changed
+- App Sleep (`windows.sleepUnseen`, Settings → Windows → Background activity) works on Umbriel and is off until turned on.
+- New installs: `Mod+E` opens the default file manager and `Mod+X` the default browser.
+
 ### Fixed
+- Settings → Updates: the update no longer stops at the installer's `sudo` or at the missing `niri`; the config is checked with `umbriel config validate`, and so is a restore. An install of v1.0.0 still has the old updater: run `git -C ~/MephistoOS pull` once.
+- Screen rotation, window widths from the menus, bug reports, telemetry, the SDDM main screen and the log archive use Umbriel instead of niri.
 - The adapter no longer stops updating the shell when the window list grows past 64 KiB, and a change made while a slow client is served is sent too.
 - Screen time counts quiet hours and sub-second switches, and skips suspend.
 - Blur noise and saturation are saved to `[appearance.blur]` instead of the `[[layer_rule]]` after it.

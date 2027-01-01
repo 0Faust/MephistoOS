@@ -130,9 +130,11 @@ find "$BASE" -mindepth 1 -maxdepth 1 -type d -printf '%T@ %p\n' 2>/dev/null | so
 say 'Gathering the logs…' 'Собираю журналы…'
 c() { local f="$DIR/context/$1"; shift; timeout 20 "$@" >"$f" 2>&1 || true; }
 c system-journal.txt journalctl -b -p warning -n 300 --no-pager
+# shellcheck disable=SC2016  # expanded by the inner sh
 c shell-log.txt sh -c 'tail -n 300 "${MEPHISTO_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/mephistoos}/shell.log" 2>/dev/null || journalctl --user -u mephistoos.service -b -n 300 --no-pager'
 c pacman-log.txt tail -n 200 /var/log/pacman.log
 c games.json python3 "$HERE/game-doctor.py" scan
+# shellcheck disable=SC2016  # expanded by the inner sh
 c hardware.txt sh -c 'uname -srm; grep -h PRETTY_NAME /etc/os-release; echo; lspci -nnk 2>/dev/null | grep -A3 -E "VGA|3D|Display"; echo;
   command -v nvidia-smi >/dev/null && nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv; echo;
   findmnt -no SOURCE,FSTYPE /; df -h / "$HOME"; free -h'

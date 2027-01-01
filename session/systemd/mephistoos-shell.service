@@ -1,8 +1,12 @@
+# Optional, for a session that mephistoos-session.sh does not start (it supervises both itself).
+# Another checkout than ~/MephistoOS: change the path in ExecStart.
 [Unit]
 Description=MephistoOS Quickshell Desktop Shell
 PartOf=graphical-session.target
 After=graphical-session.target mephistoos-adapter.service
 Wants=mephistoos-adapter.service
+StartLimitIntervalSec=30
+StartLimitBurst=5
 
 [Service]
 Type=simple
@@ -13,8 +17,6 @@ Environment=QSG_RENDER_LOOP=threaded
 ExecStart=/usr/bin/qs -p %h/MephistoOS/shell
 Restart=on-failure
 RestartSec=1
-StartLimitIntervalSec=30
-StartLimitBurst=5
 
 [Install]
 WantedBy=graphical-session.target

@@ -23,7 +23,7 @@ natural_scroll = true
 "Mod+Return" = { action = "spawn foot", repeat = false }
 "Mod+KP_Enter" = { action = "spawn foot", repeat = false }
 "Mod+T" = { action = "spawn kitty --single-instance", repeat = false }
-"Mod+E" = { action = "spawn gtk-launch io.github.lgse.Strata", repeat = false }
+"Mod+E" = { action = 'spawn xdg-open "$HOME"', repeat = false }
 "Mod+Z" = { action = "spawn gtk-launch firefox", repeat = false }
 "Mod+A" = { action = "spawn gtk-launch steam", repeat = false }
 
@@ -202,7 +202,7 @@ natural_scroll = true
 "Mod+Alt+F9" = { action = "effect-screen-cycle screen_fx", repeat = false }
 
 # ─── MephistoOS: мои хоткеи (Настройки → Горячие клавиши) ───
-"Mod+X" = { action = "spawn gtk-launch helium", repeat = false }
+"Mod+X" = { action = 'spawn gtk-launch "$(xdg-settings get default-web-browser)"', repeat = false }
 "Mod+Alt+A" = { action = "spawn qs -p \"$MEPHISTO_SHELL\" ipc call mephistoos streamer view", repeat = false }
 
 [colors]
