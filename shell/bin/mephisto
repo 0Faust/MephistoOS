@@ -136,7 +136,6 @@ restart_shell() {
     mkdir -p "$MEPHISTO_CONFIG_DIR/plugins"
     # the removed story's saves, once, before the new shell writes its files without them
     python3 "$REPO/shell/scripts/story-archive.py" once >/dev/null 2>&1 || true
-    python3 "$REPO/shell/scripts/settings-move.py" || true
     python3 "$SHELL_DIR/scripts/plugin-copies.py" retire || true
 
     # Refresh MEPHISTO_PRIVATE_APPS from current privacy.json.
@@ -152,16 +151,28 @@ restart_shell() {
     export MEPHISTO_PRIVATE_APPS
 
     # Stop only the MephistoOS Quickshell instance and its Circle overlay child (never touch Umbriel or user windows).
-    qs -p "$SHELL_DIR" kill >/dev/null 2>&1 || true
     local pid cmdline
+    local -a ours=()
     for pid in $(pgrep -x qs 2>/dev/null || true); do
         mapfile -d '' -t cmdline < "/proc/$pid/cmdline" 2>/dev/null || continue
         if [[ "${cmdline[0]:-}" == "qs" && "${cmdline[1]:-}" == "-p" && "${cmdline[2]:-}" == "$SHELL_DIR" ]]; then
-            kill "$pid" 2>/dev/null || true
+            ours+=("$pid")
         fi
+    done
+    qs -p "$SHELL_DIR" kill >/dev/null 2>&1 || true
+    for pid in "${ours[@]}"; do
+        kill "$pid" 2>/dev/null || true
     done
     pkill -f "^$RUNTIME_DIR/mephistoos/circle-root" 2>/dev/null || true
     sleep 0.25
+    # once the old shell is gone it can't write the settings back in their old places
+    for pid in "${ours[@]}"; do
+        for _ in $(seq 1 40); do
+            kill -0 "$pid" 2>/dev/null || break
+            sleep 0.05
+        done
+    done
+    python3 "$REPO/shell/scripts/settings-move.py" || true
 
     # On hybrid iGPU + NVIDIA systems where Umbriel composites on Mesa iGPU, pin Quickshell
     # to Mesa EGL + threaded OpenGL render loop for zero-copy same-GPU frames (no PCIe stall).
