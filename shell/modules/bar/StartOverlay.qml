@@ -25,12 +25,7 @@ Variants {
         required property var modelData
         readonly property string screenName: modelData.name
         readonly property bool open: Shell.startScreen === screenName
-        // while the demon rules Start goes to hell (Y2K → Angel or demon → Start in hell):
-        // "skin" — your look in a hell version (re-inked, shaders/hell_ink.frag, the circle's rim),
-        // "hell" — hell's own menu (StartHell), "" — untouched
-        readonly property bool hellish: Angel.demon && Config.y2k.hellStart === "hell"
-        readonly property bool hellSkin: Angel.demon && Config.y2k.hellStart === "skin"
-        readonly property string style: hellish ? "hell" : Serp.on ? "serp" : Theme.mosaic && ["classic", "win11"].includes(StartPrefs.current) ? "mosaic" : StartPrefs.current
+        readonly property string style: Serp.on ? "serp" : Theme.mosaic && ["classic", "win11"].includes(StartPrefs.current) ? "mosaic" : StartPrefs.current
         readonly property bool full: style === "fullscreen" || style === "xmb"
         readonly property bool spot: style === "spotlight" || style === "serp"
         property bool shown: false
@@ -268,7 +263,7 @@ Variants {
                         "hell": hellComp
                     })[win.style] || classicComp
                 // hell's version of whatever look this is
-                layer.enabled: win.hellSkin && win.shown
+                layer.enabled: false
                 layer.effect: ShaderEffect {
                     fragmentShader: Qt.resolvedUrl("../../shaders/hell_ink.frag.qsb")
                     property real keep: 0.3
@@ -302,16 +297,6 @@ Variants {
             id: appMenu
             parentWindow: win
             kind: "panel"
-        }
-        // hell's version: the circle's rim on the menu's edges (still; HellAmbient may stir it)
-        HellEdge {
-            visible: win.hellSkin && win.shown && !!body.item && !win.full
-            x: body.x
-            y: body.y + lane.y
-            width: body.width * body.scale
-            height: body.height * body.scale
-            opacity: body.opacity
-            seed: 5
         }
         Component {
             id: classicComp

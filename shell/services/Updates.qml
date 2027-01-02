@@ -461,9 +461,7 @@ Singleton {
                 AppsSync.check();
                 // the installer ships default binds / cursor: put the user's choices back
                 WorkspaceAnim.reapply();
-                if (Cursors.hellOn)
-                    Cursors.put(Cursors.hellTheme, Config.cursor.size);
-                else if (Cursors.pick)
+                if (Cursors.pick)
                     Cursors.put(Cursors.heavenTheme, Config.cursor.size);
                 // also after a "nothing new" run while an earlier update still waits
                 if (root.needsRestart)

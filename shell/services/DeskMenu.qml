@@ -36,14 +36,12 @@ Singleton {
     // heaven's own: feathers of two wings under a halo, the strings of a harp on a cloud
     readonly property var heavenly: ["wings", "harp"]
     // the pentagram is hell's own: in heaven only once the portal is open (Angel.hellAllowed)
-    readonly property string chosen: !styles.includes(Config.desktop.menuStyle) || (Config.desktop.menuStyle === "pentagram" && !Angel.hellAllowed) ? "list" : Config.desktop.menuStyle
+    readonly property string chosen: !styles.includes(Config.desktop.menuStyle) || (Config.desktop.menuStyle === "pentagram") ? "list" : Config.desktop.menuStyle
     // in hell (Y2K → Hell → "Right-click menu"): "circle" is the circle's own (story/circles.json
     // → dress: the pentagram before any circle, then one of the circles' looks), or one look always
     readonly property string hellPick: Config.y2k.hellMenu === "circle" ? HellLook.dressMenu : Config.y2k.hellMenu
     readonly property bool hellPickOk: !heavenly.includes(hellPick) && (styles.includes(hellPick) || HellLook.dressMenuIds.includes(hellPick))
-    // heaven's own looks stay in heaven: "as usual" with one of them chosen gets the circle's own
-    readonly property bool hellish: Angel.demon && (hellPickOk || heavenly.includes(chosen))
-    readonly property string style: !hellish ? chosen : hellPickOk ? hellPick : HellLook.dressMenu
+    readonly property string style: chosen
     // everything but the list is a full-screen popup (RadialMenu)
     readonly property bool overlay: style !== "list"
     readonly property string overlayLook: style

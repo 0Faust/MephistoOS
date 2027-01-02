@@ -109,10 +109,7 @@ Singleton {
             return;
         Config.stream.castHinted = true;
         const text = I18n.t("Пст… в OBS можно взять меня с края экрана на стрим: «Источник → Захват экрана (PipeWire)» → окно «%1». Сяду в уголок кадра ♡", "Psst… OBS can take me from the edge of your screen onto the stream: “Source → Screen Capture (PipeWire)” → the window “%1”. I'll sit in the corner of the frame ♡").arg(Niri.castTitle);
-        if (Angel.present && !Angel.demon)
-            Angel.say(text, [], 14000);
-        else
-            Quickshell.execDetached(["notify-send", "-a", "MephistoOS", "-i", "camera-web", I18n.t("OBS и ангел", "OBS and the angel"), text]);
+        Quickshell.execDetached(["notify-send", "-a", "MephistoOS", "-i", "camera-web", I18n.t("OBS и ангел", "OBS and the angel"), text]);
     }
 
     // Settings → Streaming → OBS: connect again (a new port, OBS just started)

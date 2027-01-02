@@ -14,7 +14,7 @@ Flow {
         {
             "value": "theme",
             "label": I18n.t("как тема", "theme"),
-            "color": Angel.demon ? Theme.hellAccent : Theme.mix(Theme.accent, "#ffffff", 0.35)
+            "color": Theme.mix(Theme.accent, "#ffffff", 0.35)
         },
         {
             "value": "pixora",

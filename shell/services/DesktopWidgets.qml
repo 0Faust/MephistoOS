@@ -180,13 +180,6 @@ Singleton {
         interval: 70
         onTriggered: root.advance()
     }
-
-    // ---- heaven ⇄ hell: the widgets burn over (DesktopWidgetHost draws it) ----
-    // While the demon rules (and Y2K → Widgets in hell is on) the widgets live in
-    // hell. A swap holds them until the glass breaks (Angel.holdWidgets); then they
-    // burn over in burnMs — the old look goes, Theme.realm flips at the middle and
-    // the new one shows. At start-up they are simply where they belong.
-    readonly property bool hellWanted: Config.ready && Angel.demon && Config.y2k.hellWidgets
     property real burn: 1                    // 0 → 1 through a burn-over; 1 = settled
     property string burnTo: ""               // "hell" | "heaven" while burning
     readonly property bool burning: burnTo !== ""
@@ -207,14 +200,13 @@ Singleton {
     Connections {
         target: Angel
         function onHoldWidgetsChanged() {
-            if (!Angel.holdWidgets)
-                Qt.callLater(root.settleRealm);
+            Qt.callLater(root.settleRealm);
         }
     }
     function settleRealm() {
-        if (!Config.ready || Angel.holdWidgets)
+        if (!Config.ready)
             return;
-        const want = hellWanted ? "hell" : "heaven";
+        const want = "heaven";
         if (!_realmSet) {
             _realmSet = true;
             Theme.realm = want;
@@ -223,7 +215,7 @@ Singleton {
         if (want === (burning ? burnTo : "heaven"))
             return;
         // the quiet switch (Angel.instant, C1): straight over, no burn
-        if (Angel.instant || Motion.still) {
+        if (Motion.still) {
             burnAnim.stop();
             burnTo = "";
             burn = 1;
@@ -474,7 +466,7 @@ Singleton {
             }))
     // the demon's widgets (the Wheel of Hell) don't exist in heaven: not offered, not shown
     // (they stay in the settings and come back with her)
-    readonly property var types: builtin.filter(t => !t.hell || Angel.hellShown).concat(pluginTypes)
+    readonly property var types: builtin.filter(t => !t.hell).concat(pluginTypes)
     // saved entries whose type is not available (a plugin is switched off or not installed):
     // keep them out of the desktop, but show them in Settings so they can be managed or removed
     readonly property var rawWidgets: Config.desktop.widgets || []

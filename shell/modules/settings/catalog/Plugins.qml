@@ -433,19 +433,6 @@ CatPage {
                                             Shell.settingsGo(page, "studio");
                                         }
                                     }
-                                    // its desktop widget only knows heaven: Studio draws its hell (offered while the demon rules)
-                                    PxButton {
-                                        visible: Angel.hellShown && Config.developer.enabled && PluginStudio.needsHell(card.modelData)
-                                        compact: true
-                                        icon: "fire"
-                                        text: I18n.t("Адская версия", "Hell version")
-                                        enabled: !PluginStudio.busy
-                                        onClicked: {
-                                            PluginStudio.hellRequest = card.modelData.id;
-                                            PluginStudio.editRequest = card.modelData.id;
-                                            Shell.settingsGo(page, "studio");
-                                        }
-                                    }
                                 }
                             }
                         }

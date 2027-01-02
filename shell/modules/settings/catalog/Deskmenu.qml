@@ -344,7 +344,7 @@ CatPage {
         icon: "palette"
         CatCustom {
             label: I18n.t("Стиль", "Style")
-            hint: DeskMenu.hellish ? I18n.t("сейчас правит демоница — её «", "the demon rules now — her “") + DeskMenu.styleLabel(DeskMenu.style) + I18n.t("» («Ангелочек» → «Игра»)", "” (Angel → The game)") : ({
+            hint: ({
                     "list": I18n.t("как все меню: ряд значков сверху, короткий список под ним", "like every menu: a row of icons on top, a short list under it"),
                     "wings": I18n.t("райское: под нимбом раскрываются крылья, пункты — перья; ←/→ — на другое крыло, ↑/↓ — вдоль крыла", "heaven's own: wings unfold under a halo, the entries are feathers; ←/→ to the other wing, ↑/↓ along one"),
                     "harp": I18n.t("райское: арфа на облаке, пункты — струны; наведи — струна звенит, проведи поперёк — глиссандо", "heaven's own: a harp on a cloud, the entries are strings; hover plucks one, a sweep across is a glissando"),
@@ -357,7 +357,7 @@ CatPage {
                     Repeater {
                         // the pentagram is hell's own: offered only while the demon rules
                         // (or while it is the one in use — the portal lets it stay in heaven)
-                        model: DeskMenu.styles.filter(s => s !== "pentagram" || Angel.hellShown || DeskMenu.chosen === s)
+                        model: DeskMenu.styles.filter(s => s !== "pentagram" || DeskMenu.chosen === s)
                         PxButton {
                             id: styleCard
                             required property string modelData

@@ -36,7 +36,7 @@ Singleton {
         } : null;
     }
     readonly property var shown: {
-        if (!live || Wallpapers.hellOn)
+        if (!live)
             return null;
         const f = sceneOn(Niri.focusedOutput);
         if (f)

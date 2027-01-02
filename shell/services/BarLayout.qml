@@ -20,9 +20,6 @@ Singleton {
     readonly property bool vertical: edge === "left" || edge === "right"
     readonly property string side: vertical ? edge : ""
     readonly property bool bottom: edge === "bottom"
-    // while the demon rules the looks have hell versions of their own (Y2K → Bar in hell):
-    // the content re-inked (shaders/hell_ink.frag), the frame each style's own — not the dock
-    readonly property bool hell: Config.ready && Angel.demon && Config.y2k.hellBar
     readonly property var defaults: ({
             "left": ["start", "workspaces", "tasks"],
             "center": ["runner", "lyrics"],

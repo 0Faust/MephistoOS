@@ -197,12 +197,10 @@ Singleton {
         m[pic] = hex;
         wallAccents = m;
         _savePrefs();
-        if (!Wallpapers.hellOn) {
-            if (Config.appearance.customAccent !== hex)
-                Config.appearance.customAccent = hex;
-            if (Config.appearance.flavor !== "wallpaper")
-                Config.appearance.flavor = "wallpaper";
-        }
+        if (Config.appearance.customAccent !== hex)
+            Config.appearance.customAccent = hex;
+        if (Config.appearance.flavor !== "wallpaper")
+            Config.appearance.flavor = "wallpaper";
     }
     function clearWallAccent(path) {
         const pic = SceneMaker.pictureOf(Wallpapers.origin(path));
@@ -421,7 +419,7 @@ Singleton {
         else
             Wallpapers.setForWorkspace(screenName, wsIdx, path);
         const savedAccent = accentOf(path);
-        if (savedAccent && !Wallpapers.hellOn && Config.appearance.customAccent !== savedAccent)
+        if (savedAccent && Config.appearance.customAccent !== savedAccent)
             Config.appearance.customAccent = savedAccent;
         Wallpapers.commitFromPreview(screens);
         Wallpapers.setPreview([], "");

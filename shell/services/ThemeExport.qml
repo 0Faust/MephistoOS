@@ -88,7 +88,7 @@ Singleton {
     // title bars, so the open tab (the bar's colour) stands out from the dark ones
     readonly property color browserBarAuto: Theme.mix(Theme.faceAlt, Theme.accent, Theme.dark ? 0.30 : 0.16)
     function decorPalette() {
-        const hell = Angel.demon;
+        const hell = false;
         const h = c => Theme.hex(c);
         // the browsers' bar (Settings → Windows → Title bars): a colour of its own in heaven, its
         // text light or dark by how bright it is; hell keeps obsidian and blood
@@ -117,14 +117,6 @@ Singleton {
             "decorDanger": h(hell ? Theme.hellBlood : Theme.danger)
         };
     }
-
-    // the terminals (kitty, foot, Alacritty: templates with "terminal": true) while the demon
-    // rules (Y2K → Terminal in hell): `term` overrides their colours with the circle's
-    // (HellLook via Theme.hell*): its dark, its bone text, its one accent; the 16 colours keep
-    // their hues (red still means an error) but dulled into the ash. `kittyExtra` lays a
-    // scorched background behind kitty (scripts/terminal-hell.py paints it, writes the realm
-    // for the fish greeting). No cursor trail and no blinking: in hell things keep still.
-    readonly property bool terminalHell: Angel.demon && Config.y2k.hellTerminal
     function h(c) {
         return Theme.hex(c);
     }
@@ -134,13 +126,12 @@ Singleton {
     }
     function terminalPalette() {
         const bgImage = Config.home + "/.local/share/mephistoos/terminal/hell.png";
-        if (!terminalHell)
-            return {
-                "termRealm": "heaven",
-                "term": ({}),
-                "hellLines": [],
-                "kittyExtra": "# heaven: kitty's own defaults\ncursor_trail 0\ncursor_blink_interval -1\nbackground_image none\nbackground_tint 0.0"
-            };
+        return {
+            "termRealm": "heaven",
+            "term": ({}),
+            "hellLines": [],
+            "kittyExtra": "# heaven: kitty's own defaults\ncursor_trail 0\ncursor_blink_interval -1\nbackground_image none\nbackground_tint 0.0"
+        };
         return {
             "termRealm": "hell",
             "term": {
@@ -218,34 +209,11 @@ Singleton {
             }
         };
     }
-
-    // GTK and Qt apps (templates with "apps": true, scripts/qt-theme.py) while the demon
-    // rules (Y2K → Apps in hell): the whole app in the circle's colours, not only its title bar
-    readonly property bool appsHell: Angel.demon && Config.y2k.hellApps
     function appsPalette() {
         return {
-            "appsRealm": appsHell ? "hell" : "heaven",
+            "appsRealm": "heaven",
             "qtStyle": Config.appearance.qtStyle ? "1" : "",
-            "apps": !appsHell ? ({}) : {
-                "mode": "dark",
-                "bg": h(Theme.hellFace),
-                "bgAlt": h(Theme.hellFaceAlt),
-                "fg": h(Theme.hellText),
-                "textDim": h(Theme.hellTextDim),
-                "accent": h(Theme.hellAccent),
-                "accent2": h(Theme.hellFlame),
-                "accent3": h(Theme.hellGold),
-                "selectText": h(Theme.hellText),
-                "danger": h(Theme.hellAccent),
-                "ok": ash("#6f8f3a", 0.35),
-                "face": h(Theme.hellFace),
-                "faceAlt": h(Theme.hellFaceAlt),
-                "sunken": h(Theme.hellSunken),
-                "hi": h(Theme.hellHi),
-                "lo": h(Theme.hellLo),
-                "edge": h(Theme.hellEdge),
-                "select": h(Theme.mix(Theme.hellRim, Theme.hellBlood, 0.5))
-            }
+            "apps": ({})
         };
     }
 
@@ -267,7 +235,7 @@ Singleton {
                 "folderTint": "pixora"
             };
         const fixed = folderColors[mode];
-        const accent = Angel.demon ? Theme.hellAccent : Theme.accent;
+        const accent = Theme.accent;
         return {
             "folderTint": mode,
             "folderFill": fixed ? fixed[0] : h(Theme.mix(accent, "#ffffff", 0.35)),
@@ -287,10 +255,9 @@ Singleton {
     // the circle's whole palette while the demon rules (scripts/steam-theme.py): the apps that
     // follow the realm on their own, whatever Y2K → Apps in hell says
     function hellPalette() {
-        if (!Angel.demon)
-            return {
-                "hell": ({})
-            };
+        return {
+            "hell": ({})
+        };
         return {
             "hell": {
                 "circle": HellLook.circle,

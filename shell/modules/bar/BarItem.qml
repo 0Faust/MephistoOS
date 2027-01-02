@@ -27,7 +27,7 @@ Loader {
     // as the bar's, square for an icon alone, its icon in the middle — one step for all of them.
     // The hearts, the lyrics, the runner and the player aren't buttons, and "show desktop" is the
     // bar's end strip: they keep their own sizes.
-    readonly property bool gridded: !hellBar && !["workspaces", "lyrics", "runner", "media", "showdesk"].includes(wid)
+    readonly property bool gridded: !["workspaces", "lyrics", "runner", "media", "showdesk"].includes(wid)
     // the run this widget is in (BarSection): its cell and gap. One step for the whole row: an
     // icon takes one cell; a wider widget (the cat, the charge rack) only its own width, never
     // a second cell's worth of air around it
@@ -38,9 +38,9 @@ Loader {
         if (item && item.vertical !== undefined)
             item.vertical = Qt.binding(() => root.vertical);
         if (item && item.hpad !== undefined)
-            item.hpad = Qt.binding(() => root.dense ? Theme.u * 2 : Theme.mosaic && !root.hellBar ? Theme.u * 4 : -1);
+            item.hpad = Qt.binding(() => root.dense ? Theme.u * 2 : Theme.mosaic ? Theme.u * 4 : -1);
         if (item && item.barInk !== undefined)
-            item.barInk = Qt.binding(() => root.hellBar);
+            item.barInk = Qt.binding(() => false);
         if (item && item.contentLift !== undefined)
             item.contentLift = Qt.binding(() => root.lift);
         if (item && item.barGrid !== undefined)
@@ -61,10 +61,10 @@ Loader {
     Layout.minimumWidth: !vertical && wid === "tasks" ? Theme.u * 16 : !vertical && gridded && !!section ? section.cell : vertical && gridded && !!bar ? bar.itemHeight : -1
     // upright: the keys as wide as the bar's cell, one under another
     Layout.maximumWidth: _maxWidth
-    Layout.preferredWidth: vertical ? (gridded && wid !== "tasks" && !!bar ? bar.itemHeight : -1) : wid === "tasks" ? (centered && item ? Math.max(Theme.u * 16, item.naturalWidth) : fillTasks ? Theme.u * 16 : Theme.u * 120) : hellBar && iconOnly ? bar.itemHeight : gridded && iconOnly && !!section ? section.cell : -1
+    Layout.preferredWidth: vertical ? (gridded && wid !== "tasks" && !!bar ? bar.itemHeight : -1) : wid === "tasks" ? (centered && item ? Math.max(Theme.u * 16, item.naturalWidth) : fillTasks ? Theme.u * 16 : Theme.u * 120) : gridded && iconOnly && !!section ? section.cell : -1
     Layout.minimumHeight: vertical && wid === "tasks" ? Theme.u * 16 : vertical && gridded && !!section ? section.cell : -1
     // the hell bar: every widget as tall as the bar's cell, so the state plates are one height
-    Layout.preferredHeight: vertical ? (wid === "tasks" ? ((fillTasks && Config.bar.tasksWidth !== "compact") || !item ? Theme.u * 16 : Math.max(Theme.u * 16, item.naturalHeight)) : -1) : tall || hellBar || gridded ? bar.itemHeight : -1
+    Layout.preferredHeight: vertical ? (wid === "tasks" ? ((fillTasks && Config.bar.tasksWidth !== "compact") || !item ? Theme.u * 16 : Math.max(Theme.u * 16, item.naturalHeight)) : -1) : tall || gridded ? bar.itemHeight : -1
     Layout.alignment: vertical ? Qt.AlignHCenter : Qt.AlignVCenter
     // Never bind a parent's visibility to its child's effective visibility:
     // once hidden during a track change, both can otherwise stay hidden.
@@ -143,15 +143,9 @@ Loader {
     // themselves (PxButton does, barInk): the pointer on it → hellBarHover, open or on (the
     // widget's `barOpen`) → hellBarActive; as tall as the cell
     readonly property bool itemOpen: !!item && item.barOpen === true
-    Rectangle {
-        z: -1
-        anchors.fill: parent
-        visible: root.hellBar && !!root.item && root.item.barInk === undefined && (cellHover.hovered || root.itemOpen)
-        color: root.itemOpen ? Theme.hellBarActive : Theme.hellBarHover
-    }
     HoverHandler {
         id: cellHover
-        enabled: root.hellBar
+        enabled: false
     }
 
     // RetroUI's bubble over an icon the pointer rests on:
@@ -159,7 +153,7 @@ Loader {
     // unread count, the volume…). A plugin only when it gives a barTip (some draw their own).
     // Gone when its panel opens or a button goes down.
     readonly property string tipText: {
-        if (!item || !(bar && bar.pixelBar) || hellBar || vertical)
+        if (!item || !(bar && bar.pixelBar) || vertical)
             return "";
         if (item.barTip !== undefined)
             return String(item.barTip || "");
@@ -446,13 +440,13 @@ Loader {
                 readonly property var p: Plugins.byId(root.wid.slice(7))
                 // the hell bar: a plugin with `hellBar` draws it itself; any other goes through the
                 // tint, so its sprite keeps its shape and its darks don't sink into the plate
-                readonly property bool own: !!item && item.hellBar !== undefined
+                readonly property bool own: !!item && false !== undefined
                 readonly property bool barOpen: !!item && item.barOpen === true
-                layer.enabled: root.hellBar && !!item && !own
+                layer.enabled: false
                 layer.effect: HellBarTint {}
                 onLoaded: {
                     if (own)
-                        item.hellBar = Qt.binding(() => root.hellBar);
+                        item.hellBar = Qt.binding(() => false);
                     if (item.contentLift !== undefined)
                         item.contentLift = Qt.binding(() => root.lift);
                 }

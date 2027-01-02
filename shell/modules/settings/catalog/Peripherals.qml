@@ -485,7 +485,7 @@ CatPage {
             onToggled: v => Config.peripherals.fullAlert = v
         }
         CatToggle {
-            label: Angel.demon ? I18n.t("Демоница замечает", "The demon notices") : I18n.t("Ангел замечает", "The angel notices")
+            label: I18n.t("Ангел замечает", "The angel notices")
             hint: I18n.t("говорит, какое устройство садится; молчит в играх и на стриме", "Says which device is running low; quiet in games and on stream")
             checked: Config.peripherals.angel
             onToggled: v => Config.peripherals.angel = v

@@ -36,10 +36,7 @@ Item {
         return (BarLayout.vertical ? Theme.u * 36 : Math.max(Theme.barHeight, Theme.fit(22) + Theme.u * 4)) + gap;
     }
     function angelAt(c) {
-        if (!Angel.shown || Angel.screenName !== screenName || !c.startsWith("bottom"))
-            return false;
-        const left = Angel.streamer && Config.stream.streamerSide === "left";
-        return c.endsWith("left") === left;
+        return false;
     }
     function rectAt(c) {
         const w = mark.width, h = mark.height;

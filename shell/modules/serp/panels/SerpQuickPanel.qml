@@ -99,7 +99,7 @@ Item {
                         }
                         SText {
                             width: parent.width
-                            text: Power.hasBattery ? Power.statusText : Angel.demon ? I18n.t("MephistoOS · ад правит", "MephistoOS · hell reigns") : "MephistoOS · Serpantinum"
+                            text: Power.hasBattery ? Power.statusText : "MephistoOS · Serpantinum"
                             size: Serp.px(11)
                             dim: true
                         }

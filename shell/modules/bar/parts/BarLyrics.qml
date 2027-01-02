@@ -23,7 +23,6 @@ Item {
     readonly property bool active: Config.lyrics.enabled && Lyrics.visibleToggle && Lyrics.hasLyrics && onThisScreen
     readonly property string line: Lyrics.current !== "" ? Lyrics.current : "♪ ~ ♪"
     readonly property real chrome: note.width + Theme.u * 6
-    readonly property bool hell: Angel.demon && Config.y2k.hellLyrics
     // the hell bar (BarItem): the circle's text colours even when the lyrics keep their own font
     property bool barInk: false
     readonly property string fontFamily: Theme.fontBody

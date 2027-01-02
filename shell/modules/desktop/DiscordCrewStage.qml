@@ -50,10 +50,9 @@ Item {
     property string lastChannel: ""
     // where they may walk: the angel keeps her corner
     property string screenName: ""
-    readonly property bool angelHere: Angel.shown && Angel.screenName === screenName
-    readonly property bool angelLeft: Angel.streamer && Config.stream.streamerSide === "left"
-    readonly property real minX: width * (angelHere && angelLeft ? 0.25 : 0.04)
-    readonly property real maxX: width * (angelHere && !angelLeft ? 0.75 : 0.96) - u * 18
+    readonly property bool angelLeft: false
+    readonly property real minX: width * 0.04
+    readonly property real maxX: width * 0.96 - u * 18
 
     // the call's people, kept by id: a speaking flag changing must not send anyone back to the start
     ListModel {

@@ -43,7 +43,7 @@ Singleton {
         ? Wallpapers.classicRoomImage()
         : Wallpapers.origin(Wallpapers.resolve(screenName, workspace ? workspace.idx : 1))
     // never in hell: there the colours are the circle's (Theme.generated), whatever the picture
-    readonly property bool auto: Config.ready && Config.appearance.flavor === "wallpaper" && Config.appearance.autoWallpaperColors && !Wallpapers.hellOn
+    readonly property bool auto: Config.ready && Config.appearance.flavor === "wallpaper" && Config.appearance.autoWallpaperColors
     readonly property bool macAuto: false
     onMacAutoChanged: if (macAuto)
         autoTimer.restart()
@@ -302,7 +302,7 @@ Singleton {
     // heaven's accent only: hell's picture recolours nothing (hell wears its circle's colours)
     function apply(accent, switchFlavor, accent2, wall) {
         const tones = (wall || []).join(",");
-        if (!Wallpapers.hellOn && Config.appearance.wallTones !== tones) {
+        if (Config.appearance.wallTones !== tones) {
             Theme.glassFlows = true;
             flow.restart();
             Config.appearance.wallTones = tones;
@@ -312,10 +312,10 @@ Singleton {
             Config.mac.wallpaperAccent = accent;
         if (macAuto && !auto && !switchFlavor)
             return;
-        if (!Wallpapers.hellOn && Config.appearance.customAccent !== accent)
+        if (Config.appearance.customAccent !== accent)
             Config.appearance.customAccent = accent;
         const next2 = accent2 || "";
-        if (!Wallpapers.hellOn && Config.appearance.customAccent2 !== next2)
+        if (Config.appearance.customAccent2 !== next2)
             Config.appearance.customAccent2 = next2;
         if (switchFlavor)
             Config.appearance.flavor = "wallpaper";

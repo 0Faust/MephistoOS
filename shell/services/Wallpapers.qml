@@ -118,7 +118,6 @@ Singleton {
         });
         Config.wallpaper.perWall = all;
     }
-    readonly property bool hellOn: Angel.demon
     readonly property var hellWall: Story.player.hellWall || null
     // desk 0 became desk 1 (Niri.deskZeroTaken): a desk's own wallpaper goes along with it, as its
     // name does (services/WorkspaceAnim)
@@ -139,7 +138,7 @@ Singleton {
     // what the screens show: hell's once it is painted (until then the last picture stays)
     readonly property bool desktop10: false
     readonly property var heavenWall: desktop10 ? Config.desktop10Wall : Config.wallpaper
-    readonly property var shown: hellOn && hellWall ? hellWall : heavenWall
+    readonly property var shown: heavenWall
     readonly property string desktop10Default: releasesDir + "/03-principality/wall-1-night.png"
     readonly property int fillMode: !desktop10 ? Image.PreserveAspectCrop
         : Config.desktop10Wall.fit === "contain" ? Image.PreserveAspectFit
@@ -169,7 +168,7 @@ Singleton {
             onStreamFinished: root.desktop10Missing = text.split("\0").filter(Boolean)
         }
     }
-    readonly property var list: hellOn ? hellImages : images
+    readonly property var list: images
     readonly property string hellPack: Config.home + "/Pictures/Hell"
     readonly property string hellCache: Config.home + "/.local/share/mephistoos/hell-pack"
     readonly property string hellDrawn: Config.home + "/.local/share/mephistoos/hell"
@@ -207,7 +206,7 @@ Singleton {
         const t = transitions[index];
         return t && t.ms ? t.ms : Config.wallpaper.duration;
     }
-    readonly property string dir: hellOn ? hellPack : Config.expand(Config.wallpaper.dir)
+    readonly property string dir: Config.expand(Config.wallpaper.dir)
     readonly property string heavenDir: Config.expand(Config.wallpaper.dir)
 
     // wallpapers that change by themselves (services/LiveShow): before whatever was picked, heaven's only
@@ -238,7 +237,7 @@ Singleton {
     }
     // the Classic skin's live scene (widgets/ClassicStudio) is up, and a still of it for whoever needs
     // a picture: the lock screen, the palette, the previews. The other skins have pictures only
-    readonly property bool classicRoomActive: Config.ready && Config.wallpaper.classicRoom && !showWall && !hellOn && !Config.mephistoSkin && !Config.relicSkin && !Config.serpSkin && !Config.mosaicSkin
+    readonly property bool classicRoomActive: Config.ready && Config.wallpaper.classicRoom && !showWall && !Config.mephistoSkin && !Config.relicSkin && !Config.serpSkin && !Config.mosaicSkin
     function classicRoomImage() {
         const dir = Quickshell.shellDir + "/assets/classic/studio_still_";
         // (the curtains don't count: a new picture is a new palette, and the whole shell would be
@@ -294,7 +293,7 @@ Singleton {
     // shows — the desktop, the lock, the login screen, the alive wallpaper (the theme's colours
     // still come from the picture itself: services/PaletteGenerator). Pixel art, and a GIF that
     // moves, stay as they are. Heaven's only: hell's paintings are the circle's.
-    readonly property bool pixelOn: Config.wallpaper.pixel && !hellOn && !desktop10
+    readonly property bool pixelOn: Config.wallpaper.pixel && !desktop10
     property var pixeled: ({})         // key (path, screen, the numbers) -> the script's JSON
     property var pixelOrigin: ({})     // a copy -> the picture it was made from
     property string pixelBusy: ""      // the picture being redrawn now
@@ -441,7 +440,7 @@ Singleton {
     readonly property var heavenSets: _group(images, meta)
     readonly property var hellSets: _group(hellImages, meta)
     // the wallpapers to offer: one entry per wallpaper (every file when variants are off)
-    readonly property var heads: variantsOn ? (hellOn ? hellSets : heavenSets).heads : list
+    readonly property var heads: variantsOn ? heavenSets.heads : list
     function _group(paths, m) {
         const byKey = {}, heads = [], members = {}, copies = [], here = new Set(paths);
         for (const p of paths) {
@@ -637,7 +636,7 @@ Singleton {
     }
     function _offerRelease() {
         const r = latestRelease;
-        if (!r || r.number <= Config.wallpaper.releaseSeen || hellOn || Shell.setupLocked || Shell.dev || Quickshell.env("MEPHISTO_TEST") === "1")
+        if (!r || r.number <= Config.wallpaper.releaseSeen || Shell.setupLocked || Shell.dev || Quickshell.env("MEPHISTO_TEST") === "1")
             return;
         Config.wallpaper.releaseSeen = r.number;
         // nothing picked yet: the newest release's picture is already on the screens
@@ -715,16 +714,12 @@ Singleton {
         Story.player.hellWall = w;
     }
     function setForOutput(output, path) {
-        if (hellOn)
-            return _hellEdit(w => path ? w.outputs[output] = path : delete w.outputs[output]);
         picked();
         if (path && classicRoomActive)
             Config.wallpaper.classicRoom = false;
         Config.setIn(heavenWall, "outputs", output, checkPick(path));
     }
     function setForWorkspace(output, idx, path) {
-        if (hellOn)
-            return _hellEdit(w => path ? w.workspaces[key(output, idx)] = path : delete w.workspaces[key(output, idx)]);
         picked();
         if (path && classicRoomActive)
             Config.wallpaper.classicRoom = false;
@@ -754,12 +749,6 @@ Singleton {
             setForOutput(output, to);
     }
     function setEverywhere(path) {
-        if (hellOn)
-            return _hellEdit(w => {
-                w.fallback = path;
-                w.outputs = {};
-                w.workspaces = {};
-            });
         picked();
         if (path && classicRoomActive)
             Config.wallpaper.classicRoom = false;

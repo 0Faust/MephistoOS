@@ -168,8 +168,7 @@ Singleton {
             Shell.lock();
             break;
         case "angel":
-            if (Angel.shown && !Angel.transition)
-                Angel.say(Angel.line(Angel.demon ? Lines.demon.hello : [Lines.angel.hello, ["♡ ♡ ♡", "♡ ♡ ♡"], ["Щекотно! ♡", "That tickles! ♡"]], "gesture"), null, 3000);
+            
             break;
         }
     }

@@ -33,7 +33,7 @@ Singleton {
     // the live ones on the screens now: output -> still (none in hell, in the Classic room, without motion)
     readonly property var showing: {
         const m = {};
-        if (!mode || Wallpapers.hellOn || Wallpapers.classicRoomActive || Motion.still)
+        if (!mode || Wallpapers.classicRoomActive || Motion.still)
             return m;
         for (const s of Quickshell.screens) {
             const ws = Niri.activeWorkspace(s.name);

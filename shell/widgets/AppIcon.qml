@@ -14,7 +14,7 @@ Item {
     // on the hell bar: the circle's sprite ramp instead (HellBarTint), so no app icon turns
     // into a blot or sinks into the plate
     property bool hellBar: false
-    layer.enabled: hellBar
+    layer.enabled: false
     layer.effect: HellBarTint {}
 
     // the window's pid, when known: services/AppLookup finds a flatpak or a launched .desktop by it
@@ -22,7 +22,7 @@ Item {
     // (services/AppLookup: the one resolver, kept per app — the entries may come after the icon
     // at a restart: it looks again once they're in)
     readonly property string resolved: AppLookup.icon(appId, pid, iconName)
-    readonly property bool classicDefaultArt: root.resolved === "" && root.size >= 24 && !root.hellBar && !Theme.mephisto && !Theme.relic && !Theme.zine && !Theme.mosaic && !Serp.on && Theme.dark
+    readonly property bool classicDefaultArt: root.resolved === "" && root.size >= 24 && !Theme.mephisto && !Theme.relic && !Theme.zine && !Theme.mosaic && !Serp.on && Theme.dark
 
     implicitWidth: size
     implicitHeight: size
@@ -32,7 +32,7 @@ Item {
         visible: root.resolved !== ""
         source: root.resolved
         size: root.size
-        mode: root.hellBar ? "off" : root.tint
+        mode: root.tint
     }
     Image {
         anchors.centerIn: parent

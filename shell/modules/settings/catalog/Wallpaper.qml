@@ -12,8 +12,6 @@ CatPage {
     id: page
     heading: I18n.t("Обои", "Wallpaper")
     subtitle: I18n.t("Картинку выбирают в выборщике (Win+Ctrl+W), здесь — как обои живут: папка, переходы, сцены.", "The picture is picked in the picker (Win+Ctrl+W); here is how wallpapers live: the folder, transitions, scenes.")
-    // heaven ⇄ hell: another set of pictures (the folder settings are heaven's)
-    readonly property bool hell: Wallpapers.hellOn
     property string output: Shell.focusedScreen ? Shell.focusedScreen.name : ""
     property int wsIdx: {
         const w = Niri.activeWorkspace(output);
@@ -23,39 +21,6 @@ CatPage {
     CatCustom {
         wide: true
         CatBox {
-            // in hell: hell's own wallpaper, heaven's waits untouched (C2)
-            PxBox {
-                visible: Angel.demon
-                width: parent.width
-                height: hellNote.implicitHeight + Theme.u * 8
-                color: Theme.mix(Theme.toneFor("face", parent), Theme.danger, 0.18)
-                Row {
-                    x: Theme.u * 4
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width - Theme.u * 8
-                    spacing: Theme.u * 3
-                    PxIcon {
-                        name: "fire"
-                        pixel: Theme.u * 2
-                        anchors.verticalCenter: parent.verticalCenter
-                    }
-                    PxText {
-                        id: hellNote
-                        width: parent.width - Theme.u * 20 - (Wallpapers.hellPackHere ? 0 : Theme.u * 40)
-                        wrapMode: Text.Wrap
-                        text: (I18n.t("Это обои Ада: здесь только адские картины, обои Рая не меняются и вернутся с ангелом. Выбранная картина держится до следующего круга.", "These are hell's wallpapers: only hell's pictures here; heaven's stay as they are and come back with the angel. A picked one stays until the next circle.") + (Wallpapers.hellPackHere ? "" : " " + I18n.t("Адский набор картин не скачан — пока только нарисованные.", "Hell's painting pack isn't downloaded — only the drawn hells for now.")))
-                    }
-                    PxButton {
-                        visible: !Wallpapers.hellPackHere
-                        compact: true
-                        icon: "download"
-                        enabled: !Wallpapers.fetching
-                        text: Wallpapers.fetching ? I18n.t("Скачиваю…", "Downloading…") : I18n.t("Скачать", "Download")
-                        anchors.verticalCenter: parent.verticalCenter
-                        onClicked: Wallpapers.fetchHell()
-                    }
-                }
-            }
         }
     }
     // the Classic skin's live scene (widgets/ClassicStudio)

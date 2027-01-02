@@ -36,14 +36,14 @@ Singleton {
     property double since: 0
 
     function bestOf(name) {
-        return Story.ready && Story.runner && Story.runner.best ? Story.runner.best[name] || 0 : 0;
+        return Story.runner && Story.runner.best ? Story.runner.best[name] || 0 : 0;
     }
     // a game over (Runner): the score, kept as the command's record if higher
     function scored(points) {
         if (!job || points <= 0)
             return false;
         best = Math.max(best, points);
-        if (points <= bestOf(job.name) || !Story.ready)
+        if (points <= bestOf(job.name))
             return false;
         const b = Object.assign({}, Story.runner.best || {});
         b[job.name] = points;
@@ -79,8 +79,7 @@ Singleton {
             "record": record
         };
         finishOff.restart();
-        if (Story.ready)
-            Story.runner.runs = (Story.runner.runs || 0) + 1;
+        Story.runner.runs = (Story.runner.runs || 0) + 1;
     }
     onJobsChanged: {
         const cur = job;

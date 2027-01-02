@@ -39,7 +39,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: !Usage.ok ? "—" : root.limitMode === "week" ? Usage.weekLeft + "%" : root.limitMode === "both" ? Usage.fiveLeft + "·" + Usage.weekLeft : Usage.fiveLeft + "%"
             readonly property real remaining: root.limitMode === "week" ? Usage.weekLeft : Math.min(Usage.fiveLeft, Usage.weekLeft)
-            color: root.mac ? (Usage.ok && remaining < 20 ? Skin.danger : Skin.ink(root.screenName)) : root.hellBar ? (remaining < 20 ? Theme.hellAccent : Theme.hellText) : Usage.colorFor(remaining, Theme)
+            color: root.mac ? (Usage.ok && remaining < 20 ? Skin.danger : Skin.ink(root.screenName)) : Usage.colorFor(remaining, Theme)
         }
     }
     MouseArea {

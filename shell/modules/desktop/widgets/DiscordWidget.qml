@@ -21,9 +21,9 @@ Item {
     property bool face: true
     // the button to connect takes a click; a call only shows
     readonly property bool passive: DiscordVoice.state !== "auth"
-    readonly property color ink: hellish ? Theme.hellText : Theme.text
-    readonly property color inkDim: hellish ? Theme.hellTextDim : Theme.textDim
-    readonly property color ring: hellish ? Theme.hellAccent : Theme.accent
+    readonly property color ink: Theme.text
+    readonly property color inkDim: Theme.textDim
+    readonly property color ring: Theme.accent
     readonly property int faceSize: Theme.u * (size === "s" ? 16 : 14)
     readonly property int limit: size === "s" ? 6 : size === "l" ? 10 : 6
     readonly property var shown: DiscordVoice.users.slice(0, limit)

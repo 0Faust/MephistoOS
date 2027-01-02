@@ -405,7 +405,7 @@ CatPage {
         icon: "star"
         CatCustom {
             label: I18n.t("Главный экран", "Main screen")
-            hint: Angel.hellShown ? I18n.t("здесь виджеты, ангел и её эффекты, заставка, пароль на замке. «Авто» — самый широкий экран", "The widgets, the angel and her effects, the idle screen and the lock's password live here. Auto: the widest screen") : I18n.t("здесь виджеты, ангел, заставка, пароль на замке. «Авто» — самый широкий экран", "The widgets, the angel, the idle screen and the lock's password live here. Auto: the widest screen")
+            hint: I18n.t("здесь виджеты, ангел, заставка, пароль на замке. «Авто» — самый широкий экран", "The widgets, the angel, the idle screen and the lock's password live here. Auto: the widest screen")
             CatBox {
                 Flow {
                     width: parent.width

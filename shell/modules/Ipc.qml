@@ -212,9 +212,9 @@ IpcHandler {
         else if (mode !== "status" && mode !== "")
             return "on | off | toggle | drop | test | view | screen | obs | status";
         return JSON.stringify({
-            "enabled": StreamAngel.enabled,
-            "shown": StreamAngel.shown,
-            "preview": StreamAngel.preview,
+            "enabled": false,
+            "shown": false,
+            "preview": false,
             "obs": StreamAngel.obsUp ? (StreamAngel.obsLive ? "live" : "up") : "down",
             "mic": StreamAngel.using,
             "level": StreamAngel.level,
@@ -259,12 +259,11 @@ IpcHandler {
                 return JSON.stringify(Story.vars);
             }
         case "outcome":
-            return Story.inHell ? (Story.outcome(a[1] || "stars") ? "ok" : "no") : "not in hell";
+            return "not in hell";
         case "try":
             return Story.attempt(true);
         case "ambient":
-            if (!Story.inHell)
-                return "not in hell";
+            return "not in hell";
             HellAmbient.now();
             return "ok";
         }
@@ -289,12 +288,12 @@ IpcHandler {
         const arg = String(line).trim().slice(cmd.length).trim();
         const debug = Shell.dev || Owner.enabled;
         if (cmd === "angel")
-            return Angel.ownerAngel() ? "ok" : !Owner.enabled ? "owner only" : Angel.demon ? "not now" : "she is an angel already";
+            return Angel.ownerAngel() ? "ok" : !Owner.enabled ? "owner only" : "she is an angel already";
         if (cmd === "summon")
             return Angel.summon();
         // heaven ↔ hell at once, once the angel has come back three times (or for the owner)
         if (cmd === "portal")
-            return Angel.portal() ? "ok" : Angel.transition ? "busy" : "closed: " + Angel.returns + "/" + Angel.returnsNeeded + " returns";
+            return Angel.portal() ? "ok" : "closed: " + Angel.returns + "/" + Angel.returnsNeeded + " returns";
         if (cmd === "tip")
             Angel.tip();
         else if (cmd === "joke")
@@ -338,15 +337,15 @@ IpcHandler {
             return "summon | portal | tip | joke | hint | ask <text> | plea | talk | gift | stay | menu [main|ask] | status" + (Owner.enabled ? " | angel" : "");
         return JSON.stringify({
             "character": Story.player.character,
-            "shown": Angel.shown,
-            "screen": Angel.screenName,
-            "transition": Angel.transition,
+            "shown": false,
+            "screen": "",
+            "transition": "",
             "realm": "heaven" + (DesktopWidgets.burning ? " → " + DesktopWidgets.burnTo : ""),
             "cursor": Cursors.active,
             "circle": Story.circle,
-            "returns": Angel.returns + "/" + Angel.returnsNeeded + (Angel.portalOpen ? " (portal open)" : ""),
+            "returns": Angel.returns + "/" + Angel.returnsNeeded + "",
             "pranks": (Story.player.pranks || []).map(p => p.id + (p.undone ? " (undone)" : "")),
-            "text": Angel.talking ? Angel.text : ""
+            "text": ""
         });
     }
     // dev only: run a shell command the way the shell starts apps (Shell.sh)

@@ -14,7 +14,7 @@ import qs.widgets
 PanelWindow {
     id: win
 
-    readonly property bool wanted: Config.ready && Config.setup.complete && !Config.settingsUi.lookAsked && !Quickshell.env("MEPHISTO_TEST") && Quickshell.env("MEPHISTO_SETTINGS_OLD") !== "1" && !(Angel.demon && HellLook.settingsPick !== "")
+    readonly property bool wanted: Config.ready && Config.setup.complete && !Config.settingsUi.lookAsked && !Quickshell.env("MEPHISTO_TEST") && Quickshell.env("MEPHISTO_SETTINGS_OLD") !== "1"
     property bool later: false
     screen: Shell.focusedScreen
     visible: wanted && Shell.settingsOpen && !later && !StreamMode.active && !Shell.setupLocked && !Shell.locked

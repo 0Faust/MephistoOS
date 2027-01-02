@@ -21,7 +21,6 @@ Item {
     readonly property string pace: cpu < walkAt ? "idle" : cpu < runAt ? "walk" : "run"
     readonly property int frameMs: pace === "walk" ? 380 - (cpu - walkAt) / Math.max(1, runAt - walkAt) * 200 : 160 - (cpu - runAt) / Math.max(1, 100 - runAt) * 105
     readonly property color fur: plugin && plugin.get("colorMode", "theme") === "custom" ? plugin.get("color", "#e8a24c") : Theme.accent4
-    readonly property bool hell: Angel.demon
     readonly property bool mephistoCat: Theme.mephisto
     readonly property bool popupMode: pixel >= Theme.u * 3
     readonly property real ps: Theme.artScaleV5(Screen.devicePixelRatio)

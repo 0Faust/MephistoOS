@@ -139,9 +139,6 @@ Singleton {
         // the window keeps clear of the bar by itself: the places are measured inside it
         const bar = Theme.barHeight, e = BarLayout.edge;
         const t = e === "top" ? bar : 0, b = e === "bottom" ? bar : 0, l = e === "left" ? bar : 0, r = e === "right" ? bar : 0;
-        // the angel in her corner (her sprite up to half the screen high)
-        if (Angel.present && Angel.screenName === name)
-            busy.push(Angel.streamer && Config.stream.streamerSide === "left" ? [0, H * 0.45, u * 190, H * 0.55] : [W - u * 190, H * 0.45, u * 190, H * 0.55]);
         const faces = DesktopWidgets.faces;
         for (const w of DesktopWidgets.widgets) {
             const f = faces[w.uid];

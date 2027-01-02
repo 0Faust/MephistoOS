@@ -884,7 +884,7 @@ CatPage {
         icon: "window"
         CatToggle {
             label: I18n.t("Кнопки GTK-окон как в MephistoOS", "GTK window buttons like MephistoOS's")
-            hint: (Angel.hellShown ? I18n.t("пиксельные «развернуть» и «закрыть», шапка цвета меню; в аду — обсидиан и кровь. ", "Pixel maximize and close, the header in the menu colour; obsidian and blood in hell. ") : I18n.t("пиксельные «развернуть» и «закрыть», шапка цвета меню. ", "Pixel maximize and close, the header in the menu colour. ")) + I18n.t("GTK 3 и Helium в режиме «GTK» меняются сразу (своя тема MephistoOS поверх adw-gtk3), GTK 4 — при следующем запуске программы", "GTK 3 and Helium in its GTK mode change at once (MephistoOS's own theme over adw-gtk3), GTK 4 the next time an app starts")
+            hint: I18n.t("пиксельные «развернуть» и «закрыть», шапка цвета меню. ", "Pixel maximize and close, the header in the menu colour. ") + I18n.t("GTK 3 и Helium в режиме «GTK» меняются сразу (своя тема MephistoOS поверх adw-gtk3), GTK 4 — при следующем запуске программы", "GTK 3 and Helium in its GTK mode change at once (MephistoOS's own theme over adw-gtk3), GTK 4 the next time an app starts")
             checked: Config.decor.gtkButtons
             onToggled: c => Config.decor.gtkButtons = c
         }
@@ -924,7 +924,6 @@ CatPage {
             function step(towards) {
                 Config.decor.browserBar = Theme.hex(Theme.mix(shown, towards, 0.12));
             }
-            present: !Angel.hellShown
             label: I18n.t("Цвет панели браузера", "The browser's bar colour")
             hint: I18n.t("Цвет панели и вкладки Helium и Chromium. «Авто» — чуть ярче заголовков окон.", "The colour of Helium's and Chromium's bar and tab. Auto: a bit brighter than titles.")
             CatBox {
@@ -1003,7 +1002,7 @@ CatPage {
                         else if (b.tabs)
                             s = I18n.t("тема MephistoOS с заметной вкладкой: открытая вкладка светлая, остальные тёмные. Цвета " + n + " читает при запуске" + (b.stale ? " — тема сменилась, " + n + " ещё в старых цветах: новые будут, когда закроешь и откроешь его (или «Перезапустить сейчас»)" : "") + "; цвет — строкой выше. «Следовать теме MephistoOS» вернёт смену на лету, но без выделения вкладки", "MephistoOS's theme with a visible tab: the open tab is light, the others dark. " + n + " reads the colours when it starts" + (b.stale ? " — the theme changed, " + n + " still has the old colours: the new ones come when you close and open it (or “Restart now”)" : "") + "; the colour is the row above. “Follow MephistoOS's theme” brings back live switching, without the tab standing out");
                         else if (b.live)
-                            s = Angel.hellShown ? I18n.t("в режиме «GTK»: цвета и кнопки окна MephistoOS, рай и ад — сразу", "In GTK mode: MephistoOS colours and window buttons, heaven and hell at once") : I18n.t("в режиме «GTK»: цвета и кнопки окна MephistoOS — сразу", "In GTK mode: MephistoOS colours and window buttons at once");
+                            s = I18n.t("в режиме «GTK»: цвета и кнопки окна MephistoOS — сразу", "In GTK mode: MephistoOS colours and window buttons at once");
                         else if (b.pending)
                             s = I18n.t("включу, как закроешь " + n + ". Или «Перезапустить сейчас» — вкладки вернутся", "On as soon as you close " + n + ". Or “Restart now”: the tabs come back");
                         else if (b.static)

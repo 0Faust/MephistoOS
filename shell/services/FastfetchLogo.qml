@@ -115,7 +115,7 @@ Singleton {
         command: ["sh", "-c", "command -v fastfetch"]
         onExited: code => root.installed = code === 0
     }
-    readonly property bool demon: Angel.demon
+    readonly property bool demon: false
     readonly property var palette: ({
             "#": Theme.hex(Theme.dark ? Theme.mix(Theme.accent, Theme.edge, 0.55) : Theme.edge),
             "o": Theme.hex(Theme.accent),

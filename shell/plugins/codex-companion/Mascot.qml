@@ -11,7 +11,7 @@ Item {
     property string state: CodexState.state
     // the demon rules: two little horns on the bubble (on the bar too); on the desktop
     // in hell (Theme.hell) the circle's dark colours, the state in its one accent
-    property bool horns: Angel.demon
+    property bool horns: false
     readonly property var rows: horns ? hornRows : haloRows
     readonly property var hornRows: [
         ".r.......r.",

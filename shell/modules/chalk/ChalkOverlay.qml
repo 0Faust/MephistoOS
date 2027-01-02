@@ -36,7 +36,7 @@ Scope {
             // one chalk pixel; a stroke is two of them wide
             readonly property int cell: Math.max(2, Theme.u * 2)
             // the theme's, then pixel red, yellow, green, cyan, white; the wheel steps through them
-            readonly property var inks: [String(Angel.demon ? Theme.hellAccent : Theme.accent), "#ff4d4d", "#ffd23f", "#5ce65c", "#4dc3ff", "#ffffff"]
+            readonly property var inks: [String(Theme.accent), "#ff4d4d", "#ffd23f", "#5ce65c", "#4dc3ff", "#ffffff"]
             readonly property string ink: inks[Chalk.hue % inks.length]
             readonly property string grain: String(Qt.lighter(ink, 1.45))
             // "x,y" (in cells) → its colour: the stroke drawn now; the ones let go melt each on

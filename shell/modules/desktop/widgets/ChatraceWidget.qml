@@ -23,8 +23,8 @@ Item {
     property string frameKind: "window"
     property bool face: true
     readonly property bool passive: true
-    readonly property color ink: hellish ? Theme.hellText : Theme.text
-    readonly property color inkDim: hellish ? Theme.hellTextDim : Theme.textDim
+    readonly property color ink: Theme.text
+    readonly property color inkDim: Theme.textDim
     readonly property var race: StreamChat.race
     readonly property var leaders: race ? (race.top || []).slice(0, size === "s" ? 3 : size === "l" ? 10 : 5) : []
     readonly property int lead: leaders.length ? Math.max(1, leaders[0][1]) : 1

@@ -33,7 +33,7 @@ Item {
         compact: true
         checked: TyperNotes.editorOpen
         icon: root.icon
-        barInk: root.barInk || root.hellBar
+        barInk: !!root.barInk
         hpad: root.hpad
         Accessible.name: "MephistoOS Typer"
         onClicked: Quickshell.execDetached(["qs", "-p", Quickshell.env("MEPHISTO_SHELL") || Quickshell.shellDir, "ipc", "call", "typer-notes", "toggle"])

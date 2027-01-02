@@ -324,9 +324,9 @@ CatPage {
         }
         CatButton {
             label: I18n.t("Сейчас", "Now")
-            hint: !StreamAngel.enabled && !StreamAngel.preview ? I18n.t("выключено", "Off") : StreamAngel.shown ? (StreamAngel.preview && !StreamAngel.live ? I18n.t("показ без эфира", "Preview, not live") : I18n.t("в эфире", "Live")) + (StreamAngel.talking ? I18n.t(" · говорит", " · talking") : "") : StreamAngel.obsUp ? I18n.t("OBS на связи, ждёт эфира", "OBS connected, waiting for the stream") : I18n.t("OBS не запущен или WebSocket-сервер выключен (Инструменты → Настройки WebSocket)", "OBS isn't running or its WebSocket server is off (Tools → WebSocket Server Settings)")
-            icon: StreamAngel.preview ? "close" : "eye"
-            text: StreamAngel.preview ? I18n.t("Убрать", "Hide") : I18n.t("Показать сейчас", "Show her now")
+            hint: I18n.t("выключено", "Off")
+            icon: "eye"
+            text: I18n.t("Показать сейчас", "Show her now")
             onClicked: StreamAngel.set("test")
         }
         CatSlider {
@@ -389,24 +389,6 @@ CatPage {
                         value: Config.stream.streamerThreshold ?? 30
                         suffix: "%"
                         onMoved: v => Config.stream.streamerThreshold = Math.round(v)
-                    }
-                    // the live voice against the threshold
-                    Rectangle {
-                        visible: StreamAngel.enabled || StreamAngel.preview
-                        width: Math.min(parent.width, Theme.u * 120)
-                        height: Theme.u * 3
-                        color: Theme.toneFor("sunken", parent)
-                        Rectangle {
-                            width: parent.width * Math.min(1, StreamAngel.level)
-                            height: parent.height
-                            color: StreamAngel.talking ? Theme.accent : Theme.mix(Theme.toneFor("face", parent), Theme.accent, 0.4)
-                        }
-                        Rectangle {
-                            x: parent.width * StreamAngel.threshold
-                            width: Math.max(1, Theme.u / 2)
-                            height: parent.height
-                            color: Theme.toneFor("edge", parent)
-                        }
                     }
                 }
             }
@@ -603,9 +585,7 @@ CatPage {
         name: "nod"
         title: I18n.t("Ангел", "The angel")
         icon: "heart"
-        present: !Angel.demon
         CatToggle {
-            present: !Angel.demon
             label: I18n.t("Кивает в такт музыке", "Nods to the music")
             hint: I18n.t("пока играет музыка, кивает на каждый удар баса", "While music plays she nods on every kick of the bass")
             checked: Config.y2k.nod !== false
@@ -615,16 +595,16 @@ CatPage {
     CatGroup {
         name: "demon-corner"
         title: I18n.t("В углу экрана", "In the corner of the screen")
-        icon: Angel.demon ? "fire" : "heart"
+        icon: "heart"
         // with the game off (the setup wizard's "Just the desktop", `angelos game off`) nobody is
         // in the corner whatever this says: the toggle shows that, and switching her on brings
         // the game back — it used to stay on and show nothing
         CatToggle {
             label: I18n.t("Показывать", "Show her")
-            hint: !Story.enabled ? I18n.t("игра выключена («Ангелочек» → «Игра»), поэтому её нет; включишь — вернётся и игра", "The game is off (Angel → The game), so she isn't there; switch her on and the game comes back too") : Angel.demon ? I18n.t("сидит в правом нижнем углу, язвит, болтает и пакостит; клик по ней — меню", "Sits in the bottom-right corner, teases, chats and plays pranks; click her for a menu") : I18n.t("живёт в правом нижнем углу, подсказывает и радуется вместе с тобой; клик по ней — меню", "Lives in the bottom-right corner, gives tips and cheers you on; click her for a menu")
-            checked: Config.y2k.helper && Story.enabled
+            hint: I18n.t("игра выключена («Ангелочек» → «Игра»), поэтому её нет; включишь — вернётся и игра", "The game is off (Angel → The game), so she isn't there; switch her on and the game comes back too")
+            checked: false
             onToggled: c => {
-                if (c && !Story.enabled)
+                if (c)
                     Story.setEnabled(true);
                 Config.y2k.helper = c;
             }
@@ -660,7 +640,7 @@ CatPage {
             onMoved: v => Config.y2k.helperScale = Math.round(v) / 100
         }
         CatChoice {
-            label: Angel.demon ? I18n.t("Болтает сама", "Talks on her own") : I18n.t("Советы сами по себе", "Tips on her own")
+            label: I18n.t("Советы сами по себе", "Tips on her own")
             model: [
                 {
                     "label": I18n.t("Нет", "Off"),
@@ -679,7 +659,6 @@ CatPage {
             onActivated: v => Config.y2k.helperTips = v
         }
         CatLink {
-            present: !Angel.demon
             label: I18n.t("Кивает в такт музыке", "Nods to the music")
             hint: I18n.t("в «Музыке и ритме»", "In Music and rhythm")
             page: "rhythm"
@@ -705,9 +684,7 @@ CatPage {
                     spacing: Theme.u * 3
                     // she comes by herself too; this calls her now (and sends the demon off)
                     PxButton {
-                        visible: !Angel.demon
                         icon: "heart"
-                        enabled: !Angel.transition
                         text: I18n.t("Позвать ангела", "Call the angel")
                         onClicked: {
                             const r = Angel.summon();
@@ -755,10 +732,9 @@ CatPage {
         icon: "palette"
         CatNote {
             dim: true
-            text: Angel.demon ? I18n.t("Нынешняя неоновая демоница без сна или чертёнок 20×21.", "Today's sleepless neon demon or a 20×21 imp.") : Angel.hellShown ? I18n.t("Нынешние глитч-девочки (ангел с треснувшим нимбом и неоновая демоница), ангел-чиби или самые первые малышки 20×21. Ангел и демоница выбираются отдельно.", "Today's glitch girls (the cracked-halo angel and the neon demon), the chibi angel or the very first 20×21 minis. The angel and the demon are picked apart.") : I18n.t("Нынешняя глитч-девочка (ангел с треснувшим нимбом), прошлая чиби или самая первая малышка 20×21.", "Today's glitch girl (the cracked-halo angel), the earlier chibi or the very first 20×21 mini.")
+            text: I18n.t("Нынешняя глитч-девочка (ангел с треснувшим нимбом), прошлая чиби или самая первая малышка 20×21.", "Today's glitch girl (the cracked-halo angel), the earlier chibi or the very first 20×21 mini.")
         }
         CatCustom {
-            present: !Angel.demon
             label: I18n.t("Ангел", "Angel")
             CatBox {
                 Flow {
@@ -786,54 +762,28 @@ CatPage {
                 }
             }
         }
-        // hell's own rows below show only while the demon rules (Angel.hellShown)
-        CatCustom {
-            present: Angel.hellShown
-            label: I18n.t("Демоница", "Demon")
-            CatBox {
-                Flow {
-                    width: parent.width
-                    spacing: Theme.u * 4
-                    Repeater {
-                        model: [
-                            {
-                                "value": "glitch",
-                                "label": I18n.t("Неон без сна (сейчас)", "Sleepless neon (now)")
-                            },
-                            {
-                                "value": "mini",
-                                "label": I18n.t("Чертёнок 20×21", "Imp 20×21")
-                            }
-                        ]
-                        LookCard {
-                            who: "demon"
-                        }
-                    }
-                }
-            }
-        }
     }
     CatGroup {
         name: "angel-or-demon"
-        title: Angel.hellShown ? I18n.t("Рай и ад", "Heaven and hell") : I18n.t("Ангел и портал", "Angel and the portal")
-        icon: Angel.hellShown ? "fire" : "heart"
+        title: I18n.t("Ангел и портал", "Angel and the portal")
+        icon: "heart"
         CatCustom {
             label: I18n.t("Кто живёт в углу", "Who lives in the corner")
-            hint: Angel.demon ? I18n.t("Демоница. Путь наверх лежит вниз, через круги: её меню → «Спросить…» → «Искать выход», не чаще раза в 10 минут. Сейчас: круг ", "The demon. The way up lies down, through the circles: her menu → “Ask…” → “Seek the way out”, once per 10 minutes at most. Now: circle ") + Theme.roman(Story.circleN(Story.circle)) + " · " + Story.circleName(Story.circle) : I18n.t("Ангелочек. Схвати её мышкой и скинь вниз — провалится в ад, и придёт демоница: тёмные обои, пошлые шутки и пакости, которые показывают фишки MephistoOS.", "Angel. Grab her with the mouse and throw her down: she drops into hell and the demon comes — dark wallpaper, cheeky jokes and pranks that show off MephistoOS features.")
+            hint: I18n.t("Ангелочек. Схвати её мышкой и скинь вниз — провалится в ад, и придёт демоница: тёмные обои, пошлые шутки и пакости, которые показывают фишки MephistoOS.", "Angel. Grab her with the mouse and throw her down: she drops into hell and the demon comes — dark wallpaper, cheeky jokes and pranks that show off MephistoOS features.")
             CatBox {
                 PxIcon {
-                    name: Angel.demon ? "fire" : "heart"
+                    name: "heart"
                     pixel: Theme.u * 2
                 }
             }
         }
         CatButton {
             label: I18n.t("Портал", "Portal")
-            hint: Angel.portalOpen ? I18n.t("открыт: в ад и обратно — когда захочешь, без мольб и бросков (ещё — в её меню и `mephisto helper portal`); адские настройки — в аду", "Open: to hell and back whenever you like, no begging and no throwing (also in her menu and `mephisto helper portal`); hell's settings are in hell") : I18n.t("откроется, когда ангел трижды вернётся из ада. Возвращений: ", "Opens once the angel has come back from hell three times. Comebacks: ") + Math.min(Angel.returns, Angel.returnsNeeded) + "/" + Angel.returnsNeeded
-            enabled: Angel.portalOpen && !Angel.transition
-            icon: Angel.portalOpen ? "sparkle" : "lock"
-            accent: Angel.portalOpen
-            text: !Angel.portalOpen ? I18n.t("Закрыт", "Closed") : Angel.demon ? I18n.t("В рай", "To heaven") : I18n.t("В ад", "To hell")
+            hint: I18n.t("откроется, когда ангел трижды вернётся из ада. Возвращений: ", "Opens once the angel has come back from hell three times. Comebacks: ") + Math.min(Angel.returns, Angel.returnsNeeded) + "/" + Angel.returnsNeeded
+            enabled: false
+            icon: "lock"
+            accent: false
+            text: I18n.t("Закрыт", "Closed")
             onClicked: Angel.portal()
         }
     }
@@ -863,7 +813,7 @@ CatPage {
         }
         CatToggle {
             label: I18n.t("Тряска экрана", "Screen shake")
-            hint: Angel.hellShown ? I18n.t("когда ангел и демоница меняются, экран трясётся и бьётся стекло; с демоницей ещё сыплются 8-битные камни", "When the angel and the demon swap the screen shakes and the glass breaks; with the demon 8-bit rocks tumble down too") : I18n.t("когда ангел уходит через портал или возвращается, экран трясётся и бьётся стекло", "When the angel leaves through the portal or comes back the screen shakes and the glass breaks")
+            hint: I18n.t("когда ангел уходит через портал или возвращается, экран трясётся и бьётся стекло", "When the angel leaves through the portal or comes back the screen shakes and the glass breaks")
             checked: Config.y2k.shake
             onToggled: c => Config.y2k.shake = c
         }
@@ -880,300 +830,9 @@ CatPage {
         icon: "speaker"
         // the sounds and her voice are set in one place: System sounds
         CatLink {
-            label: Angel.hellShown ? I18n.t("Звуки MephistoOS, голос ангела и демоницы", "MephistoOS sounds, the angel's and the demon's voice") : I18n.t("Звуки MephistoOS и голос ангела", "MephistoOS sounds and the angel's voice")
+            label: I18n.t("Звуки MephistoOS и голос ангела", "MephistoOS sounds and the angel's voice")
             hint: I18n.t("включить, набор, громкость, каждый звук отдельно", "on or off, the pack, the volume, every sound on its own")
             page: "sfx"
-        }
-    }
-    // hell's versions of everything, a sub-page of its own (only while the demon is about)
-    CatGroup {
-        name: "hell"
-        title: I18n.t("Ад", "Hell")
-        icon: "pentagram"
-        advanced: true
-        present: Angel.hellShown
-        CatChoice {
-            present: Angel.hellShown
-            label: I18n.t("ПКМ в аду", "Right-click menu in hell")
-            hint: DeskMenu.heavenly.includes(DeskMenu.chosen) ? I18n.t("пока правит демоница; вернётся ангел — снова твоё меню. Райское («" + DeskMenu.styleLabel(DeskMenu.chosen) + "») в ад не спускается: «как обычно» здесь — меню круга", "while the demon rules; the angel brings your own menu back. Heaven's own (“" + DeskMenu.styleLabel(DeskMenu.chosen) + "”) never comes down: “as usual” here is the circle's own") : I18n.t("пока правит демоница; вернётся ангел — снова твоё меню", "while the demon rules; the angel brings your own menu back")
-            combo: true
-            // each circle's own (story/circles.json → dress), the pentagram, one circle's
-            // look always, or the usual menus
-            model: [
-                {
-                    "label": DeskMenu.styleLabel("circle"),
-                    "value": "circle"
-                },
-                {
-                    "label": DeskMenu.styleLabel("pentagram"),
-                    "value": "pentagram"
-                }
-            ].concat(HellLook.ids.filter(c => c !== "base" && HellLook.looks[c].dress).map(c => ({
-                            "label": DeskMenu.styleLabel(HellLook.looks[c].dress.menu) + " · " + I18n.label(HellLook.looks[c].name),
-                            "value": HellLook.looks[c].dress.menu
-                        }))).concat([
-                {
-                    "label": I18n.t("Как обычно (моё меню)", "As usual (my menu)"),
-                    "value": ""
-                },
-                {
-                    "label": I18n.t("Кольцо", "Ring"),
-                    "value": "radial"
-                },
-                {
-                    "label": I18n.t("Y2K глянец", "Y2K gloss"),
-                    "value": "y2k"
-                },
-                {
-                    "label": I18n.t("Плитки", "Tiles"),
-                    "value": "tiles"
-                }
-            ])
-            currentValue: Config.y2k.hellMenu || ""
-            onActivated: v => Config.y2k.hellMenu = v
-        }
-        CatChoice {
-            present: Angel.hellShown
-            label: I18n.t("Настройки в аду", "Settings in hell")
-            hint: I18n.t("Вид окна настроек в аду: свой у каждого круга или старая книга.", "How Settings look in hell: one per circle, or an old book.")
-            combo: true
-            model: [
-                {
-                    "label": I18n.t("Свой у каждого круга", "Each circle's own"),
-                    "value": "circle"
-                },
-                {
-                    "label": HellLook.dressName("grimoire"),
-                    "value": "grimoire"
-                }
-            ].concat(HellLook.ids.filter(c => c !== "base" && HellLook.looks[c].dress).map(c => ({
-                            "label": HellLook.dressName(HellLook.looks[c].dress.settings) + " · " + I18n.label(HellLook.looks[c].name),
-                            "value": HellLook.looks[c].dress.settings
-                        }))).concat([
-                {
-                    "label": I18n.t("Как обычно", "As usual"),
-                    "value": ""
-                }
-            ])
-            currentValue: Config.y2k.hellSettings || ""
-            onActivated: v => Config.y2k.hellSettings = v
-        }
-        CatChoice {
-            present: Angel.hellShown
-            label: I18n.t("«Пуск» в аду", "Start in hell")
-            hint: I18n.t("«Пуск» в цветах круга. «Своё адское» — отдельное меню ада.", "Start in the circle's colours. Hell's own: a menu of its own.")
-            model: [
-                {
-                    "label": I18n.t("Адская версия", "Hell version"),
-                    "value": "skin"
-                },
-                {
-                    "label": I18n.t("Своё адское", "Hell's own"),
-                    "value": "hell"
-                },
-                {
-                    "label": I18n.t("Как обычно", "As usual"),
-                    "value": ""
-                }
-            ]
-            currentValue: Config.y2k.hellStart || ""
-            onActivated: v => Config.y2k.hellStart = v
-        }
-        CatChoice {
-            present: Angel.hellShown
-            label: I18n.t("Alt+Tab в аду", "Alt+Tab in hell")
-            hint: I18n.t("«Своё адское» — окно " + I18n.exe("inferno") + ": выбранное окно над пентаграммой, столы — круги ада. «Адская версия» — твой стиль Alt+Tab в цветах круга", "“Hell's own” is an " + I18n.exe("inferno") + " window: the pick over a pentagram, desks are hell's circles. “Hell version” is your Alt+Tab style in the circle's colours")
-            model: [
-                {
-                    "label": I18n.t("Своё адское", "Hell's own"),
-                    "value": "hell"
-                },
-                {
-                    "label": I18n.t("Адская версия", "Hell version"),
-                    "value": "skin"
-                },
-                {
-                    "label": I18n.t("Как обычно", "As usual"),
-                    "value": ""
-                }
-            ]
-            currentValue: Config.y2k.hellAltTab || ""
-            onActivated: v => Config.y2k.hellAltTab = v
-            CatButton {
-                compact: true
-                icon: "play"
-                text: I18n.t("Попробовать", "Try it")
-                onClicked: AltTab.tryIt()
-            }
-        }
-        CatToggle {
-            present: Angel.hellShown
-            label: I18n.t("Терминал в аду", "Terminal in hell")
-            hint: I18n.t("Терминалы в цветах круга: тёмный фон и костяной текст.", "Terminals in the circle's colours: a dark background and bone text.")
-            checked: Config.y2k.hellTerminal
-            onToggled: c => Config.y2k.hellTerminal = c
-        }
-        CatToggle {
-            present: Angel.hellShown
-            label: I18n.t("Приложения в аду", "Apps in hell")
-            hint: I18n.t("Программы целиком в адских цветах, а не только заголовки.", "Apps wholly in hell's colours, not just their title bars.")
-            checked: Config.y2k.hellApps
-            onToggled: c => Config.y2k.hellApps = c
-        }
-        CatToggle {
-            present: Angel.hellShown
-            label: I18n.t("Панель в аду", "Bar in hell")
-            hint: I18n.t("У каждого вида панели адская версия. Док остаётся обычным.", "Every bar style has a hell version. The dock stays as it is.")
-            checked: Config.y2k.hellBar
-            onToggled: c => Config.y2k.hellBar = c
-        }
-        CatToggle {
-            present: Angel.hellShown
-            label: I18n.t("Лирика в аду", "Lyrics in hell")
-            hint: I18n.t("Строка на панели — адской готикой в цвете круга, без анимаций.", "The bar's line in hell's blackletter, in the circle's colour, no animation.")
-            checked: Config.y2k.hellLyrics
-            onToggled: c => Config.y2k.hellLyrics = c
-            CatButton {
-                compact: true
-                icon: "fire"
-                text: I18n.t("Салют", "Salute")
-                onClicked: {
-                    const sc = Shell.primaryScreen || Shell.screens[0];
-                    if (sc)
-                        HellFx.fireworks(sc.name, sc.width / 2, BarLayout.bottom ? sc.height - Theme.u * 12 : Theme.u * 12, !BarLayout.bottom);
-                }
-            }
-        }
-        CatButton {
-            present: Angel.hellShown
-            label: I18n.t("Колесо Ада", "Wheel of Hell")
-            hint: I18n.t("Виджет на стол, только в аду: раз в 20 минут крутишь колесо.", "A desktop widget, hell only: a spin every 20 minutes.")
-            compact: true
-            icon: "pentagram"
-            text: DesktopWidgets.widgets.some(w => w.type === "hellwheel") ? I18n.t("Уже на столе", "On the desk") : I18n.t("Поставить на стол", "Put it on the desk")
-            enabled: !DesktopWidgets.widgets.some(w => w.type === "hellwheel")
-            onClicked: DesktopWidgets.add("hellwheel", Shell.primaryName)
-        }
-        CatToggle {
-            present: Angel.hellShown
-            label: I18n.t("Виджеты в аду", "Widgets in hell")
-            hint: I18n.t("Виджеты в аду сгорают и встают адскими. Плагины без своей версии перекрашиваются.", "In hell widgets burn and rise anew. Plugins without a hell look are re-inked.")
-            checked: Config.y2k.hellWidgets
-            onToggled: c => Config.y2k.hellWidgets = c
-        }
-        CatChoice {
-            present: Angel.hellShown
-            label: I18n.t("Какой ад на обоях", "Which hell on the wallpaper")
-            hint: I18n.t("Какие обои показывать, пока правит демоница.", "Which wallpaper shows while the demon rules.")
-            model: [
-                {
-                    "label": I18n.t("Картины", "Paintings"),
-                    "value": "pack"
-                },
-                {
-                    "label": I18n.t("Нарисованный", "Drawn"),
-                    "value": "drawn"
-                }
-            ]
-            currentValue: Config.y2k.hellStyle
-            onActivated: v => Config.y2k.hellStyle = v
-        }
-        CatChoice {
-            present: Angel.hellShown
-            label: I18n.t("Трещины на экране", "Screen cracks")
-            hint: I18n.t("Чем ближе мышь к трещинам, тем прозрачнее стекло; клики проходят сквозь.", "The nearer the pointer, the clearer the glass; clicks go through.")
-            model: [
-                {
-                    "label": I18n.t("Сильно", "Full"),
-                    "value": "full"
-                },
-                {
-                    "label": I18n.t("Слабо", "Weak"),
-                    "value": "weak"
-                },
-                {
-                    "label": I18n.t("Нет", "Off"),
-                    "value": "off"
-                }
-            ]
-            currentValue: Config.y2k.cracks
-            onActivated: v => Config.y2k.cracks = v
-        }
-        CatChoice {
-            id: breakRow
-            present: Angel.hellShown && Config.y2k.cracks !== "off"
-            // D4: the punch and what spreads from it, drawn as on the desktop
-            preview: "Breakage"
-            label: I18n.t("Что она ломает", "What she breaks")
-            hint: I18n.t("Что появляется на месте удара: своё у каждого круга, одно и то же или случайно.", "What shows where the fist lands: one per circle, always the same, or random.")
-            combo: true
-            model: [
-                {
-                    "label": I18n.t("По кругу", "By circle"),
-                    "value": "circle"
-                },
-                {
-                    "label": I18n.t("Стекло", "Glass"),
-                    "value": "glass"
-                },
-                {
-                    "label": I18n.t("Разбитый телевизор", "Smashed TV"),
-                    "value": "tv"
-                },
-                {
-                    "label": I18n.t("Прожжённая дыра", "Burnt hole"),
-                    "value": "burn"
-                },
-                {
-                    "label": I18n.t("Следы когтей", "Claw marks"),
-                    "value": "claws"
-                },
-                {
-                    "label": I18n.t("Выжженная печать", "Burnt sigil"),
-                    "value": "sigil"
-                },
-                {
-                    "label": I18n.t("Запотевшее стекло", "Fogged glass"),
-                    "value": "fog"
-                },
-                {
-                    "label": I18n.t("Трещина вихрем", "Whirling crack"),
-                    "value": "whirl"
-                },
-                {
-                    "label": I18n.t("Сочащаяся жижа", "Oozing"),
-                    "value": "ooze"
-                },
-                {
-                    "label": I18n.t("Вбитая монета", "A coin hammered in"),
-                    "value": "coin"
-                },
-                {
-                    "label": I18n.t("Круги как на воде", "Rings like on water"),
-                    "value": "ripple"
-                },
-                {
-                    "label": I18n.t("Брызги", "Spatter"),
-                    "value": "spatter"
-                },
-                {
-                    "label": I18n.t("Смола", "Pitch"),
-                    "value": "pitch"
-                },
-                {
-                    "label": I18n.t("Иней", "Frost"),
-                    "value": "frost"
-                },
-                {
-                    "label": I18n.t("Случайно", "Random"),
-                    "value": "random"
-                }
-            ]
-            currentValue: Config.y2k.breakage || "circle"
-            onActivated: v => {
-                Config.y2k.breakage = v;
-                breakRow.show(v, "");
-            }
         }
     }
 }

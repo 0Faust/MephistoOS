@@ -37,7 +37,7 @@ Scope {
                 "awake": Awake.active,
                 "awakeReason": Awake.reason,
                 "realm": "heaven",
-                "character": Angel.demon ? "demon" : "angel",
+                "character": "angel",
                 "circle": Story.circle,
                 "locked": Shell.locked,
                 "idle": Idle.active,
@@ -79,11 +79,11 @@ Scope {
         target: Angel
         enabled: root.live
         function onDemonChanged() {
-            ev.character(Angel.demon ? "demon" : "angel");
+            ev.character("angel");
         }
         function onSaid(text) {
             ev.angelSaid(JSON.stringify({
-                "who": Angel.demon ? "demon" : "angel",
+                "who": "angel",
                 "text": text
             }));
         }

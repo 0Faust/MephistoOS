@@ -29,7 +29,7 @@ Item {
         Breath {
             anchors.verticalCenter: parent.verticalCenter
             plugin: root.plugin
-            barLook: root.hellBar
+            barLook: false
             pixel: Theme.u
         }
         PxText {
@@ -40,7 +40,7 @@ Item {
             text: !Usage.ok ? "—" : root.limitMode === "week" ? Usage.weekLeft + "%" : root.limitMode === "both" ? Usage.fiveLeft + "% · " + Usage.weekLeft + "%" : Usage.fiveLeft + "%"
             readonly property real remaining: root.limitMode === "week" ? Usage.weekLeft : Math.min(Usage.fiveLeft, root.limitMode === "both" ? Usage.weekLeft : 100)
             // the hell bar: the text colour, the accent once the limit runs low (a state)
-            color: root.hellBar ? (Usage.ok && remaining < 20 ? Theme.hellAccent : Theme.hellText) : Usage.colorFor(remaining, Theme)
+            color: Usage.colorFor(remaining, Theme)
             font.bold: true
         }
         PxText {
@@ -49,7 +49,7 @@ Item {
             width: Theme.u * 5
             text: "!"
             kind: "tiny"
-            color: root.hellBar ? Theme.hellAccent : Pulse.colorFor(Pulse.state, Theme)
+            color: Pulse.colorFor(Pulse.state, Theme)
         }
     }
     property string initialTab: "limits"

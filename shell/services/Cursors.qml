@@ -31,11 +31,9 @@ Singleton {
     readonly property bool bySkin: Config.ready && Config.cursor.bySkin && Config.cursor.bySkinSettled && !!skinEntry
     readonly property string pick: ((bySkin ? skinEntry : pinned ? ownSet(pinned) : null) || Config.cursor).theme
     readonly property string theme: pick || Quickshell.env("XCURSOR_THEME") || ""
-    readonly property int size: pick || hellOn ? Config.cursor.size : (parseInt(Quickshell.env("XCURSOR_SIZE")) || 24)
-    // the theme on screen right now: the demon's while she rules
-    readonly property bool hellOn: Config.ready && Angel.demon && !!Config.cursor.hell
+    readonly property int size: pick ? Config.cursor.size : (parseInt(Quickshell.env("XCURSOR_SIZE")) || 24)
     // the mood's variation of the circle's cursor: "" (as it is) | "tip" | "alive"
-    readonly property int demonStep: Story.ready && Story.inHell ? Story.demonStep : 0
+    readonly property int demonStep: 0
     readonly property string mood: demonStep >= 3 ? "alive" : demonStep >= 2 ? "tip" : ""
     readonly property bool byCircle: Config.cursor.hell === "circle"
     // the circle's own theme now (hell before any circle: MephistoOS Hell)
@@ -50,7 +48,7 @@ Singleton {
     // heaven's in the angel's mood (Story.angelStep): cooling, MephistoOS Glitter loses its
     // sparkle (MephistoOS Pixel); cold for good, MephistoOS's own arrow frosts over (MephistoOS Frost).
     // Someone else's theme stays as it is.
-    readonly property int angelStep: Story.ready ? Story.angelStep : 0
+    readonly property int angelStep: Story.angelStep
     readonly property string heavenTheme: {
         if (bySkin || pinned)
             return theme;
@@ -61,9 +59,9 @@ Singleton {
             return "angelOS-Pixel";
         return theme;
     }
-    readonly property string active: hellOn ? hellTheme : heavenTheme
+    readonly property string active: heavenTheme
     // her mood changed in heaven: the cursor follows, then — only when it does
-    onHeavenThemeChanged: if (!hellOn && pick && _listed) {
+    onHeavenThemeChanged: if (pick && _listed) {
         _attempt = "";
         Qt.callLater(sync);
     }
@@ -128,12 +126,6 @@ Singleton {
             log = I18n.t("В dev-режиме системные настройки курсора не меняются", "Dev mode does not change the system cursor");
             return;
         }
-        if (hellOn) {
-            _pending = true;
-            Qt.callLater(sync);
-            log = I18n.t("Запомнила. Пока правит демоница, курсор адский — твой вернётся вместе с ангелом.", "Saved. While the demon rules the cursor is hers — yours comes back with the angel.");
-            return;
-        }
         put(themeName, sz);
     }
     // Settings → Cursor → "its own for every theme"
@@ -148,7 +140,7 @@ Singleton {
     // the same cursor, another size
     function resize(sz) {
         Config.cursor.size = sz;
-        if (pick && !hellOn)
+        if (pick)
             put(heavenTheme, sz);
     }
     // a set of ours as it should be: built from today's pictures, in today's colour
@@ -177,7 +169,7 @@ Singleton {
         const e = entryOf(themeName === "circle" ? circleTheme : themeName);
         // not built yet: now (on at once if she's here, otherwise ready for when she comes)
         if (e && !e.installed && !worker.running)
-            install(e.id, hellOn);
+            install(e.id, false);
         else
             Qt.callLater(sync);
     }
@@ -204,11 +196,6 @@ Singleton {
     property bool _pending: false       // picked in hell: put on when the angel is back
     property string _attempt: ""        // what sync last tried: never the same twice in a row
     onHellOnChanged: {
-        _attempt = "";
-        Qt.callLater(sync);
-    }
-    // a new circle, a new mood step: the circle's cursor changes — only then
-    onHellThemeChanged: if (hellOn) {
         _attempt = "";
         Qt.callLater(sync);
     }
@@ -246,11 +233,6 @@ Singleton {
     }
     function wanted() {
         const sz = Config.cursor.size || 24;
-        if (hellOn)
-            return {
-                "theme": hellTheme,
-                "size": sz
-            };
         const now = status.niri ? status.niri[0] : "";
         if (bySkin || pinned)
             return {
@@ -285,21 +267,14 @@ Singleton {
             return;
         const e = entryOf(w.theme), ready = fresh(e);
         if (ready && now[0] === w.theme && now[1] === w.size) {
-            if (!hellOn) {
-                _pending = false;
-                Config.cursor.beforeHell = "";
-            }
+            _pending = false;
+            Config.cursor.beforeHell = "";
             return;
         }
         const key = w.theme + "@" + w.size + (e && e.tint ? accentHex : "");
         if (_attempt === key)
             return;
         _attempt = key;
-        // never picked a cursor: remember the one she replaces
-        if (hellOn && !Config.cursor.theme && !isHell(now[0])) {
-            Config.cursor.beforeHell = now[0] || status.x11 || status.gsettings || Quickshell.env("XCURSOR_THEME") || "Adwaita";
-            Config.cursor.beforeHellSize = now[1] || parseInt(Quickshell.env("XCURSOR_SIZE")) || 24;
-        }
         if (e && (!e.installed || !ready))
             install(e.id, true);
         else
@@ -359,7 +334,7 @@ Singleton {
                 else if (r.theme && worker.after) {
                     // freshly built: apply it (a size nudge makes niri reload the same theme name)
                     const t = r.theme, sz = Config.cursor.size || 24;
-                    if ((root.bySkin || root.pinned) && (root.entryOf(t) || {}).skin && !root.hellOn) {
+                    if ((root.bySkin || root.pinned) && (root.entryOf(t) || {}).skin) {
                         // the shell's theme may have changed while it was built; a name that is not
                         // on yet needs no nudge
                         if (t !== root.heavenTheme)
@@ -370,11 +345,11 @@ Singleton {
                         }
                     }
                     // the demon's, or heaven's in the angel's mood (Frost): put on, never made the pick
-                    const hell = (root.hellOn && t === root.hellTheme) || (!root.hellOn && t === root.heavenTheme && t !== Config.cursor.theme);
+                    const hell = (t === root.heavenTheme && t !== Config.cursor.theme);
                     Qt.callLater(() => {
                         if (Shell.dev)
                             return;
-                        if (hell || (Config.cursor.theme === t && !root.hellOn)) {
+                        if (hell || (Config.cursor.theme === t)) {
                             worker.command = ["python3", root.script, "apply", t, String(sz + 1)];
                             worker.after = "";
                             worker.nudgeBack = sz;

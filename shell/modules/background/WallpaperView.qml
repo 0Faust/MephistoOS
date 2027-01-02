@@ -26,7 +26,7 @@ Item {
     property int styleIndex: Wallpapers.transitionIndex(Config.wallpaper.transition)
     readonly property bool verdict: styleIndex >= 0 && styleIndex === Wallpapers.transitionIndex("verdict")
     // the verdict's word: which way the change went (into hell or out of it), else down
-    property bool wasHell: Wallpapers.hellOn
+    property bool wasHell: false
     property string verdictWord: ""
     // the layered scene on show (widgets/SceneWall), for the desktop widgets to stand in; else null
     readonly property Item sceneItem: sceneWall.covers ? sceneWall : null
@@ -179,8 +179,8 @@ Item {
         }
         anim.stop();
         const t = Config.wallpaper.verdictTitle;
-        verdictWord = t === "off" ? "" : t && t !== "auto" ? t : !Wallpapers.hellOn && wasHell ? "ASCEND" : "DESCEND";
-        wasHell = Wallpapers.hellOn;
+        verdictWord = t === "off" ? "" : t && t !== "auto" ? t : wasHell ? "ASCEND" : "DESCEND";
+        wasHell = false;
         // (local patch 56) Heaven's Gate: the scene freezes the screen first and the picture
         // changes under it (gate.onCovered); over a full-screen window, or with no frame in
         // time, the shader's cinema instead
@@ -313,7 +313,7 @@ Item {
             property color tint: b.tint || Theme.hellBody
             // the circle's ambient (fog, rain, the Styx…), still but for the rare event
             readonly property var kinds: ["", "fog", "wind", "rain", "dust", "ripple", "embers", "sand", "pitch", "ice"]
-            property real kind: Math.max(0, kinds.indexOf(HellLook.ambient))
+            property real kind: Math.max(0, kinds.indexOf(""))
             property real event: HellLook.eventTarget === -2 ? HellLook.event : 0
             property real phase: HellLook.eventTarget === -2 ? HellLook.phase : 0
             property real seed: root.screenName.length

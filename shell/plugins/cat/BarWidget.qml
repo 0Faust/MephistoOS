@@ -41,7 +41,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: Math.round(Cpu.percent) + "%"
             kind: "tiny"
-            color: root.hellBar ? Theme.hellText : Theme.text
+            color: Theme.text
         }
     }
     MouseArea {
@@ -63,7 +63,7 @@ Item {
             panelId: "cat"
             anchorItem: root
             above: BarLayout.bottom
-            title: Skin.title(Angel.demon ? I18n.t("цербер", "cerberus") : I18n.t("котик", "cat"))
+            title: Skin.title(I18n.t("котик", "cat"))
             icon: "heart"
             contentWidth: Skin.px(240)
             contentHeight: Theme.mephisto ? Skin.px(164) : Skin.px(140)
@@ -86,7 +86,7 @@ Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     dim: true
                     readonly property int pace: Cpu.percent < (root.plugin ? root.plugin.get("walk", 15) : 15) ? 0 : Cpu.percent < (root.plugin ? root.plugin.get("run", 60) : 60) ? 1 : 2
-                    text: Angel.demon ? [I18n.t("дремлет… zzz ×3", "Dozing… zzz ×3"), I18n.t("рыщет по процессам", "Prowling the processes"), I18n.t("ГОНИТСЯ ЗА ДУШАМИ!!", "CHASING SOULS!!")][pace] : [I18n.t("спит… zzz", "Sleeping… zzz"), I18n.t("гуляет ♡", "Walking ♡"), I18n.t("БЕЖИТ!!", "RUNNING!!")][pace]
+                    text: [I18n.t("спит… zzz", "Sleeping… zzz"), I18n.t("гуляет ♡", "Walking ♡"), I18n.t("БЕЖИТ!!", "RUNNING!!")][pace]
                 }
             }
         }
