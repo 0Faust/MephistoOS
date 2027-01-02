@@ -96,8 +96,8 @@ Item {
         list.positionViewAtBeginning();
         board.reset();
         opened();
-        // the weather known is old: ask again
-        if (Forecast.ok && !Forecast.busy && Date.now() - (Forecast.now.at || 0) > Forecast.refreshMs)
+        // the weather known is old, or from before it had the days ahead: ask again
+        if (Forecast.ok && !Forecast.busy && (!Forecast.now.next || Date.now() - (Forecast.now.at || 0) > Forecast.refreshMs))
             Forecast.refresh();
         Qt.callLater(focusSearch);
     }

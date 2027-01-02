@@ -247,6 +247,21 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(sent[5], {"cmd": "output-destroy", "args": ["VIRTUAL-1"]})
         self.assertEqual(len(sent), 6)
 
+    def test_blur_requests_are_heard_for_mosaic_alone(self):
+        sent = []
+
+        async def fake_request(req, *a, **k):
+            sent.append(req)
+            return {"ok": True}
+
+        self.adapter._request = fake_request
+        key = "appearance.blur.client_requests"
+        for theme, want in (("mosaic", {"cmd": "config-set", "args": [key, "true"]}), ("serp", {"cmd": "config-unset", "args": [key]})):
+            sent.clear()
+            self.adapter.theme = theme
+            asyncio.run(self.adapter._apply_borders())
+            self.assertEqual([r for r in sent if key in r["args"]], [want])
+
     def test_umbriel_1_1_full_parity_actions_and_inspect(self):
         class FakeWriter:
             def __init__(self):

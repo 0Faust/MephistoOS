@@ -515,6 +515,13 @@ class Adapter:
             await self._request({"cmd": "config-set", "args": ["appearance.corner_radius", "16" if self.theme == "serp" else str(configured_corners())]})
         except (TimeoutError, RuntimeError, OSError, ValueError) as error:
             log(f"corner radius not set: {error}")
+        # Mosaic's panels are glass: their own requests for a blur are heard while it is on. Elsewhere
+        # the config file decides (the session's says no: nothing there needs it)
+        key = "appearance.blur.client_requests"
+        try:
+            await self._request({"cmd": "config-set", "args": [key, "true"]} if self.theme == "mosaic" else {"cmd": "config-unset", "args": [key]})
+        except (TimeoutError, RuntimeError, OSError, ValueError) as error:
+            log(f"blur requests not set: {error}")
 
     # ---------------------------------------------------------------- state
     def snapshot(self) -> dict[str, Any]:
