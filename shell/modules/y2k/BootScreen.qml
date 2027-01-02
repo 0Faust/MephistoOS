@@ -8,10 +8,10 @@ import qs.config
 import qs.services
 import qs.widgets
 
-// Y2K loading screen, like a CD-ROM game from 2000: spinning disc, "insert
-// disc 1", a chunky progress bar and the startup chime. Once per login (a
-// marker in $XDG_RUNTIME_DIR, so crash restarts and `mephisto restart` skip it),
-// on the screens picked in Settings → Y2K. A click skips it.
+// The loading screen with the startup chime, each theme's own (`look`): the cat's desk, a rose
+// window, lava in the stone, a drop of light, tiles. Once per login (a marker in
+// $XDG_RUNTIME_DIR, so crash restarts and `mephisto restart` skip it), on the screens picked in
+// Settings → Loading screen. A click skips it.
 // The login starts black: a cover goes up with the shell's very first windows and holds a
 // second (the desktop loads under it, the sound player starts), then the show plays in the
 // same window — the desktop is never seen before it. The marker used to be checked by a
@@ -20,7 +20,7 @@ Scope {
     id: root
 
     property real p: 0                       // 0..1 through the show
-    readonly property int step: Math.floor(p * 36)   // stepped, like the old installers
+    readonly property string look: Theme.serp ? "../serp/SerpBoot.qml" : Theme.mosaic ? "MosaicBoot.qml" : Theme.relic ? "RelicBoot.qml" : Theme.mephisto ? "MephistoBoot.qml" : "ClassicBoot.qml"
     // MEPHISTO_DEV_BOOT=1: a dev instance does it too
     readonly property bool allowed: !Shell.dev || Quickshell.env("MEPHISTO_DEV_BOOT") === "1"
 
@@ -96,7 +96,7 @@ Scope {
             property: "p"
             from: 0
             to: 1
-            duration: Motion.ms(3400)
+            duration: Motion.ms(2500)
         }
         ScriptAction {
             script: root.finish()
@@ -121,7 +121,10 @@ Scope {
             color: "transparent"
             Rectangle {
                 anchors.fill: parent
-                color: Shell.bootOpen ? "#0c0710" : "#000000"
+                color: "#000000"
+                // a look that opens the desktop has the whole window to itself
+                visible: !(Shell.bootOpen && look.item && look.item.opensDesktop)
+                opacity: look.item ? look.opacity : 1
             }
             WlrLayershell.layer: WlrLayer.Overlay
             // takes input: the boot screen: a click skips it
@@ -138,156 +141,25 @@ Scope {
                 id: coverProbe
             }
 
-            readonly property bool classicBoot: !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic
-
-            // Classic 16-bit Cozy CRT Desk boot sequence
-            ClassicBoot {
+            // the theme's own show; it opens the desktop under it by itself, or just fades
+            Loader {
+                id: look
                 anchors.fill: parent
-                visible: Shell.bootOpen && win.classicBoot
-                opacity: root.p < 0.9 ? 1 : Math.max(0, 1 - (root.p - 0.9) * 10)
-                p: root.p
-            }
-
-            // fade out at the very end
-            Item {
-                anchors.fill: parent
-                visible: Shell.bootOpen && !win.classicBoot
-                opacity: root.p < 0.9 ? 1 : Math.max(0, 1 - (root.p - 0.9) * 10)
-
-                // CRT scanlines
-                Image {
-                    anchors.fill: parent
-                    fillMode: Image.Tile
-                    smooth: false
-                    opacity: 0.35
-                    source: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='4' height='" + Theme.u * 3 + "'><rect width='4' height='" + Theme.u + "' fill='black'/></svg>"
+                active: Shell.bootOpen
+                // only now: under the black cover the settings, and so the theme, aren't read yet
+                function build() {
+                    if (active)
+                        setSource(Qt.resolvedUrl(root.look), {
+                            "screenName": win.modelData.name
+                        });
                 }
-                // glow behind the disc
-                Rectangle {
-                    anchors.centerIn: disc
-                    width: disc.width * 1.9
-                    height: width
-                    radius: width / 2
-                    color: Qt.alpha(Theme.accent, 0.12)
-                }
-
-                // the spinning CD
-                Item {
-                    id: disc
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    anchors.bottom: parent.verticalCenter
-                    anchors.bottomMargin: Theme.u * 10
-                    width: Math.round(Math.min(win.width, win.height) * 0.22)
-                    height: width
-                    rotation: root.step * 40
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: width / 2
-                        color: "#d9d6e4"
-                        border.width: Theme.u
-                        border.color: Theme.edge
-                        gradient: Gradient {
-                            orientation: Gradient.Horizontal
-                            GradientStop {
-                                position: 0.0
-                                color: "#cfd8ee"
-                            }
-                            GradientStop {
-                                position: 0.35
-                                color: Theme.mix(Theme.accent, "#ffffff", 0.35)
-                            }
-                            GradientStop {
-                                position: 0.5
-                                color: "#fff6c9"
-                            }
-                            GradientStop {
-                                position: 0.65
-                                color: Theme.mix(Theme.accent2, "#ffffff", 0.3)
-                            }
-                            GradientStop {
-                                position: 1.0
-                                color: "#d8d0ee"
-                            }
-                        }
-                    }
-                    Rectangle {
-                        anchors.centerIn: parent
-                        width: parent.width * 0.34
-                        height: width
-                        radius: width / 2
-                        color: "#b8b3c8"
-                        border.width: Theme.u
-                        border.color: Theme.edge
-                    }
-                    Rectangle {
-                        anchors.centerIn: parent
-                        width: parent.width * 0.12
-                        height: width
-                        radius: width / 2
-                        color: "#0c0710"
-                    }
-                    PxIcon {
-                        x: parent.width * 0.62
-                        y: parent.height * 0.18
-                        name: "heart"
-                        pixel: Theme.u
-                    }
-                }
-
-                Column {
-                    anchors.top: parent.verticalCenter
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    spacing: Theme.u * 6
-                    width: Math.min(win.width * 0.7, Theme.u * 300)
-
-                    MephistoLogo {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        pixel: Theme.u * 3
-                        fontSize: Math.round(Theme.sizeHuge * 1.6)
-                    }
-                    PxText {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        color: "#ffffff"
-                        kind: "big"
-                        text: root.p < 0.22 ? I18n.t("Вставьте диск 1…", "Please insert disc 1…") : root.p < 0.85 ? I18n.t("Читаю диск MEPHISTO (D:)…", "Reading disc MEPHISTO (D:)…") : I18n.t("Готово ♡", "Ready ♡")
-                    }
-                    // chunky progress bar
-                    Rectangle {
-                        width: parent.width
-                        height: Theme.u * 16
-                        color: "#1c1222"
-                        border.width: Theme.u
-                        border.color: "#d9d6e4"
-                        Row {
-                            x: Theme.u * 3
-                            anchors.verticalCenter: parent.verticalCenter
-                            spacing: Theme.u * 2
-                            Repeater {
-                                model: 20
-                                Rectangle {
-                                    required property int index
-                                    width: (parent.parent.width - Theme.u * 6 - 19 * Theme.u * 2) / 20
-                                    height: Theme.u * 10
-                                    visible: index < Math.floor(Math.max(0, root.p - 0.22) / 0.63 * 20)
-                                    color: index % 2 ? Theme.accent : Theme.mix(Theme.accent, "#ffffff", 0.35)
-                                }
-                            }
-                        }
-                    }
-                    PxText {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        color: "#b8b3c8"
-                        kind: "body"
-                        text: Math.min(100, Math.round(Math.max(0, root.p - 0.22) / 0.63 * 100)) + "%  ·  " + I18n.t("клик — пропустить", "click to skip")
-                    }
-                }
-                PxText {
-                    anchors.bottom: parent.bottom
-                    anchors.bottomMargin: Theme.u * 8
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    color: "#6f6680"
-                    kind: "tiny"
-                    text: "© 2000 MephistoOS ♡ best viewed in 800×600"
+                onActiveChanged: build()
+                Component.onCompleted: build()
+                opacity: !item ? 0 : item.opensDesktop || root.p < 0.9 ? 1 : Math.max(0, 1 - (root.p - 0.9) * 10)
+                Binding {
+                    target: look.item
+                    property: "p"
+                    value: root.p
                 }
             }
             MouseArea {

@@ -15,16 +15,7 @@ CatPage {
 
     readonly property bool painted: Theme.plates !== ""     // the theme's plates
     readonly property bool cozyRoom: Theme.plates === "classic"
-    readonly property string greeting: {
-        const h = new Date().getHours();
-        if (h < 6)
-            return I18n.t("Доброй ночи, ", "Good night, ");
-        if (h < 12)
-            return I18n.t("Доброе утро, ", "Good morning, ");
-        if (h < 18)
-            return I18n.t("Добрый день, ", "Good afternoon, ");
-        return I18n.t("Добрый вечер, ", "Good evening, ");
-    }
+    readonly property string greeting: StartPrefs.greeting(new Date()) + ", "
     readonly property string skinTitle: ({
             "classic": "Classic",
             "relic": "Relic",

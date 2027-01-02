@@ -66,10 +66,6 @@ Scope {
     PluginHost {}
     PrivacyCast {}
     LazyLoader {
-        active: Shell.bootOpen || Shell.bootCover
-        BootScreen {}
-    }
-    LazyLoader {
         active: Lens.open
         LensOverlay {}
     }

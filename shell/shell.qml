@@ -32,6 +32,7 @@ import qs.modules.notifications
 import qs.modules.osd
 import qs.modules.lock
 import qs.modules.session
+import qs.modules.y2k
 import qs.widgets
 
 // MephistoOS — real MephistoOS shell, adapted to Umbriel via the adapter.
@@ -59,6 +60,9 @@ ShellRoot {
         Save.persist();
     }
 
+    // from the very first moment, never behind a loader: it decides by itself whether this login
+    // gets a show, and covers the desktop before it is seen
+    BootScreen {}
     Background {}
     Loader {
         active: !Serp.on
@@ -75,7 +79,8 @@ ShellRoot {
     MissionControl {}
     Ipc {}
     LazyLoader {
-        active: Notifs.popups.length > 0 && !Shell.setupLocked
+        // after the boot screen, never over it
+        active: Notifs.popups.length > 0 && !Shell.setupLocked && !Shell.bootOpen && !Shell.bootCover
         NotificationPopups {}
     }
     Loader {

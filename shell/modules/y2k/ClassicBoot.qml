@@ -11,6 +11,8 @@ Item {
     id: root
 
     property real p: 0
+    property string screenName: ""
+    readonly property bool opensDesktop: false    // it fades (BootScreen)
     readonly property int u: Theme.u
     readonly property int s: Math.max(2, Math.min(4, Math.floor(Math.min((width - 40) / 240, (height - 140) / 160))))
     readonly property real crtBeam: p < 0.14 ? Math.max(0.04, p / 0.14) : 1.0
@@ -291,5 +293,16 @@ Item {
             smooth: false
             mipmap: false
         }
+    }
+
+    BootWords {
+        width: parent.width * 0.8
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: Math.min(parent.height * 0.88, deskStage.y + deskStage.height + root.u * 10)
+        size: parent.height * 0.04
+        p: root.p
+        until: 0.95
+        ink: "#f4efff"
+        dim: "#b8b3c8"
     }
 }

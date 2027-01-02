@@ -17,7 +17,7 @@ Singleton {
     readonly property bool on: consent === "yes"
     readonly property bool testing: !!Quickshell.env("MEPHISTO_TEST")
     property var info: ({})                 // data/sponsor.json: {donate, endpoint}
-    readonly property string donateUrl: info.donate || "https://www.donationalerts.com/r/mixaded"
+    readonly property string donateUrl: info.donate || ""
     readonly property bool hasEndpoint: !!info.endpoint
     property var preview: null              // the report as it would go
     property var status: ({})               // telemetry.py status
@@ -34,7 +34,8 @@ Singleton {
             run(["forget"]);
     }
     function donate() {
-        Qt.openUrlExternally(donateUrl);
+        if (donateUrl)
+            Qt.openUrlExternally(donateUrl);
     }
     function loadPreview() {
         run(["preview"], t => root.preview = JSON.parse(t));

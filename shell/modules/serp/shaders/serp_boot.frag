@@ -1,5 +1,5 @@
 #version 440
-// serp-skin: the boot screen («Пробуждение»), one pass over the whole screen, p 0 … 1 (3.4 s).
+// serp-skin: the boot screen («Пробуждение»), one pass over the whole screen, p 0 … 1 (2.5 s).
 //   0.00–0.14  a drop of light falls into the middle out of the dark
 //   0.14       it hits: rings run out as on water (flattened, as if seen over a lake)
 //   0.14–0.30  the drop opens into a halo — a ring of liquid light, an ellipse

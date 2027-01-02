@@ -355,9 +355,16 @@ CatPage {
         icon: "monitor"
         CatToggle {
             label: I18n.t("При входе в систему", "On login")
-            hint: I18n.t("крутится диск, «Вставьте диск 1…», полоска загрузки; один раз за вход, клик — пропустить", "A spinning disc, “insert disc 1…”, a loading bar; once per login, click to skip")
+            hint: I18n.t("У каждой темы свой. Один раз за вход, щелчок — пропустить.", "Each theme has its own. Once per login, a click skips it.")
             checked: Config.boot.screen
             onToggled: c => Config.boot.screen = c
+        }
+        CatToggle {
+            present: Config.boot.screen
+            label: I18n.t("Здороваться", "Greet me")
+            hint: I18n.t("Приветствие по времени суток с твоим именем и ближайшее напоминание на сегодня.", "A greeting for the hour with your name, and today's nearest reminder.")
+            checked: Config.boot.greeting
+            onToggled: c => Config.boot.greeting = c
         }
         CatCustom {
             present: Config.boot.screen && page.screenNames.length > 1

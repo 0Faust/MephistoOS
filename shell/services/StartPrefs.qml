@@ -273,6 +273,12 @@ Singleton {
     }
 
     // ---- the user block ----
+    // the name to address by: the one the user set, else the login with a capital
+    readonly property string callName: Config.bar.userName || userName.charAt(0).toUpperCase() + userName.slice(1)
+    function greeting(date) {
+        const h = date.getHours();
+        return h < 6 ? I18n.t("Доброй ночи", "Good night") : h < 12 ? I18n.t("Доброе утро", "Good morning") : h < 18 ? I18n.t("Добрый день", "Good afternoon") : I18n.t("Добрый вечер", "Good evening");
+    }
     readonly property string userName: Config.bar.userName || Quickshell.env("USER") || "user"
     readonly property string systemAvatar: faceProbe.found
     readonly property string avatar: Config.bar.avatar || systemAvatar

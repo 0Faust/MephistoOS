@@ -662,7 +662,8 @@ JsonAdapter {
 
     // the loading screen, once per login (modules/y2k/BootScreen)
     property JsonObject boot: JsonObject {
-        property bool screen: true          // CD-ROM style loading screen once per login
+        property bool screen: true          // the theme's loading screen, once per login (modules/y2k/BootScreen)
+        property bool greeting: true        // …greets by the hour and the name, and tells today's nearest reminder
         property var screens: []            // empty = every screen
     }
 

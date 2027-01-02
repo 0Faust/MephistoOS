@@ -20,6 +20,7 @@ CatPage {
     }
     CatGroup {
         name: "donate"
+        present: Telemetry.donateUrl !== ""
         title: I18n.t("Поддержать", "Support")
         icon: "heart"
         CatCustom {
@@ -73,7 +74,7 @@ CatPage {
         CatNote {
             present: !Telemetry.sponsors.length
             dim: true
-            text: Telemetry.sponsorsOffline && !Telemetry.hasEndpoint ? I18n.t("Стена скоро появится. Стань первым ♡", "The wall is coming soon. Be the first ♡") : Telemetry.sponsorsOffline ? I18n.t("Не достучался до стены — нет сети?", "Couldn't reach the wall: no network?") : I18n.t("Пока пусто. Стань первым ♡", "Empty so far. Be the first ♡")
+            text: Telemetry.sponsorsOffline && !Telemetry.hasEndpoint ? I18n.t("Стена скоро появится.", "The wall is coming soon.") : Telemetry.sponsorsOffline ? I18n.t("Не достучался до стены — нет сети?", "Couldn't reach the wall: no network?") : I18n.t("Пока пусто. Стань первым ♡", "Empty so far. Be the first ♡")
         }
         CatCustom {
             wide: true

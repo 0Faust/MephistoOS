@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.config
 import qs.services
+import qs.modules.y2k
 
 // serp-skin: the boot screen under the serp skin («Пробуждение», in modules/y2k/BootScreen's
 // window and on its clock `p`): a drop of light falls out of the dark, rings run out as on water,
@@ -15,14 +16,10 @@ Item {
 
     property real p: 0
     property string screenName: ""
+    readonly property bool opensDesktop: true
 
     readonly property real m: Math.min(width, height)
     readonly property real cy: height * 0.42
-    readonly property real fill: Math.max(0, Math.min(1, (p - 0.24) / 0.60))
-    function smooth(a, b, x) {
-        const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
-        return t * t * (3 - 2 * t);
-    }
 
     // the wallpaper in screen space (the glass's own backdrop), on even with the glass off
     SerpBackdrop {
@@ -45,35 +42,17 @@ Item {
     }
 
     // the words under the halo
-    Column {
-        id: words
+    BootWords {
+        width: parent.width * 0.8
         anchors.horizontalCenter: parent.horizontalCenter
-        y: root.cy + root.m * 0.17 * 0.30 + root.m * 0.07 + (1 - root.smooth(0.30, 0.46, root.p)) * root.m * 0.02
-        spacing: root.m * 0.018
-        opacity: root.smooth(0.30, 0.46, root.p) * (1 - root.smooth(0.80, 0.88, root.p))
-
-        SText {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: "MephistoOS"
-            size: root.m * 0.058
-            bold: true
-            color: Serp.text
-            font.letterSpacing: root.m * 0.006
-        }
-        SText {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: root.p < 0.42 ? I18n.t("Пробуждение…", "Waking up…")
-                : root.p < 0.60 ? I18n.t("Собираю острова…", "Gathering the islands…")
-                : root.p < 0.78 ? I18n.t("Наливаю стекло…", "Pouring the glass…")
-                : I18n.t("Готово ♡", "Ready ♡")
-            size: root.m * 0.024
-            color: Qt.alpha(Serp.text, 0.78)
-        }
-        SText {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: Math.round(root.fill * 100) + "%  ·  " + I18n.t("клик — пропустить", "click to skip")
-            size: root.m * 0.017
-            color: Qt.alpha(Serp.text, 0.5)
-        }
+        y: root.cy + root.m * 0.17 * 0.30 + root.m * 0.07
+        size: root.m * 0.05
+        p: root.p
+        until: 0.80
+        titleFont: Serp.font
+        bodyFont: Serp.font
+        ink: Serp.text
+        dim: Qt.alpha(Serp.text, 0.78)
+        crisp: false
     }
 }
