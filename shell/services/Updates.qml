@@ -39,8 +39,8 @@ Singleton {
     // memory: UpdatePrompt asks to restart now or leave it for the next login
     property bool needsRestart: false
     property bool askRestart: false
-    // which big release this shell is (data/release.json, written when one is published):
-    // {number, codename, date}, null before the first
+    // which release this shell is (data/release.json, the newest one in CHANGELOG.md):
+    // {version: "1.1.0", date}, null when it can't be read
     property var release: null
     FileView {
         path: Quickshell.shellDir + "/data/release.json"
@@ -61,20 +61,22 @@ Singleton {
     // fresh system (its first run already is this release), not in tests unless asked
     property bool paperForced: false              // IPC `mephisto paper`: hang it again
     property bool _paperSettled: false
+    // "1.12.3" as a number that grows with it: 11203
+    readonly property int releaseSerial: String(release && release.version || "0").split(".").reduce((n, part) => n * 100 + (parseInt(part) || 0), 0)
     readonly property var paperNotes: release && release.paper && Array.isArray(release.notes) ? release.notes : []
-    readonly property bool paperShown: paperNotes.length > 0 && !Shell.setupLocked && (paperForced || _paperSettled && release.number > Config.updates.paperSeen && Quickshell.env("MEPHISTO_TEST") !== "1")
+    readonly property bool paperShown: paperNotes.length > 0 && !Shell.setupLocked && (paperForced || _paperSettled && releaseSerial > Config.updates.paperSeen && Quickshell.env("MEPHISTO_TEST") !== "1")
     function putPaperAway() {
         paperForced = false;
         if (release)
-            Config.updates.paperSeen = release.number;
+            Config.updates.paperSeen = releaseSerial;
     }
     // settled: Config.ready comes before the settings' values (as Wallpapers' release offer)
     Timer {
         running: Config.ready && !root._paperSettled
         interval: 15000
         onTriggered: {
-            if (!Config.setup.complete && root.release && Config.updates.paperSeen < root.release.number)
-                Config.updates.paperSeen = root.release.number;
+            if (!Config.setup.complete && Config.updates.paperSeen < root.releaseSerial)
+                Config.updates.paperSeen = root.releaseSerial;
             root._paperSettled = true;
         }
     }

@@ -243,5 +243,14 @@ class PowerActionsInSearch(unittest.TestCase):
                 self.assertIn(word, line.group(1))
 
 
+class ReleaseVersion(unittest.TestCase):
+    def test_release_matches_changelog(self):
+        """What "About" and the wallpaper say is the newest release the changelog names."""
+        newest = re.search(r"^## \[(\d+\.\d+\.\d+)\] - (\d{4}-\d\d-\d\d)$",
+                           (REPO / "CHANGELOG.md").read_text(encoding="utf-8"), re.M)
+        release = json.loads((SHELL / "data/release.json").read_text(encoding="utf-8"))
+        self.assertEqual((release.get("version"), release.get("date")), newest.groups())
+
+
 if __name__ == "__main__":
     unittest.main()

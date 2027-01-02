@@ -633,7 +633,7 @@ Singleton {
         return latestRelease ? latestRelease.main : "";
     }
     function releaseLabel(r) {
-        return r ? "MephistoOS " + r.number + (r.codename ? " «" + r.codename + "»" : "") : "";
+        return r ? "MephistoOS " + (r.version || r.number) + (r.codename ? " «" + r.codename + "»" : "") : "";
     }
     function _offerRelease() {
         const r = latestRelease;

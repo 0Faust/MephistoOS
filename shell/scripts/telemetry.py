@@ -105,7 +105,7 @@ def first_line_version(cmd):
 
 def angelos_version():
     rel = read_json(SHELL_DIR / "data/release.json", {})
-    info = {"release": rel.get("number"), "codename": rel.get("codename", "")}
+    info = {"release": rel.get("version"), "codename": ""}
     src = {}
     try:
         for line in (CONF / "mephistoos/dotfiles-source").read_text().splitlines():

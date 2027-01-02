@@ -4,8 +4,8 @@ import QtQuick
 import qs.config
 import qs.services
 
-// Which big release this is, small and see-through on the wallpaper (Settings → Wallpaper →
-// Release name): «MephistoOS 3» over its codename, from data/release.json (Updates.release),
+// Which release this is, small and see-through on the wallpaper (Settings → Wallpaper →
+// Release name): «MephistoOS 1.1.0», from data/release.json (Updates.release),
 // so every new release names itself. It sits in a free corner: none a desktop widget covers
 // (`obstacles`: the widgets' faces) and not the angel's (modules/y2k/AngelHelper stands in a
 // bottom corner of her screen), off the bar's edge; Config.wallpaper.releaseMarkCorner
@@ -18,7 +18,7 @@ Item {
     property var backdropRelease: null
 
     readonly property var release: backdropRelease || Updates.release
-    readonly property bool wanted: Config.wallpaper.releaseMark && !!release && !!release.number
+    readonly property bool wanted: Config.wallpaper.releaseMark && !!release && !!(release.version || release.number)
     // a layered scene showing the release's name behind its leaves (WallpaperView) already says it
     readonly property var ws: Niri.activeWorkspace(screenName)
     readonly property string scene: Wallpapers.sceneOf(Wallpapers.resolve(screenName, ws ? ws.idx : 1))
@@ -105,7 +105,7 @@ Item {
         Repeater {
             model: [
                 {
-                    "text": "MephistoOS " + (root.release ? root.release.number : ""),
+                    "text": "MephistoOS " + (root.release ? root.release.version || root.release.number : ""),
                     "kind": "tiny"
                 },
                 {

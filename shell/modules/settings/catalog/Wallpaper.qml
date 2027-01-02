@@ -810,7 +810,7 @@ CatPage {
         present: !!Updates.release
         CatToggle {
             label: I18n.t("Показывать на рабочем столе", "Show on the desktop")
-            hint: Updates.release ? "MephistoOS " + Updates.release.number + (Updates.release.codename ? " · " + Updates.release.codename : "") + I18n.t(" — мелко и прозрачно, в свободном углу", ": small and see-through, in a free corner") : ""
+            hint: Updates.release ? "MephistoOS " + Updates.release.version + I18n.t(" — мелко и прозрачно, в свободном углу", ": small and see-through, in a free corner") : ""
             checked: Config.wallpaper.releaseMark
             onToggled: c => Config.wallpaper.releaseMark = c
         }
