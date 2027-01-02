@@ -652,7 +652,7 @@ const wellbeing = {
 
 // the angel's own small talk (Angel.chatter, warm: about a fifth of what she says; cooler, less):
 // everyday, about the day and the computer, now and then a nudge to go and look at something.
-// Never the story: lore is the phone's (services/PhoneLore.js). {g:he|she|?} — Story.render.
+// Never the story: lore is elsewhere. {g:he|she|?} — Story.render.
 // Drafts (2026-10-28): the author's to rewrite
 const angelChatter = [
     ["Я посчитала: сегодня ты открыл{g:|а|(а)} больше окон, чем я видела облаков за неделю. Облака, правда, не закрываются.", "I counted: today you opened more windows than I saw clouds all week. Clouds don't close, though."],

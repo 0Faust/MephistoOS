@@ -13,7 +13,7 @@ import "../../widgets/MacIcons.js" as MacIcons
 // at the tab's edge (on a top / bottom edge: as tall as it needs, by the tab), the same blocks as
 // modules/sidebar/SidebarPanel (Sidebar.has: toggles, media, sound, system, plugin widgets) as
 // rounded surface0 cards. SidebarHost loads it in the panel's window instead of SidebarPanel while
-// the skin is on (and Sidebar.phone is false then: services/Sidebar hunk). Shared Px* controls
+// the skin is on. Shared Px* controls
 // inside (plugin widgets, the level meter) see settingsSkin "goldengate": the modern look.
 Item {
     id: root

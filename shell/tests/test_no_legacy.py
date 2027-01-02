@@ -15,10 +15,13 @@ SHELL = Path(__file__).resolve().parents[1]
 # QML types and singletons that no longer exist (whole words, comments included)
 GONE_NAMES = {
     "Novel", "NovelHost", "Diary", "DiaryBook", "DiaryPage", "DiaryTab",
+    "PhoneLine", "PhoneScreen", "PhoneLore", "PhoneScripts", "PhoneCall", "PhoneKeys", "PhoneSnake",
 }
 # files and folders under shell/
 GONE_PATHS = {
     "services/Novel.qml", "services/Diary.qml", "modules/novel", "modules/diary", "story/diary.json",
+    "modules/sidebar/Phone.qml", "services/PhoneLine.qml", "services/PhoneLore.js", "services/PhoneScripts.js",
+    "scripts/phone-sounds.py",
 }
 
 

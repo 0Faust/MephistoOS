@@ -3,7 +3,7 @@ import qs.config
 import qs.services
 
 // The sidebar's quick toggles, the same for its two looks: the panel's grid (SidebarPanel) and
-// the phone's keypad (Phone, a key each: 1…9, *, 0, #). {id, icon, label, on?, act, show?}
+// {id, icon, label, on?, act, show?}
 QtObject {
     id: root
 

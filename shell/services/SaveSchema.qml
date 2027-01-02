@@ -88,7 +88,7 @@ JsonAdapter {
         property var demon: ({})
     }
 
-    // the flip phone's line (services/PhoneLine): messages [{from | to, text, at, read}], the
+    // the flip phone's line: messages [{from | to, text, at, read}], the
     // call log [{who, name, kind: in | out | missed, at}], the best Snake score, and when she
     // called (for how often she may): {day, count, last, first, late, morning, miss, text}
     property JsonObject phone: JsonObject {

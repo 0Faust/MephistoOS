@@ -46,7 +46,7 @@ Singleton {
     property alias feats: save.achievements
     // petting the helper (services/Angel): her tenderness
     property alias pets: save.pet
-    // the flip phone's messages, calls and Snake (services/PhoneLine)
+    // the flip phone's messages, calls and Snake
     property alias phone: save.phone
     // the bar's «Забег»: its records (services/Waiting)
     property alias runner: save.runner
