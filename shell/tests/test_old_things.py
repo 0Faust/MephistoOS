@@ -145,6 +145,10 @@ printf '%s\\0' "${{@:3}}" >>"{self.calls}"; printf '\\n' >>"{self.calls}"
         r = subprocess.run(["bash", str(SHELL / "bin/mephisto"), "devices", "--help"], env=self.env, capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
 
+    def test_updates_asks_the_running_shell(self):
+        self.say("updates", "status")
+        self.assertEqual(self.calls.read_text().split("\n")[0].split("\0")[1:-1], ["call", "mephistoos", "updates", "status"])
+
     def test_nautilus_menus_find_the_shell(self):
         for name in ("share", "mediafix"):
             text = (SHELL / f"extras/nautilus/mephistoos_{name}.py").read_text(encoding="utf-8")
