@@ -4,6 +4,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import re
 import shutil
 import sqlite3
 import subprocess
@@ -256,6 +257,15 @@ class Hooks(Base):
             r = self.run_it(hook, "claude", "wait", input=bad)
             self.assertEqual((r.returncode, r.stdout, r.stderr), (0, "", ""))
         self.assertEqual(list(note.parent.iterdir()), [])
+
+
+class Settings(unittest.TestCase):
+    def test_every_section_is_reachable(self):
+        """a section without its alias in Config.qml is undefined for the whole shell"""
+        made = set(re.findall(r"^    property JsonObject (\w+):", (SHELL / "config/SettingsSchema.qml").read_text(), re.M))
+        known = set(re.findall(r"^    property alias \w+: adapter\.(\w+)", (SHELL / "config/Config.qml").read_text(), re.M))
+        self.assertTrue(made)
+        self.assertEqual(made - known, set())
 
 
 @unittest.skipUnless(shutil.which("node"), "node runs the shell's .js")
