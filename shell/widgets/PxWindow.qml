@@ -38,7 +38,8 @@ Item {
     property bool active: true
     property bool shadow: Config.appearance.shadows
     property url relicFrameSource: ""
-    property color bodyColor: translucent ? Theme.panel : Theme.face
+    property bool glass: false             // a blur lies behind this window (Mosaic's glass)
+    property color bodyColor: translucent ? (glass ? Theme.glassPanel : Theme.panel) : Theme.face
     property int bodyPadding: Theme.pad
     readonly property int titleHeight: root.mephisto ? (compact ? Math.max(22, Theme.sizeBody + Theme.u * 4) : Math.max(28, Theme.sizeTitle + Theme.u * 5)) : compact ? Theme.sizeBody + Theme.u * 5 : Theme.sizeTitle + Theme.u * 5
     // the theme's painted chrome (SkinFrame, SkinPlate); a see-through window (a widget's) has none

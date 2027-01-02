@@ -80,11 +80,14 @@ PopupWindow {
             PopupManager.hidden(root);
         }
     }
+    // Mosaic's glass comes out from behind the bar, its blur with it (a blur does not fade)
+    readonly property bool fromBar: Theme.glass && !flatChrome && !side
+    readonly property real slideFrom: fromBar ? (above ? 1 : -1) * win.height : above ? 6 : -6
     ParallelAnimation {
         id: popAnim
         OpacityAnimator {
             target: root.flatChrome ? flatPanel : win
-            from: 0
+            from: root.fromBar ? 1 : 0
             to: 1
             duration: Motion.ms(150)
             easing.type: Easing.OutCubic
@@ -92,25 +95,25 @@ PopupWindow {
         NumberAnimation {
             target: root.flatChrome ? flatPanel : winSlide
             property: root.flatChrome ? "_slideY" : "y"
-            from: root.above ? 6 : -6
+            from: root.slideFrom
             to: 0
-            duration: Motion.ms(165)
-            easing.type: Easing.OutCubic
+            duration: Motion.ms(root.fromBar ? 260 : 165)
+            easing.type: root.fromBar ? Easing.OutQuint : Easing.OutCubic
         }
     }
     ParallelAnimation {
         id: closeAnim
         OpacityAnimator {
             target: root.flatChrome ? flatPanel : win
-            to: 0
+            to: root.fromBar ? 1 : 0
             duration: Motion.ms(105)
             easing.type: Easing.InCubic
         }
         NumberAnimation {
             target: root.flatChrome ? flatPanel : winSlide
             property: root.flatChrome ? "_slideY" : "y"
-            to: root.above ? 4 : -4
-            duration: Motion.ms(105)
+            to: root.fromBar ? root.slideFrom : root.above ? 4 : -4
+            duration: Motion.ms(root.fromBar ? 150 : 105)
             easing.type: Easing.InCubic
         }
         onFinished: {
@@ -125,11 +128,15 @@ PopupWindow {
     Region {
         id: blurRegion
         radius: Theme.radius
-        item: win
+        item: root.fromBar ? null : win
+        y: root.fromBar ? Math.max(0, winSlide.y) : 0
+        width: root.fromBar ? win.width : 0
+        height: root.fromBar ? Math.max(0, win.height - Math.abs(winSlide.y)) : 0
     }
 
     PxWindow {
         id: win
+        glass: true
         readonly property bool cozyLook: !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.smooth
         visible: !root.flatChrome
         width: root.contentWidth

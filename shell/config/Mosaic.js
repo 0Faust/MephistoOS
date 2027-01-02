@@ -41,7 +41,17 @@ function _reading(h, s, l, to, grounds) {
     return c;
 }
 
-function palette(accent, night) {
+// a colour with its own alpha, as Qt writes it
+function _clear(c, a) {
+    return "#" + ("0" + Math.round(a * 255).toString(16)).slice(-2) + c.slice(1);
+}
+function _over(top, ground) {
+    const a = parseInt(top.slice(1, 3), 16) / 255, t = _rgb("#" + top.slice(3)), g = _rgb(ground);
+    return "#" + t.map((v, i) => ("0" + Math.round((v * a + g[i] * (1 - a)) * 255).toString(16)).slice(-2)).join("");
+}
+
+// glass: the panels let the blurred wallpaper through; words read on a white and on a black one
+function palette(accent, night, glass) {
     const [h, rawS, rawL] = _hsl(/^#[0-9a-f]{6}$/i.test(accent) ? accent : "#3daee9");
     // near black or white the saturation is an accident of rounding: those are greys
     const s = rawL < 0.06 || rawL > 0.96 ? 0 : rawS;
@@ -62,9 +72,19 @@ function palette(accent, night) {
     };
     const far = night ? 1 : 0;
     const grounds = [p.face, p.faceAlt];
+    // what stands over the blur: a panel, a card on it, a picked card
+    p.panel = _clear(p.face, glass ? night ? 0.74 : 0.84 : 1);
+    p.card = glass ? night ? _clear(at(0.5), 0.2) : _clear("#ffffff", 0.5) : _clear(p.faceAlt, 1);
+    p.softCard = glass ? night ? _clear(_hex(h, vivid * 0.7, 0.38), 0.3) : _clear(_hex(h, vivid * 0.8, 0.8), 0.6) : _clear(p.soft, 1);
+    if (glass)
+        for (const wall of ["#ffffff", "#000000"]) {
+            const panel = _over(p.panel, wall);
+            grounds.push(panel, _over(p.card, panel), _over(p.softCard, panel));
+        }
     p.text = _hex(h, tint * 0.5, night ? 0.95 : 0.12);
     p.titleText = p.text;
     p.textDim = _reading(h, tint * 0.6, night ? 0.72 : 0.38, far, grounds.concat(p.sunken));
+    grounds.length = 2;     // the accent is a fill more than an ink
     p.accent = _reading(h, vivid, night ? Math.max(0.66, Math.min(0.76, rawL)) : Math.max(0.3, Math.min(0.44, rawL)), far, grounds);
     p.accent2 = _reading((h + 40) % 360, vivid * 0.8, night ? 0.72 : 0.4, far, grounds);
     p.accent4 = _reading((h + 320) % 360, vivid * 0.7, night ? 0.72 : 0.4, far, grounds);

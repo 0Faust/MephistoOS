@@ -119,6 +119,7 @@ Scope {
 
         PxWindow {
             id: frame
+            glass: true
             width: Theme.u * 110
             height: titleHeight + Theme.u * 34
             title: I18n.exe("voice")

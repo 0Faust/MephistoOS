@@ -29,6 +29,8 @@ Variants {
         readonly property bool spot: style === "spotlight" || style === "serp"
         property bool shown: false
         property real reveal: 0
+        // Mosaic's glass comes out from behind the bar whole, its blur with it
+        readonly property bool glass: Theme.glass && style === "mosaic" && !BarLayout.side
         // this look's deep settings (services/StartPrefs: Settings → Bar → Start → Fine-tune)
         readonly property var prefs: StartPrefs.of(style === "serp" ? "classic" : style === "mosaic" ? "win11" : style)
 
@@ -58,10 +60,10 @@ Variants {
                     body.item.current = -1;
                 Qt.callLater(win.takePrefill);
                 revealAnim.to = 1;
-                revealAnim.duration = !win.prefs.anim ? 1 : Math.round((win.full ? 280 : 190) / win.prefs.speed);
+                revealAnim.duration = !win.prefs.anim ? 1 : Math.round((win.full ? 280 : win.glass ? 300 : 190) / win.prefs.speed);
                 if (win.prefs.sound)
                     Sounds.play("open");
-                revealAnim.easing.type = Easing.OutCubic;
+                revealAnim.easing.type = win.glass ? Easing.OutQuint : Easing.OutCubic;
                 revealAnim.restart();
                 Qt.callLater(() => {
                     if (win.open)
@@ -168,10 +170,11 @@ Variants {
         // (the pixel Spotlight's pill and list are near opaque; its box is mostly air.
         // None while it fades in or out either: niri's blur is all or nothing, it does not fade
         // with the menu — a full-strength frosted box flashed in before the menu and stayed after it)
-        BackgroundEffect.blurRegion: !win.shown ? null : Config.appearance.blur && !win.spot && win.open && !revealAnim.running && !handOver.running ? blurRegion : null
+        BackgroundEffect.blurRegion: !win.shown ? null : Config.appearance.blur && !win.spot && (win.glass || win.open && !revealAnim.running) && !handOver.running ? blurRegion : null
         Region {
             id: blurRegion
             item: win.full ? catcher : body
+            radius: win.style === "mosaic" ? Theme.radius : 0
             Region {
                 item: win.full ? catcher : lane
                 intersection: Intersection.Intersect
@@ -245,8 +248,8 @@ Variants {
                 readonly property bool slides: kind === "slide" || (kind === "auto" && (win.style === "win11" || win.style === "mosaic" || Config.bar.taskbarAlign === "center"))
                 readonly property bool zooms: kind === "zoom" || (kind === "auto" && win.style === "classic" && !slides)
                 // Spotlight: a fifth down the screen, dropping in a little
-                y: win.full ? 0 : win.spot ? Math.round(win.height * 0.2) - (kind === "auto" || kind === "slide" ? (1 - win.reveal) * Theme.u * 10 : 0) : restY + (slides && !win.side ? (win.above ? 1 : -1) * (1 - win.reveal) * Theme.u * 24 : 0) - lane.y
-                opacity: win.full ? 1 : win.reveal
+                y: win.full ? 0 : win.spot ? Math.round(win.height * 0.2) - (kind === "auto" || kind === "slide" ? (1 - win.reveal) * Theme.u * 10 : 0) : restY + (slides && !win.side ? (win.above ? 1 : -1) * (1 - win.reveal) * (win.glass ? height + barGap : Theme.u * 24) : 0) - lane.y
+                opacity: win.full || win.glass ? 1 : win.reveal
                 // classic pops out of its corner, win11 slides, Spotlight swells — while it opens or
                 // closes only: at rest the scale is exactly 1, so pixel art stays on whole pixels (a
                 // look's own size, Fine-tune → Scale, is laid out by the look: StartPrefs unit/iu)

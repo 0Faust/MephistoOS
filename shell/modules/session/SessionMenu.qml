@@ -97,6 +97,7 @@ PanelWindow {
 
     PxWindow {
         id: dialog
+        glass: true
         opacity: Serp.on ? 0 : 1
         anchors.centerIn: parent
         popupChrome: true

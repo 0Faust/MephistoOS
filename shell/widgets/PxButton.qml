@@ -204,7 +204,7 @@ Item {
             : root.checked ? Qt.alpha(root.tint, (mouse.pressed ? 0.30 : mouse.containsMouse ? 0.26 : 0.20) + (root.mosaicBtn ? 0 : 0.14))
             : mouse.pressed ? Qt.alpha(Theme.text, 0.16)
             : mouse.containsMouse ? Qt.alpha(Theme.text, 0.11)
-            : root.mosaicBtn ? Theme.mix(Theme.faceAlt, Theme.text, 0.05) : Qt.alpha(Theme.text, Theme.dark ? 0.07 : 0.05)
+            : root.mosaicBtn ? (Theme.glass ? Qt.alpha(Theme.text, Theme.dark ? 0.09 : 0.07) : Theme.mix(Theme.faceAlt, Theme.text, 0.05)) : Qt.alpha(Theme.text, Theme.dark ? 0.07 : 0.05)
         rim: root.mosaicBtn ? "transparent"
             : root.danger ? Theme.danger
             : root.accent ? root.tint
@@ -212,6 +212,11 @@ Item {
             : mouse.containsMouse ? Qt.alpha(root.tint, 0.40)
             : Qt.alpha(Theme.text, 0.12)
         anchors.fill: parent
+    }
+    Loader {
+        anchors.fill: parent
+        active: root.mosaicBtn
+        sourceComponent: EdgeLight { tone: root.accent ? Theme.selectText : root.danger ? "#ffffff" : root.tint }
     }
     // the pixel looks' plate (not made for the others)
     Loader {

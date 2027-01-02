@@ -168,7 +168,7 @@ PanelWindow {
             visible: box.serpLook
             aurora: 1
             radius: Theme.mosaic ? Theme.radius : win.kind === "hint" ? 18 : height / 2
-            fill: Qt.rgba(Theme.panel.r, Theme.panel.g, Theme.panel.b, 0.90)
+            fill: Theme.plate(0.90)
             rim: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.16)
             anchors.fill: parent
             sheen: Theme.mosaic ? 0 : 0.16

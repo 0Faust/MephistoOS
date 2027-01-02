@@ -73,6 +73,11 @@ Item {
             height: Theme.fit(16)
             radius: 6
             color: findArea.containsMouse || root.open ? Theme.mix(Theme.faceAlt, Theme.text, 0.1) : Theme.faceAlt
+            Loader {
+                anchors.fill: parent
+                active: Theme.mosaic
+                sourceComponent: EdgeLight {}
+            }
             Accessible.role: Accessible.Button
             Accessible.name: I18n.t("Поиск", "Search")
             Accessible.onPressAction: root.handleClick(Qt.LeftButton)

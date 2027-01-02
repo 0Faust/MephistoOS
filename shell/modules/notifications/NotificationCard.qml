@@ -9,6 +9,7 @@ import qs.widgets
 
 PxWindow {
     id: root
+    glass: true
     property real _slideX: Motion.still ? 0 : 14
 
     required property var notification

@@ -10,6 +10,7 @@ import qs.widgets
 // each one with its state, the output's last lines, «Ещё раз» for what didn't make it.
 PxWindow {
     id: dialog
+    glass: true
 
     readonly property bool picking: !AppsSync.running && !AppsSync.done
     readonly property var rows: picking ? AppsSync.offer : AppsSync.items

@@ -123,6 +123,18 @@ Item {
         }
     }
 
+    Loader {
+        active: Theme.mosaic && !root.separator
+        anchors {
+            fill: parent
+            leftMargin: Theme.u * 2
+            rightMargin: Theme.u * 2
+            topMargin: 1
+            bottomMargin: 1
+        }
+        sourceComponent: EdgeLight { radius: 8 }
+    }
+
     // the highlight of a flat menu
     Rectangle {
         visible: !root.separator && !root.plated && !root.serpMenu

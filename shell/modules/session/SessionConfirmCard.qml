@@ -10,6 +10,7 @@ import qs.widgets
 // `grace` of the card showing and a pointer that was resting where the yes appears do not say yes.
 PxWindow {
     id: card
+    glass: true
 
     readonly property string action: Shell.sessionConfirm
     property int grace: 450

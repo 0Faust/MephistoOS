@@ -19,6 +19,10 @@ Item {
     readonly property bool glass: Theme.serp && !p5
     readonly property bool soft: mosaic || glass
     property real corner: Math.min(Theme.radius, Math.round(Math.min(width, height) / (glass ? 2.8 : 4)))
+    // Mosaic's glass: a card of the theme's plain colours lets the panel's glass through;
+    // `solid`: not this one (it floats over other things)
+    property bool solid: false
+    readonly property color ground: mosaic && Theme.glass && !solid && (Qt.colorEqual(color, Theme.faceAlt) || Qt.colorEqual(color, Theme.sunken)) ? Theme.card : color
     property color color: p5 ? Theme.p5Paper2 : Theme.face
     property int bevel: Theme.u
     property bool sunken: false
@@ -95,7 +99,7 @@ Item {
                 visible: root.mosaic
                 anchors.fill: parent
                 radius: root.corner
-                color: root.color
+                color: root.ground
                 border.width: root.outline ? 1 : 0
                 border.color: !Qt.colorEqual(root.edgeColor, Theme.edge) ? root.edgeColor : Qt.alpha(Theme.text, Theme.dark ? 0.1 : 0.12)
             }

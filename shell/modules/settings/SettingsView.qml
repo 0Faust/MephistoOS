@@ -859,6 +859,7 @@ Item {
 
     PxWindow {
         id: pxFrame
+        glass: true
         visible: !win.p5
         anchors.fill: parent
         anchors.rightMargin: Theme.smooth ? 0 : (Config.appearance.shadows ? Theme.u * 2 : 0)

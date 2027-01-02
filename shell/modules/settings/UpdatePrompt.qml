@@ -55,6 +55,7 @@ PanelWindow {
 
     PxWindow {
         id: dialog
+        glass: true
         anchors.centerIn: parent
         width: Theme.u * 200
         height: titleHeight + col.implicitHeight + Theme.pad * 2 + Theme.u * 8

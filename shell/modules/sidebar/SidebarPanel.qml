@@ -11,6 +11,7 @@ import qs.modules.desktop.widgets
 // Sidebar contents: quick toggles, media + sound, system stats, AI limits.
 PxWindow {
     id: root
+    glass: true
 
     title: I18n.exe("sidebar")
     icon: "layers"

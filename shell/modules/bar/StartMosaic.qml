@@ -221,7 +221,7 @@ Item {
 
     PxBox {
         anchors.fill: parent
-        color: Qt.alpha(Theme.face, root.prefs.alpha)
+        color: root.prefs.opacity > 0 || !Theme.glass ? Qt.alpha(Theme.face, root.prefs.alpha) : Theme.glassPanel
         shadow: Config.appearance.shadows && root.prefs.shadow
     }
 
@@ -231,7 +231,7 @@ Item {
         y: 1
         width: root.railW - 1
         height: parent.height - 2
-        color: Theme.faceAlt
+        color: Theme.card
         topLeftRadius: Theme.radius - 1
         bottomLeftRadius: Theme.radius - 1
         StartUser {
@@ -271,6 +271,7 @@ Item {
                         width: tipText.implicitWidth + root.px(16)
                         height: tipText.implicitHeight + root.px(10)
                         color: Theme.faceAlt
+                        solid: true
                         PxText {
                             id: tipText
                             anchors.centerIn: parent
@@ -348,7 +349,8 @@ Item {
                     anchors.fill: parent
                     anchors.bottomMargin: 1
                     radius: 6
-                    color: line.picked ? Theme.soft : lineArea.containsMouse ? Qt.alpha(Theme.text, 0.08) : "transparent"
+                    color: line.picked ? Theme.softCard : lineArea.containsMouse ? Qt.alpha(Theme.text, 0.08) : "transparent"
+                    EdgeLight {}
                 }
                 StartGlyph {
                     visible: line.head === ""
@@ -449,7 +451,7 @@ Item {
                     readonly property bool small: modelData.size === "small"
                     readonly property bool accent: modelData.fill === "accent"
                     readonly property color ink: accent ? Theme.selectText : Theme.text
-                    readonly property color ground: accent ? Theme.accent : modelData.fill === "soft" ? Theme.soft : Theme.faceAlt
+                    readonly property color ground: accent ? Theme.accent : modelData.fill === "soft" ? Theme.softCard : Theme.card
                     x: place[0] * (root.cell + root.gap)
                     y: place[1] * (root.cell + root.gap)
                     width: span[0] * root.cell + (span[0] - 1) * root.gap
@@ -472,6 +474,9 @@ Item {
                     Accessible.role: Accessible.Button
                     Accessible.name: modelData.app ? modelData.app.name : modelData.id === "~clock" ? I18n.t("Часы", "Clock") : modelData.id === "~weather" ? I18n.t("Погода", "Weather") : I18n.t("Музыка", "Music")
                     Accessible.onPressAction: root.openTile(modelData)
+                    EdgeLight {
+                        tone: t.accent ? Theme.selectText : Theme.accent
+                    }
 
                     AppIcon {
                         visible: !!t.modelData.app

@@ -413,7 +413,7 @@ PanelWindow {
             visible: launcherFrame.serpLook
             radius: 22
             aurora: 1
-            fill: Qt.rgba(Theme.panel.r, Theme.panel.g, Theme.panel.b, 0.94)
+            fill: Theme.plate(0.94)
             rim: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.16)
             anchors.fill: parent
             sheen: 0.16
@@ -758,7 +758,13 @@ PanelWindow {
                         Rectangle {
                             anchors.fill: parent
                             visible: !item.sel && m.containsMouse
-                            color: Theme.mix(Theme.face, Theme.accent, 0.12)
+                            radius: Theme.mosaic ? 10 : 0
+                            color: Theme.glass ? Qt.alpha(Theme.accent, 0.10) : Theme.mix(Theme.face, Theme.accent, 0.12)
+                        }
+                        Loader {
+                            anchors.fill: parent
+                            active: Theme.mosaic
+                            sourceComponent: EdgeLight { radius: 10 }
                         }
                         Item {
                             id: ico

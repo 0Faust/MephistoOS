@@ -84,6 +84,11 @@ Scope {
         ChalkOverlay {}
     }
     LiveCropOverlays {}
+    Binding {
+        target: Theme
+        property: "sparing"
+        value: Power.discharging
+    }
     // these build their window when it opens and keep it a while by themselves (Linger):
     // a loader around them threw it away at once, closing animation and all
     KeySheetWindow {}

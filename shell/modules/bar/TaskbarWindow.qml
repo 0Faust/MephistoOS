@@ -117,7 +117,7 @@ PanelWindow {
             x: win.edge === "left" ? -win.slide : win.edge === "right" ? win.slide : 0
             y: win.edge === "bottom" ? win.slide : win.edge === "top" ? -win.slide : 0
         }
-        color: Theme.relic ? Theme.desk : Theme.panel
+        color: Theme.relic ? Theme.desk : Theme.glassPanel
         corner: 0
         flat: !!Theme.mosaic || !Theme.relic && (settingsSkin === "windose" || p5 || (!!Theme.zine))
         outline: false

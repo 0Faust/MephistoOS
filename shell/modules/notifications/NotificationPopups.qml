@@ -39,7 +39,9 @@ PanelWindow {
     Region {
         id: blurRegion
         radius: Theme.radius
-        item: col
+        item: Theme.glass ? null : col
+        // the glass lies under each card, not in the gaps between them
+        regions: Theme.glass ? cards.grounds : []
     }
 
     Column {
@@ -48,8 +50,28 @@ PanelWindow {
         spacing: Theme.u * 5
 
         Repeater {
+            id: cards
+            property list<Region> grounds: []
+            function regroup() {
+                const all = [];
+                for (let i = 0; i < count; i++)
+                    if (itemAt(i))
+                        all.push(itemAt(i).ground);
+                grounds = all;
+            }
             model: Notifs.popups
+            onItemAdded: regroup()
+            onItemRemoved: Qt.callLater(regroup)
             NotificationCard {
+                id: card
+                readonly property Region ground: Region {
+                    // by numbers: an item's own slide would not move its region
+                    x: Math.round(col.x + card.x + card._slideX)
+                    y: Math.round(col.y + card.y)
+                    width: card.width
+                    height: card.height
+                    radius: Theme.radius
+                }
                 required property var modelData
                 notification: modelData
                 width: col.width

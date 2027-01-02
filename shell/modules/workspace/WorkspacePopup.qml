@@ -68,6 +68,7 @@ PanelWindow {
 
     PxWindow {
         id: frame
+        glass: true
         anchors.centerIn: parent
         width: Math.max(Theme.u * 80, content.implicitWidth + Theme.pad * 2 + Theme.u * 6)
         height: titleHeight + content.implicitHeight + Theme.pad * 2 + Theme.u * 8

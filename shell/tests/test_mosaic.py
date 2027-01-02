@@ -33,8 +33,9 @@ class Palette(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         src = re.sub(r"^\.pragma.*$", "", (SHELL / "config/Mosaic.js").read_text(), flags=re.M)
-        js = src + f"\nconsole.log(JSON.stringify({json.dumps(ACCENTS)}.flatMap(a => [true, false].map(n => [a, n, palette(a, n)]))));"
-        cls.all = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+        js = src + f"\nconsole.log(JSON.stringify({json.dumps(ACCENTS)}.flatMap(a => [true, false].map(n => [a, n, palette(a, n), palette(a, n, true)]))));"
+        both = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+        cls.all, cls.glass = [x[:3] for x in both], [[*x[:2], x[3]] for x in both]
 
     def test_readable(self):
         for accent, night, p in self.all:
@@ -42,6 +43,22 @@ class Palette(unittest.TestCase):
                                 ("textDim", "faceAlt"), ("selectText", "accent"), ("accent", "face"), ("text", "soft")):
                 with self.subTest(accent=accent, night=night, pair=(ink, ground)):
                     self.assertGreaterEqual(contrast(p[ink], p[ground]), 4.5)
+
+    def test_readable_on_glass(self):
+        """over any wallpaper: the worst are a white and a black one"""
+        def over(top, ground):      # "#aarrggbb" on "#rrggbb"
+            a = int(top[1:3], 16) / 255
+            return "#" + "".join(f"{round(int(top[i + 2:i + 4], 16) * a + int(ground[i:i + 2], 16) * (1 - a)):02x}" for i in (1, 3, 5))
+        for accent, night, p in self.glass:
+            for wall in ("#ffffff", "#000000", "#7a7a7a"):
+                panel = over(p["panel"], wall)
+                for ink, ground in (("text", panel), ("textDim", panel), ("text", over(p["card"], panel)), ("textDim", over(p["card"], panel)), ("text", over(p["softCard"], panel))):
+                    with self.subTest(accent=accent, night=night, wall=wall, ink=ink, ground=ground):
+                        self.assertGreaterEqual(contrast(p[ink], ground), 4.5)
+
+    def test_glass_lets_the_wallpaper_through(self):
+        for _, _, p in self.glass[:4]:
+            self.assertLess(int(p["panel"][1:3], 16) / 255, 0.85)
 
     def test_dark_and_light(self):
         for accent, night, p in self.all:

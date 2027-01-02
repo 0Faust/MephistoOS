@@ -554,7 +554,18 @@ Singleton {
     // wallpaper (Mosaic.js). `smooth`: a look without pixel art, the shared windows drop theirs
     readonly property bool mosaic: Config.mosaicSkin
     readonly property bool smooth: serp || mosaic
-    readonly property var mosaicPalette: MosaicColors.palette(hex(Qt.color(schemeFlavor.accent)), night)
+    readonly property var mosaicPalette: MosaicColors.palette(hex(Qt.color(schemeFlavor.accent)), night, glass)
+    // Mosaic's panels are frosted glass: only windows with a blur behind them take glassPanel.
+    // Plain on battery (`sparing`, set by modules/DesktopFeatures) and with the blur off
+    property bool sparing: false
+    readonly property bool glass: mosaic && Config.appearance.blur && !sparing && !Config.appearance.highContrast
+    readonly property color glassPanel: glass ? mosaicPalette.panel : panel
+    readonly property color card: glass ? mosaicPalette.card : faceAlt       // a card on such a panel
+    readonly property color softCard: glass ? mosaicPalette.softCard : soft
+    // the ground of a smooth look's own plate over a blur
+    function plate(alpha) {
+        return glass ? glassPanel : Qt.rgba(panel.r, panel.g, panel.b, alpha);
+    }
     // Serpantinum: coloured glass (Glass.js, widgets/GlassPlate)
     // the skin's own palette (services/Serp: the serpent's, or a preset's colours at night); null: the wallpaper's
     property var glassChoice: null
@@ -570,7 +581,7 @@ Singleton {
     readonly property color soft: mosaic ? mosaicPalette.soft : mix(face, accent, 0.25)   // a tonal fill: picked rows, tiles
     readonly property int radius: mosaic ? 8 : serp ? 14 : 0
     // the ground of a card or a list inside a panel: a dark well, in Mosaic a flat surface
-    readonly property color well: mosaic ? faceAlt : serp ? Qt.alpha(sunken, 0.55) : mix(sunken, "#000000", 0.36)
+    readonly property color well: mosaic ? card : serp ? Qt.alpha(sunken, 0.55) : mix(sunken, "#000000", 0.36)
     readonly property color mephistoParchment: "#b3835a"
     readonly property color mephistoParchmentHi: "#c4966c"
     readonly property color mephistoParchmentLo: "#875634"

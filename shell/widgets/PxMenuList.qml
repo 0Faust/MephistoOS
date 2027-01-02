@@ -224,7 +224,7 @@ Item {
             visible: frame.isSerpMenu
             radius: 14
             aurora: 0.8
-            fill: Qt.rgba(Theme.panel.r, Theme.panel.g, Theme.panel.b, 0.92)
+            fill: Theme.plate(0.92)
             rim: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.14)
             z: -2
             anchors {
