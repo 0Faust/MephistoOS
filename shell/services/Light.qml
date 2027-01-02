@@ -25,6 +25,8 @@ Singleton {
             readonly property bool isLamp: true
             property var plates: []
             property var lit: []
+            property bool stale: false
+            property point seen
             anchors.fill: parent
             z: 1e6
 
@@ -57,8 +59,20 @@ Singleton {
 
             HoverHandler {
                 id: hover
-                onPointChanged: Qt.callLater(self.look)
-                onHoveredChanged: Qt.callLater(self.look)
+                // each frame tells the point anew, moved or not: without the check frames would call frames
+                onPointChanged: if (point.position !== self.seen) {
+                    self.seen = point.position;
+                    self.stale = true;
+                }
+                onHoveredChanged: self.stale = true
+            }
+            // a mouse speaks up to a thousand times a second: one look a frame is enough
+            FrameAnimation {
+                running: self.stale
+                onTriggered: {
+                    self.stale = false;
+                    self.look();
+                }
             }
         }
     }

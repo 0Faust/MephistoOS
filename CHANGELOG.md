@@ -6,6 +6,9 @@ All notable changes to MephistoOS are documented in this file.
 
 ### Added
 - **The AI centre shows what the agents are doing now**: Claude Code, Codex, OpenCode, Antigravity and freebuff, each with its project, how long it has worked and a button to its window. A notification comes when one has finished (after more than 20 seconds of work) or waits for your answer; a click opens its window. Off in Settings → Notifications. For Claude Code and Codex the button “Exact” adds a few lines to their own settings, after showing what and where, so that “waiting for you” is known at once; it takes them out again too.
+- **Mosaic, light and glass**: its panels are frosted glass over the wallpaper, and the edges of buttons, rows and tiles light up near the pointer. On battery saving, with blur off or high contrast they are solid.
+- **Mosaic's Start in groups**: drag a tile anywhere, the others make room; dropped below all it starts a new group, a click on a group's name renames it. With the keys: arrows, and Ctrl+Shift+arrows to move a tile. New live tiles: the nearest reminder, the AI agents, the battery, the load and photos from a folder («Add a tile»); the weather shows five days ahead; live tiles can be large.
+- **Mosaic's other screens**: quick settings open with the tiles, the sliders and the music, the rest behind «More»; the calendar marks the days with reminders and has notifications as cards; the search is one plain list; the lock screen has a glass card, the nearest reminder (its words only where Settings → Lock allows the text) and the music. The Mosaic login screen has the card too, after it is installed again in Settings → Lock.
 - **A cursor of its own for every theme**, changing with it: ordinary clean shapes, smooth at every size, in the theme's colours. Ivory (Classic), gold (Relic), ember (Mephisto), the wallpaper's colour (Serpantinum and Mosaic). Each comes light and dark, as the appearance is, or always the one you like. Settings → Cursor turns this off or keeps one set for all themes; a cursor you had picked before stays.
 
 ### Removed
@@ -13,6 +16,9 @@ All notable changes to MephistoOS are documented in this file.
 - `--import-angelos` and the scripts for moving from AngelOS and back.
 
 ### Fixed
+- **«f name» in the launcher** found files but showed blank rows.
+- **A panel opened by a key or a gesture while the taskbar is hidden** was covered by the bar as it came out.
+- **A right click between the tiles** closed Start.
 - **Mod+W did nothing for a window alone in its column.** Now the window joins its neighbour as a tab and, pressed again, goes back out. Where there is nothing to join (one window, a floating one, layouts without tabs) it shows all windows and desks.
 - **Mod+/ on the Russian layout** moved a window instead of opening the list of keys: that key writes a period there, and Mod+Period was bound too. Mod+Period now opens the list as well; Mod+] still moves the window.
 - **Alt+Shift+Tab** went forward where Alt+Shift switches the keyboard layout; now back.

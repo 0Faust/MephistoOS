@@ -34,8 +34,14 @@ PopupWindow {
     // the item's top down (sliding up where the screen ends)
     property string side: BarLayout.side
     anchor.item: anchorItem
-    anchor.rect.x: side === "left" ? anchorItem.width + Theme.u * 2 : side === "right" ? -Theme.u * 2 : 0
-    anchor.rect.y: side ? 0 : above ? -Theme.u * 2 : anchorItem.height + Theme.u * 2
+    // opened by a key or a gesture while the bar is tucked away: the place of the bar that comes
+    // out, not of the hidden one (the bar then lay over the panel's foot)
+    readonly property var barWindow: anchorItem ? anchorItem.QsWindow.window : null
+    readonly property real tuck: barWindow && barWindow.slide ? barWindow.slide : 0
+    onTuckChanged: if (visible)
+        Qt.callLater(anchor.updateAnchor)
+    anchor.rect.x: side === "left" ? anchorItem.width + Theme.u * 2 + tuck : side === "right" ? -Theme.u * 2 - tuck : 0
+    anchor.rect.y: side ? 0 : above ? -Theme.u * 2 - tuck : anchorItem.height + Theme.u * 2 + tuck
     anchor.rect.width: side ? 1 : anchorItem.width
     anchor.rect.height: side ? anchorItem.height : 1
     anchor.edges: side === "left" ? Edges.Top | Edges.Right : side === "right" ? Edges.Top | Edges.Left : (above ? Edges.Top : Edges.Bottom) | Edges.Right
@@ -61,8 +67,6 @@ PopupWindow {
         if (visible) {
             _closing = false;
             closeAnim.stop();
-            // the first opening after the bar moved (another theme) kept the old place, over the bar
-            Qt.callLater(() => anchor.updateAnchor());
             if (PopupManager.active !== root) {
                 if (PopupManager.active)
                     PopupManager.close(PopupManager.active);
