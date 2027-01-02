@@ -18,8 +18,8 @@
 - испорченные настройки агента: «Точнее» ничего не меняет и говорит об этом;
 - перезапуск оболочки: старое «закончил» второй раз не объявляется.
 
-- [ ] **1. Наблюдатель** `shell/scripts/ai-agents.py`, `shell/tests/test_ai_agents.py`: Claude, Codex, OpenCode, Antigravity на образцах, незнакомый вид, мёртвый процесс, час после «закончил».
-- [ ] **2. «Точнее»** `shell/scripts/ai-hooks.py install|remove claude|codex`, `shell/scripts/ai-hook.py`: чужие строки целы, копия, снятие возвращает как было, испорченный файл не тронут; пометка «ждёт» снимается следующим событием или движением журнала.
-- [ ] **3. Служба** `AiAgents.js` (`news`, `windowOf`, `order`, `ago`), `AiAgents.qml`, `Config.ai`, команда `mephisto ipc agents`.
-- [ ] **4. Вид**: `AiAgentList.qml` в центре ИИ, список в `SerpAiPanel.qml`.
-- [ ] **5. Проверка**: пять тем, свет и тьма; настоящий Claude на экране, уведомление и переход к окну; цена наблюдателя; CHANGELOG, установка, GitHub.
+- [x] **1. Наблюдатель** `shell/scripts/ai-agents.py`, `shell/tests/test_ai_agents.py`: Claude, Codex, OpenCode, Antigravity на образцах, незнакомый вид, мёртвый процесс, час после «закончил».
+- [x] **2. «Точнее»** `shell/scripts/ai-hooks.py install|remove claude|codex`, `shell/scripts/ai-hook.py`: чужие строки целы, копия, снятие возвращает как было, испорченный файл не тронут; пометка «ждёт» снимается следующим событием или движением журнала.
+- [x] **3. Служба** `AiAgents.js` (`news`, `windowOf`, `order`, `ago`), `AiAgents.qml`, `Config.ai`, команда `mephisto ipc agents`.
+- [x] **4. Вид**: `AiAgentList.qml` в центре ИИ, список в `SerpAiPanel.qml`.
+- [x] **5. Проверка**: пять тем, свет и тьма; настоящий Claude на экране, уведомление и переход к окну; цена наблюдателя; CHANGELOG, установка, GitHub.

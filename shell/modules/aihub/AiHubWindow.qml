@@ -165,7 +165,7 @@ Scope {
                     anchors.leftMargin: sheet.serpSheet ? 14 : win.u * 5
                     anchors.rightMargin: sheet.serpSheet ? 14 : win.u * 5
                     anchors.topMargin: win.u * 4
-                    maxHeight: win.u * 62
+                    maxHeight: win.u * 72 // three rows and a half: there is more below
                     onJumped: AiHub.close()
                 }
 

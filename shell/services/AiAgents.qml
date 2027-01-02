@@ -65,6 +65,8 @@ Singleton {
         const span = min < 60 ? min + I18n.t(" мин", " min") : Math.floor(min / 60) + I18n.t(" ч ", " h ") + (min % 60) + I18n.t(" мин", " min");
         if (a.state === "open")
             return "";
+        if (a.state === "working" && a.quiet)
+            return I18n.t("всего ", "in all ") + span;
         if (a.state === "working" || a.state === "waiting")
             return min < 1 ? I18n.t("меньше минуты", "under a minute") : span;
         return min < 1 ? I18n.t("только что", "just now") : span + I18n.t(" назад", " ago");

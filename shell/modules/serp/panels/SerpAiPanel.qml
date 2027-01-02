@@ -106,7 +106,7 @@ Item {
             id: nowList
             visible: count > 0
             width: parent.width
-            height: Math.min(count, 4) * Serp.px(52) - Serp.px(6)
+            height: Math.min(count, 4.5) * Serp.px(52) - Serp.px(6)
             spacing: Serp.px(6)
             clip: count > 4
             boundsBehavior: Flickable.StopAtBounds
