@@ -7,7 +7,6 @@ import qs.config
 import qs.services
 import qs.widgets
 import qs.modules.background.circles
-import "../../services/CobwebLayout.js" as Lay
 
 // The wallpaper's full-screen menus, popups of the wallpaper window:
 //   the ring (RingLook) — the middle button: eight fixed directions around the pointer
@@ -65,7 +64,13 @@ PopupWindow {
     }
     // what the bars keep on this screen by edge (services/Zones): the menu is drawn under
     // them, so «Ещё» stays clear of it
-    readonly property var zone: Lay.zoneEdges(Zones.parts, screenName)
+    readonly property var zone: {
+        const z = { "top": 0, "bottom": 0, "left": 0, "right": 0 };
+        for (const p of Object.values(Zones.parts))
+            if (p.screen === screenName && p.edge in z)
+                z[p.edge] += p.px;
+        return z;
+    }
     // the look is built when the menu opens and kept a while after it closes; with the
     // list menu chosen it is never built at all
     Linger {

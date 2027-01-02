@@ -661,14 +661,6 @@ Item {
                         readonly property bool urgent: !!btn.win && btn.win.is_urgent
                         color: root.barInk ? (urgent ? Theme.hellAccent : btn.ghost ? Theme.hellTextDim : Theme.hellText) : urgent ? Theme.danger : btn.ghost || (root.pixelTasks && btn.minimized) ? Theme.textDim : Theme.text
                     }
-                    // the window's cobweb (services/Cobweb): its corner, under the ×
-                    CobwebBadge {
-                        ids: btn.wins.map(w => w.id)
-                        hovered: over.hovered
-                        pixel: Math.max(1, Math.round(Theme.u / 2))
-                        x: btn.width - width - Theme.u
-                        y: Theme.u
-                    }
                     // × on hover (Settings → Bar → Closing windows)
                     Rectangle {
                         id: closeX

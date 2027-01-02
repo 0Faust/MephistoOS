@@ -15,8 +15,8 @@
       "en": "As the author has it",
       "hintRu": "MephistoOS из коробки: всё движется, светится и разговаривает",
       "hintEn": "MephistoOS out of the box: everything moves, glows and talks",
-      "pointsRu": ["все анимации и эффекты", "живые обои с событиями", "ангел шутит и подсказывает", "паутина, блёстки, лирика на панели"],
-      "pointsEn": ["every animation and effect", "live wallpapers with their events", "the angel jokes and gives tips", "cobwebs, sparkles, lyrics on the bar"],
+      "pointsRu": ["все анимации и эффекты", "живые обои с событиями", "ангел шутит и подсказывает", "блёстки, лирика на панели"],
+      "pointsEn": ["every animation and effect", "live wallpapers with their events", "the angel jokes and gives tips", "sparkles, lyrics on the bar"],
       "set": {}
     },
     {
@@ -48,8 +48,8 @@
       "en": "Work",
       "hintRu": "ничего не отвлекает: ангел молчит, панель без лирики",
       "hintEn": "nothing distracts: the angel keeps quiet, no lyrics on the bar",
-      "pointsRu": ["ангел рядом, но без подсказок и шуток", "без лирики на панели и милых звуков", "без паутины на окнах и блёсток", "анимации и оформление остаются"],
-      "pointsEn": ["the angel stays, without tips and jokes", "no lyrics on the bar, no cute sounds", "no cobwebs on windows, no sparkles", "the animations and the look stay"],
+      "pointsRu": ["ангел рядом, но без подсказок и шуток", "без лирики на панели и милых звуков", "без блёсток", "анимации и оформление остаются"],
+      "pointsEn": ["the angel stays, without tips and jokes", "no lyrics on the bar, no cute sounds", "no sparkles", "the animations and the look stay"],
       "set": {
         "y2k.helperTips": "off",
         "y2k.jokes": false,
@@ -57,7 +57,6 @@
         "y2k.cuteSounds": false,
         "lyrics.enabled": false,
         "workspaces.phrases": false,
-        "windows.cobweb": false,
         "wallpaper.liveEvents": false,
         "desktop.menuToys": false
       }
@@ -78,7 +77,6 @@
         "wallpaper.live": false,
         "wallpaper.transition": "none",
         "y2k.sparkles": false,
-        "windows.cobweb": false,
         "lock.pixelate": false,
         "lock.replay": false,
         "lyrics.typewriter": false

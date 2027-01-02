@@ -876,7 +876,7 @@ const icons = {
         "#f#f#f#f#",
         ".#.#.#.#."
     ],
-    // the cobwebs' spider on its thread (Settings → Windows → Cobwebs)
+    // a spider on its thread (a sticker of the shot editor)
     spider: [
         "....#....",
         "....#....",

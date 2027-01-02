@@ -6,7 +6,6 @@ import qs.services
 import qs.widgets
 import qs.modules.bar
 import qs.modules.clipboard
-import qs.modules.cobweb
 import qs.modules.desktop
 import qs.modules.gametune
 import qs.modules.keycast
@@ -263,10 +262,6 @@ Scope {
     LazyLoader {
         active: AppsSync.open
         AppsSyncPrompt {}
-    }
-    LazyLoader {
-        active: Cobweb.enabled
-        CobwebOverlay {}
     }
     LazyLoader {
         active: StreamMode.onAir

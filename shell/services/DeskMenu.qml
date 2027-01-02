@@ -585,17 +585,9 @@ Singleton {
         items.push({ "separator": true }, build("task", "close", ctx));
         return { "quick": ["minimize", "maximize"].map(id => build("task", id, ctx)).filter(Boolean), "items": items };
     }
-    // what is there only sometimes, not chosen: a window's cobweb, a widget's own settings
+    // what is there only sometimes, not chosen: a program's place, a widget's own settings
     function extras(target, ctx) {
         const out = [];
-        if (target === "task" && ctx.win && Cobweb.alive(ctx.win.id) > 0) {
-            const w = ctx.win;
-            out.push({
-                "label": I18n.t("Стряхнуть паутину", "Shake the web off"),
-                "icon": "spider",
-                "run": () => Cobweb.inside && Cobweb.rectOf(w.id) ? Cobweb.startQte(w.id) : Cobweb.sweep(w.id)
-            });
-        }
         // the program's place (Settings → Windows → Program places), while that is on
         if (target === "task" && ctx.win && ctx.win.app_id && WindowConfig.remember && WindowConfig.placeOf(ctx.win)) {
             const w = ctx.win;

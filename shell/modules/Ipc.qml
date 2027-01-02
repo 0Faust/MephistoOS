@@ -1188,10 +1188,6 @@ IpcHandler {
     function spell(line: string): string {
         return Spell.ipc(line);
     }
-    // the cobwebs on windows: `angelos cobweb help` (services/Cobweb.ipc)
-    function cobweb(line: string): string {
-        return Cobweb.ipc(line);
-    }
     function volumeUp(): void {
         Audio.step(0.05);
     }

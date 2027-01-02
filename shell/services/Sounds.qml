@@ -23,8 +23,7 @@ import qs.config
 // chance over the blow — coins in Greed, a punch in Wrath, a snicker in Fraud (CC0 recordings
 // put on a stage with reverb and a path across the stereo field by scripts/hell-sounds.py,
 // shipped in data/sounds/hell, not synthesised); harp: the harp menu's strings, HarpLook;
-// webSnap/webSwipe/webClear:
-// the cobwebs' thread snapping, a swipe of their quick-time event, the web gone; desktopOn/Off:
+// desktopOn/Off:
 // the windows switching to Desktop or the Strip, an 8-bit arpeggio up or down; deskCrash/Knock/Drop:
 // angel-niri's desk throw, a far window slamming into the top and the monitor breaking (three
 // takes), a near one knocking into place (two), one dropping off the bottom, the whoosh of one
@@ -44,7 +43,7 @@ import qs.config
 Singleton {
     id: root
 
-    readonly property var events: ["startup", "notify", "error", "click", "shutdown", "angel", "wallpaper", "open", "toggle", "screenshot", "volume", "windowClose", "demon", "crack", "choir", "rocks", "shatter", "voice", "clickRight", "key", "windowOpen", "workspace", "lock", "unlock", "usbIn", "usbOut", "bark", "circle", "circleSoft", "circleSin", "harp", "achievement", "stars", "chestOpen", "chestTick", "chestPrize", "chestLegend", "webSnap", "webSwipe", "webClear", "desktopOn", "desktopOff", "windowCycle", "deskCrash", "deskKnock", "deskDrop", "deskFly", "deskSlide"]
+    readonly property var events: ["startup", "notify", "error", "click", "shutdown", "angel", "wallpaper", "open", "toggle", "screenshot", "volume", "windowClose", "demon", "crack", "choir", "rocks", "shatter", "voice", "clickRight", "key", "windowOpen", "workspace", "lock", "unlock", "usbIn", "usbOut", "bark", "circle", "circleSoft", "circleSin", "harp", "achievement", "stars", "chestOpen", "chestTick", "chestPrize", "chestLegend", "desktopOn", "desktopOff", "windowCycle", "deskCrash", "deskKnock", "deskDrop", "deskFly", "deskSlide"]
     // off until switched on in System sounds (typing and such would surprise)
     readonly property var optIn: ["clickRight", "key", "windowOpen", "workspace", "lock", "unlock", "windowCycle"]
     // over a fullscreen window (a game, a film), when asked (y2k.quietFullscreen): all quiet but

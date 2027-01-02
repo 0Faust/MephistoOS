@@ -16,12 +16,15 @@ SHELL = Path(__file__).resolve().parents[1]
 GONE_NAMES = {
     "Novel", "NovelHost", "Diary", "DiaryBook", "DiaryPage", "DiaryTab",
     "PhoneLine", "PhoneScreen", "PhoneLore", "PhoneScripts", "PhoneCall", "PhoneKeys", "PhoneSnake",
+    "Cobweb", "CobwebBadge", "CobwebOverlay", "CobwebView", "CobwebPreview", "CobwebQte", "PixelSpider",
 }
 # files and folders under shell/
 GONE_PATHS = {
     "services/Novel.qml", "services/Diary.qml", "modules/novel", "modules/diary", "story/diary.json",
     "modules/sidebar/Phone.qml", "services/PhoneLine.qml", "services/PhoneLore.js", "services/PhoneScripts.js",
     "scripts/phone-sounds.py",
+    "modules/cobweb", "services/Cobweb.qml", "services/CobwebWeb.js", "services/CobwebLayout.js",
+    "widgets/CobwebBadge.qml", "widgets/PixelSpider.qml",
 }
 
 
