@@ -2,6 +2,8 @@
 umbriel-desktop.toml that is already there."""
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import os
 import re
@@ -12,6 +14,7 @@ import tempfile
 import tomllib
 import unittest
 from pathlib import Path
+from unittest import mock
 
 SHELL = Path(__file__).resolve().parents[1]
 REPO = SHELL.parent
@@ -52,6 +55,11 @@ class Promises(unittest.TestCase):
                         missing.append(f"{path.relative_to(REPO)}:{n} {found}")
         self.assertEqual(missing, [])
 
+    def test_no_bind_on_a_symbol_another_layout_has_on_a_bound_key(self):
+        """the Russian layout writes a period on the slash key: Mod+/ ran Mod+Period's action"""
+        bound = {norm(k) for k in binds() if not k.startswith("submap")}
+        self.assertFalse({"mod+slash", "mod+period"} <= bound)
+
     def test_every_bound_call_exists(self):
         functions = set(re.findall(r"^    function (\w+)\(", (SHELL / "modules/Ipc.qml").read_text(encoding="utf-8"), re.M))
         for key, action in binds().items():
@@ -61,6 +69,41 @@ class Promises(unittest.TestCase):
             script = re.search(r'\$MEPHISTO_SHELL/([\w./-]+)', action)
             if script:
                 self.assertTrue((SHELL / script.group(1)).exists(), (key, action))
+
+
+class AltWatch(unittest.TestCase):
+    """Shift next to Alt: with Alt+Shift switching the layout (the template's option) the
+    compositor sees no Shift and runs the plain Alt+Tab bind"""
+
+    def watch(self, *states, flags=("--shift",)):
+        """its lines when the keyboard holds `states`, one after another"""
+        sys.path.insert(0, str(SHELL / "scripts"))
+        watch = __import__("alt-watch")
+        left, out = list(states), io.StringIO()
+
+        def keys(fd, request, buf):
+            for code in left[0]:
+                buf[code // 8] |= 1 << code % 8
+
+        def wait(*_):
+            left.pop(0)
+            return [], [], []      # as after half a second: the state is read again
+
+        with mock.patch.object(watch.glob, "glob", return_value=["/sys/class/input/event0"]), mock.patch.object(watch, "has_keys", return_value=True), \
+                mock.patch.object(watch.os, "open", return_value=99), mock.patch.object(watch.os, "read", return_value=b""), \
+                mock.patch.object(watch.fcntl, "ioctl", keys), mock.patch.object(watch.select, "select", wait), \
+                mock.patch.object(sys, "argv", ["alt-watch.py", *flags]), contextlib.redirect_stdout(out):
+            watch.main()
+        return out.getvalue().split()
+
+    def test_shift_is_told_before_alt(self):
+        self.assertEqual(self.watch({56, 42}, {56}, {56, 54}, set()), ["shift", "down", "noshift", "shift", "up"])
+
+    def test_without_shift(self):
+        self.assertEqual(self.watch({56}, set()), ["down", "up"])
+
+    def test_others_are_not_told(self):
+        self.assertEqual(self.watch({56, 42}, set(), flags=()), ["down", "up"])
 
 
 @unittest.skipUnless(shutil.which("node"), "node runs the shell's .js")
@@ -124,6 +167,8 @@ class NewKeys(unittest.TestCase):
 
     def old(self, *more):
         """the file as it was before the new keys"""
+        period = '"Mod+Period" = "window-consume-or-expel-right"'
+        more = (period, *more)
         new = ("Mod+Ctrl+A", "Mod+Ctrl+D", "Mod+Ctrl+P", "Mod+P", "XF86Display", "Mod+Ctrl+X", "Mod+Ctrl+Shift+X", "Mod+W")
         lines = [l for l in TEMPLATE.read_text(encoding="utf-8").splitlines() if not l.startswith(tuple(f'"{k}"' for k in new))]
         at = lines.index("[keybinds]") + 1
@@ -156,6 +201,11 @@ class NewKeys(unittest.TestCase):
         self.old()
         self.toml.write_text(self.toml.read_text().replace('"column-toggle-tabbed"', '"spawn mine"'))
         self.assertEqual(self.run_it()["Mod+W"], "spawn mine")
+
+    def test_a_changed_mod_period_stays(self):
+        self.old()
+        self.toml.write_text(self.toml.read_text().replace('"Mod+Period" = "window-consume-or-expel-right"', '"Mod+Period" = "spawn mine"'))
+        self.assertEqual(self.run_it()["Mod+Period"], "spawn mine")
 
     def test_a_deleted_key_does_not_come_back(self):
         self.old()

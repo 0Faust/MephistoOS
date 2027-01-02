@@ -109,7 +109,7 @@ natural_scroll = true
 "Mod+BracketLeft" = "window-consume-or-expel-left"
 "Mod+BracketRight" = "window-consume-or-expel-right"
 "Mod+Comma" = "window-consume-left"
-"Mod+Period" = "window-consume-or-expel-right"
+# no Mod+Period: the Russian layout has the period on the slash key, and Mod+/ would run it
 
 # ─── Monitors ───
 "Mod+Shift+Left" = "output-focus-left"

@@ -169,6 +169,13 @@ restart_shell() {
     python3 "$REPO/shell/scripts/settings-move.py" || true
     python3 "$REPO/shell/scripts/rename-installed.py" apply >/dev/null || true
     python3 "$REPO/shell/scripts/keys-add.py" --reload || true
+    # after an update the running adapter is still the old one
+    local adapter started
+    adapter="$(pgrep -u "$(id -u)" -xof "python3 $REPO/adapter/mephisto_adapter.py" || true)"
+    started="$(ps -o etimes= -p "${adapter:-0}" 2>/dev/null | tr -d ' ' || true)"
+    if [[ -n "$started" && "$(stat -c %Y "$REPO/adapter/mephisto_adapter.py")" -gt $(( $(date +%s) - started )) ]]; then
+        restart_adapter
+    fi
 
     # On hybrid iGPU + NVIDIA systems where Umbriel composites on Mesa iGPU, pin Quickshell
     # to Mesa EGL + threaded OpenGL render loop for zero-copy same-GPU frames (no PCIe stall).

@@ -135,6 +135,8 @@ Singleton {
             demo = false;
             active = true;
             serial++;
+            shiftHeld = false;
+            _startedAt = dir > 0 && !manual ? focused : -2;
             watcher.running = false;
             watcher.running = !manual && Quickshell.env("MEPHISTO_HEADLESS") !== "1";
             if (manual || watcherStatus === "noperm")
@@ -144,12 +146,23 @@ Singleton {
             guard.restart();
             return;
         }
+        _startedAt = -2;
         if (items.length)
-            index = (index + (dir < 0 ? -1 : 1) + items.length) % items.length;
+            index = (index + (dir < 0 || shiftHeld ? -1 : 1) + items.length) % items.length;
         guard.restart();
         waitMore();
         if (!shown && !demo && watcherSaid === "down")
             reveal();
+    }
+    // Shift beside Alt, from the watcher: where Alt+Shift switches the layout the compositor
+    // sees no Shift, and Alt+Shift+Tab comes here as "next"
+    property bool shiftHeld: false
+    property int _startedAt: -2              // the first step went forward from this item (-1: none focused), nothing since
+    function _shift(held) {
+        shiftHeld = held;
+        if (held && _startedAt > -2 && watcherSaid === "" && items.length)
+            index = ((_startedAt < 0 ? 0 : _startedAt) - 1 + items.length) % items.length;
+        _startedAt = -2;
     }
     // ---- ⌘Tab: the apps ----
     // {id, appId, name, icon, entry, windows (most recent first)} per app id, the app used last first
@@ -384,10 +397,14 @@ Singleton {
     Process {
         id: watcher
         // ⌘Tab waits for ⌘ (the Windows key), Alt+Tab for Alt
-        command: ["python3", Quickshell.shellDir + "/scripts/alt-watch.py", "--timeout", "30"].concat(root.modKey === "meta" ? ["--mod", "meta"] : [])
+        command: ["python3", Quickshell.shellDir + "/scripts/alt-watch.py", "--timeout", "30"].concat(root.modKey === "meta" ? ["--mod", "meta"] : ["--shift"])
         stdout: SplitParser {
             onRead: line => {
                 const l = line.trim();
+                if (l === "shift" || l === "noshift") {
+                    root._shift(l === "shift");
+                    return;
+                }
                 root.watcherSaid = l;
                 if (l !== "down")
                     root.watcherStatus = l;

@@ -14,9 +14,13 @@ Fast on purpose (a quick Alt+Tab tap lasts ~100 ms): no python-evdev, only the
 keyboards that have Alt (from /sys) are opened, the key state is one ioctl.
 It runs only while the switcher is open (at most --timeout seconds).
 
+--shift: also prints shift / noshift, the first before "down". Where Alt+Shift switches the
+keyboard layout, Shift next to Alt never reaches the compositor as Shift, so Alt+Shift+Tab
+comes as plain Alt+Tab and the switcher turns it back by this.
+
 --mod ctrl --follow: prints down/up on every change until killed — the desktop widgets'
 Ctrl + wheel zoom, whose layer window has no keyboard focus, so Qt never sees Ctrl (#84).
-Privacy: no key codes are stored, logged or printed; only "is an Alt key down".
+Privacy: no key codes are stored, logged or printed; only "is an Alt (Shift) key down".
 Devices are opened read-only and never grabbed.
 """
 import argparse
@@ -29,6 +33,7 @@ import time
 
 KEY_TAB, KEY_LEFTALT, KEY_RIGHTALT = 15, 56, 100
 KEY_LEFTMETA, KEY_RIGHTMETA = 125, 126
+SHIFT = (42, 54)
 KEY_LEFTCTRL, KEY_RIGHTCTRL = 29, 97
 MODS = {"alt": (KEY_LEFTALT, KEY_RIGHTALT), "meta": (KEY_LEFTMETA, KEY_RIGHTMETA), "ctrl": (KEY_LEFTCTRL, KEY_RIGHTCTRL)}
 ALT = MODS["alt"]
@@ -49,13 +54,13 @@ def has_keys(event_dir, codes):
     return all(bits >> c & 1 for c in codes)
 
 
-def alt_down(fd):
+def down(fd, codes):
     buf = bytearray(KEY_BYTES)
     try:
         fcntl.ioctl(fd, EVIOCGKEY, buf)
     except OSError:
         return False
-    return any(buf[c // 8] >> (c % 8) & 1 for c in ALT)
+    return any(buf[c // 8] >> (c % 8) & 1 for c in codes)
 
 
 def main():
@@ -63,6 +68,7 @@ def main():
     parser.add_argument("--timeout", type=float, default=30.0)
     parser.add_argument("--mod", choices=sorted(MODS), default="alt")
     parser.add_argument("--follow", action="store_true")
+    parser.add_argument("--shift", action="store_true")
     args = parser.parse_args()
     global ALT
     ALT = MODS[args.mod]
@@ -82,7 +88,16 @@ def main():
         return
 
     def held():
-        return any(alt_down(fd) for fd in fds)
+        return any(down(fd, ALT) for fd in fds)
+
+    shifted = False
+
+    def tell_shift():
+        nonlocal shifted
+        now = args.shift and any(down(fd, SHIFT) for fd in fds)
+        if now != shifted:
+            shifted = now
+            print("shift" if now else "noshift", flush=True)
 
     if args.follow:
         last = None
@@ -104,6 +119,7 @@ def main():
     if not held():
         print("up", flush=True)
         return
+    tell_shift()
     print("down", flush=True)
     end = time.monotonic() + max(1.0, args.timeout)
     while time.monotonic() < end:
@@ -121,6 +137,7 @@ def main():
         # also catches a keyboard unplugged while Alt was down
         if (released or not ready) and not held():
             break
+        tell_shift()
     print("up", flush=True)
 
 
