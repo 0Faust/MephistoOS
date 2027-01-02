@@ -4,6 +4,14 @@ All notable changes to MephistoOS are documented in this file.
 
 ## [Unreleased]
 
+### Added
+- **The game library, Mod+Shift+G** (also «Game library» in Start's search): every game from Steam, Heroic and the other launchers on one full screen, over a running game too. Installed ones come first, then what can be installed. Start with Enter, type to search, pin, hide, change the picture, add a game of your own (a program or a command). It says how long and when you played and, once the game panel has measured them, how many frames the game gives; a Steam game's launch options can be changed right there. While a game starts, a screen with its picture stays until its window appears.
+- **Each theme shows the library in its own way**: tiles on glass (Mosaic), covers on a ribbon (Serpantinum), a television in a room, by day or by night (Classic), a winged altar (Relic), slanted shards (Mephisto).
+- **The library works from a gamepad**: sticks or cross, an on-screen keyboard for the search. Holding the centre button for a second opens it from the desktop, never in a game; Settings → System & OS → Games turns that off.
+
+### Changed
+- **Screen time has one counter instead of two.** The quick panel and Settings show the same numbers now; the history of both is joined once, the old file is put aside in `~/.local/state/mephistoos/archives/`.
+
 ### Fixed
 - **The game panel counts frames in DirectX 12 games.** It showed none there, though the counting was on. Games where it was turned on in 1.2.0 need the button «Show frames» once more, and a restart of Steam.
 - The NVIDIA temperature is back in the game panel with driver 620.

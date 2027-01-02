@@ -234,6 +234,14 @@ Singleton {
                 "run": () => PhoneLink.show()
             });
         out.push({
+            "id": "act:games",
+            "title": I18n.t("Игротека", "Game library"),
+            "icon": "gamepad",
+            "key": keyOf("games"),
+            "also": "игры игра библиотека игр games library steam epic heroic",
+            "run": () => GameLibrary.toggle()
+        });
+        out.push({
             "id": "act:tour",
             "title": I18n.t("Как тут всё устроено — тур", "How it all works: the tour"),
             "icon": "info",

@@ -29,6 +29,7 @@ For **Arch Linux** and **CachyOS**, on the [Umbriel](https://github.com/noctalia
 |---|---|
 | 🧩 **Mosaic: glass and light** | Frosted panels, light under the pointer, tiles in groups, new live tiles |
 | 🎮 **Game mode** | Turns on in a game and off after it; a panel over the game on `Mod+G` |
+| 🕹️ **Game library** | Every game on one screen on `Mod+Shift+G`, from a gamepad too; a look of its own in each theme |
 | 🔋 **The screen on battery** | 60 Hz and a lower brightness off the charger, all back with it |
 | 🌅 **A loading screen for every theme** | Greets you by name and shows today's nearest reminder |
 | 🖱 **A cursor for every theme** | Light and dark, sharp at any size |
