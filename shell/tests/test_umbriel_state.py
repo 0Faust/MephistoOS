@@ -141,6 +141,9 @@ class WindowInFront(unittest.TestCase):
         self.assertIn('"is_fullscreen": !!w.fullscreen', self.body("services/Niri.qml", "_mapWindow"))
         self.assertIn("is_fullscreen", self.body("services/Shell.qml", "fullscreenOn"))
 
+    def test_the_replay_rests_outside_games(self):
+        self.assertIn("(Config.capture.replayGames === false || GameWatch.active)", self.text("services/Capture.qml"))
+
     def test_a_game_in_front_counts_without_full_screen(self):
         self.assertIn("Shell.fullscreenOn(name) || frontOn(name)",
                       self.body("services/GameWatch.qml", "gameOrFullOn"))

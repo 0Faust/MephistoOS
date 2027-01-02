@@ -273,7 +273,7 @@ Singleton {
         command: ["sh", "-c", "command -v gpu-screen-recorder"]
         onExited: code => root.canReplay = code === 0
     }
-    readonly property bool replayOn: Config.capture.replay && canReplay && Shell.primaryName !== ""
+    readonly property bool replayOn: Config.capture.replay && canReplay && Shell.primaryName !== "" && (Config.capture.replayGames === false || GameWatch.active)
     // a clip without the game's sound is no clip: "mic" adds the voice to what you hear
     readonly property var replayAudio: ({
             "system": ["-a", "default_output"],
@@ -308,7 +308,9 @@ Singleton {
     function clip() {
         if (replay.running) {
             replay.signal(10);
-        } else
+        } else if (Config.capture.replay && canReplay)
+            Quickshell.execDetached(["notify-send", "-a", "MephistoOS", I18n.t("Повтор пишется только во время игры", "The replay runs only while you play"), I18n.t("Чтобы он работал всегда: Настройки → Скриншоты и запись", "To keep it always on: Settings → Screenshots and recording")]);
+        else
             Quickshell.execDetached(["notify-send", "-a", "MephistoOS", I18n.t("Мгновенный повтор выключен", "Instant replay is off"), canReplay ? I18n.t("Настройки → Скриншоты и запись → «Мгновенный повтор»", "Settings → Screenshots and recording → “Instant replay”") : I18n.t("Нужен gpu-screen-recorder", "It needs gpu-screen-recorder")]);
     }
     function record() {

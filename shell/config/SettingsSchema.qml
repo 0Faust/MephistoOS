@@ -462,6 +462,7 @@ JsonAdapter {
         property string recordCodec: "auto" // auto (NVENC on NVIDIA, else VA-API, else x264) | nvenc | vaapi | x264
         property bool replay: false         // instant replay: the last seconds of the main screen kept in memory, Mod+Alt+G saves them (services/Capture)
         property int replaySec: 30
+        property bool replayGames: true     // the replay runs only while a game is in front (services/GameWatch), not all day
         // the webcam's bubble over our screen recordings (extras/cam-bubble, services/Capture): inside
         // the recorded region, never on a streamed screen while OBS is on air (OBS has its camera)
         property bool recordCam: false

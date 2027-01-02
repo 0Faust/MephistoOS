@@ -413,6 +413,13 @@ CatPage {
             checked: Config.capture.replay
             onToggled: v => Config.capture.replay = v
         }
+        CatToggle {
+            present: Config.capture.replay
+            label: I18n.t("Повтор только в играх", "Replay only in games")
+            hint: I18n.t("Последние секунды держатся в памяти, пока игра перед тобой. Вне игр ничего не пишется и батарея не тратится.", "The last seconds are kept while a game is in front. Outside games nothing is recorded and no battery is spent.")
+            checked: Config.capture.replayGames !== false
+            onToggled: v => Config.capture.replayGames = v
+        }
         // services/Timelapse: gpu-screen-recorder at a frame a second, glued at midnight
         CatCustom {
             label: I18n.t("Таймлапс дня", "The day's timelapse")
