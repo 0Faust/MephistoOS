@@ -4,6 +4,8 @@ All notable changes to MephistoOS are documented in this file.
 
 ## [Unreleased]
 
+## [1.2.0] - 2027-01-02
+
 ### Added
 - **The AI centre shows what the agents are doing now**: Claude Code, Codex, OpenCode, Antigravity and freebuff, each with its project, how long it has worked and a button to its window. A notification comes when one has finished (after more than 20 seconds of work) or waits for your answer; a click opens its window. Off in Settings → Notifications. For Claude Code and Codex the button “Exact” adds a few lines to their own settings, after showing what and where, so that “waiting for you” is known at once; it takes them out again too.
 - **Mosaic, light and glass**: its panels are frosted glass over the wallpaper, and the edges of buttons, rows and tiles light up near the pointer. On battery saving, with blur off or high contrast they are solid.

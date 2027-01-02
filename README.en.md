@@ -15,7 +15,7 @@ For **Arch Linux** and **CachyOS**, on the [Umbriel](https://github.com/noctalia
 
 [Русский](README.md) · **English**
 
-[New in 1.1.0](#-new-in-110) · [Themes](#-five-themes) · [Studio](#-the-living-studio) · [Wallpapers](#-wallpapers) · [Desktop](#-the-desktop) · [**Installation**](#-installation) · [Keys](#-keys)
+[New in 1.2.0](#-new-in-120) · [Themes](#-five-themes) · [Studio](#-the-living-studio) · [Wallpapers](#-wallpapers) · [Desktop](#-the-desktop) · [**Installation**](#-installation) · [Keys](#-keys)
 
 <sub>The shots show the Russian interface. English is the first thing the setup wizard asks about.</sub>
 
@@ -23,18 +23,19 @@ For **Arch Linux** and **CachyOS**, on the [Umbriel](https://github.com/noctalia
 
 ---
 
-## ✨ New in 1.1.0
+## ✨ New in 1.2.0
 
 | | |
 |---|---|
-| 🧩 **The Mosaic theme** | A fifth theme: flat, live tiles in Start, light and dark |
-| 🪟 **A new Classic studio** | The room at the window is drawn anew: real weather and hour, a ginger cat, curtains |
-| 🎨 **The other themes redrawn** | Classic, Relic and Mephisto have panels, menus and icons of their own; Serpantinum takes its colours from the wallpaper |
-| 🎬 **Live wallpapers** | Steam Workshop, MotionBGS, YouTube and your own videos; playlists, by the time of day and to music |
-| 🔎 **Wallhaven inside the shell** | Search with filters and tags, one click puts a picture up |
-| 🧭 **Win+Tab** | The compositor's own overview of the desks, in the theme's colours |
-| 🪄 **A new setup wizard** | Ten steps, from the theme to the missing programs |
-| ⚡ **Lighter** | A third less memory, a calmer graphics card ([figures](#-light-on-the-machine)) |
+| 🧩 **Mosaic: glass and light** | Frosted panels, light under the pointer, tiles in groups, new live tiles |
+| 🎮 **Game mode** | Turns on in a game and off after it; a panel over the game on `Mod+G` |
+| 🔋 **The screen on battery** | 60 Hz and a lower brightness off the charger, all back with it |
+| 🌅 **A loading screen for every theme** | Greets you by name and shows today's nearest reminder |
+| 🖱 **A cursor for every theme** | Light and dark, sharp at any size |
+| 🤖 **The AI centre** | Which agents work, which have finished, which wait for an answer |
+| 🧹 **Less clutter** | The story, osu!mini, the chalk, the sidebar and the theme studio are gone |
+
+<img src="docs/screenshots/boot.webp" alt="Loading screens: Serpantinum, Mosaic, Relic and Mephisto" width="100%" />
 
 The full list: [CHANGELOG.md](CHANGELOG.md).
 
