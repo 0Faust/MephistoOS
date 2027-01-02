@@ -180,8 +180,8 @@ Singleton {
         }
     }
 
-    function say(msg, acts, ms, silent, happinessLine) {
-        if (!shown || !msg || Happiness.directing && !happinessLine)
+    function say(msg, acts, ms, silent) {
+        if (!shown || !msg)
             return;
         // a game fills her screen: nobody reads or hears her, let the line go
         if (Shell.gaming && Shell.fullscreenOn(screenName))
@@ -221,8 +221,6 @@ Singleton {
         hiddenUntil = Date.now() + minutes * 60000;
     }
     function openMenu(mode) {
-        if (Happiness.directing)
-            Happiness.leave();
         Achievements.note("angel.menu", demon ? "demon" : "angel");
         now = Date.now();
         talking = false;

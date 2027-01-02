@@ -15,14 +15,13 @@ Item {
 
     property Item obstacles: null           // the item the desktop widgets' faces are children of
     property string screenName: ""
-    property var backdropRelease: null
 
-    readonly property var release: backdropRelease || Updates.release
-    readonly property bool wanted: Config.wallpaper.releaseMark && !!release && !!(release.version || release.number)
+    readonly property var release: Updates.release
+    readonly property bool wanted: Config.wallpaper.releaseMark && !!release && !!release.version
     // a layered scene showing the release's name behind its leaves (WallpaperView) already says it
     readonly property var ws: Niri.activeWorkspace(screenName)
     readonly property string scene: Wallpapers.sceneOf(Wallpapers.resolve(screenName, ws ? ws.idx : 1))
-    readonly property bool inScene: !backdropRelease && scene !== "" && Wallpapers.own(scene, "sceneDepth") === "release"
+    readonly property bool inScene: scene !== "" && Wallpapers.own(scene, "sceneDepth") === "release"
     visible: wanted && !inScene
 
     readonly property real gap: Theme.u * 6
@@ -105,7 +104,7 @@ Item {
         Repeater {
             model: [
                 {
-                    "text": "MephistoOS " + (root.release ? root.release.version || root.release.number : ""),
+                    "text": "MephistoOS " + (root.release ? root.release.version : ""),
                     "kind": "tiny"
                 },
                 {

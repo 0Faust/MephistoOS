@@ -342,8 +342,6 @@ IpcHandler {
             return Angel.ownerAngel() ? "ok" : !Owner.enabled ? "owner only" : Angel.demon ? "not now" : "she is an angel already";
         if (cmd === "summon")
             return Angel.summon();
-        if (cmd === "happiness")
-            return Happiness.invite() ? "ok" : "Angel is busy or unavailable";
         // heaven ↔ hell at once, once the angel has come back three times (or for the owner)
         if (cmd === "portal")
             return Angel.portal() ? "ok" : Angel.transition ? "busy" : "closed: " + Angel.returns + "/" + Angel.returnsNeeded + " returns";
@@ -387,7 +385,7 @@ IpcHandler {
         else if (debug && cmd === "realm")
             return "burning to " + DesktopWidgets.burnPreview(arg);
         else if (cmd !== "status")
-            return "summon | happiness | portal | tip | joke | hint | ask <text> | plea | talk | gift | stay | menu [main|ask] | status" + (Owner.enabled ? " | angel" : "");
+            return "summon | portal | tip | joke | hint | ask <text> | plea | talk | gift | stay | menu [main|ask] | status" + (Owner.enabled ? " | angel" : "");
         return JSON.stringify({
             "character": Story.player.character,
             "shown": Angel.shown,

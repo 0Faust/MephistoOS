@@ -17,6 +17,7 @@ GONE_NAMES = {
     "Novel", "NovelHost", "Diary", "DiaryBook", "DiaryPage", "DiaryTab",
     "PhoneLine", "PhoneScreen", "PhoneLore", "PhoneScripts", "PhoneCall", "PhoneKeys", "PhoneSnake",
     "Cobweb", "CobwebBadge", "CobwebOverlay", "CobwebView", "CobwebPreview", "CobwebQte", "PixelSpider",
+    "ReaperWindow", "ReaperCore", "ReaperLines", "ReaperArt", "Reaper", "Happiness",
 }
 # files and folders under shell/
 GONE_PATHS = {
@@ -25,6 +26,7 @@ GONE_PATHS = {
     "scripts/phone-sounds.py",
     "modules/cobweb", "services/Cobweb.qml", "services/CobwebWeb.js", "services/CobwebLayout.js",
     "widgets/CobwebBadge.qml", "widgets/PixelSpider.qml",
+    "modules/reaper", "modules/happiness", "services/Reaper.qml", "services/Happiness.qml",
 }
 
 

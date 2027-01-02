@@ -13,7 +13,6 @@ import qs.modules.launcher
 import qs.modules.laptop
 import qs.modules.notes
 import qs.modules.qr
-import qs.modules.reaper
 import qs.modules.session
 import qs.modules.settings
 import qs.modules.streamchat
@@ -233,12 +232,6 @@ Scope {
     LazyLoader {
         source: WallStudio.windowUrl
         active: WallStudio.open
-    }
-
-    // the mini-game «Смерть на смене» (services/Reaper): the Halo's button «Смерть»
-    LazyLoader {
-        active: Reaper.open
-        ReaperWindow {}
     }
 
     // Lazy rare windows (perf: issue #168 #1): built only while their trigger holds.

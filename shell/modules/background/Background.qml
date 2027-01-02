@@ -7,7 +7,6 @@ import qs.config
 import qs.services
 import qs.modules.desktop
 import qs.modules.capture
-import qs.modules.happiness
 import qs.modules.y2k
 import qs.widgets
 import "../../services/DesktopPlacement.js" as Placement
@@ -35,29 +34,6 @@ Variants {
         // the plated themes' widgets are framed windows: a little air between the frame and the
         // screen's edge (Serpantinum keeps its own; Mosaic's stand at the edge)
         readonly property int air: Theme.plates ? Theme.u * 4 : 0
-        readonly property bool happinessHere: Happiness.playing && Happiness.output === modelData.name
-        readonly property bool roomInput: happinessHere && !Shell.stillScreen(modelData.name)
-                                          && !Niri.overviewOpen && !DesktopWidgets.editMode
-        property var wallpaperSelection: null
-        onHappinessHereChanged: wallpaperSelection = happinessHere ? JSON.parse(Wallpapers.stateKey) : null
-        function selectedWallpaper(selection, desk) {
-            const name = modelData.name;
-            return (selection[2] || {})[name + ":" + desk] || (selection[1] || {})[name] || selection[0];
-        }
-        Connections {
-            target: Wallpapers
-            function onStateKeyChanged() {
-                if (!scope.happinessHere || !scope.wallpaperSelection)
-                    return;
-                const previous = scope.wallpaperSelection;
-                const next = JSON.parse(Wallpapers.stateKey);
-                const ws = Niri.activeWorkspace(scope.modelData.name);
-                const desk = ws ? ws.idx : 1;
-                scope.wallpaperSelection = next;
-                if (scope.selectedWallpaper(previous, desk) !== scope.selectedWallpaper(next, desk))
-                    Happiness.leave();
-            }
-        }
 
         PanelWindow {
             screen: scope.modelData
@@ -88,31 +64,6 @@ Variants {
                 id: wallpaper
                 anchors.fill: parent
                 screenName: scope.modelData.name
-                visible: !scope.happinessHere
-            }
-
-            Loader {
-                id: happiness
-                anchors.fill: parent
-                active: scope.happinessHere
-                sourceComponent: Room {
-                    id: room
-                    interactive: scope.roomInput
-                    onLeaveRequested: Qt.callLater(() => Happiness.leave())
-                    Connections {
-                        target: Happiness
-                        function onLeaving(keepRoom) { room.pause(keepRoom); }
-                    }
-                }
-            }
-
-            // The close-up dims the backdrop. Widgets, panels and apps keep their own layers.
-            Rectangle {
-                anchors.fill: parent
-                visible: Happiness.directing && Happiness.output === scope.modelData.name
-                color: "#110b1a"
-                opacity: Math.max(0.76 * Happiness.zoom, Happiness.phase === "depart" && width > 0
-                    ? Math.min(1, 0.76 + 0.45 * Happiness.swipeX / width) : 0)
             }
 
             // The reference's winged MephistoOS wordmark is a real pixel widget
@@ -158,7 +109,7 @@ Variants {
                 // the music's wave out of the CRT passes through the widgets as through the scene
                 // (shaders/scene_kick, the wall's own kick), and the meteor's blast; not while they
                 // are moved about
-                readonly property Item wall: scope.happinessHere ? null : wallpaper.sceneItem
+                readonly property Item wall: wallpaper.sceneItem
                 layer.enabled: !!wall && (wall.kick > 0 || wall.edge > 0 || wall.breathOn || (wall.shockAge >= 0 && wall.shockAge < 3)) && !DesktopWidgets.editMode
                 layer.smooth: false
                 layer.effect: SceneKickFx {
@@ -195,7 +146,7 @@ Variants {
                         uid: modelData
                         screenName: scope.modelData.name
                         area: faceArea
-                        backdrop: happiness.item || wallpaper
+                        backdrop: wallpaper
                         sceneWall: faceArea.wall
                     }
                 }
@@ -226,7 +177,6 @@ Variants {
                 anchors.fill: parent
                 obstacles: faceArea
                 screenName: scope.modelData.name
-                backdropRelease: scope.happinessHere ? Happiness.releaseMark : null
             }
 
             // her glass, where her fist landed: pinned like the wallpaper
@@ -347,46 +297,8 @@ Variants {
                 anchors.fill: parent
                 screenName: win.modelData.name
                 studio: wallpaper.classicRoomItem
-                visible: !!studio && !scope.happinessHere && !DesktopWidgets.editMode && !Niri.overviewOpen
+                visible: !!studio && !DesktopWidgets.editMode && !Niri.overviewOpen
                 onPressed: win.closeDesktopPopups(false)
-            }
-
-            // The room only takes left presses on interactive pixels. Widgets above it,
-            // the desktop's other buttons and blank wallpaper keep their usual input.
-            MouseArea {
-                id: roomPointer
-                anchors.fill: parent
-                enabled: scope.roomInput && !!happiness.item
-                focus: enabled
-                hoverEnabled: enabled
-                acceptedButtons: Qt.LeftButton
-                cursorShape: enabled ? happiness.item.pointerCursor : Qt.ArrowCursor
-                onPressed: m => {
-                    m.accepted = happiness.item.pressPointer(m.x, m.y);
-                    if (m.accepted) {
-                        roomPointer.forceActiveFocus();
-                        win.closeDesktopPopups(true);
-                    }
-                }
-                onPositionChanged: m => {
-                    if (win.sparkles)
-                        trail.spawn(m.x, m.y);
-                    happiness.item.movePointer(m.x, m.y, m.buttons & Qt.LeftButton);
-                }
-                onReleased: m => happiness.item.releasePointer(m.x, m.y)
-                onCanceled: if (happiness.item) happiness.item.cancelPointer()
-                onExited: if (happiness.item) happiness.item.pointerLeft()
-                Keys.onPressed: event => {
-                    if (!roomPointer.enabled || event.isAutoRepeat) return;
-                    if (event.key === Qt.Key_Escape)
-                        event.accepted = happiness.item.handleEscape();
-                    else if (event.key === Qt.Key_R || event.text.toLowerCase() === "к")
-                        event.accepted = happiness.item.rotateKey(true);
-                }
-                Keys.onReleased: event => {
-                    if (roomPointer.enabled && !event.isAutoRepeat && (event.key === Qt.Key_R || event.text.toLowerCase() === "к"))
-                        event.accepted = happiness.item.rotateKey(false);
-                }
             }
 
             // Y2K glitter behind the pointer (Settings → Y2K), under the widgets
