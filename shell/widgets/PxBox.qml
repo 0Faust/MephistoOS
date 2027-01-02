@@ -100,14 +100,8 @@ Item {
                 anchors.fill: parent
                 radius: root.corner
                 color: root.ground
-                border.width: root.outline && !rimLight.active ? 1 : 0
+                border.width: root.outline ? 1 : 0
                 border.color: !Qt.colorEqual(root.edgeColor, Theme.edge) ? root.edgeColor : Qt.alpha(Theme.text, Theme.dark ? 0.1 : 0.12)
-                Loader {
-                    id: rimLight
-                    anchors.fill: parent
-                    active: Theme.liquid && root.corner > 0 && Qt.colorEqual(root.ground, Theme.glassPanel)
-                    sourceComponent: LiquidRim { radius: root.corner }
-                }
             }
         }
     }

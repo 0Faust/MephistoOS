@@ -28,7 +28,7 @@ Column {
             x: Theme.u * 3
             width: visible ? parent.height - Theme.u * 6 : 0
             height: width
-            radius: Theme.tileRadius
+            radius: 6
             color: Theme.softCard
             anchors.verticalCenter: parent.verticalCenter
             Image {

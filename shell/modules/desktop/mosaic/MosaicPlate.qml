@@ -47,11 +47,11 @@ Item {
         radius: Theme.radius * 1.5
         color: "transparent"
         contentUnderBorder: true
-        border.width: Theme.liquid ? 0 : 1
+        border.width: 1
         border.color: Qt.alpha(Theme.dark ? "#ffffff" : "#000000", 0.1)
         Loader {
             anchors.fill: parent
-            active: !!root.frost && sheet.visible && !Theme.liquid
+            active: !!root.frost && sheet.visible
             sourceComponent: ShaderEffectSource {
                 // the part of the small blurred wallpaper that lies under the widget
                 readonly property point here: {
@@ -68,36 +68,7 @@ Item {
             anchors.fill: parent
             color: Theme.dark ? "#121317" : "#f7f8fa"
             opacity: Theme.glass ? 0.78 : 1
-            visible: !pane.active
         }
-    }
-    // liquid glass: the wallpaper bends at the pane's round edge (shaders/liquid_pane)
-    Loader {
-        id: pane
-        anchors.fill: sheet
-        active: !!root.frost && sheet.visible && Theme.liquid
-        sourceComponent: ShaderEffect {
-            readonly property point here: {
-                root.parent.x; root.parent.y; root.x; root.y; root.width;
-                return root.area ? root.mapToItem(root.area, 0, 0) : Qt.point(0, 0);
-            }
-            readonly property var wall: root.frost.texture
-            readonly property real radius: sheet.radius
-            readonly property real bevel: 26
-            readonly property real bend: 46
-            readonly property real dark: Theme.dark ? 1 : 0
-            readonly property vector2d itemSize: Qt.vector2d(width, height)
-            readonly property vector2d origin: Qt.vector2d(here.x, here.y)
-            readonly property vector2d deskSize: Qt.vector2d(root.area ? Math.max(1, root.area.width) : 1, root.area ? Math.max(1, root.area.height) : 1)
-            readonly property vector4d tint: Theme.dark ? Qt.vector4d(0.07, 0.075, 0.095, 0.44) : Qt.vector4d(0.98, 0.985, 1, 0.52)
-            fragmentShader: Qt.resolvedUrl("../../../shaders/liquid_pane.frag.qsb")
-        }
-    }
-    LiquidRim {
-        anchors.fill: sheet
-        visible: sheet.visible
-        radius: sheet.radius
-        bevel: 12
     }
     Item {
         id: inner

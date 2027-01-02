@@ -202,7 +202,7 @@ Item {
                     y: root.host.px(5)
                     width: Math.min(head.width, words.width + root.host.px(20))
                     height: root.host.px(24)
-                    radius: Theme.tileRadius
+                    radius: 6
                     color: words.activeFocus ? Qt.alpha(Theme.text, 0.12) : over.hovered ? Qt.alpha(Theme.text, 0.07) : "transparent"
                     TextInput {
                         id: words
@@ -254,7 +254,7 @@ Item {
             y: place ? place.y : 0
             width: place ? place.w : 0
             height: place ? place.h : 0
-            radius: Theme.tileRadius
+            radius: 6
             color: Qt.alpha(Theme.accent, 0.12)
             border.width: 1
             border.color: Qt.alpha(Theme.accent, 0.55)
@@ -308,7 +308,7 @@ Item {
 
                 Rectangle {
                     anchors.fill: parent
-                    radius: Theme.tileRadius
+                    radius: 6
                     readonly property color ground: t.tile.app || t.tile.id === "~load" || t.tile.id === "~battery" ? Theme.card : Theme.softCard
                     color: t.held ? Theme.mix(Theme.faceAlt, Theme.accent, 0.2) : area.containsMouse ? Theme.mix(ground, Theme.text, 0.1) : ground
                     border.width: root.picked === t.modelData ? 2 : 0
@@ -393,7 +393,7 @@ Item {
             y: root.plan.end + root.host.px(4)
             width: flick.width
             height: root.host.px(44)
-            radius: Theme.tileRadius
+            radius: 6
             color: root.fresh ? Qt.alpha(Theme.accent, 0.2) : addArea.containsMouse ? Qt.alpha(Theme.text, 0.08) : Qt.alpha(Theme.text, 0.03)
             border.width: 1
             border.color: root.fresh ? Theme.accent : Qt.alpha(Theme.text, 0.18)

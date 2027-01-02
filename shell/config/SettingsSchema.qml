@@ -22,7 +22,6 @@ JsonAdapter {
         property string flavor: "mephisto" // mephisto | wallpaper | bubblegum | overdose | gruvbox | rosepine | catppuccin | nord | everforest
         property real opacity: 0.84         // panel background opacity (blur shows through)
         property bool blur: true
-        property string mosaicGlass: "frosted" // Mosaic's glass: frosted (matte) | liquid (clear and thick, its edge bends the light)
         property int px: 2                  // size of one "art pixel" in screen pixels
         property real fontScale: 1          // ×1 … ×2 in quarters; Theme.fontPx keeps each font on its pixel grid
         property bool shadows: true         // hard pixel drop shadows

@@ -33,9 +33,9 @@ class Palette(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         src = re.sub(r"^\.pragma.*$", "", (SHELL / "config/Mosaic.js").read_text(), flags=re.M)
-        js = src + f"\nconsole.log(JSON.stringify({json.dumps(ACCENTS)}.flatMap(a => [true, false].map(n => [a, n, palette(a, n), palette(a, n, true), palette(a, n, 'liquid')]))));"
+        js = src + f"\nconsole.log(JSON.stringify({json.dumps(ACCENTS)}.flatMap(a => [true, false].map(n => [a, n, palette(a, n), palette(a, n, true)]))));"
         both = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
-        cls.all, cls.glass = [x[:3] for x in both], [[*x[:2], g] for x in both for g in x[3:]]
+        cls.all, cls.glass = [x[:3] for x in both], [[*x[:2], x[3]] for x in both]
 
     def test_readable(self):
         for accent, night, p in self.all:

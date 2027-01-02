@@ -211,7 +211,7 @@ Item {
                         readonly property bool calls: modelData.state === "waiting" || modelData.state === "error"
                         width: parent.width
                         height: root.host.px(32)
-                        radius: Theme.tileRadius
+                        radius: 6
                         color: agentArea.containsMouse ? Qt.alpha(Theme.text, 0.1) : "transparent"
                         PxIcon {
                             id: mark
@@ -249,7 +249,7 @@ Item {
                 visible: song.art
                 width: root.large ? root.host.px(146) : root.medium ? root.host.px(56) : parent.height
                 height: width
-                radius: Theme.tileRadius
+                radius: 6
                 color: Theme.softCard
                 Image {
                     anchors.fill: parent
@@ -382,7 +382,7 @@ Item {
         id: photo
         ClippingRectangle {
             id: frame
-            radius: Theme.tileRadius
+            radius: 6
             color: "transparent"
             FolderListModel {
                 id: files

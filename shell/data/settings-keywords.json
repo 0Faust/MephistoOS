@@ -40,14 +40,6 @@
     "dark mode",
     "light mode"
   ],
-  "appearance/mosaic-glass": [
-    "liquid glass",
-    "жидкое стекло",
-    "ликвид гласс",
-    "матовое стекло",
-    "стекло мозаики",
-    "frosted glass"
-  ],
   "appearance/glass-pixels": [
     "стекло",
     "прозрачность панелей",

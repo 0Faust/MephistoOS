@@ -201,8 +201,7 @@ Item {
 
     GlassPlate {
         visible: root.serpBtn && (!root.flat || mouse.containsMouse || root.checked)
-        sheen: Theme.liquid ? (root.accent || root.danger ? 0.35 : Theme.dark ? 0.16 : 0.7) : 0
-        radius: root.mosaicBtn ? (Theme.liquid ? Math.min(height / 2, 12) : 6) : root.compact ? 8 : 10
+        radius: root.mosaicBtn ? 6 : root.compact ? 8 : 10
         lit: !root.danger && (root.accent || root.checked) && Qt.colorEqual(root.tint, Theme.accent)
         fill: root.danger && root.mosaicBtn && !Theme.dark ? Qt.darker(Theme.danger, mouse.pressed ? 1.3 : mouse.containsMouse ? 1.15 : 1)
             : root.danger ? Qt.alpha(Theme.danger, mouse.pressed ? 0.85 : mouse.containsMouse ? 0.78 : 0.65)
@@ -223,7 +222,7 @@ Item {
     Loader {
         anchors.fill: parent
         active: root.mosaicBtn
-        sourceComponent: EdgeLight { radius: Theme.liquid ? Math.min(height / 2, 12) : 6; tone: root.accent ? Theme.selectText : root.danger ? "#ffffff" : root.tint }
+        sourceComponent: EdgeLight { tone: root.accent ? Theme.selectText : root.danger ? "#ffffff" : root.tint }
     }
     // the pixel looks' plate (not made for the others)
     Loader {

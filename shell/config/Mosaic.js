@@ -50,8 +50,7 @@ function _over(top, ground) {
     return "#" + t.map((v, i) => ("0" + Math.round((v * a + g[i] * (1 - a)) * 255).toString(16)).slice(-2)).join("");
 }
 
-// glass: the panels let the blurred wallpaper through; words read on a white and on a black one.
-// "liquid": clearer and, at night, deeper: a dark glass can let more through before words drown
+// glass: the panels let the blurred wallpaper through; words read on a white and on a black one
 function palette(accent, night, glass) {
     const [h, rawS, rawL] = _hsl(/^#[0-9a-f]{6}$/i.test(accent) ? accent : "#3daee9");
     // near black or white the saturation is an accident of rounding: those are greys
@@ -74,10 +73,9 @@ function palette(accent, night, glass) {
     const far = night ? 1 : 0;
     const grounds = [p.face, p.faceAlt];
     // what stands over the blur: a panel, a card on it, a picked card
-    const liquid = glass === "liquid";
-    p.panel = liquid ? _clear(night ? at(0.055) : at(0.99), night ? 0.66 : 0.72) : _clear(p.face, glass ? night ? 0.74 : 0.84 : 1);
-    p.card = liquid ? night ? _clear(at(0.7), 0.1) : _clear("#ffffff", 0.42) : glass ? night ? _clear(at(0.5), 0.2) : _clear("#ffffff", 0.5) : _clear(p.faceAlt, 1);
-    p.softCard = glass ? night ? _clear(_hex(h, vivid * 0.7, 0.38), liquid ? 0.26 : 0.3) : _clear(_hex(h, vivid * 0.8, 0.8), 0.6) : _clear(p.soft, 1);
+    p.panel = _clear(p.face, glass ? night ? 0.74 : 0.84 : 1);
+    p.card = glass ? night ? _clear(at(0.5), 0.2) : _clear("#ffffff", 0.5) : _clear(p.faceAlt, 1);
+    p.softCard = glass ? night ? _clear(_hex(h, vivid * 0.7, 0.38), 0.3) : _clear(_hex(h, vivid * 0.8, 0.8), 0.6) : _clear(p.soft, 1);
     if (glass)
         for (const wall of ["#ffffff", "#000000"]) {
             const panel = _over(p.panel, wall);
