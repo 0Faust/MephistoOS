@@ -744,7 +744,7 @@ def browsers():
         if inst:
             ids_of[desktop_of(a)] = i
         out.append({k: a.get(k, "") for k in ("id", "ru", "en", "hintRu", "hintEn", "icon")}
-                   | {"installed": inst, "via": via})
+                   | {"plain": bool(a.get("plain")), "installed": inst, "via": via})
     da = default_apps()
     entries = da.entries("ru" if RU else "en")
     for did, e in sorted(entries.items(), key=lambda x: x[1]["name"].lower()):
@@ -753,7 +753,7 @@ def browsers():
             continue
         ids_of[did] = "desktop:" + did
         out.append({"id": "desktop:" + did, "ru": e["name"], "en": e["name"], "hintRu": "уже стоит",
-                    "hintEn": "installed", "icon": "search", "installed": True, "via": ""})
+                    "hintEn": "installed", "icon": "search", "plain": True, "installed": True, "via": ""})
     cur = da.configured("x-scheme-handler/https") or da.query("x-scheme-handler/https")
     print(json.dumps({"current": ids_of.get(cur, ""), "list": out}, ensure_ascii=False))
 
@@ -912,10 +912,10 @@ def install(ids, wait=True, browser="", events=False, extra=()):
             items.append((a, inst, via))
     todo = [(a, via) for a, inst, via in items if not inst and via]
     extra = list(extra)
-    ev("plan", items=[{"id": x["id"], "ru": x["ru"], "en": x["en"], "icon": x["icon"], "installed": False, "via": "system"}
+    ev("plan", items=[{"id": x["id"], "ru": x["ru"], "en": x["en"], "icon": x["icon"], "plain": True, "installed": False, "via": "system"}
                       for x in extra] +
                      [{"id": a["id"], "ru": a["ru"], "en": a["en"], "icon": a.get("icon", ""),
-                       "installed": inst, "via": via} for a, inst, via in items])
+                       "plain": bool(a.get("plain")), "installed": inst, "via": via} for a, inst, via in items])
     have = [t(a["ru"], a["en"]) for a, inst, _ in items if inst]
     if have:
         say(t("уже стоят: ", "installed already: ") + ", ".join(have))

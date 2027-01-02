@@ -146,6 +146,14 @@ class TheScript(unittest.TestCase):
         self.assertEqual(len([c for c in self.calls if c[:2] == ["pacman", "-T"]]), 1)
 
 
+class AppPictures(unittest.TestCase):
+    def test_an_app_without_a_picture_says_so(self):
+        """else the wizard looks for it again and again (widgets/AppGlyph)"""
+        apps = json.loads((SHELL / "data/apps-catalog.json").read_text(encoding="utf-8"))["apps"]
+        wrong = [a["id"] for a in apps if (SHELL / f"data/app-icons/{a['id']}.png").exists() == bool(a.get("plain"))]
+        self.assertEqual(wrong, [])
+
+
 class TheWizardsWords(unittest.TestCase):
     def test_keys_it_names_are_bound(self):
         binds = {k.lower() for k in tomllib.loads((REPO / "session/umbriel-desktop.toml").read_text(encoding="utf-8"))["keybinds"]}

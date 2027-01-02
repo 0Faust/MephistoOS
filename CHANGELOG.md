@@ -16,6 +16,7 @@ All notable changes to MephistoOS are documented in this file.
 - **Installing on a fresh Arch**: the one-command installer stopped at «git missing» before it got to the packages that bring git.
 - **Classic's headings on a new machine** were set in an ordinary font: theirs can't be downloaded by a script. The installer brings Pixelify Sans, and the shell and the login screen use it where Pixeloid isn't.
 - **Logging in after a session that broke off**: the new one took the old one's leftover for a stranger's, waited 12 seconds and closed.
+- **Two taskbars at once**: after `mephisto restart` the session could, once in a while, take the running shell for a missing one and start a second next to it.
 - **A wrong password** in the shell's password window is said, not just wiped. The setup wizard's install log is in the wizard's language, and pacman's question it answers itself is no longer shown.
 - **Apps from the AUR on a fresh Arch** (Spotify's theme and others) failed to build: the tools they are built with are installed first.
 - **Without a graphics card** (most virtual machines) the session closed right after the password: now the processor draws it.

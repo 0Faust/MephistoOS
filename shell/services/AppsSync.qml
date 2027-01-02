@@ -65,7 +65,7 @@ Singleton {
             });
         const app = (i, on) => {
             const a = _cat[i] || {};
-            return row(i, a.ru || i, a.en || i, a.hintRu || "", a.hintEn || "", a.icon || "package", false, on);
+            return row(i, a.ru || i, a.en || i, a.hintRu || "", a.hintEn || "", a.icon || "package", !!a.plain, on);
         };
         forShell = parts.length > 0 && parts.length === count;
         let list = parts.concat(apps).map(i => app(i, true));

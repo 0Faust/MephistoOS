@@ -85,7 +85,10 @@ again=0
 while :; do
     exec 9>"$LOG.lock"
     flock -w 5 9
-    if ((again)) && other="$(others | head -n 1)" && [[ -n "$other" ]]; then
+    # not `others | head`: with two matches the closed pipe would read as "none" (pipefail), and a
+    # process the shell is just starting is such a second match until its exec
+    if ((again)) && other="$(others)" && [[ -n "$other" ]]; then
+        other="${other%%$'\n'*}"
         exec 9>&-
         # wait for that one: looking through every process again each 2 s cost more than the shell
         # itself. A number taken over by another program is noticed by the full look once a minute

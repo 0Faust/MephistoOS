@@ -110,6 +110,18 @@ class Supervise(unittest.TestCase):
         proc.wait(timeout=5)
         self.assertTrue(wait_for(lambda: not alive(self.started()[1])), "the replacement outlived the session")
 
+    def test_two_matches_are_not_taken_for_none(self):
+        # a process the shell is just starting carries the shell's command line until its exec
+        program = self.program("while :; do sleep 0.1; done")
+        self.supervise(program)
+        self.assertTrue(wait_for(self.started))
+        for count in (2, 3, 4):
+            self.procs.append(subprocess.Popen(["bash", str(program)]))
+            self.assertTrue(wait_for(lambda: len(self.started()) == count))
+        os.kill(self.started()[0], signal.SIGKILL)
+        time.sleep(2.0)
+        self.assertEqual(len(self.started()), 4, "started one more copy next to the running ones")
+
     def test_no_second_copy_while_another_is_being_started(self):
         # `mephisto restart` holds the lock from its look for a copy until its own one is up
         program = self.program("while :; do sleep 0.1; done")

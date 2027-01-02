@@ -31,5 +31,24 @@ class Aur(unittest.TestCase):
         self.assertEqual(self.asked("yay", tools=True), [])
 
 
+class Plan(unittest.TestCase):
+    def test_says_which_apps_have_no_picture(self):
+        """else the wizard's list looks for a file that isn't there (widgets/AppGlyph)"""
+        class Told(Exception):
+            """raised at the plan: nothing after it may touch this system"""
+
+        def ev(kind, **fields):
+            raise Told(kind, fields)
+        with mock.patch.object(apps, "resolve", return_value=(True, "pacman")), \
+             mock.patch.object(apps, "arch_without_repos", return_value=False), \
+             mock.patch.object(apps, "remember"), mock.patch.object(apps, "ev", side_effect=ev), \
+             self.assertRaises(Told) as caught:
+            apps.install(["strata", "mpv"], wait=False, events=True)
+        kind, fields = caught.exception.args
+        self.assertEqual(kind, "plan")
+        plan = fields["items"]
+        self.assertEqual({x["id"]: x["plain"] for x in plan}, {"strata": True, "mpv": False})
+
+
 if __name__ == "__main__":
     unittest.main()

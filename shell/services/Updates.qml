@@ -544,8 +544,8 @@ Singleton {
                 if (!root.qtMismatch || root.qtMismatch === root._qtTold)
                     return;
                 root._qtTold = root.qtMismatch;
-                const fix = /SYSTEM/.test(text) ? I18n.t("Обнови систему (sudo pacman -Syu), затем mephisto restart.", "Update the system (sudo pacman -Syu), then mephisto restart.") : I18n.t("Поставь пакет: sudo pacman -S quickshell, затем mephisto restart.", "Install the package: sudo pacman -S quickshell, then mephisto restart.");
-                Quickshell.execDetached(["notify-send", "-a", "MephistoOS", "-u", "critical", "-i", "dialog-warning", I18n.t("Quickshell не подходит к Qt", "Quickshell doesn't match Qt"), I18n.t("Собран под Qt ", "Built against Qt ") + m[1] + I18n.t(", а в системе ", ", the system has ") + m[2] + I18n.t(" — оболочка будет падать. ", " — the shell will crash. ") + fix]);
+                const fix = /SYSTEM/.test(text) ? I18n.t("Пересобранный Quickshell придёт с обновлением системы (sudo pacman -Syu), после него mephisto restart.", "The rebuilt Quickshell comes with a system update (sudo pacman -Syu); then mephisto restart.") : I18n.t("Поставь пакет: sudo pacman -S quickshell, затем mephisto restart.", "Install the package: sudo pacman -S quickshell, then mephisto restart.");
+                Quickshell.execDetached(["notify-send", "-a", "MephistoOS", "-u", "critical", "-i", "dialog-warning", I18n.t("Quickshell не подходит к Qt", "Quickshell doesn't match Qt"), I18n.t("Собран под Qt ", "Built against Qt ") + m[1] + I18n.t(", а в системе ", ", the system has ") + m[2] + I18n.t(" — оболочка может падать. ", " — the shell may crash. ") + fix]);
             }
         }
     }

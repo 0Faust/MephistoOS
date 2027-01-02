@@ -427,6 +427,7 @@
     },
     {
       "id": "codex",
+      "plain": true,
       "ru": "Codex",
       "en": "Codex",
       "hintRu": "агент OpenAI в терминале",
@@ -500,6 +501,7 @@
     },
     {
       "id": "strata",
+      "plain": true,
       "ru": "Strata",
       "en": "Strata",
       "hintRu": "файлы: колонки, превью на пробел, быстрый поиск",
@@ -585,6 +587,7 @@
     },
     {
       "id": "throne",
+      "plain": true,
       "ru": "Throne",
       "en": "Throne",
       "hintRu": "прокси (sing-box), обычный, пакет из AUR",
@@ -666,6 +669,7 @@
     },
     {
       "id": "voxtype",
+      "plain": true,
       "ru": "Голосовой ввод",
       "en": "Voice input",
       "hintRu": "диктовка офлайн, Mod+Shift+V (Voxtype + модель ~1,6 ГБ)",
