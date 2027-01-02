@@ -197,6 +197,7 @@ Scope {
         Fonts.files; // register fonts installed into ~/.local/share/fonts/mephistoos
         Outputs.monitorFile; // monitors nobody picked a mode for: their full refresh rate, not niri's 60 Hz
         WorkspaceAnim.current; // control socket for `mephisto ws`
+        WindowAnim.open; // windows with a shader of an earlier version go over to the theme's own, once
         Sounds.ready; // Y2K sound pack (generated on first use)
         wakeInput.start();
         wakeDesktop.start();

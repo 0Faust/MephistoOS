@@ -79,25 +79,28 @@ THEME_ANIMS = {
 
 
 def saved_theme() -> str:
-    """The theme the adapter keeps (state/theme.json)."""
-    state = Path(os.environ.get("MEPHISTO_STATE_DIR") or (Path.home() / ".local" / "state" / "mephistoos"))
+    """The theme the running adapter keeps (its theme.json); "" before the session told it one."""
+    runtime = os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}"
+    state = Path(os.environ.get("MEPHISTO_ADAPTER_DIR") or f"{runtime}/mephistoos-adapter")
     try:
         theme = json.loads((state / "theme.json").read_text(encoding="utf-8")).get("theme")
     except (OSError, ValueError, AttributeError):
         theme = None
-    return theme if theme in THEME_ANIMS else "classic"
+    return theme if theme in THEME_ANIMS else ""
 
 
 def use_theme_shaders(config_dir: Path, theme: str | None = None) -> bool:
     """Put the theme's shaders where the theme_* presets look. True when something changed."""
     changed = False
-    for role, name in THEME_ANIMS.get(theme or saved_theme(), THEME_ANIMS["classic"]).items():
+    theme = theme or saved_theme()
+    for role, name in THEME_ANIMS.get(theme, THEME_ANIMS["classic"]).items():
         source = REPO_ROOT / "session" / "shaders" / name / "shader.glsl"
         dest = config_dir / "shaders" / f"theme_{role}" / "shader.glsl"
         tmp = dest.with_suffix(f".{os.getpid()}.tmp")
         try:
             text = source.read_bytes()
-            if dest.is_file() and dest.read_bytes() == text:
+            # (the theme not known yet: the last one's stay)
+            if dest.is_file() and (not theme or dest.read_bytes() == text):
                 continue
             dest.parent.mkdir(parents=True, exist_ok=True)
             tmp.write_bytes(text)

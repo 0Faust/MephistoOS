@@ -30,7 +30,7 @@ class ThemeAnims(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         (self.root / "state").mkdir()
-        env = mock.patch.dict(os.environ, {"MEPHISTO_CONFIG_DIR": str(self.root / "cfg"), "MEPHISTO_STATE_DIR": str(self.root / "state")})
+        env = mock.patch.dict(os.environ, {"MEPHISTO_CONFIG_DIR": str(self.root / "cfg"), "MEPHISTO_STATE_DIR": str(self.root / "state"), "MEPHISTO_ADAPTER_DIR": str(self.root / "state")})
         env.start()
         self.addCleanup(env.stop)
 
@@ -56,6 +56,13 @@ class ThemeAnims(unittest.TestCase):
         self.assertFalse(toml_txn.use_theme_shaders(self.root / "cfg", "serp"))
         self.assertEqual(self.shown("win_in"), (SHADERS / "serp_win/shader.glsl").read_bytes())
         self.assertFalse(list((self.root / "cfg").rglob("*.tmp")))
+
+    def test_a_theme_not_known_yet_keeps_the_last(self):
+        toml_txn.desktop_toml_path()
+        self.assertEqual(self.shown("ws"), (SHADERS / "classic_ws_switch/shader.glsl").read_bytes())
+        toml_txn.use_theme_shaders(self.root / "cfg", "mosaic")
+        toml_txn.desktop_toml_path()
+        self.assertEqual(self.shown("ws"), (SHADERS / "mosaic_ws/shader.glsl").read_bytes())
 
     def test_a_fresh_install_follows_the_theme(self):
         conf = tomllib.loads((REPO / "session/umbriel-desktop.toml").read_text())

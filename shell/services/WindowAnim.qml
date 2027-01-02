@@ -203,6 +203,21 @@ Singleton {
     readonly property bool busy: writer.running || queue.length > 0
     property var queue: []
     property var moved: ({})
+    Timer {
+        id: move
+        interval: 2500
+        onTriggered: {
+            if (WorkspaceAnim.busy) {       // it writes the same file
+                restart();
+                return;
+            }
+            for (const kind of ["open", "close"])
+                if (root.anims[kind].stale && !root.moved[kind]) {
+                    root.moved[kind] = true;
+                    root.pick(kind, "theme", 1);
+                }
+        }
+    }
 
     function styles(kind) {
         return kind === "open" ? openStyles : closeStyles;
@@ -264,11 +279,7 @@ Singleton {
                             "close": r.close
                         };
                     // the shaders of earlier versions did not follow the theme: once, both do
-                    for (const kind of ["open", "close"])
-                        if (r[kind] && r[kind].stale && !root.moved[kind]) {
-                            root.moved[kind] = true;
-                            root.pick(kind, "theme", 1);
-                        }
+                    move.start();
                 } catch (e) {}
             }
         }
