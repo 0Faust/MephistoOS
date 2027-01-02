@@ -12,6 +12,8 @@ SerpDialog {
 
     property var flow: null
     property var field: null
+    property string said: ""
+    property bool saidError: false
     readonly property string typed: field ? field.text : ""
     readonly property bool secret: !(flow && flow.responseVisible)
 
@@ -123,7 +125,7 @@ SerpDialog {
         visible: text !== ""
         width: parent.width
         wrapMode: Text.Wrap
-        text: root.flow ? root.flow.supplementaryMessage : ""
-        color: root.flow && root.flow.supplementaryIsError ? Serp.red : Serp.subtext0
+        text: root.said
+        color: root.saidError ? Serp.red : Serp.subtext0
     }
 }

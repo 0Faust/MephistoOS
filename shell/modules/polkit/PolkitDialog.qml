@@ -36,6 +36,13 @@ Scope {
         Shell.polkitAsking = asking;
     }
 
+    // PAM says nothing of a wrong password itself: the field only went empty
+    property bool refused: false
+    onFlowChanged: refused = false
+    readonly property string said: refused ? I18n.t("Пароль не подошёл, попробуйте ещё раз", "That password didn't work, try again")
+                                           : flow ? flow.supplementaryMessage : ""
+    readonly property bool saidError: refused || !!(flow && flow.supplementaryIsError)
+
     LazyLoader {
         id: winLoader
         active: root.asking
@@ -136,6 +143,8 @@ Scope {
                     enabled: root.flow && root.flow.isResponseRequired
                     onEnabledChanged: if (enabled && win.visible)
                         field.focusField()
+                    onTextChanged: if (text !== "")
+                        root.refused = false
                     onAccepted: if (text !== "")
                         root.flow.submit(text)
                     onKeyPressed: e => {
@@ -149,8 +158,8 @@ Scope {
                     visible: text !== ""
                     width: parent.width
                     wrapMode: Text.Wrap
-                    text: root.flow ? root.flow.supplementaryMessage : ""
-                    color: root.flow && root.flow.supplementaryIsError ? Theme.danger : Theme.textDim
+                    text: root.said
+                    color: root.saidError ? Theme.danger : Theme.textDim
                 }
                 Row {
                     anchors.right: parent.right
@@ -174,6 +183,8 @@ Scope {
             anchors.centerIn: parent
             flow: root.flow
             field: field
+            said: root.said
+            saidError: root.saidError
         }
 
         RightClickGuard {}
@@ -183,6 +194,7 @@ Scope {
             ignoreUnknownSignals: true
             function onAuthenticationFailed() {
                 field.text = "";
+                root.refused = true;
             }
         }
     }
