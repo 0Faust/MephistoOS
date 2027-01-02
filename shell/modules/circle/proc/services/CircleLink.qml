@@ -78,7 +78,7 @@ Singleton {
             liveCrop = !!m.liveCrop;
             Motion.calm = calm;
             Motion.still = still;
-            Theme.realm = hell ? "hell" : "heaven";
+            Theme.realm = "heaven";
         } else if (m.t === "start" || m.t === "toggle") {
             // (not while it fades: the key did nothing for half a second after a copy)
             if (m.t === "toggle" && CircleSearch.open) {

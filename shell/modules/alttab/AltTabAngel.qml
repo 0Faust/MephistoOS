@@ -18,7 +18,7 @@ Item {
 
     PxWindow {
         id: frame
-        readonly property bool serpLook: Theme.smooth && !Theme.hell
+        readonly property bool serpLook: Theme.smooth
         readonly property bool plated: Theme.plates !== ""
         anchors.fill: parent
         title: Theme.relic || serpLook ? "Alt+Tab" : I18n.exe("alt+tab")

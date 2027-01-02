@@ -15,7 +15,7 @@ Rectangle {
     property real iconFill: 1
 
     readonly property string settingsSkin: Theme.settingsSkinFor(root.parent)
-    readonly property bool plated: Theme.plates !== "" && !Theme.hell && settingsSkin !== "p5"
+    readonly property bool plated: Theme.plates !== "" && settingsSkin !== "p5"
     readonly property string hiBitArt: {
         if (!plated || Theme.plates !== "classic")
             return "";

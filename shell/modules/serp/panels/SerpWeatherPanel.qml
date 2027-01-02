@@ -27,7 +27,7 @@ Item {
     readonly property string kind: now ? Forecast.kind(now.code) : "cloudy"
     readonly property bool day: !now || now.day !== false
     // the weather's own colour (his notification scenes): sun yellow, night blue, rain blue…
-    readonly property color tint: kind === "clear" ? (day ? Serp.yellow : Serp.blue) : kind === "partly" ? Serp.peach : kind === "rain" ? Serp.blue : kind === "storm" ? Serp.yellow : kind === "snow" ? Serp.teal : Serp.teal
+    readonly property color tint: kind === "clear" ? (day ? Serp.yellow : Serp.blue) : kind === "partly" ? Serp.peach : kind === "rain" ? Serp.blue : kind === "storm" ? Serp.yellow : Serp.teal
 
     Component.onCompleted: {
         if (!Forecast.now || Date.now() - (Forecast.now.at || 0) > Forecast.refreshMs)

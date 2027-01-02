@@ -24,9 +24,9 @@ Item {
         y: root.landing.y
         width: root.d.w || 0
         height: root.d.h || 0
-        color: Qt.alpha(Theme.hell ? Theme.hellAccent : Theme.accent, 0.12)
+        color: Qt.alpha(Theme.accent, 0.12)
         border.width: Math.max(1, Theme.u / 2)
-        border.color: Qt.alpha(Theme.hell ? Theme.hellAccent : Theme.accent, 0.8)
+        border.color: Qt.alpha(Theme.accent, 0.8)
     }
 
     // ---- the grid ----
@@ -37,9 +37,9 @@ Item {
             id: grid
             readonly property int g: DesktopWidgets.gridPx
             readonly property int dot: Math.max(1, Math.round(Theme.u / 2))
-            readonly property color minor: Qt.alpha(Theme.hell ? Theme.hellText : Theme.text, Theme.dark || Theme.hell ? 0.12 : 0.16)
-            readonly property color dotInk: Qt.alpha(Theme.hell ? Theme.hellText : Theme.text, Theme.dark || Theme.hell ? 0.25 : 0.3)
-            readonly property color major: Qt.alpha(Theme.hell ? Theme.hellBlood : Theme.accent, 0.35)
+            readonly property color minor: Qt.alpha(Theme.text, Theme.dark ? 0.12 : 0.16)
+            readonly property color dotInk: Qt.alpha(Theme.text, Theme.dark ? 0.25 : 0.3)
+            readonly property color major: Qt.alpha(Theme.accent, 0.35)
             renderStrategy: Canvas.Cooperative
             onGChanged: requestPaint()
             onMinorChanged: requestPaint()

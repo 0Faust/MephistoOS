@@ -47,16 +47,16 @@ Item {
                 spacing: Theme.u * 4
                 PxText {
                     width: Theme.u * 30
-                    text: Theme.hell ? modelData.hell : modelData.label
-                    font.family: Theme.hell && Theme.latin(text) ? Theme.fontHell : Theme.fontBody
-                    font.pixelSize: Theme.hell && Theme.latin(text) ? Theme.hellPx(Theme.fs) : Theme.sizeBody
-                    color: Theme.hell ? Theme.hellText : Theme.text
+                    text: modelData.label
+                    font.family: Theme.fontBody
+                    font.pixelSize: Theme.sizeBody
+                    color: Theme.text
                 }
                 PxHearts {
                     count: 8
                     value: modelData.v
-                    icon: Theme.hell ? "skull" : "heart"
-                    fill: Theme.hell ? modelData.hc : modelData.c
+                    icon: "heart"
+                    fill: modelData.c
                 }
             }
         }

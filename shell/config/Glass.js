@@ -1,6 +1,5 @@
 .pragma library
 .import "Mosaic.js" as Tone
-
 // Serpantinum's colours: deep glass of the wallpaper's hue and two lights in it, the accent and a
 // neighbour further round the wheel. Every text and accent is moved until it reads (4.6:1).
 

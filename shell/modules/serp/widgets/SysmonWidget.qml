@@ -365,7 +365,7 @@ Item {
     }]
     function labelOf(r) {
         // hell: the reading's plain name first, the circle's word after it (HellLook.label)
-        return Theme.hell && r.id !== "net" ? HellLook.label(r.id, r.k) : r.k;
+        return r.k;
     }
 
     // ---- S: four little cards, two by two ----

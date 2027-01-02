@@ -134,7 +134,7 @@ PanelWindow {
 
     PxBox {
         id: box
-        readonly property bool serpLook: Theme.smooth && !Theme.hell
+        readonly property bool serpLook: Theme.smooth
         readonly property bool plated: Theme.plates !== ""
         readonly property bool osdArt: Theme.plates === "classic" && win.kind !== "flag" && win.kind !== "hint"
         readonly property bool mutedNow: (win.kind === "volume" && Audio.muted) || (win.kind === "mic" && Audio.micMuted)

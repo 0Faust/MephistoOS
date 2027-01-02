@@ -138,7 +138,7 @@ Scope {
                 id: coverProbe
             }
 
-            readonly property bool classicBoot: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic
+            readonly property bool classicBoot: !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic
 
             // Classic 16-bit Cozy CRT Desk boot sequence
             ClassicBoot {

@@ -86,7 +86,7 @@ Variants {
         }
         // Classic 16-bit Cozy CRT Desk screensaver
         Loader {
-            readonly property bool useClassic: !win.aod && !Serp.on && !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic
+            readonly property bool useClassic: !win.aod && !Serp.on && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic
             anchors.fill: parent
             active: useClassic
             sourceComponent: Component {
@@ -98,7 +98,7 @@ Variants {
         // the screensaver itself: not built on an AOD screen (its art and hearts keep moving)
         Loader {
             anchors.fill: parent
-            active: !win.aod && !Serp.on && (Theme.hell || Theme.relic || Theme.mephisto || Theme.zine)
+            active: !win.aod && !Serp.on && (Theme.relic || Theme.mephisto || Theme.zine)
             sourceComponent: Component {
                 Item {
                     // ---- floating pixel hearts behind the art ----

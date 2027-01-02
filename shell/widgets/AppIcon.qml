@@ -22,7 +22,7 @@ Item {
     // (services/AppLookup: the one resolver, kept per app — the entries may come after the icon
     // at a restart: it looks again once they're in)
     readonly property string resolved: AppLookup.icon(appId, pid, iconName)
-    readonly property bool classicDefaultArt: root.resolved === "" && root.size >= 24 && !root.hellBar && !Theme.mephisto && !Theme.relic && !Theme.hell && !Theme.zine && !Theme.mosaic && !Serp.on && Theme.dark
+    readonly property bool classicDefaultArt: root.resolved === "" && root.size >= 24 && !root.hellBar && !Theme.mephisto && !Theme.relic && !Theme.zine && !Theme.mosaic && !Serp.on && Theme.dark
 
     implicitWidth: size
     implicitHeight: size

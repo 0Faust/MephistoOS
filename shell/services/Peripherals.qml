@@ -414,7 +414,7 @@ Singleton {
 
     // ---- the liquid's colours, from empty (the bottom) to full (Config.peripherals.palette) ----
     readonly property var palettes: ["realm", "traffic", "ice", "mono", "custom"]
-    readonly property var stops: stopsOf(Config.ready ? Config.peripherals.palette : "realm", Theme.realm)
+    readonly property var stops: stopsOf(Config.ready ? Config.peripherals.palette : "realm", "heaven")
     function stopsOf(palette, realm) {
         const hell = realm === "hell";
         switch (palette) {

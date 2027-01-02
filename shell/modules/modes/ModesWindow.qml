@@ -100,7 +100,7 @@ Scope {
 
             PxBox {
                 id: sheet
-                readonly property bool serpSheet: Theme.smooth && !Theme.hell
+                readonly property bool serpSheet: Theme.smooth
                 readonly property bool plated: Theme.plates !== ""
                 anchors.centerIn: parent
                 width: Math.min(parent.width - win.u * 20, win.u * 350)

@@ -281,18 +281,18 @@ Item {
             "c": Theme.accent3
         }
     ]
-    readonly property string labelFont: Theme.hell ? Theme.fontHellText : Theme.fontBody
-    readonly property int labelPx: Theme.hell ? Theme.hellTextPx(Theme.fs) : Theme.sizeBody
-    readonly property bool panels: Theme.plates !== "" && !Theme.hell
+    readonly property string labelFont: Theme.fontBody
+    readonly property int labelPx: Theme.sizeBody
+    readonly property bool panels: Theme.plates !== ""
     function labelOf(r) {
         // hell: the reading's plain name first, the circle's word after it (HellLook.label)
-        return Theme.hell ? HellLook.label(r.id, r.k) : r.k;
+        return r.k;
     }
 
     // the Mosaic look draws the same numbers its own way
     Loader {
         id: mosaicView
-        active: Theme.mosaic && !Theme.hell
+        active: Theme.mosaic
         width: parent.width
         sourceComponent: MosaicSysmon {
             src: root
@@ -314,16 +314,16 @@ Item {
                 readonly property var modelData: root.sReadings[index]
                 spacing: 0
                 PxText {
-                    text: Theme.hell && cell.modelData.id !== "net" ? root.labelOf(cell.modelData) : cell.modelData.k
+                    text: cell.modelData.k
                     kind: "tiny"
                     font.family: root.labelFont
-                    color: Theme.hell ? Theme.hellTextDim : Theme.textDim
+                    color: Theme.textDim
                 }
                 PxText {
                     text: cell.modelData.big || (cell.modelData.id === "gpu" && root.gpu < 0 ? "—" : Math.round(cell.modelData.v * 100) + "%")
-                    font.family: Theme.hell ? Theme.fontHellText : Theme.fontTitle
-                    font.pixelSize: Theme.hell ? Theme.hellTextPx(Theme.fs * 1.6) : Theme.fontPx(20, Theme.fontTitle)
-                    color: Theme.hell ? Theme.hellText : cell.modelData.c
+                    font.family: Theme.fontTitle
+                    font.pixelSize: Theme.fontPx(20, Theme.fontTitle)
+                    color: cell.modelData.c
                 }
             }
         }
@@ -630,10 +630,10 @@ Item {
                     PxText {
                         width: parent.width / 2
                         text: root.labelOf(r.modelData)
-                        font.bold: !Theme.hell
+                        font.bold: true
                         font.family: root.labelFont
                         font.pixelSize: root.labelPx
-                        color: Theme.hell ? Theme.hellTextDim : Theme.relic ? Theme.relicGold : Theme.text
+                        color: Theme.relic ? Theme.relicGold : Theme.text
                         elide: Text.ElideRight
                     }
                     PxText {
@@ -643,16 +643,15 @@ Item {
                         text: r.modelData.t
                         font.family: root.labelFont
                         font.pixelSize: root.labelPx
-                        color: Theme.hell ? Theme.hellText : Theme.relic ? Theme.relicInk : Theme.textDim
+                        color: Theme.relic ? Theme.relicInk : Theme.textDim
                     }
                 }
                 PxBox {
                     width: parent.width
                     height: Theme.u * 7
                     sunken: true
-                    hell: Theme.hell
                     edgeColor: Theme.relic ? Theme.relicBronze : Theme.edge
-                    color: Theme.hell ? Theme.hellSunken : Theme.sunken
+                    color: Theme.sunken
                     Row {
                         anchors.fill: parent
                         spacing: Math.max(1, Theme.u / 2)
@@ -663,11 +662,11 @@ Item {
                                 readonly property bool lit: index < Math.round(r.modelData.v * 16)
                                 width: parent ? (parent.width - 15 * parent.spacing) / 16 : 0
                                 height: parent ? parent.height : 0
-                                opacity: lit || Theme.relic || !Theme.hell ? 1 : 0
+                                opacity: 1
                                 // hell: dried blood along the meter; relic: crimson -> gold; others: accent -> accent2
-                                color: !lit ? (Theme.relic ? (Theme.relicDark ? "#261016" : Qt.alpha(Theme.lo, 0.55)) : !Theme.hell ? Theme.mix(Theme.sunken, Theme.face, 0.42) : Theme.sunken) : Theme.relic ? Theme.mix(Theme.relicCrimson, Theme.relicGold, index / 15) : !Theme.hell ? Theme.mix(Theme.accent, Theme.accent2, index / 15) : index === Math.round(r.modelData.v * 16) - 1 && r.modelData.v > 0.8 ? Theme.hellAccent : Theme.hellBlood
+                                color: !lit ? (Theme.relic ? (Theme.relicDark ? "#261016" : Qt.alpha(Theme.lo, 0.55)) : Theme.mix(Theme.sunken, Theme.face, 0.42)) : Theme.relic ? Theme.mix(Theme.relicCrimson, Theme.relicGold, index / 15) : Theme.mix(Theme.accent, Theme.accent2, index / 15)
                                 Rectangle {
-                                    visible: (Theme.relic || !Theme.hell) && parent.lit
+                                    visible: parent.lit
                                     width: parent.width
                                     height: Math.max(1, Theme.u / 2)
                                     color: Theme.relic ? "#faecc8" : "#ffffff"
@@ -695,7 +694,7 @@ Item {
                             // whole art pixels, at least one so a quiet minute still shows
                             height: Math.max(Theme.u, Math.round(v * hist.height / Theme.u) * Theme.u)
                             y: hist.height - height
-                            color: Theme.hell ? (v > 0.8 ? Theme.hellAccent : Theme.hellBlood) : Qt.alpha(r.modelData.c, 0.45 + v * 0.55)
+                            color: Qt.alpha(r.modelData.c, 0.45 + v * 0.55)
                         }
                     }
                 }
@@ -708,13 +707,13 @@ Item {
                 text: "↓ " + root.human(root.rx)
                 font.family: root.labelFont
                 font.pixelSize: root.labelPx
-                color: Theme.hell ? Theme.hellTextDim : Theme.ok
+                color: Theme.ok
             }
             PxText {
                 text: "↑ " + root.human(root.tx)
                 font.family: root.labelFont
                 font.pixelSize: root.labelPx
-                color: Theme.hell ? Theme.hellTextDim : Theme.accent2
+                color: Theme.accent2
             }
         }
         // L: divider + section header
@@ -722,7 +721,7 @@ Item {
             visible: root.size === "l" && !root.panels
             width: parent.width
             height: Math.max(1, Theme.u / 2)
-            color: Theme.hell ? Theme.hellRim : Qt.alpha(Theme.text, 0.2)
+            color: Qt.alpha(Theme.text, 0.2)
         }
         PxText {
             visible: root.size === "l" && root.panels
@@ -789,7 +788,7 @@ Item {
                                 width: Math.max(Theme.u * 30, parent.width - ramCol.width - cpuCol.width - parent.spacing * 2)
                                 text: (proc.index + 1) + ". " + proc.modelData.name
                                 elide: Text.ElideRight
-                                color: Theme.hell ? Theme.hellText : Theme.text
+                                color: Theme.text
                                 font {
                                     bold: proc.topRow
                                     family: root.labelFont
@@ -813,7 +812,7 @@ Item {
                                 width: Theme.u * 22
                                 horizontalAlignment: Text.AlignRight
                                 text: (proc.modelData.cpu >= 10 ? Math.round(proc.modelData.cpu) : proc.modelData.cpu.toFixed(1)) + "%"
-                                color: proc.topRow ? Theme.text : Theme.hell ? Theme.hellTextDim : Theme.textDim
+                                color: proc.topRow ? Theme.text : Theme.textDim
                                 font {
                                     bold: proc.topRow
                                     family: root.labelFont
@@ -828,7 +827,7 @@ Item {
                     text: I18n.t("считаю, кто занят…", "seeing who is busy…")
                     kind: "tiny"
                     font.family: root.labelFont
-                    color: Theme.hell ? Theme.hellTextDim : Theme.textDim
+                    color: Theme.textDim
                 }
             }
         }

@@ -22,7 +22,7 @@ Item {
     readonly property int frameMs: pace === "walk" ? 380 - (cpu - walkAt) / Math.max(1, runAt - walkAt) * 200 : 160 - (cpu - runAt) / Math.max(1, 100 - runAt) * 105
     readonly property color fur: plugin && plugin.get("colorMode", "theme") === "custom" ? plugin.get("color", "#e8a24c") : Theme.accent4
     readonly property bool hell: Angel.demon
-    readonly property bool mephistoCat: Theme.mephisto && !hell
+    readonly property bool mephistoCat: Theme.mephisto
     readonly property bool popupMode: pixel >= Theme.u * 3
     readonly property real ps: Theme.artScaleV5(Screen.devicePixelRatio)
     readonly property int mephistoW: Math.round((popupMode ? 120 : 44) * ps)
@@ -35,8 +35,8 @@ Item {
     // shown on a screen: a cat in a closed popup or tucked bar stands still
     readonly property bool onScreen: visible && !Motion.still && !!Window.window && Window.window.visible && Window.window.height > 4
 
-    implicitWidth: mephistoCat ? mephistoW : (hell ? cerberus.width : sprite.width)
-    implicitHeight: mephistoCat ? mephistoH : ((hell ? cerberus.height : sprite.height) + pixel)
+    implicitWidth: mephistoCat ? mephistoW : sprite.width
+    implicitHeight: mephistoCat ? mephistoH : (sprite.height + pixel)
 
     Timer {
         interval: Math.max(50, root.frameMs)
@@ -47,7 +47,7 @@ Item {
     Timer {
         // slow zzz / breathing blink while asleep (paused in reduced motion; the Cerberus sleeps without it)
         interval: root.mephistoCat ? 950 : 700
-        running: root.pace === "idle" && root.onScreen && !Motion.calm && !root.hell && !root.master && (!root.mephistoCat || Config.appearance.mephistoAnim)
+        running: root.pace === "idle" && root.onScreen && !Motion.calm && !root.master && (!root.mephistoCat || Config.appearance.mephistoAnim)
         repeat: true
         onTriggered: root.frame = (root.frame + 1) % 2
     }
@@ -72,7 +72,7 @@ Item {
 
     PxIcon {
         id: sprite
-        visible: !root.hell && !root.mephistoCat
+        visible: !root.mephistoCat
         pixel: root.pixel
         bitmap: !visible ? Frames.sleep : root.pace === "idle" ? Frames.sleep.map((r, i) => root.frame === 1 && i < 2 ? r.replace(/y/g, ".") : r) : Frames.run(root.frame)
         // "from the theme": the fur of the bar's icons (their 'f'), so the cat reads as one of them
@@ -84,7 +84,7 @@ Item {
     }
     CerberusSprite {
         id: cerberus
-        visible: root.hell
+        visible: false
         pixel: root.pixel
         frame: visible ? root.frame : 0
         asleep: !visible || root.pace === "idle"

@@ -301,7 +301,7 @@ Item {
         anchors.fill: parent
         // in hell the circle lays its dark over the picture (HellLook.backdrop); heaven
         // draws the wallpaper untouched
-        layer.enabled: Theme.hell
+        layer.enabled: false
         layer.smooth: false
         layer.effect: ShaderEffect {
             readonly property var b: HellLook.backdrop || ({})
@@ -388,7 +388,7 @@ Item {
             readonly property string folder: Wallpapers.sceneOf(root.shown)
             readonly property bool covers: visible && scene !== null && loadedOnce  // once its layers have loaded: no black flash
             anchors.fill: parent
-            visible: !root.classicRoomOn && root.crop && folder !== "" && root.progress >= 1 && !anim.running && !Theme.hell
+            visible: !root.classicRoomOn && root.crop && folder !== "" && root.progress >= 1 && !anim.running
             dir: visible ? folder : ""
             still: Motion.still || !StreamMode.effectsOn(root.screenName) || (StreamMode.onAir && StreamMode.screens.length > 0 && !StreamMode.screens.includes(root.screenName))
             wind: SceneWind.strength

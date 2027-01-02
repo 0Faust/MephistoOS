@@ -657,11 +657,11 @@ Item {
         readonly property int u: Theme.u
         readonly property bool down: mouse.pressed || root.open
         readonly property bool hell: root.hellish || root.barInk
-        readonly property bool relic: Theme.relic && !hell
-        readonly property bool mephisto: Theme.mephisto && !hell
-        readonly property bool cozy: !hell && !mephisto && !relic && !Theme.zine
-        readonly property color base: hell ? (down ? Theme.mix(Theme.hellFace, Theme.hellBlood, 0.45) : mouse.containsMouse ? Theme.mix(Theme.hellBlood, Theme.hellEmber, 0.2) : Theme.hellBlood) : mephisto ? (down ? Theme.sunken : mouse.containsMouse ? Theme.hi : Theme.faceAlt) : relic ? (down ? Theme.mix(Theme.relicCrimson, Theme.edge, 0.4) : mouse.containsMouse ? Theme.mix(Theme.relicCrimson, Theme.relicGold, 0.22) : Theme.relicCrimson) : cozy ? (down ? Theme.mix(Theme.faceAlt, Theme.accent, 0.38) : mouse.containsMouse ? Theme.mix(Theme.faceAlt, Theme.accent, 0.24) : Theme.mix(Theme.face, Theme.accent, 0.14)) : down ? Theme.mix(Theme.accent, Theme.edge, 0.22) : mouse.containsMouse ? Theme.mix(Theme.accent, Theme.hi, 0.12) : Theme.accent
-        readonly property color edge: hell ? Theme.hellEdge : mephisto ? (down || mouse.containsMouse ? Theme.accent : Theme.edge) : relic ? Theme.edge : cozy ? (down || mouse.containsMouse ? Theme.mix(Theme.edge, Theme.accent, 0.55) : Theme.edge) : Theme.edge
+        readonly property bool relic: Theme.relic
+        readonly property bool mephisto: Theme.mephisto
+        readonly property bool cozy: !mephisto && !relic && !Theme.zine
+        readonly property color base: mephisto ? (down ? Theme.sunken : mouse.containsMouse ? Theme.hi : Theme.faceAlt) : relic ? (down ? Theme.mix(Theme.relicCrimson, Theme.edge, 0.4) : mouse.containsMouse ? Theme.mix(Theme.relicCrimson, Theme.relicGold, 0.22) : Theme.relicCrimson) : cozy ? (down ? Theme.mix(Theme.faceAlt, Theme.accent, 0.38) : mouse.containsMouse ? Theme.mix(Theme.faceAlt, Theme.accent, 0.24) : Theme.mix(Theme.face, Theme.accent, 0.14)) : down ? Theme.mix(Theme.accent, Theme.edge, 0.22) : mouse.containsMouse ? Theme.mix(Theme.accent, Theme.hi, 0.12) : Theme.accent
+        readonly property color edge: mephisto ? (down || mouse.containsMouse ? Theme.accent : Theme.edge) : relic ? Theme.edge : cozy ? (down || mouse.containsMouse ? Theme.mix(Theme.edge, Theme.accent, 0.55) : Theme.edge) : Theme.edge
         readonly property color hi: relic ? (mouse.containsMouse || down ? Theme.mix(Theme.relicGold, Theme.hi, 0.4) : Theme.relicGold) : cozy ? Theme.mix(Theme.hi, Theme.accent, down || mouse.containsMouse ? 0.55 : 0.25) : Theme.mix(base, Theme.hi, 0.5)
         readonly property color lo: relic ? Theme.mix(Theme.relicCrimson, Theme.edge, 0.65) : cozy ? Theme.edge : Theme.mix(base, Theme.edge, 0.45)
         readonly property int cols: Math.max(1, Math.floor(width / u))
@@ -735,7 +735,6 @@ Item {
                 visible: !cap.relic && !cap.mephisto
                 anchors.verticalCenter: parent.verticalCenter
                 emblemOnly: true
-                hell: cap.hell
             }
             Image {
                 visible: cap.mephisto
@@ -771,14 +770,14 @@ Item {
                     id: word
                     text: root.lowerLabel
                     kind: "title"
-                    color: cap.hell ? Theme.hellText : cap.mephisto || cap.cozy ? Theme.text : cap.relic ? (mouse.containsMouse || cap.down ? Theme.mix(Theme.relicGold, Theme.hi, 0.45) : Theme.text) : Theme.selectText
+                    color: cap.mephisto || cap.cozy ? Theme.text : cap.relic ? (mouse.containsMouse || cap.down ? Theme.mix(Theme.relicGold, Theme.hi, 0.45) : Theme.text) : Theme.selectText
                 }
             }
         }
 
         Rectangle {
             id: capGlint
-            visible: !cap.hell && !cap.mephisto && !Motion.still && glintAnim.running
+            visible: !cap.mephisto && !Motion.still && glintAnim.running
             width: cap.u * 3
             height: Math.max(0, cap.height - cap.u * 4)
             y: cap.u * 2

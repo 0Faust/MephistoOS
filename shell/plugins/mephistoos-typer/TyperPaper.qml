@@ -46,8 +46,8 @@ Item {
         });
     }
     property real appearance: 1
-    readonly property color paper: Skin.hell ? Skin.mix(Theme.hellPlate, Theme.hellGold, 0.12) : Skin.mix(Skin.surfaceAlt, Theme.accent3, Skin.dark ? 0.19 : 0.1)
-    readonly property color ink: Skin.hell ? Theme.hellText : Skin.text
+    readonly property color paper: Skin.mix(Skin.surfaceAlt, Theme.accent3, Skin.dark ? 0.19 : 0.1)
+    readonly property color ink: Skin.text
     implicitWidth: Skin.px(225)
     implicitHeight: Skin.px(195)
     Item {

@@ -33,7 +33,6 @@ Item {
         compact: true
         checked: TyperNotes.editorOpen
         icon: root.icon
-        hell: Theme.hell
         barInk: root.barInk || root.hellBar
         hpad: root.hpad
         Accessible.name: "MephistoOS Typer"

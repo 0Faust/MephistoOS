@@ -27,16 +27,15 @@ Item {
         // hell (manifest "realms"): her words in blackletter, fire colours
         PxText {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: (Theme.hell ? CodexState.hellWords : CodexState.words)[CodexState.state] || ""
+            text: CodexState.words[CodexState.state] || ""
             kind: "title"
-            font.family: Theme.hell && Theme.latin(text) ? Theme.fontHell : Theme.fontTitle
-            font.pixelSize: Theme.hell && Theme.latin(text) ? Theme.hellPx(Theme.fs) : Theme.sizeTitle
-            color: Theme.hell ? CodexState.hellStateColor(CodexState.state, Theme) : CodexState.stateColor(CodexState.state, Theme)
+            font.family: Theme.fontTitle
+            font.pixelSize: Theme.sizeTitle
+            color: CodexState.stateColor(CodexState.state, Theme)
         }
         Limits {
             width: parent.width
             compact: true
-            hell: Theme.hell
         }
     }
 }

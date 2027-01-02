@@ -34,7 +34,7 @@ Item {
     // "пятница, 13 ноября" ("d MMMM" keeps the month's genitive in Russian)
     readonly property string dateText: locale.toString(clock.date, I18n.english ? "dddd, MMMM d" : "dddd, d MMMM")
     readonly property string shortDate: locale.toString(clock.date, I18n.english ? "ddd, MMM d" : "ddd, d MMM")
-    readonly property bool witching: Theme.hell && clock.hours === 3
+    readonly property bool witching: false
     readonly property int timePx: Serp.px(size === "s" ? 34 : size === "l" ? 76 : 56)
 
     SystemClock {

@@ -19,10 +19,9 @@ PxButton {
     Accessible.description: Power.percent + "%" + (Power.charging ? I18n.t(", заряжается", ", charging") : "") + (root.saver ? I18n.t(", эконом (CPU ограничен)", ", power-saver (CPU throttled)") : "")
 
     property bool above: true
-    readonly property bool hell: Theme.realm === "hell"
-    readonly property bool mephistoHearts: Theme.mephisto && !hell && !barInk
-    readonly property bool cozyBattery: !mephistoHearts && !hell && !Theme.relic && !barInk && !Theme.zine && !Theme.mosaic
-    readonly property bool mosaicBattery: Theme.mosaic && !hell && !barInk
+    readonly property bool mephistoHearts: Theme.mephisto && !barInk
+    readonly property bool cozyBattery: !mephistoHearts && !Theme.relic && !barInk && !Theme.zine && !Theme.mosaic
+    readonly property bool mosaicBattery: Theme.mosaic && !barInk
     readonly property bool heartsRow: !mephistoHearts && !cozyBattery && !mosaicBattery
     readonly property bool mephistoAnim: mephistoHearts && Config.appearance.mephistoAnim !== false && !Motion.still
     readonly property real mephistoPs: Theme.artScaleV5(Screen.devicePixelRatio)
@@ -353,8 +352,8 @@ PxButton {
             count: 5
             pixel: Math.max(1, Theme.u - 1)
             value: Power.percent / 100
-            icon: root.hell ? "coal" : "star"
-            fill: root.low ? Theme.danger : root.hell ? Theme.hellAccent : root.barInk ? Theme.hellBarIcon : Theme.accent
+            icon: "star"
+            fill: root.low ? Theme.danger : root.barInk ? Theme.hellBarIcon : Theme.accent
             opacity: root.blink && root.blinkDim ? 0.25 : 1
             scale: root.pulseUp ? 1.08 : 1
         }
@@ -666,8 +665,8 @@ PxButton {
                             count: 10
                             pixel: Theme.u
                             value: Power.percent / 100
-                            icon: root.hell ? "coal" : Theme.relic ? "star" : "heart"
-                            fill: root.low ? Theme.danger : root.hell ? Theme.hellAccent : Theme.accent
+                            icon: Theme.relic ? "star" : "heart"
+                            fill: root.low ? Theme.danger : Theme.accent
                         }
                         PxText {
                             anchors.horizontalCenter: parent.horizontalCenter

@@ -523,7 +523,7 @@ Item {
             style: Text.Outline
             styleColor: root.coal
             font.family: g.titleFont
-            font.pixelSize: g.titlePx(root.portrait ? 126 : 126)
+            font.pixelSize: g.titlePx(126)
             renderType: Text.NativeRendering
         }
         Text {

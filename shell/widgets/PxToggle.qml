@@ -119,7 +119,7 @@ Item {
 
     PxBox {
         id: track
-        readonly property bool serpToggle: Theme.smooth && !Theme.hell && !root.flatChrome && !root.p5
+        readonly property bool serpToggle: Theme.smooth && !root.flatChrome && !root.p5
         visible: !root.plated && !root.flatChrome && !root.p5 && !serpToggle
         width: root.flatChrome ? Theme.fit(22) : root.p5 ? p5Row.implicitWidth : root.plated ? painted.naturalWidth : Theme.mosaic && serpToggle ? Theme.u * 20 : Theme.u * 26
         height: root.flatChrome ? Theme.fit(11) : root.p5 ? p5Row.implicitHeight : root.plated ? painted.naturalHeight : Theme.u * 13

@@ -26,8 +26,8 @@ Item {
     readonly property bool hell: Angel.demon && Config.y2k.hellLyrics
     // the hell bar (BarItem): the circle's text colours even when the lyrics keep their own font
     property bool barInk: false
-    readonly property string fontFamily: hell ? Theme.fontHell : Theme.fontBody
-    readonly property int fontPx: hell ? Theme.hellPx(Theme.fs) : Theme.sizeBody
+    readonly property string fontFamily: Theme.fontBody
+    readonly property int fontPx: Theme.sizeBody
 
     // widest line of the current song, measured once per song
     property real songText: 0
@@ -133,25 +133,11 @@ Item {
             freshIn.stop();
             typed = Math.min(shown.length, Lyrics.wordChars);
             settled = typed;
-            if (hell) {
-                burnIn = 1;
-                burnOut = 1;
-                old.opacity = 0;
-            } else if (visible) {
+            if (visible) {
                 slide.restart();
             }
             if (typed >= shown.length)
                 startGlide();
-            return;
-        }
-        if (hell) {
-            // no typewriter and no slide in hell: the line is just there
-            typer.stop();
-            typed = shown.length;
-            burnIn = 1;
-            burnOut = 1;
-            old.opacity = 0;
-            startGlide();
             return;
         }
         // unseen (no lyrics room, another screen): no typing and no slide to animate
@@ -189,13 +175,6 @@ Item {
     property real burnOut: 1                 // 0 → 1: the old one chars and crumbles
     property real fxTime: 0
     readonly property bool burning: burnIn < 1 || burnOut < 1
-    Timer {
-        // only while something burns (nothing does in today's hell: the lines just change)
-        interval: 42
-        repeat: true
-        running: root.hell && root.visible && root.burning
-        onTriggered: root.fxTime += interval / 1000
-    }
     ParallelAnimation {
         id: hellSlide
         NumberAnimation {
@@ -268,19 +247,10 @@ Item {
     onVisibleChanged: if (!visible)
         hiddenAt = Date.now()
     function notePoint() {
-        if (hell && visible) {
-            const p = screenPoint();
-            if (p)
-                lastPoint = p;
-        }
     }
     property bool saluteOnEnd: false        // the old loud hell fired a salute at a song's end
     function salute() {
-        if (!saluteOnEnd || !hell || !(visible || Date.now() - hiddenAt < 2500))
-            return;
-        const pt = (visible ? screenPoint() : null) || lastPoint;
-        if (pt)
-            HellFx.fireworks(screenName, pt.x, pt.y, pt.fromTop);
+        return;
     }
     property string lastKey: ""
     Connections {
@@ -384,18 +354,17 @@ Item {
         PxText {
             id: old
             width: parent.width
-            height: root.hell ? parent.height : implicitHeight
+            height: implicitHeight
             anchors.verticalCenter: parent.verticalCenter
             text: root.previous
             elide: Text.ElideRight
-            visible: !root.hell || root.burnOut < 1
             // the burn (lyrics_burn.frag) takes the text in white; standing still, the circle's dim text
-            color: root.hell ? (root.burning ? "white" : Theme.hellTextDim) : root.barInk ? Theme.hellTextDim : Theme.textDim
+            color: root.barInk ? Theme.hellTextDim : Theme.textDim
             font.family: root.fontFamily
             font.pixelSize: root.fontPx
             renderType: Text.NativeRendering
             opacity: 0
-            layer.enabled: root.hell && root.burnOut < 1
+            layer.enabled: false
             layer.effect: ShaderEffect {
                 property real progress: root.burnOut
                 property real time: root.fxTime
@@ -413,11 +382,11 @@ Item {
             readonly property bool typing: root.clipChars < root.shown.length
             width: typing ? root.clipW + Theme.u * 3 : Math.max(parent.width, root.fullW + Theme.u * 4)
             clip: typing
-            height: root.hell ? parent.height : implicitHeight
+            height: implicitHeight
             font.family: root.fontFamily
             font.pixelSize: root.fontPx
             renderType: Text.NativeRendering
-            layer.enabled: root.hell && root.burnIn < 1
+            layer.enabled: false
             layer.effect: ShaderEffect {
                 property real progress: root.burnIn
                 property real time: root.fxTime
@@ -432,7 +401,7 @@ Item {
             x: typer.running || root.byWord && typing ? -Math.min(Math.max(0, root.typedW + Theme.u * 3 - textBox.width), root.byWord ? root.overflowW : Infinity) : -Math.min(root.scrollX, root.overflowW)
             anchors.verticalCenter: parent.verticalCenter
             textFormat: Text.StyledText
-            color: root.hell ? (Lyrics.current === "" || !Lyrics.playing ? (root.burning ? "#b0b0b0" : Theme.hellTextDim) : (root.burning ? "white" : Theme.hellText)) : root.barInk ? (Lyrics.current === "" || !Lyrics.playing ? Theme.hellTextDim : Theme.hellText) : Lyrics.current === "" || !Lyrics.playing ? Theme.textDim : Theme.text
+            color: root.barInk ? (Lyrics.current === "" || !Lyrics.playing ? Theme.hellTextDim : Theme.hellText) : Lyrics.current === "" || !Lyrics.playing ? Theme.textDim : Theme.text
             text: Qt.escapeHtml(root.shown)
             PxText {
                 visible: cur.typing

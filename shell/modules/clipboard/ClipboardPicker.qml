@@ -71,7 +71,7 @@ Item {
         }
     }
 
-    readonly property bool serpPicker: Theme.smooth && !Theme.hell
+    readonly property bool serpPicker: Theme.smooth
 
     PxBox {
         anchors.top: combo.bottom

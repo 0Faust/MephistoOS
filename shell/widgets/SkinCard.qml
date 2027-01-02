@@ -27,10 +27,9 @@ Item {
     // ---- pixel and hell ----
     PxBox {
         anchors.fill: parent
-        hell: Skin.hell
         sunken: root.sunken
         shadow: root.shadow && Config.appearance.shadows
-        color: Skin.hell ? (root.sunken ? Theme.hellSunken : Theme.hellFace) : root.pixelColor
+        color: root.pixelColor
     }
 
     Item {

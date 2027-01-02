@@ -16,7 +16,7 @@ Item {
     readonly property bool on: !!entry && MenuLook.on(entry.checked, false)
     readonly property bool usable: !!entry && MenuLook.on(entry.enabled, true)
     readonly property bool lit: (mouse.containsMouse || highlighted) && usable
-    readonly property bool serpMenu: Theme.smooth && !Theme.hell && !root.t.hellBox
+    readonly property bool serpMenu: Theme.smooth && !root.t.hellBox
     readonly property bool plated: Theme.plates !== "" && !root.t.hellBox
     signal triggered
     signal choiceTriggered(int index)

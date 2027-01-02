@@ -1,6 +1,5 @@
 .pragma library
 .import "MacIcons.js" as Lines
-
 // The shell's pixel icon names (Icons.js) as line icons for the Mosaic look: MacIcons' own where
 // it has the meaning, else one drawn here on the same 24-unit grid. "" when there is none: the
 // pixel icon stays.

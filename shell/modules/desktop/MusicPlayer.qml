@@ -32,7 +32,7 @@ Item {
 
     implicitWidth: Theme.u * 156
     implicitHeight: Theme.u * (mosaicLook ? 62 : 48)
-    readonly property bool mosaicLook: Theme.mosaic && !Theme.hell
+    readonly property bool mosaicLook: Theme.mosaic
 
     Loader {
         active: root.mosaicLook
@@ -51,7 +51,7 @@ Item {
 
     Timer {
         interval: Motion.calm ? 360 : 220
-        running: root.live && root.playing && !!root.p && !!Lyrics.title && !Motion.still && !Theme.hell && !root.mosaicLook
+        running: root.live && root.playing && !!root.p && !!Lyrics.title && !Motion.still && !root.mosaicLook
         repeat: true
         onTriggered: root.eqTick = (root.eqTick + 1) % 64
     }
@@ -87,18 +87,18 @@ Item {
             }
         }
         PxIcon {
-            visible: Theme.hell || Theme.relic || Theme.mephisto
+            visible: Theme.relic || Theme.mephisto
             anchors.horizontalCenter: parent.horizontalCenter
             name: "music"
             pixel: Math.max(1, Theme.u)
-            ink: Theme.hell ? Theme.hellTextDim : Theme.textDim
-            fill: Theme.hell ? Theme.hellRim : Theme.accent
+            ink: Theme.textDim
+            fill: Theme.accent
             opacity: 0.65
         }
         PxText {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: Theme.hell ? I18n.t("тишина", "silence") : I18n.t("ничего не играет", "nothing is playing")
-            color: Theme.hell ? Theme.hellTextDim : Theme.mix(Theme.textDim, Theme.text, 0.2)
+            text: I18n.t("ничего не играет", "nothing is playing")
+            color: Theme.mix(Theme.textDim, Theme.text, 0.2)
         }
     }
 
@@ -118,7 +118,6 @@ Item {
 
                 PxBox {
                     anchors.fill: parent
-                    visible: !Theme.hell
                     sunken: true
                     color: Theme.sunken
                     edgeColor: Theme.relic ? Theme.relicGold : Theme.mix(Theme.edge, Theme.accent, 0.55)
@@ -126,7 +125,7 @@ Item {
                 Image {
                     id: coverArt
                     // heaven: crisp 1u accent-framed cover; hell: the record's label in the middle
-                    readonly property int side: Theme.hell ? vinyl.labelPx * 2 : Theme.relic ? parent.width - Theme.u * 4 : parent.width - Theme.u * 2
+                    readonly property int side: Theme.relic ? parent.width - Theme.u * 4 : parent.width - Theme.u * 2
                     anchors.centerIn: parent
                     width: side
                     height: side
@@ -154,7 +153,7 @@ Item {
                     readonly property int n: Math.max(8, Math.floor(width / Theme.u))   // art pixels across
                     readonly property int labelPx: Math.round(n * 0.22) * Theme.u
                     property int step: 0
-                    visible: Theme.hell
+                    visible: false
                     anchors.fill: parent
                     renderStrategy: Canvas.Cooperative
                     onStepChanged: requestPaint()
@@ -202,20 +201,20 @@ Item {
                 PxText {
                     width: parent.width
                     text: Lyrics.title
-                    color: Theme.hell ? Theme.hellText : Theme.text
+                    color: Theme.text
                     elide: Text.ElideRight
                     font {
-                        bold: !Theme.hell
-                        family: Theme.hell ? Theme.fontHellText : Theme.fontBody
-                        pixelSize: Theme.hell ? Theme.hellTextPx(Theme.fs) : Theme.sizeBody
+                        bold: true
+                        family: Theme.fontBody
+                        pixelSize: Theme.sizeBody
                     }
                 }
                 PxText {
                     width: parent.width
                     text: Lyrics.artist
-                    font.family: Theme.hell ? Theme.fontHellText : Theme.fontBody
-                    font.pixelSize: Theme.hell ? Theme.hellTextPx(Theme.fs) : Theme.sizeBody
-                    color: Theme.hell ? Theme.hellTextDim : Theme.textDim
+                    font.family: Theme.fontBody
+                    font.pixelSize: Theme.sizeBody
+                    color: Theme.textDim
                     elide: Text.ElideRight
                 }
                 Item {
@@ -227,21 +226,18 @@ Item {
                         spacing: Theme.u * 2
                         PxButton {
                             compact: true
-                            hell: Theme.hell
                             icon: "prev"
                             iconPixel: Math.max(1, Theme.u - 1)
                             onClicked: root.p.previous()
                         }
                         PxButton {
                             compact: true
-                            hell: Theme.hell
                             icon: root.playing ? "pause" : "play"
                             iconPixel: Math.max(1, Theme.u - 1)
                             onClicked: root.p.togglePlaying()
                         }
                         PxButton {
                             compact: true
-                            hell: Theme.hell
                             icon: "next"
                             iconPixel: Math.max(1, Theme.u - 1)
                             onClicked: root.p.next()
@@ -249,7 +245,6 @@ Item {
                     }
                     // Compact live 6-bar mini pixel equalizer anchored right (never squished)
                     Row {
-                        visible: !Theme.hell
                         anchors.right: parent.right
                         anchors.bottom: parent.bottom
                         spacing: Math.max(1, Theme.u)
@@ -295,17 +290,16 @@ Item {
                 visible: !seek.visible
                 height: Theme.u * 4
                 sunken: true
-                hell: Theme.hell
-                color: Theme.hell ? Theme.hellSunken : Theme.sunken
+                color: Theme.sunken
                 Item {
                     anchors.fill: parent
                     anchors.margins: 0
                     Rectangle {
                         height: parent.height
                         width: root.p && root.p.length > 0 ? parent.width * Math.min(1, root.pos / root.p.length) : 0
-                        color: Theme.hell ? Theme.hellBlood : Theme.relic ? Theme.relicCrimson : Theme.accent
+                        color: Theme.relic ? Theme.relicCrimson : Theme.accent
                         Rectangle {
-                            visible: !Theme.hell && parent.width >= Theme.u
+                            visible: parent.width >= Theme.u
                             x: parent.width - Theme.u
                             width: Theme.u
                             height: parent.height
@@ -316,7 +310,7 @@ Item {
             }
             SkinMeter {
                 id: seek
-                visible: plated && !Theme.hell
+                visible: plated
                 width: parent.width - (timeLbl.visible ? timeLbl.implicitWidth + parent.spacing : 0)
                 anchors.verticalCenter: parent.verticalCenter
                 height: 12 * Theme.plateScale
@@ -324,7 +318,7 @@ Item {
             }
             PxText {
                 id: timeLbl
-                visible: !Theme.hell && !!root.p && root.p.length > 0
+                visible: !!root.p && root.p.length > 0
                 anchors.verticalCenter: parent.verticalCenter
                 kind: "tiny"
                 dim: true

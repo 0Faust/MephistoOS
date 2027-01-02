@@ -69,7 +69,7 @@ Variants {
             // The reference's winged MephistoOS wordmark is a real pixel widget
             // over the wallpaper. No letters are embedded in the cathedral PNG.
             AngelLogo {
-                visible: Theme.relic && !Theme.hell
+                visible: Theme.relic
                 x: Theme.u * 12
                 y: Theme.u * 9
                 variant: "classic"
@@ -242,8 +242,8 @@ Variants {
                 selectionEnabled: !Niri.overviewOpen
                 // any of MephistoOS's popups (the clock's calendar, a flyout, a menu) holds the pointer grab too
                 menuOpen: menu.visible || menu.reopening || !!PopupManager.active
-                accent: Theme.hell ? Theme.hellAccent : Theme.relic ? Theme.relicGold : Theme.accent
-                fillColor: Theme.relic && !Theme.hell ? Qt.alpha(Theme.relicCrimson, 0.16) : Qt.alpha(accent, 0.13)
+                accent: Theme.relic ? Theme.relicGold : Theme.accent
+                fillColor: Theme.relic ? Qt.alpha(Theme.relicCrimson, 0.16) : Qt.alpha(accent, 0.13)
                 borderColor: Qt.alpha(accent, 0.92)
                 cornerRadius: 0
                 badgeText: DesktopWidgets.editMode && DesktopWidgets.selectedUids.length > 0 ? I18n.t(DesktopWidgets.selectedUids.length + " выбрано", DesktopWidgets.selectedUids.length + " selected") : ""

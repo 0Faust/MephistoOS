@@ -35,7 +35,7 @@ CatPage {
                     // every card as tall as the tallest: their buttons line up
                     readonly property int tallest: {
                         // (read again once it has its width: counted before, the cards were empty)
-                        let m = width > 0 ? 0 : 0;
+                        let m = 0;
                         for (let i = 0; i < cards.count; i++) {
                             const it = cards.itemAt(i);
                             if (it)

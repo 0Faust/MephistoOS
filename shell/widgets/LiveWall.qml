@@ -25,7 +25,7 @@ ShaderEffect {
     property bool allowed: true             // false while a transition runs
 
     readonly property var fx: LiveWalls.effective(path)
-    readonly property bool wanted: LiveWalls.on && !!fx && fx.alive && !Theme.hell && StreamMode.effectsOn(screenName)
+    readonly property bool wanted: LiveWalls.on && !!fx && fx.alive && StreamMode.effectsOn(screenName)
     readonly property bool maskCurrent: maskImg.status === Image.Ready && maskUrl !== "" && maskImg.source.toString() === maskUrl
     readonly property bool ready: wanted && allowed && maskCurrent
     readonly property string maskUrl: {

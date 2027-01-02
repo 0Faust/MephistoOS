@@ -88,9 +88,9 @@ Item {
     Rectangle {
         visible: root.polaroid && root.ok
         anchors.fill: parent
-        color: Theme.hell ? Theme.hellFaceAlt : "#f6f3ec"
+        color: "#f6f3ec"
         border.width: Math.max(1, Theme.u / 2)
-        border.color: Theme.hell ? Theme.hellEdge : Qt.alpha("#000000", 0.25)
+        border.color: Qt.alpha("#000000", 0.25)
         PxText {
             anchors.bottom: parent.bottom
             anchors.bottomMargin: Math.round((root.matBottom - height) / 2)
@@ -100,8 +100,8 @@ Item {
             elide: Text.ElideRight
             text: root.caption
             kind: "tiny"
-            font.family: Theme.hell ? Theme.fontHellText : Theme.fontBody
-            color: Theme.hell ? Theme.hellText : "#3a3340"
+            font.family: Theme.fontBody
+            color: "#3a3340"
         }
     }
     Item {
@@ -317,7 +317,7 @@ Item {
         width: Theme.u * 72
         spacing: Theme.u * 2
         Image {
-            visible: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.mosaic
+            visible: !Theme.relic && !Theme.mephisto && !Theme.mosaic
             anchors.horizontalCenter: parent.horizontalCenter
             width: Theme.u * 40
             height: Theme.u * 32
@@ -327,8 +327,8 @@ Item {
             mipmap: false
         }
         PxIcon {
-            visible: Theme.hell || Theme.relic || Theme.mephisto || Theme.mosaic
-            pixel: Theme.u * (Theme.mosaic && !Theme.hell ? 2 : 1)
+            visible: Theme.relic || Theme.mephisto || Theme.mosaic
+            pixel: Theme.u * (Theme.mosaic ? 2 : 1)
             anchors.horizontalCenter: parent.horizontalCenter
             name: root.missing || root.status === AnimatedImage.Error ? "heartBroken" : root.slideshow ? "folder" : "image"
         }

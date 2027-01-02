@@ -13,11 +13,11 @@ Item {
 
     property bool hell: false
     property string skin: ""
-    readonly property bool relic: Theme.relic && !hell
-    readonly property bool mephisto: Theme.mephisto && !hell
+    readonly property bool relic: Theme.relic
+    readonly property bool mephisto: Theme.mephisto
     readonly property string settingsSkin: "classic"
     // the window by day: the title a solid plate, a rule of the outline's colour under it
-    readonly property bool zine: Theme.zine && !hell
+    readonly property bool zine: Theme.zine
     property bool flamesLive: true         // (kept for plugins: hell's rim is still now, HellAmbient moves it)
     property bool trim: true               // hell's rim (a copy drawn over its twin leaves it to it)
     // a desktop widget in the Relic skin: wider padding and the blackletter title (the frame comes
@@ -32,8 +32,8 @@ Item {
     property bool maximizable: false
     property bool translucent: true
     property bool compact: false
-    readonly property bool serpWin: Theme.smooth && !root.hell
-    property bool cozy: !root.hell && !root.relic && !root.mephisto && !root.zine && !Theme.smooth && Theme.dark
+    readonly property bool serpWin: Theme.smooth
+    property bool cozy: !root.relic && !root.mephisto && !root.zine && !Theme.smooth && Theme.dark
     property bool popupChrome: false
     property int cornerStep: 0
     property bool decor: true
@@ -43,9 +43,9 @@ Item {
     property url relicFrameSource: ""
     property color bodyColor: translucent ? Theme.panel : Theme.face
     property int bodyPadding: Theme.pad
-    readonly property int titleHeight: hell ? Theme.hellPx(Theme.fs) + Theme.u * 3 : root.mephisto ? (compact ? Math.max(22, Theme.sizeBody + Theme.u * 4) : Math.max(28, Theme.sizeTitle + Theme.u * 5)) : compact ? Theme.sizeBody + Theme.u * 5 : Theme.sizeTitle + Theme.u * 5
+    readonly property int titleHeight: root.mephisto ? (compact ? Math.max(22, Theme.sizeBody + Theme.u * 4) : Math.max(28, Theme.sizeTitle + Theme.u * 5)) : compact ? Theme.sizeBody + Theme.u * 5 : Theme.sizeTitle + Theme.u * 5
     // the theme's painted chrome (SkinFrame, SkinPlate); a see-through window (a widget's) has none
-    readonly property bool plated: Theme.plates !== "" && !root.hell && root.bodyColor.a > 0
+    readonly property bool plated: Theme.plates !== "" && root.bodyColor.a > 0
     readonly property int edge: plated ? skinFrame.edge : root.cozy || root.serpWin ? 4 : frame.inset + Theme.u
     readonly property int chrome: root.plated ? edge : frame.inset + Theme.u
     property alias titleBar: bar
@@ -68,13 +68,12 @@ Item {
         largeRelicFrame: width >= Theme.u * 60
         prominent: root.active && (!root.compact || root.relic)
         outline: true
-        hell: root.hell
-        color: root.hell && root.bodyColor.a > 0 ? Theme.hellPanel : root.relic ? Theme.desk : root.cozy && root.bodyColor.a > 0 ? Qt.alpha(Theme.face, Math.max(0.92, root.bodyColor.a)) : root.bodyColor
-        edgeColor: root.hell ? Theme.hellEdge : Theme.edge
-        hiColor: root.hell ? Theme.hellHi : Theme.hi
-        loColor: root.hell ? Theme.hellLo : Theme.lo
+        color: root.relic ? Theme.desk : root.cozy && root.bodyColor.a > 0 ? Qt.alpha(Theme.face, Math.max(0.92, root.bodyColor.a)) : root.bodyColor
+        edgeColor: Theme.edge
+        hiColor: Theme.hi
+        loColor: Theme.lo
         shadow: root.shadow
-        shadowColor: root.hell ? Qt.alpha(Theme.shadow, Theme.shadowAlpha) : Theme.popShadow
+        shadowColor: Theme.popShadow
     }
     // Serpantinum Specular Liquid Glass window frame (Notifications, Alt+Tab, AI Hub, Clipboard, etc.)
     GlassPlate {
@@ -129,7 +128,7 @@ Item {
         width: root.width - 2 * x
         height: root.titleHeight
         readonly property bool painted: root.plated && root.titleRow && !widgetFrame9Slice.visible
-        color: (widgetFrame9Slice.visible || root.serpWin || root.plated) ? Qt.rgba(0, 0, 0, 0) : root.hell ? (root.active ? Theme.mix(Theme.hellFaceAlt, Theme.hellRim, 0.25) : Theme.hellFace) : root.mephisto ? (root.active ? "#25191b" : "#1c1416") : root.relic ? (root.active ? (Theme.relicDark ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.22) : Theme.title1) : Theme.face) : root.cozy ? Theme.mix(Theme.faceAlt, Theme.accent, root.active ? 0.20 : 0.07) : root.active ? (root.zine ? Theme.title1 : Theme.menuHeader) : Theme.faceAlt
+        color: (widgetFrame9Slice.visible || root.serpWin || root.plated) ? Qt.rgba(0, 0, 0, 0) : root.mephisto ? (root.active ? "#25191b" : "#1c1416") : root.relic ? (root.active ? (Theme.relicDark ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.22) : Theme.title1) : Theme.face) : root.cozy ? Theme.mix(Theme.faceAlt, Theme.accent, root.active ? 0.20 : 0.07) : root.active ? (root.zine ? Theme.title1 : Theme.menuHeader) : Theme.faceAlt
         // the title strip: walnut, velvet or iron, its rule at the foot
         SkinPlate {
             visible: bar.painted
@@ -148,7 +147,7 @@ Item {
             gradient: relicLightGrad
         }
         Rectangle {
-            visible: !bar.painted && !root.relic && !root.mephisto && !root.hell && !root.zine && !root.cozy && !root.serpWin && root.active && !widgetFrame9Slice.visible
+            visible: !bar.painted && !root.relic && !root.mephisto && !root.zine && !root.cozy && !root.serpWin && root.active && !widgetFrame9Slice.visible
             anchors.fill: parent
             gradient: classicGrad
         }
@@ -203,7 +202,7 @@ Item {
         }
         // Crisp 1u top accent highlight on active Classic windows (wallpaper-adaptive)
         Rectangle {
-            visible: !bar.painted && !root.relic && !root.mephisto && !root.hell && !root.zine && !root.serpWin && root.active && root.titleRow && !widgetFrame9Slice.visible
+            visible: !bar.painted && !root.relic && !root.mephisto && !root.zine && !root.serpWin && root.active && root.titleRow && !widgetFrame9Slice.visible
             height: Math.max(1, Theme.u / 2)
             color: root.cozy ? Theme.mix(Theme.hi, Theme.accent, 0.45) : Theme.accent
             opacity: root.cozy ? 0.9 : 0.85
@@ -289,23 +288,23 @@ Item {
                 exactPixel: root.plated && root.compact ? Theme.u * 0.85 : 0
                 lineBox: Theme.u * (root.compact ? 7 : 8)
                 anchors.verticalCenter: parent.verticalCenter
-                ink: Theme.mosaic ? Theme.accent : root.hell ? Theme.hellEdge : root.relic ? (Theme.relicDark ? "#090407" : Theme.edge) : Theme.edge
-                fill: root.hell ? Theme.hellTextDim : root.relic ? Theme.relicGold : "#ffffff"
-                light: root.hell ? Theme.hellText : root.relic ? (Theme.relicDark ? "#faecc8" : Theme.hi) : Theme.accent3
-                fill2: root.hell ? Theme.hellRim : root.relic ? Theme.relicCrimson : "#ffffff"
-                body: root.hell ? Theme.hellFace : root.relic ? Theme.faceAlt : "#ffffff"
-                bad: root.hell ? Theme.hellAccent : Theme.danger
+                ink: Theme.mosaic ? Theme.accent : root.relic ? (Theme.relicDark ? "#090407" : Theme.edge) : Theme.edge
+                fill: root.relic ? Theme.relicGold : "#ffffff"
+                light: root.relic ? (Theme.relicDark ? "#faecc8" : Theme.hi) : Theme.accent3
+                fill2: root.relic ? Theme.relicCrimson : "#ffffff"
+                body: root.relic ? Theme.faceAlt : "#ffffff"
+                bad: Theme.danger
             }
             PxText {
                 text: root.title
                 kind: root.compact ? "body" : "title"
                 readonly property bool relicTitle: root.gilded && Theme.hellCovers(root.title)
-                readonly property bool gothic: (root.hell || relicTitle) && Theme.latin(root.title)
+                readonly property bool gothic: relicTitle && Theme.latin(root.title)
                 font.family: gothic ? Theme.fontHell : root.compact ? Theme.fontBody : Theme.fontTitle
                 font.pixelSize: gothic ? Theme.hellPx(Theme.fs) : root.compact ? Theme.sizeBody : Theme.sizeTitle
                 antialiasing: relicTitle ? false : !(fractional && !script)
                 renderType: relicTitle ? Text.NativeRendering : script || zoomed ? Text.QtRendering : Text.NativeRendering
-                color: root.hell ? Theme.hellText : bar.painted ? (root.active ? "#fff0d2" : Theme.textDim) : root.gilded ? Theme.relicInk : root.zine && root.active ? Theme.titleText : Theme.text
+                color: bar.painted ? (root.active ? "#fff0d2" : Theme.textDim) : root.gilded ? Theme.relicInk : root.zine && root.active ? Theme.titleText : Theme.text
                 style: bar.painted ? Text.Raised : root.gilded && Theme.relicDark ? Text.Outline : Text.Normal
                 styleColor: bar.painted ? "#c0100810" : root.gilded && Theme.relicDark ? "#090407" : Qt.alpha(Theme.edge, 0.45)
                 anchors.verticalCenter: parent.verticalCenter
@@ -495,9 +494,8 @@ Item {
                         visible: !root.mephisto
                         anchors.fill: parent
                         sunken: tbMouse.pressed
-                        hell: root.hell
-                        edgeColor: root.hell ? Theme.hellEdge : root.relic && (tb.modelData.id === "close" || tbMouse.containsMouse) ? Theme.relicGold : Theme.edge
-                        color: root.relic && tb.modelData.id === "close" ? (tbMouse.containsMouse ? Qt.lighter(Theme.relicCrimson, 1.15) : Theme.relicCrimson) : tbMouse.containsMouse && tb.modelData.id === "close" ? (root.hell ? Theme.hellBlood : Theme.danger) : root.hell ? Theme.hellFace : Theme.face
+                        edgeColor: root.relic && (tb.modelData.id === "close" || tbMouse.containsMouse) ? Theme.relicGold : Theme.edge
+                        color: root.relic && tb.modelData.id === "close" ? (tbMouse.containsMouse ? Qt.lighter(Theme.relicCrimson, 1.15) : Theme.relicCrimson) : tbMouse.containsMouse && tb.modelData.id === "close" ? Theme.danger : Theme.face
                     }
                     PxIcon {
                         visible: !root.mephisto
@@ -505,7 +503,7 @@ Item {
                         anchors.horizontalCenterOffset: tbMouse.pressed ? Theme.u : 0
                         name: tb.modelData.icon
                         pixel: Math.max(1, Math.floor(Theme.u * (root.compact ? 0.5 : 1)))
-                        ink: (root.relic && tb.modelData.id === "close") || (tbMouse.containsMouse && tb.modelData.id === "close") ? "#ffffff" : root.hell ? Theme.hellText : (Theme.dark ? Theme.text : Theme.edge)
+                        ink: (root.relic && tb.modelData.id === "close") || (tbMouse.containsMouse && tb.modelData.id === "close") ? "#ffffff" : (Theme.dark ? Theme.text : Theme.edge)
                     }
                     Image {
                         visible: root.mephisto
@@ -543,7 +541,7 @@ Item {
 
     // Classic (non-cozy): delicate 1u hairline separating title bar from body
     Rectangle {
-        visible: !root.plated && !root.relic && !root.mephisto && !root.hell && !root.zine && !root.cozy && !root.serpWin && root.titleRow && root.width >= Theme.u * 40
+        visible: !root.plated && !root.relic && !root.mephisto && !root.zine && !root.cozy && !root.serpWin && root.titleRow && root.width >= Theme.u * 40
         x: bar.x
         y: bar.y + bar.height
         width: bar.width
@@ -597,13 +595,5 @@ Item {
             rightMargin: (root.plated && !widgetFrame9Slice.visible ? root.edge : root.cozy ? 4 : frame.inset) + root.bodyPadding + (widgetFrame9Slice.visible ? Theme.u * 4 : 0)
             bottomMargin: (root.plated && !widgetFrame9Slice.visible ? root.edge : root.cozy ? 4 : frame.inset) + root.bodyPadding + (widgetFrame9Slice.visible ? Theme.u * 5 : 0)
         }
-    }
-
-    // ---- hell's rim: over the frame and the title, no input ----
-    HellEdge {
-        visible: root.hell && root.trim
-        anchors.fill: parent
-        z: 3
-        seed: (root.title.length * 7 + root.title.charCodeAt(0)) || 1
     }
 }

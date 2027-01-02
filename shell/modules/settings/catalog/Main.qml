@@ -13,7 +13,7 @@ import qs.modules.settings.kit
 CatPage {
     id: page
 
-    readonly property bool painted: Theme.plates !== "" && !Theme.hell     // the theme's plates
+    readonly property bool painted: Theme.plates !== ""     // the theme's plates
     readonly property bool cozyRoom: Theme.plates === "classic"
     readonly property string greeting: {
         const h = new Date().getHours();

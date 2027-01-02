@@ -53,7 +53,7 @@ Item {
         _len = len;
         if (!errors.length || d === 0)
             return;
-        const from = d > 0 ? at - d : at, upto = d > 0 ? at - d : at - d;
+        const from = d > 0 ? at - d : at, upto = at - d;
         errors = errors.filter(e => e.s + e.l < from || e.s >= upto).map(e => e.s >= upto ? {
                 "s": e.s + d,
                 "l": e.l,

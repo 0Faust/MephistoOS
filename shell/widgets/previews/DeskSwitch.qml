@@ -77,13 +77,6 @@ Scene {
             return hash(i, j) < p ? neu(u, v) : old(u, v);
         case "realm":
             {
-                if (Theme.hell) {
-                    // burns away from the edges
-                    const m = Math.min(u, 1 - u, v, 1 - v) * 2 + (hash(i, j) - 0.5) * 0.3 - (p * 1.45 - 0.22);
-                    if (m < 0)
-                        return hash(i + 3, j) > 0.92 && m > -0.15 ? "#ffcf5a" : neu(u, v);
-                    return m < 0.07 ? "#ff7a1a" : m < 0.14 ? "#7a1408" : old(u, v);
-                }
                 // overexposes and scatters into light
                 const lit = Theme.mix(old(u, v), "#fffaf0", Math.min(1, p * 2));
                 return hash(i, j) * 0.85 + (1 - v) * 0.15 < (p - 0.3) * 1.5 ? neu(u, v) : lit;

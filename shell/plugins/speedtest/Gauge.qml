@@ -20,7 +20,7 @@ Canvas {
             easing.type: Easing.OutCubic
         }
     }
-    readonly property bool mac: Skin.mac && !Skin.hell
+    readonly property bool mac: Skin.mac
     readonly property bool arc: mac || Theme.mosaic   // the smooth drawing
     readonly property int b: Theme.u * 3        // block size (pixel look)
     property color on: Speed.phase === "upload" ? Theme.accent2 : Skin.accent

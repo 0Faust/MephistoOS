@@ -37,7 +37,7 @@ Item {
     implicitHeight: Math.max(box.height, label.implicitHeight)
     opacity: enabled ? 1 : 0.45
 
-    readonly property bool serpCheck: Theme.smooth && !Theme.hell && !root.p5
+    readonly property bool serpCheck: Theme.smooth && !root.p5
 
     PxBox {
         id: box

@@ -47,7 +47,7 @@ Scope {
             property bool allWindows: false
             property string searchQuery: ""
             property int renamingDeskId: -1
-            readonly property bool mosaic: Theme.mosaic && !Theme.hell
+            readonly property bool mosaic: Theme.mosaic
             // what the compositor has (the adapter knows the same four), from the desk as it is
             readonly property var layoutModes: ["scrolling", "master", "dwindle", "stacking"]
             readonly property string layoutNow: {

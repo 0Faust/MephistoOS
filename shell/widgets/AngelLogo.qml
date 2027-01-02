@@ -40,16 +40,13 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             bitmap: root.emblemRows
             pixel: root.pixel
-            ink: root.hell ? Theme.hellEdge : Theme.dark ? Theme.mix(Theme.accent, Theme.edge, 0.55) : Theme.edge
-            fill: root.hell ? Theme.hellBlood : Theme.accent
-            fill2: root.hell ? Theme.hellRim : Theme.accent2
-            light: root.hell ? Theme.hellText : "#ffffff"
-            fill3: root.hell ? Theme.hellTextDim : Theme.mix(Theme.accent3, Qt.color("#ffd84a"), 0.6)
-            bad: root.hell ? Theme.hellAccent : "#e0203a"
-            palette: root.hell ? ({
-                    "p": Theme.hex(Theme.hellTextDim),
-                    "x": Theme.hex(Theme.hellBlood)
-                }) : ({
+            ink: Theme.dark ? Theme.mix(Theme.accent, Theme.edge, 0.55) : Theme.edge
+            fill: Theme.accent
+            fill2: Theme.accent2
+            light: "#ffffff"
+            fill3: Theme.mix(Theme.accent3, Qt.color("#ffd84a"), 0.6)
+            bad: "#e0203a"
+            palette: ({
                     "p": Theme.hex(Theme.mix(Theme.accent, "#ffffff", 0.45)),
                     "x": Theme.hex(Theme.accent2)
                 })

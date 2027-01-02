@@ -20,8 +20,8 @@ Item {
 
     readonly property int clicks: plugin ? plugin.get("clicks", 0) : 0
     // the same count; in hell they are souls, in blackletter when its font has the letters
-    readonly property string countText: (Theme.hell ? I18n.t("душ: ", "souls: ") : I18n.t("кликов: ", "clicks: ")) + clicks
-    readonly property bool gothic: Theme.hell && Theme.hellCovers(countText)
+    readonly property string countText: I18n.t("кликов: ", "clicks: ") + clicks
+    readonly property bool gothic: false
 
     implicitWidth: Math.max(col.implicitWidth, Skin.px(150))
     implicitHeight: col.implicitHeight
@@ -43,7 +43,7 @@ Item {
             visible: !root.gothic
             text: root.countText
             kind: Skin.macWidgets ? "big" : "body"
-            color: Theme.hell ? Theme.hellFlame : Skin.text
+            color: Skin.text
         }
         // … or hell's blackletter
         Text {
@@ -55,9 +55,8 @@ Item {
             renderType: Text.NativeRendering
         }
         PxButton {
-            text: Theme.hell ? I18n.t("Ещё душу", "One more soul") : "+1"
-            accent: !Theme.hell
-            hell: Theme.hell
+            text: "+1"
+            accent: true
             compact: true
             onClicked: if (root.plugin)
                 root.plugin.set("clicks", root.clicks + 1)

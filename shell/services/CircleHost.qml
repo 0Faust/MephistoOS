@@ -46,7 +46,7 @@ Singleton {
             "active": StreamMode.active,
             "calm": Motion.calm,
             "still": Motion.still,
-            "hell": Theme.hell,
+            "hell": false,
             "privacy": Privacy.hiddenNow.length > 0,
             "liveCrop": Capture.liveCropSupported
         })

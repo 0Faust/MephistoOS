@@ -48,7 +48,6 @@ CatPage {
                     PxButton {
                         visible: !Wallpapers.hellPackHere
                         compact: true
-                        hell: true
                         icon: "download"
                         enabled: !Wallpapers.fetching
                         text: Wallpapers.fetching ? I18n.t("Скачиваю…", "Downloading…") : I18n.t("Скачать", "Download")
@@ -63,7 +62,7 @@ CatPage {
     CatGroup {
         name: "classicRoom"
         wide: true
-        present: !Theme.hell && !Theme.mephisto && !Theme.relic && !Serp.on && !Theme.mosaic
+        present: !Theme.mephisto && !Theme.relic && !Serp.on && !Theme.mosaic
         title: I18n.t("Живая сцена «32-bit Студия»", "Live scene «32-bit Studio»")
         icon: "sparkles"
         CatToggle {
@@ -213,8 +212,6 @@ CatPage {
             onActivated: v => page.output = v
         }
         CatField {
-            // hell's pictures have their own place (the Hell pack, the drawn hells)
-            present: !page.hell
             label: I18n.t("Папка", "Folder")
             id: dirField
             text: Config.wallpaper.dir
@@ -236,7 +233,6 @@ CatPage {
         // new pictures into the folder: picked (the chooser opens where the last pick was) or
         // dragged in from the file manager
         CatCustom {
-            present: !page.hell
             label: I18n.t("Добавить обои", "Add wallpapers")
             hint: Wallpapers.importNote || I18n.t("Скопирует картинки в папку выше. Можно перетащить файлы прямо сюда из файлового менеджера", "Copies the pictures into the folder above. Files can be dragged right here from the file manager")
             CatBox {
@@ -373,7 +369,7 @@ CatPage {
         }
         CatToggle {
             label: I18n.t("Живые обои", "Alive wallpaper")
-            hint: Motion.still ? I18n.t("сейчас выключено: движение в оболочке остановлено", "off now: motion is turned off in the shell") : Theme.hell ? I18n.t("в Аду своё: оживает только в Раю", "hell has its own: comes alive in heaven only") : ""
+            hint: Motion.still ? I18n.t("сейчас выключено: движение в оболочке остановлено", "off now: motion is turned off in the shell") : ""
             checked: Config.wallpaper.live
             onToggled: c => Config.wallpaper.live = c
         }
@@ -588,10 +584,8 @@ CatPage {
         readonly property string picked: Wallpapers.pick(Wallpapers.raw(page.output, page.wsIdx), page.output)
         readonly property string shownFile: Wallpapers.resolve(page.output, page.wsIdx)
         readonly property var info: Wallpapers.pixelInfo(picked, page.output)
-        readonly property bool busy: Config.wallpaper.pixel && !page.hell && !!picked && !info
+        readonly property bool busy: Config.wallpaper.pixel && !!picked && !info
         readonly property string said: {
-            if (page.hell)
-                return I18n.t("в Аду свои картины: их не перерисовываю", "hell has its own paintings: they are not redrawn");
             if (!picked)
                 return "";
             if (!info)
@@ -623,7 +617,7 @@ CatPage {
                 // the copy of this screen's picture: whole, and its middle at the screen's own pixels
                 Row {
                     id: pixRow
-                    visible: Config.wallpaper.pixel && !page.hell && !!pixelGroup.picked
+                    visible: Config.wallpaper.pixel && !!pixelGroup.picked
                     width: parent.width
                     spacing: Theme.u * 4
                     Repeater {

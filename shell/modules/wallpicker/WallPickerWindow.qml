@@ -202,7 +202,7 @@ Scope {
 
             PxBox {
                 id: sheet
-                readonly property bool serpSheet: Theme.smooth && !Theme.hell
+                readonly property bool serpSheet: Theme.smooth
                 readonly property bool plated: Theme.plates !== ""
                 visible: !win.peekMode
                 opacity: win.reveal

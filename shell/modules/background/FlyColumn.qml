@@ -87,10 +87,10 @@ Item {
                     id: box
                     width: pillRow.implicitWidth + Theme.u * 8
                     height: Math.round(Theme.u * 14 * root.menu.k)
-                    radius: root.hell ? 0 : Theme.u * 2
-                    color: root.hell ? (pill.sel || pillMouse.containsMouse ? Theme.hellFaceAlt : Qt.alpha(Theme.hellPlate, 0.96)) : (pill.sel || pillMouse.containsMouse ? Theme.mix(Theme.face, Theme.accent, 0.4) : Qt.alpha(Theme.menuSurface, Math.max(0.9, Theme.panelAlpha)))
+                    radius: Theme.u * 2
+                    color: (pill.sel || pillMouse.containsMouse ? Theme.mix(Theme.face, Theme.accent, 0.4) : Qt.alpha(Theme.menuSurface, Math.max(0.9, Theme.panelAlpha)))
                     border.width: Math.max(1, Theme.u / 2)
-                    border.color: root.hell ? (pill.sel || pillMouse.containsMouse ? Theme.hellAccent : Theme.hellRim) : Theme.menuBorder
+                    border.color: Theme.menuBorder
                     opacity: pill.modelData.enabled === false ? 0.5 : 1
                     Row {
                         id: pillRow
@@ -101,24 +101,24 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             visible: !!pill.modelData.icon || pill.modelData.checkable
                             name: pill.modelData.checkable ? (pill.checked ? "check" : "minus") : pill.modelData.icon || "heart"
-                            ink: root.hell ? Theme.hellText : (Theme.dark ? Theme.text : Theme.edge)
-                            fill: root.hell ? Theme.hellBlood : pill.checked ? Theme.ok : Theme.accent
-                            fill2: root.hell ? Theme.hellRim : Theme.accent2
-                            fill3: root.hell ? Theme.hellTextDim : Theme.accent3
-                            body: root.hell ? Theme.hellFaceAlt : (Theme.dark ? Theme.faceAlt : Theme.sunken)
+                            ink: (Theme.dark ? Theme.text : Theme.edge)
+                            fill: pill.checked ? Theme.ok : Theme.accent
+                            fill2: Theme.accent2
+                            fill3: Theme.accent3
+                            body: (Theme.dark ? Theme.faceAlt : Theme.sunken)
                         }
                         PxText {
                             anchors.verticalCenter: parent.verticalCenter
                             text: I18n.label(pill.modelData.label || "")
                             font.bold: pill.sel
-                            color: root.hell ? Theme.hellText : Theme.text
+                            color: Theme.text
                         }
                         PxText {
                             visible: !!pill.modelData.hint
                             anchors.verticalCenter: parent.verticalCenter
                             text: pill.modelData.hint || ""
                             kind: "tiny"
-                            color: root.hell ? Theme.hellTextDim : Theme.textDim
+                            color: Theme.textDim
                         }
                     }
                 }
@@ -140,14 +140,14 @@ Item {
         y: root.menu.cy + Math.sin(root.angle) * root.radius - height / 2
         width: emptyText.implicitWidth + Theme.u * 8
         height: emptyText.implicitHeight + Theme.u * 4
-        color: root.hell ? Theme.hellPlate : Qt.alpha(Theme.menuSurface, 0.92)
+        color: Qt.alpha(Theme.menuSurface, 0.92)
         border.width: Math.max(1, Theme.u / 2)
-        border.color: root.hell ? Theme.hellRim : Theme.menuBorder
+        border.color: Theme.menuBorder
         PxText {
             id: emptyText
             anchors.centerIn: parent
             kind: "tiny"
-            color: root.hell ? Theme.hellTextDim : Theme.textDim
+            color: Theme.textDim
             text: I18n.t("пусто", "empty")
         }
     }

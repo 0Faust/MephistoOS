@@ -300,7 +300,7 @@ Singleton {
     function pip(c) {
         if (!chatting || !Sounds.ready || !/\S/.test(c) || (_pips++ % 2))
             return;
-        const name = Theme.hell ? "voiceDemon" : "voiceAngel";
+        const name = "voiceAngel";
         Sounds.playFile(Sounds.dir + "/" + name + ".wav", Sounds.volumeOf(name));
     }
     onSpokenChanged: typed = ""

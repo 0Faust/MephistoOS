@@ -31,7 +31,7 @@ Item {
     }
 
     readonly property bool plated: Theme.plates !== ""
-    readonly property bool serpProgress: Theme.smooth && !Theme.hell
+    readonly property bool serpProgress: Theme.smooth
 
     // Serpantinum Liquid Glass smooth progress track
     GlassPlate {
@@ -63,7 +63,6 @@ Item {
         anchors.fill: parent
         sunken: true
         color: Theme.sunken
-        hell: Theme.hell
 
 
         Item {

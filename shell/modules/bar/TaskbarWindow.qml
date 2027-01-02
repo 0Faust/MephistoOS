@@ -52,8 +52,6 @@ PanelWindow {
     }
     // the line that stays at the edge while it hides, the pointer finds it there
     readonly property int peek: Math.max(2, Theme.u)
-
-    readonly property bool hell: BarLayout.hell
     readonly property int barHeight: Theme.barHeight
     // how deep the bar is from its edge: its height across, its width upright (room for the
     // icons, the clock and the tray's arrow)
@@ -122,15 +120,14 @@ PanelWindow {
             x: win.edge === "left" ? -win.slide : win.edge === "right" ? win.slide : 0
             y: win.edge === "bottom" ? win.slide : win.edge === "top" ? -win.slide : 0
         }
-        color: win.hell ? "transparent" : Theme.relic ? Theme.desk : Theme.panel
+        color: Theme.relic ? Theme.desk : Theme.panel
         corner: 0
-        flat: Theme.mosaic && !win.hell || !Theme.relic && (settingsSkin === "windose" || p5 || (Theme.zine && !win.hell))
-        hell: win.hell
+        flat: !!Theme.mosaic || !Theme.relic && (settingsSkin === "windose" || p5 || (!!Theme.zine))
         outline: false
 
         // Subtle wallpaper-adaptive 16-bit woven pixel grain across the Classic taskbar
         Image {
-            visible: !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && !win.hell && Theme.dark
+            visible: !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && Theme.dark
             anchors.fill: parent
             source: visible ? Qt.resolvedUrl("../../assets/classic/surface_grain.png") : ""
             sourceSize: Qt.size(16, 16)
@@ -141,7 +138,7 @@ PanelWindow {
         }
         // Subtle gothic damask texture across the Relic taskbar
         Image {
-            visible: Theme.relic && !win.hell
+            visible: Theme.relic
             anchors.fill: parent
             source: visible ? Qt.resolvedUrl("../../assets/relic/sanctum_damask_64x64.png") : ""
             sourceSize: Qt.size(64, 64)
@@ -152,7 +149,7 @@ PanelWindow {
         }
         // Mephisto obsidian masonry taskbar + pulsing lava crack along top edge
         MephistoBarBg {
-            visible: Theme.mephisto && !win.hell
+            visible: Theme.mephisto
             x: -box.inset
             y: -box.inset
             width: box.width
@@ -161,7 +158,7 @@ PanelWindow {
 
         Rectangle {
             // Crisp dark outer seam facing the desktop
-            visible: !win.hell && !Theme.mephisto && !Theme.mosaic
+            visible: !Theme.mephisto && !Theme.mosaic
             width: win.vertical ? Theme.u : box.width
             height: win.vertical ? box.height : Theme.u
             x: win.edge === "left" ? box.width - box.inset - Theme.u : -box.inset
@@ -170,7 +167,7 @@ PanelWindow {
         }
         Rectangle {
             // Classic 16-bit bright specular top bevel along the taskbar edge
-            visible: !Theme.relic && !Theme.mephisto && !Theme.mosaic && !win.hell && !win.vertical
+            visible: !Theme.relic && !Theme.mephisto && !Theme.mosaic && !win.vertical
             width: box.width
             height: Math.max(1, Theme.u / 2)
             x: -box.inset
@@ -179,7 +176,7 @@ PanelWindow {
         }
         Rectangle {
             // Classic 16-bit secondary accent-tinted inner step
-            visible: !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && !win.hell && !win.vertical && Theme.dark
+            visible: !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && !win.vertical && Theme.dark
             width: box.width
             height: Math.max(1, Theme.u / 2)
             x: -box.inset
@@ -188,7 +185,7 @@ PanelWindow {
         }
         Rectangle {
             // Classic 16-bit bottom recessed lip shadow
-            visible: !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && !win.hell && !win.vertical && Theme.dark
+            visible: !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && !win.vertical && Theme.dark
             width: box.width
             height: Math.max(1, Theme.u / 2)
             x: -box.inset
@@ -196,7 +193,7 @@ PanelWindow {
             color: Qt.rgba(4 / 255, 3 / 255, 10 / 255, 0.55)
         }
         Rectangle {
-            visible: Theme.mosaic && !win.hell
+            visible: Theme.mosaic
             width: win.vertical ? 1 : box.width
             height: win.vertical ? box.height : 1
             x: win.edge === "left" ? box.width - 1 : 0
@@ -204,23 +201,13 @@ PanelWindow {
             color: Qt.alpha(Theme.text, 0.1)
         }
         Rectangle {
-            visible: Theme.relic && !win.hell && !win.vertical
+            visible: Theme.relic && !win.vertical
             width: box.width
             height: Theme.u
             x: -box.inset
             y: win.edge === "top" ? box.height - box.inset - Theme.u * 2 : Theme.u - box.inset
             color: Theme.relicBronze
             opacity: 0.45
-        }
-        // hell: the ground, the plates under the widgets, the rim on top
-        HellBarFrame {
-            visible: win.hell
-            x: -box.inset
-            y: -box.inset
-            width: box.width
-            height: box.height
-            content: taskbarContent
-            rim: win.edge === "top" ? "bottom" : win.edge === "bottom" ? "top" : "all"
         }
 
         BarContent {

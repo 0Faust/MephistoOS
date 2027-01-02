@@ -76,7 +76,7 @@ Item {
     readonly property bool selfHell: !info || !info.plugin || (info.plugin.realms || []).includes("hell")
     readonly property bool fxOn: StreamMode.effectsOn(screenName)
     readonly property bool burningHere: DesktopWidgets.burning && fxOn
-    readonly property real recolor: Theme.hell && !selfHell ? 1 : 0
+    readonly property real recolor: 0
     readonly property real widgetScale: DesktopWidgets.scaleOf(widget)
     // 70–130 %: the frame is drawn scaled, the host takes the scaled size
     readonly property real zoom: widgetScale
@@ -428,7 +428,6 @@ Item {
             visible: host.windowed
             x: canvas.pad
             y: canvas.pad
-            hell: Theme.hell
             flamesLive: host.windowed && (host.face ? !Shell.stillScreen(host.screenName) : host.shown)
             trim: !host.overFace
             scale: host.zoom
@@ -441,7 +440,7 @@ Item {
             title: DesktopWidgets.titleOf(host.info)
             icon: host.info ? host.info.icon : "sparkle"
             compact: true
-            cozy: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.smooth
+            cozy: !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.smooth
             popupChrome: true
             minimizable: false
             maximizable: false
@@ -556,7 +555,6 @@ Item {
                 width: DesktopWidgets.fit(host.contentW + padding * 2, host.zoom)
                 height: DesktopWidgets.fit(host.contentH + padding * 2, host.zoom)
                 bare: host.frameKind === "none"
-                hell: Theme.hell
                 fill: !host.overFace
                 shadow: Config.appearance.shadows && !host.overFace
                 showName: host.nameShown

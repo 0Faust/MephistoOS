@@ -32,7 +32,7 @@ Item {
     readonly property real navWidth: rail ? railWidth : narrow ? Math.min(Theme.u * 170, width - railWidth) : Math.floor(Math.min(Theme.u * 128, width * 0.29))
     readonly property string here: root.view.settingsNav.settingsPage
     readonly property string hereSection: root.view.sectionOf(here)
-    readonly property bool plated: Theme.plates !== "" && !Theme.hell    // rows as the theme's plates
+    readonly property bool plated: Theme.plates !== ""    // rows as the theme's plates
 
     function groupHeaderFor(sectionId) {
         if (sectionId === "personal")

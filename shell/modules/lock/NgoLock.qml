@@ -221,7 +221,7 @@ Item {
                         spacing: Theme.u * 5
                         // the heart beats while typing and breaks on a wrong password
                         Item {
-                            readonly property bool cozyLockArt: !Theme.relic && !Theme.mephisto && !Theme.hell && !Theme.zine && Theme.dark
+                            readonly property bool cozyLockArt: !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
                             width: cozyLockArt ? 48 : bigHeart.width
                             height: cozyLockArt ? 48 : bigHeart.height
                             Image {

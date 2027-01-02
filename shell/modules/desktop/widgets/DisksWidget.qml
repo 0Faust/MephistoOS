@@ -30,8 +30,8 @@ Item {
     // [{name, used, size, target}]
     property var disks: []
     readonly property var shown: size === "s" ? disks.slice(0, 1) : disks.slice(0, 5)
-    readonly property string labelFont: Theme.hell ? Theme.fontHellText : Theme.fontBody
-    readonly property int labelPx: Theme.hell ? Theme.hellTextPx(Theme.fs) : Theme.sizeBody
+    readonly property string labelFont: Theme.fontBody
+    readonly property int labelPx: Theme.sizeBody
 
     implicitWidth: mosaicView.item ? mosaicView.item.implicitWidth : Theme.u * (size === "s" ? 96 : size === "l" ? 140 : 124)
     implicitHeight: mosaicView.item ? mosaicView.item.implicitHeight : col.implicitHeight
@@ -125,7 +125,7 @@ Item {
     // the Mosaic look draws the same numbers its own way
     Loader {
         id: mosaicView
-        active: Theme.mosaic && !Theme.hell
+        active: Theme.mosaic
         width: parent.width
         sourceComponent: MosaicDisks {
             src: root
@@ -167,20 +167,20 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         name: "hdd"
                         pixel: Theme.plates !== "" ? Theme.u : Math.max(1, Theme.u - 1)
-                        ink: Theme.hell ? Theme.hellEdge : Theme.relic ? "#090407" : Theme.edge
-                        fill: Theme.hell ? Theme.hellBlood : Theme.relic ? Theme.relicGold : Theme.accent
-                        fill2: Theme.hell ? Theme.hellRim : Theme.relic ? Theme.relicCrimson : Theme.accent2
-                        body: Theme.hell ? Theme.hellFace : Theme.relic ? Theme.faceAlt : Theme.face
+                        ink: Theme.relic ? "#090407" : Theme.edge
+                        fill: Theme.relic ? Theme.relicGold : Theme.accent
+                        fill2: Theme.relic ? Theme.relicCrimson : Theme.accent2
+                        body: Theme.relic ? Theme.faceAlt : Theme.face
                     }
                     PxText {
                         width: parent.width / 2 - (hddImg.visible ? hddImg.width : hdd.width) - Theme.u * 2
                         anchors.verticalCenter: parent.verticalCenter
                         text: d.modelData.name
                         elide: Text.ElideRight
-                        font.bold: !Theme.hell
+                        font.bold: true
                         font.family: root.labelFont
                         font.pixelSize: root.labelPx
-                        color: Theme.hell ? Theme.hellTextDim : Theme.relic ? Theme.relicInk : Theme.text
+                        color: Theme.relic ? Theme.relicInk : Theme.text
                     }
                     PxText {
                         width: parent.width / 2
@@ -189,12 +189,12 @@ Item {
                         text: root.gb(d.modelData.used) + " / " + root.gb(d.modelData.size)
                         font.family: root.labelFont
                         font.pixelSize: root.labelPx
-                        color: Theme.hell ? Theme.hellText : Theme.relic ? Theme.relicInkDim : Theme.textDim
+                        color: Theme.relic ? Theme.relicInkDim : Theme.textDim
                     }
                 }
                 SkinMeter {
                     id: diskMeter
-                    visible: plated && !Theme.hell
+                    visible: plated
                     width: parent.width
                     height: 12 * Theme.plateScale
                     value: d.v
@@ -207,9 +207,8 @@ Item {
                     height: Theme.u * 5
                     sunken: true
                     flat: false
-                    hell: Theme.hell
                     edgeColor: Theme.relic ? Theme.relicBronze : Theme.edge
-                    color: Theme.hell ? Theme.hellSunken : Theme.sunken
+                    color: Theme.sunken
                     Row {
                         anchors.fill: parent
                         anchors.margins: 0
@@ -221,18 +220,18 @@ Item {
                                 readonly property int lit: Math.round(d.v * 16)
                                 width: parent ? (parent.width - 15 * parent.spacing) / 16 : 0
                                 height: parent ? parent.height : 0
-                                opacity: Theme.hell && index >= lit ? 0 : 1
+                                opacity: 1
                                 // nearly full: warns in danger above 85% (hell: the one accent)
-                                color: index >= lit ? (Theme.relic ? (Theme.relicDark ? "#261016" : Qt.alpha(Theme.lo, 0.55)) : Theme.mix(Theme.sunken, Theme.face, 0.16)) : Theme.relic ? Theme.mix(Theme.relicCrimson, Theme.relicGold, index / 15) : Theme.hell ? (d.v > 0.85 && index === lit - 1 ? Theme.hellAccent : Theme.hellBlood) : d.v > 0.85 ? Theme.danger : Theme.mix(Theme.accent4, Theme.accent, index / 15)
+                                color: index >= lit ? (Theme.relic ? (Theme.relicDark ? "#261016" : Qt.alpha(Theme.lo, 0.55)) : Theme.mix(Theme.sunken, Theme.face, 0.16)) : Theme.relic ? Theme.mix(Theme.relicCrimson, Theme.relicGold, index / 15) : d.v > 0.85 ? Theme.danger : Theme.mix(Theme.accent4, Theme.accent, index / 15)
                                 Rectangle {
-                                    visible: !Theme.hell && index < parent.lit
+                                    visible: index < parent.lit
                                     width: parent.width
                                     height: 1
                                     color: "#ffffff"
                                     opacity: 0.38
                                 }
                                 Rectangle {
-                                    visible: !Theme.hell && !Theme.relic && index < parent.lit
+                                    visible: !Theme.relic && index < parent.lit
                                     anchors.bottom: parent.bottom
                                     width: parent.width
                                     height: 1
@@ -250,7 +249,7 @@ Item {
             text: I18n.t("смотрю диски…", "looking at the disks…")
             kind: "tiny"
             font.family: root.labelFont
-            color: Theme.hell ? Theme.hellTextDim : Theme.textDim
+            color: Theme.textDim
         }
 
         // ---- L: the folders, two to a row ----
@@ -258,7 +257,7 @@ Item {
             visible: root.size === "l"
             width: parent.width
             height: Math.max(1, Theme.u / 2)
-            color: Theme.hell ? Theme.hellRim : Qt.alpha(Theme.text, 0.2)
+            color: Qt.alpha(Theme.text, 0.2)
         }
         Grid {
             visible: root.size === "l"
@@ -276,10 +275,9 @@ Item {
                     PxBox {
                         anchors.fill: parent
                         visible: fMouse.containsMouse
-                        hell: Theme.hell
                         sunken: fMouse.pressed
                         flat: true
-                        color: Theme.hell ? Theme.hellFaceAlt : Theme.mix(Theme.face, Theme.accent, 0.18)
+                        color: Theme.mix(Theme.face, Theme.accent, 0.18)
                     }
                     Row {
                         id: fRow
@@ -298,7 +296,7 @@ Item {
                             text: f.modelData.label
                             font.family: root.labelFont
                             font.pixelSize: root.labelPx
-                            color: Theme.hell ? Theme.hellText : Theme.text
+                            color: Theme.text
                         }
                     }
                     MouseArea {

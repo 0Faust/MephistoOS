@@ -56,7 +56,7 @@ Column {
         Column {
             id: r
             required property var modelData
-            readonly property color c: root.hell ? (modelData.w.left <= 15 ? Theme.hellBlood : modelData.w.left <= 40 ? Theme.hellEmber : Theme.hellFlame) : Usage.colorFor(modelData.w.left, Theme)
+            readonly property color c: Usage.colorFor(modelData.w.left, Theme)
             width: root.width
             spacing: Theme.u
             Row {
@@ -64,13 +64,13 @@ Column {
                 PxText {
                     width: parent.width / 2
                     text: r.modelData.label
-                    dim: !root.hell
-                    color: root.hell ? Theme.hellTextDim : Theme.textDim
+                    dim: true
+                    color: Theme.textDim
                 }
                 PxText {
                     width: parent.width / 2
                     horizontalAlignment: Text.AlignRight
-                    text: (root.hell ? I18n.t("душ осталось ", "Souls left ") : I18n.t("осталось ", "Remaining ")) + r.modelData.w.left + "%"
+                    text: I18n.t("осталось ", "Remaining ") + r.modelData.w.left + "%"
                     color: r.c
                     font.bold: true
                 }
@@ -80,8 +80,7 @@ Column {
                 width: parent.width
                 height: Theme.u * (root.compact ? 6 : 8)
                 sunken: true
-                hell: root.hell
-                color: root.hell ? Theme.hellSunken : Theme.sunken
+                color: Theme.sunken
                 Row {
                     anchors.fill: parent
                     spacing: Math.max(1, Theme.u / 2)

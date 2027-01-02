@@ -37,7 +37,7 @@ Item {
     readonly property int u: Theme.u
     height: Math.round(width * 9 / 16)
 
-    readonly property bool serpCard: Theme.smooth && !Theme.hell
+    readonly property bool serpCard: Theme.smooth
 
     PxBox {
         anchors.fill: parent

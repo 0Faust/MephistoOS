@@ -13,7 +13,7 @@ Item {
     id: root
 
     readonly property int u: Theme.u
-    readonly property bool serp: Theme.smooth && !Theme.hell
+    readonly property bool serp: Theme.smooth
     property string filter: ""
     property string kind: ""            // "" | scene | video | web | music (moves to what plays)
     property string pickedId: ""

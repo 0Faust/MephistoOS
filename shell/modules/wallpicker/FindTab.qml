@@ -13,7 +13,7 @@ Item {
     id: root
 
     readonly property int u: Theme.u
-    readonly property bool serp: Theme.smooth && !Theme.hell
+    readonly property bool serp: Theme.smooth
     readonly property color line: Theme.relic ? Theme.relicGold : Theme.accent
     readonly property bool typing: search.input.activeFocus || repo.input.activeFocus
     readonly property alias cols: grid.cols

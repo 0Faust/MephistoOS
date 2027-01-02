@@ -220,7 +220,7 @@ Singleton {
             Theme.realm = want;
             return;
         }
-        if (want === (burning ? burnTo : Theme.realm))
+        if (want === (burning ? burnTo : "heaven"))
             return;
         // the quiet switch (Angel.instant, C1): straight over, no burn
         if (Angel.instant || Motion.still) {
@@ -235,7 +235,7 @@ Singleton {
     }
     // dev/owner (`angelos helper realm`): burn over to the other side and back, for a look
     function burnPreview(to) {
-        burnTo = to === "hell" || to === "heaven" ? to : (Theme.hell ? "heaven" : "hell");
+        burnTo = to === "hell" || to === "heaven" ? to : "hell";
         burnAnim.restart();
         return burnTo;
     }
@@ -247,13 +247,13 @@ Singleton {
         to: 1
         duration: root.burnMs
         onFinished: {
-            Theme.realm = root.burnTo || Theme.realm;
+            Theme.realm = root.burnTo || "heaven";
             root.burnTo = "";
             // the wish may have changed while it burned (a quick toggle)
             Qt.callLater(root.settleRealm);
         }
     }
-    onBurnChanged: if (burnTo && burn >= 0.5 && Theme.realm !== burnTo)
+    onBurnChanged: if (burnTo && burn >= 0.5 && "heaven" !== burnTo)
         Theme.realm = burnTo
 
     property var hosts: ({})                 // uid -> DesktopWidgetHost, the input copy

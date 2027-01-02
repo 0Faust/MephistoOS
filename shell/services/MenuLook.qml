@@ -58,8 +58,6 @@ Singleton {
     function tokens(look) {
         return classic;
     }
-
-    readonly property bool hell: Theme.hell
     // the metal of the theme's painted chrome: titles, studs, ticks
     readonly property color brass: Theme.mephisto ? "#ff9a3c" : Theme.relic ? "#ffd67a" : "#f0bd62"
     // tokens: frame (face, edge, hi, lo, flat, outline, hellBox, shadow, shadowColor, shadowU),
@@ -126,5 +124,5 @@ Singleton {
             "tileEdge": Theme.edge,
             "tileBevel": true
         })
-    readonly property var classic: hell ? classicHell : plain
+    readonly property var classic: plain
 }

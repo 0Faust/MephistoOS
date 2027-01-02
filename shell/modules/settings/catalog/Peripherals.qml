@@ -322,7 +322,7 @@ CatPage {
                         model: [
                             {
                                 "value": "realm",
-                                "label": Theme.realm === "hell" ? I18n.t("Ад", "Hell") : I18n.t("Тема", "Theme")
+                                "label": I18n.t("Тема", "Theme")
                             },
                             {
                                 "value": "traffic",
@@ -356,7 +356,7 @@ CatPage {
                                 pixel: Theme.u * 2
                                 rows: 13
                                 value: 1
-                                stops: Peripherals.stopsOf(swatch.modelData.value, Theme.realm)
+                                stops: Peripherals.stopsOf(swatch.modelData.value, "heaven")
                                 paint: "height"
                                 steps: Config.peripherals.steps
                                 glint: Config.peripherals.glint

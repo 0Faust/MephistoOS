@@ -36,7 +36,7 @@ Scope {
                 "stream": StreamMode.active,
                 "awake": Awake.active,
                 "awakeReason": Awake.reason,
-                "realm": Theme.realm,
+                "realm": "heaven",
                 "character": Angel.demon ? "demon" : "angel",
                 "circle": Story.circle,
                 "locked": Shell.locked,
@@ -69,7 +69,7 @@ Scope {
         target: Theme
         enabled: root.live
         function onRealmChanged() {
-            ev.realm(Theme.realm);
+            ev.realm("heaven");
         }
         function onDarkChanged() {
             ev.theme(Theme.dark ? "dark" : "light");

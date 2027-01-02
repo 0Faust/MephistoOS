@@ -54,7 +54,7 @@ Item {
     implicitHeight: Theme.sizeBody + Theme.u * 10
 
     readonly property bool plated: Theme.plates !== "" && !root.p5
-    readonly property bool serpCombo: Theme.smooth && !Theme.hell && !root.p5
+    readonly property bool serpCombo: Theme.smooth && !root.p5
 
     PxBox {
         visible: !root.serpCombo

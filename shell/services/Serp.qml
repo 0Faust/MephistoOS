@@ -32,7 +32,6 @@ Singleton {
     // there, and its services would start work (and sockets) in that second process
     readonly property bool isCircle: Quickshell.shellDir.indexOf("circle-root") >= 0
     readonly property bool on: Config.ready && Config.settingsUi.skin === "serp" && !isCircle
-    readonly property bool hell: on && Theme.hell
     function setSkin(s) {
         Config.settingsUi.skin = s;
         Config.settingsUi.skinChosen = true;
@@ -232,7 +231,7 @@ Singleton {
             "mauve": Theme.hellAccent, "blue": Theme.hellEmber, "red": Theme.hellBlood, "green": Theme.hellGold,
             "yellow": Theme.hellGold, "peach": Theme.hellFlame, "teal": Theme.hellFlame, "pink": Theme.hellEmber
         })
-    readonly property var pal: hell ? hellPalette : cfg.palette === "wallpaper" || cfg.palette === "serpent" ? wallPalette : palettes[cfg.palette] || (cfg.palette === "angel" ? angelPalette : wallPalette)
+    readonly property var pal: cfg.palette === "wallpaper" || cfg.palette === "serpent" ? wallPalette : palettes[cfg.palette] || (cfg.palette === "angel" ? angelPalette : wallPalette)
     function paletteOf(id) {
         if (id === "serpent" || id === "wallpaper") {
             const g = id === "serpent" ? GlassColors.serpent(Theme.dark) : Theme.glassWall(Theme.dark);
@@ -277,7 +276,7 @@ Singleton {
     readonly property color line: Qt.alpha(text, 0.08)
     readonly property bool blurOn: cfg.blur && Config.appearance.blur && !glassOn   // the liquid glass replaces Umbriel's blur
     // liquid glass: on, not in hell (blur is off while a game runs: mephisto-game-mode)
-    readonly property bool glassOn: on && cfg.glass && !hell
+    readonly property bool glassOn: on && cfg.glass
     // a plate that stays readable whatever the glass (menus over windows: the plugins' popovers)
     readonly property color solid: Qt.alpha(base, Math.max(0.9, cfg.opacity))
     // the desktop widgets' card: no refraction there (the wallpaper itself is behind), a frosted
@@ -440,7 +439,7 @@ Singleton {
         function status(): string {
             return JSON.stringify({
                 "on": root.on,
-                "hell": root.hell,
+                "hell": false,
                 "palette": root.cfg.palette,
                 "accent": root.accent.toString(),
                 "palettes": root.paletteIds.length,

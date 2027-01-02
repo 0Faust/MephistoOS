@@ -400,7 +400,7 @@ PanelWindow {
 
         PxBox {
             id: launcherFrame
-            readonly property bool serpLook: Theme.smooth && !Theme.hell
+            readonly property bool serpLook: Theme.smooth
             readonly property bool plated: Theme.plates !== ""
             visible: !plated && !serpLook
             anchors.fill: parent
@@ -705,7 +705,7 @@ PanelWindow {
 
                 ListView {
                     id: list
-                    readonly property bool serpSelect: Theme.smooth && !Theme.hell
+                    readonly property bool serpSelect: Theme.smooth
                     readonly property bool darkHighlight: serpSelect
                     readonly property color pickInk: launcherFrame.plated ? "#fff6e0" : darkHighlight ? Theme.text : Theme.selectText
                     anchors.fill: parent

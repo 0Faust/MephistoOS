@@ -39,7 +39,7 @@ Item {
         onTapped: input.forceActiveFocus()
     }
 
-    readonly property bool serpField: Theme.smooth && !Theme.hell && !root.p5
+    readonly property bool serpField: Theme.smooth && !root.p5
 
     PxBox {
         id: fieldBox

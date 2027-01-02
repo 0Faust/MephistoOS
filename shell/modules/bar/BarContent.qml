@@ -26,7 +26,6 @@ Item {
     property bool vertical: false
     property int itemHeight: Theme.u * 15
     readonly property bool above: BarLayout.edge === "bottom"
-    readonly property bool hellInk: BarLayout.hell
     readonly property bool pixelBar: above && !vertical && !hellInk && Config.settingsUi.skin === "classic"
     // where a section's widgets really are, in its own coordinates: [from, to] or null (a
     // stretched "Windows" counts as wide as its buttons)

@@ -249,7 +249,7 @@ Item {
                 // in silence a dim floor, so the widget never stands empty
                 // Mosaic: one smooth bar, a dot in silence
                 Rectangle {
-                    visible: Theme.mosaic && !Theme.hell
+                    visible: Theme.mosaic
                     anchors.bottom: parent.bottom
                     width: bar.width
                     height: Math.max(width, Math.min(1, bar.v) * parent.height)
@@ -257,11 +257,11 @@ Item {
                     color: bar.v > 0 ? Theme.accent : Qt.alpha(Theme.text, 0.2)
                 }
                 Rectangle {
-                    visible: stack.count === 0 && !(Theme.mosaic && !Theme.hell)
+                    visible: stack.count === 0 && !Theme.mosaic
                     anchors.bottom: parent.bottom
                     width: bar.width
                     height: root.block
-                    color: Theme.hell ? Qt.alpha(Theme.hellBlood, 0.35) : Qt.alpha(Theme.accent2, 0.25)
+                    color: Qt.alpha(Theme.accent2, 0.25)
                 }
                 // stacked pixel blocks, pink at the bottom fading to cyan at the top. `rows` blocks
                 // made once, the lit ones shown: a Repeater over the count destroyed and made
@@ -272,7 +272,7 @@ Item {
                     anchors.bottom: parent.bottom
                     spacing: root.blockGap
                     Repeater {
-                        model: Theme.mosaic && !Theme.hell ? 0 : root.rows
+                        model: Theme.mosaic ? 0 : root.rows
                         Rectangle {
                             required property int index
                             // the Column stacks downwards and skips the hidden: the first lit
@@ -281,7 +281,7 @@ Item {
                             visible: lit >= 0
                             width: bar.width
                             height: root.block
-                            color: !Theme.hell ? Theme.mix(Theme.accent2, Theme.accent, (lit + 1) / root.rows) : lit === 0 && stack.count > root.rows * 0.65 ? Theme.hellAccent : Theme.hellBlood
+                            color: Theme.mix(Theme.accent2, Theme.accent, (lit + 1) / root.rows)
                         }
                     }
                 }

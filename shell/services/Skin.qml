@@ -23,16 +23,13 @@ Singleton {
     // Plugin Studio's check loads a draft in every approved look: "" (the real one) | "classic" | "relic" | "mephisto" | "serp" | "mosaic"
     property string force: ""
     readonly property string skinName: ["classic", "relic", "mephisto", "serp", "mosaic"].includes(force) ? force : (["relic", "mephisto", "serp", "mosaic"].includes(Config.settingsUi.skin) ? Config.settingsUi.skin : "classic")
-
-    // ---- which look ----
-    readonly property bool hell: Theme.hell
     // legacy flags kept for plugins written for the removed Golden Gate look
     readonly property bool mac: false
     readonly property bool mephisto: skinName === "mephisto"
     readonly property bool serp: skinName === "serp"
     readonly property bool mosaic: skinName === "mosaic"
     readonly property bool pixel: !mac && !serp && !mosaic
-    readonly property string name: hell ? "hell" : skinName
+    readonly property string name: skinName
     readonly property bool macWidgets: false
     // what the shared controls read (Theme.settingsSkinFor): hosts put it on plugin content
     // mephisto shares the classic pixel-control palette contract (`settingsSkin: "classic"`)
@@ -43,19 +40,19 @@ Singleton {
     readonly property bool glass: false
 
     // ---- colours (premade for the look in use; hell's own while the demon rules) ----
-    readonly property color accent: hell ? Theme.hellAccent : Theme.accent
-    readonly property color accentText: hell ? Theme.hellBody : Theme.selectText
-    readonly property color text: hell ? Theme.hellText : Theme.text
-    readonly property color textDim: hell ? Theme.hellTextDim : Theme.textDim
-    readonly property color textFaint: hell ? Qt.alpha(Theme.hellTextDim, 0.7) : Theme.mix(Theme.textDim, Theme.face, 0.35)
+    readonly property color accent: Theme.accent
+    readonly property color accentText: Theme.selectText
+    readonly property color text: Theme.text
+    readonly property color textDim: Theme.textDim
+    readonly property color textFaint: Theme.mix(Theme.textDim, Theme.face, 0.35)
     // a card's / popup's body
-    readonly property color surface: hell ? Theme.hellFace : Theme.face
+    readonly property color surface: Theme.face
     // a group inside a card (a row of settings, a tile)
-    readonly property color surfaceAlt: hell ? Theme.hellFaceAlt : Theme.faceAlt
+    readonly property color surfaceAlt: Theme.faceAlt
     // wells: fields, tracks, sunken boxes
-    readonly property color sunken: hell ? Theme.hellSunken : Theme.sunken
-    readonly property color separator: hell ? Theme.hellEdge : Theme.edge
-    readonly property color hover: hell ? Theme.mix(Theme.hellFace, Theme.hellAccent, 0.2) : Theme.mix(Theme.face, Theme.accent, 0.2)
+    readonly property color sunken: Theme.sunken
+    readonly property color separator: Theme.edge
+    readonly property color hover: Theme.mix(Theme.face, Theme.accent, 0.2)
     readonly property color danger: Theme.danger
     readonly property color ok: Theme.ok
     readonly property color warn: Theme.accent3
@@ -65,7 +62,7 @@ Singleton {
     }
     // ink of a bar widget on the bar of `screenName`
     function ink(screenName) {
-        return hell ? Theme.hellText : Theme.text;
+        return Theme.text;
     }
 
     // ---- type ----

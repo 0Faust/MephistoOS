@@ -28,7 +28,7 @@ Item {
     property real iconScale: 1              // bigger or smaller icons (Start → Fine-tune → Icons)
     readonly property bool hovered: mouse.containsMouse
     readonly property bool lit: ((hoverLights && mouse.containsMouse) || highlighted) && enabled
-    readonly property bool serpMenu: Theme.smooth && !Theme.hell && !root.t.hellBox
+    readonly property bool serpMenu: Theme.smooth && !root.t.hellBox
     readonly property bool plated: Theme.plates !== "" && !root.t.hellBox
     readonly property string keyText: MenuLook.keyText(keys)
     signal triggered

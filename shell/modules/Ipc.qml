@@ -341,7 +341,7 @@ IpcHandler {
             "shown": Angel.shown,
             "screen": Angel.screenName,
             "transition": Angel.transition,
-            "realm": Theme.realm + (DesktopWidgets.burning ? " → " + DesktopWidgets.burnTo : ""),
+            "realm": "heaven" + (DesktopWidgets.burning ? " → " + DesktopWidgets.burnTo : ""),
             "cursor": Cursors.active,
             "circle": Story.circle,
             "returns": Angel.returns + "/" + Angel.returnsNeeded + (Angel.portalOpen ? " (portal open)" : ""),

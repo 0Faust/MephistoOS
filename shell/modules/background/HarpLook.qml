@@ -434,7 +434,6 @@ Item {
 
     // the column bends round a circle, the harp is a box: a little further out, past its corners
     CircleFly {
-        hell: false
         menu: look.menu
         reach: look.reachX + Theme.u * 12
         at: look.menu.flyIndex >= 0 ? Qt.point(look.fx + look.strX(look.menu.flyIndex), look.fy + look.boardTop(look.strX(look.menu.flyIndex)) - look.bead / 2) : Qt.point(look.menu.cx, look.menu.cy)

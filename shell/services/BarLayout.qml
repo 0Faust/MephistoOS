@@ -166,7 +166,7 @@ Singleton {
     }
     readonly property int moreCount: foldedIds.length
     // Mosaic keeps one arrow: the folded widgets stand in the tray's panel (parts/Tray)
-    readonly property bool moreInTray: Theme.mosaic && !hell && !vertical && moreCount > 0 && all.includes("tray")
+    readonly property bool moreInTray: Theme.mosaic && !vertical && moreCount > 0 && all.includes("tray")
     readonly property var aiPlugins: Plugins.barWidgets.filter(p => isAiPlugin(p))
     readonly property bool aiGrouped: Config.bar.groupAi && aiPlugins.length > 0
     readonly property var hidden: (Config.bar.hidden || []).filter(id => valid(id))

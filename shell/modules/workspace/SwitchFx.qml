@@ -162,7 +162,7 @@ PanelWindow {
         property size resolution: Qt.size(width, height)
         property color accent: Theme.accent
         property real dir: win.dir
-        property real realm: Theme.hell ? 1 : 0
+        property real realm: 0
         fragmentShader: Qt.resolvedUrl("../../shaders/ws_transition.frag.qsb")
     }
 

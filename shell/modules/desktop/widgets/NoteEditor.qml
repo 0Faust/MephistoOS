@@ -59,7 +59,6 @@ PanelWindow {
         x: Math.max(ew.pad, Math.min(ew.at.x, ew.width - width - ew.pad))
         y: ew.at.y + height + ew.pad <= ew.height ? Math.max(ew.pad, ew.at.y) : Math.max(ew.pad, ew.height - height - ew.pad)
         color: (ew.note ? ew.note.paper : Theme.face)
-        hell: Theme.hell
         shadow: Config.appearance.shadows
         // a click on the sheet is not one outside
         MouseArea {
@@ -117,7 +116,6 @@ PanelWindow {
                 spacing: Theme.u * 2
                 PxButton {
                     compact: true
-                    hell: Theme.hell
                     text: I18n.t("+ пункт", "+ item")
                     icon: "check"
                     onClicked: {
@@ -131,7 +129,6 @@ PanelWindow {
                 }
                 PxButton {
                     compact: true
-                    hell: Theme.hell
                     visible: /^\s*(?:[-*]\s+)?\[[xX]\]/m.test(area.text)
                     text: I18n.t("Убрать отмеченные", "Clear the ticked")
                     icon: "trash"
@@ -142,7 +139,6 @@ PanelWindow {
                 }
                 PxButton {
                     compact: true
-                    hell: Theme.hell
                     text: I18n.t("Готово", "Done")
                     icon: "heart"
                     accent: true

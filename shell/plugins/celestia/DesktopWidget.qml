@@ -37,7 +37,6 @@ Item {
             visible: root.plugin ? root.plugin.get("deskLimits", true) : true
             width: parent.width
             compact: true
-            hell: Theme.hell
         }
         PxText {
             width: parent.width
@@ -47,7 +46,7 @@ Item {
             maximumLineCount: 3
             kind: Brain.spoken ? "body" : "tiny"
             font.family: Theme.fontBody
-            color: Theme.hell ? (Brain.spoken ? Theme.hellText : Theme.hellTextDim) : (Brain.spoken ? Skin.text : Skin.textDim)
+            color: (Brain.spoken ? Skin.text : Skin.textDim)
         }
     }
 }

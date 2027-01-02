@@ -10,18 +10,18 @@ Item {
     id: root
 
     property bool hell: false
-    readonly property string settingsSkin: hell ? "classic" : Theme.settingsSkinFor(root.parent)
+    readonly property string settingsSkin: Theme.settingsSkinFor(root.parent)
     // the P5 settings window: a flat paper plate with a black outline
     readonly property bool p5: settingsSkin === "p5"
-    readonly property bool relic: Theme.relic && !hell && !p5
-    readonly property bool mephisto: Theme.mephisto && !hell && !p5
+    readonly property bool relic: Theme.relic && !p5
+    readonly property bool mephisto: Theme.mephisto && !p5
     // Mosaic: a flat surface with soft corners and a hairline
-    readonly property bool mosaic: Theme.mosaic && !hell && !p5
+    readonly property bool mosaic: Theme.mosaic && !p5
     // Serpantinum: a small plate of glass
-    readonly property bool glass: Theme.serp && !hell && !p5
+    readonly property bool glass: Theme.serp && !p5
     readonly property bool soft: mosaic || glass
     property real corner: Math.min(Theme.radius, Math.round(Math.min(width, height) / (glass ? 2.8 : 4)))
-    property color color: hell ? Theme.hellFace : p5 ? Theme.p5Paper2 : Theme.face
+    property color color: p5 ? Theme.p5Paper2 : Theme.face
     property int bevel: Theme.u
     property bool sunken: false
     property bool outline: true
@@ -29,16 +29,16 @@ Item {
     property bool prominent: false
     // the theme's painted rim over the box's own colour (SkinPlate); a flat box or one of the P5
     // window's keeps its lines
-    readonly property bool plated: Theme.plates !== "" && !hell && !p5 && (!flat || relic) && outline && cornerStep === 0
+    readonly property bool plated: Theme.plates !== "" && !p5 && (!flat || relic) && outline && cornerStep === 0
     readonly property bool lit: prominent || !Qt.colorEqual(edgeColor, Theme.edge) && edgeColor.a > 0.5
     readonly property color relicFrame: prominent ? Theme.relicGold : Theme.relicBronze
-    property bool flat: !relic && (p5 || soft || (Theme.zine && !hell))
+    property bool flat: !relic && (p5 || soft || Theme.zine)
     property bool shadow: false
     property int shadowSize: Theme.u * 2
     property color shadowColor: Qt.alpha(Theme.shadow, Theme.shadowAlpha)
-    property color hiColor: hell ? Theme.hellHi : Theme.hi
-    property color loColor: hell ? Theme.hellLo : Theme.lo
-    property color edgeColor: hell ? Theme.hellEdge : p5 ? Theme.p5Black : Theme.edge
+    property color hiColor: Theme.hi
+    property color loColor: Theme.lo
+    property color edgeColor: p5 ? Theme.p5Black : Theme.edge
     readonly property int ob: outline ? bevel : 0
     // Crisp 1u obsidian outline + 1u gold/bronze rim (2u inset on buttons, 3u on large panels).
     property bool largeRelicFrame: !plated && width >= Theme.u * 60 && height >= Theme.u * 50

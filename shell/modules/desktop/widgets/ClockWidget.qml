@@ -30,9 +30,7 @@ Item {
     readonly property var wx: Forecast.now || ({})
     readonly property int wxCode: root.wx.code === undefined ? -1 : root.wx.code
     readonly property bool wxDay: root.wx.day !== false
-
-    readonly property bool hell: Theme.hell
-    readonly property var body: hell ? hellBody : heavenBody
+    readonly property var body: heavenBody
     readonly property int minContentW: Theme.u * (size === "l" ? 156 : size === "m" ? 136 : 76)
     implicitWidth: mosaicView.item ? mosaicView.item.implicitWidth : Math.max(minContentW, body.implicitWidth + (size === "s" ? 0 : Theme.u * 8))
     implicitHeight: mosaicView.item ? mosaicView.item.implicitHeight : body.implicitHeight
@@ -52,7 +50,7 @@ Item {
     // the Mosaic look draws the same numbers its own way
     Loader {
         id: mosaicView
-        active: Theme.mosaic && !Theme.hell
+        active: Theme.mosaic
         width: parent.width
         sourceComponent: MosaicClock {
             src: root
@@ -68,7 +66,7 @@ Item {
             implicitHeight: mainTime.implicitHeight
             // Crisp 1u pixel drop shadow in Classic (razor-sharp like the mockup, no fuzzy outline)
             PxText {
-                visible: !Theme.relic && !Theme.hell && Theme.dark
+                visible: !Theme.relic && Theme.dark
                 x: Theme.u
                 y: Theme.u
                 text: mainTime.text
@@ -82,14 +80,14 @@ Item {
                 font.family: Theme.fontTitle
                 font.pixelSize: root.timePx
                 color: Theme.relic ? Theme.relicInk : Theme.dark ? Theme.text : Theme.edge
-                style: Theme.relic && !Theme.relicDark ? Text.Normal : (!Theme.relic && !Theme.hell && Theme.dark) ? Text.Normal : Text.Outline
+                style: Theme.relic && !Theme.relicDark ? Text.Normal : (!Theme.relic && Theme.dark) ? Text.Normal : Text.Outline
                 styleColor: Theme.relic ? "#5a1420" : Qt.alpha(Theme.accent, 0.6)
             }
         }
     }
     Item {
         id: heavenBody
-        visible: !root.hell && !mosaicView.active
+        visible: !mosaicView.active
         implicitWidth: root.size === "s" ? sCol.implicitWidth : root.size === "l" ? lCol.implicitWidth : mRow.implicitWidth
         implicitHeight: root.size === "s" ? sCol.implicitHeight : root.size === "l" ? lCol.implicitHeight : mRow.implicitHeight
         anchors.horizontalCenter: parent.horizontalCenter
@@ -368,53 +366,5 @@ Item {
             return "—";
         const r = Math.round(t);
         return r === 0 ? "nulla°" : (r < 0 ? "−" : "") + Theme.roman(Math.abs(r)) + "°";
-    }
-    Column {
-        id: hellBody
-        visible: root.hell
-        anchors.horizontalCenter: parent.horizontalCenter
-        spacing: Theme.u * (root.size === "l" ? 3 : 1)
-        PxText {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: Theme.roman(clock.hours) + " : " + Theme.roman(clock.minutes) + (root.seconds ? " : " + Theme.roman(clock.seconds) : "")
-            font.family: Theme.fontHell
-            font.pixelSize: Theme.hellPx((root.size === "s" ? 1.4 : root.size === "l" ? 2.8 : 2) * Theme.fs)
-            color: Theme.hellText
-        }
-        Row {
-            visible: root.size !== "s"
-            anchors.horizontalCenter: parent.horizontalCenter
-            spacing: Theme.u * 3
-            PxIcon {
-                anchors.verticalCenter: parent.verticalCenter
-                name: "pentagram"
-                ink: Theme.hellRim
-                fill: Theme.hellFace
-            }
-            PxText {
-                readonly property bool witching: clock.hours === 3
-                // "d MMMM" keeps the month's genitive in Russian; the day becomes Roman
-                text: witching ? "hora diaboli" : root.locale.toString(clock.date, "dddd, d MMMM").replace(/\d+/, Theme.roman(clock.date.getDate()))
-                kind: "title"
-                font.family: Theme.hellCovers(text) ? Theme.fontHell : Theme.fontHellText
-                font.pixelSize: Theme.hellCovers(text) ? Theme.hellPx(Theme.fs) : Theme.hellTextPx(Theme.fs)
-                color: witching ? Theme.hellAccent : Theme.hellTextDim
-            }
-            PxIcon {
-                anchors.verticalCenter: parent.verticalCenter
-                name: "pentagram"
-                ink: Theme.hellRim
-                fill: Theme.hellFace
-            }
-        }
-        // the weather: the degrees in Roman, the words at L
-        PxText {
-            visible: root.weatherOn
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: root.hellDeg(root.wx.temp) + (root.size === "l" ? "  ·  " + Forecast.words(root.wx.code) + "  ·  ↑ " + root.hellDeg(root.wx.max) + "  ↓ " + root.hellDeg(root.wx.min) : "")
-            font.family: Theme.hellCovers(text) ? Theme.fontHell : Theme.fontHellText
-            font.pixelSize: Theme.hellCovers(text) ? Theme.hellPx(Theme.fs) : Theme.hellTextPx(Theme.fs)
-            color: Theme.hellTextDim
-        }
     }
 }

@@ -140,7 +140,7 @@ Item {
                 font.pixelSize: eye.px * 7
                 color: index % 3 ? "#b0141e" : "#e0303a"
                 opacity: 0.55 + 0.45 * ((Math.floor(root.t * 15) + index) % 3 === 0 ? 1 : 0.6)
-                text: ("УМРИ ").repeat(40)
+                text: "УМРИ ".repeat(40)
             }
         }
     }

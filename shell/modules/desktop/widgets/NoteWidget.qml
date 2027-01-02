@@ -33,10 +33,10 @@ Item {
     readonly property string uid: widget ? widget.uid : "note"
     readonly property string path: Config.dir + "/notes/" + uid.replace(/[^\w-]/g, "_") + ".md"
     readonly property color tint: [Theme.accent, Theme.accent2, Theme.accent3, Theme.accent4][Math.max(0, Math.min(3, st.tint || 0))]
-    readonly property color paper: Theme.hell ? Theme.mix(Theme.hellSunken, Theme.hellBlood, 0.18) : Theme.mix(Theme.face, tint, Theme.dark ? 0.22 : 0.35)
-    readonly property color ink: Theme.hell ? Theme.hellText : Theme.text
-    readonly property string noteFont: Theme.hell ? Theme.fontHellText : Theme.fontBody
-    readonly property int px: Theme.hell ? Theme.hellTextPx(Theme.fs) : Theme.sizeBody
+    readonly property color paper: Theme.mix(Theme.face, tint, Theme.dark ? 0.22 : 0.35)
+    readonly property color ink: Theme.text
+    readonly property string noteFont: Theme.fontBody
+    readonly property int px: Theme.sizeBody
     readonly property int maxLines: ({
             "s": 5,
             "m": 10,
@@ -130,10 +130,10 @@ Item {
         color: root.paper
         radius: DesktopWidgets.macLook ? DesktopWidgets.mpx(10) : Theme.radius
         border.width: DesktopWidgets.macLook || Theme.mosaic ? 0 : Math.max(1, Theme.u / 2)
-        border.color: Theme.hell ? Theme.hellEdge : Qt.alpha(Theme.edge, 0.35)
+        border.color: Qt.alpha(Theme.edge, 0.35)
         // Classic 16-bit Pixelorama brass push-pin in top-right corner
         Image {
-            visible: !DesktopWidgets.macLook && !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && Theme.dark
+            visible: !DesktopWidgets.macLook && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && Theme.dark
             width: 24
             height: 24
             source: visible ? Qt.resolvedUrl("../../../assets/classic/note_pin.png") : ""
@@ -149,12 +149,12 @@ Item {
         }
         // the folded corner
         Rectangle {
-            visible: !DesktopWidgets.macLook && !(Theme.mosaic && !Theme.hell)
+            visible: !DesktopWidgets.macLook && !Theme.mosaic
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             width: Theme.u * 5
             height: width
-            color: Theme.hell ? Theme.hellFaceAlt : Theme.mix(root.paper, Theme.edge, 0.2)
+            color: Theme.mix(root.paper, Theme.edge, 0.2)
         }
         // a click on the text opens the editor (in edit mode the press is the frame's: a drag)
         MouseArea {
@@ -182,13 +182,12 @@ Item {
                 PxBox {
                     id: box
                     visible: line.modelData.kind === "box"
-                    opacity: Theme.mosaic && !Theme.hell ? 0 : 1
+                    opacity: Theme.mosaic ? 0 : 1
                     y: Theme.u
-                    width: Theme.u * (Theme.mosaic && !Theme.hell ? 7 : 5)
+                    width: Theme.u * (Theme.mosaic ? 7 : 5)
                     height: width
                     sunken: true
-                    hell: Theme.hell
-                    color: Theme.hell ? Theme.hellSunken : Theme.sunken
+                    color: Theme.sunken
                     PxIcon {
                         visible: !!line.modelData.done
                         anchors.centerIn: parent
@@ -222,7 +221,7 @@ Item {
                     elide: Text.ElideRight
                     font.family: root.noteFont
                     font.pixelSize: line.modelData.kind === "head" ? Math.round(root.px * 1.15) : root.px
-                    font.bold: line.modelData.kind === "head" && !Theme.hell
+                    font.bold: line.modelData.kind === "head"
                     font.strikeout: line.modelData.kind === "box" && line.modelData.done
                     color: root.ink
                     opacity: line.modelData.kind === "box" && line.modelData.done ? 0.55 : 1

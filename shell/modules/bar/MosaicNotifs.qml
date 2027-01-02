@@ -107,7 +107,7 @@ Column {
                     bottomPadding: Theme.u * 6
                     spacing: Theme.u * 3
                     Image {
-                        visible: !Theme.hell && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && Theme.dark
+                        visible: !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && Theme.dark
                         anchors.horizontalCenter: parent.horizontalCenter
                         width: Theme.u * 24
                         height: Theme.u * 24

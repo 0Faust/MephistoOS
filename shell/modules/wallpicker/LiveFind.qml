@@ -16,7 +16,7 @@ Item {
     signal put(string id)               // it is among the owner's own under this id
 
     readonly property int u: Theme.u
-    readonly property bool serp: Theme.smooth && !Theme.hell
+    readonly property bool serp: Theme.smooth
     readonly property color line: Theme.relic ? Theme.relicGold : Theme.accent
     readonly property bool steam: LiveSources.source === "steam"
     readonly property bool youtube: LiveSources.source === "youtube"

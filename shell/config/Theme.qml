@@ -163,7 +163,7 @@ Singleton {
         // circle's: a new Theme.accent re-binds the whole shell, and following the circle made
         // the switch in the dark between circles freeze it for 170–440 ms (the circles' own
         // colours come through Theme.hell*)
-        const seed = Qt.color(root.hell ? HellLook.fallback.palette.accent : Config.appearance.customAccent || "#b3262e");
+        const seed = Qt.color(Config.appearance.customAccent || "#b3262e");
         if (!isDark) {
             // the paper and the ink stay; the wallpaper gives a calm spot colour (a grey one stays grey)
             const sat = seed.hslSaturation < 0.1 ? seed.hslSaturation : Math.min(seed.hslSaturation, 0.55);
@@ -188,7 +188,7 @@ Singleton {
             return col;
         };
         const a = ensureContrast(isDark ? mix(seed, Qt.color("#ffffff"), 0.25) : mix(seed, Qt.color("#161820"), 0.32), faceCol, 4.5);
-        const rawAccent2 = !root.hell && /^#[0-9a-f]{6}$/i.test(Config.appearance.customAccent2 || "")
+        const rawAccent2 = /^#[0-9a-f]{6}$/i.test(Config.appearance.customAccent2 || "")
             ? Qt.color(Config.appearance.customAccent2)
             : mix(a, ink, 0.35);
         const a2 = ensureContrast(rawAccent2, faceCol, 4.5);
