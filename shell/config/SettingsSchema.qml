@@ -453,6 +453,7 @@ JsonAdapter {
         // services/Awake: no idle screen, lock, screens off or sleep while…
         property bool awakeStream: true     // …stream mode is on
         property bool awakeFullscreen: true // …a window fills a whole screen (video, game)
+        property bool awakeApps: true       // …a program asks for it (org.freedesktop.ScreenSaver)
     }
 
     property JsonObject sidebar: JsonObject {

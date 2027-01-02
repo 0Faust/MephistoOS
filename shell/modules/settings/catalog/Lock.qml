@@ -250,6 +250,12 @@ CatPage {
             checked: Config.idle.awakeFullscreen
             onToggled: c => Config.idle.awakeFullscreen = c
         }
+        CatToggle {
+            label: I18n.t("Программы могут не гасить экран", "Programs may keep the screen on")
+            hint: Awake.reason === "app" ? I18n.t("сейчас просит: ", "asking now: ") + Awake.apps.map(a => a.app).join(", ") : I18n.t("видео в обычном окне, показ слайдов, звонок", "A video in an ordinary window, a slide show, a call")
+            checked: Config.idle.awakeApps
+            onToggled: c => Config.idle.awakeApps = c
+        }
     }
     CatGroup {
         name: "lock-details"
