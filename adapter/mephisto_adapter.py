@@ -792,7 +792,7 @@ class Adapter:
                 raise ValueError("column-focus-tab needs index")
             if tab < 0:
                 raise ValueError("column-focus-tab index must not be negative")
-            request["args"] = [str(tab)]
+            request["index"] = tab
         elif action == "workspace-set-layout":
             layout = str(message.get("layout", "")).strip()
             if layout not in ("scrolling", "dwindle", "master", "stacking", "toggle"):
@@ -814,7 +814,7 @@ class Adapter:
             display = str(message.get("display", "")).strip()
             if display not in ("normal", "tabbed"):
                 raise ValueError(f"unknown column display: {display}")
-            request["args"] = [display]
+            request["display"] = display
         elif action in ("window-modify-width-left", "window-modify-height-up", "window-modify-primary-extent", "window-modify-secondary-extent"):
             try:
                 delta = float(message.get("delta"))
@@ -833,32 +833,31 @@ class Adapter:
                 if not self._known_window(target):
                     raise ValueError(f"unknown window: {target}")
                 await self._request({"cmd": "action", "action": "window-focus", "window": target})
-            request["args"] = [str(round(frac, 4))]
+            request["fraction"] = round(frac, 4)
         elif action == "window-move-by":
             try:
                 dx = int(message.get("dx", 0))
                 dy = int(message.get("dy", 0))
             except (TypeError, ValueError):
                 raise ValueError("window-move-by needs integer dx and dy")
-            args = [str(dx), str(dy)]
+            request["dx"] = dx
+            request["dy"] = dy
             wid = str(message.get("window") or "")
             if wid:
                 if not self._known_window(wid):
                     raise ValueError(f"unknown window: {wid}")
-                args.extend(["--window", wid])
-            request["args"] = args
+                request["window"] = wid
         elif action == "workspace-move-to-output":
             dest = str(message.get("destination") or message.get("output") or "").strip()
             if not dest:
                 raise ValueError("workspace-move-to-output needs destination")
-            args = [dest]
+            request["destination"] = dest
             ws = message.get("workspace")
             if ws is not None and str(ws).strip():
                 if isinstance(ws, int) or (isinstance(ws, str) and ws.isdecimal()):
-                    args.extend(["--index", str(int(ws))])
+                    request["workspace"] = int(ws)
                 else:
-                    args.append(str(ws).strip())
-            request["args"] = args
+                    request["workspace"] = str(ws).strip()
         elif action == "submap":
             name = str(message.get("name") or message.get("submap") or "reset").strip() or "reset"
             request["submap"] = name

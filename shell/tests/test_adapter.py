@@ -300,10 +300,10 @@ class AdapterTests(unittest.TestCase):
         asyncio.run(run())
         self.assertIn({"cmd": "action", "action": "window-focus-warp", "window": "w1"}, sent)
         self.assertIn({"cmd": "action", "action": "window-move-to-workspace-silent", "workspace": 3}, sent)
-        self.assertIn({"cmd": "action", "action": "column-set-display", "args": ["tabbed"]}, sent)
+        self.assertIn({"cmd": "action", "action": "column-set-display", "display": "tabbed"}, sent)
         self.assertIn({"cmd": "action", "action": "scratchpad-window-cycle", "scratchpad": "term"}, sent)
-        self.assertIn({"cmd": "action", "action": "window-move-by", "args": ["10", "-20", "--window", "w1"]}, sent)
-        self.assertIn({"cmd": "action", "action": "workspace-move-to-output", "args": ["HDMI-A-1", "--index", "2"]}, sent)
+        self.assertIn({"cmd": "action", "action": "window-move-by", "dx": 10, "dy": -20, "window": "w1"}, sent)
+        self.assertIn({"cmd": "action", "action": "workspace-move-to-output", "destination": "HDMI-A-1", "workspace": 2}, sent)
         self.assertIn({"cmd": "color"}, sent)
         self.assertIn({"cmd": "tearing"}, sent)
         self.assertIn({"cmd": "effects"}, sent)
@@ -340,7 +340,7 @@ class PrimaryExtent(unittest.TestCase):
             message = {"action": "window-set-primary-extent", "window": "w1", "fraction": 0.5}
             asyncio.run(adapter._run_action(message))
             self.assertEqual([m["action"] for m in sent], ["window-focus", "window-set-primary-extent"])
-            self.assertEqual(sent[1]["args"], ["0.5"])
+            self.assertEqual(sent[1]["fraction"], 0.5)
             with self.assertRaises(ValueError):
                 asyncio.run(adapter._run_action({**message, "window": "gone"}))
 
