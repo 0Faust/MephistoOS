@@ -1754,26 +1754,8 @@ CatPage {
     }
     CatGroup {
         name: "umbriel-tools"
-        title: I18n.t("Скратчпады, стримы и игровой режим", "Scratchpads, Streams & Auto Gaming")
+        title: I18n.t("Скратчпады и стримы", "Scratchpads and streams")
         icon: "monitor"
-        CatCustom {
-            label: I18n.t("Автоматический игровой режим", "Automatic Gaming Mode")
-            hint: Shell.gaming
-                ? I18n.t("Сейчас активен: включены низкая задержка (Tearing), VRR и пауза лишних эффектов", "Currently active: low-latency tearing, fullscreen VRR, and paused overlays")
-                : I18n.t("Включается сам при запуске игр (Steam, Proton, Wine, нативные): активирует Tearing, VRR и снимает затемнение", "Turns on automatically when games launch (Steam, Proton, Wine, native): enables tearing, fullscreen VRR, and removes dimming")
-            CatBox {
-                Flow {
-                    width: parent.width
-                    spacing: Theme.u * 2
-                    PxButton {
-                        compact: true
-                        checked: Config.gaming.autoMode
-                        text: Config.gaming.autoMode ? I18n.t("Авто-режим: Вкл", "Auto Gaming: On") : I18n.t("Авто-режим: Выкл", "Auto Gaming: Off")
-                        onClicked: Config.gaming.autoMode = !Config.gaming.autoMode
-                    }
-                }
-            }
-        }
         CatCustom {
             label: I18n.t("Быстрые окна, вкладки и лупа", "Quick scratchpads, tabs & GPU zoom")
             hint: I18n.t("Mod+Alt+~ терминал · Mod+W вкладки · Mod+Alt+M размер окна · Mod+Ctrl+=/−/0 лупа", "Mod+Alt+~ terminal · Mod+W tabs · Mod+Alt+M resize mode · Mod+Ctrl+=/−/0 GPU zoom")

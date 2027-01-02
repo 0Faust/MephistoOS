@@ -4,7 +4,7 @@
 # limine-snapper-sync or grub-btrfs) are picked by game-setup.sh for this machine.
 steam
 # Proton: CachyOS's build with Steam's runtime; umu runs games outside Steam with protonfixes;
-# ProtonPlus fetches GE-Proton and the others (Settings → Maintenance → Games does GE itself too)
+# ProtonPlus fetches GE-Proton and the others (Settings → System & OS → Games does GE itself too)
 proton-cachyos-slr
 umu-launcher
 protonplus

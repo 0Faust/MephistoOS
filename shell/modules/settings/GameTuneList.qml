@@ -6,7 +6,7 @@ import qs.services
 import qs.widgets
 import qs.modules.gametune
 
-// Settings → Maintenance → Games: every installed Steam game, how it runs on Linux and whether
+// Settings → System & OS → Games: every installed Steam game, how it runs on Linux and whether
 // what we suggest is in; a row opens the game's note (modules/gametune/GameTuneCard) in place.
 // The default Proton for all games is chosen here too.
 Column {

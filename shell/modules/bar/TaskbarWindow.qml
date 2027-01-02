@@ -18,8 +18,10 @@ PanelWindow {
     readonly property bool vertical: BarLayout.vertical
 
     readonly property bool autoHide: Config.bar.autoHide
+    // over a game in front the pointer at the edge means nothing, the keys still open Start
+    readonly property bool deaf: autoHide && GameWatch.frontOn(modelData.name)
     // what keeps it up: the pointer on it, Start or one of its menus open on this screen
-    readonly property bool held: hover.hovered || Shell.startScreen === modelData.name || (PopupManager.active !== null && (!PopupManager.active.outputName || PopupManager.active.outputName === modelData.name)) || PopupManager.registered.some(p => p.visible && p.outputName === modelData.name)
+    readonly property bool held: hover.hovered && !(deaf && !up) || Shell.startScreen === modelData.name || (PopupManager.active !== null && (!PopupManager.active.outputName || PopupManager.active.outputName === modelData.name)) || PopupManager.registered.some(p => p.visible && p.outputName === modelData.name)
     property bool up: true
     onHeldChanged: {
         if (held) {
@@ -72,7 +74,7 @@ PanelWindow {
     // maximized windows stopped above it and the wallpaper showed there (#72)
     exclusionMode: Shell.dev || autoHide ? ExclusionMode.Ignore : ExclusionMode.Auto
     mask: Region {
-        item: hot
+        item: win.deaf && !win.up ? null : hot
     }
     // what takes the pointer: full bar when up, thin edge strip when tucked (commits Wayland
     // input region once on state flip instead of every animation frame!)

@@ -7,7 +7,7 @@ import qs.widgets
 
 // One game's note (services/GameTune): how it runs on Linux (ProtonDB), anti-cheat, the Proton
 // and launch options we suggest and why, the in-game tips; both can be changed before
-// "Apply", "Put back" undoes it. The pop-up note (GameNote) and Settings → Maintenance → Games
+// "Apply", "Put back" undoes it. The pop-up note (GameNote) and Settings → System & OS → Games
 // show the same card.
 Column {
     id: root
@@ -324,7 +324,7 @@ Column {
         wrapMode: Text.Wrap
         kind: "tiny"
         color: Theme.accent
-        text: root.g.pending ? I18n.t("Ждёт, пока закроешь Steam — тогда запишу сам.", "Waiting for Steam to close — then it goes in by itself.") : GameTune.instant === "on" ? I18n.t("«Применить» сработает со следующего запуска игры — Steam перезапускать не надо.", "\"Apply\" counts from the game's next start — no Steam restart.") : I18n.t("Steam открыт: «Применить» запишет, когда он закроется. Чтобы без этого — включи «Без перезапуска Steam» в Обслуживание → Игры.", "Steam is open: \"Apply\" writes it once Steam closes. To skip that, turn on \"No Steam restart\" in Maintenance → Games.")
+        text: root.g.pending ? I18n.t("Ждёт, пока закроешь Steam — тогда запишу сам.", "Waiting for Steam to close — then it goes in by itself.") : GameTune.instant === "on" ? I18n.t("«Применить» сработает со следующего запуска игры — Steam перезапускать не надо.", "\"Apply\" counts from the game's next start — no Steam restart.") : I18n.t("Steam открыт: «Применить» запишет, когда он закроется. Чтобы без этого — включи «Без перезапуска Steam» в «Система и ОС → Игры».", "Steam is open: \"Apply\" writes it once Steam closes. To skip that, turn on \"No Steam restart\" in System & OS → Games.")
     }
     Flow {
         width: parent.width

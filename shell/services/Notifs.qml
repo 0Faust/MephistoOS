@@ -7,6 +7,7 @@ import Quickshell.Io
 import Quickshell.Services.Notifications
 import qs.config
 import "Links.js" as Links
+import "GameRules.js" as GameRules
 
 // Notification daemon. `popups` drives on-screen cards, `history` feeds the calendar panel.
 Singleton {
@@ -311,6 +312,31 @@ Singleton {
         return entry && entry.icon ? StdIcon.safe(entry.icon) : "";
     }
 
+    // what came while a game was in front, told by one card once it is left (Settings → System)
+    property var missed: []
+    Connections {
+        target: GameWatch
+        function onActiveChanged() {
+            if (!GameWatch.active)
+                root.tellMissed();
+        }
+    }
+    function tellMissed() {
+        const apps = missed;
+        missed = [];
+        if (!apps.length || Config.gaming.missed === false || teller.running)
+            return;
+        teller.command = ["timeout", "35", "notify-send", "-a", "MephistoOS", "-i", "input-gaming", "-e", "--wait", "-t", "12000", "-A", "default=" + I18n.t("Показать", "Show"), "--", I18n.t("За время игры: ", "While you played: ") + GameRules.missedCount(apps.length, !I18n.english), GameRules.missedApps(apps).replace(/&/g, "&amp;").replace(/</g, "&lt;")];
+        teller.running = true;
+    }
+    Process {
+        id: teller
+        stdout: StdioCollector {
+            onStreamFinished: if (text.trim() === "default")
+                PopupManager.showPanel("calendar", Niri.focusedOutput) || PopupManager.showPanel("calendar", "")
+        }
+    }
+
     NotificationServer {
         id: server
         keepOnReload: true
@@ -356,7 +382,10 @@ Singleton {
             // a fullscreen game or film where the cards would stand: nothing over it, the bell
             // keeps it (the owner, 16.10; Windows' focus assist in games) — but a critical one
             const at = root.popupTarget;
-            const overGame = n.urgency !== NotificationUrgency.Critical && !!at && Shell.gameOrFullOn(at.name);
+            const calls = GameRules.isCall(n.hints, n.actions.map(a => a.identifier));
+            const overGame = n.urgency !== NotificationUrgency.Critical && !calls && !!at && GameWatch.gameOrFullOn(at.name);
+            if (GameWatch.front && overGame && !n.transient && !dnd && !toHalo && !root.isScreenshot(entry))
+                root.missed = root.missed.concat([entry.appName || I18n.t("Система", "System")]);
             if (!dnd && !toHalo && !overGame)
                 root.popups = root.popups.concat([n]).slice(-Config.notifications.maxPopups);
             n.closed.connect(() => root.dismissPopup(n));

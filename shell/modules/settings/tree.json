@@ -440,7 +440,6 @@
             "laptop/gpu-power",
             "battery/alerts",
             "battery/charge-limit",
-            "system/games-background",
             "lock/idle-aod"
           ]
         }
@@ -453,6 +452,18 @@
       "icon": "chip",
       "tint": "#5b6b80",
       "pages": [
+        {
+          "id": "games",
+          "ru": "Игры",
+          "en": "Games",
+          "icon": "gamepad",
+          "hintRu": "игровой режим, что считать игрой, подбор Proton",
+          "hintEn": "the game mode, what counts as a game, Proton tuning",
+          "blocks": [
+            "system/games-background",
+            "care/games"
+          ]
+        },
         {
           "id": "defaults",
           "ru": "Приложения и автозапуск",
@@ -543,7 +554,6 @@
             "vault/managers"
           ],
           "more": [
-            "care/games",
             "care/helper",
             "vault/launcher",
             "vault/safety"

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The game tuner: for each Steam game, which Proton and which launch options work best, and
-why (services/GameTune, the note that pops up for a new game, Settings → Maintenance → Games).
+why (services/GameTune, the note that pops up for a new game, Settings → System & OS → Games).
 
 usage: game-tune.py list                 JSON: Steam, its Proton builds, every installed game
                                          with what it runs now and what we suggest

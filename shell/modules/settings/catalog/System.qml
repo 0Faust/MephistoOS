@@ -381,7 +381,25 @@ CatPage {
         name: "games-background"
         title: I18n.t("Во время игры", "While a game runs")
         icon: "gamepad"
-        present: Niri.nativeMinimize || ScreenTune.nvidia
+        CatToggle {
+            label: I18n.t("Игровой режим автоматически", "The game mode by itself")
+            hint: Shell.gaming ? I18n.t("Сейчас включён.", "On now.") : I18n.t("Пока игра перед тобой: больше мощности, без анимаций и размытия. Через 10 секунд после выхода из неё всё как обычно.", "While a game is in front: more power, no animations or blur. Leave it, and in 10 seconds all is as usual.")
+            checked: Config.gaming.autoMode
+            onToggled: c => Config.gaming.autoMode = c
+        }
+        CatToggle {
+            present: Power.hasBattery
+            label: I18n.t("От батареи мягче", "Gentler on battery")
+            hint: I18n.t("Без зарядки игровой режим не поднимает мощность процессора и видеокарты.", "Without the charger the game mode doesn't raise the power of the processor and the video card.")
+            checked: Config.gaming.batteryGentle !== false
+            onToggled: c => Config.gaming.batteryGentle = c
+        }
+        CatToggle {
+            label: I18n.t("Что пришло за время игры", "What came while you played")
+            hint: I18n.t("Уведомления поверх игры не выходят, после неё одна карточка скажет, сколько их. Срочные и звонки видны сразу.", "Notifications stay off the game, one card after it tells how many came. Urgent ones and calls show at once.")
+            checked: Config.gaming.missed !== false
+            onToggled: c => Config.gaming.missed = c
+        }
         CatToggle {
             present: Niri.nativeMinimize
             label: I18n.t("Разрыв кадра", "Tearing")
@@ -408,6 +426,45 @@ CatPage {
             hint: I18n.t("В игре scx_loader переключает планировщик в игровой режим и возвращает прежний после неё. Со следующей игры.", "While a game runs, scx_loader switches the scheduler to gaming mode and restores the previous one after. Next game on.")
             checked: Config.gaming.scx !== false
             onToggled: c => Config.gaming.scx = c
+        }
+        CatCustom {
+            id: gameApps
+            // the open windows and everything already decided
+            readonly property var ids: [...new Set((Niri.windows || []).map(w => String(w.app_id || "").toLowerCase()).filter(a => a && a !== "org.quickshell").concat(Object.keys(Config.gaming.apps || {})))].sort()
+            present: ids.length > 0
+            label: I18n.t("Что считать игрой", "What counts as a game")
+            hint: I18n.t("Открытые сейчас программы и те, для которых выбор уже сделан.", "The programs open now and those you have already decided on.")
+            CatBox {
+                Column {
+                    width: parent.width
+                    spacing: Theme.u * 2
+                    Repeater {
+                        model: gameApps.ids
+                        Row {
+                            id: appRow
+                            required property string modelData
+                            readonly property string choice: GameWatch.choiceOf(modelData)
+                            spacing: Theme.u * 2
+                            PxText {
+                                width: Theme.u * 90
+                                anchors.verticalCenter: parent.verticalCenter
+                                elide: Text.ElideRight
+                                text: appRow.modelData
+                            }
+                            Repeater {
+                                model: [["", I18n.t("Само", "Auto")], ["game", I18n.t("Игра", "Game")], ["not", I18n.t("Не игра", "Not a game")]]
+                                PxButton {
+                                    required property var modelData
+                                    compact: true
+                                    checked: appRow.choice === modelData[0]
+                                    text: modelData[1]
+                                    onClicked: GameWatch.choose(appRow.modelData, modelData[0])
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
     CatGroup {

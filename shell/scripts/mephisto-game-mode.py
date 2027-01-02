@@ -57,20 +57,6 @@ GPU_CLOCKS = (
 )
 SCX_MODES = ("auto", "gaming", "powersave", "lowlatency", "server")
 FOCUS_BOOST = 3
-GAME_APPS = re.compile(
-    r"^(cs2|dota2|hl2_linux|tf_linux64|portal2_linux|left4dead2|minecraft|osu!?|terraria|celeste|hollow_knight|"
-    r"deadcells|hades2?|stardew|factorio|valheim|retroarch|rpcs3|pcsx2|dolphin-emu|yuzu|ryujinx|cemu|ppsspp|"
-    r"citra|melonds|duckstation|xonotic|supertuxkart|0ad|warthunder|cyberpunk2077|eldenring|witcher3|balatro|"
-    r"slaythespire|isaac|binding-of-isaac|rimworld|projectzomboid|dontstarve|subnautica|rust|apex|overwatch|"
-    r"valorant|league)$",
-    re.I,
-)
-NON_GAMES = re.compile(
-    r"^(steam|lutris|heroic|bottles|quickshell|mephistoos|firefox|chromium|google-chrome|helium|zen|"
-    r"brave|vivaldi|obsidian|code|codium|antigravity|discord|vesktop|telegram|obs|com\.obsproject|mpv|vlc|"
-    r"pixelorama|blender|gimp|krita|foot|kitty|alacritty|wezterm|ghostty|nautilus|dolphin|thunar)$",
-    re.I,
-)
 
 
 def read_settings() -> dict:
@@ -133,12 +119,33 @@ def windows() -> list:
     return data if isinstance(data, list) else []
 
 
-def is_game_app(app_id: str) -> bool:
-    app_id = str(app_id or "").lower()
-    if not app_id or NON_GAMES.match(app_id):
-        return False
-    return bool(app_id.startswith("steam_app_") or app_id in ("gamescope", "cs2") or app_id.endswith(".exe")
-                or GAME_APPS.match(app_id))
+def read_game() -> dict:
+    """what services/GameWatch wrote: {"front", "battery", "apps"}; no file = no game, an older
+    version's empty one = a game in front"""
+    try:
+        text = GAME_FLAG.read_text(encoding="utf-8")
+    except OSError:
+        return {"front": False, "battery": False, "apps": []}
+    try:
+        data = json.loads(text)
+    except ValueError:
+        data = None
+    if not isinstance(data, dict):
+        return {"front": True, "battery": False, "apps": []}
+    apps = data.get("apps")
+    return {"front": data.get("front") is True, "battery": data.get("battery") is True,
+            "apps": [a for a in apps if isinstance(a, str) and a] if isinstance(apps, list) else []}
+
+
+def plan(game: dict, esports: bool, cfg: dict) -> dict:
+    """what is on: the boost only while the game is in front (or the esports profile is chosen),
+    the pointer's lock while its window is open; on battery no extra power (gaming.batteryGentle)"""
+    boost = esports or game["front"]
+    power = esports or (boost and not (game["battery"] and cfg.get("batteryGentle", True) is not False))
+    return {"boost": boost, "power": power,
+            "gpu": power and cfg.get("gpuClocks", True) is not False,
+            "scx": boost and cfg.get("scx", True) is not False,
+            "pointer": bool(game["apps"]) and cfg.get("pointerLock", True) is not False}
 
 
 def toml_value(value) -> str:
@@ -255,8 +262,8 @@ def restore_pointer_lock(entry: dict) -> bool:
     return config_unset("window_rule")
 
 
-def sync_pointer_lock(want: bool, wins: list, boost: dict) -> None:
-    ids = sorted({str(w.get("app_id")) for w in wins if is_game_app(w.get("app_id"))})
+def sync_pointer_lock(want: bool, apps: list, boost: dict) -> None:
+    ids = sorted(set(apps))
     entry = boost.get("pointer")
     if not want or not ids:
         if entry is not None and restore_pointer_lock(entry):
@@ -390,6 +397,26 @@ def boost_pids(win: dict | None) -> tuple[int, ...]:
         real = x11_pid(win)
         return (real,) if real else ()
     return (pid,)
+
+
+# who started a process, by what the launcher leaves in its environment
+ORIGINS = (("heroic", (b"HEROIC_APP_NAME",)), ("lutris", (b"LUTRIS_GAME_UUID",)), ("faugus", (b"UMU_ID", b"FAUGUS_LOG")),
+           ("steam", (b"SteamAppId", b"SteamGameId", b"STEAM_COMPAT_APP_ID")))
+
+
+def origin_of(environ: bytes) -> str:
+    env = dict(e.split(b"=", 1) for e in environ.split(b"\0") if b"=" in e)
+    return next((name for name, keys in ORIGINS if any(env.get(k, b"") not in (b"", b"0") for k in keys)), "")
+
+
+def print_origin(win_json: str) -> int:
+    """--origin: for services/GameWatch, once for each new window"""
+    try:
+        win = json.loads(win_json)
+    except ValueError:
+        return 1
+    print(next((o for o in (origin_of(_environ(p)) for p in boost_pids(win)) if o), ""))
+    return 0
 
 
 def process_tree(root: int) -> list[int]:
@@ -597,6 +624,8 @@ def main() -> int:
     if len(sys.argv) > 1 and sys.argv[1] == "--focus-watch":
         focus_watch()
         return 0
+    if len(sys.argv) > 2 and sys.argv[1] == "--origin":
+        return print_origin(sys.argv[2])
 
     STATE_DIR.mkdir(parents=True, exist_ok=True)
     lock_fd = open(STATE_DIR / "apply.lock", "w", encoding="utf-8")
@@ -619,15 +648,16 @@ def _apply_locked() -> int:
     want_blur = appearance.get("blur", True) is not False
     is_eco = ECO_FLAG.exists()
     is_esports = ESPORTS_FLAG.exists()
-    is_game = GAME_FLAG.exists()
-    is_gaming = is_esports or is_game
+    game = read_game()
+    want = plan(game, is_esports, gaming_cfg)
+    is_gaming = want["boost"]
 
     anim_enabled = not (is_gaming or is_eco or motion_off)
     blur_enabled = False if (is_gaming or is_eco) else want_blur
 
     write_state(is_gaming)
 
-    if is_gaming:
+    if want["power"]:
         if not PREV_PROFILE.exists():
             try:
                 cur = subprocess.check_output(["powerprofilesctl", "get"], text=True, stderr=subprocess.DEVNULL).strip()
@@ -647,11 +677,11 @@ def _apply_locked() -> int:
             pass
 
     boost = read_boost()
-    wins = windows() if (is_gaming or boost) else []
-    sync_gpu_clocks(is_gaming and gaming_cfg.get("gpuClocks", True) is not False, boost)
-    sync_scx(is_gaming and gaming_cfg.get("scx", True) is not False, boost)
-    sync_pointer_lock(is_gaming and gaming_cfg.get("pointerLock", True) is not False, wins, boost)
-    sync_stretch(is_gaming, wins, boost)
+    wins = windows() if (is_gaming or game["apps"] or boost) else []
+    sync_gpu_clocks(want["gpu"], boost)
+    sync_scx(want["scx"], boost)
+    sync_pointer_lock(want["pointer"], game["apps"], boost)
+    sync_stretch(is_esports or bool(game["apps"]), wins, boost)
     write_boost(boost)
 
     if not TARGET_TOML.exists():

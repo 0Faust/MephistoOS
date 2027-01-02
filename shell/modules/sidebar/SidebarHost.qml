@@ -27,7 +27,7 @@ Scope {
             PanelWindow {
                 id: tab
                 screen: scope.modelData
-                visible: !Shell.locked
+                visible: !Shell.locked && !GameWatch.frontOn(scope.modelData.name)
                 readonly property int longSide: Theme.relic && scope.vertical ? 132 : Theme.u * 36
                 readonly property int shortSide: Theme.relic && scope.vertical ? 26 : Theme.u * 11
                 implicitWidth: scope.vertical ? shortSide : longSide

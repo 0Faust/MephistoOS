@@ -142,11 +142,11 @@ class WindowInFront(unittest.TestCase):
         self.assertIn("is_fullscreen", self.body("services/Shell.qml", "fullscreenOn"))
 
     def test_a_game_in_front_counts_without_full_screen(self):
-        self.assertIn("fullscreenOn(name) || _isGameWindow(frontWindow(name))",
-                      self.body("services/Shell.qml", "gameOrFullOn"))
+        self.assertIn("Shell.fullscreenOn(name) || frontOn(name)",
+                      self.body("services/GameWatch.qml", "gameOrFullOn"))
         for rel in ("modules/halo/HaloWindow.qml", "services/Halo.qml", "modules/serp/SerpDock.qml", "services/Notifs.qml"):
             src = self.text(rel)
-            self.assertIn("Shell.gameOrFullOn(", src, rel)
+            self.assertIn("GameWatch.gameOrFullOn(", src, rel)
             self.assertNotIn("Shell.fullscreenOn(", src, rel)
 
 

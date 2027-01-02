@@ -167,6 +167,7 @@ Singleton {
             "is_floating": !!w.floating,
             "is_minimized": !!w.minimized,
             "is_fullscreen": !!w.fullscreen,
+            "is_maximized": !!(w.maximized || w.maximized_to_edges),
             "is_tabbed": !!w.tabbed,
             "is_urgent": !!w.urgent,
             "is_on_top": !!w.pinned,

@@ -8,7 +8,7 @@ import qs.config
 
 // The game tuner (scripts/game-tune.py): for each Steam game the Proton and launch options
 // that work best and why — ProtonDB's reports, MephistoOS's own profiles, anti-cheat. A game that
-// finishes installing gets its note (modules/gametune/GameNote); Settings → Maintenance → Games
+// finishes installing gets its note (modules/gametune/GameNote); Settings → System & OS → Games
 // lists them all. Steam rewrites its config on exit, so what is applied while it runs waits
 // and goes in once it is closed.
 Singleton {

@@ -3,7 +3,7 @@
 # what makes them faster (gamemode, MangoHud, gamescope, sched-ext, a big shader cache; the
 # boost itself is scripts/mephisto-game-mode.py, there for everyone; OBS's game capture when OBS
 # comes from the repositories) and what keeps the system whole (a snapshot before every pacman transaction, bootable from the boot menu on btrfs).
-# The installer's step (installer/steps/12-gaming.sh) and Settings → Maintenance → Games run it.
+# The installer's step (installer/steps/12-gaming.sh) and Settings → System & OS → Games run it.
 #
 #   game-setup.sh            install and set up (asks sudo itself)
 #   game-setup.sh --plan     print what it would do, one line a thing (no root, changes nothing)

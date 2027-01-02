@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""«Доктор игр» for MephistoOS (Settings → Maintenance → Games, services/Care): what games need,
+"""«Доктор игр» for MephistoOS (Settings → System & OS → Games, services/Care): what games need,
 looked over in one go, and the three fixes that help most when a game stops starting.
 
   game-doctor.py scan                 JSON {checks, games, protons, edition, missing}

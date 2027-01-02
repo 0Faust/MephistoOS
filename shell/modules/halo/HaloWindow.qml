@@ -39,7 +39,7 @@ PanelWindow {
     function px(n) {
         return Math.round(n * Halo.scale) * u;
     }
-    readonly property bool full: Shell.gameOrFullOn(modelData.name)
+    readonly property bool full: GameWatch.gameOrFullOn(modelData.name)
     // over a full-screen window only the timer's end
     // over a full-screen game or film: nothing (Settings → Halo), or only a timer's end
     // (the stream's chat goes over it too while on air: that is what the viewers watch)

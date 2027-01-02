@@ -8,7 +8,7 @@ import "../../widgets/Place.js" as Place
 
 // The note a new Steam game gets (services/GameTune.note): pinned in the corner the notifications
 // use, on their screen; it takes the keyboard only when clicked. Closing it is "not now":
-// Settings → Maintenance → Games still has it.
+// Settings → System & OS → Games still has it.
 PanelWindow {
     id: win
 
