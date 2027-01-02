@@ -9,7 +9,7 @@ var names = {
     "wifiOff": "wifi-off", "wifi1": "wifi-zero", "wifi2": "wifi-low", "ethernet": "ethernet-port", "bolt": "zap",
     "drop": "palette", "note": "file-text", "allDesks": "layers", "strip": "panel-left", "taskbar": "panel-left",
     "calc": "calculator", "gauge": "gauge", "eye": "eye", "crop": "scan", "bot": "bot", "botHorns": "bot",
-    "hdd": "hard-drive", "cloud": "cloud", "cloudSun": "sun-dim", "fingerprint": "lock-keyhole", "laptop": "monitor",
+    "hdd": "hard-drive", "cloud": "cloud", "fingerprint": "lock-keyhole", "laptop": "monitor",
     "heartBroken": "heart", "heartHorns": "heart", "heartSmall": "heart", "sparkleStar": "sparkles", "chat": "bell",
     "share": "external-link", "caps": "type", "touchpad": "mouse", "battery": "battery", "ampoule": "pill", "url": "globe", "screen": "monitor", "clipboard": "clipboard-paste",
     "coffeeSteam": "coffee", "coffeeCold": "coffee", "broadcast": "signal", "spider": "bot", "volume": "volume-2", "video": "camera", "coal": "zap", "sliders": "sliders-horizontal"
@@ -20,6 +20,7 @@ var own = {
     "phone": '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>',
     "micMute": '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/><path d="M3 3l18 18"/>',
     "warn": '<path d="M12 3 2 20h20Z"/><path d="M12 10v4"/><path d="M12 17h.01"/>',
+    "cloudSun": '<path d="M12 2v2M4.93 4.93l1.41 1.41M20 12h2M19.07 4.93l-1.41 1.41M15.95 12.65a4 4 0 0 0-5.93-4.13M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6z"/>',
     "rain": '<path d="M6 14a4.5 4.5 0 0 1 .6-8.9 6 6 0 0 1 11.3 1.7A3.7 3.7 0 0 1 18 14"/><path d="M8 17v3"/><path d="M12 18v3"/><path d="M16 17v3"/>',
     "snow": '<path d="M6 14a4.5 4.5 0 0 1 .6-8.9 6 6 0 0 1 11.3 1.7A3.7 3.7 0 0 1 18 14"/><path d="M8 18h.01"/><path d="M12 20h.01"/><path d="M16 18h.01"/>',
     "storm": '<path d="M6 14a4.5 4.5 0 0 1 .6-8.9 6 6 0 0 1 11.3 1.7A3.7 3.7 0 0 1 18 14"/><path d="m13 12-3 5h4l-3 5"/>',

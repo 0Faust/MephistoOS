@@ -96,6 +96,66 @@ class Tiles(unittest.TestCase):
         self.assertEqual(self.pack([[4, 2]], 3)["at"], [[0, 0]])
 
 
+@unittest.skipUnless(shutil.which("node"), "node is not installed")
+class StartGroups(unittest.TestCase):
+    """Start's groups of tiles: [{name, ids}] as saved, with the tiles that are away kept in place"""
+    SAVED = [{"name": "~now", "ids": ["~clock", "~music", "~event"]}, {"name": "Игры", "ids": ["steam"]}, {"name": "~apps", "ids": ["a", "b", "c"]}]
+
+    def js(self, call):
+        src = re.sub(r"^\.pragma.*$", "", (SHELL / "config/Mosaic.js").read_text(), flags=re.M)
+        out = subprocess.run(["node", "-e", src + f"\nconst S={json.dumps(self.SAVED)};console.log(JSON.stringify({call}));"], capture_output=True, text=True, check=True).stdout
+        return json.loads(out)
+
+    def short(self, groups):
+        return [g["name"] + ":" + ",".join(g["ids"]) for g in groups]
+
+    def test_first_time(self):
+        self.assertEqual(self.short(self.js('grouped([], ["~clock","a","~music","b"])')), ["~now:~clock,~music", "~apps:a,b"])
+
+    def test_new_tiles_join_their_kind_and_the_away_stay(self):
+        got = self.js('grouped(S, ["~clock","~event","~agents","steam","a","b","c","d"])')
+        self.assertEqual(self.short(got), ["~now:~clock,~music,~event,~agents", "Игры:steam", "~apps:a,b,c,d"])
+        seen = self.js('present(grouped(S, ["~clock","~event","a"]), ["~clock","~event","a"])')
+        self.assertEqual(self.short(seen), ["~now:~clock,~event", "~apps:a"])
+        self.assertEqual([g["at"] for g in seen], [0, 2])
+
+    def test_renamed_groups_still_take_new_tiles(self):
+        got = self.js('grouped([{name:"Моё",ids:["~clock"]},{name:"Всё",ids:["a"]}], ["~clock","a","~music","b"])')
+        self.assertEqual(self.short(got), ["Моё:~clock,~music", "Всё:a,b"])
+        self.assertEqual(self.short(self.js('grouped([{name:"x",ids:["a","a"]}, null, {name:"y",ids:["a","~b"]}], ["a","~b"])')), ["x:a", "y:~b"])
+
+    def test_move(self):
+        self.assertEqual(self.short(self.js('moved(S, "c", 2, "a")')), ["~now:~clock,~music,~event", "Игры:steam", "~apps:c,a,b"])
+        self.assertEqual(self.short(self.js('moved(S, "a", 1, "")')), ["~now:~clock,~music,~event", "Игры:steam,a", "~apps:b,c"])
+        # the last tile leaves: the group is gone
+        self.assertEqual(self.short(self.js('moved(S, "steam", 2, "b")')), ["~now:~clock,~music,~event", "~apps:a,steam,b,c"])
+        # below all: a new group
+        self.assertEqual(self.short(self.js('moved(S, "b", -1, "", "Новая")')), ["~now:~clock,~music,~event", "Игры:steam", "~apps:a,c", "Новая:b"])
+        self.assertEqual(self.js("S"), self.SAVED)
+
+    def test_keys(self):
+        ids = '["~clock","~event","steam","a","b","c"]'
+        step = lambda i, d: self.short(self.js(f'stepped(S, {ids}, "{i}", "{d}", "Новая")'))
+        self.assertEqual(step("b", "left")[2], "~apps:b,a,c")
+        self.assertEqual(step("b", "right")[2], "~apps:a,c,b")
+        self.assertEqual(step("~event", "left")[0], "~now:~event,~clock,~music")     # over the one that is away
+        self.assertEqual(step("a", "left"), ["~now:~clock,~music,~event", "Игры:steam,a", "~apps:b,c"])
+        self.assertEqual(step("~event", "right"), ["~now:~clock,~music", "Игры:~event,steam", "~apps:a,b,c"])
+        self.assertEqual(step("a", "up")[1], "Игры:steam,a")
+        self.assertEqual(step("b", "down"), ["~now:~clock,~music,~event", "Игры:steam", "~apps:a,c", "Новая:b"])
+        self.assertEqual(step("~clock", "left"), self.short(self.SAVED))
+        self.assertEqual(self.short(self.js('stepped([{name:"x",ids:["a"]}], ["a"], "a", "down", "N")')), ["x:a"])
+
+    def test_laid(self):
+        got = self.js('laid(present(S, ["~clock","a","b"]), id => id[0]=="~" ? [4,2] : [1,1], {cols:8,cell:10,gap:2,head:20,space:6})')
+        self.assertEqual([(h["y"], h["bottom"], h["at"]) for h in got["heads"]], [(0, 48, 0), (48, 84, 2)])
+        self.assertEqual(got["at"]["~clock"], {"x": 0, "y": 20, "w": 46, "h": 22, "n": 0, "g": 0})
+        self.assertEqual(got["at"]["b"], {"x": 12, "y": 68, "w": 10, "h": 10, "n": 2, "g": 1})
+        self.assertEqual(got["end"], 84)
+        self.assertEqual(self.js('laid([], id => [1,1], {cols:8,cell:10,gap:2,head:20,space:6})'), {"heads": [], "at": {}, "end": 0})
+
+
+
 class Names(unittest.TestCase):
     def test_no_list_forgets_a_skin(self):
         """Every line that names both the first and the last of the older skins names Mosaic too."""

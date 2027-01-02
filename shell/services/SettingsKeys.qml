@@ -49,6 +49,8 @@ Singleton {
             "bar.hidden": ["Раскладка панели", "Bar layout"],
             "bar.startPinned": ["Закреплённое в «Пуске»", "Pinned in Start"],
             "bar.startTiles": ["Размеры плиток «Пуска»", "Start tile sizes"],
+            "bar.startGroups": ["Группы плиток «Пуска»", "Start tile groups"],
+            "bar.startPhotos": ["Папка фотографий «Пуска»", "Start photo folder"],
             "bar.startButtons": ["Кнопки «Пуска»", "Start buttons"],
             "workspaces.names": ["Имена столов", "Workspace names"],
             "workspaces.switchFx": ["Анимация переключения", "Switch animation"],

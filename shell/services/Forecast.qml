@@ -17,7 +17,7 @@ Singleton {
 
     // where: {name, lat, lon, from: "ip" | city typed}
     property var place: null
-    // now: {temp, feels, code, wind, day, max, min, at}
+    // now: {temp, feels, code, wind, day, max, min, next, at}
     property var now: null
     property string error: ""
     property bool busy: false
@@ -136,7 +136,7 @@ Singleton {
     }
     function fetchWeather() {
         const p = place;
-        get("https://api.open-meteo.com/v1/forecast?latitude=" + p.lat + "&longitude=" + p.lon + "&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day&daily=temperature_2m_max,temperature_2m_min&wind_speed_unit=ms&timezone=auto&forecast_days=1", (b, s) => {
+        get("https://api.open-meteo.com/v1/forecast?latitude=" + p.lat + "&longitude=" + p.lon + "&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min&wind_speed_unit=ms&timezone=auto&forecast_days=6", (b, s) => {
             busy = false;
             const c = b && b.current;
             if (!c)
@@ -149,6 +149,12 @@ Singleton {
                 "day": c.is_day !== 0,
                 "max": b.daily && b.daily.temperature_2m_max ? b.daily.temperature_2m_max[0] : null,
                 "min": b.daily && b.daily.temperature_2m_min ? b.daily.temperature_2m_min[0] : null,
+                // the days after today: {at: "2027-01-03", code, max}
+                "next": b.daily && b.daily.time ? b.daily.time.slice(1).map((t, i) => ({
+                            "at": t,
+                            "code": (b.daily.weather_code || [])[i + 1],
+                            "max": (b.daily.temperature_2m_max || [])[i + 1]
+                        })) : [],
                 "at": Date.now()
             };
             error = "";

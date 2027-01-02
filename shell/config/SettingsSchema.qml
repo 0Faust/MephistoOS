@@ -59,7 +59,9 @@ JsonAdapter {
         property string startStyle: "classic" // classic (Win98 list) | win11 (centred, pinned grid) | tiles (Windows 10: all apps + live tiles) | fullscreen (iPhone-like app grid) | xmb (PSP) | spotlight (a search pill)
         property var startPinned: []        // desktop entry ids pinned in Start
         property var desktop10Tiles: ({})   // sizes and order of tiles in the Desktop 10 Start
-        property var startTiles: ({})       // Win10's tiles Start: by a tile's key (app id, ~music, ~weather) "small" | "wide" | "off" (taken off); "~own": the pins are yours (no top-up)
+        property var startTiles: ({})       // Win10's tiles Start: by a tile's key (app id, ~music, ~weather) "small" | "medium" | "wide" | "large" | "off" (taken off); "~own": the pins are yours (no top-up)
+        property var startGroups: []        // Mosaic's Start: its groups of tiles, [{name, ids}] (services/StartTiles); "~now", "~apps": the two it starts with
+        property string startPhotos: ""     // the folder its photo tile shows
         // the buttons along Start's bottom, in order (services/StartItems.buttons; unknown ids are skipped):
         // downloads | lock | sleep | power | reboot | logout | settings | home | terminal | updates | idle
         property var startButtons: ["updates", "lock", "sleep", "power"]

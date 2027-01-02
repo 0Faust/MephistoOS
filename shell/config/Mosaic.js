@@ -118,3 +118,70 @@ function pack(sizes, cols) {
     });
     return { at: at, rows: rows };
 }
+
+// ---- Start's groups: [{name, ids}] as saved. «~now» and «~apps» are the two it starts with; a
+// tile that is away (no music, an app taken off) keeps its place for when it is back ----
+
+// every tile of `ids` in exactly one group: the new live ones («~…») join the first, apps the last
+function grouped(saved, ids) {
+    const seen = new Set();
+    let out = (Array.isArray(saved) ? saved : []).filter(g => g && Array.isArray(g.ids)).map(g => ({
+                name: String(g.name || ""),
+                ids: g.ids.filter(id => !seen.has(id) && seen.add(id))
+            })).filter(g => g.ids.length);
+    if (!out.length)
+        out = [{ name: "~now", ids: [] }, { name: "~apps", ids: [] }];
+    for (const id of ids)
+        if (!seen.has(id)) {
+            seen.add(id);
+            const live = id[0] === "~";
+            (out.find(g => g.name === (live ? "~now" : "~apps")) || out[live ? 0 : out.length - 1]).ids.push(id);
+        }
+    return out.filter(g => g.ids.length);
+}
+// what is seen of them now; `at`: the group's place among all
+function present(groups, ids) {
+    return groups.map((g, i) => ({ name: g.name, at: i, ids: g.ids.filter(id => ids.includes(id)) })).filter(g => g.ids.length);
+}
+// a tile into group `to` before the tile `before` ("": last); to < 0: into a new group at the end
+function moved(groups, id, to, before, name) {
+    const out = groups.map(g => ({ name: g.name, ids: g.ids.filter(x => x !== id) }));
+    if (to < 0 || to >= out.length)
+        out.push({ name: name || "", ids: [id] });
+    else {
+        const i = before ? out[to].ids.indexOf(before) : -1;
+        out[to].ids.splice(i < 0 ? out[to].ids.length : i, 0, id);
+    }
+    return out.filter(g => g.ids.length);
+}
+// Ctrl+Shift+arrows: left and right past the next tile seen (and on into the next group), up and
+// down into the group above or below, down from the last one into a new group
+function stepped(groups, ids, id, way, name) {
+    const seen = present(groups, ids), g = seen.findIndex(x => x.ids.includes(id));
+    if (g < 0)
+        return groups;
+    const own = seen[g], i = own.ids.indexOf(id), up = seen[g - 1], down = seen[g + 1];
+    if (way === "left")
+        return i > 0 ? moved(groups, id, own.at, own.ids[i - 1]) : up ? moved(groups, id, up.at, "") : groups;
+    if (way === "right")
+        return i < own.ids.length - 1 ? moved(groups, id, own.at, own.ids[i + 2] || "") : down ? moved(groups, id, down.at, down.ids[0]) : groups;
+    if (way === "up")
+        return up ? moved(groups, id, up.at, "") : groups;
+    return down ? moved(groups, id, down.at, "") : own.ids.length > 1 ? moved(groups, id, -1, "", name) : groups;
+}
+// where all of it stands, px. span(id) → [w, h] in cells; o: {cols, cell, gap, head, space}
+function laid(seen, span, o) {
+    const at = {}, heads = [], step = o.cell + o.gap;
+    let y = 0, n = 0;
+    seen.forEach((g, k) => {
+        const spans = g.ids.map(span), places = pack(spans, o.cols), top = y + o.head;
+        g.ids.forEach((id, i) => {
+            const w = Math.min(spans[i][0], o.cols), h = spans[i][1];
+            at[id] = { x: places.at[i][0] * step, y: top + places.at[i][1] * step, w: w * step - o.gap, h: h * step - o.gap, n: n++, g: k };
+        });
+        const bottom = top + places.rows * step - o.gap + o.space;
+        heads.push({ name: g.name, at: g.at, y: y, bottom: bottom });
+        y = bottom;
+    });
+    return { heads: heads, at: at, end: y };
+}

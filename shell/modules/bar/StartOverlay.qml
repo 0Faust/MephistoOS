@@ -279,6 +279,8 @@ Variants {
                     visible: !win.full
                     anchors.fill: parent
                     z: -1
+                    // any button: a right click between the tiles fell through and closed Start
+                    acceptedButtons: Qt.AllButtons
                 }
             }
         }
