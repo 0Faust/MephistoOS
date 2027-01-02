@@ -129,8 +129,8 @@ After Tasks 4, 10 and 12: back up the owner's settings, install, restart the she
 
 ### Task 10: Angel, demon, hell
 
-**Files:** Delete `shell/services/{Angel,StreamAngel,Story,HellAmbient,HellFx,HellToys,CircleFx,Cracks,SaveSchema}.qml`, `Angel*Lines.js`, `config/HellLook.qml`, `shell/story/`, `y2k/{Angel,Demon}Sprite*.js`, `y2k/sprites/`, `y2k/{CircleTransition,ScreenCracks,ScreenQuake,HeavenRays}.qml`, `bar/StartHell.qml`, `background/circles/`, `HellwheelWidget.qml`, `dresses/HellDress.qml`, `p5/dolls/`, `SetupPrequel*` and their sounds and pictures, `widgets/{Hell*,Cerberus*,AngelLogo,BreakageArt}`, `shaders/{hell_*,breakage,angel_skin}*`, `scripts/{hell-sounds,hell-wallpaper}.py`; Modify the files listed by `git grep -lE "Theme\.hell|\b(Angel|Story|HellLook|CircleFx|Cracks)\b" -- shell`
-**Keep:** `CircleHost`, `CircleSearch`, `modules/circle`, the Jacquard font and `assets/mephisto` wherever a theme refers to them, system sounds, both boot screens.
+**Files:** Delete `shell/services/{Angel,StreamAngel,Story,HellAmbient,HellFx,HellToys,CircleFx,Cracks}.qml`, `Angel*Lines.js`, `config/HellLook.qml`, `shell/story/`, `y2k/{Angel,Demon}Sprite*.js`, `y2k/sprites/`, `y2k/{CircleTransition,ScreenCracks,ScreenQuake,HeavenRays}.qml`, `bar/StartHell.qml`, `background/circles/`, `HellwheelWidget.qml`, `dresses/HellDress.qml`, `p5/dolls/`, `SetupPrequel*` and their sounds and pictures, `widgets/{Hell*,Cerberus*,AngelLogo,BreakageArt}`, `shaders/{hell_*,breakage,angel_skin}*`, `scripts/{hell-sounds,hell-wallpaper}.py`; Modify the files listed by `git grep -lE "Theme\.hell|\b(Angel|Story|HellLook|CircleFx|Cracks)\b" -- shell`
+**Keep:** `SaveSchema.qml` and `save.json` with only the fields something outside the story reads (the «Забег» runner's; check each reader by `git grep`), `scripts/recovery.py` for them, `CircleHost`, `CircleSearch`, `modules/circle`, the Jacquard font and `assets/mephisto` wherever a theme refers to them, system sounds, both boot screens.
 
 **Interfaces:** Settings that live on move from `y2k` to `sfx` (`sounds`, `soundVolume`, `soundOff`, `soundTweaks`, `soundPack`, `clickButtons`, `clickRelease`, `quiet*`, `cuteSounds`), `boot` (`screen`, `screens`) and `desktop` (`sparkles`, `sparkleScreens`). Migration runs once, after a copy `settings.json.before-story-removal`.
 
@@ -155,7 +155,7 @@ After Tasks 4, 10 and 12: back up the owner's settings, install, restart the she
 
 ### Task 12: The name on disk
 
-**Files:** Create `shell/scripts/rename-installed.py`; Modify `shell/scripts/doctor*`, `install.sh`, `setup/`; Test `shell/tests/test_rename_installed.py`
+**Files:** Create `shell/scripts/rename-installed.py`; Modify `shell/scripts/doctor.py`, `install.sh`; Test `shell/tests/test_rename_installed.py`
 
 **Interfaces:** `rename-installed.py plan|apply [--home DIR]` reads `old-names.json`, prints JSON `{"moved": [], "removed": [], "kept": []}`.
 
