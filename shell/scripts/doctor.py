@@ -302,7 +302,7 @@ def check_system_env() -> dict:
     rc_g, groups = run(["id", "-Gn"])
     in_input = "input" in groups.split() if rc_g == 0 else False
     portal_ok = Path("/usr/share/xdg-desktop-portal/portals/umbriel.portal").exists()
-    parts = [ver_str, "portal=ok" if portal_ok else "portal=missing", "input-group=yes" if in_input else "input-group=no (Win-tap disabled)"]
+    parts = [ver_str, "portal=ok" if portal_ok else "portal=missing", "input-group=yes" if in_input else "input-group=no (Alt+Tab picks by a timer; no Win tap, gestures)"]
     level = "ok" if (rc_u == 0 and portal_ok) else "warn"
     return {"ok": level == "ok", "level": level, "detail": " · ".join(parts)}
 

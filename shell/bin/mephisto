@@ -134,6 +134,8 @@ restart_shell() {
     mkdir -p "$LOG_DIR" "$MEPHISTO_CONFIG_DIR" "$MEPHISTO_CACHE_DIR"
     # Built-in plugins load from the repository; an untouched old copy would hide their updates.
     mkdir -p "$MEPHISTO_CONFIG_DIR/plugins"
+    # the removed story's saves, once, before the new shell writes its files without them
+    python3 "$REPO/shell/scripts/story-archive.py" once >/dev/null 2>&1 || true
     python3 "$SHELL_DIR/scripts/plugin-copies.py" retire || true
 
     # Refresh MEPHISTO_PRIVATE_APPS from current privacy.json.

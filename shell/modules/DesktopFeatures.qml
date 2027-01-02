@@ -220,7 +220,7 @@ Scope {
         interval: 650
         onTriggered: {
             MetaTap.status; // Meta tap → Start menu
-            AltTab.ours; // Alt+Tab: windows in MRU order
+            AltTab.active; // Alt+Tab: windows in MRU order
             Gestures.status; // touchpad gestures
             Power.percent; // battery: alerts, eco mode, idle on battery
             Backlight.available; // backlight keys and dimming before idle

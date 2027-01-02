@@ -228,7 +228,7 @@ You need **Arch Linux** or **CachyOS**. One command installs the dependencies, f
 curl -fsSL https://raw.githubusercontent.com/0Faust/MephistoOS/main/install-one-command.sh | bash
 ```
 
-Then choose **MephistoOS** on the login screen. Your login screen is left as it is; add `--enable-sddm` to turn SDDM on.
+Then choose **MephistoOS** on the login screen. Your login screen is left as it is; add `--enable-sddm` to turn SDDM on. The installer asks whether to add you to the `input` group: without it Alt+Tab picks by a timer, and the lone Win tap and the gestures do not work.
 
 <details>
 <summary><b>See what would be done, changing nothing</b></summary>
@@ -239,7 +239,7 @@ cd ~/MephistoOS
 bash install-one-command.sh --dry-run
 ```
 
-Options: `--help`, `--dry-run`, `--skip-packages`, `--install-dir DIR`, `--no-session`, `--enable-sddm`, `--import-angelos`.
+Options: `--help`, `--dry-run`, `--skip-packages`, `--install-dir DIR`, `--no-session`, `--no-input-group`, `--enable-sddm`, `--import-angelos`.
 
 </details>
 

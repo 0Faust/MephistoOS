@@ -424,7 +424,7 @@ Singleton {
                         return;
                     }
                     const mac = !!a && /^app/.test(a[1]);
-                    const ok = !!m || !!a && (AltTab.ours || mac);
+                    const ok = !!m || !!a;
                     client.reply(ok ? "ok" : "err");
                     if (m && /^side-/.test(m[1])) {
                         if (!WindowConfig.floatAll)

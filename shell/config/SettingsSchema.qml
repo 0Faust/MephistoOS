@@ -251,7 +251,6 @@ JsonAdapter {
     }
 
     property JsonObject alttab: JsonObject {
-        property string style: "theme"      // theme (goes with the shell's theme) | mephisto (MephistoOS's own switcher; old "angelos" is read as it) | y2k | niri
         property string scope: "all"        // all | output (this monitor) | workspace (this desk)
         property int delayMs: 150           // a quick Alt+Tab tap switches without showing anything
         property bool titles: true          // window titles under the icons

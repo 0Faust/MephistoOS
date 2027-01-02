@@ -152,70 +152,7 @@ CatPage {
             dim: true
             text: I18n.t("Держи Alt и жми Tab, отпусти — переключится. Shift+Tab — назад, Esc — отмена, Delete — закрыть окно.", "Hold Alt and press Tab, let go to switch. Shift+Tab: back, Esc: cancel, Delete: close the window.")
         }
-        CatCustom {
-            id: atRow
-            wide: true
-            // the rare looks behind «More…» unless one of them is on
-            readonly property var rare: ["ngo", "y2k"]
-            property bool showRare: false
-            readonly property var shown: AltTab.styles.filter(s => !rare.includes(s.id) || showRare || s.id === AltTab.style)
-            CatBox {
-                Grid {
-                    width: parent.width
-                    columns: Math.max(1, Math.floor(width / (Theme.u * 110)))
-                    spacing: Theme.u * 3
-                    Repeater {
-                        model: atRow.shown
-                        PxBox {
-                            id: atCard
-                            required property var modelData
-                            readonly property bool current: AltTab.style === modelData.id
-                            width: (parent.width - (parent.columns - 1) * parent.spacing) / parent.columns
-                            height: atCol.implicitHeight + Theme.u * 8
-                            sunken: current
-                            color: current ? Theme.mix(Theme.toneFor("face", parent), Theme.accent, 0.3) : atMouse.containsMouse ? Theme.mix(Theme.toneFor("face", parent), Theme.accent, 0.1) : Theme.toneFor("face", parent)
-                            Column {
-                                id: atCol
-                                x: Theme.u * 4
-                                y: Theme.u * 4
-                                width: parent.width - Theme.u * 8
-                                spacing: Theme.u
-                                PxText {
-                                    text: (atCard.current ? "♡ " : "") + atCard.modelData.label
-                                    font.bold: true
-                                }
-                                PxText {
-                                    width: parent.width
-                                    text: atCard.modelData.hint
-                                    kind: "tiny"
-                                    dim: true
-                                    wrapMode: Text.Wrap
-                                }
-                            }
-                            MouseArea {
-                                id: atMouse
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    Config.alttab.style = atCard.modelData.id;
-                                    if (atCard.modelData.id !== "niri")
-                                        AltTab.tryIt();
-                                }
-                            }
-                        }
-                    }
-                    PxButton {
-                        visible: atRow.shown.length < AltTab.styles.length
-                        flat: true
-                        text: I18n.t("Ещё…", "More…")
-                        onClicked: atRow.showRare = true
-                    }
-                }
-            }
-        }
         CatChoice {
-            present: AltTab.ours
             label: I18n.t("Какие окна", "Which windows")
             model: [
                 {
@@ -235,13 +172,11 @@ CatPage {
             onActivated: v => Config.alttab.scope = v
         }
         CatToggle {
-            present: AltTab.ours
             label: I18n.t("Подписи", "Titles")
             checked: Config.alttab.titles
             onToggled: c => Config.alttab.titles = c
         }
         CatSlider {
-            present: AltTab.ours
             label: I18n.t("Показывать через", "Show after")
             hint: I18n.t("пока Alt держится дольше — иначе просто переключает, без окошка", "only while Alt is held longer, otherwise it just switches")
             from: 0
@@ -256,7 +191,6 @@ CatPage {
             CatBox {
                 Row {
                     spacing: Theme.u * 3
-                    visible: AltTab.ours
                     PxButton {
                         compact: true
                         icon: "play"
@@ -269,7 +203,7 @@ CatPage {
                         wrapMode: Text.Wrap
                         kind: "tiny"
                         color: AltTab.watcherStatus === "noperm" ? Theme.danger : Theme.toneFor("textDim", parent)
-                        text: AltTab.watcherStatus === "noperm" ? I18n.t("нет доступа к клавиатуре (группа input): отпускание Alt ловится только самим окошком — если оно не успело открыться, выбери окно Enter или кликом", "No keyboard access (the input group): only the switcher itself sees Alt being let go — if it was not open yet, pick with Enter or a click") : AltTab.log
+                        text: AltTab.watcherStatus === "noperm" ? I18n.t("Нет доступа к клавиатуре, поэтому окно выбирается само через секунду после последнего Tab, а не когда отпустишь Alt. Чтобы было как надо: sudo usermod -aG input $USER и перезайти", "No keyboard access, so the window is picked by itself a second after the last Tab, not when Alt is let go. To fix it: sudo usermod -aG input $USER, then log in again") : AltTab.log
                     }
                 }
             }

@@ -226,7 +226,7 @@
 curl -fsSL https://raw.githubusercontent.com/0Faust/MephistoOS/main/install-one-command.sh | bash
 ```
 
-После установки выберите **MephistoOS** на экране входа. Экран входа по умолчанию не меняется; чтобы включить SDDM, добавьте `--enable-sddm`.
+После установки выберите **MephistoOS** на экране входа. Экран входа по умолчанию не меняется; чтобы включить SDDM, добавьте `--enable-sddm`. Установщик спросит, добавить ли вас в группу `input`: без неё Alt+Tab переключает окна по таймеру, а одиночное нажатие Win и жесты не работают.
 
 <details>
 <summary><b>Посмотреть, что будет сделано, ничего не меняя</b></summary>
@@ -237,7 +237,7 @@ cd ~/MephistoOS
 bash install-one-command.sh --dry-run
 ```
 
-Параметры: `--help`, `--dry-run`, `--skip-packages`, `--install-dir DIR`, `--no-session`, `--enable-sddm`, `--import-angelos`.
+Параметры: `--help`, `--dry-run`, `--skip-packages`, `--install-dir DIR`, `--no-session`, `--no-input-group`, `--enable-sddm`, `--import-angelos`.
 
 </details>
 

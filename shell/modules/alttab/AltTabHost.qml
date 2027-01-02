@@ -66,6 +66,8 @@ Scope {
                 }
                 Keys.onPressed: e => {
                     const k = e.key;
+                    if (e.modifiers & (AltTab.modKey === "meta" ? Qt.MetaModifier : Qt.AltModifier))
+                        AltTab.altSeen();
                     if (k === Qt.Key_Escape) {
                         keys.received("Escape");
                         AltTab.cancel();

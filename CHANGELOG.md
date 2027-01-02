@@ -7,6 +7,13 @@ All notable changes to MephistoOS are documented in this file.
 ### Added
 - **A cursor of its own for every theme**, changing with it: ordinary clean shapes, smooth at every size, in the theme's colours. Ivory (Classic), gold (Relic), ember (Mephisto), the wallpaper's colour (Serpantinum and Mosaic). Each comes light and dark, as the appearance is, or always the one you like. Settings → Cursor turns this off or keeps one set for all themes; a cursor you had picked before stays.
 
+### Removed
+- **The story**: the novel, the diary, the flip phone, the story mini-games, the achievements and the cobwebs. Every look the achievements used to open is open to all. Saves are not lost: they are put aside in `~/.local/state/mephistoos/archives/story-saves.tar.gz`.
+
+### Fixed
+- **Alt+Tab for people outside the `input` group** (everyone after a fresh install): a quick tap left the switcher hanging and changed nothing. Now it picks the window by itself a moment after the last Tab, and the installer offers the group, with which letting Alt go picks at once. The «Umbriel's own» style, which switched Alt+Tab off, is gone.
+- **The serpent on the Serpantinum bar** holds its head straight and creeps from desk to desk in one smooth motion, near or far.
+
 ### Changed
 - **Dictation (Voxtype) no longer starts at login**: Mod+Shift+V brings it up, and two minutes after the last use it is unloaded.
 

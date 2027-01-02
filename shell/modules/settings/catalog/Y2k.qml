@@ -1003,7 +1003,7 @@ CatPage {
                 compact: true
                 icon: "play"
                 text: I18n.t("Попробовать", "Try it")
-                onClicked: AltTab.tryIt("")
+                onClicked: AltTab.tryIt()
             }
         }
         CatToggle {

@@ -9,6 +9,7 @@
 #   ./install.sh --no-session     Install user files only; do not write system session files.
 #   ./install.sh --enable-sddm    Also enable SDDM for the next boot (does not stop this session).
 #   ./install.sh --keep-display-manager  Keep the current display manager (the default).
+#   ./install.sh --no-input-group Do not offer the 'input' group (the shell then cannot see keys let go).
 #   ./install.sh --uninstall      Remove ~/.local/bin/mephisto (system session removal is shown separately).
 set -euo pipefail
 
@@ -39,6 +40,7 @@ IMPORT_ANGELOS=0
 UNINSTALL=0
 NO_SESSION=0
 ENABLE_SDDM=0
+INPUT_GROUP=1
 
 for arg in "$@"; do
     case "$arg" in
@@ -48,8 +50,9 @@ for arg in "$@"; do
         --no-session) NO_SESSION=1 ;;
         --enable-sddm) ENABLE_SDDM=1 ;;
         --keep-display-manager) ENABLE_SDDM=0 ;;
+        --no-input-group) INPUT_GROUP=0 ;;
         -h|--help)
-            sed -n '2,12p' "$SCRIPT_PATH" | sed 's/^# \?//'
+            sed -n '2,13p' "$SCRIPT_PATH" | sed 's/^# \?//'
             exit 0
             ;;
         *)
@@ -78,6 +81,9 @@ if [[ "$UNINSTALL" -eq 1 ]]; then
     echo "  sudo rm -f /usr/share/wayland-sessions/mephistoos.desktop /usr/local/bin/mephistoos-session"
     exit 0
 fi
+
+ME="$(id -un)"
+in_input_group() { [[ " $(id -Gn "$ME" 2>/dev/null || true) " == *" input "* ]]; }
 
 # 1. Dependency checks
 missing_required=()
@@ -129,6 +135,7 @@ if [[ "$DRY_RUN" -eq 1 ]]; then
     echo "[dry-run] Would create the built-in wallpaper if $HOME/Pictures/MephistoOS has no wallpaper"
     echo "[dry-run] Would install and apply the Mephisto-Classic cursor"
     echo "[dry-run] Would ensure $CONFIG_DIR and move untouched old copies of built-in plugins aside"
+    in_input_group || echo "[dry-run] Would offer to add $ME to the 'input' group (Alt+Tab, Win tap, gestures)"
     echo "[dry-run] Would seed $ACTIVE_TOML from session/umbriel-desktop.toml if missing"
     exit 0
 fi
@@ -281,6 +288,30 @@ elif [[ "$NO_SESSION" -eq 0 ]]; then
     sudo install -Dm644 "$REPO/session/mephistoos.desktop" /usr/share/wayland-sessions/mephistoos.desktop
 fi
 
+# Umbriel tells the shell when a key goes down, not when it is let go: Alt+Tab, the lone Win tap,
+# Caps Lock, touchpad gestures and the mouse shake are read from /dev/input, which needs the `input`
+# group. Any program of the user can read the keys then, so this is asked, never done silently.
+# An update runs without a terminal (and with --no-session): nothing is asked there.
+if [[ "$INPUT_GROUP" -eq 1 && "$NO_SESSION" -eq 0 ]] && ! in_input_group && [[ -t 1 ]] && { : </dev/tty; } 2>/dev/null; then
+    echo ""
+    echo "==> Keyboard access for Alt+Tab, the Win key and touchpad gestures"
+    echo "    Чтобы Alt+Tab, клавиша Win и жесты работали как надо, оболочке нужен доступ к клавиатуре"
+    echo "    (группа input). Учтите: нажатия клавиш тогда сможет читать любая ваша программа."
+    echo "    The shell needs the 'input' group to see keys being let go. Note: any program you run"
+    echo "    could then read the keys too. Without it Alt+Tab picks by a timer, Win tap and gestures are off."
+    answer=""
+    read -r -p "    Добавить / Add $ME to 'input'? [Y/n] " answer </dev/tty || answer=n
+    case "$answer" in
+        ""|[Yy]*|[Дд]*)
+            if sudo usermod -aG input "$ME"; then
+                echo "    Готово, заработает после перезахода. / Done, it takes effect after logging in again."
+            else
+                echo "WARNING: could not add $ME to the 'input' group." >&2
+            fi
+            ;;
+    esac
+fi
+
 if [[ "$ENABLE_SDDM" -eq 1 ]]; then
     echo "==> Enabling SDDM for the next boot..."
     sudo systemctl enable --force sddm.service
@@ -295,8 +326,11 @@ if [[ "$ENABLE_SDDM" -eq 1 ]]; then
     echo "SDDM is enabled for the next boot."
 else
     echo "Your current display manager was left unchanged. Use --enable-sddm to enable SDDM."
+    if [[ "$NO_SESSION" -eq 0 && ! -e /etc/systemd/system/display-manager.service ]]; then
+        echo "WARNING: no login screen is enabled on this system: run ./install.sh --enable-sddm to get one." >&2
+    fi
 fi
-if [[ " $(id -Gn "${USER:-}" 2>/dev/null || true) " != *" input "* ]]; then
-    echo "Tip: to enable lone Super-key tap for the Start menu, add yourself to the 'input' group and re-login:"
-    echo "  sudo usermod -aG input ${USER:-\$USER}"
+if ! in_input_group; then
+    echo "Tip: Alt+Tab, the lone Win tap and touchpad gestures need the 'input' group (then log in again):"
+    echo "  sudo usermod -aG input $ME"
 fi

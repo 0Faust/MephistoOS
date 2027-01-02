@@ -99,6 +99,8 @@ fi
 
 # Built-in plugins load from the repository: untouched old copies in the user folder would hide updates.
 mkdir -p "$MEPHISTO_CONFIG_DIR/plugins"
+# the removed story's saves, once, before the new shell writes its files without them
+python3 "$REPO/shell/scripts/story-archive.py" once >/dev/null 2>&1 || true
 python3 "$REPO/shell/scripts/plugin-copies.py" retire >>"$LOG_DIR/session.log" 2>&1 || true
 
 # Generate runtime Umbriel config with privacy block_capture rules.

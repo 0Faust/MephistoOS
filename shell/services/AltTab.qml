@@ -6,17 +6,15 @@ import Quickshell
 import Quickshell.Io
 import qs.config
 
-// MephistoOS Alt+Tab (Settings → Windows → Alt+Tab): its own switcher in the
-// MephistoOS, NEEDY GIRL OVERDOSE or Y2K style, or niri's native one with live
-// previews ("niri").
+// MephistoOS Alt+Tab (Settings → Windows → Alt+Tab).
 //
-// niri binds Alt+Tab / Alt+Shift+Tab to `angelos alttab next|prev` (the block
-// in cfg/angelos-windows.kdl, scripts/window-config.py, with `recent-windows
-// { off }`), which reaches the control socket in a few ms. niri keeps those
-// binds while the switcher is up, so every Tab steps here; Alt being let go is
-// read from the keyboards by scripts/alt-watch.py (niri has no release binds),
-// Qt's own key release is the fallback. A quick Alt+Tab tap never shows the
-// switcher: it only appears after `delayMs` while Alt is still held.
+// Umbriel binds Alt+Tab / Alt+Shift+Tab to `switchWindow next|prev` (session/umbriel-desktop.toml)
+// and keeps those binds while the switcher is up, so every Tab steps here; Alt being let go is read
+// from the keyboards by scripts/alt-watch.py (it needs the `input` group), Qt's own key release is
+// the fallback. A quick Alt+Tab tap never shows the switcher: it only appears after `delayMs` while
+// Alt is still held.
+// Without the `input` group (`blind`) Alt may be up before the switcher gets the keyboard, and
+// nobody says so: then it shows at once and picks by itself a moment after the last Tab.
 // Windows are in most-recently-used order: niri's focus timestamps, then every
 // focus change moves a window to the front.
 // ⌘Tab of the Golden Gate skin's Mac keys (`angelos alttab apps|appsback`) is the same switcher
@@ -27,21 +25,6 @@ import qs.config
 // niri's own switcher off but leaves Alt(Option)+Tab to the apps, as on a Mac.
 Singleton {
     id: root
-
-    readonly property var styles: [
-        {
-            "id": "mephisto",
-            "label": "MephistoOS",
-            "hint": I18n.t("пиксельное окошко " + I18n.exe("alt+tab") + " в цветах темы, выбранное — в розовой рамке с сердечком", "a pixel " + I18n.exe("alt+tab") + " window in the theme colours, the pick framed in pink with a heart")
-        },
-        {
-            "id": "niri",
-            "label": I18n.t("Как в Umbriel", "Umbriel's own"),
-            "hint": I18n.t("встроенный переключатель Umbriel с живыми превью окон", "Umbriel's built-in switcher with live window previews")
-        }
-    ]
-    readonly property string style: (Config.alttab.style === "angelos" ? "mephisto" : Config.alttab.style) && styles.some(s => s.id === (Config.alttab.style === "angelos" ? "mephisto" : Config.alttab.style)) ? (Config.alttab.style === "angelos" ? "mephisto" : Config.alttab.style) : "mephisto"
-    readonly property bool ours: style !== "niri"
 
     // ---- most recently used ----
     property var mru: []                     // window ids, the focused one first
@@ -130,7 +113,7 @@ Singleton {
     property bool castReady: false           // the covers are up: the private pictures may show
 
     function step(dir, manual) {
-        if (!ours || Shell.locked || Shell.setupLocked)
+        if (Shell.locked || Shell.setupLocked)
             return;
         if (!active) {
             const list = candidates();
@@ -154,7 +137,7 @@ Singleton {
             serial++;
             watcher.running = false;
             watcher.running = !manual && Quickshell.env("MEPHISTO_HEADLESS") !== "1";
-            if (manual)
+            if (manual || watcherStatus === "noperm")
                 reveal();
             else
                 showTimer.restart();
@@ -164,6 +147,7 @@ Singleton {
         if (items.length)
             index = (index + (dir < 0 ? -1 : 1) + items.length) % items.length;
         guard.restart();
+        waitMore();
         if (!shown && !demo && watcherSaid === "down")
             reveal();
     }
@@ -226,6 +210,7 @@ Singleton {
         if (items.length)
             index = (index + (dir < 0 ? -1 : 1) + items.length) % items.length;
         guard.restart();
+        waitMore();
         if (!shown && !demo && watcherSaid === "down")
             reveal();
     }
@@ -268,8 +253,10 @@ Singleton {
         Niri.focusWindow(mine[(i + (dir < 0 ? -1 : 1) + mine.length) % mine.length].id);
     }
     function select(i) {
-        if (active && i >= 0 && i < items.length)
+        if (active && i >= 0 && i < items.length) {
             index = i;
+            waitMore();
+        }
     }
     // Alt went up (or Enter, or a click): focus the pick
     function commit() {
@@ -315,6 +302,8 @@ Singleton {
         demo = false;
         showTimer.stop();
         guard.stop();
+        blindTimer.stop();
+        blind = false;
         demoTimer.stop();
         watcher.running = false;
         watcherSaid = "";
@@ -325,11 +314,7 @@ Singleton {
             shown = true;
     }
     // Settings → "Try it": the switcher cycles by itself for a few seconds
-    function tryIt(styleId) {
-        if (styleId)
-            Config.alttab.style = styleId;
-        if (!ours)
-            return;
+    function tryIt() {
         const list = candidates();
         items = list.length ? list : [];
         if (!items.length)
@@ -376,6 +361,24 @@ Singleton {
         onTriggered: root.cancel()
     }
 
+    // nobody can tell when Alt goes up: pick by itself, a moment after the last Tab
+    property bool blind: false
+    onBlindChanged: waitMore()
+    function waitMore() {
+        if (blind && active && !demo)
+            blindTimer.restart();
+    }
+    // a key came with Alt in it: the switcher itself sees Alt, its release will come too
+    function altSeen() {
+        blind = false;
+        blindTimer.stop();
+    }
+    Timer {
+        id: blindTimer
+        interval: 1200
+        onTriggered: root.commit()
+    }
+
     property string watcherSaid: ""          // down | up | noperm
     property string watcherStatus: ""        // last non-empty answer, for the settings page
     Process {
@@ -388,23 +391,29 @@ Singleton {
                 root.watcherSaid = l;
                 if (l !== "down")
                     root.watcherStatus = l;
+                else
+                    root.altSeen();
                 if (l === "up" && root.active && !root.demo)
                     root.commit();
                 else if (l === "down" && root.active && !showTimer.running)
                     root.reveal();
-                else if (l === "noperm")
+                else if (l === "noperm" && root.active) {
+                    root.blind = true;
                     root.reveal();
+                }
             }
         }
         onExited: code => {
-            if (code !== 0 && root.watcherSaid === "" && root.active)
+            if (code !== 0 && root.watcherSaid === "" && root.active && !root.demo) {
+                root.blind = true;
                 root.reveal();
+            }
         }
     }
 
     // ---- the niri side: binds + recent-windows off, or back to niri's own ----
     // true (Alt+Tab → the shell) | false (niri's own) | "mac" (no Alt+Tab, ⌘Tab is the switcher)
-    readonly property var niriWant: KeyProfile.want === "macos" ? "mac" : ours
+    readonly property var niriWant: KeyProfile.want === "macos" ? "mac" : true
     property var niriRouted: false           // what cfg/angelos-windows.kdl holds now
     property var writing: false              // what the writer is putting there
     property bool niriRead: false

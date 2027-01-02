@@ -5,7 +5,7 @@ import qs.config
 import qs.services
 import qs.widgets
 
-// serp-skin: Alt+Tab (and ⌘Tab, AltTab.mode "apps") in Serpantinum's look, in place of AltTab.style's
+// serp-skin: Alt+Tab (and ⌘Tab, AltTab.mode "apps") in Serpantinum's look, in place of the ordinary
 // switchers while the skin is on (modules/alttab/AltTabHost loads it, hunks/alttab.py): a centred
 // island of the skin (SGlass: flat, or the liquid glass) with the windows as rounded cards — the
 // app's icon, the window's title — the picked one on the accent's tint inside an accent ring; under
