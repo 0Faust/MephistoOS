@@ -316,9 +316,10 @@ JsonAdapter {
     property JsonObject desktop: JsonObject {
         property bool sparkles: true        // sparkle trail over the bare desktop
         property var sparkleScreens: []     // empty = every screen
-        property var widgets: []            // [{uid, type, screen, x, y, size, frame, scale, settings}]; x/y < 0 = from the right/bottom; size s | m | l; frame "" (= widgetFrame) | window | plate | none
+        property var widgets: []            // [{uid, type, screen, x, y, size, frame, scale, settings}]; x/y < 0 = from the right/bottom; size s | m | l; frame "" (= widgetFrame; in Mosaic stained glass) | window | plate | none
         property bool initialized: false
         property string widgetFrame: "window" // the pixel widgets' frame: window (a little .exe window) | plate (a plain plate, its name on hover) | none (straight on the wallpaper)
+        property string widgetTone: "bright" // Mosaic's stained-glass widgets: bright (the main pane in the wallpaper's full colour) | calm
         property string weatherCity: ""     // the clock's weather: "" = where the IP says (ip-api.com), else a city name (Open-Meteo's geocoding)
         property string widgetSet: ""       // the wizard's widget set: empty | minimum | center ("" = never asked)
         property bool snap: true

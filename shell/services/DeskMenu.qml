@@ -574,6 +574,25 @@ Singleton {
             });
         if (w.type === "clock")
             return [toggle("seconds", I18n.t("Секунды", "Seconds"), "clock", false), toggle("weather", I18n.t("Погода", "Weather"), "sun", true)];
+        if (w.type === "disks" && Theme.mosaic && DesktopWidgets.sizeOf(w) !== "s")
+            return [
+                {
+                    "label": I18n.t("Посчитать сейчас", "Count now"),
+                    "icon": "hdd",
+                    "hint": DiskKinds.counting ? I18n.t("считаю…", "counting…") : DiskKinds.at ? CalendarEvents.dayText(DiskKinds.at, new Date()) : "",
+                    "enabled": !DiskKinds.counting && !GameWatch.active,
+                    "run": () => DiskKinds.now()
+                }
+            ];
+        if (w.type === "music" && Theme.mosaic && LastSong.known)
+            return [
+                {
+                    "label": I18n.t("Забыть последнюю песню", "Forget the last song"),
+                    "icon": "trash",
+                    "hint": LastSong.title,
+                    "run": () => LastSong.forget()
+                }
+            ];
         if (w.type === "picture") {
             const out = [
                 {

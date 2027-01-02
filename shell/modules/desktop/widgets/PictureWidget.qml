@@ -30,6 +30,8 @@ Item {
     property bool face: true
     readonly property bool passive: true     // nothing to click: no input copy needed
 
+    readonly property bool plain: ok         // Mosaic: the picture itself is the pane, no frame
+
     readonly property var st: widget && widget.settings ? widget.settings : ({})
     readonly property bool slideshow: st.mode === "folder"
     readonly property string file: st.file || ""

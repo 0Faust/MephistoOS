@@ -2,7 +2,6 @@ import QtQuick
 import qs.config
 import qs.services
 import qs.widgets
-import qs.modules.desktop.mosaic
 
 // The music widget's player (MusicWidget: M alone, L over the spectrum): cover, track and
 // controls of the current MPRIS player.
@@ -29,16 +28,7 @@ Item {
     }
 
     implicitWidth: Theme.u * 156
-    implicitHeight: Theme.u * (mosaicLook ? 62 : 48)
-    readonly property bool mosaicLook: Theme.mosaic
-
-    Loader {
-        active: root.mosaicLook
-        anchors.fill: parent
-        sourceComponent: MosaicMusic {
-            src: root
-        }
-    }
+    implicitHeight: Theme.u * 48
 
     Timer {
         interval: 140
@@ -49,7 +39,7 @@ Item {
 
     Timer {
         interval: Motion.calm ? 360 : 220
-        running: root.live && root.playing && !!root.p && !!Lyrics.title && !Motion.still && !root.mosaicLook
+        running: root.live && root.playing && !!root.p && !!Lyrics.title && !Motion.still
         repeat: true
         onTriggered: root.eqTick = (root.eqTick + 1) % 64
     }
@@ -66,7 +56,7 @@ Item {
     }
 
     Column {
-        visible: (!root.p || !Lyrics.title) && !root.mosaicLook
+        visible: (!root.p || !Lyrics.title)
         anchors.centerIn: parent
         spacing: Theme.u * 3
         Image {
@@ -101,7 +91,7 @@ Item {
     }
 
     Column {
-        visible: !!root.p && !!Lyrics.title && !root.mosaicLook
+        visible: !!root.p && !!Lyrics.title
         anchors.fill: parent
         spacing: Theme.u * 4
 

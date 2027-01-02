@@ -22,8 +22,10 @@ Item {
     property string size: "m"
     property string frameKind: "window"
     property bool face: true
+    readonly property bool panes: mosaicView.active   // Mosaic: a sheet of glass panes
     // the folders take clicks (L); the rest only shows
     readonly property bool passive: size !== "l"
+    readonly property string hint: panes && DiskKinds.counting ? I18n.t("считаю, что занимает место…", "counting what takes the room…") : ""
     readonly property bool seen: visible && !Shell.hiddenScreen(screenName)
 
     // [{name, used, size, target}]
@@ -79,6 +81,7 @@ Item {
                         continue;
                     }
                     const d = {
+                        "source": f[0],
                         "name": root.nameOf(target),
                         "size": +f[2],
                         "used": +f[3],
@@ -125,7 +128,7 @@ Item {
     Loader {
         id: mosaicView
         active: Theme.mosaic
-        width: parent.width
+        anchors.fill: parent
         sourceComponent: MosaicDisks {
             src: root
         }

@@ -20,6 +20,7 @@ Item {
     property string size: "m"
     property string frameKind: "window"
     property bool face: true
+    readonly property bool panes: mosaicView.active   // Mosaic: a sheet of glass panes
     readonly property bool passive: true     // nothing to click: no input copy needed
     readonly property var st: widget && widget.settings ? widget.settings : ({})
     readonly property bool seconds: !!st.seconds
@@ -32,6 +33,7 @@ Item {
     readonly property int minContentW: Theme.u * (size === "l" ? 156 : size === "m" ? 136 : 76)
     implicitWidth: mosaicView.item ? mosaicView.item.implicitWidth : Math.max(minContentW, body.implicitWidth + (size === "s" ? 0 : Theme.u * 8))
     implicitHeight: mosaicView.item ? mosaicView.item.implicitHeight : body.implicitHeight
+    readonly property double nowMs: clock.date.getTime()
     readonly property string timeText: I18n.time(clock.date, seconds)
     readonly property var locale: Qt.locale(I18n.english ? "en_US" : "ru_RU")
     // "понедельник, 5 октября" ("d MMMM" keeps the month's genitive in Russian)
@@ -49,7 +51,7 @@ Item {
     Loader {
         id: mosaicView
         active: Theme.mosaic
-        width: parent.width
+        anchors.fill: parent
         sourceComponent: MosaicClock {
             src: root
         }

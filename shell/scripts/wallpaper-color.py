@@ -5,7 +5,9 @@
                                     (wall: Serpantinum's — the ground, then three bright ones, wall_tones)
   wallpaper-color.py IMAGE --bar    {"bar": 0.0…1.0}: how light the strip under a top bar is
                                     (the Golden Gate menu bar writes black on light, white on dark)
+  wallpaper-color.py IMAGE --panes  {"panes": [three colours]}: Mosaic's widgets (pane_tones)
 """
+import colorsys
 import json
 import math
 import sys
@@ -178,9 +180,51 @@ def wall_tones(image: Image.Image) -> list[str]:
     ]
 
 
+def pane_tones(image: Image.Image) -> list[str]:
+    """The colours of Mosaic's widgets: [main, second, third], at half lightness.
+
+    The liveliest colour leads, however small its spot is (a red light in a black wood). What the
+    picture hasn't got isn't made up: the second is a cold grey then, the third a neighbour of the
+    first. A picture with no colour at all gets a calm blue."""
+    small = image.resize((96, 54), Image.Resampling.BOX)
+    weight, rich = [0.0] * 36, [0.0] * 36
+    for r, g, b in (small.getpixel((x, y)) for y in range(54) for x in range(96)):
+        h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+        chroma = s * v
+        if chroma < 0.1:
+            continue
+        k = int(h * 36) % 36
+        weight[k] += chroma * chroma
+        rich[k] += chroma * chroma * s
+    near = [weight[i] + 0.6 * (weight[(i + 1) % 36] + weight[i - 1]) for i in range(36)]
+
+    def best(taken: list[int]) -> int | None:
+        free = [i for i in range(36) if all(min(abs(i - t), 36 - abs(i - t)) >= 4 for t in taken)]
+        top = max(free, key=lambda i: near[i])
+        return top if near[top] > (near[taken[0]] * 0.04 if taken else 0.4) else None
+
+    def tone(k: int) -> str:
+        s = min(0.78, max(0.42, rich[k] / weight[k] if weight[k] else 0.45))
+        return hsl((k + 0.5) / 36, s)
+
+    def hsl(h: float, s: float) -> str:
+        return _to_hex(tuple(round(c * 255) for c in colorsys.hls_to_rgb(h % 1, 0.5, s)))
+
+    first = best([])
+    if first is None:
+        return [hsl(210 / 360, 0.38), hsl(215 / 360, 0.16), hsl(190 / 360, 0.34)]
+    second = best([first])
+    third = best([first, second]) if second is not None else None
+    return [
+        tone(first),
+        tone(second) if second is not None else hsl(215 / 360, 0.17),
+        tone(third) if third is not None else tone((first - 2) % 36),
+    ]
+
+
 def main() -> None:
     if len(sys.argv) < 2:
-        sys.exit("usage: wallpaper-color.py IMAGE [--bar]")
+        sys.exit("usage: wallpaper-color.py IMAGE [--bar | --panes]")
     try:
         with Image.open(sys.argv[1]) as source:
             source.seek(0)  # first frame of animated images
@@ -190,6 +234,9 @@ def main() -> None:
                 strip = image.crop((0, 0, w, max(1, round(h * 0.03)))).resize((64, 4))
                 lum = [0.2126 * r + 0.7152 * g + 0.0722 * b for r, g, b in strip.getdata()]
                 print(json.dumps({"bar": round(sum(lum) / len(lum) / 255, 3)}))
+                sys.exit(0)
+            if "--panes" in sys.argv[2:]:
+                print(json.dumps({"panes": pane_tones(image)}))
                 sys.exit(0)
             result: dict[str, object] = {**extract_palette(image), "wall": wall_tones(image)}
     except (OSError, IndexError, ValueError) as error:

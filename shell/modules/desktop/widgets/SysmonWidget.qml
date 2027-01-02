@@ -75,6 +75,32 @@ Item {
         return Theme.text;
     }
 
+    // Mosaic's glass: each core's load (0..1), and whether there is a video card to show at all
+    readonly property bool panes: mosaicView.active
+    property var cores: []
+    property var _coresLast: []
+    readonly property bool noGpu: gpu < 0 && gpuAsked
+    property bool gpuAsked: false
+    Timer {
+        running: root.procActive && !root.gpuAsked
+        interval: 12000
+        onTriggered: root.gpuAsked = true
+    }
+    readonly property string hint: [uptimeSec > 0 ? I18n.t("работает ", "up ") + fmtUptime(uptimeSec) : "",
+        hasIntelGpu && gpuCount > 1 && intelGpu >= 0 ? "Intel GPU " + Math.round(intelGpu * 100) + "%" : ""].filter(t => t).join(" · ")
+    function readCores(lines) {
+        const now = lines.filter(l => /^cpu\d/.test(l)).map(l => {
+            const f = l.trim().split(/\s+/).slice(1).map(Number);
+            return [f.reduce((a, b) => a + b, 0), f[3] + f[4]];
+        });
+        if (_coresLast.length === now.length)
+            cores = now.map((c, i) => {
+                const all = c[0] - _coresLast[i][0];
+                return all > 0 ? Math.max(0, Math.min(1, 1 - (c[1] - _coresLast[i][1]) / all)) : cores[i] || 0;
+            });
+        _coresLast = now;
+    }
+
     property real cpu: 0
     property real cpuTemp: -1
     property real ram: 0
@@ -121,11 +147,14 @@ Item {
         id: stat
         path: "/proc/stat"
         onLoaded: {
-            const f = text().split("\n")[0].trim().split(/\s+/).slice(1).map(Number);
+            const all = text().split("\n");
+            if (root.panes && root.size !== "s")
+                root.readCores(all);
+            const f = all[0].trim().split(/\s+/).slice(1).map(Number);
             const idle = f[3] + f[4], total = f.reduce((a, b) => a + b, 0);
             if (root._cpuLast && total > root._cpuLast.t) {
                 root.cpu = Math.max(0, Math.min(1, 1 - (idle - root._cpuLast.i) / (total - root._cpuLast.t)));
-                if (root.size === "l" || ((root.panels || Theme.mosaic) && root.size === "m")) {
+                if (root.size === "l" || (root.panels && root.size === "m") || root.panes) {
                     root.cpuHist = root.pushHist(root.cpuHist, root.cpu);
                     root.gpuHist = root.pushHist(root.gpuHist, root.gpu);
                 }
@@ -291,7 +320,7 @@ Item {
     Loader {
         id: mosaicView
         active: Theme.mosaic
-        width: parent.width
+        anchors.fill: parent
         sourceComponent: MosaicSysmon {
             src: root
         }

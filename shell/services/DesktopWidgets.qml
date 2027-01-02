@@ -450,8 +450,16 @@ Singleton {
     // ---- the frame: a little .exe window, a plain plate or none; each widget may differ ----
     readonly property var frameKinds: ["window", "plate", "none"]
     readonly property string frameDefault: frameKinds.includes(Config.desktop.widgetFrame) ? Config.desktop.widgetFrame : "window"
+    // Mosaic's widgets are stained glass (modules/desktop/mosaic), unless one was given a frame of its own
     function frameOf(w) {
-        return w && frameKinds.includes(w.frame) ? w.frame : frameDefault;
+        return w && frameKinds.includes(w.frame) ? w.frame : Theme.mosaic ? "glass" : frameDefault;
+    }
+    function glassOn(screen) {
+        return widgets.some(w => screenOf(w) === screen && frameOf(w) === "glass");
+    }
+    // the big cell of the glass: S, M and L are 2 or 4 of them wide, so they stand flush
+    function span(n) {
+        return Theme.u * 56 * n - gutter;
     }
     function setFrame(uid, frame) {
         _patch(uid, {
@@ -463,7 +471,7 @@ Singleton {
                 "window": I18n.t("Окошко ", "Window ") + I18n.exe(""),
                 "plate": I18n.t("Плашка", "Plate"),
                 "none": I18n.t("Без рамки", "No frame")
-            })[f] || I18n.t("Как у всех", "Like the others");
+            })[f] || (Theme.mosaic ? I18n.t("Витраж", "Stained glass") : I18n.t("Как у всех", "Like the others"));
     }
     // ---- its depth in a layered wallpaper (widgets/SceneWall, WidgetDepth): between the
     // layers where the nearer ones cover a little of it (auto), more of it, over it all, or
@@ -600,35 +608,8 @@ Singleton {
             if (f && f.visible && bounds && bounds.width > 0)
                 before.push([bounds.x, bounds.y, bounds.width, bounds.height]);
         }
-        const free = (px, py) => !before.some(r => px < r[0] + r[2] + gap && px + w + gap > r[0] && py < r[1] + r[3] + gap && py + h + gap > r[1]);
-        if (free(x, y))
-            return Qt.point(x, y);
-        const cx = v => grid ? Math.max(0, Math.min(Math.floor((aw - w) / g) * g, v)) : Math.max(0, Math.min(aw - w, v));
-        const cy = v => grid ? Math.max(0, Math.min(Math.floor((ah - h) / g) * g, v)) : Math.max(0, Math.min(ah - h, v));
-        // the edges of the others (and of the screen) are where a free place can start; on the grid
-        // the lines on both sides of each
-        let xs = [x, 0, aw - w], ys = [y, 0, ah - h];
-        for (const r of before) {
-            xs.push(r[0], r[0] + r[2] + gap, r[0] - gap - w);
-            ys.push(r[1], r[1] + r[3] + gap, r[1] - gap - h);
-        }
-        if (grid) {
-            // no Array.flatMap in Qt's JS engine
-            const lines = list => [].concat(...list.map(v => [Math.floor(v / g) * g, Math.ceil(v / g) * g]));
-            xs = lines(xs);
-            ys = lines(ys);
-        }
-        let best = null, bestD = Infinity;
-        for (const px0 of xs)
-            for (const py0 of ys) {
-                const px = cx(px0), py = cy(py0);
-                const d = (px - x) * (px - x) + (py - y) * (py - y);
-                if (d < bestD && free(px, py)) {
-                    best = Qt.point(px, py);
-                    bestD = d;
-                }
-            }
-        return best || Qt.point(x, y);
+        const p = Placement.nearest(x, y, w, h, before, gap, aw, ah, grid ? g : 0);
+        return Qt.point(p.x, p.y);
     }
     // Settings → Monitor → "Move every widget here": all of them onto one screen, as they are
     function moveAllTo(screen) {

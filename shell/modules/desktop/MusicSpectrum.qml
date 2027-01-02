@@ -121,12 +121,16 @@ Item {
     readonly property string source: widget && widget.settings && widget.settings.source ? widget.settings.source : ""
     property var levels: []
     property bool missing: false
+    // Mosaic's glass: the ink of the pane the bars stand on, and only every nth bar on a narrow one
+    property color ink: Theme.accent
+    property int every: 1
     readonly property string conf: Quickshell.env("HOME") + "/.cache/mephistoos/cava-" + (widget ? widget.uid : "x") + ".conf"
     readonly property string fifo: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/mephistoos-cava-" + (widget ? widget.uid : "x") + ".fifo"
 
     readonly property int block: Theme.u * 2
     readonly property int blockGap: Math.max(1, Theme.u / 2)
-    readonly property int barW: fitWidth > 0 ? Math.max(Theme.u, Math.floor((fitWidth - Theme.u * (bars - 1)) / bars)) : Theme.u * 2
+    readonly property int drawn: Math.ceil(bars / Math.max(1, every))
+    readonly property int barW: fitWidth > 0 ? Math.max(Theme.u, Math.floor((fitWidth - Theme.u * (drawn - 1)) / drawn)) : Theme.u * 2
     implicitWidth: fitWidth > 0 ? fitWidth : Theme.u * 6 * bars / 2 + Theme.u * 4
     implicitHeight: rows * (block + blockGap) + Theme.u * 9
 
@@ -238,11 +242,11 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         spacing: Theme.u
         Repeater {
-            model: root.bars
+            model: root.drawn
             Item {
                 id: bar
                 required property int index
-                readonly property real v: root.levels[index] || 0
+                readonly property real v: root.levels[index * root.every] || 0
                 width: root.barW
                 height: root.height
                 // in silence a dim floor, so the widget never stands empty
@@ -253,7 +257,7 @@ Item {
                     width: bar.width
                     height: Math.max(width, Math.min(1, bar.v) * parent.height)
                     radius: width / 2
-                    color: bar.v > 0 ? Theme.accent : Qt.alpha(Theme.text, 0.2)
+                    color: Qt.alpha(root.ink, bar.v > 0 ? 0.85 : 0.3)
                 }
                 Rectangle {
                     visible: stack.count === 0 && !Theme.mosaic

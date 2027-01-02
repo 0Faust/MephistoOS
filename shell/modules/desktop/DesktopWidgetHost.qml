@@ -6,6 +6,7 @@ import Quickshell
 import qs.config
 import qs.services
 import qs.widgets
+import qs.modules.desktop.mosaic
 
 // One desktop widget in its frame. Every widget lives twice (Background):
 //   face   in the backdrop (mephistoos-wallpaper): what you see. niri never slides
@@ -37,6 +38,7 @@ Item {
     required property string screenName
     required property Item area
     property Item backdrop: null
+    property Item frost: null                // the blurred wallpaper under Mosaic's glass (WallFrost)
     property string role: "input"            // input | face
     readonly property bool face: role === "face"
     readonly property var body: content.item
@@ -55,9 +57,15 @@ Item {
     readonly property bool dragging: DesktopWidgets.drag.uid === uid || !!groupOrigin
     // serp-skin: Serpantinum built-in desktop widgets draw their own frosted glass cards
     readonly property bool serpWidget: Serp.on && !!info && !info.plugin && Serp.widgetFaces.includes(info.type.charAt(0).toUpperCase() + info.type.slice(1))
-    // window | plate | none (DesktopWidgets.frameOf)
+    // window | plate | none, glass in Mosaic (DesktopWidgets.frameOf)
     readonly property string frameKind: serpWidget ? "none" : DesktopWidgets.frameOf(widget)
     readonly property bool windowed: frameKind === "window"
+    readonly property bool glass: frameKind === "glass"
+    // the content is a sheet of panes: it fills the frame (Mosaic)
+    property bool keptPanes: false
+    readonly property bool panes: has ? content.item.panes === true : !face && faceTwin ? faceTwin.panes : keptPanes
+    onPanesChanged: if (has)
+        keptPanes = panes
     // the frame on show: the pixel window or the plate (or none)
     readonly property Item frame: windowed ? pxFrame : plate.item
     // what drags it: the pixel window's title bar or the plate
@@ -67,6 +75,8 @@ Item {
     readonly property string size: DesktopWidgets.sizeOf(widget)
     // the plate's name tab: the pointer on it (its input copy says so), edit mode, a drag
     readonly property bool nameShown: DesktopWidgets.hoverUid === uid || DesktopWidgets.editMode || dragging
+    // its name lies over the neighbours
+    z: glass && nameShown ? 1 : 0
     readonly property real widgetScale: DesktopWidgets.scaleOf(widget)
     // 70–130 %: the frame is drawn scaled, the host takes the scaled size
     readonly property real zoom: widgetScale
@@ -185,6 +195,13 @@ Item {
                 DesktopWidgets.hoverUid = host.uid;
             else if (DesktopWidgets.hoverUid === host.uid)
                 DesktopWidgets.hoverUid = "";
+            if (!hovered && MosaicGlass.spotUid === host.uid)
+                MosaicGlass.spotUid = "";
+        }
+        // the seams of the face light up around the pointer
+        onPointChanged: if (hovered && host.glass) {
+            MosaicGlass.spot = point.position;
+            MosaicGlass.spotUid = host.uid;
         }
     }
 
@@ -432,8 +449,9 @@ Item {
                 id: content
                 // the pixel window's body or the plate's
                 parent: host.windowed ? pxFrame.bodyItem : (plate.item ? plate.item.bodyItem : null)
-                width: implicitWidth
-                height: implicitHeight
+                readonly property bool fills: host.glass && host.panes && !!parent
+                width: fills ? parent.width : implicitWidth
+                height: fills ? parent.height : implicitHeight
                 // in the middle of a frame the grid made bigger
                 x: parent ? Math.max(0, Math.floor((parent.width - width) / 2)) : 0
                 y: parent ? Math.max(0, Math.floor((parent.height - height) / 2)) : 0
@@ -522,7 +540,34 @@ Item {
             active: !host.windowed
             x: canvas.pad
             y: canvas.pad
-            sourceComponent: WidgetPlate {
+            sourceComponent: host.glass ? glassPlate : plainPlate
+        }
+        Component {
+            id: glassPlate
+            MosaicPlate {
+                uid: host.uid
+                scale: host.zoom
+                transformOrigin: Item.TopLeft
+                width: DesktopWidgets.fit(host.contentW + padding * 2, host.zoom)
+                height: DesktopWidgets.fit(host.contentH + padding * 2, host.zoom)
+                whole: host.panes
+                plain: !!host.body && host.body.plain === true
+                cut: Qt.size(host.contentW, host.contentH)
+                fill: !host.overFace
+                shadow: Config.appearance.shadows && !host.overFace
+                frost: host.face ? host.frost : null
+                area: host.area
+                showName: host.nameShown
+                above: host.y / host.zoom
+                closable: DesktopWidgets.editMode
+                title: DesktopWidgets.titleOf(host.info)
+                hint: host.body && host.body.hint ? host.body.hint : ""
+                onCloseClicked: DesktopWidgets.remove(host.uid)
+            }
+        }
+        Component {
+            id: plainPlate
+            WidgetPlate {
                 scale: host.zoom
                 readonly property bool zoomedFrame: host.zoom !== 1
                 transformOrigin: Item.TopLeft

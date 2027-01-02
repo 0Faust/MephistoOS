@@ -60,6 +60,17 @@ Variants {
                 opacity: wallpaper.visible ? wallpaper.cover : 1
                 color: Theme.desk
             }
+            // Mosaic's widgets are glass: the wallpaper's blurred copy for them. Not over a live
+            // wallpaper (a blur of its own for every frame), nor with the blur off
+            Loader {
+                id: frost
+                active: Theme.glass && !wallpaper.engineLive && DesktopWidgets.glassOn(scope.modelData.name)
+                sourceComponent: WallFrost {
+                    path: wallpaper.target
+                    width: 240
+                    height: Math.round(240 * wallpaper.height / Math.max(1, wallpaper.width))
+                }
+            }
             WallpaperView {
                 id: wallpaper
                 anchors.fill: parent
@@ -147,6 +158,7 @@ Variants {
                         screenName: scope.modelData.name
                         area: faceArea
                         backdrop: wallpaper
+                        frost: frost.item && frost.item.ready ? frost.item : null
                         sceneWall: faceArea.wall
                     }
                 }

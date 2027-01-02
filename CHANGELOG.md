@@ -8,11 +8,16 @@ All notable changes to MephistoOS are documented in this file.
 - **The game library, Mod+Shift+G** (also «Game library» in Start's search): every game from Steam, Heroic and the other launchers on one full screen, over a running game too. Installed ones come first, then what can be installed. Start with Enter, type to search, pin, hide, change the picture, add a game of your own (a program or a command). It says how long and when you played and, once the game panel has measured them, how many frames the game gives; a Steam game's launch options can be changed right there. While a game starts, a screen with its picture stays until its window appears.
 - **Each theme shows the library in its own way**: tiles on glass (Mosaic), covers on a ribbon (Serpantinum), a television in a room, by day or by night (Classic), a winged altar (Relic), slanted shards (Mephisto).
 - **The library works from a gamepad**: sticks or cross, an on-screen keyboard for the search. Holding the centre button for a second opens it from the desktop, never in a game; Settings → System & OS → Games turns that off.
+- **Mosaic's widgets are stained glass**: each is one sheet cut into panes, and every pane shows something. The colours come from the wallpaper and change with it; there are no title bars, a widget's name comes up under the pointer and the seams light up around it. Three sizes that stand flush. The bright main pane can be calm: Settings → Widgets → Glass; one widget can have its old frame back (right-click → Frame).
+- **The widgets say more there**: every core, the video memory and the temperatures, the weather by the hour and the nearest reminder, how much of a list is done.
+- **The disks widget shows what takes the room** (Mosaic): games, system, video, pictures, music, documents, each pane as large as its share. Counted on your computer once a day, in the background, on mains only and never during a game; «Count now» is in its menu.
+- **The music widget remembers the last song** (Mosaic) and opens its player again with «Play». Kept only on your computer, never from messengers, calls or videos; «Forget the last song» is in its menu.
 
 ### Changed
 - **Screen time has one counter instead of two.** The quick panel and Settings show the same numbers now; the history of both is joined once, the old file is put aside in `~/.local/state/mephistoos/archives/`.
 
 ### Fixed
+- A desk full of widgets no longer freezes the shell while it looks for a free place for each.
 - **The game panel counts frames in DirectX 12 games.** It showed none there, though the counting was on. Games where it was turned on in 1.2.0 need the button «Show frames» once more, and a restart of Steam.
 - The NVIDIA temperature is back in the game panel with driver 620.
 
