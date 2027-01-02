@@ -3856,7 +3856,8 @@ PanelWindow {
                     spacing: 2
                     opacity: 0.14
                     Repeater {
-                        model: Math.floor(parent.height / 3)
+                        // before the tile has its size its margins make this height negative
+                        model: parent.height > 0 ? Math.floor(parent.height / 3) : 0
                         Rectangle {
                             width: parent.width
                             height: 1

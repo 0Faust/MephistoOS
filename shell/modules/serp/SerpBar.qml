@@ -821,7 +821,8 @@ PanelWindow {
                         BarLayout.all;
                         return BarLayout.pinned(extra.modelData);
                     }
-                    anchors.verticalCenter: parent.verticalCenter
+                    // an icon that goes loses its parent before it is gone
+                    anchors.verticalCenter: parent ? parent.verticalCenter : undefined
                     Image {
                         width: Serp.px(16)
                         height: width
