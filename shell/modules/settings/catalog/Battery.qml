@@ -25,8 +25,11 @@ CatPage {
             wide: true
             CatBox {
                 Row {
+                    id: chargeRow
+                    width: parent.width
                     spacing: Theme.u * 6
                     PxBox {
+                        id: chargeBar
                         anchors.verticalCenter: parent.verticalCenter
                         sunken: true
                         width: Theme.u * 76
@@ -63,6 +66,8 @@ CatPage {
                             kind: "title"
                         }
                         PxText {
+                            width: chargeRow.width - chargeBar.width - chargeRow.spacing
+                            wrapMode: Text.Wrap
                             text: Power.statusText
                             dim: true
                         }
@@ -175,7 +180,7 @@ CatPage {
         }
         CatSpin {
             present: Backlight.laptopAvailable && Config.laptop.batteryDim
-            label: I18n.t("До", "To")
+            label: I18n.t("Яркость от батареи", "Brightness on battery")
             hint: I18n.t("70 % на глаз — это половина мощности подсветки.", "70% to the eye is half the backlight's power.")
             from: 10
             to: 100

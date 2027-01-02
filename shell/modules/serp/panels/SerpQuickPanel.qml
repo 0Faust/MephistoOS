@@ -297,7 +297,7 @@ Item {
                     }
                     Tile {
                         icon: Config.notifications.dnd ? "bell-off" : "bell"
-                        label: "Не беспок."
+                        label: "Тишина"
                         on: Config.notifications.dnd
                         onClicked: Config.notifications.dnd = !Config.notifications.dnd
                     }
