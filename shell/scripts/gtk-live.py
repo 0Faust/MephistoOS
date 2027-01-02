@@ -380,8 +380,8 @@ def live(pal):
             write(d / "gtk-4.0/gtk.css", css4)
             assets(d / "gtk-3.0", pal)
             assets(d / "gtk-4.0", pal)
-            frames(d / "gtk-3.0", apps)
-            frames(d / "gtk-4.0", apps)
+            frames(d / "gtk-3.0", pal)
+            frames(d / "gtk-4.0", pal)
             return True
 
         # (only a theme written whole is switched to: a half one would be worse than the old)
