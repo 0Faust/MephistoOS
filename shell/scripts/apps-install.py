@@ -539,7 +539,11 @@ def finish(rc, wait):
 
 
 def ensure_paru():
-    """the AUR needs a helper: paru from CachyOS's repositories when there is none"""
+    """the AUR needs a helper: paru from CachyOS's repositories when there is none, and the tools
+    its packages are built with (a fresh Arch has neither)"""
+    if not pacman_installed(["base-devel"]) and (aur_helper() or pacman_has("paru")):
+        say(t("ставлю base-devel: им собираются программы из AUR", "installing base-devel: the AUR's apps are built with it"))
+        subprocess.run(root("pacman", "-S", "--needed", "--noconfirm", "base-devel"))
     if aur_helper():
         return aur_helper()
     if pacman_has("paru"):

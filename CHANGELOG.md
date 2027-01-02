@@ -17,6 +17,7 @@ All notable changes to MephistoOS are documented in this file.
 - **Classic's headings on a new machine** were set in an ordinary font: theirs can't be downloaded by a script. The installer brings Pixelify Sans, and the shell and the login screen use it where Pixeloid isn't.
 - **Logging in after a session that broke off**: the new one took the old one's leftover for a stranger's, waited 12 seconds and closed.
 - **A wrong password** in the shell's password window is said, not just wiped. The setup wizard's install log is in the wizard's language, and pacman's question it answers itself is no longer shown.
+- **Apps from the AUR on a fresh Arch** (Spotify's theme and others) failed to build: the tools they are built with are installed first.
 - **Without a graphics card** (most virtual machines) the session closed right after the password: now the processor draws it.
 - **A browser's video keeps the screen awake** again, and only while it plays; «О системе» names the version that is installed.
 - **The Steam theme** was never put together: its script looked for a file by an old name.
