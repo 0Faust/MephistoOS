@@ -182,5 +182,18 @@ class ReleaseVersion(unittest.TestCase):
         self.assertEqual((release.get("version"), release.get("date")), newest.groups())
 
 
+class OlderQt(unittest.TestCase):
+    def test_no_names_it_reserves(self):
+        """Qt 6.4 (Ubuntu) refuses a whole file for a variable called `short`."""
+        name = r"(?:abstract|boolean|byte|char|double|final|float|goto|int|long|native|short|synchronized|throws|transient|volatile)"
+        bad = re.compile(rf"\b(?:const|let|var)\s+(?:[\[{{][^=\]}}]*)?(?<![.\w]){name}\s*[=,;\]}}]|,\s*{name} = |[(,]\s*{name}\s*(?:,[^()]*)?\) *(?:=>|\{{)|(?<![.\w]){name} =>")
+        self.assertRegex("const short = 1", bad)
+        self.assertRegex("const [int, frac] = x", bad)
+        found = [f"{f.relative_to(SHELL)}:{i}" for f in sorted(SHELL.rglob("*"))
+                 if f.suffix in (".qml", ".js") and not f.is_relative_to(SHELL / "scripts")     # those run in browsers and node
+                 for i, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1) if bad.search(line.split("//")[0])]
+        self.assertEqual(found, [])
+
+
 if __name__ == "__main__":
     unittest.main()

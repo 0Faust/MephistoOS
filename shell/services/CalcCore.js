@@ -248,8 +248,8 @@ function pretty(s, english) {
     if (!s || s.includes("e"))
         return s;
     const neg = s.startsWith("-"), body = neg ? s.slice(1) : s;
-    const [int, frac] = body.split(".");
-    const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, english ? "," : " ");
+    const [whole, frac] = body.split(".");
+    const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, english ? "," : " ");
     return (neg ? "-" : "") + grouped + (frac ? (english ? "." : ",") + frac : "");
 }
 
