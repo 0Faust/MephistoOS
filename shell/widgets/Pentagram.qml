@@ -1,6 +1,6 @@
 import QtQuick
 
-// A pentagram in a circle, drawn with lines: hell's achievement card (modules/y2k/AchievementToast)
+// A pentagram in a circle, drawn with lines: hell's own sign
 // `glow` breathes a soft halo behind the
 // lines, `spin` turns it slowly (both stop with Motion off: `animate`). `gilded` shades the lines
 // like cast metal — a stroke gradient (Qt 6.12 ShapePath.strokeGradient) in three hard bands,

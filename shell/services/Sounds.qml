@@ -43,7 +43,7 @@ import qs.config
 Singleton {
     id: root
 
-    readonly property var events: ["startup", "notify", "error", "click", "shutdown", "angel", "wallpaper", "open", "toggle", "screenshot", "volume", "windowClose", "demon", "crack", "choir", "rocks", "shatter", "voice", "clickRight", "key", "windowOpen", "workspace", "lock", "unlock", "usbIn", "usbOut", "bark", "circle", "circleSoft", "circleSin", "harp", "achievement", "stars", "chestOpen", "chestTick", "chestPrize", "chestLegend", "desktopOn", "desktopOff", "windowCycle", "deskCrash", "deskKnock", "deskDrop", "deskFly", "deskSlide"]
+    readonly property var events: ["startup", "notify", "error", "click", "shutdown", "angel", "wallpaper", "open", "toggle", "screenshot", "volume", "windowClose", "demon", "crack", "choir", "rocks", "shatter", "voice", "clickRight", "key", "windowOpen", "workspace", "lock", "unlock", "usbIn", "usbOut", "bark", "circle", "circleSoft", "circleSin", "harp", "chestTick", "chestPrize", "desktopOn", "desktopOff", "windowCycle", "deskCrash", "deskKnock", "deskDrop", "deskFly", "deskSlide"]
     // off until switched on in System sounds (typing and such would surprise)
     readonly property var optIn: ["clickRight", "key", "windowOpen", "workspace", "lock", "unlock", "windowCycle"]
     // over a fullscreen window (a game, a film), when asked (y2k.quietFullscreen): all quiet but
@@ -183,7 +183,6 @@ Singleton {
             "trash": "trash",
             "usbIn": "usbIn",
             "usbOut": "usbOut",
-            "achievement": "notify",
             "power": "power",
             "lock": "lock",
             "unlock": "login",

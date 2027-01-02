@@ -144,10 +144,10 @@ Singleton {
                 s[key] = value;
                 saveSettings(p.id, s);
             },
-            // its own achievements (manifest "achievements"): earned at once, or a step towards "goal"
-            "achieve": aid => Achievements.pluginAchieve(p.id, String(aid)),
-            "progress": (aid, n) => Achievements.pluginProgress(p.id, String(aid), n === undefined ? 1 : n),
-            "achieved": aid => Achievements.has("plugin:" + p.id + "/" + aid)
+            // achievements are gone: a plugin that still calls these goes on as if nothing came of it
+            "achieve": () => false,
+            "progress": () => 0,
+            "achieved": () => false
         };
         _ctx[p.id] = c;
         return c;

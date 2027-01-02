@@ -141,11 +141,6 @@ Item {
             return;
         save.tracks = r.tracks;
         newBest = true;
-        if (plugin && plugin.achieve) {
-            plugin.achieve("rhythm-record");
-            if (r.first)
-                plugin.progress("rhythm-library");
-        }
     }
 
     // the player's position four times a second → our clock

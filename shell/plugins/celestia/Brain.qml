@@ -411,8 +411,6 @@ Singleton {
         pokes++;
         bounce = 1;
         nudge();
-        if (pluginRef)
-            pluginRef.progress("poke-100");
         const n = pokes % 7;
         setMood(n === 3 || n === 5 ? "smug" : n === 6 ? "laugh" : "surprised", 1, pokeLines[pokes % pokeLines.length], 4);
     }

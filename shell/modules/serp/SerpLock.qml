@@ -41,7 +41,6 @@ Item {
 
     property bool failed: false            // the capsule is red for a moment
     property bool won: false               // the right password: green, a check
-    property var got: null                 // the wish this unlock made (Lock.wished)
     property int wave: 0                   // the dots wave while PAM checks
 
     Timer {
@@ -401,17 +400,6 @@ Item {
                     }
                 }
 
-                // the wish this unlock made: a falling star's colour (the prize opens on the desk)
-                SText {
-                    visible: !!root.got
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    anchors.bottom: parent.top
-                    anchors.bottomMargin: Serp.px(8)
-                    text: !root.got ? "" : "✦".repeat(Math.max(1, root.got.stars || 3)) + "  " + (!root.lockScope.previewing ? I18n.t("откроется на рабочем столе", "opens on the desktop") : root.got.name || "")
-                    color: !root.got ? Serp.text : root.got.stars >= 5 ? Serp.yellow : root.got.stars === 4 ? Serp.mauve : Serp.blue
-                    bold: true
-                    elide: Text.ElideNone
-                }
             }
 
             // caps lock and the layout
@@ -430,34 +418,6 @@ Item {
                     visible: Niri.layoutShort !== ""
                     icon: "keyboard"
                     text: Niri.layoutShort
-                }
-            }
-            // the stars and the wish this unlock will make (services/HeavenStars)
-            Row {
-                anchors.horizontalCenter: parent.horizontalCenter
-                visible: Config.lock.wish
-                spacing: Serp.px(8)
-                SerpLockChip {
-                    icon: "sparkles"
-                    text: String(HeavenStars.stars)
-                    ink: Serp.yellow
-                }
-                SerpLockChip {
-                    id: wishChip
-                    icon: HeavenStars.freeWishToday || (Config.lock.wishPaid && HeavenStars.stars >= HeavenStars.wishCost) ? "check" : "star"
-                    text: HeavenStars.freeWishToday ? I18n.t("крутка сегодня бесплатно", "today's wish is free") : !Config.lock.wishPaid ? I18n.t("крутка при входе: выкл (%1 ✦)", "wish at the unlock: off (%1 ✦)").arg(HeavenStars.wishCost) : HeavenStars.stars >= HeavenStars.wishCost ? I18n.t("крутка при входе (%1 ✦)", "wish at the unlock (%1 ✦)").arg(HeavenStars.wishCost) : I18n.t("на крутку нужно %1 ✦", "a wish takes %1 ✦").arg(HeavenStars.wishCost)
-                    fill: wishMouse.containsMouse ? Qt.alpha(Serp.surface1, 0.75) : Qt.alpha(Serp.base, 0.55)
-                    MouseArea {
-                        id: wishMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        enabled: !HeavenStars.freeWishToday
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            Config.lock.wishPaid = !Config.lock.wishPaid;
-                            field.focusField();
-                        }
-                    }
                 }
             }
             SText {
@@ -622,23 +582,15 @@ Item {
                 return;
             field.win();
             jumpAnim.restart();
-            // a wish: its star shows over the capsule a moment before the lock lets go
-            const w = root.lockScope.wished;
-            if (w) {
-                root.got = w;
-                root.lockScope.hold = Math.max(root.lockScope.hold, 1400);
-            }
         }
     }
     Connections {
         target: Shell
         function onLockedChanged() {
             root.won = false;
-            root.got = null;
         }
         function onLockPreviewChanged() {
             root.won = false;
-            root.got = null;
         }
     }
 }

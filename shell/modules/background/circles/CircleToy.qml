@@ -29,21 +29,6 @@ MouseArea {
             return x >= zone.x && x <= zone.x + zone.width && y >= zone.y && y <= zone.y + zone.height;
         return true;
     }
-    // once a menu opening: what it counts for (achievements: deskmenu.toy, the look)
-    property bool noted: false
-    function played() {
-        if (noted)
-            return;
-        noted = true;
-        Achievements.note("deskmenu.toy", menu.look);
-    }
-    Connections {
-        target: toy.menu && toy.menu.opened ? toy.menu : null
-        ignoreUnknownSignals: true
-        function onOpened() {
-            toy.noted = false;
-        }
-    }
 
     x: radius > 0 ? center.x - radius : zone.width > 0 ? zone.x : 0
     y: radius > 0 ? center.y - radius : zone.width > 0 ? zone.y : 0
@@ -57,7 +42,6 @@ MouseArea {
             return;
         }
         held = true;
-        played();
         down(x + m.x, y + m.y, m.button === Qt.RightButton);
     }
     onPositionChanged: m => {

@@ -264,7 +264,6 @@ Singleton {
             effect = SceneMaker.effectOf(cur);
         }
         open = true;
-        Achievements.note("explore", "wallpicker");
     }
     // «Живые»: put a live wallpaper up without the picker (the notification of a finished download)
     function putLive(source) {

@@ -83,7 +83,6 @@ PxMenu {
         win = null;
         green = false;
         widgetUid = "";
-        Achievements.note("deskmenu.open", DeskMenu.style);
         if (overlayStyle) {
             if (visible)
                 close();

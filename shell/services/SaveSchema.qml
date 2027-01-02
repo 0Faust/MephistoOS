@@ -67,7 +67,7 @@ JsonAdapter {
         property var close: ({})            // each circle's demon and the player: {circle: {points, talkAt, giftAt, stayAt}}
     }
 
-    // the achievements (services/Achievements, story/achievements.json): only while the game is on.
+    // what was earned while there were achievements: only while the game is on.
     // got: {id: ms} earned; items: heaven's things they gave ({item: ms}, kept even if the
     // list changes later); counts: {event: n, "event:key": n}; kinds: {event: [keys]} (the
     // different keys seen: Start's looks, the circles); since: ms the counting began; diary: the

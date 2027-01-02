@@ -30,21 +30,5 @@
       "icon": "bot",
       "exec": "mephisto ipc-target claude continueSession"
     }
-  ],
-  "achievements": [
-    {
-      "id": "poke-100",
-      "name": {
-        "ru": "Хватит тыкать",
-        "en": "Stop poking"
-      },
-      "desc": {
-        "ru": "Тыкнуть Селестию сто раз",
-        "en": "Poke Celestia a hundred times"
-      },
-      "goal": 100,
-      "tier": 2,
-      "icon": "heart"
-    }
   ]
 }

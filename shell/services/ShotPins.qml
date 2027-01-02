@@ -58,7 +58,6 @@ Singleton {
             "command": ["sh", "-c", 'mkdir -p -- "${2%/*}" && cp -- "$1" "$2"', "sh", file, to]
         });
         p.running = true;
-        Achievements.note("explore", "shotpin");
     }
     Component {
         id: copier

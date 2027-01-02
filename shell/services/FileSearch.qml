@@ -215,7 +215,6 @@ Singleton {
 
     // ---- acting on one ----
     function open(h) {
-        Achievements.note("file.open", h.kind || "");
         Shell.openPath(h.path);
     }
     // the file manager with the file picked (Nautilus, Dolphin… via FileManager1), else its folder

@@ -134,7 +134,6 @@ Singleton {
         } else
             runner.command = ["python3", "-u", script, "make", photo, pending.out, String(pending.w), String(pending.h), mode];
         runner.running = true;
-        Achievements.note("explore", "scenemaker");
     }
     Process {
         id: runner

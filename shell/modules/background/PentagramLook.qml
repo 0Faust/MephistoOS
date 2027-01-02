@@ -61,7 +61,6 @@ Item {
         soul = list[HellToys.summoned % list.length];
         HellToys.summoned++;
         asked = [];
-        Achievements.note("hell.summon", soul.circle);
         riseAnim.restart();
         smoke.burst(menu.cx, menu.cy, {
             "n": 24,
@@ -112,10 +111,6 @@ Item {
         const c = candles.slice();
         c[i] = !c[i];
         candles = c;
-        if (!noted) {
-            noted = true;
-            Achievements.note("deskmenu.toy", "pentagram");
-        }
         sparks.burst(at.x, at.y, {
             "n": c[i] ? 6 : 5,
             "colors": c[i] ? [Theme.hellFlame, Theme.hellGold] : [Qt.alpha(Theme.hellTextDim, 0.7)],
@@ -134,7 +129,6 @@ Item {
             Sounds.playSoft("key", 0.7);
         }
     }
-    property bool noted: false
     function nav(e) {
         if (e.key === Qt.Key_Escape && soul) {
             release();
@@ -148,7 +142,6 @@ Item {
         target: look.menu && look.menu.opened ? look.menu : null
         ignoreUnknownSignals: true
         function onOpened() {
-            look.noted = false;
             look.soul = null;
             look.soulUp = 0;
             look.candles = [false, false, false, false, false];

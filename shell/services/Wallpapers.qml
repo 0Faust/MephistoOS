@@ -715,7 +715,6 @@ Singleton {
         Story.player.hellWall = w;
     }
     function setForOutput(output, path) {
-        Achievements.note("wallpaper.set");
         if (hellOn)
             return _hellEdit(w => path ? w.outputs[output] = path : delete w.outputs[output]);
         picked();
@@ -724,7 +723,6 @@ Singleton {
         Config.setIn(heavenWall, "outputs", output, checkPick(path));
     }
     function setForWorkspace(output, idx, path) {
-        Achievements.note("wallpaper.set");
         if (hellOn)
             return _hellEdit(w => path ? w.workspaces[key(output, idx)] = path : delete w.workspaces[key(output, idx)]);
         picked();
@@ -756,7 +754,6 @@ Singleton {
             setForOutput(output, to);
     }
     function setEverywhere(path) {
-        Achievements.note("wallpaper.set");
         if (hellOn)
             return _hellEdit(w => {
                 w.fallback = path;

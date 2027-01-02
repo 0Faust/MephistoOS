@@ -1,5 +1,6 @@
 """The story AngelOS came with is gone: its names and files must not come back, and the saves of
 people who played it are kept aside."""
+import importlib.util
 import json
 import os
 import re
@@ -18,6 +19,7 @@ GONE_NAMES = {
     "PhoneLine", "PhoneScreen", "PhoneLore", "PhoneScripts", "PhoneCall", "PhoneKeys", "PhoneSnake",
     "Cobweb", "CobwebBadge", "CobwebOverlay", "CobwebView", "CobwebPreview", "CobwebQte", "PixelSpider",
     "ReaperWindow", "ReaperCore", "ReaperLines", "ReaperArt", "Reaper", "Happiness",
+    "Achievements", "AchievementToast", "HeavenStars", "Chests", "ChestOverlay", "StreamGoals",
 }
 # files and folders under shell/
 GONE_PATHS = {
@@ -27,6 +29,9 @@ GONE_PATHS = {
     "modules/cobweb", "services/Cobweb.qml", "services/CobwebWeb.js", "services/CobwebLayout.js",
     "widgets/CobwebBadge.qml", "widgets/PixelSpider.qml",
     "modules/reaper", "modules/happiness", "services/Reaper.qml", "services/Happiness.qml",
+    "services/Achievements.qml", "services/Heaven.qml", "services/HeavenStars.qml", "services/Chests.qml",
+    "modules/chest", "modules/y2k/AchievementToast.qml", "modules/lock/StreamGoals.qml", "data/chest",
+    "scripts/chest-art.py", "story/achievements.json", "story/items.json",
 }
 
 
@@ -44,6 +49,24 @@ class Gone(unittest.TestCase):
 
     def test_gone_paths_absent(self):
         self.assertEqual([p for p in sorted(GONE_PATHS) if (SHELL / p).exists()], [])
+
+
+class OldPlugins(unittest.TestCase):
+    """A plugin written when there were achievements still loads and its calls do no harm."""
+
+    def test_plugin_with_achievements_loads(self):
+        spec = importlib.util.spec_from_file_location("plugin_studio", SHELL / "scripts/plugin-studio.py")
+        studio = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(studio)
+        manifest = {"id": "old-one", "name": "Old", "menu": [{"label": "x", "exec": "true"}],
+                    "achievements": [{"id": "poke", "goal": 3}]}
+        with tempfile.TemporaryDirectory() as tmp:
+            _, errors = studio.validate_files({"manifest.json": json.dumps(manifest)}, Path(tmp),
+                                              {"id": "old-one", "kind": "menu"}, set(), edit=True)
+        self.assertEqual([e for e in errors if "qmlformat" not in e], [])
+        context = (SHELL / "services/Plugins.qml").read_text(encoding="utf-8")
+        for call in ('"achieve": () => false', '"progress": () => 0', '"achieved": () => false'):
+            self.assertIn(call, context)
 
 
 class StoryArchive(unittest.TestCase):

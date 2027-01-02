@@ -368,8 +368,6 @@ Singleton {
         setUsed(kind, 0);
         if (kind === "water")
             drink();
-        else if (kind === "move")
-            Achievements.note("wellbeing.break", "move");
     }
     // a pomodoro's rest (services/Timers): the break most due of the ones switched on —
     // {kind, text} for the Halo and the notification; a rest with nothing due: a stretch
@@ -396,8 +394,6 @@ Singleton {
             return drink();
         setUsed(kind, 0);
         rev++;
-        if (kind === "move")
-            Achievements.note("wellbeing.break", "move");
     }
     // a glass of water: +1 today (the page's button, the reminder's, `angelos wellbeing water`)
     function drink() {
@@ -412,7 +408,6 @@ Singleton {
         _pending = "";
         rev++;
         save();
-        Achievements.note("wellbeing.water");
         if (angelHere && Angel.present) {
             const goal = d.water === cfg.waterGoal;
             Angel.say(text(goal ? "goal" : "waterDone"), null, 0, true);
@@ -443,7 +438,6 @@ Singleton {
             setUsed("eyes", 0);
             if (_pending === "eyes") {
                 _pending = "";
-                Achievements.note("wellbeing.break", "eyes");
                 if (angelHere)
                     Qt.callLater(() => Angel.say(text("eyesDone"), null, 4000, true));
             }
@@ -453,7 +447,6 @@ Singleton {
             setUsed("move", 0);
             if (_pending === "move") {
                 _pending = "";
-                Achievements.note("wellbeing.break", "move");
                 if (angelHere)
                     backSoon.restart();
             }

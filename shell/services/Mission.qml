@@ -26,8 +26,6 @@ Singleton {
 
     property bool shown: false
     property string screenName: ""
-    onShownChanged: if (shown)
-        Achievements.note("explore", "mission")
     // asked to close: the window plays its way out, then calls close()
     property bool leaveAsked: false
     // on `screen` (a bar's own screen), else the focused one

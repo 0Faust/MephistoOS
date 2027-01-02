@@ -16,8 +16,6 @@ import qs.config
 //            window title: that holds the page you read and who you write to), the
 //            song, how many windows, the hour; and which programs sent notifications
 //            while it was locked (names only, never their text)
-//   wish     heaven's prayer at the unlock (gacha): 3★/4★/5★ with a pity counter
-//   claim    heaven's daily login reward in stars ✦ (HeavenStars): one a day, a 7-day cycle
 // Nothing here leaves the computer.
 Singleton {
     id: root
@@ -27,26 +25,10 @@ Singleton {
     property bool loaded: false
     readonly property string file: Config.stateDir + "/lock-stream.json"
 
-    // heaven: the prayer's pity, the login rewards
-    property int pity4: 0
-    property int pity5: 0
-    property int wishes: 0
-    property int fives: 0
-    property string lastClaim: ""
-    property int streak: 0
-    property int claims: 0
-
     function save() {
         store.write(JSON.stringify({
             "days": days,
-            "lastDay": lastDay,
-            "pity4": pity4,
-            "pity5": pity5,
-            "wishes": wishes,
-            "fives": fives,
-            "lastClaim": lastClaim,
-            "streak": streak,
-            "claims": claims
+            "lastDay": lastDay
         }));
     }
     function dayKey(d) {
@@ -73,13 +55,6 @@ Singleton {
                 const s = JSON.parse(text()) || {};
                 root.days = Math.max(1, Math.floor(Number(s.days) || 1));
                 root.lastDay = String(s.lastDay || "");
-                root.pity4 = Math.max(0, Number(s.pity4) || 0);
-                root.pity5 = Math.max(0, Number(s.pity5) || 0);
-                root.wishes = Math.max(0, Number(s.wishes) || 0);
-                root.fives = Math.max(0, Number(s.fives) || 0);
-                root.lastClaim = String(s.lastClaim || "");
-                root.streak = Math.max(0, Number(s.streak) || 0);
-                root.claims = Math.max(0, Number(s.claims) || 0);
             } catch (e) {}
             root.loaded = true;
             root.touch();
@@ -131,61 +106,6 @@ Singleton {
 
     // followers: everyone who ever stayed, more with every day
     readonly property int followers: Math.round(baseViewers(days) * 2.4 + (days - 1) * 3)
-
-    // ---- heaven's prayer (Genshin's rates): 5★ 0.6 %, soft pity from 74, sure at 90;
-    // 4★ 5.1 %, sure every 10th ----
-    // dry: the preview's wish — the same odds, nothing counted
-    function wish(dry) {
-        if (dry) {
-            const p5 = pity5 + 1 >= 90 ? 1 : pity5 + 1 >= 74 ? 0.006 + (pity5 - 72) * 0.06 : 0.006;
-            return Math.random() < p5 ? 5 : pity4 + 1 >= 10 || Math.random() < 0.051 ? 4 : 3;
-        }
-        pity4++;
-        pity5++;
-        wishes++;
-        const p5 = pity5 >= 90 ? 1 : pity5 >= 74 ? 0.006 + (pity5 - 73) * 0.06 : 0.006;
-        let stars = 3;
-        if (Math.random() < p5) {
-            stars = 5;
-            pity5 = 0;
-            pity4 = 0;
-            fives++;
-        } else if (pity4 >= 10 || Math.random() < 0.051) {
-            stars = 4;
-            pity4 = 0;
-        }
-        save();
-        return stars;
-    }
-
-    // ---- heaven's daily login reward: a 7-day cycle, claimed by the first unlock of a day ----
-    readonly property var rewards: [20, 30, 40, 50, 60, 80, 160].map((n, i) => ({
-                "icon": i === 6 ? "sparkleStar" : "sparkle",
-                "n": n
-            }))
-    property string today: dayKey(new Date())
-    Timer {
-        interval: 60000
-        repeat: true
-        running: true
-        onTriggered: root.today = root.dayKey(new Date())
-    }
-    readonly property bool claimable: today !== lastClaim
-    // where in the cycle today's reward is (claimed today: the one just taken)
-    readonly property int cycleDay: claimable ? claims % 7 : (claims + 6) % 7
-    function claim() {
-        if (!claimable)
-            return null;
-        const y = new Date();
-        y.setDate(y.getDate() - 1);
-        streak = lastClaim === dayKey(y) ? streak + 1 : 1;
-        const r = rewards[claims % 7];
-        lastClaim = today;
-        claims++;
-        save();
-        HeavenStars.earn(r.n, I18n.t("награда за вход, день %1", "login reward, day %1").arg(claims % 7 || 7));
-        return r;
-    }
 
     // ---- what the chat knows ----
     property var seen: ({})

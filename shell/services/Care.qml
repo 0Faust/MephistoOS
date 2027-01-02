@@ -49,7 +49,6 @@ Singleton {
             return;
         finished = false;
         scanner.running = true;
-        Achievements.note("explore", "care");
     }
     function start() {
         if (DemoGuard.nested && DemoGuard.block("care run"))

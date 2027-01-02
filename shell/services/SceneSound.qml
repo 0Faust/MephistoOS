@@ -168,9 +168,6 @@ Singleton {
                 send(name, "", 0);
         for (const name in want)
             send(name, want[name][0], want[name][1]);
-        // seen it fall (Achievements: the secret "A falling star"), the clock running past, not the debug page's
-        if (ev && isFinite(age) && isFinite(lastAge) && lastAge < 0 && age >= 0 && age - lastAge < 30 && !SceneDebug.eventOn)
-            Achievements.note("explore", "meteor");
         // a cue plays when the clock (or the debug timeline) runs past it, not when it jumps there
         if (ev && isFinite(age) && isFinite(lastAge) && age > lastAge && age - lastAge < 30)
             for (const c of cues)

@@ -10,12 +10,6 @@
   "main": "Main.qml",
   "launcher": "Launcher.qml",
   "settings": "Settings.qml",
-  "achievements": [
-    { "id": "rhythm-record", "name": {"ru": "Свой рекорд", "en": "A best of your own"},
-      "desc": {"ru": "Поставить рекорд трека в режиме «Ритм»", "en": "Set a track's best in the rhythm mode"}, "icon": "music" },
-    { "id": "rhythm-library", "name": {"ru": "Своя библиотека", "en": "Your own library"},
-      "desc": {"ru": "Рекорды на десяти разных треках в «Ритме»", "en": "Bests on ten different tracks in the rhythm mode"}, "icon": "music", "goal": 10, "tier": 3 }
-  ],
   "menu": [
     { "label": "osu!mini ♡", "icon": "heart", "exec": "mephisto ipc-target osu start" }
   ]

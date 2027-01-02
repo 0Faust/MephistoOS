@@ -270,56 +270,6 @@ IpcHandler {
         }
         return "off | on | calm on|off | status | reset | circle <1–9|id> | scene <id> | sin <name> [+1] | outcome stars|pact|limbo | try | ambient";
     }
-    // the achievements (services/Achievements): `angelos ach` status | list | events | check |
-    // validate; the owner or developer mode: grant <id|all> | revoke <id|all> | toast <id>
-    function ach(line: string): string {
-        const a = String(line || "").trim().split(/\s+/);
-        switch (a[0]) {
-        case "":
-        case "status":
-            return Achievements.status();
-        case "list":
-            return Achievements.listText();
-        case "events":
-            return Achievements.eventIds.map(e => e + " — " + Achievements.eventLabel(e)).join("\n") + "\n\ncond: " + Achievements.condVars.join(" ") + " + the game's (docs/STORY.md), count(\"event\") kinds(\"event\") got(\"id\")";
-        case "check":
-            return Story.enabled ? "earned now: " + Achievements.check() : "the game is off: no achievements";
-        case "streak":
-            return a[1] ? a[1] + ": " + Achievements.streak(a[1], Number(a[2]) || 10) + " in a row (≤" + (Number(a[2]) || 10) + " s apart)" : "streak <event> [seconds]";
-        case "validate":
-            {
-                const bad = Achievements.problems(Achievements.doc);
-                return Achievements.loadError ? "story/achievements.json: " + Achievements.loadError : bad.length ? bad.join("\n") : "ok (" + Achievements.own.length + ")";
-            }
-        }
-        if (!Owner.enabled && !Shell.dev && !Config.developer.enabled)
-            return "status | list | events | check | validate | streak (grant, revoke, toast, note, reset: the owner or developer mode)";
-        if (!Story.enabled && a[0] !== "revoke")
-            return "the game is off: no achievements";
-        const ids = a[1] === "all" ? Achievements.list.map(x => x.id) : [a[1] || ""];
-        switch (a[0]) {
-        case "grant":
-            return ids.filter(id => Achievements.grant(id, a[1] === "all")).length + " granted";
-        case "revoke":
-            return ids.filter(id => Achievements.revoke(id)).length + " revoked";
-        case "toast":
-            {
-                const x = Achievements.find(a[1] || "") || Achievements.list[0];
-                if (!x)
-                    return "no achievements";
-                // `toast <id> hell` | `heaven`: that card's look whatever the realm
-                Achievements.announce(x, a[2] === "hell" ? true : a[2] === "heaven" ? false : null);
-                return "ok";
-            }
-        case "note":
-            // an event as if it happened: note <event> [key|-] [times]
-            return Achievements.simulate(a[1] || "", a[2] && a[2] !== "-" ? a[2] : "", Number(a[3]) || 1) ? "noted " + a[1] + " → earned now: " + Achievements.check() : "note <event> [key|-] [times] (the game must be on)";
-        case "reset":
-            // reset: everything earned, counted and read in the diary; reset counts: only the counters
-            return a[1] === "counts" ? (Achievements.resetCounts() ? "counters reset" : "no save") : Achievements.resetAll() ? "achievements, counters and the diary's marks reset" : "no save";
-        }
-        return "status | list | events | check | validate | streak <event> [s] | grant <id|all> | revoke <id|all> | toast <id> [hell|heaven] | note <event> [key|-] [n] | reset [counts]";
-    }
     // the game's debug panel: the author's only (services/GameDebug → owner/debug/GameDebugCore,
     // which knows the commands); anyone else gets "owner only"
     function debug(line: string): string {

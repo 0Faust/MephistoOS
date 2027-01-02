@@ -31,7 +31,6 @@ Singleton {
             return;
         Keybinds.refresh();
         mode = m;
-        Achievements.note("explore", "keysheet");
     }
     function holdStart() {
         if (!Config.bar.keySheetHold || mode === "open")

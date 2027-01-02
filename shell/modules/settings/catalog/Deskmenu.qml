@@ -344,7 +344,7 @@ CatPage {
         icon: "palette"
         CatCustom {
             label: I18n.t("Стиль", "Style")
-            hint: !Heaven.menuOk(Config.desktop.menuStyle) ? DeskMenu.styleLabel(Config.desktop.menuStyle) + I18n.t(" выбрано, но ещё закрыто: ", " is picked but still locked: ") + Heaven.lockHint(Heaven.menuItem(Config.desktop.menuStyle)) + I18n.t(". Пока — обычный список", ". The usual list until then") : ["wings", "harp"].some(s => !Heaven.menuOk(s)) && !DeskMenu.hellish ? ["wings", "harp"].filter(s => !Heaven.menuOk(s)).map(s => DeskMenu.styleLabel(s) + " — " + Heaven.lockHint(Heaven.menuItem(s))).join("; ") : DeskMenu.hellish ? I18n.t("сейчас правит демоница — её «", "the demon rules now — her “") + DeskMenu.styleLabel(DeskMenu.style) + I18n.t("» («Ангелочек» → «Игра»)", "” (Angel → The game)") : ({
+            hint: DeskMenu.hellish ? I18n.t("сейчас правит демоница — её «", "the demon rules now — her “") + DeskMenu.styleLabel(DeskMenu.style) + I18n.t("» («Ангелочек» → «Игра»)", "” (Angel → The game)") : ({
                     "list": I18n.t("как все меню: ряд значков сверху, короткий список под ним", "like every menu: a row of icons on top, a short list under it"),
                     "wings": I18n.t("райское: под нимбом раскрываются крылья, пункты — перья; ←/→ — на другое крыло, ↑/↓ — вдоль крыла", "heaven's own: wings unfold under a halo, the entries are feathers; ←/→ to the other wing, ↑/↓ along one"),
                     "harp": I18n.t("райское: арфа на облаке, пункты — струны; наведи — струна звенит, проведи поперёк — глиссандо", "heaven's own: a harp on a cloud, the entries are strings; hover plucks one, a sweep across is a glissando"),
@@ -361,21 +361,10 @@ CatPage {
                         PxButton {
                             id: styleCard
                             required property string modelData
-                            // heaven's own are earned (services/Heaven): locked, they can't be picked
-                            readonly property bool locked: !Heaven.menuOk(modelData)
                             width: thumb.implicitWidth + Theme.u * 8
                             height: thumb.implicitHeight + styleName.implicitHeight + Theme.u * 10
                             checked: DeskMenu.chosen === modelData
-                            enabled: !locked
                             onClicked: Config.desktop.menuStyle = modelData
-                            PxIcon {
-                                visible: styleCard.locked
-                                anchors.right: parent.right
-                                anchors.top: parent.top
-                                anchors.margins: Theme.u * 2
-                                name: "lock"
-                                pixel: Math.max(1, Theme.u)
-                            }
                             MenuStyleThumb {
                                 id: thumb
                                 anchors.horizontalCenter: parent.horizontalCenter

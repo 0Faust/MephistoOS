@@ -6,7 +6,7 @@
 // Lucky's coins), but no story: the lore stays the phone's (the owner, 23.10). Every text is [ru, en].
 //   react    by event: poke (clicked), drag (carried off), drop (let go), flap (a value
 //            changed), back (opened again), idle (a long quiet)
-//   first    the first visit of a section (Achievements' kinds remember it while the game is on)
+//   first    the first visit of a section since the shell started
 //   all      every section seen: the reward line
 //   seen     the angel remembering a sister she saw in the dark ({name}), a couple of times
 

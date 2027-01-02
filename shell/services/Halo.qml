@@ -8,7 +8,7 @@ import qs.config
 // The Halo (Нимб): what the pixel Dynamic Island at the top centre shows (modules/halo), as
 // capsules: our own screen recording and OBS's, every timer, the music, an MephistoOS update and
 // browser downloads in progress, the day's chest; for a moment: a picked colour, the network
-// gone or back, the charger plugged in, a download or an update done, an achievement. A timer's
+// gone or back, the charger plugged in, a download or an update done. A timer's
 // end is `rang` for a few seconds, the only thing shown over a full-screen game. Settings → Halo.
 Singleton {
     id: root
@@ -500,19 +500,6 @@ Singleton {
             "ok": Updates.state !== "failed"
         }, 5000)
 
-    // ---- the game: an achievement's or a diary page's card, the day's chest ----
-    // in the Halo when it is seen on the screen the card would go to (the main one, or the first the
-    // stream doesn't show; modules/y2k/AchievementToast): that card steps aside
-    readonly property string gameScreen: {
-        const all = [Shell.primaryScreen].concat(Quickshell.screens.filter(s => s !== Shell.primaryScreen));
-        const s = all.find(x => x && StreamMode.effectsOn(x.name));
-        return s && seen(s.name) ? s.name : "";
-    }
-    // the open Halo holds the card, as the pointer on the toast does
-    property bool trophyHeld: false
-    // the free chest of the day is shown as a card in the Halo instead of a corner notice
-    property bool chestWaiting: false
-
     // paused music keeps its capsule a while (Settings → Halo → «In a pause», 30 s), then the
     // pill rests and a ▶ bubble with its cover stays beside it for an hour (`pausedResume`)
     readonly property int pauseKeepMs: Math.max(0, Config.halo.pauseKeep === undefined ? 30 : Config.halo.pauseKeep) * 1000
@@ -600,10 +587,10 @@ Singleton {
     readonly property bool music: hasTrack && (Lyrics.playing || pauseFresh)
 
     // the capsules, most urgent first: [{key, kind, …}]. The order is the rank (rank below):
-    // a timer's end, an achievement, a moment's event, a recording, an update, downloads,
-    // timers, the chest; the music (with its lyrics) is the least — in the pill only when nothing
+    // a timer's end, a moment's event, a recording, an update, downloads,
+    // timers; the music (with its lyrics) is the least — in the pill only when nothing
     // else goes on; the shelf's stack is no event, it stays a bubble
-    readonly property var order: ["ring", "call", "trophy", "flash", "castPause", "rec", "update", "dl", "chat", "timer", "chest", "music", "paused", "shelf"]
+    readonly property var order: ["ring", "call", "flash", "castPause", "rec", "update", "dl", "chat", "timer", "music", "paused", "shelf"]
     function rank(item) {
         const i = order.indexOf(["pick", "net", "power", "dlDone", "updated", "notif", "osd"].includes(item.kind) ? "flash" : item.kind);
         return i < 0 ? order.indexOf("flash") : i;
@@ -615,12 +602,6 @@ Singleton {
             l.push({
                 "key": "ring",
                 "kind": "ring"
-            });
-        if (gameScreen && Achievements.current)
-            l.push({
-                "key": "trophy:" + Achievements.current.id,
-                "kind": "trophy",
-                "only": gameScreen
             });
         if (callApp)
             l.push({
@@ -679,12 +660,6 @@ Singleton {
             l.push({
                 "key": "music",
                 "kind": "music"
-            });
-        if (gameScreen && chestWaiting && Chests.freeReady && !Chests.open)
-            l.push({
-                "key": "chest",
-                "kind": "chest",
-                "only": gameScreen
             });
         // paused a while ago: a ▶ bubble with the cover, never the pill (HaloWindow)
         if (H.showMusic && pausedResume && hasTrack && !Lyrics.playing)

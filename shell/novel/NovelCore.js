@@ -180,7 +180,7 @@ function tokens(src) {
 }
 // recursive descent: or → and → not → compare → value
 // fns: more functions of one argument the condition may call ({name: fn}; the achievements'
-// count("event"), kinds("event"), got("id") — services/Achievements); seen() is always there
+// count("event"), kinds("event"), got("id")); seen() is always there
 function evalCond(expr, vars, seen, fns) {
     if (expr === undefined || expr === null || String(expr).trim() === "")
         return true;

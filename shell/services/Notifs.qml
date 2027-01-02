@@ -372,8 +372,6 @@ Singleton {
             // a sender of ours may name its own sound (x-angelos-sound: heaven's stars ✦ have a quiet one)
             const own = String((n.hints || {})["x-angelos-sound"] || "");
             const sound = n.urgency === NotificationUrgency.Critical ? "error" : root.isScreenshot(entry) ? "screenshot" : Sounds.events.includes(own) ? own : "notify";
-            if (root.isScreenshot(entry))
-                Achievements.note("screenshot");
             if (!dnd)
                 Sounds.play(sound);
         }

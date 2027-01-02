@@ -415,12 +415,7 @@ JsonAdapter {
         property bool streamAlerts: true    // NGO: polls in the chat, donations, raids, followers, milestones
         property bool highlights: true      // NGO: mistakes become clips, the unlock shows the stream's highlights
         property bool heavenAngel: true     // heaven: the angel by the gate
-        property bool wish: true            // heaven: the unlock is a prayer (gacha: 3★/4★/5★, pity)
-        property bool dailyReward: true     // heaven: the daily login reward calendar
         property bool notices: true         // heaven: the notice board (updates, notifications, music…)
-        property bool wishPaid: true        // heaven: past the day's free prayer, an unlock prays for 160 ✦ (HeavenStars)
-        property string chestNotified: ""   // the day the "day's chest is waiting" notification came (services/Chests)
-        property string frame: ""           // heaven: the login plate's frame from the pass: "" | rose | holo
         property bool sddmWalls: true       // the login screen (SDDM theme) follows the desktop's wallpapers
     }
 
@@ -724,7 +719,6 @@ JsonAdapter {
         property bool hellApps: true        // GTK and Qt apps in hell's colours while the demon rules (gtk-live.py, qt-theme.py)
         property bool hellBar: true         // the bar while the demon rules: each style's hell version (HellBarFrame: the circle's stone at the edges, calm plates under the content; the dock stays as it is)
         property bool hellLyrics: true      // the bar's lyrics while the demon rules: hell's blackletter in the circle's colour, no typewriter, no animation
-        property string angelSkin: ""       // the angel's colours from heaven's prayers: "" | moon | mint | gold (services/HeavenStars)
         property string angelLook: "glitch" // glitch (cracked halo, pictures) | chibi (the first pictures) | mini (the first 20×21); kept as picked while the story shows her otherwise (Angel.angelLook)
         property string demonLook: "glitch" // the same for the demon (glitch: the sleepless neon one)
         property real helperScale: 1.0      // 0.75–2.00: Ctrl + mouse wheel, 5 % a notch; rendered size capped to screen (Y2K → Helper → Size)

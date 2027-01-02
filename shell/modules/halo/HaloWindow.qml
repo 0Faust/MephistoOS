@@ -41,11 +41,10 @@ PanelWindow {
     }
     readonly property bool full: Shell.fullscreenOn(modelData.name)
     // over a full-screen window only the timer's end
-    // (the game's cards go to one screen only: Halo.gameScreen)
     // over a full-screen game or film: nothing (Settings → Halo), or only a timer's end
     // (the stream's chat goes over it too while on air: that is what the viewers watch)
     // over a full screen: "timer" = a timer's end, "notify" = that and notifications, the stream's chat on air
-    readonly property var baseItems: (full ? Halo.items.filter(i => ["timer", "notify"].includes(Config.halo.overFullscreen) && i.kind === "ring" || Config.halo.overFullscreen === "notify" && i.kind === "notif" || i.kind === "chat" && StreamMode.onAir) : Halo.items).filter(i => !i.only || i.only === modelData.name)
+    readonly property var baseItems: (full ? Halo.items.filter(i => ["timer", "notify"].includes(Config.halo.overFullscreen) && i.kind === "ring" || Config.halo.overFullscreen === "notify" && i.kind === "notif" || i.kind === "chat" && StreamMode.onAir) : Halo.items)
     // music without synced lyrics here (a browser video, a song with none) doesn't take the pill
     // (Settings → Halo → «Music without synced lyrics»): its title peeks 5 s on a new track or
     // a pause, then its cover and bars take the resting pill's right side (`musicEar`); beside
@@ -383,13 +382,6 @@ PanelWindow {
         Halo.flashDone();
         openOn("shelf");
     }
-    // the open Halo holds the achievement's card (its timing is AchievementToast's)
-    Binding {
-        when: win.modelData.name === Halo.gameScreen
-        target: Halo
-        property: "trophyHeld"
-        value: win.expanded && !!win.main && win.main.kind === "trophy"
-    }
     // the open card's pages, turned by the wheel
     // «Now» is the song (or the tiles); the events (a notification, a timer, a download…) have a
     // page of their own right after it while there are any (the owner, 16.10: a notification
@@ -500,8 +492,6 @@ PanelWindow {
                 "pick": "color.sh",
                 "shot": "shot.sh",
                 "osd": "volume.sh",
-                "trophy": "trophy.sh",
-                "chest": "chest.sh",
                 "net": "net.sh",
                 "power": "power.sh",
                 "update": "update.sh",
@@ -2415,7 +2405,6 @@ PanelWindow {
     }
     // the open card's line under the title of a simple one
     function cardBody(item) {
-        const c = Achievements.current;
         switch (item ? item.kind : "") {
         case "notif":
             return onAir ? "" : String(item.body || "").replace(/<[^>]*>/g, "");
@@ -2429,43 +2418,14 @@ PanelWindow {
             return Updates._lastSay;
         case "updated":
             return item.ok ? "" : Updates.failure;
-        case "trophy":
-            return c ? [c.name, c.desc, c.reward ? I18n.t("Награда: ", "Reward: ") + c.reward : ""].filter(x => x).join("\n") : "";
-        case "chest":
-            return I18n.t("Бесплатный сундук: звёзды, реликвии и облики.", "A free chest: stars, relics and looks.");
         }
         return "";
-    }
-    // the achievement card's head: what it is and its tier (as AchievementToast says it)
-    function trophyHead() {
-        const c = Achievements.current;
-        if (!c)
-            return "";
-        if (c.hell || Theme.hell)
-            return c.secret ? I18n.t("Тайный грех", "A secret sin") : I18n.t("Грех засчитан", "A sin counted");
-        return (c.secret ? I18n.t("Тайное достижение", "Secret achievement") : I18n.t("Достижение", "Achievement")) + " · " + (c.plugin || Achievements.tierName(c.tier));
-    }
-    // Open the current diary or achievement card.
-    function openGame(kind) {
-        if (kind === "chest") {
-            Halo.chestWaiting = false;
-            Chests.openOne();
-            return;
-        }
-        const c = Achievements.current;
-        if (!c)
-            return;
-        if (c.thing)
-            Heaven.use(c.thing);
-        else
-            Shell.openSettings("achievements");
     }
 
     // the short and simple capsules: {icon, text, bad}
     function simple(item) {
         const k = item ? item.kind : "";
         const n = Downloads.active.length;
-        const c = Achievements.current;
         switch (k) {
         case "net":
             return item.on ? {
@@ -2512,16 +2472,6 @@ PanelWindow {
                 "icon": "warn",
                 "text": I18n.t("Обновление не удалось", "The update failed"),
                 "bad": true
-            };
-        case "trophy":
-            return {
-                "icon": c && c.kind === "diary" ? "document" : "star",
-                "text": c ? c.name : ""
-            };
-        case "chest":
-            return {
-                "icon": "star",
-                "text": I18n.t("Сундук дня", "The day's chest")
             };
         case "place":
             return {
@@ -4331,7 +4281,7 @@ PanelWindow {
             width: parent.width
             icon: card.s && !notifPic.visible && card.kind !== "call" ? card.s.icon : ""
             bad: !!card.s && !!card.s.bad
-            title: card.kind === "notif" ? (card.item.app || I18n.t("Уведомление", "Notification")) : card.kind === "trophy" ? win.trophyHead() : card.kind === "dl" ? I18n.t("Загрузки", "Downloads") : card.kind === "call" ? Halo.callApp : card.kind === "osd" ? (card.item.what === "brightness" ? I18n.t("Яркость", "Brightness") : card.item.what === "mic" ? I18n.t("Микрофон", "Microphone") : card.item.what === "kbd" ? I18n.t("Подсветка", "Backlight") : I18n.t("Громкость", "Volume")) : card.s ? card.s.text : ""
+            title: card.kind === "notif" ? (card.item.app || I18n.t("Уведомление", "Notification")) : card.kind === "dl" ? I18n.t("Загрузки", "Downloads") : card.kind === "call" ? Halo.callApp : card.kind === "osd" ? (card.item.what === "brightness" ? I18n.t("Яркость", "Brightness") : card.item.what === "mic" ? I18n.t("Микрофон", "Microphone") : card.item.what === "kbd" ? I18n.t("Подсветка", "Backlight") : I18n.t("Громкость", "Volume")) : card.s ? card.s.text : ""
             line: card.kind === "notif" ? String(card.item.summary || "") : card.kind === "call" ? win.cardBody(card.item) : ""
             side: card.kind === "call" ? Timers.clock(Math.max(0, win.now - Halo.callSince)) : card.kind === "osd" && card.s ? card.s.text : ""
             Image {
@@ -4522,23 +4472,6 @@ PanelWindow {
                     Halo.callOpen();
                     win.expanded = false;
                 }
-            }
-            PxButton {
-                visible: card.kind === "trophy" || card.kind === "chest"
-                compact: true
-                hell: win.hell
-                text: I18n.t("Открыть", "Open")
-                onClicked: {
-                    win.expanded = false;
-                    win.openGame(card.kind);
-                }
-            }
-            PxButton {
-                visible: card.kind === "chest"
-                compact: true
-                hell: win.hell
-                text: I18n.t("Потом", "Later")
-                onClicked: Halo.chestWaiting = false
             }
             PxButton {
                 visible: card.kind === "dlDone" && !!card.item.path && !win.onAir

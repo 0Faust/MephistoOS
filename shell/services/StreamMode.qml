@@ -91,29 +91,12 @@ Singleton {
         }
     }
 
-    // ---- OBS as a habit: the two achievements (a stream or a recording of a minute or more
-    // counts) and, once, the angel's hint that she can sit on the stream (StreamerCast) ----
+    // ---- OBS as a habit: once, the angel's hint that she can sit on the stream (StreamerCast) ----
     property bool obsRec: false
-    property real liveSince: 0
     property real recSince: 0
-    onObsLiveChanged: {
-        if (!obsLive)
-            unsuppress();
-        if (obsLive)
-            liveSince = Date.now();
-        else if (liveSince && Date.now() - liveSince >= 60000)
-            Achievements.note("obs.stream");
-        if (!obsLive)
-            liveSince = 0;
-    }
-    onObsRecChanged: {
-        if (obsRec)
-            recSince = Date.now();
-        else if (recSince && Date.now() - recSince >= 60000)
-            Achievements.note("obs.record");
-        if (!obsRec)
-            recSince = 0;
-    }
+    onObsLiveChanged: if (!obsLive)
+        unsuppress()
+    onObsRecChanged: recSince = obsRec ? Date.now() : 0
     onObsUpChanged: if (obsUp)
         hintTimer.restart()
     Timer {

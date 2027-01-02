@@ -276,21 +276,17 @@ FocusScope {
     function remark(c, opening) {
         remarked = c;
         const who = angel.who, en = I18n.english;
-        const seenBefore = Achievements.active ? Array.from(Achievements.kindsSeen["settings.section"] || []) : sessionSeen;
+        const seenBefore = sessionSeen;
         const fresh = !seenBefore.includes(c);
         if (fresh)
             sessionSeen = sessionSeen.concat([c]);
-        Achievements.note("settings.section", c);
-        if (who !== "angel")
-            Achievements.note("settings.sister", who);
         const all = sections.filter(x => x.id !== "author").every(x => x.id === c || seenBefore.includes(x.id) || sessionSeen.includes(x.id));
         if (fresh && all)
             return angel.speak(Lines.all(en));
         if (fresh && !opening)
             return angel.speak(Lines.first(who, c, en));
-        const sisters = Achievements.active ? Array.from(Achievements.kindsSeen["settings.sister"] || []) : angel.sistersSeen;
-        if (who === "angel" && sisters.length && Achievements.count("settings.told") < 3 && Math.random() < 0.3) {
-            Achievements.note("settings.told");
+        const sisters = angel.sistersSeen;
+        if (who === "angel" && sisters.length && Math.random() < 0.3) {
             return angel.speak(Lines.seen(sisters[Math.floor(Math.random() * sisters.length)], en));
         }
         if (opening && Math.random() < 0.35)
@@ -964,10 +960,7 @@ FocusScope {
         topY: root.height * 0.05
         // her eyes: right of the menu (the picked one's bolt too), short of the card's words, under the title
         eyeZone: root.mode === "wide" ? Qt.rect(catFlick.x + catList.width + px * 10, title.y + title.height + px * 4, root.cardX + root.cardField - px * 6 - (catFlick.x + catList.width + px * 10), root.height * 0.68 - title.y - title.height) : Qt.rect(0, 0, 0, 0)
-        onPoked: {
-            Achievements.note("settings.poke");
-            root.snd("boop", 0.5);
-        }
+        onPoked: root.snd("boop", 0.5)
         // a shot per section ("face": the pose's own face point)
         shots: ({
                 "main": {

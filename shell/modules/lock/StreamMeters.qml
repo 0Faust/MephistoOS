@@ -56,7 +56,7 @@ PxWindow {
         const h = new Date().getHours();
         const clamp = v => Math.max(0, Math.min(100, Math.round(v)));
         stress = clamp(load / cpus * 70 + Math.min(25, upH * 2) + fails * 9);
-        affection = clamp(LockStream.days * 3.4 + LockStream.streak);
+        affection = clamp(LockStream.days * 3.4);
         darkness = clamp((h < 5 ? 60 : h >= 22 ? 45 : h < 7 ? 30 : 10) + fails * 6 + stream.elapsed / 60);
         changed(stress, darkness);
     }

@@ -44,7 +44,6 @@ Singleton {
     // Settings → Screenshots → «Classic region selection» keeps the old selector. Called from
     // menus and panels: the overlay grabs the screen once they have gone (wait)
     function screenshot(screen) {
-        Achievements.note("screenshot");
         if (Config.capture.classic)
             launch(screenshotTool, "true");
         else
@@ -96,7 +95,6 @@ Singleton {
     // the whole screen or a window (Ctrl+Shift+2/3, the window's menu), kept via saveShot.
     // window: shell window alias id, -1 the focused one, undefined the focused screen
     function shotWhole(window) {
-        Achievements.note("screenshot");
         const path = Config.cacheDir + "/shot-" + Date.now() + ".png";
         let cmd;
         if (window === undefined) {
@@ -310,7 +308,6 @@ Singleton {
     function clip() {
         if (replay.running) {
             replay.signal(10);
-            Achievements.note("explore", "replay");
         } else
             Quickshell.execDetached(["notify-send", "-a", "MephistoOS", I18n.t("Мгновенный повтор выключен", "Instant replay is off"), canReplay ? I18n.t("Настройки → Скриншоты и запись → «Мгновенный повтор»", "Settings → Screenshots and recording → “Instant replay”") : I18n.t("Нужен gpu-screen-recorder", "It needs gpu-screen-recorder")]);
     }

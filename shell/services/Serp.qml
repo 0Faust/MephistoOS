@@ -19,7 +19,7 @@ Singleton {
     // Built very early (services/Skin, read by every plugin, asks for it): at that moment it may
     // touch only Config and Theme — Halo, Shell, Niri and Wallpapers are asked a moment later
     // (`awake`), else they were built in the middle of other singletons and those threw
-    // ("Heaven.has is not a function"… at the shell's start, 2026-11-13)
+    // ("… is not a function" at the shell's start, 2026-11-13)
     property bool awake: false
     Timer {
         interval: 1

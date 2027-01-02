@@ -57,10 +57,6 @@ Singleton {
     function crashed() {
         crashes++;
     }
-    // fifty bugs jumped in one game
-    function streak() {
-        Achievements.note("runner.streak");
-    }
     // the cat is past the flag and the line has been read
     function done() {
         finish = null;
@@ -85,9 +81,6 @@ Singleton {
         finishOff.restart();
         if (Story.ready)
             Story.runner.runs = (Story.runner.runs || 0) + 1;
-        Achievements.note("runner.finish", j.name.split(" ")[0]);
-        if (secs >= 600 && crashes === 0)
-            Achievements.note("runner.marathon");
     }
     onJobsChanged: {
         const cur = job;

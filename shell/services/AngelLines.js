@@ -100,7 +100,6 @@ const tips = [
     ["Кнопка «Смерть» на Нимбе — это игра. Честное слово. «Смерть на смене».", "The “Death” button on the Halo is a game. Honestly. “Death on shift”.", "halo"],
     ["Поставь игру в Steam — я положу бумажку: какой Proton ей лучше и с какими опциями.", "Install a game on Steam and I'll leave a note: which Proton suits it and with which options.", ""],
     ["Потерялся? ПКМ по Нимбу → «Тур», или напиши «тур» в поиске. Я проведу по всему.", "Lost? Right-click the Halo → Tour, or type “tour” in search. I'll show you around.", ""],
-    ["В «Достижениях» видно, что в MephistoOS ещё не опробовано. Там не только про меня.", "Achievements show what in MephistoOS is still untried. It's not all about me.", "rewards"],
     ["Настройки бывают разного вида. Есть даже как в Persona 5 — загляни на главную настроек.", "Settings come in different looks. There's even a Persona 5 one: have a look at the settings home.", "main"],
 ];
 
@@ -743,7 +742,7 @@ const angelTalk = [
            ["Тихую", "Quiet", "Мне нравится. Можно включить текст песни на панели — Mod+Alt+Y. Будем подпевать шёпотом.", "I like that. You can show the lyrics in the bar: Mod+Alt+Y. We'll sing along in a whisper."],
            ["Тишину", "Silence", "Тишина — тоже музыка. Я буду стараться не шуршать крыльями.", "Silence is music too. I'll try not to rustle my wings."]]},
     {"q": ["Можно я буду иногда подсказывать, что ещё есть в MephistoOS?", "May I sometimes tell you what else there is in MephistoOS?"],
-     "a": [["Конечно", "Of course", "Ура! Тогда вот первое: в «Достижениях» видно, что ты ещё не пробовал{g:|а|(а)}. Загляни.", "Hooray! Then here's the first: Achievements show what you haven't tried yet. Have a look."],
+     "a": [["Конечно", "Of course", "Ура! Спасибо.", "Yay! Thank you."],
            ["Только редко", "Only rarely", "Договорились. Как часто мне говорить — можно выбрать на странице «Помощница».", "Deal. How often I talk is up to you, on the Helper page."],
            ["Я всё знаю", "I know it all", "Да? А кнопку «Смерть» на Нимбе нажимал{g:|а|(а)}? То-то же.", "Oh? Have you pressed the “Death” button on the Halo? Thought so."]]},
     {"q": ["Ты когда-нибудь смотрел{g:|а|(а)} на небо ночью, просто так?", "Have you ever looked at the night sky, just because?"],

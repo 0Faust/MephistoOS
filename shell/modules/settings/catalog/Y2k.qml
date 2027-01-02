@@ -458,14 +458,12 @@ CatPage {
         id: card
         required property var modelData
         property string who: "angel"
-        // the angel's: the look she wears (a locked pick waits — services/Heaven)
-        readonly property string current: who === "demon" ? Config.y2k.demonLook || "glitch" : Heaven.lookOk(Config.y2k.angelLook) ? Config.y2k.angelLook || "glitch" : "glitch"
-        readonly property bool locked: who !== "demon" && !Heaven.lookOk(modelData.value)
+        // the angel's: the look she wears
+        readonly property string current: who === "demon" ? Config.y2k.demonLook || "glitch" : Config.y2k.angelLook || "glitch"
         // (P5 slants the card: its corners eat into the words)
         width: Math.max(Theme.u * 64, lookLabel.implicitWidth + Theme.u * (card.p5 ? 20 : 8))
         height: Theme.u * 78
         checked: current === modelData.value
-        enabled: !locked
         onClicked: {
             if (who === "demon")
                 Config.y2k.demonLook = modelData.value;
@@ -770,8 +768,6 @@ CatPage {
         CatCustom {
             present: !Angel.demon
             label: I18n.t("Ангел", "Angel")
-            // the looks still locked (services/Heaven) and what opens each
-            hint: ["mini", "chibi"].filter(l => !Heaven.lookOk(l)).map(l => Heaven.label(Heaven.lookItem(l)) + " — " + Heaven.lockHint(Heaven.lookItem(l))).join("; ")
             CatBox {
                 Flow {
                     width: parent.width
@@ -881,9 +877,8 @@ CatPage {
         }
         CatToggle {
             label: I18n.t("Лучи и хор ангела", "The angel's rays and choir")
-            hint: Heaven.lockHint("fx.rays") || I18n.t("когда она возвращается из ада: полторы секунды солнца справа (при запуске — только самый первый раз)", "When she comes back from hell: a second and a half of sunshine on the right (at start-up only the very first time)")
-            enabled: Heaven.has("fx.rays")
-            checked: Config.y2k.heavenFx && Heaven.has("fx.rays")
+            hint: I18n.t("когда она возвращается из ада: полторы секунды солнца справа (при запуске — только самый первый раз)", "When she comes back from hell: a second and a half of sunshine on the right (at start-up only the very first time)")
+            checked: Config.y2k.heavenFx
             onToggled: c => Config.y2k.heavenFx = c
         }
     }

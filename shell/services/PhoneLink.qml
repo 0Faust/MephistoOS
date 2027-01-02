@@ -37,7 +37,6 @@ Singleton {
         send({
             "cmd": "refresh"
         });
-        Achievements.note("explore", "phonelink");
     }
     function toggle() {
         if (open)

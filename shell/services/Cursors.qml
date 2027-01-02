@@ -51,17 +51,9 @@ Singleton {
     // sparkle (MephistoOS Pixel); cold for good, MephistoOS's own arrow frosts over (MephistoOS Frost).
     // Someone else's theme stays as it is.
     readonly property int angelStep: Story.ready ? Story.angelStep : 0
-    // MephistoOS Glitter is one of heaven's things (services/Heaven): until it is earned the
-    // pick stays, MephistoOS Pixel is worn instead
-    readonly property bool glitterOk: Heaven.has("cursor.glitter")
-    function allowed(t) {
-        return t === "angelOS-Glitter" && !glitterOk ? "angelOS-Pixel" : t;
-    }
     readonly property string heavenTheme: {
         if (bySkin || pinned)
             return theme;
-        if (theme === "angelOS-Glitter" && !glitterOk)
-            return angelStep >= 3 ? "angelOS-Frost" : "angelOS-Pixel";
         const own = theme === "angelOS-Pixel" || theme === "angelOS-Glitter";
         if (angelStep >= 3 && own)
             return "angelOS-Frost";

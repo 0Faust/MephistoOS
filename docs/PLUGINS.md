@@ -36,7 +36,6 @@
   "launcher": "Launcher.qml",
   "main": "Main.qml",
   "settings": "Settings.qml",
-  "achievements": [],
   "vault": {}
 }
 ```
@@ -100,18 +99,6 @@
 читать `Theme.hell`/`Theme.realm`. Plugin Studio проверяет это правило и гоняет черновик
 в `classic`, `relic` и `classic + hell` (offscreen в bubblewrap).
 
-### `achievements` (опционально)
-
-Список достижений плагина:
-
-```json
-[{ "id": "poke-100", "name": { "ru": "Хватит тыкать", "en": "Stop poking" },
-   "desc": { "ru": "…", "en": "…" }, "goal": 100, "tier": 2, "icon": "heart" }]
-```
-
-`goal` — сколько шагов нужно (по умолчанию 1), `tier` — сложность. В коде плагина:
-`plugin.achieve(id)`, `plugin.progress(id, n)`, `plugin.achieved(id)` (см. `Achievements.qml`).
-
 ### `vault` (опционально)
 
 Описание хранилища паролей для плагинов-менеджеров (`bitwarden`, `onepassword`, `rbw`):
@@ -130,7 +117,6 @@
 | `plugin.settings()` | весь объект настроек плагина (`Config.plugins.data.<id>`) |
 | `plugin.get(key, default)` | одно значение настроек |
 | `plugin.set(key, value)` | сохранить значение (реактивно, переживает перезапуск) |
-| `plugin.achieve(id)` / `plugin.progress(id, n)` / `plugin.achieved(id)` | достижения |
 
 Общие контролы (`PxButton`, `PxToggle`, `PxSlider`, `PxField`, `PxText`, `PxCombo`,
 `PxSegmented`, `SkinCard`, …) берут тему из `settingsSkin` родителя; хосты уже выставляют его

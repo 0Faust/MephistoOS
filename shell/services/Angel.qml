@@ -64,8 +64,7 @@ Singleton {
     property bool _portal: false
     // her look (Settings → Y2K → Looks): the pick, unless the story changed her past cold
     // (story/game.json → angel.fallen) — then that one, whatever is picked; the pick is kept
-    // the looks past the glitch girl are heaven's things (services/Heaven): earned, or the glitch one
-    readonly property string angelLook: Story.angelFallen ? Story.fallenLook : ["glitch", "chibi", "mini"].includes(Config.y2k.angelLook) && Heaven.lookOk(Config.y2k.angelLook) ? Config.y2k.angelLook : "glitch"
+    readonly property string angelLook: Story.angelFallen ? Story.fallenLook : ["glitch", "chibi", "mini"].includes(Config.y2k.angelLook) ? Config.y2k.angelLook : "glitch"
     // on stream (services/StreamAngel) she sits on the streamed screen's taskbar (AngelHelper)
     readonly property bool streamer: StreamAngel.shown && !!StreamAngel.screen
     // the main screen, her own one (Y2K → Screen; unplugged → the main one), or where the focus is
@@ -221,7 +220,6 @@ Singleton {
         hiddenUntil = Date.now() + minutes * 60000;
     }
     function openMenu(mode) {
-        Achievements.note("angel.menu", demon ? "demon" : "angel");
         now = Date.now();
         talking = false;
         menuMode = mode || "main";
@@ -235,8 +233,7 @@ Singleton {
     // now and then she says something: AngelPetLines.js, 500 lines each for the angel and the
     // demon in either language, 100 for each of five levels of tenderness. Tenderness is the
     // save's (save.json → pet): a day with petting warms her by one, and twice more that day
-    // after a break of ten minutes; more than three days without cool her by one a day. The
-    // top level is an achievement for each of them. A cooled angel (Story.angelStep ≥ 2) answers
+    // after a break of ten minutes; more than three days without cool her by one a day. A cooled angel (Story.angelStep ≥ 2) answers
     // with the first level's lines only, whatever she was before.
     property bool petting: false
     property int petStrokes: 0
@@ -297,9 +294,6 @@ Singleton {
             p.at = now;
         }
         Story.pets[who] = p;
-        Achievements.note("angel.pet", who);
-        if (p.love >= petSteps[petSteps.length - 1])
-            Achievements.note("angel.pet.top", who);
         // a session opens with a line; warmer than before: a burst of hearts first (AngelHelper)
         _petSaidAt = 0;
         if (petLevel > before)
@@ -384,8 +378,6 @@ Singleton {
 
     function tip() {
         const t = deck(demon ? Lines.demonTips : Lines.tips, demon ? "dtip" : "tip");
-        if (!demon)
-            Achievements.note("angel.tip");
         say(I18n.t(t[0], t[1]), t[2] ? showMe(t[2]) : null);
     }
     function joke() {
@@ -455,7 +447,6 @@ Singleton {
         if (!list.length)
             return tip();
         const q = deck(list, "talk" + demon);
-        Achievements.note("angel.talk", demon ? "demon" : "angel");
         const en = I18n.english;
         say(Story.render(tr(q.q)), q.a.map(a => ({
                     "label": Story.render(en ? a[1] : a[0]),
@@ -901,7 +892,7 @@ Singleton {
         if (demon) {
             if (Config.y2k.cracks !== "off")
                 punched(screenName, arriving || Story.calm ? "" : "crack");
-        } else if (Config.y2k.heavenFx && Heaven.has("fx.rays") && !Story.calm && !(arriving && Config.y2k.raysSeen)) {
+        } else if (Config.y2k.heavenFx && !Story.calm && !(arriving && Config.y2k.raysSeen)) {
             if (arriving)
                 Config.y2k.raysSeen = true;
             heaven(screenName);
@@ -1406,7 +1397,7 @@ Singleton {
             "id": "sparkles",
             "key": "y2k.sparkles",
             "value": () => true,
-            "can": () => !Config.y2k.sparkles && Heaven.has("fx.sparkles"),
+            "can": () => !Config.y2k.sparkles,
             "page": "y2k",
             "ru": "Поводи мышкой по рабочему столу. Блёстки — чтобы ты помнил, кто тут главная.",
             "en": "Move the mouse over the desktop. Glitter, so you remember who's in charge."
@@ -1482,16 +1473,7 @@ Singleton {
         doPrank(p);
         return true;
     }
-    // what she changes is not the player's doing: no achievements for it
     function doPrank(p) {
-        Achievements.mute++;
-        try {
-            return _doPrank(p);
-        } finally {
-            Achievements.mute--;
-        }
-    }
-    function _doPrank(p) {
         const rec = {
             "id": p.id,
             "at": Date.now()
@@ -1525,14 +1507,6 @@ Singleton {
         return true;
     }
     function undoPrank(id, speak) {
-        Achievements.mute++;
-        try {
-            return _undoPrank(id, speak);
-        } finally {
-            Achievements.mute--;
-        }
-    }
-    function _undoPrank(id, speak) {
         const list = Story.player.pranks || [];
         const rec = list.find(r => r.id === id && !r.undone);
         if (!rec)

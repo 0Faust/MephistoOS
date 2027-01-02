@@ -731,7 +731,6 @@ Singleton {
         Config.desktop.widgets = list;
     }
     function add(type, screen, x, y, size) {
-        Achievements.note("widget.add", type);
         screen = screen || Shell.primaryName;
         const n = widgets.filter(w => w.screen === screen).length;
         const w = {

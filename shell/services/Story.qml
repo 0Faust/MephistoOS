@@ -42,8 +42,6 @@ Singleton {
     property bool ready: false
     property alias player: save.player
     property alias hell: save.hell
-    // the achievements' part of the save (services/Achievements)
-    property alias feats: save.achievements
     // petting the helper (services/Angel): her tenderness
     property alias pets: save.pet
     // the flip phone's messages, calls and Snake
@@ -558,8 +556,6 @@ Singleton {
             return false;
         if (a.realm && a.realm !== (inHell ? "hell" : "heaven"))
             return false;
-        // every time it is done counts for the achievements, the sins only as often as `every`
-        Achievements.note("act:" + name);
         const t = Date.now();
         if (a.every && t - (_actedAt[name] || 0) < a.every * 60000)
             return false;
@@ -622,8 +618,6 @@ Singleton {
         const changed = (hell.circle || "") !== (id || "");
         save.hell.circle = id || "";
         HellLook.circle = id || "base";
-        if (changed && id && inHell)
-            Achievements.note("circle", id);
         // the circle's own painting goes up (unseen: this runs while the screen is dark)
         if (changed && id && inHell)
             Angel.newHell();
@@ -637,7 +631,6 @@ Singleton {
             used = [];
         save.hell.fallCircles = used.concat([c]);
         save.hell.falls = (hell.falls || 0) + 1;
-        Achievements.note("fall");
         save.hell.path = [c];
         save.hell.attempts = 0;
         save.hell.silences = 0;
@@ -750,7 +743,6 @@ Singleton {
     // stays) · limbo (neither here nor there until the angel finds you) · amnesty (fell
     // under the old rules, before the circles: let out once, after the update)
     function outcome(kind) {
-        Achievements.note("outcome", kind);
         save.hell.outcomes = (hell.outcomes || []).concat([{
                     "kind": kind,
                     "circle": circle,
@@ -982,12 +974,6 @@ Singleton {
         save.player.diaryCaught = 0;
         save.player.diaryHidden = false;
         save.player.trustMarks = [];
-        save.achievements.got = ({});
-        save.achievements.items = ({});
-        save.achievements.counts = ({});
-        save.achievements.kinds = ({});
-        save.achievements.since = 0;
-        save.achievements.diary = ({});
         _beforeThrow = null;
         setCircle("");
         false;

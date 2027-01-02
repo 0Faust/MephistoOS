@@ -98,7 +98,6 @@ Singleton {
 
     // ---- install, update ----
     function install(e) {
-        Achievements.note("plugin.install");
         if (!e || busy)
             return;
         _start(e, undefined);
@@ -120,7 +119,6 @@ Singleton {
         source = String(source || "").trim();
         if (!source || busy)
             return;
-        Achievements.note("plugin.install");
         error = "";
         message = "";
         busyId = source.replace(/\/+$/, "").split("/").pop();

@@ -107,8 +107,6 @@ Item {
                 lastX = Math.max(lastX, x);
             } else if (playing) {
                 passed++;
-                if (passed === 50)
-                    Waiting.streak();
             }
         }
         const room = 34 + v * 14;
