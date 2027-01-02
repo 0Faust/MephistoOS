@@ -46,7 +46,6 @@ Singleton {
     readonly property var desktopWidgets: enabledPlugins.filter(p => !!p.desktopWidget)
     readonly property var services: enabledPlugins.filter(p => !!p.main)
     readonly property var settingsPages: enabledPlugins.filter(p => !!p.settings)
-    readonly property var sidebarWidgets: enabledPlugins.filter(p => !!p.sidebarWidget)
     readonly property var launcherProviders: enabledPlugins.filter(p => !!p.launcher)
 
     // a core plugin is a part of MephistoOS (manifest "core": true, bundled only): always on,

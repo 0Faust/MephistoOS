@@ -21,8 +21,6 @@ Rectangle {
             return "";
         if (pageId === "plugin:cat")
             return "set_cat.png";
-        if (pageId === "plugin:osu-mini")
-            return "set_rhythm.png";
         if (pageId === "widgets")
             return "set_widgets.png";
         if (pageId === "animations")

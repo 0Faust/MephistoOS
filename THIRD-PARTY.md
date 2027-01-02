@@ -28,9 +28,7 @@ code was not copied. Their licenses could not be checked (the repositories were 
 
 ## Synthesised assets
 
-- `shell/plugins/osu-mini/sfx/{hit,miss,perfect,break}.wav` — synthesised from scratch by
-  `shell/plugins/osu-mini/sfx/gen_sfx.py` (MIT).
-- All other shell sounds are synthesised by `shell/scripts/y2k-sounds.py` / `shell/scripts/soundlib.py`.
+- The shell's sounds are synthesised by `shell/scripts/y2k-sounds.py` / `shell/scripts/soundlib.py`.
 - The Wallhaven wallpapers, SDDM `pixel-cyberpunk`, LazyVim, and Spicetify themes from upstream AngelOS-Dotfiles
   are not shipped in MephistoOS.
 

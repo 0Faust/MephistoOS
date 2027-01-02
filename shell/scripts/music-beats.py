@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Beat tracker for osu!mini's music mode.
+"""Beat tracker for the lyric line (services/LyricsBeat).
 
-  osu-beats.py spotify|system
-  osu-beats.py app NAME…
+  music-beats.py spotify|system
+  music-beats.py app NAME…
 
 Records what plays — Spotify's own stream, one player's own stream (`app`: the
 playback stream whose application or node name has one of the NAMEs, as the
@@ -75,7 +75,7 @@ def target(mode, names=()):
 
 
 def recorder(node, sink, pos):
-    props = ("{ node.name = mephistoos-osu node.description = \"osu!mini beat tracker\" media.role = Music "
+    props = ("{ node.name = mephistoos-beats node.description = \"MephistoOS beat tracker\" media.role = Music "
              "node.always-process = true node.dont-fallback = true node.dont-reconnect = true node.dont-move = true "
              + ("stream.capture.sink = true " if sink else "") + "}")
     cmd = ["pw-record", "--target", node, "-P", props, "--rate", str(RATE), "--channels", str(len(pos)),

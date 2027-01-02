@@ -6,7 +6,6 @@ import qs.widgets
 import qs.modules
 import qs.modules.aihub
 import qs.modules.capture
-import qs.modules.chalk
 import qs.modules.convert
 import qs.modules.gametune
 import qs.modules.idle
@@ -22,9 +21,7 @@ import qs.modules.quicklook
 import qs.modules.quickshare
 import qs.modules.session
 import qs.modules.settings
-import qs.modules.sidebar
 import qs.modules.skinpicker
-import qs.modules.themestudio
 import qs.modules.voxtype
 import qs.modules.wallpicker
 import qs.modules.workspace
@@ -37,10 +34,6 @@ Scope {
     property bool _focusDimApplied: false
     property string _batterySavedFx: ""
 
-    LazyLoader {
-        active: Sidebar.enabled
-        SidebarHost {}
-    }
     WorkspaceFx {}
     VoxIndicator {}
     IdleScreen {}
@@ -80,10 +73,6 @@ Scope {
         active: Lens.open
         LensOverlay {}
     }
-    LazyLoader {
-        active: Chalk.shown
-        ChalkOverlay {}
-    }
     LiveCropOverlays {}
     Binding {
         target: Theme
@@ -99,7 +88,6 @@ Scope {
     GamePanelWindow {}
     AiHubWindow {}
     ProjectsWindow {}
-    ThemeStudioWindow {}
     LazyLoader {
         active: PhoneLink.open
         PhoneLinkWindow {}

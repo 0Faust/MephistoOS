@@ -3636,32 +3636,6 @@ PanelWindow {
                     enabled: !!(Lyrics.player && Lyrics.player.canGoNext)
                     onClicked: Lyrics.player.next()
                 }
-                // osu!mini's rhythm mode on this track (plugin osu-mini, while it is on)
-                // the button's width with its word, measured unseen (a Row skips what isn't
-                // visible): in a narrow card the word goes and the note alone stays inside it
-                PxButton {
-                    id: rhythmProbe
-                    visible: false
-                    compact: true
-                    icon: "music"
-                    iconPixel: Math.max(1, win.u - 1)
-                    text: rhythmBtn.word
-                }
-                PxButton {
-                    id: rhythmBtn
-                    readonly property string word: I18n.t("Ритм", "Rhythm")
-                    visible: JSON.parse(Plugins.enabledIds).includes("osu-mini")
-                    compact: true
-                    icon: "music"
-                    iconPixel: Math.max(1, win.u - 1)
-                    text: transport.parent.width >= prevBtn.width * 3 + transport.spacing * 3 + rhythmProbe.implicitWidth + (swap.visible ? swap.width + transport.spacing : 0) ? word : ""
-                    enabled: Lyrics.playing
-                    onClicked: {
-                        Shell.gameAsk = "rhythm";
-                        Shell.gameOpen = true;
-                    }
-                    onHoveredChanged: win.hint(rhythmBtn, I18n.t("Ритм-игра под этот трек: D — слова, K — бит", "A rhythm game on this track: D the words, K the beat"), hovered)
-                }
                 // two players at once (Spotify and a video in the browser): the next one shown
                 PxButton {
                     id: swap

@@ -92,13 +92,6 @@ PxBox {
             "act": () => Shell.openSettings("updates")
         },
         {
-            "text": I18n.t("Мини-игра osu!", "osu! mini game"),
-            "extra": true,
-            "icon": "music",
-            "show": Plugins.enabledPlugins.some(p => p.id === "osu-mini"),
-            "act": () => Shell.gameOpen = true
-        },
-        {
             "text": Theme.night ? I18n.t("Светлая тема", "Light theme") : I18n.t("Тёмная тема", "Dark theme"),
             "extra": true,
             "icon": Theme.night ? "sun" : "moon",

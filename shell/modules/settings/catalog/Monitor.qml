@@ -455,13 +455,6 @@ CatPage {
             text: confirming ? I18n.t("Точно? Ещё раз", "Sure? Again") : I18n.t("Перенести сюда", "Move here")
             onConfirmed: DesktopWidgets.moveAllTo(Shell.primaryName)
         }
-        // the sidebar's screen is set on its own page: a link there
-        CatLink {
-            present: !!Config.sidebar.screen && Config.sidebar.screen !== Shell.primaryName
-            label: I18n.t("У сайдбара свой экран: ", "The sidebar has its own screen: ") + Config.sidebar.screen
-            page: "taskbar"
-            group: "sidebar-experimental"
-        }
         CatNote {
             textKind: "tiny"
             dim: !Outputs.primaryLog.startsWith("niri: ")

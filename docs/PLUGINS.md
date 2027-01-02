@@ -59,7 +59,7 @@
 | `main` | `plugin` | фоновый сервис, живёт пока плагин включён |
 | `barWidget` | `plugin`, `screenName`, `barWindow` | кнопка на панели; `implicitWidth`/`implicitHeight` |
 | `desktopWidget` | `plugin`, `screenName`, `widget` (`{uid, x, y, settings}`) | содержимое виджета рабочего стола; только `Item`, не окно; нужны `implicitWidth`/`implicitHeight`; можно `property bool wantVisible` |
-| `sidebarWidget` | `plugin` | блок в боковой панели |
+| `sidebarWidget` | `plugin` | блок в Центре ИИ |
 | `menuComponent` | `plugin`, `menu` | QML-пункт ПКМ-меню |
 | `launcher` | `plugin` | провайдер поиска лаунчера; `pluginId` задаёт хост; опционально `prefix`, метод `query(text, …)` |
 | `settings` | `plugin` | страница настроек плагина (вкладка в Настройках) |

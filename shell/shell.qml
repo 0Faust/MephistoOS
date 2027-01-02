@@ -16,7 +16,6 @@ import qs.modules.workspace
 import qs.modules.island
 import qs.modules.halo
 import qs.modules.capture
-import qs.modules.chalk
 import qs.modules.clipboard
 import qs.modules.convert
 import qs.modules.keycast
@@ -27,9 +26,7 @@ import qs.modules.lenssearch
 import qs.modules.polkit
 import qs.modules.quicklook
 import qs.modules.settings
-import qs.modules.sidebar
 import qs.modules.skinpicker
-import qs.modules.themestudio
 import qs.modules.wallpicker
 import qs.modules.notifications
 import qs.modules.osd

@@ -230,12 +230,6 @@ Singleton {
             "icon": "sparkle"
         },
         {
-            "id": "themestudio",
-            "label": I18n.t("Студия тем", "Theme studio"),
-            "call": "themestudio",
-            "icon": "palette"
-        },
-        {
             "id": "gamepanel",
             "label": I18n.t("Игровая панель", "Game panel"),
             "call": "gamepanel",
@@ -366,12 +360,6 @@ Singleton {
             "label": I18n.t("Лирика вкл/выкл", "Lyrics on/off"),
             "call": "showLyrics",
             "icon": "mic"
-        },
-        {
-            "id": "sidebar",
-            "label": I18n.t("Сайдбар", "Sidebar"),
-            "call": "sidebar",
-            "icon": "layers"
         },
         {
             "id": "island",
@@ -521,7 +509,6 @@ Singleton {
             "notes": I18n.t("Заметки", "Notes"),
             "projects": I18n.t("Проекты и рабочие столы", "Projects & workspaces"),
             "settings wallpaper": I18n.t("Настройки обоев", "Wallpaper settings"),
-            "themestudio": I18n.t("Студия тем", "Theme studio"),
             "brightness up": I18n.t("Яркость выше", "Brightness up"),
             "brightness down": I18n.t("Яркость ниже", "Brightness down"),
             "media pause": I18n.t("Музыка: пауза", "Media: pause")

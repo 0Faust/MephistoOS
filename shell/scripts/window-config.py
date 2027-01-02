@@ -263,7 +263,6 @@ def current() -> dict:
         "alttab": "switchWindow" in binds_blob,
         "lens": binding_state(keybinds, BINDINGS["lens"]),
         "quit": "game off" in binds_blob,
-        "chalk": "chalk" in binds_blob,
         "peek": "showDesktop" in binds_blob,
     }
 

@@ -322,7 +322,7 @@ Singleton {
                 rest = rest.slice(m[0].length);
             }
             // enhanced LRC: a <mm:ss.xx> before each word (amll's TTML keeps them, ttmlToLrc) —
-            // out of the text, kept as `w` (the words' times) for osu!mini's rhythm mode, and the
+            // out of the text, kept as `w` (the words' times) for the word-by-word line, and the
             // pieces they start as `s` (`s[0]`: what comes before the first one) for the line
             // shown word by word as it is sung (wordChars)
             const w = [];

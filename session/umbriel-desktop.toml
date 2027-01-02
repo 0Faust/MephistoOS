@@ -58,7 +58,6 @@ natural_scroll = true
 "Mod+Shift+K" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos keycast', repeat = false }
 "Mod+Ctrl+S" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos projects', repeat = false }
 "Mod+Ctrl+A" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos aihub', repeat = false }
-"Mod+Ctrl+D" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos themestudio', repeat = false }
 "Mod+Ctrl+P" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos modes', repeat = false }
 "Mod+P" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos laptop project', repeat = false }
 "XF86Display" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos laptop project', repeat = false }

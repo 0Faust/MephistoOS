@@ -26,13 +26,6 @@ IpcHandler {
         Config.lyrics.screens = [];
         Lyrics.visibleToggle = true;
     }
-    // osu!mini's rhythm mode on the track that plays now (the Halo's «Ритм» by the music)
-    function rhythm(): void {
-        if (Shell.setupLocked)
-            return;
-        Shell.gameAsk = "rhythm";
-        Shell.gameOpen = true;
-    }
     // the people of the Discord call walking over the bar: on / off
     function discordCrew(): void {
         Config.discord.crew = !Config.discord.crew;
@@ -95,10 +88,6 @@ IpcHandler {
     // …on a given screen (tests, the dev stand)
     function lensOn(cmd: string, screen: string): void {
         Lens.cmd(cmd, screen);
-    }
-    // the chalk: on while its key is held, off when let go (services/Chalk)
-    function chalk(cmd: string): void {
-        Chalk.hold(cmd === "on");
     }
     // show where the pointer is, as if the mouse were shaken (a niri bind can call it)
     function findCursor(): void {
@@ -416,10 +405,6 @@ IpcHandler {
     // Niri projects & workspaces hub: Mod+Ctrl+S
     function projects(): void {
         ProjectsHub.toggle();
-    }
-    // Theme & Rice studio overlay: Mod+Ctrl+D
-    function themestudio(): void {
-        ThemeStudio.toggle();
     }
     // the shortcut sheet (services/KeySheet): Mod+/ opens it to stay, again closes it
     function keysheet(): void {
@@ -845,15 +830,6 @@ IpcHandler {
     function lockPreviewTry(text: string): void {
         if (Shell.lockPreviewTry)
             Shell.lockPreviewTry(text);
-    }
-    // experimental sidebar (Settings → Bar → Sidebar)
-    function sidebar(): string {
-        if (Shell.setupLocked)
-            return "the setup wizard holds the desktop (mephisto setup skip)";
-        if (!Sidebar.enabled)
-            return "sidebar is off (Settings → Taskbar → Sidebar)";
-        Sidebar.toggle();
-        return Sidebar.open ? "open" : "closed";
     }
     // screensaver: animated ASCII art until any input
     function idle(): void {

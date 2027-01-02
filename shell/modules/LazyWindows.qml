@@ -144,7 +144,7 @@ Scope {
         when: Shell.settingsOpen
         ms: 90000
     }
-    readonly property bool settingsLikely: Shell.startScreen !== "" || Sidebar.open || Object.keys(Shell.desktopMenus).some(k => {
+    readonly property bool settingsLikely: Shell.startScreen !== "" || Object.keys(Shell.desktopMenus).some(k => {
         const m = Shell.desktopMenus[k];
         return !!m && (m.visible && !m.own || !!m.radial && m.radial.visible);
     })

@@ -5,13 +5,13 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.config
-import "../plugins/osu-mini/RhythmCore.js" as Core
+import "BeatCore.js" as Core
 
 // The music's beat for the lyric line word by word (Settings → Lyrics → «On the beat»): each
 // word comes up on the beat or half-beat nearest its time (Lyrics.wordAt), so the line moves
-// with the song instead of with guessed syllables. scripts/osu-beats.py hears the player's own
+// with the song instead of with guessed syllables. scripts/music-beats.py hears the player's own
 // stream (never the whole computer) while a line is shown word by word; its guesses are held
-// on one grid by osu!mini's rhythm core (the same beat it drums to).
+// on one grid by BeatCore.js.
 // Not locked (no clear beat yet, free time, quiet): the words keep their own times.
 Singleton {
     id: root
@@ -35,7 +35,7 @@ Singleton {
         running: root.wanted
         // only the player's own stream (its MPRIS name is its stream's: Helium, Spotify…), never
         // the whole computer: a call, a game or a notification would set the beat
-        command: ["python3", Quickshell.shellDir + "/scripts/osu-beats.py", "app"].concat([Lyrics.player ? Lyrics.player.identity : "", Lyrics.player ? Lyrics.player.desktopEntry : ""].filter(n => !!n))
+        command: ["python3", Quickshell.shellDir + "/scripts/music-beats.py", "app"].concat([Lyrics.player ? Lyrics.player.identity : "", Lyrics.player ? Lyrics.player.desktopEntry : ""].filter(n => !!n))
         onRunningChanged: if (!running) {
             root.beat = Core.newBeat();
             root.locked = false;

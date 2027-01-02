@@ -26,7 +26,7 @@ Singleton {
             "swipe4Right": "windowForward",
             "swipe4Down": "notifications",
             "edgeLeft": "none",
-            "edgeRight": "sidebar",
+            "edgeRight": "notifications",
             "tap3": "none",
             "tap4": "none",
             "hold3": "none"
@@ -73,10 +73,6 @@ Singleton {
         {
             "label": I18n.t("уведомления и календарь", "Notifications and calendar"),
             "value": "notifications"
-        },
-        {
-            "label": I18n.t("сайдбар", "Sidebar"),
-            "value": "sidebar"
         },
         {
             "label": I18n.t("обзор Umbriel", "Umbriel's overview"),
@@ -139,14 +135,9 @@ Singleton {
                     Niri.focusWindow((a === "windowBack" ? list[0] : list[list.length - 1]).id);
                 break;
             }
+        case "sidebar":                  // the edge panel of older builds
         case "notifications":
             PopupManager.showPanel("calendar", out) || PopupManager.showPanel("calendar", "");
-            break;
-        case "sidebar":
-            if (Sidebar.enabled)
-                Sidebar.toggle();
-            else
-                PopupManager.showPanel("calendar", out) || PopupManager.showPanel("calendar", "");
             break;
         case "overview":
             Niri.toggleOverview();

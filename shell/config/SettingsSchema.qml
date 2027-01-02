@@ -435,14 +435,6 @@ JsonAdapter {
         property bool awakeApps: true       // …a program asks for it (org.freedesktop.ScreenSaver)
     }
 
-    property JsonObject sidebar: JsonObject {
-        property bool enabled: false        // experimental
-        property string screen: ""          // "" = first screen
-        property string edge: "right"       // left | right | top | bottom — where the tab sits
-        property real offset: 0.5           // tab position along that edge, 0..1
-        property var sections: ["toggles", "media", "sound", "system", "ai"]
-    }
-
     property JsonObject capture: JsonObject {
         property string skin: "ropes"       // ropes | window | stream — region selector and recording overlay
         property bool themeColors: false    // NGO skins in the MephistoOS theme instead of the NGO palette

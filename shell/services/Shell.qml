@@ -59,7 +59,7 @@ Singleton {
     readonly property bool desktopHeld: installer || bootCover && !bootCoverShown
     // where it shows: the screens picked (all when none), streamed ones skipped while stream mode is on
     readonly property var bootScreens: screens.filter(s => (!(Config.boot.screens || []).length || Config.boot.screens.includes(s.name)) && StreamMode.effectsOn(s.name))
-    // the shell's own pid: its windows (settings, osu!mini…) share it, so
+    // the shell's own pid: its windows (settings…) share it, so
     // "End task" on them would kill MephistoOS itself
     property int pid: 0
     property Process pidProbe: Process {
@@ -111,8 +111,6 @@ Singleton {
     property string qrText: ""
     property bool notesOpen: false
     property bool skinPickerOpen: false
-    property bool gameOpen: false            // osu!mini window (plugin osu-mini)
-    property string gameAsk: ""              // "rhythm": the window opens on a round under the playing track
     property bool locked: false
     property bool lockPreview: false         // the lock screen in a normal overlay, nothing is checked
     property var lockPreviewTry: null        // (text) → plays the preview's reaction; never touches PAM
@@ -366,7 +364,7 @@ Singleton {
     readonly property var screens: dev && onlyScreens.length ? Quickshell.screens.filter(s => onlyScreens.includes(s.name)) : Quickshell.screens
     readonly property var focusedScreen: screens.find(s => s.name === Niri.focusedOutput) || screens[0]
     // The main screen (Settings → Monitor → Main screen): the desktop widgets,
-    // the idle screen and the sidebar live there. Not
+    // and the idle screen live there. Not
     // picked, or not connected: the widest screen — the main landscape monitor next to
     // portrait side screens. The lock's password box is there too (Config.lock.passwordOn
     // "main"; keys typed on another screen are handed over to it).

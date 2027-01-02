@@ -168,7 +168,7 @@ class NewKeys(unittest.TestCase):
         """the file as it was before the new keys"""
         period = '"Mod+Period" = "window-consume-or-expel-right"'
         more = (period, *more)
-        new = ("Mod+Ctrl+A", "Mod+Ctrl+D", "Mod+Ctrl+P", "Mod+P", "XF86Display", "Mod+Ctrl+X", "Mod+Ctrl+Shift+X", "Mod+G", "Mod+W", "Mod+Period")
+        new = ("Mod+Ctrl+A", "Mod+Ctrl+P", "Mod+P", "XF86Display", "Mod+Ctrl+X", "Mod+Ctrl+Shift+X", "Mod+G", "Mod+W", "Mod+Period")
         lines = [l for l in TEMPLATE.read_text(encoding="utf-8").splitlines() if not l.startswith(tuple(f'"{k}"' for k in new))]
         at = lines.index("[keybinds]") + 1
         lines[at:at] = ['"Mod+W" = { action = "column-toggle-tabbed", repeat = false }', *more]
@@ -205,6 +205,14 @@ class NewKeys(unittest.TestCase):
         self.old()
         self.toml.write_text(self.toml.read_text().replace('"Mod+Period" = "window-consume-or-expel-right"', '"Mod+Period" = "spawn mine"'))
         self.assertEqual(self.run_it()["Mod+Period"], "spawn mine")
+
+    def test_the_key_of_the_removed_theme_studio_goes(self):
+        self.old('"Mod+Ctrl+D" = { action = "spawn qs -p \\"$MEPHISTO_SHELL\\" ipc call mephistoos themestudio", repeat = false }')
+        self.assertNotIn("Mod+Ctrl+D", self.run_it())
+
+    def test_the_same_key_with_an_action_of_ones_own_stays(self):
+        self.old('"Mod+Ctrl+D" = "spawn mine"')
+        self.assertEqual(self.run_it()["Mod+Ctrl+D"], "spawn mine")
 
     def test_a_deleted_key_does_not_come_back(self):
         self.old()
