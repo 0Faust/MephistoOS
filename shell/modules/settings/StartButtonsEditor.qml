@@ -142,7 +142,7 @@ Item {
                             height: Theme.u * 7
                             flat: true
                             color: closer.containsMouse ? Theme.danger : Theme.face
-                            PxText {
+                            PxMark {
                                 anchors.centerIn: parent
                                 kind: "tiny"
                                 text: "×"

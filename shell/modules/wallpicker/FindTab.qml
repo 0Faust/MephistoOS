@@ -253,7 +253,7 @@ Item {
                     width: root.u * 10
                     height: width
                     color: Qt.alpha(Theme.desk, 0.84)
-                    PxText {
+                    PxMark {
                         anchors.centerIn: parent
                         kind: "tiny"
                         color: root.line

@@ -460,6 +460,31 @@ CatPage {
         }
     }
     CatGroup {
+        name: "mosaic-glass"
+        title: I18n.t("Стекло «Мозаики»", "Mosaic's glass")
+        present: Theme.mosaic
+        icon: "drop"
+        CatChoice {
+            label: I18n.t("Каким будет стекло", "Kind of glass")
+            hint: !Config.appearance.blur ? I18n.t("Сейчас прозрачность выключена: панели сплошные. Включается в «Доступности».", "Transparency is off now: the panels are solid. Accessibility turns it on.")
+                : Theme.sparing ? I18n.t("Сейчас экономия заряда: панели сплошные, стекло вернётся вместе с питанием.", "Battery saving is on: the panels are solid, the glass comes back with the charger.")
+                : Theme.liquid ? I18n.t("Liquid Glass: прозрачнее и круглее, край ловит свет, а в виджетах у края изгибаются обои", "Liquid Glass: clearer and rounder, the edge catches the light, and in the widgets the wallpaper bends at it")
+                : I18n.t("Матовое: спокойное и плотное", "Frosted: calm and dense")
+            model: [
+                {
+                    "label": I18n.t("Матовое", "Frosted"),
+                    "value": "frosted"
+                },
+                {
+                    "label": I18n.t("Жидкое", "Liquid"),
+                    "value": "liquid"
+                }
+            ]
+            currentValue: Config.appearance.mosaicGlass === "liquid" ? "liquid" : "frosted"
+            onActivated: v => Config.appearance.mosaicGlass = v
+        }
+    }
+    CatGroup {
         name: "motion"
         title: I18n.t("Движение", "Motion")
         icon: "sparkle"

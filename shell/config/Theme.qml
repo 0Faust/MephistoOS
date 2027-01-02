@@ -554,11 +554,14 @@ Singleton {
     // wallpaper (Mosaic.js). `smooth`: a look without pixel art, the shared windows drop theirs
     readonly property bool mosaic: Config.mosaicSkin
     readonly property bool smooth: serp || mosaic
-    readonly property var mosaicPalette: MosaicColors.palette(hex(Qt.color(schemeFlavor.accent)), night, glass)
+    readonly property var mosaicPalette: MosaicColors.palette(hex(Qt.color(schemeFlavor.accent)), night, liquid ? "liquid" : glass)
     // Mosaic's panels are frosted glass: only windows with a blur behind them take glassPanel.
     // Plain on battery (`sparing`, set by modules/DesktopFeatures) and with the blur off
     property bool sparing: false
     readonly property bool glass: mosaic && Config.appearance.blur && !sparing && !Config.appearance.highContrast
+    // …or liquid: clear and thick, the light gathers in its round edge (widgets/LiquidRim; on the
+    // desk the wallpaper bends in it: MosaicPlate)
+    readonly property bool liquid: glass && Config.appearance.mosaicGlass === "liquid"
     readonly property color glassPanel: glass ? mosaicPalette.panel : panel
     readonly property color card: glass ? mosaicPalette.card : faceAlt       // a card on such a panel
     readonly property color softCard: glass ? mosaicPalette.softCard : soft
@@ -579,7 +582,9 @@ Singleton {
     property bool glassFlows: false
     readonly property var glassPalette: glassChoice === "serpent" ? GlassColors.serpent(night) : glassChoice && night ? GlassColors.preset(glassChoice) : glassWall(night)
     readonly property color soft: mosaic ? mosaicPalette.soft : mix(face, accent, 0.25)   // a tonal fill: picked rows, tiles
-    readonly property int radius: mosaic ? 8 : serp ? 14 : 0
+    readonly property int radius: liquid ? 16 : mosaic ? 8 : serp ? 14 : 0
+    // Mosaic's tiles and small plates
+    readonly property int tileRadius: liquid ? 12 : 6
     // the ground of a card or a list inside a panel: a dark well, in Mosaic a flat surface
     readonly property color well: mosaic ? card : serp ? Qt.alpha(sunken, 0.55) : mix(sunken, "#000000", 0.36)
     readonly property color mephistoParchment: "#b3835a"

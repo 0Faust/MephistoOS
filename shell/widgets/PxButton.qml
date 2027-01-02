@@ -2,6 +2,7 @@ import QtQuick
 import qs.config
 import qs.services
 import "A11y.js" as A11y
+import "MosaicIcons.js" as Lines
 
 Item {
     id: root
@@ -82,6 +83,11 @@ Item {
     // left + right padding; -1 = by `compact` (the bar's dense right side sets it)
     property real hpad: -1
     readonly property real pads: hpad >= 0 ? hpad : compact ? (root.mephisto ? Theme.u * 9 : Theme.u * 6) : Theme.pad * 2 + (root.mephisto ? Theme.u * 4 : Theme.u * 2)
+    // a sign written into the words («Фильтры ▾», «×») is a line icon in the looks without pixel art
+    readonly property var label: root.serpBtn ? Lines.marked(root.text) : ({ "lead": "", "text": root.text, "tail": "" })
+    readonly property real signSize: root.kind === "tiny" ? Theme.u * 6 : Theme.u * 7
+    readonly property real signs: (label.lead ? signSize + row.spacing : 0) + (label.tail ? signSize + row.spacing : 0)
+    readonly property color wordInk: root.serpBtn ? (root.accent && root.mosaicBtn && !root.enabled ? Theme.text : root.accent ? Theme.selectText : root.danger ? "#ffffff" : Theme.text) : root.p5 ? (root.checked || root.danger ? Theme.p5Paper : Theme.p5Black) : !root.pixelClassic ? (root.danger ? "#ffffff" : root.accent || root.checked ? Theme.selectText : Theme.text) : root.mephisto && (root.accent || root.checked) ? "#fff2e2" : root.plated && root.checked && !root.accent ? "#fff6e0" : root.cozyLit ? Theme.selectText : root.accent ? Theme.selectText : root.danger && mouse.containsMouse ? "#ffffff" : Theme.text
     // at most this wide (0: as wide as the words): past it the words elide
     property real maxWidth: 0
     implicitWidth: row.implicitWidth + pads
@@ -195,7 +201,8 @@ Item {
 
     GlassPlate {
         visible: root.serpBtn && (!root.flat || mouse.containsMouse || root.checked)
-        radius: root.mosaicBtn ? 6 : root.compact ? 8 : 10
+        sheen: Theme.liquid ? (root.accent || root.danger ? 0.35 : Theme.dark ? 0.16 : 0.7) : 0
+        radius: root.mosaicBtn ? (Theme.liquid ? Math.min(height / 2, 12) : 6) : root.compact ? 8 : 10
         lit: !root.danger && (root.accent || root.checked) && Qt.colorEqual(root.tint, Theme.accent)
         fill: root.danger && root.mosaicBtn && !Theme.dark ? Qt.darker(Theme.danger, mouse.pressed ? 1.3 : mouse.containsMouse ? 1.15 : 1)
             : root.danger ? Qt.alpha(Theme.danger, mouse.pressed ? 0.85 : mouse.containsMouse ? 0.78 : 0.65)
@@ -216,7 +223,7 @@ Item {
     Loader {
         anchors.fill: parent
         active: root.mosaicBtn
-        sourceComponent: EdgeLight { tone: root.accent ? Theme.selectText : root.danger ? "#ffffff" : root.tint }
+        sourceComponent: EdgeLight { radius: Theme.liquid ? Math.min(height / 2, 12) : 6; tone: root.accent ? Theme.selectText : root.danger ? "#ffffff" : root.tint }
     }
     // the pixel looks' plate (not made for the others)
     Loader {
@@ -370,15 +377,37 @@ Item {
             mipmap: false
             anchors.verticalCenter: parent.verticalCenter
         }
+        Loader {
+            id: leadMark
+            visible: active
+            active: !!root.label.lead
+            anchors.verticalCenter: parent.verticalCenter
+            sourceComponent: MosaicIcon {
+                name: root.label.lead
+                size: root.signSize
+                ink: root.wordInk
+            }
+        }
         PxText {
-            visible: root.text !== ""
-            width: root.maxWidth > 0 ? Math.max(0, Math.min(implicitWidth, root.maxWidth - root.pads - (glyph.visible ? glyph.width + row.spacing : serpGlyph.visible ? serpGlyph.width + row.spacing : customGlyph.visible ? customGlyph.width + row.spacing : 0))) : implicitWidth
+            id: words
+            visible: text !== ""
+            width: root.maxWidth > 0 ? Math.max(0, Math.min(implicitWidth, root.maxWidth - root.pads - root.signs - (glyph.visible ? glyph.width + row.spacing : serpGlyph.visible ? serpGlyph.width + row.spacing : customGlyph.visible ? customGlyph.width + row.spacing : 0))) : implicitWidth
             elide: Text.ElideRight
-            text: root.text
+            text: root.label.text
             kind: root.kind
             anchors.verticalCenter: parent.verticalCenter
-            color: root.serpBtn ? (root.accent && root.mosaicBtn && !root.enabled ? Theme.text : root.accent ? Theme.selectText : root.danger ? "#ffffff" : Theme.text) : root.p5 ? (root.checked || root.danger ? Theme.p5Paper : Theme.p5Black) : !root.pixelClassic ? (root.danger ? "#ffffff" : root.accent || root.checked ? Theme.selectText : Theme.text) : root.mephisto && (root.accent || root.checked) ? "#fff2e2" : root.plated && root.checked && !root.accent ? "#fff6e0" : root.cozyLit ? Theme.selectText : root.accent ? Theme.selectText : root.danger && mouse.containsMouse ? "#ffffff" : Theme.text
+            color: root.wordInk
             font.bold: root.checked || root.accent || root.p5
+        }
+        Loader {
+            visible: active
+            active: !!root.label.tail
+            anchors.verticalCenter: parent.verticalCenter
+            sourceComponent: MosaicIcon {
+                name: root.label.tail
+                size: root.signSize
+                ink: root.wordInk
+            }
         }
     }
 

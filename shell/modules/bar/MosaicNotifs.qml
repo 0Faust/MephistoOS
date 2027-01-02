@@ -167,10 +167,10 @@ Column {
                                             text: String(grp.items.length)
                                         }
                                     }
-                                    PxText {
+                                    PxMark {
                                         anchors.verticalCenter: parent.verticalCenter
                                         kind: "tiny"
-                                        dim: true
+                                        color: Theme.textDim
                                         text: grp.expanded ? "▾" : "▸"
                                     }
                                 }

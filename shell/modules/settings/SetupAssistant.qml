@@ -226,10 +226,10 @@ Item {
                                         leftMargin: Theme.u * 4
                                         rightMargin: Theme.u * 3
                                     }
-                                    PxText {
+                                    PxMark {
                                         anchors.verticalCenter: parent.verticalCenter
                                         kind: "tiny"
-                                        font.bold: true
+                                        bold: true
                                         color: navItem.active ? Theme.accent : navItem.passed ? Theme.accent : Theme.textDim
                                         text: navItem.passed ? "✓" : String(navItem.index + 1).padStart(2, "0")
                                     }

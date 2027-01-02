@@ -279,7 +279,7 @@ Scope {
                     PxField {
                         id: mineFilter
                         visible: WallPicker.tab === "mine"
-                        width: win.u * 78
+                        width: win.u * 70
                         icon: "search"
                         placeholder: I18n.t("Поиск (/)", "Search (/)")
                         onEdited: mine.filter = text

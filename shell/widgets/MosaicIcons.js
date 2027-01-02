@@ -41,16 +41,46 @@ var own = {
     "height": '<path d="M12 3v18"/><path d="m8 7 4-4 4 4"/><path d="m8 17 4 4 4-4"/>',
     "width": '<path d="M3 12h18"/><path d="m7 8-4 4 4 4"/><path d="m17 8 4 4-4 4"/>',
     "eq": '<path d="M5 20v-5"/><path d="M9.7 20V9"/><path d="M14.3 20V4"/><path d="M19 20v-8"/>',
+    "arrow-up": '<path d="M12 20V4"/><path d="m6 10 6-6 6 6"/>',
+    "arrow-down": '<path d="M12 4v16"/><path d="m6 14 6 6 6-6"/>',
+    "arrow-left": '<path d="M20 12H4"/><path d="m10 6-6 6 6 6"/>',
+    "arrow-right": '<path d="M4 12h16"/><path d="m14 6 6 6-6 6"/>',
+    "enter": '<path d="M20 5v6a4 4 0 0 1-4 4H4"/><path d="m9 10-5 5 5 5"/>',
     "cd": '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/>'
 };
 
 function has(name) {
     return !!(own[name] || names[name] || Lines.fromPixel(name));
 }
+// The signs people write with letters, as the icon of the same meaning. A font draws them each in its
+// own way: a hair-thin cross, a triangle off the middle. `!`: filled.
+var marks = {
+    "×": "x", "✕": "x", "✖": "x", "✓": "check", "★": "star!", "☆": "star", "▾": "chevron-down", "▼": "chevron-down",
+    "▴": "chevron-up", "▲": "chevron-up", "▸": "chevron-right", "›": "chevron-right", "◂": "chevron-left", "‹": "chevron-left",
+    "▶": "play!", "↻": "refresh-cw", "⏎": "enter", "⧉": "copy", "✎": "pen", "＋": "plus",
+    "↑": "arrow-up", "↓": "arrow-down", "←": "arrow-left", "→": "arrow-right"
+};
+// A label into {lead, text, tail}: a sign alone, or parted from the words by a space. An arrow among
+// words stays a letter (it says «to», or a direction in a list where not each one has an icon).
+function marked(label) {
+    const t = String(label || "").trim(), none = { lead: "", text: label, tail: "" };
+    if (marks[t])
+        return { lead: marks[t], text: "", tail: "" };
+    const sign = (edge, rest) => /\s/.test(rest) && !"↑↓←→".includes(edge) && marks[edge] || "";
+    const lead = sign(t[0], t[1]), tail = sign(t[t.length - 1], t[t.length - 2]);
+    return lead || tail ? { lead: lead, text: t.slice(lead ? 1 : 0, tail ? -1 : undefined).trim(), tail: tail } : none;
+}
 function url(name, color, stroke) {
+    if (name.endsWith("!"))
+        return Lines.url(name.slice(0, -1), color, stroke, color);
     const same = !own[name] && own[names[name]] ? names[name] : name;
     if (!own[same])
         return Lines.url(names[name] || Lines.fromPixel(name) || name, color, stroke);
     return "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="' + color
         + '" stroke-width="' + stroke + '" stroke-linecap="round" stroke-linejoin="round">' + own[same] + "</svg>");
+}
+// the line's weight on the 24-unit grid: about 1.9, and on a small icon never under 1.4 px (thinner
+// breaks into dots on a slant)
+function stroke(size) {
+    return Math.max(1.9, Math.min(3, 1.4 * 24 / Math.max(1, size)));
 }

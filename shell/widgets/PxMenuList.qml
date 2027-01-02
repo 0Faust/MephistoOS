@@ -222,7 +222,7 @@ Item {
         // Serpantinum Specular Liquid Glass context menu surface (Halo, desktop, tray)
         GlassPlate {
             visible: frame.isSerpMenu
-            radius: 14
+            radius: Theme.liquid ? Theme.radius : 14
             aurora: 0.8
             fill: Theme.plate(0.92)
             rim: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.14)

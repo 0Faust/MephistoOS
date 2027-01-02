@@ -272,7 +272,7 @@ Item {
                     visible: line.head === ""
                     anchors.fill: parent
                     anchors.bottomMargin: 1
-                    radius: 6
+                    radius: Theme.tileRadius
                     color: line.picked ? Theme.softCard : lineArea.containsMouse ? Qt.alpha(Theme.text, 0.08) : "transparent"
                     EdgeLight {}
                 }

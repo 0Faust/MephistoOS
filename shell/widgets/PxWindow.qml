@@ -423,7 +423,7 @@ Item {
                         readonly property string btnIcon: index === 0 ? "minus" : index === 1 ? "maximize" : "x"
                         readonly property bool btnShow: index === 0 ? root.minimizable : index === 1 ? root.maximizable : root.closable
                         visible: btnShow
-                        width: root.compact ? 20 : 24
+                        width: root.compact ? 22 : 26
                         height: width
                         Rectangle {
                             anchors.fill: parent
@@ -441,7 +441,7 @@ Item {
                         MacIcon {
                             anchors.centerIn: parent
                             name: sb.btnIcon
-                            size: root.compact ? 11 : 13
+                            size: root.compact ? 14 : 16
                             color: sbMouse.containsMouse && sb.btnId === "close" ? "#ffffff" : Theme.text
                         }
                         MouseArea {

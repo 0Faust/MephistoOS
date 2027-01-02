@@ -161,7 +161,14 @@ PxScroll {
             PxText {
                 id: upLink
                 visible: !!root.up && !root.tabsOutside && !root.fluent
-                text: "‹ " + (root.up ? root.up.label : "")
+                text: (Theme.smooth ? "" : "‹ ") + (root.up ? root.up.label : "")
+                leftPadding: Theme.smooth ? Theme.u * 8 : 0
+                PxMark {
+                    visible: Theme.smooth
+                    text: "‹"
+                    color: upLink.color
+                    anchors.verticalCenter: parent.verticalCenter
+                }
                 color: upMouse.containsMouse ? Theme.accent : Theme.toneOf(root.settingsSkin, "textDim")
                 font.bold: true
                 MouseArea {
@@ -234,13 +241,13 @@ PxScroll {
                                 text: link.modelData.label
                             }
                         }
-                        PxText {
+                        PxMark {
                             anchors.right: parent.right
                             anchors.rightMargin: Theme.u * 5
                             anchors.verticalCenter: parent.verticalCenter
                             text: "›"
                             kind: "title"
-                            dim: true
+                            color: Theme.textDim
                         }
                         MouseArea {
                             id: lm

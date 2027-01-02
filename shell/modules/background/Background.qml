@@ -67,8 +67,8 @@ Variants {
                 active: Theme.glass && !wallpaper.engineLive && DesktopWidgets.glassOn(scope.modelData.name)
                 sourceComponent: WallFrost {
                     path: wallpaper.target
-                    width: 240
-                    height: Math.round(240 * wallpaper.height / Math.max(1, wallpaper.width))
+                    width: Theme.liquid ? 720 : 240
+                    height: Math.round(width * wallpaper.height / Math.max(1, wallpaper.width))
                 }
             }
             WallpaperView {

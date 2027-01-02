@@ -422,7 +422,7 @@ Item {
                                 font.bold: cat.open
                                 color: categoryRow.picked && root.plated ? "#fff6e0" : cat.open ? Theme.text : Theme.mix(Theme.text, Theme.textDim, 0.25)
                             }
-                            PxText {
+                            PxMark {
                                 id: catChevron
                                 visible: !root.rail && root.plated && cat.modelData.pages.length > 1 && !catStar.visible
                                 kind: "tiny"

@@ -207,7 +207,7 @@ Item {
         }
         PxText {
             id: hintText
-            visible: !side.tick
+            visible: !side.tick && !(root.submenu && Theme.smooth)
             text: root.submenu ? "▸" : root.keyText || root.hint
             kind: side.keyPill ? "tiny" : "body"
             dim: !root.lit && !side.keyPill
@@ -218,6 +218,14 @@ Item {
             anchors.rightMargin: side.keyPill ? Theme.u * 2 : 0
             anchors.verticalCenter: parent.verticalCenter
         }
+    }
+
+    PxMark {
+        visible: root.submenu && Theme.smooth
+        text: "▸"
+        color: root.lit ? root.t.litText : root.t.dim
+        anchors.right: side.right
+        anchors.verticalCenter: side.verticalCenter
     }
 
     // the choices: small boxes, the current one filled, the keyboard's one outlined

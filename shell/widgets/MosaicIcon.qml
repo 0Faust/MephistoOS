@@ -9,7 +9,7 @@ Image {
     property string name: "info"
     property color ink: Theme.text
     property real size: 20
-    property real stroke: 1.9
+    property real stroke: Lines.stroke(size)
 
     width: Math.round(size)
     height: width

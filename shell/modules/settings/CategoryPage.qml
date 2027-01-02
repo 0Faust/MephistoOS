@@ -75,14 +75,14 @@ PxPage {
                         wrapMode: Text.Wrap
                     }
                 }
-                PxText {
+                PxMark {
                     id: chevron
                     anchors.right: parent.right
                     anchors.rightMargin: Theme.u * 5
                     anchors.verticalCenter: parent.verticalCenter
                     text: "›"
                     kind: "title"
-                    dim: true
+                    color: Theme.textDim
                 }
                 MouseArea {
                     id: cardMouse

@@ -33,9 +33,9 @@ class Palette(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         src = re.sub(r"^\.pragma.*$", "", (SHELL / "config/Mosaic.js").read_text(), flags=re.M)
-        js = src + f"\nconsole.log(JSON.stringify({json.dumps(ACCENTS)}.flatMap(a => [true, false].map(n => [a, n, palette(a, n), palette(a, n, true)]))));"
+        js = src + f"\nconsole.log(JSON.stringify({json.dumps(ACCENTS)}.flatMap(a => [true, false].map(n => [a, n, palette(a, n), palette(a, n, true), palette(a, n, 'liquid')]))));"
         both = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
-        cls.all, cls.glass = [x[:3] for x in both], [[*x[:2], x[3]] for x in both]
+        cls.all, cls.glass = [x[:3] for x in both], [[*x[:2], g] for x in both for g in x[3:]]
 
     def test_readable(self):
         for accent, night, p in self.all:
@@ -264,6 +264,26 @@ class Names(unittest.TestCase):
             self.assertTrue((parts / f"{view}.qml").is_file())
             self.assertRegex(text, rf"active: {re.escape(rule)}\s+width: parent.width\s+sourceComponent: {view}")
             self.assertIn(f"visible: !{rule}", text)
+
+
+@unittest.skipUnless(shutil.which("node"), "node is not installed")
+class Signs(unittest.TestCase):
+    """a sign written into a label becomes a line icon; anything else stays as it was written"""
+
+    def test_marked(self):
+        src = re.sub(r"^\.(pragma|import).*$", "", (SHELL / "widgets/MosaicIcons.js").read_text(), flags=re.M)
+        want = {"×": ["x", "", ""], "Фильтры ▾": ["", "Фильтры", "chevron-down"], "★ сверху": ["star!", "сверху", ""],
+                "Поставить  ⏎": ["", "Поставить", "enter"], "ctrl  ✕": ["", "ctrl", "x"], "1920×1080": ["", "1920×1080", ""],
+                "↑  вверх": ["", "↑  вверх", ""], "A B": ["", "A B", ""], " ": ["", " ", ""], "": ["", "", ""], "▸": ["chevron-right", "", ""]}
+        js = src + f"\nconsole.log(JSON.stringify({json.dumps(list(want))}.map(t => {{ const m = marked(t); return [m.lead, m.text, m.tail]; }})))"
+        got = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+        self.assertEqual(dict(zip(want, got)), want)
+
+    def test_every_sign_has_its_icon(self):
+        src = (SHELL / "widgets/MosaicIcons.js").read_text()
+        lines = (SHELL / "widgets/MacIcons.js").read_text()
+        for name in re.findall(r'"[^"]": "([a-z-]+)!?"', src[src.index("var marks"):src.index("function marked")]):
+            self.assertTrue(f'"{name}":' in src or f'"{name}":' in lines, name)
 
 
 if __name__ == "__main__":

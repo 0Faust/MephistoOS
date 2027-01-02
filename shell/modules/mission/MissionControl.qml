@@ -782,7 +782,7 @@ Scope {
                                 }
                             }
                         }
-                        PxText {
+                        PxMark {
                             visible: win.searchQuery.length > 0
                             anchors.verticalCenter: parent.verticalCenter
                             kind: "tiny"

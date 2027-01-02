@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import qs.config
 import qs.services
 
 // The wallpaper once more, small and blurred: what Mosaic's widgets show through their glass
@@ -10,6 +11,10 @@ Item {
 
     property string path: ""
     readonly property bool ready: pic.status === Image.Ready
+    // liquid glass: larger and softened less, for the bend at a pane's edge has to be seen in it
+    readonly property bool liquid: Theme.liquid
+    // the whole of it as a texture, one for all the widgets (MosaicPlate's shader)
+    readonly property alias texture: tex
     width: 240
     height: 135
 
@@ -31,8 +36,17 @@ Item {
         source: pic
         blurEnabled: true
         blur: 1
-        blurMax: 12
+        blurMax: root.liquid ? 24 : 12
         saturation: 0.35
         autoPaddingEnabled: false
+        id: soft
+    }
+    ShaderEffectSource {
+        id: tex
+        width: 1
+        height: 1
+        opacity: 0
+        sourceItem: root.liquid ? soft : null
+        smooth: true
     }
 }

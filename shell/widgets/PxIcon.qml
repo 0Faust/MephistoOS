@@ -92,14 +92,14 @@ Image {
     // an outline's colour (made for the pixel frames) would vanish on a flat ground
     readonly property color lineInk: Qt.colorEqual(ink, Theme.edge) ? Theme.text : ink
 
-    source: painted ? Qt.resolvedUrl("../assets/icons/" + Theme.iconArt + "/" + painted.n + "/" + name + ".png") : line ? MosaicIcons.url(name, Theme.hex(lineInk), lineSize < 16 ? 2.2 : 1.9) : _svg.url
+    source: painted ? Qt.resolvedUrl("../assets/icons/" + Theme.iconArt + "/" + painted.n + "/" + name + ".png") : line ? MosaicIcons.url(name, Theme.hex(lineInk), MosaicIcons.stroke(lineSize)) : _svg.url
     width: painted ? implicitWidth * painted.k : line ? lineSize : Math.round(_svg.width * (_alt ? _alt.px : _px))
     height: painted ? implicitHeight * painted.k : line ? lineSize : Math.round(_svg.height * (_alt ? _alt.px : _px))
-    sourceSize: painted ? undefined : Qt.size(width, height)
+    sourceSize: painted ? undefined : line ? Qt.size(width * 2, height * 2) : Qt.size(width, height)
     // a dim ink means a dim icon
     opacity: painted && Qt.colorEqual(ink, Theme.textDim) ? 0.6 : 1
     smooth: line
-    mipmap: false
+    mipmap: line
     cache: true
     // an icon whose source changes (the cat's frames) lost a frame while the next one loaded,
     // seen as a blink whenever a popup opened or closed (#82)

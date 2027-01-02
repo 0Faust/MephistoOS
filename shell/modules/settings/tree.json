@@ -63,6 +63,7 @@
           "blocks": [
             "appearance/relic-preview",
             "appearance/theme",
+            "appearance/mosaic-glass",
             "appearance/skin",
             "presets/ready",
             "presets/own"

@@ -10,17 +10,18 @@ Image {
     property string name: "circle-help"
     property color color: GoldenGate.label
     property real size: GoldenGate.iconSize
-    property real stroke: 1.75
+    // the line never under 1.4 px: thinner breaks into dots on a slant
+    property real stroke: Math.max(1.75, Math.min(3, 1.4 * 24 / Math.max(1, size)))
     property bool filled: false
 
     readonly property string rgb: "#" + [color.r, color.g, color.b].map(c => ("0" + Math.round(c * 255).toString(16)).slice(-2)).join("")
     width: size
     height: size
-    sourceSize.width: Math.ceil(size)
-    sourceSize.height: Math.ceil(size)
+    sourceSize.width: Math.ceil(size) * 2
+    sourceSize.height: Math.ceil(size) * 2
     opacity: color.a
     smooth: true
-    mipmap: false
+    mipmap: true
     asynchronous: false
     source: MacIcons.url(name, rgb, stroke, filled ? rgb : "")
 }

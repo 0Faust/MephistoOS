@@ -9,8 +9,10 @@ All notable changes to MephistoOS are documented in this file.
 - **Each theme shows the library in its own way**: tiles on glass (Mosaic), covers on a ribbon (Serpantinum), a television in a room, by day or by night (Classic), a winged altar (Relic), slanted shards (Mephisto).
 - **The library works from a gamepad**: sticks or cross, an on-screen keyboard for the search. Holding the centre button for a second opens it from the desktop, never in a game; Settings → System & OS → Games turns that off.
 - **The disks widget shows what takes the most room** (Mosaic): games, system, pictures and so on, as a thin bar in three colours. Counted on your computer once a day, in the background, on mains only and never during a game; «Count now» is in its menu.
+- **Liquid Glass for Mosaic** (Settings → Appearance → Theme & style → Mosaic's glass): clearer, rounder panels whose edge catches the light, and widgets where the wallpaper bends at the edge. Off at first; words stay readable over any wallpaper.
 
 ### Changed
+- **Clean crosses, arrows and stars** (Mosaic and Serpantinum): signs that came out of a font, or too thin, are line icons now, the windows' close button a little larger.
 - **Mosaic's widgets are calmer**: one sheet of frosted glass without a title bar (the name comes up under the pointer), their lines, bars and icons in the wallpaper's own colours. One widget can have its old frame back (right-click → Frame).
 - **Screen time has one counter instead of two.** The quick panel and Settings show the same numbers now; the history of both is joined once, the old file is put aside in `~/.local/state/mephistoos/archives/`.
 

@@ -222,7 +222,7 @@ Item {
                 easing.type: Easing.OutBack
             }
         }
-        PxText {
+        PxMark {
             anchors.centerIn: parent
             kind: "tiny"
             color: card.fav ? (Theme.relic ? Theme.relicGold : Theme.accent) : Theme.textDim

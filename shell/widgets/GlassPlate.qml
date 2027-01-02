@@ -85,8 +85,15 @@ Item {
         sourceComponent: Rectangle {
             radius: root.radius
             color: root.fill
-            border.width: root.rim.a > 0 ? 1 : 0
+            border.width: root.rim.a > 0 && !rimLight.active ? 1 : 0
             border.color: root.rim
+            Loader {
+                id: rimLight
+                anchors.fill: parent
+                // a panel over the blur, or one of the big sheets (they ask for the strongest aurora)
+                active: Theme.liquid && (Qt.colorEqual(root.fill, Theme.glassPanel) || root.aurora >= 1)
+                sourceComponent: LiquidRim { radius: root.radius }
+            }
             Rectangle {
                 visible: root.sheen > 0
                 height: 1
