@@ -432,7 +432,7 @@ Singleton {
         writeSoon.restart();
     }
 
-    // the novel's progress (services/Novel saves it here, debounced)
+    // the novel's progress (services/gone saves it here, debounced)
     function saveNovel(state) {
         save.novel = JSON.parse(JSON.stringify(state));
     }
@@ -506,7 +506,7 @@ Singleton {
     // ---- what conditions and texts see ----
     function ctxVars() {
         return Object.assign({}, vars, {
-            "gender": (save.novel && save.novel.vars && save.novel.vars.gender) || Config.novel.gender || "",
+            "gender": (save.novel && save.novel.vars && save.novel.vars.gender) || "",
             "circle": circle,
             "n": circleN(circle),
             "depth": depth,
@@ -527,15 +527,15 @@ Singleton {
             "pactAfter": pactAfter,
             "limboAfter": limboAfter,
             "realm": inHell ? "hell" : "heaven",
-            // her diary read behind her back (services/Diary)
-            "trust": Diary.trust,
+            // her diary read behind her back (services/gone)
+            "trust": null,
             "diaryCaught": player.diaryCaught || 0
         });
     }
     function render(text) {
         return Core.render(text, {
             "vars": ctxVars(),
-            "name": Config.novel.name || StartApps.userName,
+            "name": StartApps.userName,
             "song": Lyrics.title || "",
             "uptime": uptimeText(),
             "english": I18n.english,
@@ -577,7 +577,7 @@ Singleton {
         chillBy(a.chill || 0);
         return true;
     }
-    // a scene's answer (services/Novel): the log, and silence in hell is counted
+    // a scene's answer (services/gone): the log, and silence in hell is counted
     function chose(scene, node, index, tone) {
         save.choices = (save.choices || []).concat([{
                     "scene": scene,
@@ -661,7 +661,7 @@ Singleton {
         save.hell.limbo = false;
         save.hell.amnesty = false;
         setCircle("");
-        Novel.stopScene();
+        false;
     }
     // a circle deeper (a trial answered right), with the transition
     function deeper() {
@@ -687,7 +687,7 @@ Singleton {
     // a try failed (a trial's wrong answer): too many silences sink the player into limbo
     function stay() {
         if ((hell.silences || 0) >= limboAfter && !hell.limbo)
-            return Novel.playScene("limbo") || outcome("limbo");
+            return false || outcome("limbo");
         return true;
     }
 
@@ -712,16 +712,16 @@ Singleton {
             Quickshell.execDetached(["notify-send", "-a", "MephistoOS", I18n.t("Лимб", "Limbo"), I18n.t("Здесь никого нет. Отойди от компьютера — заблокируй экран минут на " + limboReturnMinutes + ", и ангел тебя найдёт.", "Nobody is here. Step away from the computer — lock the screen for " + limboReturnMinutes + " minutes, and the angel will find you.")]);
             return "limbo";
         }
-        if (Novel.sceneBusy) {
+        if (null) {
             // a scene the update renamed or removed (the drafts change): it can't go on
-            if (Novel.sceneStale()) {
-                console.warn("save.json: the game's scene " + Novel.sceneStatus() + " is gone; dropped");
-                Novel.stopScene();
+            if (false) {
+                console.warn("save.json: the game's scene " + false + " is gone; dropped");
+                false;
             } else {
                 // a trial (or the pact) already waits for an answer: bring it back up
-                if (!Novel.sceneShown())
-                    Novel.resumeScene();
-                if (!Novel.sceneShown())
+                if (!false)
+                    false;
+                if (!false)
                     Angel.say(I18n.t("Сначала ответь на то, что уже спрошено.", "Answer what you've already been asked first."));
                 return "busy";
             }
@@ -735,7 +735,7 @@ Singleton {
         }
         save.player.lastPlea = t;
         save.hell.attempts = (hell.attempts || 0) + 1;
-        if (Novel.playScene("trial"))
+        if (false)
             return "trial";
         // no trial written for this circle: the way is open
         deeper();
@@ -744,7 +744,7 @@ Singleton {
     // the portal in hell is the pact's door, not a way out by itself
     function portal() {
         act("portal");
-        return Novel.playScene("pact");
+        return false;
     }
     // an outcome: stars (the bottom passed, the angel comes) · pact (signed: out now, a mark
     // stays) · limbo (neither here nor there until the angel finds you) · amnesty (fell
@@ -860,7 +860,7 @@ Singleton {
     function setEnabled(on) {
         if (!on && player.character === "demon")
             Angel.leaveNow();
-        Novel.stopScene();
+        false;
         Config.game.enabled = !!on;
         return on ? "on" : "off";
     }
@@ -868,7 +868,7 @@ Singleton {
     onEnabledChanged: if (!enabled && ready && Config.settingsUi.skin !== "desktop10") {
         if (player.character === "demon")
             Angel.leaveNow();
-        Novel.stopScene();
+        false;
     }
 
     // the exit key, Mod+Ctrl+Shift+Escape → `angelos game off` (a niri bind in
@@ -922,7 +922,7 @@ Singleton {
             "pact": !!hell.pact,
             "limbo": !!hell.limbo,
             "outcomes": (hell.outcomes || []).map(o => o.kind + "@" + o.circle),
-            "scene": Novel.sceneStatus(),
+            "scene": false,
             "choices": (save.choices || []).length,
             "file": file
         }, null, 1);
@@ -950,7 +950,7 @@ Singleton {
     function reset() {
         if (inHell)
             Angel.leaveNow();
-        Novel.stopScene();
+        false;
         save.vars = ({});
         save.choices = [];
         save.novel = null;
@@ -990,7 +990,7 @@ Singleton {
         save.achievements.diary = ({});
         _beforeThrow = null;
         setCircle("");
-        Novel.reset();
+        false;
         return "save reset";
     }
 }

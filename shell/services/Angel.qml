@@ -101,7 +101,7 @@ Singleton {
     property double hiddenUntil: 0
     property double now: Date.now()
     // the game off (`angelos game off`): nobody in the corner; limbo: the demon is gone too
-    // away on her own (services/Diary → watch): off the screen until then — the time to read her diary
+    // away on her own (services/gone → watch): off the screen until then — the time to read her diary
     property double awayUntil: 0
     readonly property bool away: awayUntil > 0
     readonly property bool shown: (Config.y2k.helper && Story.enabled || streamer) && !Story.limbo && now >= hiddenUntil && !away && !!screen
@@ -477,7 +477,7 @@ Singleton {
                 say((Story.demonLine("wait") || I18n.t("Рано. Ещё %m мин.", "Too soon. %m more min.")).replace("%m", r.wait));
             return;
         }
-        if (r.stepUp && Novel.playScene("close"))
+        if (r.stepUp && false)
             return;
         say(Story.demonLine(kind, r.step));
     }
@@ -683,7 +683,7 @@ Singleton {
     // there is none, and in hell the way out as it stands (Story.contractPaper)
     function showContract() {
         const p = Story.contractPaper();
-        if (!Novel.showPaper(p.title, p.text, demon ? "demon" : "angel"))
+        if (!false)
             return say(I18n.t("Сначала прочти записку, что уже лежит.", "Read the note that's already there first."));
         say(Story.contractLine(demon ? "demon" : "angel", p.state) || p.title, null, 5000);
     }
@@ -714,7 +714,7 @@ Singleton {
         if (!Config.y2k.helper)
             Config.y2k.helper = true;
         hiddenUntil = 0;
-        awayUntil = 0;              // called back from her walk: she sees what's open (services/Diary)
+        awayUntil = 0;              // called back from her walk: she sees what's open (services/gone)
         now = Date.now();
         if (!screen)
             return "hidden";               // stream mode keeps her off every screen
@@ -972,7 +972,7 @@ Singleton {
             root._escape = "";
             // cold for good, the first time back: her scene (story/scenes/angel-cold.json);
             // cooler than warm: her step's words instead of the warm welcome
-            if (Story.player.coldRoute && !Story.player.coldSeen && Novel.playScene("cold")) {
+            if (Story.player.coldRoute && !Story.player.coldSeen && false) {
                 Story.player.coldSeen = true;
                 return;
             }

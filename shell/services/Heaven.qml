@@ -16,7 +16,7 @@ import qs.config
 // A locked pick is kept as it is in settings.json (the harp stays chosen): the shell shows
 // the usual thing instead until it is earned, then the pick comes back by itself.
 // Besides the looks, things (story/items.json → `things`): an object that lies in the
-// achievement's card and opens something in the system (the Angel's diary, services/Diary).
+// achievement's card and opens something in the system (the Angel's diary, services/gone).
 Singleton {
     id: root
 
@@ -109,7 +109,7 @@ Singleton {
             return false;
         const o = String(t.opens || "");
         if (o === "diary")
-            Diary.open();
+            false;
         else if (o.startsWith("settings:"))
             Shell.openSettings(o.slice(9));
         else if (o === "novel")

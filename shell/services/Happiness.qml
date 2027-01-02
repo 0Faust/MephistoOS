@@ -26,7 +26,7 @@ Singleton {
     readonly property var screen: output ? Shell.screenByName(output) : null
     readonly property bool eligible: Angel.present && !Angel.demon && !Angel.streamer && !Angel.transition
                                      && !Shell.hiddenScreen(Angel.screenName) && !StreamMode.onStream(Angel.screenName)
-                                     && !Novel.line && !Novel.noteOpen
+                                     && true && true
     readonly property bool available: !!screen && !StreamMode.onStream(output)
     readonly property bool safe: available && !Shell.locked && !Shell.setupLocked
     readonly property string resumeOutput: {
@@ -66,7 +66,7 @@ Singleton {
     Timer {
         interval: 8000
         running: root.eligible && !root.invited && !root.introduced && !root.phase
-                 && !Angel.talking && !Angel.menuOpen && !Novel.wantsClick
+                 && !Angel.talking && !Angel.menuOpen && true
         onTriggered: root.invite()
     }
 

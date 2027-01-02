@@ -786,10 +786,6 @@ JsonAdapter {
     // The player's save is its own file (~/.config/mephistoos/save.json), not here.
     property JsonObject game: JsonObject {
         property bool enabled: false        // false: plain dotfiles — no angel, demon, novel or hell (installer MEPHISTO_GAME=0, the setup wizard, `angelos game off`)
-        property bool diaryTab: true        // the diary's bookmark on a screen edge (modules/diary/DiaryTab), once its key is had
-        property string diaryEdge: "left"   // left | right | top | bottom — where the bookmark sits (dragged there)
-        property real diaryOffset: 0.35     // its place along that edge, 0..1
-        property string diarySide: ""       // the Angel's diary opens from: "right" | "left" | "" (the author's pick, story/diary.json → side)
         property bool calm: false           // older settings: became appearance.motion "calm" (config/Motion migrates it once)
     }
 
@@ -803,14 +799,6 @@ JsonAdapter {
         property bool pointerLock: true     // the pointer stays in game windows (Umbriel confine_pointer window rule; mephisto-game-mode.py)
         property bool gpuClocks: true       // NVIDIA: the graphics clock kept up while a game runs (mephisto-game-mode.py → scripts/gpu-clocks-setup.sh's helper)
         property bool scx: true             // scx_loader switches the scheduler to gaming mode while a game runs (mephisto-game-mode.py)
-    }
-
-    // the novel (services/Novel, ~/AngelOs-Nov): chapters the angel plays out on the desktop
-    property JsonObject novel: JsonObject {
-        property bool enabled: true
-        property string dir: "~/AngelOs-Nov"   // story/*.json and sprites/<who>/*.png (the author's editor: `angelos novel edit`)
-        property string gender: ""          // from the setup wizard: m | f | "" (not said) — she still asks
-        property string name: ""            // how she calls you ({name}); "" = the login name
     }
 
     // Quick Share: LocalSend's protocol without the app (services/QuickShare, scripts/quickshare.py)

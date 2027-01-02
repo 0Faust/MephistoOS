@@ -725,12 +725,12 @@ Singleton {
             }]);
         pump();
     }
-    // a new page of the Angel's diary (services/Diary)
+    // a new page of the Angel's diary (services/gone)
     function announceDiary(pages, hell) {
         if (!pages || !pages.length)
             return;
         const p = pages[0];
-        const thing = Diary.thing;
+        const thing = null;
         queue = queue.concat([{
                 "kind": "diary",
                 "id": "diary:" + p.id,

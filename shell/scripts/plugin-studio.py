@@ -898,7 +898,7 @@ class Studio:
             (home / ".config/mephistoos").mkdir(parents=True)
             run.mkdir(mode=0o700)
             imports, binds = [], []
-            # every folder the shell's QML reaches into (novel/: NovelCore.js, data/: fonts)
+            # every folder the shell's QML reaches into (data/: fonts)
             for sub in ("config", "services", "widgets", "modules", "plugins", "scripts", "shaders", "templates", "bin", "novel", "data"):
                 if not (ROOT / sub).is_dir():
                     continue

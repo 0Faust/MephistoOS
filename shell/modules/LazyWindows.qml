@@ -8,7 +8,6 @@ import qs.modules.bar
 import qs.modules.clipboard
 import qs.modules.cobweb
 import qs.modules.desktop
-import qs.modules.diary
 import qs.modules.gametune
 import qs.modules.keycast
 import qs.modules.launcher
@@ -235,17 +234,6 @@ Scope {
     LazyLoader {
         source: WallStudio.windowUrl
         active: WallStudio.open
-    }
-
-    // the Angel's diary (services/Diary): its closing swing plays inside the window
-    Linger {
-        id: diaryKeep
-        when: Shell.diaryOpen
-        ms: 8000
-    }
-    LazyLoader {
-        active: diaryKeep.alive
-        DiaryBook {}
     }
 
     // the mini-game «Смерть на смене» (services/Reaper): the Halo's button «Смерть»

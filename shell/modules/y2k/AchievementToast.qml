@@ -89,10 +89,7 @@ Scope {
     }
     function dismiss(open) {
         if (open) {
-            if (diary)
-                Diary.open(card.page);
-            else
-                Shell.openSettings("achievements");
+            Shell.openSettings("achievements");
         }
         hold.stop();
         slideOut.restart();
@@ -101,10 +98,7 @@ Scope {
         const c = card;
         if (!c)
             return;
-        if (c.kind === "diary")
-            Diary.open(c.page);
-        else
-            Heaven.use(c.thing);
+        Heaven.use(c.thing);
         hold.stop();
         slideOut.restart();
     }
@@ -449,7 +443,7 @@ Scope {
                                         font.bold: true
                                         wrapMode: Text.Wrap
                                         color: root.hell ? Theme.hellGold : Theme.text
-                                        text: root.diary ? Diary.title() : root.card && root.card.thing ? I18n.t("В карточке лежит: ", "Left in the card: ") + Heaven.label(root.card.thing) : ""
+                                        text: root.card && root.card.thing ? I18n.t("В карточке лежит: ", "Left in the card: ") + Heaven.label(root.card.thing) : ""
                                     }
                                     PxText {
                                         visible: text !== ""

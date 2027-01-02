@@ -816,7 +816,7 @@ const icons = {
         "..#w#w#..",
         "..#####.."
     ],
-    // the angel watching (the diary's bookmark, modules/diary/DiaryTab)
+    // the angel watching
     eye: [
         "...#####...",
         "..#ooooo#..",

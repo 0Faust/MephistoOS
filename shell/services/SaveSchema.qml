@@ -38,7 +38,7 @@ JsonAdapter {
         property bool fallen: false
         property double fallenSince: 0
         property bool fallenSeen: false     // her first words after it have been said
-        // her diary read behind her back (services/Diary → watch, story/diary.json → watch):
+        // her diary read behind her back :
         // trust left (-1 = not set yet: the rules' start), times caught, the diary hidden in
         // Settings since the first time, the trust marks already crossed (each chills her once)
         property int trust: -1
@@ -78,7 +78,7 @@ JsonAdapter {
         property var counts: ({})
         property var kinds: ({})
         property double since: 0
-        property var diary: ({})            // the Angel's diary (services/Diary): {read: {page: ms}, seen: {page: ms}}
+        property var diary: ({})
     }
 
     // petting the helper (services/Angel → petting): how tender each of them has grown.

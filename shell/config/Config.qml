@@ -75,7 +75,6 @@ Singleton {
     property alias quicklook: adapter.quicklook
     property alias island: adapter.island
     property alias halo: adapter.halo
-    property alias novel: adapter.novel
     property alias game: adapter.game
     property alias gaming: adapter.gaming
     property alias decor: adapter.decor
@@ -134,7 +133,7 @@ Singleton {
     // ---- Undo (Settings → "Undo"): every save remembers what the user changed ----
     // Each step is [{path, old, new}]; bookkeeping the shell does by itself
     // (counters, the angel's state, update checks) is never a step.
-    readonly property var sections: ["appearance", "bar", "wallpaper", "workspaces", "alttab", "lyrics", "setup", "notifications", "osd", "audio", "launcher", "voxtype", "desktop", "lock", "idle", "sidebar", "phone", "capture", "plugins", "dotfiles", "system", "developer", "settingsUi", "y2k", "cursor", "updates", "network", "power", "peripherals", "laptop", "gestures", "stream", "lens", "circle", "quickshare", "quicklook", "island", "halo", "decor", "windows", "desktop10Appearance", "desktop10Wall", "novel", "game", "gaming", "mac", "recovery", "wellbeing", "vault", "spell", "keycast", "discord", "menus"]
+    readonly property var sections: ["appearance", "bar", "wallpaper", "workspaces", "alttab", "lyrics", "setup", "notifications", "osd", "audio", "launcher", "voxtype", "desktop", "lock", "idle", "sidebar", "phone", "capture", "plugins", "dotfiles", "system", "developer", "settingsUi", "y2k", "cursor", "updates", "network", "power", "peripherals", "laptop", "gestures", "stream", "lens", "circle", "quickshare", "quicklook", "island", "halo", "decor", "windows", "desktop10Appearance", "desktop10Wall", "game", "gaming", "mac", "recovery", "wellbeing", "vault", "spell", "keycast", "discord", "menus"]
     readonly property var notUndoable: ["mac.wallpaperAccent", "launcher.usage", "settingsUi.usage", "settingsUi.searchHistory", "settingsUi.expert", "settingsUi.skinChosen", "settingsUi.viewPicked", "settingsUi.win11Once", "updates.lastCheck", "updates.available", "updates.paperSeen", "updates.notifiedFor", "dotfiles.adminWarned", "setup.complete", "setup.gameAsked", "setup.keyboardAsked", "lyrics.sourcesVersion", "desktop.initialized", "plugins.data", "plugins.lastCheck", "plugins.notifiedFor", "plugins.storeRetired", "stream.dndSet", "stream.suppressed", "stream.castHinted", "stream.privacySet", "lock.chestNotified", "y2k.helperGreeted", "y2k.character", "y2k.demonSince", "y2k.pleas", "y2k.lastPlea", "y2k.pranks", "y2k.nextPrank", "y2k.seenTips", "y2k.angelSaved", "y2k.raysSeen", "y2k.returns", "cursor.beforeHell", "cursor.beforeHellSize", "cursor.beforeMac", "mac.wallBefore", "wallpaper.themes", "wallpaper.themeOf", "wallpaper.releaseSeen", "recovery.lastPush", "appearance.customAccentHell", "game.enabled", "audio.monoDevice"]
     property var undoStack: []
     readonly property bool canUndo: undoStack.length > 0

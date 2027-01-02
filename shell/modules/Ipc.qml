@@ -250,8 +250,6 @@ IpcHandler {
         switch (a[0]) {
         case "circle":
             return Story.jump(a[1] || "");
-        case "scene":
-            return Novel.startScene(a[1] || "") ? "ok" : "scenes: " + Object.keys(Novel.scenes).sort().join(" ");
         case "sin":
             {
                 const set = {};
@@ -322,62 +320,6 @@ IpcHandler {
         }
         return "status | list | events | check | validate | streak <event> [s] | grant <id|all> | revoke <id|all> | toast <id> [hell|heaven] | note <event> [key|-] [n] | reset [counts]";
     }
-    // the Angel's diary (services/Diary): `angelos diary` open [page] | close | list | validate |
-    // read-reset | preview on|off (the owner or developer mode: every page written)
-    function diary(line: string): string {
-        const a = String(line || "").trim().split(/\s+/);
-        switch (a[0]) {
-        case "":
-        case "open":
-            return Diary.open(a[1] || "") ? "ok" : "the diary is locked: its key is not had (" + Diary.thingId + ")";
-        case "close":
-            Diary.close();
-            return "ok";
-        case "list":
-            return Diary.listText();
-        case "watch-status":
-        case "status":
-            return "trust " + Diary.trust + " / " + Diary.trustStart + ", caught " + Diary.caughtTimes + (Diary.hidden ? ", hidden" : "") + (Angel.away ? ", she is away" : Diary.watching ? ", she is watching" : "");
-        case "watch":
-            return JSON.stringify({
-                "watching": Diary.watching,
-                "away": Angel.away,
-                "backIn": Angel.away ? Math.round((Angel.awayUntil - Date.now()) / 1000) + " s" : "",
-                "nextWalk": Diary.walks ? "planned" : "no walks (" + (Diary.owned ? "hell, limbo or the game off" : "no key") + ")",
-                "trust": Diary.trust + " / " + Diary.trustStart,
-                "caught": Diary.caughtTimes,
-                "hidden": Diary.hidden
-            }, null, 1);
-        case "validate":
-            {
-                const bad = Diary.problems(Diary.doc);
-                return Diary.loadError ? "story/diary.json: " + Diary.loadError : bad.length ? bad.join("\n") : "ok (" + Diary.pages.length + " pages)";
-            }
-        }
-        if (!Owner.enabled && !Shell.dev && !Config.developer.enabled)
-            return "open [page] | close | list | validate | watch (read-reset, preview, away, back, trust: the owner or developer mode)";
-        switch (a[0]) {
-        case "read-reset":
-            Diary.resetRead();
-            return "the diary's read marks reset";
-        case "preview":
-            Diary.preview = a[1] !== "off";
-            return "preview " + (Diary.preview ? "on: every page written" : "off");
-        case "away":
-            // she goes now for N minutes (default: one of the rules')
-            return Diary.leave(Number(a[1]) || Diary.awayMinutes()) ? "she is leaving" : "she can't leave now (the demon, the game off, already away)";
-        case "back":
-            Angel.awayUntil = 0;
-            return "she is back";
-        case "trust":
-            if (a[1] === "reset") {
-                Diary.resetTrust();
-                return "trust " + Diary.trust + ", not caught, the diary not hidden";
-            }
-            return "trust " + Diary.trust + " / " + Diary.trustStart + ", caught " + Diary.caughtTimes + (Diary.hidden ? ", hidden in Settings" : "");
-        }
-        return "open [page] | close | list | validate | watch | read-reset | preview on|off | away [min] | back | trust [reset]";
-    }
     // the game's debug panel: the author's only (services/GameDebug → owner/debug/GameDebugCore,
     // which knows the commands); anyone else gets "owner only"
     function debug(line: string): string {
@@ -391,53 +333,6 @@ IpcHandler {
     // the wallpaper editor (services/WallStudio): `angelos studio edit [picture] | close | status`
     function studio(line: string): string {
         return WallStudio.command(line);
-    }
-    // the corner helper: `angelos helper "tip | joke | hint | ask <text> | plea | talk | gift | stay | status"`
-    // (owner: angel — the demon leaves at once; dev or owner: prank, ascend, fx,
-    // hell, throw; dev only: drag)
-    // the novel (services/Novel, ~/AngelOs-Nov): start [chapter] | reset | reload | status |
-    // question | drop | resume | click | next | choose N | open | fold | edit
-    function novel(line: string): string {
-        const a = String(line || "").trim().split(/\s+/);
-        switch (a[0]) {
-        case "start":
-            return Novel.startChapter(a[1] || Object.keys(Novel.stories).sort()[0] || "");
-        case "reset":
-            return Novel.reset();
-        case "reload":
-            Novel.reload();
-            return "ok";
-        case "question":
-            Novel.forceQuestion();
-            return "ok";
-        case "drop":
-            Novel.forceDrop();
-            return "ok";
-        case "resume":
-            Novel.resumed();
-            return "ok";
-        case "click":
-            return Novel.click() ? "ok" : "nothing waits for a click";
-        case "next":
-            Novel.advance();
-            return "ok";
-        case "choose":
-            Novel.choose((parseInt(a[1]) || 1) - 1);
-            return "ok";
-        case "edit":
-            Novel.edit();
-            return "ok";
-        case "open":
-            // unfold the paper on the desk (what a click on it does)
-            if (!Novel.paper)
-                return "no paper";
-            Novel.noteOpen = true;
-            return "ok";
-        case "fold":
-            Novel.noteRead();
-            return "ok";
-        }
-        return Novel.status();
     }
     function helper(line: string): string {
         const cmd = String(line).trim().split(/\s+/)[0];

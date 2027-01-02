@@ -2441,8 +2441,6 @@ PanelWindow {
         const c = Achievements.current;
         if (!c)
             return "";
-        if (c.kind === "diary")
-            return I18n.t("Новая запись в дневнике", "A new page in the diary");
         if (c.hell || Theme.hell)
             return c.secret ? I18n.t("Тайный грех", "A secret sin") : I18n.t("Грех засчитан", "A sin counted");
         return (c.secret ? I18n.t("Тайное достижение", "Secret achievement") : I18n.t("Достижение", "Achievement")) + " · " + (c.plugin || Achievements.tierName(c.tier));
@@ -2457,9 +2455,7 @@ PanelWindow {
         const c = Achievements.current;
         if (!c)
             return;
-        if (c.kind === "diary")
-            Diary.open(c.page);
-        else if (c.thing)
+        if (c.thing)
             Heaven.use(c.thing);
         else
             Shell.openSettings("achievements");

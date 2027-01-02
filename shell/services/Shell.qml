@@ -117,7 +117,6 @@ Singleton {
     property string qrText: ""
     property bool notesOpen: false
     property bool skinPickerOpen: false
-    property bool diaryOpen: false          // the Angel's diary (services/Diary, modules/diary/DiaryBook)
     property bool gameOpen: false            // osu!mini window (plugin osu-mini)
     property string gameAsk: ""              // "rhythm": the window opens on a round under the playing track
     property bool locked: false
