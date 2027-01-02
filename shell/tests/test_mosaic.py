@@ -239,6 +239,11 @@ class Names(unittest.TestCase):
             self.assertIn(act + "()", mine, act)
         self.assertEqual(rest.count("visible: root.full\n"), 3)     # tabs, their deck, the footer: behind «More»
 
+    def test_light_leaves_the_pointer_to_the_window(self):
+        # a HoverHandler on the lamp, which lies over the window, kept a hidden taskbar from coming out
+        handler = (SHELL / "services/Light.qml").read_text().split("HoverHandler {", 1)[1]
+        self.assertIn("parent: self.parent", handler.split("onPointChanged", 1)[0])
+
     def test_found_files_have_names(self):
         # the launcher draws a row's `r` and `builtin`: only row() fills them in ("f png" showed blanks)
         search = (SHELL / "services/Search.qml").read_text()

@@ -57,8 +57,11 @@ Singleton {
                 lit = now;
             }
 
+            // on the window's ground itself, not on the lamp lying over it: there it took the pointer
+            // from the ground's own handlers, and a hidden taskbar no longer came out
             HoverHandler {
                 id: hover
+                parent: self.parent
                 // each frame tells the point anew, moved or not: without the check frames would call frames
                 onPointChanged: if (point.position !== self.seen) {
                     self.seen = point.position;
