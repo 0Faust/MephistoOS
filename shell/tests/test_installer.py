@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import pty
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -70,6 +71,56 @@ class InputGroup(unittest.TestCase):
         self.assertEqual(self.run_block("y", groups="wheel input"), "")
         self.assertEqual(self.run_block("y", ask=0), "")
         self.assertEqual(self.run_block("y", no_session=1), "")
+
+
+class OneCommand(unittest.TestCase):
+    """a fresh Arch has no git: the script puts it in itself, before it clones"""
+    def run_it(self, *args, git_after=False):
+        with tempfile.TemporaryDirectory() as tmp:
+            bin_dir, log = Path(tmp) / "bin", Path(tmp) / "log"
+            bin_dir.mkdir()
+            for tool in ("bash", "id", "grep", "cat", "env", "chmod"):
+                (bin_dir / tool).symlink_to(shutil.which(tool))
+            fake = f'#!/usr/bin/env bash\necho "$(basename "$0") $*" >>"{log}"\n'
+            git = fake + 'if [[ "$1" == clone ]]; then echo clone; exit 3; fi\n'
+            (bin_dir / "pacman").write_text(fake)
+            (bin_dir / "sudo").write_text(fake + (f"cat >'{bin_dir}/git' <<'G'\n{git}G\nchmod +x '{bin_dir}/git'\n" if git_after else ""))
+            (bin_dir / "basename").symlink_to(shutil.which("basename"))
+            for tool in ("pacman", "sudo"):
+                (bin_dir / tool).chmod(0o755)
+            pid, fd = pty.fork()
+            if pid == 0:
+                os.execve(shutil.which("bash"), ["bash", str(REPO / "install-one-command.sh"), *args],
+                          {"PATH": str(bin_dir), "HOME": tmp})
+            out = b""
+            while True:
+                try:
+                    part = os.read(fd, 4096)
+                except OSError:
+                    break
+                if not part:
+                    break
+                out += part
+            code = os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1])
+            return code, out.decode(), log.read_text() if log.exists() else ""
+
+    @unittest.skipUnless(Path("/etc/arch-release").exists(), "Arch only")
+    def test_git_comes_with_the_packages(self):
+        code, out, log = self.run_it(git_after=True)
+        self.assertIn("sudo pacman -Syu --needed git ", log, out)
+        self.assertIn("git clone", log, out)
+        self.assertEqual(code, 3, out)
+
+    @unittest.skipUnless(Path("/etc/arch-release").exists(), "Arch only")
+    def test_dry_run_without_git(self):
+        code, out, log = self.run_it("--dry-run")
+        self.assertEqual((code, log), (0, ""), out)
+
+    @unittest.skipUnless(Path("/etc/arch-release").exists(), "Arch only")
+    def test_skip_packages_needs_git(self):
+        code, out, _ = self.run_it("--skip-packages")
+        self.assertEqual(code, 1, out)
+        self.assertIn("git", out)
 
 
 if __name__ == "__main__":

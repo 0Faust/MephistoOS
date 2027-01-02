@@ -61,7 +61,6 @@ if [[ ${EUID:-$(id -u)} -eq 0 ]]; then
     echo "Run this installer as your regular user, not as root." >&2
     exit 1
 fi
-command -v git >/dev/null 2>&1 || { echo "Required command missing: git" >&2; exit 1; }
 if [[ ! -r /etc/arch-release ]] && ! grep -qE '^ID=(arch|cachyos)$|^ID_LIKE=.*arch' /etc/os-release 2>/dev/null; then
     echo "This installer supports Arch Linux and CachyOS only." >&2
     exit 1
@@ -88,6 +87,11 @@ if [[ "$SKIP_PACKAGES" -eq 0 ]]; then
     fi
 fi
 
+# a fresh system gets git with the packages above
+if [[ "$DRY_RUN" -eq 0 ]] && ! command -v git >/dev/null 2>&1; then
+    echo "Required command missing: git" >&2
+    exit 1
+fi
 if [[ -d "$INSTALL_DIR/.git" ]]; then
     if [[ -n "$(git -C "$INSTALL_DIR" status --porcelain)" ]]; then
         echo "Checkout has local changes; leaving it untouched: $INSTALL_DIR" >&2
