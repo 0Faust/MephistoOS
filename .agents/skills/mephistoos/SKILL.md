@@ -40,7 +40,7 @@ whenToUse: >-
   валидации.
 - Пользовательские настройки — `~/.config/mephistoos`, логи —
   `~/.local/state/mephistoos`, шаблон — `session/umbriel-desktop.toml`.
-  Живые `~/.config/angelos` и `~/.config/niri` не трогать.
+  Живой `~/.config/niri` не трогать.
 
 ## Темы и UI
 
@@ -125,7 +125,7 @@ fish session/run.fish --headless --stage3-check /tmp/mephisto-stage3-check
 ```
 
 Вложенная сессия использует временные `HOME`/`XDG` и приватный D-Bus;
-живую сессию и `~/.config/angelos` она не трогает. Физический ввод,
+живую сессию и `~/.config/mephistoos` она не трогает. Физический ввод,
 фокус Wayland, портал/PipeWire и реальную запись headless-прогон не
 доказывает — это принимает пользователь вручную.
 

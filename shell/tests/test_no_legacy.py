@@ -66,7 +66,6 @@ class Gone(unittest.TestCase):
 ALLOWED_OLD_NAME = {
     "LICENSE", "CREDITS.md", "THIRD-PARTY.md", "CHANGELOG.md", "PROGRESS.md", "PARITY.md", "audit/", "docs/superpowers/",
     "shell/data/old-names.json", "shell/tests/test_no_legacy.py", "shell/tests/test_rename_installed.py",
-    ".agents/skills/mephistoos/SKILL.md",
 }
 
 
