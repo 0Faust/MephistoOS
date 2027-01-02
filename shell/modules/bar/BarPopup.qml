@@ -61,6 +61,8 @@ PopupWindow {
         if (visible) {
             _closing = false;
             closeAnim.stop();
+            // the first opening after the bar moved (another theme) kept the old place, over the bar
+            Qt.callLater(() => anchor.updateAnchor());
             if (PopupManager.active !== root) {
                 if (PopupManager.active)
                     PopupManager.close(PopupManager.active);

@@ -442,17 +442,9 @@ Singleton {
             const found = FileSearch.rows(fq, 20);
             for (let i = 0; i < found.length; i++) {
                 const f = found[i];
-                rows.push({
-                    "kind": "file",
-                    "id": "file:" + f.path,
-                    "title": f.name,
-                    "sub": f.place,
-                    "icon": f.icon,
-                    "key": "",
-                    "s": 2.0 - i * 0.01,
-                    "file": f,
-                    "run": () => FileSearch.open(f)
-                });
+                rows.push(row("file", "file:" + f.path, f.name, FileSearch.where(f), FileSearch.pixelIcon(f), 2.0 - i * 0.01, () => FileSearch.open(f), {
+                    "file": f
+                }));
             }
             if (found.length > 0) {
                 const top = found[0];
@@ -468,7 +460,7 @@ Singleton {
         // 1.3. Ripgrep content search inside files ("grep <query>")
         if (/^grep(?:\s+|$)/i.test(raw)) {
             const gq = raw.slice(4).trim();
-            GrepSearch.ask(gq);
+            Qt.callLater(GrepSearch.ask, gq);   // later: inside the caller's binding a binding loop
             if (gq.length < 2)
                 return [row("action", "grep:hint", I18n.t("Поиск текста внутри файлов (ripgrep)", "Search text inside files (ripgrep)"), I18n.t("Введи минимум 2 символа: grep Theme.serp", "Type at least 2 characters: grep Theme.serp"), "search", 2.0, () => {})];
             const matches = GrepSearch.results || [];

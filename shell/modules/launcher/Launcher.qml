@@ -667,7 +667,7 @@ PanelWindow {
             height: (hints.visible ? hints.y - Theme.u * 5 : parent.height - Theme.u * 6) - y
             // Mosaic: one list, the details only beside files (their pictures)
             readonly property bool split: Theme.mosaic ? win.results.some(r => r.builtin === "file") : width > Theme.u * 220
-            readonly property int rowHeight: Math.max(Theme.u * 17, (Theme.sizeBody + Theme.u) * (split && !Theme.mosaic ? 1 : 2))
+            readonly property int rowHeight: Math.max(Theme.u * (Theme.mosaic ? 20 : 17), (Theme.sizeBody + Theme.u) * (split && !Theme.mosaic ? 1 : 2))
             // the master password's pane stands here meanwhile
             visible: win.unlockFor === ""
 

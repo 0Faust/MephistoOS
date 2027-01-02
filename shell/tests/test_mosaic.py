@@ -239,6 +239,11 @@ class Names(unittest.TestCase):
             self.assertIn(act + "()", mine, act)
         self.assertEqual(rest.count("visible: root.full\n"), 3)     # tabs, their deck, the footer: behind «More»
 
+    def test_found_files_have_names(self):
+        # the launcher draws a row's `r` and `builtin`: only row() fills them in ("f png" showed blanks)
+        search = (SHELL / "services/Search.qml").read_text()
+        self.assertNotIn('"kind": "file"', search)
+
     def test_lock_shows_what_is_next_only_when_allowed(self):
         lock = (SHELL / "modules/lock/MosaicLock.qml").read_text()
         block = lock.split("MosaicLockNext {", 1)[1].split("\n    }\n", 1)[0]
