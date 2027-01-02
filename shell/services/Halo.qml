@@ -7,7 +7,7 @@ import qs.config
 
 // The Halo (Нимб): what the pixel Dynamic Island at the top centre shows (modules/halo), as
 // capsules: our own screen recording and OBS's, every timer, the music, an MephistoOS update and
-// browser downloads in progress, the day's chest; for a moment: a picked colour, the network
+// browser downloads in progress; for a moment: a picked colour, the network
 // gone or back, the charger plugged in, a download or an update done. A timer's
 // end is `rang` for a few seconds, the only thing shown over a full-screen game. Settings → Halo.
 Singleton {

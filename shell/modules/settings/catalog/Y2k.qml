@@ -513,14 +513,6 @@ CatPage {
             color: card.p5 ? (card.checked ? Theme.p5Paper : Theme.p5Black) : Theme.text
             text: (card.checked ? "♡ " : "") + card.modelData.label
         }
-        PxIcon {
-            visible: card.locked
-            anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.margins: Theme.u * 2
-            name: "lock"
-            pixel: Math.max(1, Theme.u)
-        }
     }
     CatGroup {
         name: "glitter"

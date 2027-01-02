@@ -185,7 +185,6 @@ Singleton {
     function put(themeName, sz) {
         if (worker.running || Shell.dev || !themeName)
             return;
-        themeName = allowed(themeName);
         working = themeName;
         worker.after = "";
         worker.command = ["python3", script, "apply", themeName, String(sz)].concat(Config.cursor.flatpak ? [] : ["--no-flatpak"]);
@@ -375,9 +374,7 @@ Singleton {
                     Qt.callLater(() => {
                         if (Shell.dev)
                             return;
-                        if (!hell && root.allowed(t) !== t) {
-                            Qt.callLater(root.sync);
-                        } else if (hell || (Config.cursor.theme === t && !root.hellOn)) {
+                        if (hell || (Config.cursor.theme === t && !root.hellOn)) {
                             worker.command = ["python3", root.script, "apply", t, String(sz + 1)];
                             worker.after = "";
                             worker.nudgeBack = sz;
