@@ -259,7 +259,7 @@ class AdapterTests(unittest.TestCase):
         for theme, want in (("mosaic", {"cmd": "config-set", "args": [key, "true"]}), ("serp", {"cmd": "config-unset", "args": [key]})):
             sent.clear()
             self.adapter.theme = theme
-            asyncio.run(self.adapter._apply_borders())
+            asyncio.run(ma.Adapter._apply_borders(self.adapter))
             self.assertEqual([r for r in sent if key in r["args"]], [want])
 
     def test_umbriel_1_1_full_parity_actions_and_inspect(self):
