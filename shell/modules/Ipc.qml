@@ -392,6 +392,10 @@ IpcHandler {
     function gamepanel(): void {
         GamePanel.toggle();
     }
+    // the game library: Mod+Shift+G
+    function games(): void {
+        GameLibrary.toggle();
+    }
     // AI command hub overlay: Mod+Ctrl+A
     function aihub(): void {
         AiHub.toggle();

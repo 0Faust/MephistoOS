@@ -106,6 +106,12 @@ Singleton {
         return r ? I18n.t(h + " ч " + r + " мин", h + " h " + r + " min") : I18n.t(h + " ч", h + " h");
     }
 
+    // today in a line: the time and the two apps it went to
+    readonly property string summary: {
+        const top = topApps("", 2).map(a => a.name).join(", ");
+        return fmt(todaySeconds) + (top ? " · " + top : "");
+    }
+
     // ---- counting ----
     IdleMonitor {
         id: away
@@ -460,6 +466,26 @@ Singleton {
             root.loaded = true;
         }
         onLoadFailed: root.loaded = true
+    }
+    // the second counter there was till 1.2: its days join this one's once, its file goes to archives/
+    Process {
+        running: root.loaded && Config.ready && !Shell.dev
+        command: ["sh", "-c", 'test -f "$1/screentime.json" && cat "$1/screentime.json"', "sh", Config.stateDir]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (!text)
+                    return;
+                let old = null;
+                try {
+                    old = JSON.parse(text).days;
+                } catch (e) {}
+                if (Lines.merge(root.days, old)) {
+                    root.rev++;
+                    root.save();
+                }
+                Quickshell.execDetached(["sh", "-c", 'mkdir -p "$1/archives" && mv -f "$1/screentime.json" "$1/archives/"', "sh", Config.stateDir]);
+            }
+        }
     }
     function save() {
         if (!loaded)

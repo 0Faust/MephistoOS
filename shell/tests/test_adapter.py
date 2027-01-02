@@ -461,50 +461,6 @@ class IpcAndBroadcastTests(unittest.TestCase):
         self.assertEqual(sent[-1], "second")
 
 
-class ScreenTimeTests(unittest.TestCase):
-    def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        self.old = os.environ.get("MEPHISTO_STATE_DIR")
-        os.environ["MEPHISTO_STATE_DIR"] = self.tmp.name
-        root = Path(self.tmp.name)
-        self.adapter = ma.Adapter(root / "a", root / "a" / "control.sock")
-        self.adapter._tick_screentime({"app_id": "kitty"}, now=0.0)
-
-    def tearDown(self):
-        if self.old is None:
-            os.environ.pop("MEPHISTO_STATE_DIR", None)
-        else:
-            os.environ["MEPHISTO_STATE_DIR"] = self.old
-        self.tmp.cleanup()
-
-    def _total(self):
-        return sum(day.get("kitty", 0) for day in self.adapter._st_days.values())
-
-    def test_quiet_hour_is_counted_by_the_periodic_tick(self):
-        for minute in range(1, 61):
-            self.adapter._tick_screentime({"app_id": "kitty"}, now=minute * 60.0)
-        self.assertEqual(self._total(), 3600)
-
-    def test_sub_second_events_add_up(self):
-        for i in range(1, 1201):
-            self.adapter._tick_screentime({"app_id": "kitty"}, now=i * 0.5)
-        self.assertEqual(self._total(), 600)
-
-    def test_suspend_gap_is_not_counted(self):
-        self.adapter._tick_screentime({"app_id": "kitty"}, now=7200.0)
-        self.assertEqual(self._total(), 0)
-
-    def test_carry_does_not_leak_into_the_next_app(self):
-        self.adapter._tick_screentime({"app_id": "foot"}, now=0.9)
-        self.adapter._tick_screentime({"app_id": "foot"}, now=1.0)
-        self.assertEqual(self.adapter._st_days, {})
-
-    def test_forced_save_writes_the_file(self):
-        self.adapter._tick_screentime({"app_id": "kitty"}, force_save=True, now=42.0)
-        data = json.loads(self.adapter.screentime_file.read_text())
-        self.assertEqual(sum(d.get("kitty", 0) for d in data["days"].values()), 42)
-
-
 class WindowCorners(unittest.TestCase):
     def test_the_users_own_corners_are_read(self):
         with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"MEPHISTO_CONFIG_DIR": d}):

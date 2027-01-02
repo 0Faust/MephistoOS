@@ -7,6 +7,7 @@ import qs.modules
 import qs.modules.aihub
 import qs.modules.capture
 import qs.modules.convert
+import qs.modules.gamelib
 import qs.modules.gametune
 import qs.modules.idle
 import qs.modules.installer
@@ -82,6 +83,7 @@ Scope {
     SkinPickerWindow {}
     ModesWindow {}
     GamePanelWindow {}
+    GameLibraryWindow {}
     AiHubWindow {}
     ProjectsWindow {}
     LazyLoader {

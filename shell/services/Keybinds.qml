@@ -236,6 +236,12 @@ Singleton {
             "icon": "gamepad"
         },
         {
+            "id": "games",
+            "label": I18n.t("Игротека: все игры", "Game library: every game"),
+            "call": "games",
+            "icon": "gamepad"
+        },
+        {
             "id": "modes",
             "label": I18n.t("Режимы системы", "System modes"),
             "call": "modes",

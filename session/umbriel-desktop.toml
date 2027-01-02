@@ -39,6 +39,7 @@ natural_scroll = true
 "Mod+V" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos clipboard', repeat = false }
 "Mod+Shift+C" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos pickColor', repeat = false }
 "Mod+G" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos gamepanel', repeat = false }
+"Mod+Shift+G" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos games', repeat = false }
 "Mod+Alt+G" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos clip', repeat = false }
 "Mod+Alt+L" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos lock', repeat = false }
 "Mod+Alt+T" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos theme toggle', repeat = false }

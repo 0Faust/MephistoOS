@@ -105,7 +105,7 @@ Column {
             dim: true
             elide: Text.ElideRight
             color: Power.hasBattery && Power.percent <= 20 && !Power.plugged ? Theme.danger : Theme.textDim
-            text: [Power.hasBattery ? Power.percent + "%" : "", ScreenTime.todaySummary.split("·")[0].trim()].filter(t => t).join(" · ")
+            text: [Power.hasBattery ? Power.percent + "%" : "", Wellbeing.todaySeconds ? Wellbeing.fmt(Wellbeing.todaySeconds) : ""].filter(t => t).join(" · ")
         }
         Row {
             id: actions

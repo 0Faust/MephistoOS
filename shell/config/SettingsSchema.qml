@@ -713,6 +713,16 @@ JsonAdapter {
         property bool scx: true             // scx_loader switches the scheduler to gaming mode while a game runs (mephisto-game-mode.py)
     }
 
+    // the game library (Mod+Shift+G, services/GameLibrary); a game's id is "steam:10", "epic:…", "own:…"
+    property JsonObject library: JsonObject {
+        property bool homeButton: true      // the gamepad's centre button held for a second opens it from the desktop
+        property var pinned: []             // ids, in this order
+        property var hidden: []             // [{id, name}]
+        property var pictures: ({})         // id -> the user's own picture
+        property var own: []                // added by hand: [{id, name, command: [argv], dir, icon}]
+        property var windows: ({})          // id -> its window's app id, learned when it was started
+    }
+
     // Quick Share: LocalSend's protocol without the app (services/QuickShare, scripts/quickshare.py)
     property JsonObject quickshare: JsonObject {
         property bool enabled: true         // be seen by and find LocalSend devices on this network

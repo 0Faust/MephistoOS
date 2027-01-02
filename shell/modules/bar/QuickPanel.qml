@@ -30,7 +30,6 @@ BarPopup {
     contentHeight: col.implicitHeight
     onVisibleChanged: if (visible) {
         more = false;
-        ScreenTime.refresh();
     }
 
     // Reusable Hi-Bit Control Tile: sculpted 16-bit keycap, 28x28 Hi-Bit icon, hardware LED & 2px accent bar
@@ -237,7 +236,7 @@ BarPopup {
 
                 // Today's screen time pill (recessed 16-bit input_frame in Classic)
                 PxBox {
-                    visible: ScreenTime.todaySummary !== ""
+                    visible: Wellbeing.todaySeconds > 0
                     width: Math.min(Theme.u * 82, stRow.implicitWidth + Theme.u * 6)
                     height: root.btnH - Theme.u * 2
                     flat: Theme.plates === ""
@@ -262,7 +261,7 @@ BarPopup {
                             kind: "tiny"
                             color: Theme.textDim
                             elide: Text.ElideRight
-                            text: ScreenTime.todaySummary.split("·")[0].trim()
+                            text: Wellbeing.fmt(Wellbeing.todaySeconds)
                             anchors.verticalCenter: parent.verticalCenter
                         }
                     }
@@ -875,7 +874,7 @@ BarPopup {
                     }
 
                     Item {
-                        visible: ScreenTime.todaySummary !== ""
+                        visible: Wellbeing.todaySeconds > 0
                         width: parent.width
                         height: stFullLbl.implicitHeight
                         PxText {
@@ -888,7 +887,7 @@ BarPopup {
                             kind: "tiny"
                             color: Theme.mark
                             font.bold: true
-                            text: ScreenTime.todaySummary
+                            text: Wellbeing.summary
                             anchors.right: parent.right
                         }
                     }

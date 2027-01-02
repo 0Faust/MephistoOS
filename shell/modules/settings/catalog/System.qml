@@ -374,6 +374,43 @@ CatPage {
             onToggled: c => Config.system.focusBoost = c
         }
     }
+    // the game library (services/GameLibrary)
+    CatGroup {
+        name: "game-library"
+        title: I18n.t("Игротека", "Game library")
+        icon: "gamepad"
+        CatNote {
+            dim: true
+            text: I18n.t("Все игры Steam, Heroic, Faugus и Lutris на одном экране: Win + Shift + G.", "Every game of Steam, Heroic, Faugus and Lutris on one screen: Win + Shift + G.")
+        }
+        CatToggle {
+            label: I18n.t("Открывать кнопкой геймпада", "Open with the gamepad")
+            hint: I18n.t("Секунду подержи центральную кнопку геймпада. Во время игры не срабатывает.", "Hold the gamepad's centre button for a second. It does nothing while a game runs.")
+            checked: Config.library.homeButton !== false
+            onToggled: c => Config.library.homeButton = c
+        }
+        CatCustom {
+            id: hiddenGames
+            readonly property var list: JSON.parse(JSON.stringify(Config.library.hidden || []))
+            present: list.length > 0
+            label: I18n.t("Скрытые игры", "Hidden games")
+            CatBox {
+                Flow {
+                    width: parent.width
+                    spacing: Theme.u * 2
+                    Repeater {
+                        model: hiddenGames.list
+                        PxButton {
+                            required property var modelData
+                            compact: true
+                            text: I18n.t("Вернуть ", "Bring back ") + modelData.name
+                            onClicked: GameLibrary.unhide(modelData.id)
+                        }
+                    }
+                }
+            }
+        }
+    }
     // the game boost (mephisto-game-mode.py): the game may tear (Shell.gaming), the pointer
     // stays in game windows (Umbriel confine_pointer rule), the NVIDIA clock and scx_loader
     // switch for the game

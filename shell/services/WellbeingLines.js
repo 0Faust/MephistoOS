@@ -14,3 +14,25 @@ const lines = {
     "limit": [["Сегодня вы за компьютером уже %t — это ваш лимит. Может, на сегодня хватит?", "You've been at the computer for %t today, and that's your limit. Maybe that's enough for today?"]],
     "limitAgain": [["Прошло ещё пятнадцать минут. За сегодня набралось %t.", "Another fifteen minutes have passed. That makes %t today."]]
 };
+
+// The second counter's history (the adapter kept one of its own in screentime.json till 1.2: a day
+// -> {app id: seconds}) for the days this one has nothing of. true: something was taken over
+function merge(days, old) {
+    let took = false;
+    for (const day in old || {}) {
+        if (!/^\d{4}-\d\d-\d\d$/.test(day) || days[day] && days[day].s > 0)
+            continue;
+        const apps = {};
+        let s = 0;
+        for (const app in old[day])
+            if (old[day][app] > 0) {
+                apps[app] = old[day][app];
+                s += old[day][app];
+            }
+        if (!s)
+            continue;
+        days[day] = Object.assign({ "h": [] }, days[day], { "s": Math.min(86400, s), "apps": apps });
+        took = true;
+    }
+    return took;
+}

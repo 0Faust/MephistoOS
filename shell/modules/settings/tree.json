@@ -460,6 +460,7 @@
           "hintRu": "игровой режим, что считать игрой, подбор Proton",
           "hintEn": "the game mode, what counts as a game, Proton tuning",
           "blocks": [
+            "system/game-library",
             "system/games-background",
             "care/games"
           ]

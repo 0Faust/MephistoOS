@@ -75,6 +75,7 @@ Singleton {
     property alias island: adapter.island
     property alias halo: adapter.halo
     property alias gaming: adapter.gaming
+    property alias library: adapter.library
     property alias decor: adapter.decor
     property alias windows: adapter.windows
     property alias mac: adapter.mac
@@ -132,7 +133,7 @@ Singleton {
     // ---- Undo (Settings → "Undo"): every save remembers what the user changed ----
     // Each step is [{path, old, new}]; bookkeeping the shell does by itself
     // (counters, update checks) is never a step.
-    readonly property var sections: ["appearance", "bar", "wallpaper", "workspaces", "alttab", "lyrics", "setup", "notifications", "osd", "audio", "launcher", "voxtype", "desktop", "lock", "idle", "capture", "plugins", "dotfiles", "system", "developer", "settingsUi", "sfx", "boot", "cursor", "updates", "network", "power", "peripherals", "laptop", "gestures", "stream", "lens", "circle", "quickshare", "quicklook", "island", "halo", "decor", "windows", "desktop10Appearance", "desktop10Wall", "gaming", "mac", "recovery", "wellbeing", "vault", "spell", "keycast", "discord", "menus", "ai"]
+    readonly property var sections: ["appearance", "bar", "wallpaper", "workspaces", "alttab", "lyrics", "setup", "notifications", "osd", "audio", "launcher", "voxtype", "desktop", "lock", "idle", "capture", "plugins", "dotfiles", "system", "developer", "settingsUi", "sfx", "boot", "cursor", "updates", "network", "power", "peripherals", "laptop", "gestures", "stream", "lens", "circle", "quickshare", "quicklook", "island", "halo", "decor", "windows", "desktop10Appearance", "desktop10Wall", "gaming", "library", "mac", "recovery", "wellbeing", "vault", "spell", "keycast", "discord", "menus", "ai"]
     readonly property var notUndoable: ["mac.wallpaperAccent", "launcher.usage", "settingsUi.usage", "settingsUi.searchHistory", "settingsUi.expert", "settingsUi.skinChosen", "settingsUi.viewPicked", "settingsUi.win11Once", "updates.lastCheck", "updates.available", "updates.paperSeen", "updates.notifiedFor", "dotfiles.adminWarned", "setup.complete", "setup.keyboardAsked", "lyrics.sourcesVersion", "desktop.initialized", "plugins.data", "plugins.lastCheck", "plugins.notifiedFor", "plugins.storeRetired", "stream.dndSet", "stream.suppressed", "stream.privacySet", "cursor.beforeMac", "mac.wallBefore", "wallpaper.themes", "wallpaper.themeOf", "wallpaper.releaseSeen", "recovery.lastPush", "audio.monoDevice"]
     property var undoStack: []
     readonly property bool canUndo: undoStack.length > 0

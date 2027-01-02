@@ -49,8 +49,6 @@ BROADCAST_DELAY = 0.01
 IPC_TIMEOUT = 2.0
 # One event is one line; asyncio's default limit (64 KiB) is ~100 windows with long titles.
 IPC_LINE_LIMIT = 16 * 2**20
-SCREENTIME_TICK = 60.0   # count the focused app even when nothing happens on the desktop
-SCREENTIME_GAP = 300.0   # longer than this between two ticks: the machine was asleep
 ALLOWED_ACTIONS = {
     "workspace-switch",
     "window-focus",
@@ -333,12 +331,6 @@ class Adapter:
         self.control_socket = control_socket
         self.state_file = state_dir / "state.json"
         self.theme_file = state_dir / "theme.json"
-        self.screentime_file = Path(os.environ.get("MEPHISTO_STATE_DIR") or (Path.home() / ".local" / "state" / "mephistoos")) / "screentime.json"
-        self._st_days: dict[str, dict[str, int]] = self._load_screentime()
-        self._st_app: str = ""
-        self._st_last_ts: float = time.monotonic()
-        self._st_last_save: float = float("-inf")
-        self._st_carry: float = 0.0
         self.accent = DEFAULT_ACCENT
         self.theme = self._load_theme()
         self.windows: list[Any] = []
@@ -359,55 +351,6 @@ class Adapter:
         self._layout_task: asyncio.Task[None] | None = None
         self._server: asyncio.AbstractServer | None = None
         self._last_socket_error: str | None = None
-
-    # ------------------------------------------------------------ screentime
-    def _load_screentime(self) -> dict[str, dict[str, int]]:
-        try:
-            raw = json.loads(self.screentime_file.read_text(encoding="utf-8"))
-            days = raw.get("days") if isinstance(raw, dict) else None
-            if isinstance(days, dict):
-                return {
-                    str(day): {str(app): int(sec) for app, sec in apps.items() if isinstance(sec, (int, float)) and sec > 0}
-                    for day, apps in days.items()
-                    if isinstance(apps, dict)
-                }
-        except (FileNotFoundError, OSError, ValueError):
-            pass
-        return {}
-
-    def _tick_screentime(self, focused: Any, force_save: bool = False, now: float | None = None) -> None:
-        if now is None:
-            now = time.monotonic()
-        dt = now - self._st_last_ts
-        self._st_last_ts = now
-        today = time.strftime("%Y-%m-%d")
-        if self._st_app and 0.0 < dt <= SCREENTIME_GAP:
-            # the file keeps whole seconds: carry the fraction over to the next tick
-            self._st_carry += dt
-            whole = int(self._st_carry)
-            if whole:
-                self._st_carry -= whole
-                day_map = self._st_days.setdefault(today, {})
-                day_map[self._st_app] = day_map.get(self._st_app, 0) + whole
-        next_app = ""
-        if isinstance(focused, dict):
-            next_app = str(focused.get("app_id") or focused.get("class") or "").strip().lower()
-        if next_app != self._st_app:
-            self._st_carry = 0.0
-        self._st_app = next_app
-        if force_save or (now - self._st_last_save >= 30.0):
-            self._st_last_save = now
-            # Keep last 14 days to bound file size.
-            keys = sorted(self._st_days.keys())[-14:]
-            trimmed = {k: self._st_days[k] for k in keys}
-            self._st_days = trimmed
-            try:
-                atomic_write(
-                    self.screentime_file,
-                    json.dumps({"days": trimmed, "updated_at": int(time.time())}, ensure_ascii=False) + "\n",
-                )
-            except OSError:
-                pass
 
     # ---------------------------------------------------------------- theme
     def _load_theme(self) -> str:
@@ -561,7 +504,6 @@ class Adapter:
 
     async def _publish(self) -> None:
         snapshot = self.snapshot()
-        self._tick_screentime(snapshot.get("focused_window"))
         line = json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")) + "\n"
         payload = line.encode("utf-8")
         # Broadcast to live QML clients first so UI updates incur zero file-I/O latency.
@@ -958,12 +900,6 @@ class Adapter:
             with contextlib.suppress(asyncio.TimeoutError):
                 await asyncio.wait_for(self.stop_event.wait(), 15.0)
 
-    async def _screentime_loop(self) -> None:
-        while not self.stop_event.is_set():
-            with contextlib.suppress(asyncio.TimeoutError):
-                await asyncio.wait_for(self.stop_event.wait(), SCREENTIME_TICK)
-            self._tick_screentime(self.snapshot()["focused_window"], force_save=self.stop_event.is_set())
-
     # --------------------------------------------------------------- control
     async def _send(self, writer: asyncio.StreamWriter, message: dict[str, Any]) -> None:
         writer.write((json.dumps(message, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8"))
@@ -1143,10 +1079,8 @@ class Adapter:
         await self._publish()
         self._ipc_task = asyncio.create_task(self._ipc_loop())
         self._layout_task = asyncio.create_task(self._layout_loop())
-        screentime_task = asyncio.create_task(self._screentime_loop())
         await self.stop_event.wait()
         log("stopping")
-        await screentime_task  # its last tick saves the file
         if self._ipc_task is not None:
             self._ipc_task.cancel()
             with contextlib.suppress(asyncio.CancelledError):

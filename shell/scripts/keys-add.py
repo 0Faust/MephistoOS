@@ -21,7 +21,7 @@ import keybinds  # noqa: E402
 
 TEMPLATE = keybinds.REPO / "session/umbriel-desktop.toml"
 DONE = Path(os.environ.get("MEPHISTO_STATE_DIR") or Path.home() / ".local/state/mephistoos") / "keys-added.json"
-NEW = ["Mod+Ctrl+A", "Mod+Ctrl+P", "Mod+P", "XF86Display", "Mod+Ctrl+X", "Mod+Ctrl+Shift+X", "Mod+G"]
+NEW = ["Mod+Ctrl+A", "Mod+Ctrl+P", "Mod+P", "XF86Display", "Mod+Ctrl+X", "Mod+Ctrl+Shift+X", "Mod+G", "Mod+Shift+G"]
 # keys whose action changed: only where the old one still stands
 # (Mod+Period is what Mod+/ is on the Russian layout; Mod+] still does what it did)
 # keys of what left the shell: taken out while they still call it
