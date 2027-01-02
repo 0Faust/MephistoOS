@@ -30,6 +30,8 @@ FRAMES = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "mep
 SWITCH = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "mephistoos" / "frames"
 OWN = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "MangoHud/MangoHud.conf"
 SECONDS = 10
+HISTORY = SWITCH.parent / "game-frames.json"      # {app id: [[time, fps, low], …]} for the library
+KEPT = 20
 
 
 class Log:
@@ -81,6 +83,24 @@ def summary(times: list[float]) -> dict:
         return {}
     worst = sorted(times, reverse=True)[:max(1, len(times) // 100)]
     return {"fps": round(1000 * len(times) / sum(times)), "low": round(1000 * len(worst) / sum(worst))}
+
+
+def remember(app: str, measured: list[dict]):
+    """this look at the panel, as one line of the game's history; a glance tells nothing"""
+    if not app or len(measured) < SECONDS:
+        return
+    try:
+        history = json.loads(HISTORY.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        history = {}
+    history = history if isinstance(history, dict) else {}
+    runs = history.get(app) if isinstance(history.get(app), list) else []
+    fps, low = (round(sum(m[k] for m in measured) / len(measured)) for k in ("fps", "low"))
+    history[app] = [*runs, [int(time.time()), fps, low]][-KEPT:]
+    HISTORY.parent.mkdir(parents=True, exist_ok=True)
+    part = HISTORY.with_suffix(".part")
+    part.write_text(json.dumps(history), encoding="utf-8")
+    part.replace(HISTORY)
 
 
 def switch(on: bool):
@@ -200,26 +220,32 @@ def main() -> int:
         return 0
     FRAMES.mkdir(parents=True, exist_ok=True)
     clean()
-    pids = []
+    pids, app = [], ""
     if len(sys.argv) > 1:
         try:
-            pids = game_pids(json.loads(sys.argv[1]))
+            win = json.loads(sys.argv[1])
+            app = str(win.get("app_id") or win.get("title") or "").lower()
+            pids = game_pids(win)
         except Exception:  # noqa: BLE001 - the numbers come without them
             pids = []
     cpu, amd = hwmon(("coretemp", "k10temp", "zenpower")), hwmon(("amdgpu",))
-    hud, turn, gpu = Hud(pids), 0, None
+    hud, turn, gpu, measured = Hud(pids), 0, None, []
     try:
         while True:
             hud.look()
             if turn % 2 == 0:
                 gpu = nvidia_temp() if nvidia_awake() else degrees(amd)
-            print(json.dumps({"cpu": degrees(cpu), "gpu": gpu, "pids": pids, **hud.read()}), flush=True)
+            now = hud.read()
+            if "fps" in now:
+                measured.append(now)
+            print(json.dumps({"cpu": degrees(cpu), "gpu": gpu, "pids": pids, **now}), flush=True)
             turn += 1
             if select.select([sys.stdin], [], [], 1)[0] and not sys.stdin.buffer.read1(64):
                 return 0
     except BrokenPipeError:
         return 0
     finally:
+        remember(app, measured)
         hud.close()
 
 

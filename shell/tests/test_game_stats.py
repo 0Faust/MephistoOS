@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import os
 import subprocess
 import sys
@@ -210,6 +211,34 @@ class RecordScript(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("h264_vaapi", args)
         self.assertIn("-g 0,0 100x50", args)
+
+
+class History(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        p = mock.patch.object(gs, "HISTORY", Path(tmp.name) / "deep/game-frames.json")
+        p.start()
+        self.addCleanup(p.stop)
+
+    def saved(self):
+        return json.loads(gs.HISTORY.read_text()) if gs.HISTORY.exists() else {}
+
+    def test_one_line_a_look(self):
+        gs.remember("steam_app_10", [{"fps": 100, "low": 50}] * 5 + [{"fps": 120, "low": 70}] * 5)
+        self.assertEqual([r[1:] for r in self.saved()["steam_app_10"]], [[110, 60]])
+
+    def test_a_glance_or_no_game_is_not_kept(self):
+        gs.remember("steam_app_10", [{"fps": 100, "low": 50}] * 9)
+        gs.remember("", [{"fps": 100, "low": 50}] * 30)
+        self.assertEqual(self.saved(), {})
+
+    def test_the_last_twenty_and_a_broken_file(self):
+        gs.HISTORY.parent.mkdir()
+        gs.HISTORY.write_text("{")
+        for i in range(25):
+            gs.remember("a", [{"fps": i, "low": i}] * 10)
+        self.assertEqual([r[1] for r in self.saved()["a"]], list(range(5, 25)))
 
 
 if __name__ == "__main__":

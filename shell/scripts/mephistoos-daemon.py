@@ -43,6 +43,7 @@ WORKERS = {
     "gestures": ("gesture-watch.py", "main", "stop_argv"),
     "focusboost": ("mephisto-game-mode.py", "focus_watch", "plain"),
     "peripherals": ("peripherals.py", "main", "stdin_file"),
+    "padnav": ("pad-nav.py", "main", "stdin_fd"),
     "gamma": ("gamma.py", "main", "stdin_fd"),
 }
 
