@@ -36,11 +36,12 @@ Scope {
         Shell.polkitAsking = asking;
     }
 
-    // PAM says nothing of a wrong password itself: the field only went empty
+    // PAM says nothing of a wrong password itself: the field only went empty. What it does say (the
+    // account is locked for ten minutes after three misses) goes first
     property bool refused: false
     onFlowChanged: refused = false
-    readonly property string said: refused ? I18n.t("Пароль не подошёл, попробуйте ещё раз", "That password didn't work, try again")
-                                           : flow ? flow.supplementaryMessage : ""
+    readonly property string said: flow && flow.supplementaryMessage ? flow.supplementaryMessage
+        : refused ? I18n.t("Пароль не подошёл, попробуйте ещё раз", "That password didn't work, try again") : ""
     readonly property bool saidError: refused || !!(flow && flow.supplementaryIsError)
 
     LazyLoader {
