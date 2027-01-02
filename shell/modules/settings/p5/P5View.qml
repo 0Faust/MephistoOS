@@ -1248,7 +1248,7 @@ FocusScope {
             height: parent.height - px * 8
             clip: true
             Repeater {
-                model: Math.ceil(parent.height / (px * 10))
+                model: Math.max(0, Math.ceil(parent.height / (px * 10)))
                 Rectangle {
                     required property int index
                     x: -px * 4

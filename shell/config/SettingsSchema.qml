@@ -325,7 +325,7 @@ JsonAdapter {
         property string sysmonGpus: "auto" // auto: show the second GPU when detected | on | off
         property string widgetStyle: "auto" // desktop widgets: auto (macOS cards with the Golden Gate skin, pixel windows otherwise) | pixel | mac (DesktopWidgets.macStyle)
         // the right-click menu on the wallpaper (services/DeskMenu, Settings → Right-click menu)
-        property string menuStyle: "list"   // list (the usual) | wings | harp | pentagram
+        property string menuStyle: "list"   // list (the usual) | wings | harp
         property var menuQuick: ["clipboard", "screenshot", "terminal", "nextWallpaper"] // the top row of signed icons (up to 6)
         property var menuItems: ["addWidget", "note", "wallpaperPick", "displaySettings", "personalize"] // the list under it, in order (up to 8); "sep" = a line
         property var menuCustom: []         // own entries [{id: "custom:<n>", label, icon, kind: app|command|path|url, target}]

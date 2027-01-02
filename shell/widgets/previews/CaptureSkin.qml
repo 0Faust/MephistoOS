@@ -102,7 +102,7 @@ Scene {
             }
             // marching ants along the top and bottom edges
             Repeater {
-                model: Math.floor(sel.width / (root.s * 6))
+                model: Math.max(0, Math.floor(sel.width / (root.s * 6)))
                 Rectangle {
                     required property int index
                     x: ((index * 6 + root.march) % Math.max(1, Math.floor(sel.width / root.s))) * root.s

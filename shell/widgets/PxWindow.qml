@@ -299,8 +299,8 @@ Item {
                 readonly property bool gothic: relicTitle && Theme.latin(root.title)
                 font.family: gothic ? Theme.fontHell : root.compact ? Theme.fontBody : Theme.fontTitle
                 font.pixelSize: gothic ? Theme.hellPx(Theme.fs) : root.compact ? Theme.sizeBody : Theme.sizeTitle
-                antialiasing: relicTitle ? false : !(fractional && !script)
-                renderType: relicTitle ? Text.NativeRendering : script || zoomed ? Text.QtRendering : Text.NativeRendering
+                antialiasing: relicTitle ? false : !fractional
+                renderType: relicTitle ? Text.NativeRendering : zoomed ? Text.QtRendering : Text.NativeRendering
                 color: bar.painted ? (root.active ? "#fff0d2" : Theme.textDim) : root.gilded ? Theme.relicInk : root.zine && root.active ? Theme.titleText : Theme.text
                 style: bar.painted ? Text.Raised : root.gilded && Theme.relicDark ? Text.Outline : Text.Normal
                 styleColor: bar.painted ? "#c0100810" : root.gilded && Theme.relicDark ? "#090407" : Qt.alpha(Theme.edge, 0.45)
