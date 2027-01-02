@@ -27,7 +27,7 @@ Scope {
     function maybeStart() {
         if (!Shell.bootCover || cover.running || !Config.ready)
             return;
-        if (Config.y2k.boot && !Motion.still)
+        if (Config.boot.screen && !Motion.still)
             Shell.bootOpen = true;           // the same windows: no gap between the black and the show
         Shell.bootCover = false;
     }
@@ -75,7 +75,7 @@ Scope {
         target: Config
         function onReadyChanged() {
             // the show is off: the black goes as soon as the settings say so
-            if (Config.ready && Shell.bootCover && (!Config.y2k.boot || Motion.still))
+            if (Config.ready && Shell.bootCover && (!Config.boot.screen || Motion.still))
                 root.finish();
             root.maybeStart();
         }
@@ -249,7 +249,7 @@ Scope {
                         anchors.horizontalCenter: parent.horizontalCenter
                         color: "#ffffff"
                         kind: "big"
-                        text: root.p < 0.22 ? I18n.t("Вставьте диск 1…", "Please insert disc 1…") : root.p < 0.85 ? I18n.t("Читаю диск ANGEL (D:)…", "Reading disc ANGEL (D:)…") : I18n.t("Готово ♡", "Ready ♡")
+                        text: root.p < 0.22 ? I18n.t("Вставьте диск 1…", "Please insert disc 1…") : root.p < 0.85 ? I18n.t("Читаю диск MEPHISTO (D:)…", "Reading disc MEPHISTO (D:)…") : I18n.t("Готово ♡", "Ready ♡")
                     }
                     // chunky progress bar
                     Rectangle {

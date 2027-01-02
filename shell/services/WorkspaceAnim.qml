@@ -103,8 +103,8 @@ Singleton {
             "niri": "instant",
             "fx": 5,
             "ms": 560,
-            "label": I18n.t("Рай / Ад", "Heaven / Hell"),
-            "hint": I18n.t("в раю старый стол засвечивается и рассеивается светом; в аду — прогорает", "in heaven the old desk overexposes and scatters into light; in hell it burns away")
+            "label": I18n.t("Засветка", "Overexposed"),
+            "hint": I18n.t("старый стол засвечивается и рассеивается светом", "the old desk overexposes and scatters into light")
         },
         {
             "id": "glitch",

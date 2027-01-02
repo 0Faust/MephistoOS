@@ -5,7 +5,7 @@ import qs.config
 import qs.services
 import qs.widgets
 
-// Heaven's look of RadialMenu: a harp standing on a cloud, around the pointer. Every entry is
+// A look of RadialMenu: a harp standing on a cloud, around the pointer. Every entry is
 // a string — the first by the pillar, the longest — with its icon on a pearl where the string
 // meets the soundboard and its name hanging under the board, so the names climb with it like
 // steps. The whole string listens: hover plucks it (it trembles and rings out), so a sweep of

@@ -10,9 +10,9 @@ import QtQuick.Window
 //   gothic    a bronze portrait medallion whose rings answer the password, a serif clock (GothicLook.qml)
 //   retro     MephistoOS 98: the logon dialog of a Y2K desktop (RetroLook.qml)
 //   quiet     just the wallpaper, a big clock and a slim field (QuietLook.qml)
-//   sanctuary a bright stone-and-gold MephistoOS shrine (legacy HeavenLook.qml, being reworked)
-//   inferno   an ember-lit MephistoOS look (legacy HellLook.qml, being reworked)
-//   broadcast the MephistoOS broadcast waiting room (legacy StreamLook.qml, being reworked)
+//   sanctuary a bright stone-and-gold MephistoOS shrine (SanctuaryLook.qml)
+//   inferno   an ember-lit MephistoOS look (InfernoLook.qml)
+//   broadcast the MephistoOS broadcast waiting room (BroadcastLook.qml)
 // Each look is a whole screen of its own; the login state they share is Greeter.qml.
 Rectangle {
     id: root
@@ -32,9 +32,9 @@ Rectangle {
             "gothic": "GothicLook.qml",
             "retro": "RetroLook.qml",
             "quiet": "QuietLook.qml",
-            "sanctuary": "HeavenLook.qml",
-            "inferno": "HellLook.qml",
-            "broadcast": "StreamLook.qml"
+            "sanctuary": "SanctuaryLook.qml",
+            "inferno": "InfernoLook.qml",
+            "broadcast": "BroadcastLook.qml"
         })
     readonly property var lookAliases: ({
             "heaven": "sanctuary",

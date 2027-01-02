@@ -10,7 +10,7 @@ import qs.config
 // (scripts/circle-proc.sh): this shell's main thread is busy with the bar, the Halo, the
 // wallpapers, and the pointer waited behind them while picking. This is the shell's end of it:
 // the process kept running (started again when it goes), opened through here (the screenshot
-// key, `angelos capture`, Settings), told how things are (stream, motion, hell, privacy) and
+// key, `angelos capture`, Settings), told how things are (stream, motion, privacy) and
 // handed back what only the shell does — saving (Capture), the island, Quick Share, Settings.
 // JSON lines over $XDG_RUNTIME_DIR/mephistoos/circle.sock (the other end:
 // modules/circle/proc/services/CircleLink). The process not there within 3 s of a screenshot:
@@ -46,7 +46,6 @@ Singleton {
             "active": StreamMode.active,
             "calm": Motion.calm,
             "still": Motion.still,
-            "hell": false,
             "privacy": Privacy.hiddenNow.length > 0,
             "liveCrop": Capture.liveCropSupported
         })

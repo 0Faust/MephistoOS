@@ -10,7 +10,7 @@ import qs.widgets
 // Asked once, over the Settings window the first time it opens: the familiar look (Windows 11)
 // or the new one (P5) — services/SettingsLook. The answer opens Settings again in the look picked;
 // Esc, a click beside the card or «Позже» ask again at the next opening. Never on a streamed
-// screen; not under Golden Gate or hell's dresses (a look of their own).
+// screen; not under Golden Gate (a look of its own).
 PanelWindow {
     id: win
 

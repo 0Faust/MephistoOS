@@ -7,7 +7,6 @@ import qs.config
 import qs.services
 import qs.widgets
 import qs.modules.settings.views
-import qs.modules.settings.dresses
 import qs.modules.settings.p5
 
 // Settings content (frame, navigation, pages). Hosted by SettingsWindow.

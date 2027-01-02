@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import subprocess
 import sys
 import tarfile
 import time
@@ -99,6 +100,10 @@ def restore_archive(target_ref: str) -> Path:
                 src = tar.extractfile(member)
                 if src is not None:
                     dest.write_bytes(src.read())
+
+    # an archive from before the story went away has its settings in the old places
+    subprocess.run([sys.executable, str(Path(__file__).resolve().with_name("settings-move.py"))],
+                   env=dict(os.environ, MEPHISTO_CONFIG_DIR=str(CONFIG_DIR)))
 
     # Validate restored umbriel-desktop.toml and reload compositor if valid
     toml_path = CONFIG_DIR / "umbriel-desktop.toml"

@@ -4,7 +4,6 @@ import qs.services
 
 // A card in the look in use (services/Skin, the Theme API): the body of a plugin's widget, a
 // popup's panel, a group of rows. Pixel: a raised (or sunken) bevelled PxBox in the theme's face.
-// Hell: hell's obsidian box.
 // The content goes inside `padding`; the card is as big as its content unless sized:
 //   SkinCard { width: Skin.px(220); Column { width: parent.width; PxText { text: "…" } } }
 // Its children see settingsSkin, so the shared controls inside take the same look.
@@ -24,7 +23,7 @@ Item {
     implicitWidth: inner.childrenRect.width + padding * 2
     implicitHeight: inner.childrenRect.height + padding * 2
 
-    // ---- pixel and hell ----
+    // ---- pixel ----
     PxBox {
         anchors.fill: parent
         sunken: root.sunken

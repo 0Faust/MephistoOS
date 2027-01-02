@@ -14,7 +14,6 @@ import qs.modules.desktop.mosaic
 //   M  pixel meters
 //   L  the meters, the last minute of CPU and GPU in columns, the three busiest programs
 //      (scripts/top-procs.py, running only while an L is on show)
-// In hell (Theme.realm) the same numbers as Heat, Inferno, Souls and Cauldron, in meters of fire.
 Item {
     id: root
 
@@ -240,7 +239,7 @@ Item {
         "c": Theme.ok
     }]
 
-    // ---- pixel and hell ----
+    // ---- pixel ----
     function vramOf() {
         return root.vramText.includes("/") ? parseFloat(root.vramText) / Math.max(1, parseFloat(root.vramText.split("/")[1])) : 0;
     }
@@ -285,7 +284,6 @@ Item {
     readonly property int labelPx: Theme.sizeBody
     readonly property bool panels: Theme.plates !== ""
     function labelOf(r) {
-        // hell: the reading's plain name first, the circle's word after it (HellLook.label)
         return r.k;
     }
 
@@ -329,7 +327,7 @@ Item {
         }
     }
 
-    // M and L: Option B cozy instrument panel in Classic, classic/hell meters in other skins
+    // M and L: Option B cozy instrument panel in Classic, plain meters in other skins
     Column {
         id: col
         visible: root.size !== "s" && !mosaicView.active
@@ -616,7 +614,7 @@ Item {
             }
         }
 
-        // ---- Non-cozy skins (Hell, Relic, Mephisto, Zine): stacked label + full-width meter ----
+        // ---- Non-cozy skins (Relic, Mephisto, Zine): stacked label + full-width meter ----
         Repeater {
             model: root.panels || mosaicView.active ? 0 : root.readings.length
             Column {
@@ -663,7 +661,7 @@ Item {
                                 width: parent ? (parent.width - 15 * parent.spacing) / 16 : 0
                                 height: parent ? parent.height : 0
                                 opacity: 1
-                                // hell: dried blood along the meter; relic: crimson -> gold; others: accent -> accent2
+                                // relic: crimson -> gold; others: accent -> accent2
                                 color: !lit ? (Theme.relic ? (Theme.relicDark ? "#261016" : Qt.alpha(Theme.lo, 0.55)) : Theme.mix(Theme.sunken, Theme.face, 0.42)) : Theme.relic ? Theme.mix(Theme.relicCrimson, Theme.relicGold, index / 15) : Theme.mix(Theme.accent, Theme.accent2, index / 15)
                                 Rectangle {
                                     visible: parent.lit

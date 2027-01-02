@@ -55,7 +55,7 @@ Singleton {
             }
         }
     }
-    // concepts (data/settings-concepts.json): a word like «ангел» or «рулетка» finds every place
+    // concepts (data/settings-concepts.json): a word like «обои» or «громкость» finds every place
     // tied to it, marked with the concept; also more synonym groups and the weak words
     property var conceptData: ({})
     FileView {

@@ -19,7 +19,7 @@ Loader {
     property bool dense: false
     // a taskbar on the left or the right edge (BarContent.vertical): the widgets in a column
     readonly property bool vertical: !!bar && bar.vertical === true
-    // the bar's grid (not on the hell bar, which keeps its own): every button in a cell as tall
+    // the bar's grid: every button in a cell as tall
     // as the bar's, square for an icon alone, its icon in the middle — one step for all of them.
     // The hearts, the lyrics, the runner and the player aren't buttons, and "show desktop" is the
     // bar's end strip: they keep their own sizes.
@@ -40,7 +40,7 @@ Loader {
         if (item && item.barGrid !== undefined)
             item.barGrid = Qt.binding(() => root.gridded);
     }
-    // an icon without words takes a square cell on the hell bar: one grid, equal steps
+    // an icon without words takes a square cell: one grid, equal steps
     // (a plugin drawn as one square — the eye — is an icon too: one cell, its margin may spill into the gap)
     readonly property bool iconOnly: !!item && (item.icon !== undefined && item.icon !== "" && item.text === "" || item.square === true)
 
@@ -57,7 +57,7 @@ Loader {
     Layout.maximumWidth: _maxWidth
     Layout.preferredWidth: vertical ? (gridded && wid !== "tasks" && !!bar ? bar.itemHeight : -1) : wid === "tasks" ? (centered && item ? Math.max(Theme.u * 16, item.naturalWidth) : fillTasks ? Theme.u * 16 : Theme.u * 120) : gridded && iconOnly && !!section ? section.cell : -1
     Layout.minimumHeight: vertical && wid === "tasks" ? Theme.u * 16 : vertical && gridded && !!section ? section.cell : -1
-    // the hell bar: every widget as tall as the bar's cell, so the state plates are one height
+    // every widget as tall as the bar's cell, so the state plates are one height
     Layout.preferredHeight: vertical ? (wid === "tasks" ? ((fillTasks && Config.bar.tasksWidth !== "compact") || !item ? Theme.u * 16 : Math.max(Theme.u * 16, item.naturalHeight)) : -1) : tall || gridded ? bar.itemHeight : -1
     Layout.alignment: vertical ? Qt.AlignHCenter : Qt.AlignVCenter
     // Never bind a parent's visibility to its child's effective visibility:
@@ -133,14 +133,8 @@ Loader {
         }
     }
 
-    // the hell bar's one rule for the plates of a state, for widgets that don't draw it
-    // themselves (PxButton does, barInk): the pointer on it → hellBarHover, open or on (the
-    // widget's `barOpen`) → hellBarActive; as tall as the cell
+    // open or on: the widget's own `barOpen`
     readonly property bool itemOpen: !!item && item.barOpen === true
-    HoverHandler {
-        id: cellHover
-        enabled: false
-    }
 
     // RetroUI's bubble over an icon the pointer rests on:
     // the widget's own `barTip`, else what it tells screen readers (its name, its state — the

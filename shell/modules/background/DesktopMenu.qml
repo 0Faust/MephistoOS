@@ -8,7 +8,7 @@ import qs.widgets
 // Right-click menu of the wallpaper and of a desktop widget (openWidget): the shared pixel
 // menu (widgets/PxMenu) — the everyday actions as signed icons on top, a short list under
 // them, «Настроить меню» last. What each holds: services/DeskMenu (Settings → Right-click
-// menu). Heaven's and hell's own looks of the wallpaper's menu are RadialMenu: openAt() hands
+// menu). The ring, harp and wings looks of the wallpaper's menu are RadialMenu: openAt() hands
 // over to it.
 PxMenu {
     id: root

@@ -6,7 +6,7 @@ import Quickshell.Io
 import qs.config
 
 // The bass of what plays, for the Halo's glow (modules/halo: the closed pill with the music
-// glows along its inner edge with the bass, a kick flashes it), for the angel's nod and for a layered
+// glows along its inner edge with the bass, a kick flashes it), for a layered
 // wallpaper that flinches on the kicks (modules/background/WallpaperView). Its own small cava through
 // scripts/audio-tap.py (what everything plays): nine bands from 40 Hz to 11 kHz with cava's
 // autosens, so the low ones say how much of the sound is bass, whatever the volume —
@@ -19,7 +19,7 @@ import qs.config
 //   hype    0…1: the song's first three kicks 1, the first after ten quiet seconds 0.5, the rest 0:
 //           the wallpaper's wave rings hard as a song comes in and calms down after
 //   beat()  on the song's beat: the kicks' tempo (bpm), kept through a few missed or quiet beats
-//           — the angel nods on it, not on every bass note
+//           — not every bass note
 //   snared() on a snare or a clap (crack 0…1: how hard), hatted() on a hi-hat or a cymbal — the
 //           wallpaper's CRT losing its signal and its scanline. Tuned on a drum loop through cava (all snares,
 //           ~95 % of the hats) and on a piano with a voice (no snare at all)
@@ -28,8 +28,6 @@ Singleton {
 
     // the song in any capsule: a recording (or a timer) goes first, the bass goes on
     readonly property bool shownMusic: Halo.items.some(i => i.kind === "music")
-    // the angel in her corner nods to it (modules/y2k/AngelHelper: she says she listens)
-    property bool angelListens: false
     // the layered wallpapers that flinch on it, running now (WallpaperView: walls += 1 / -1)
     property int walls: 0
     // the windows that spring on the kicks (services/WindowPulse)
@@ -37,7 +35,7 @@ Singleton {
     // the living pointer that hops on the kicks (services/CursorShake)
     property bool cursorListens: false
     readonly property bool haloWants: !!Config.halo.enabled && Config.halo.bassGlow !== false && shownMusic && Shell.screens.some(s => Halo.on(s.name) && !Shell.stillScreen(s.name))
-    readonly property bool wanted: Config.ready && !Shell.dev && !Power.eco && !Motion.still && Lyrics.playing && !Lyrics.unseen && (haloWants || angelListens || walls > 0 || windowsListen || cursorListens)
+    readonly property bool wanted: Config.ready && !Shell.dev && !Power.eco && !Motion.still && Lyrics.playing && !Lyrics.unseen && (haloWants || walls > 0 || windowsListen || cursorListens)
 
     property int level: 0
     property real flash: 0

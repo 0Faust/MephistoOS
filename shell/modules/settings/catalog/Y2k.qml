@@ -314,11 +314,11 @@ CatPage {
         CatToggle {
             label: I18n.t("Шлейф за курсором", "Sparkle trail")
             hint: I18n.t("видно, пока курсор над рабочим столом (над окнами он чужой — там блестит сам курсор)", "Shows while the pointer is over the desktop; over windows only the glitter cursor sparkles")
-            checked: Config.y2k.sparkles
-            onToggled: c => Config.y2k.sparkles = c
+            checked: Config.desktop.sparkles
+            onToggled: c => Config.desktop.sparkles = c
         }
         CatCustom {
-            present: Config.y2k.sparkles && page.screenNames.length > 1
+            present: Config.desktop.sparkles && page.screenNames.length > 1
             label: I18n.t("На экранах", "On screens")
             hint: I18n.t("ничего не выбрано — на всех; например, убери стримовый", "Nothing picked means all; e.g. leave out the streaming one")
             CatBox {
@@ -331,9 +331,9 @@ CatPage {
                             required property string modelData
                             compact: true
                             checkable: true
-                            checked: (Config.y2k.sparkleScreens || []).includes(modelData)
+                            checked: (Config.desktop.sparkleScreens || []).includes(modelData)
                             text: modelData
-                            onClicked: Config.y2k.sparkleScreens = page.toggleIn(Config.y2k.sparkleScreens, modelData, checked)
+                            onClicked: Config.desktop.sparkleScreens = page.toggleIn(Config.desktop.sparkleScreens, modelData, checked)
                         }
                     }
                 }
@@ -356,11 +356,11 @@ CatPage {
         CatToggle {
             label: I18n.t("При входе в систему", "On login")
             hint: I18n.t("крутится диск, «Вставьте диск 1…», полоска загрузки; один раз за вход, клик — пропустить", "A spinning disc, “insert disc 1…”, a loading bar; once per login, click to skip")
-            checked: Config.y2k.boot
-            onToggled: c => Config.y2k.boot = c
+            checked: Config.boot.screen
+            onToggled: c => Config.boot.screen = c
         }
         CatCustom {
-            present: Config.y2k.boot && page.screenNames.length > 1
+            present: Config.boot.screen && page.screenNames.length > 1
             label: I18n.t("На экранах", "On screens")
             hint: I18n.t("ничего не выбрано — на всех", "Nothing picked means all")
             CatBox {
@@ -373,9 +373,9 @@ CatPage {
                             required property string modelData
                             compact: true
                             checkable: true
-                            checked: (Config.y2k.bootScreens || []).includes(modelData)
+                            checked: (Config.boot.screens || []).includes(modelData)
                             text: modelData
-                            onClicked: Config.y2k.bootScreens = page.toggleIn(Config.y2k.bootScreens, modelData, checked)
+                            onClicked: Config.boot.screens = page.toggleIn(Config.boot.screens, modelData, checked)
                         }
                     }
                 }

@@ -20,7 +20,7 @@ PxButton {
     flat: !Theme.barKeyFrame
     icon: mephistoIcon ? "" : (Audio.muted || Audio.volume <= 0.001 ? "speakerMute" : "speaker")
     // the number stays in the tooltip and the mixer, so the key keeps its width and the bar
-    // doesn't shift while the volume changes (the hell bar keeps the number always)
+    // doesn't shift while the volume changes
     text: ""
     checked: pop.visible
 

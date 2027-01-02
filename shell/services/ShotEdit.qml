@@ -128,8 +128,8 @@ Singleton {
         Quickshell.execDetached(["find", shotsDir, "-maxdepth", "1", "-name", "shot-*.png", "!", "-path", path, "-mmin", "+60", "-delete"]);
     }
     // where the picture goes: the place picked in Settings, or ("auto") the first of the corners
-    // and sides that the angel, the desktop widgets and the notifications' corner leave free
-    // (it sat on the angel in the bottom-right corner); all taken: the least covered one
+    // and sides that the desktop widgets and the notifications' corner leave free;
+    // all taken: the least covered one
     function placeOn(name) {
         const pick = Config.capture.shotPreviewAt || "auto";
         const sc = Shell.screenByName(name);

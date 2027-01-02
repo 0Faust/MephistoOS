@@ -1,6 +1,6 @@
 import QtQuick
 
-// A pentagram in a circle, drawn with lines: hell's own sign
+// A pentagram in a circle, drawn with lines
 // `glow` breathes a soft halo behind the
 // lines, `spin` turns it slowly (both stop with Motion off: `animate`). `gilded` shades the lines
 // like cast metal — a stroke gradient (Qt 6.12 ShapePath.strokeGradient) in three hard bands,
@@ -12,7 +12,7 @@ Item {
     property color glowColor: color
     property real line: Math.max(1.5, width / 40)
     property bool ring: true                // the circle round it (and a second, thin one)
-    property bool inverted: true            // a point down, as hell draws it
+    property bool inverted: true            // a point down
     property bool glow: true
     property bool spin: false
     property bool animate: true

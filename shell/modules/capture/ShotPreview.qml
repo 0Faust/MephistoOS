@@ -20,7 +20,7 @@ Scope {
             id: corner
             RightClickGuard {}
             screen: Shell.screenByName(ShotEdit.screenName) || Shell.focusedScreen
-            // the place ShotEdit picked (Settings, or the first one the angel and the widgets leave free)
+            // the place ShotEdit picked (Settings, or the first one the widgets leave free)
             anchors {
                 top: Place.top(ShotEdit.at)
                 bottom: Place.bottom(ShotEdit.at)

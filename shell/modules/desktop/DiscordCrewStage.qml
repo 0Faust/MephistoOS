@@ -48,9 +48,8 @@ Item {
     property int boomed: 0
     property int bursts: 0
     property string lastChannel: ""
-    // where they may walk: the angel keeps her corner
     property string screenName: ""
-    readonly property bool angelLeft: false
+    // where they may walk
     readonly property real minX: width * 0.04
     readonly property real maxX: width * 0.96 - u * 18
 
@@ -308,7 +307,7 @@ Item {
             readonly property real u: Math.max(1, Math.min(win.u * 4, (main ? win.bigU : win.u) + win.growOf(uid)))
             onUChanged: win.recount()
             readonly property color coat: win.coat(uid)
-            // a wider one stops sooner, to stay out of the angel's corner all the same
+            // a wider one stops sooner, to stay on the screen all the same
             readonly property real reach: Math.max(1, win.maxX - win.minX - (width - win.u * 18))
             width: u * 18
             height: win.height

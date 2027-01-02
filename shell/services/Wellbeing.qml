@@ -8,7 +8,7 @@ import qs.config
 import "WellbeingLines.js" as Lines
 
 // Wellbeing (2026-10-08), like GNOME's (and Noctalia's): how long you sit at the computer, a
-// daily limit, and the breaks the angel (the demon) reminds you of — the eyes (20-20-20), a
+// daily limit, and the breaks it reminds you of — the eyes (20-20-20), a
 // stretch, a glass of water. Settings → Wellbeing; `angelos wellbeing`.
 //
 //   counting   while you're there: some input in the last 2 minutes (a playing video keeps it,
@@ -19,7 +19,7 @@ import "WellbeingLines.js" as Lines
 //   breaks     every kind counts minutes of use since its last break; you away for 20 s rests
 //              the eyes, for `moveLength` minutes everything but the water (that one is a glass).
 //              Due while a game fills the screen, on stream or with do-not-disturb: it waits
-//   who        the angel with two buttons; a notification when she isn't around (or by choice)
+//   how        a notification with two buttons
 Singleton {
     id: root
 

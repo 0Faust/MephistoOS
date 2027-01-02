@@ -253,7 +253,7 @@ PopupWindow {
         item: lookLoader.item ? lookLoader.item.blurItem : null
     }
 
-    // a light veil (hell: darker, red; heaven's own: a little light)
+    // a light veil (the harp and the wings: a little light)
     Rectangle {
         anchors.fill: parent
         color: root.heavenLook ? Qt.alpha(Theme.face, 0.16 * root.reveal) : Qt.alpha(Theme.shadow, 0.1 * root.reveal)
@@ -314,7 +314,7 @@ PopupWindow {
             menu: root
         }
     }
-    // heaven's own
+    // the harp and the wings
     Component {
         id: wingsLook
         WingsLook {

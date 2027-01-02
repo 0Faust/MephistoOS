@@ -12,7 +12,7 @@ import qs.config
 // Battery, Power): the bar's hearts (modules/bar/parts/BatteryButton), the notifications at
 // low / very low / critical (once per discharge), the critical action after a minute's warning,
 // the charger's sound, the eco mode, and the idle timers that differ on battery (lock, the
-// screens off, sleep). The angel notices it too (services/Angel: levelReached, plugged).
+// screens off, sleep).
 // Nothing here acts without a laptop battery; sleeping goes through logind (busctl), never
 // systemctl, so the laptop stand's fake bus (tests/laptop) gets it instead of the machine.
 Singleton {
@@ -34,7 +34,7 @@ Singleton {
 
     // "ok" | "low" | "veryLow" | "critical": only while on battery
     readonly property string level: !discharging ? "ok" : percent <= Config.power.criticalAt ? "critical" : percent <= Config.power.veryLowAt ? "veryLow" : percent <= Config.power.lowAt ? "low" : "ok"
-    signal levelReached(string level)       // a new step down in this discharge (the angel listens)
+    signal levelReached(string level)       // a new step down in this discharge
     signal pluggedIn()
     signal unplugged()
 

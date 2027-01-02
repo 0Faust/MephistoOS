@@ -61,7 +61,7 @@ PanelWindow {
         const names = Config.workspaces.names || {};
         return names[ws.output + ":" + ws.idx] || ws.name || (I18n.t("стол ", "desk ") + ws.idx);
     }
-    readonly property var phrases: ["♡ welcome back ♡", I18n.t("работаем~", "Working~"), I18n.t("не забудь попить воды", "Remember to drink water"), "OMG kawaii", I18n.t("ты справишься ♡", "You can do it ♡"), I18n.t("стрим скоро?", "Streaming soon?"), "angel mode: ON", I18n.t("ещё чуть-чуть…", "Just a little more…"), "internet angel ✧", I18n.t("лайк, подписка ♡", "Like and subscribe ♡")]
+    readonly property var phrases: ["♡ welcome back ♡", I18n.t("работаем~", "Working~"), I18n.t("не забудь попить воды", "Remember to drink water"), "OMG kawaii", I18n.t("ты справишься ♡", "You can do it ♡"), I18n.t("стрим скоро?", "Streaming soon?"), "cozy mode: ON", I18n.t("ещё чуть-чуть…", "Just a little more…"), I18n.t("всё по плану ✧", "All going to plan ✧"), I18n.t("лайк, подписка ♡", "Like and subscribe ♡")]
     property string phrase: ""
 
     // ---- the window ----

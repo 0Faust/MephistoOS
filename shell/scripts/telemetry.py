@@ -12,7 +12,7 @@ Where to: data/sponsor.json "endpoint" — the author's relay (owner/telemetry-w
 the reports in his private repo; empty = nothing goes anywhere. What goes: a random id made on
 the first "yes" (not the machine id), versions (MephistoOS, Quickshell, Qt, niri, kernel, distro),
 the hardware (CPU, threads, RAM, GPUs, screens' modes, laptop or not) and a few choices (language,
-look, game on/off). Never: the user or host name, paths, files, IP (the relay doesn't keep it).
+look). Never: the user or host name, paths, files, IP (the relay doesn't keep it).
 No "yes" — nothing is collected or sent. MEPHISTO_TEST set — never sent.
 """
 import json
@@ -202,7 +202,6 @@ def report(rid):
             "language": pick("appearance", "language"),
             "mode": pick("appearance", "mode"),
             "skin": pick("settingsUi", "skin"),
-            "game": pick("game", "enabled"),
             "from": pick("setup", "from"),
             "persona": pick("setup", "persona"),
         },

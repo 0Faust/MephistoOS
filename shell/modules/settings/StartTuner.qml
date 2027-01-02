@@ -138,7 +138,7 @@ Column {
             PxField {
                 width: Math.min(parent.width, Theme.u * 120)
                 icon: "heart"
-                placeholder: I18n.t("Имя (сейчас ", "Name (now ") + (Quickshell.env("USER") || "angel") + ")"
+                placeholder: I18n.t("Имя (сейчас ", "Name (now ") + (Quickshell.env("USER") || "user") + ")"
                 text: Config.bar.userName
                 onEdited: Config.bar.userName = text
             }

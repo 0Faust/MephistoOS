@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""MephistoOS pixel wordmarks (Panel → Logo: Windose, Hell, Y2K Chrome) drawn from real pixel
-fonts, so the letters are the same size as the text wordmarks (Classic 95, Angel +):
+"""MephistoOS pixel wordmarks (Windose, Blackletter, Y2K Chrome) drawn from real pixel
+fonts, so the letters are the same size as the text wordmarks (Classic 95):
 
   windose  Pixeloid Sans Bold 9 px, white sticker letters, ink outline, a coloured rim;
            the O is a pill (accent top, white bottom)

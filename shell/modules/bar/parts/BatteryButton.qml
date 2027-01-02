@@ -6,8 +6,8 @@ import qs.services
 import qs.widgets
 import qs.modules.bar
 
-// The laptop's battery on the bar as hit points: five hearts (coals while the demon rules,
-// Theme.realm), pulsing while it charges, red and blinking low. The percentage takes their place
+// The laptop's battery on the bar as hit points: five hearts,
+// pulsing while it charges, red and blinking low. The percentage takes their place
 // while the pointer rests on the key when asked (Settings → Battery); always in the tooltip and the panel. The panel: the charge,
 // the time left, the battery's wear, the power profile, the eco mode and the charge limit.
 // Shown only where there is a laptop battery (BarItem).

@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Window
 
-// MephistoOS login (SDDM), the "stream" look (Main.qml picks it): the lock screen's look before
+// MephistoOS login (SDDM), the "broadcast" look (Main.qml picks it): the lock screen's look before
 // anyone has logged in — a stream that is "starting soon". The pixelated wallpaper, floating hearts, the MephistoOS
 // wordmark and clock, the login window ("login.exe") whose password turns into pixel
 // hearts, a waiting chat, and the power buttons. Colours, wallpaper and language come

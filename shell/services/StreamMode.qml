@@ -113,8 +113,8 @@ Singleton {
     readonly property bool watchWanted: Config.ready && (Config.stream.auto || Config.stream.manual) && (obsWindow || obsUp || obsKeep.running)
     Process {
         id: watch
-        // while any stream feature wants OBS knowledge (auto switch, manual mode,
-        // the streamer angel); with all of them off nothing needs the watcher
+        // while any stream feature wants OBS knowledge (auto switch, manual mode);
+        // with all of them off nothing needs the watcher
         // (perf: issue #168 #5), and with no OBS running nothing is there to answer
         running: root.watchWanted
         command: ["python3", "-u", Quickshell.shellDir + "/scripts/obs-watch.py", "--port", String(Config.stream.port || 4455)]

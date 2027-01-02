@@ -235,7 +235,7 @@ Item {
                             font.bold: true
                         }
                         PxText {
-                            text: (Quickshell.env("USER") || "angel") + " · " + Qt.locale(Config.appearance.language === "en" ? "en_US" : "ru_RU").toString(root.now, "dddd, d MMMM")
+                            text: (Quickshell.env("USER") || "user") + " · " + Qt.locale(Config.appearance.language === "en" ? "en_US" : "ru_RU").toString(root.now, "dddd, d MMMM")
                             dim: true
                             elide: Text.ElideRight
                             width: parent.width

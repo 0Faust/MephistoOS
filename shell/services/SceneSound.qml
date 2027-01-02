@@ -66,7 +66,7 @@ Singleton {
     readonly property real airDuck: !seen || video || editing ? 0 : music || sounding ? Config.wallpaper.sceneDuck / 100 : 1
     readonly property string why: !shown ? "no scene" : !seen ? "not seen" : editing ? "editor" : video ? "video" : music ? "music" : sounding ? "a program sounds" : "silence"
 
-    readonly property bool on: !!shown && Config.y2k.sounds && Wallpapers.own(shown.path, "sceneSounds") !== false
+    readonly property bool on: !!shown && Config.sfx.sounds && Wallpapers.own(shown.path, "sceneSounds") !== false
     readonly property real airVol: on ? Wallpapers.own(shown.path, "sceneSoundAir") / 100 : 0
     readonly property real eventVol: on && !Power.screensOff ? Wallpapers.own(shown.path, "sceneSoundEvent") / 100 : 0
 

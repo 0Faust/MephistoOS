@@ -146,7 +146,7 @@ Singleton {
             if (root.style !== "own")
                 writer.command = root.args("apply", root.style);
             else
-                writer.command = !Config.bar.logoFastfetch ? ["python3", Quickshell.shellDir + "/scripts/fastfetch-logo.py", "--restore"] : ["python3", Quickshell.shellDir + "/scripts/fastfetch-logo.py", "--emblem", root.emblem, "--rows", JSON.stringify(Logos.emblem(root.emblem, root.demon)), "--palette", JSON.stringify(root.palette)];
+                writer.command = !Config.bar.logoFastfetch ? ["python3", Quickshell.shellDir + "/scripts/fastfetch-logo.py", "--restore"] : ["python3", Quickshell.shellDir + "/scripts/fastfetch-logo.py", "--emblem", root.emblem, "--rows", JSON.stringify(Logos.emblem(root.emblem)), "--palette", JSON.stringify(root.palette)];
             writer.running = true;
         }
     }

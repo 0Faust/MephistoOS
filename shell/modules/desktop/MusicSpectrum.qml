@@ -12,7 +12,6 @@ import qs.widgets
 // scripts/audio-tap.py: pw-record of an output's monitor, a whole multichannel
 // interface or one channel pair → FIFO → cava. cava's own `source = <sink>`
 // silently fell back to the default *input*, i.e. the microphone.
-// In hell (Theme.realm) the bars are dried blood; a loud one's top block is the one accent.
 // cava and the tap stop while nobody can see the desk (locked, fullscreen game) and in the
 // eco mode (services/Power: two processes and 30 frames a second for looks),
 // and run only in the widget's face (`face`, DesktopWidgetHost) — its input copy (shown over

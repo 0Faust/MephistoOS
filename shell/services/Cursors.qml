@@ -24,8 +24,8 @@ Singleton {
     readonly property string pick: ((bySkin ? skinEntry : pinned ? ownSet(pinned) : null) || Config.cursor).theme
     readonly property string theme: (isGone(pick) ? "" : pick) || Quickshell.env("XCURSOR_THEME") || ""
     readonly property int size: pick ? Config.cursor.size : (parseInt(Quickshell.env("XCURSOR_SIZE")) || 24)
-    // names this shell no longer makes (the demon's, the circles', the frosted one): whoever
-    // still has one on gets their own back (wanted)
+    // names this shell no longer makes (the story's): whoever still has one
+    // on gets the one picked (wanted)
     function isGone(name) {
         return /^angelOS-(Hell|Circle-|Frost)/.test(name || "");
     }
@@ -180,10 +180,7 @@ Singleton {
                 "theme": theme,
                 "size": sz
             };
-        return Config.cursor.beforeHell ? {
-            "theme": Config.cursor.beforeHell,
-            "size": Config.cursor.beforeHellSize || sz
-        } : null;
+        return null;
     }
     function sync() {
         if (!_listed || !_landed || !Config.ready || Shell.dev || worker.running)
@@ -195,10 +192,8 @@ Singleton {
         if (!w)
             return;
         const e = entryOf(w.theme), ready = fresh(e);
-        if (ready && now[0] === w.theme && now[1] === w.size) {
-            Config.cursor.beforeHell = "";
+        if (ready && now[0] === w.theme && now[1] === w.size)
             return;
-        }
         const key = w.theme + "@" + w.size + (e && e.tint ? accentHex : "");
         if (_attempt === key)
             return;

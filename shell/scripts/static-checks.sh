@@ -52,7 +52,7 @@ root = pathlib.Path(sys.argv[1])
 lit = re.compile(r'"(?:[^"\\\n]|\\.)*"')
 bad = []
 for p in sorted(list(root.rglob("*.qml")) + list(root.rglob("*.js")) + list(root.rglob("manifest.json"))):
-    # the characters' lines (story, phone, angel) are speech, not titles: an .exe there is a joke
+    # the characters' lines are speech, not titles: an .exe there is a joke
     if "tests" in p.relative_to(root).parts or p.name.endswith(("Lore.js", "Lines.js")):
         continue
     prev = ""

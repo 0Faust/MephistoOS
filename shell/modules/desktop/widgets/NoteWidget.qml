@@ -16,7 +16,7 @@ import qs.widgets
 // writes as you type; Enter after "[ ] …" starts the next box (on an empty box: ends the list),
 // Ctrl+Enter / Esc / a click outside close it.
 //   S / M / L: its width and how many lines show (the rest fades into "…")
-// The paper takes one of the theme's accents (right-click → Colour). In hell: scorched paper.
+// The paper takes one of the theme's accents (right-click → Colour).
 // The text lives in DesktopWidgets.notes, so the face shows a tick the moment the input copy (the
 // clicks, the editor) makes it; the input copy writes the file, both read it (an edit by hand).
 Item {

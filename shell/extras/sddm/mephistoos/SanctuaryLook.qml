@@ -1,6 +1,6 @@
 import QtQuick
 
-// MephistoOS login, the "heaven" look: a sky of the hour (dawn pink, clear day, gold-pink
+// MephistoOS login, the "sanctuary" look: a sky of the hour (dawn pink, clear day, gold-pink
 // evening, a starry night), pixel clouds drifting in layers, the gold gate with the light of
 // the other side, and before it a plate on the clouds: the halo, the name, the password as
 // little stars. Other screens: the sky, the clock and a cloud.

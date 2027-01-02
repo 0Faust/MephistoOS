@@ -12,8 +12,6 @@ import qs.modules.desktop.mosaic
 //   M  the time and the date, the weather in the corner
 //   L  a big time, the date, and the weather in words: feels like, wind, the day's ↑ ↓
 // The weather (services/Weather, Open-Meteo) is on unless its right-click toggle says no.
-// In hell (Theme.realm): Roman numerals in blackletter over a pentagram, the degrees Roman
-// too, and between three and four in the night the date gives way to "hora diaboli".
 Item {
     id: root
 

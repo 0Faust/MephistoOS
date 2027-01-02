@@ -9,8 +9,8 @@ import qs.modules.lock
 
 // Always On Display (Config.idle.aod): what the screensaver shows on the screens that are not
 // the main one — like a phone's black screen with the time on it. Big pixel clock, the date,
-// what is playing, the notifications not read yet, the devices' charge as ampoules, and the
-// angel (or the demon) asleep. Dim, nothing moves but the colon; the whole face steps a few
+// what is playing, the notifications not read yet, the devices' charge as ampoules.
+// Dim, nothing moves but the colon; the whole face steps a few
 // pixels every minute so nothing stays lit in one place.
 Item {
     id: root
@@ -139,6 +139,4 @@ Item {
             opacity: 0.7
         }
     }
-
-    // she sleeps in the corner
 }

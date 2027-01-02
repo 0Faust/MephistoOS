@@ -1,6 +1,6 @@
 import QtQuick
 
-// MephistoOS login, the "hell" look: the wallpaper burnt dark red, embers rising, a great
+// MephistoOS login, the "inferno" look: the wallpaper burnt dark red, embers rising, a great
 // pentagram breathing behind a contract — "I, <user>, give my soul for a session" — signed
 // with the password (a little pentagram a letter) and "sign in blood". A wrong one: the
 // screen flares red; a right one: the seal. Other screens: the pentagram and the clock.
@@ -16,7 +16,7 @@ Item {
         screenW: root.width
         screenH: root.height
     }
-    // hell keeps its own colours whatever the desktop's are
+    // it keeps its own colours whatever the desktop's are
     readonly property color blood: "#8a1020"
     readonly property color ember: "#ff6a2b"
     readonly property color flame: "#ffb347"

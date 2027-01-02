@@ -6,7 +6,7 @@ import Quickshell.Io
 import qs.config
 
 // MephistoOS for Strata, the file manager MephistoOS installs (scripts/strata-setup.py): «Open in
-// terminal», mediafix and «Send nearby» in its menu, and the MephistoOS theme (heaven, hell, on the
+// terminal», mediafix and «Send nearby» in its menu, and the MephistoOS theme (on the
 // fly: scripts/strata-theme.py). Applied once, when Strata is there; Settings → Default apps
 // → Files · Strata re-applies or removes them, and turns its Open/Save dialogs on for every app.
 Singleton {

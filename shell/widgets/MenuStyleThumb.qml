@@ -57,7 +57,7 @@ Item {
         }
     }
 
-    // wings: two wings of feathers under a halo (heaven's own), in pixels
+    // wings: two wings of feathers under a halo, in pixels
     Canvas {
         visible: root.style === "wings"
         anchors.fill: parent
@@ -109,7 +109,7 @@ Item {
         }
     }
 
-    // harp: a harp on a cloud (heaven's own), strings of falling length, one plucked
+    // harp: a harp on a cloud, strings of falling length, one plucked
     Canvas {
         visible: root.style === "harp"
         anchors.fill: parent
@@ -142,7 +142,7 @@ Item {
         }
     }
 
-    // pentagram: hell's own
+    // pentagram
     Canvas {
         visible: root.style === "pentagram"
         anchors.fill: parent

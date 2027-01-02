@@ -5,7 +5,6 @@ import qs.config
 
 // Win98-style bevelled box. raised by default, `sunken` for inputs/pressed.
 // By day (Theme.zine) it is flat: the outline alone, no bevels.
-// `hell: Theme.hell` gives it hell's obsidian bevels (Theme.realm).
 Item {
     id: root
     property bool hell: false              // nothing any more: plugins of the old look API still set it
@@ -109,7 +108,7 @@ Item {
         border.width: root.ob
         border.color: root.edgeColor
     }
-    // Classic / Hell Win98 bevel: raised (hi top/left, lo bottom/right) or sunken (reversed)
+    // Classic Win98 bevel: raised (hi top/left, lo bottom/right) or sunken (reversed)
     Loader {
         anchors.fill: parent
         active: !root.plated && !root.relic && !root.mephisto && !root.soft && !root.flat && root.cornerStep === 0 && root.bevel > 0

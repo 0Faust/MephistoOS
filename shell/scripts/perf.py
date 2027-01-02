@@ -275,9 +275,8 @@ class Stand:
             settings = {}
         # quiet and on its own: no OBS, no sounds, no boot screen, no update check
         settings.setdefault("stream", {})["auto"] = False
-        y = settings.setdefault("y2k", {})
-        y["boot"] = False
-        y["sounds"] = False
+        settings.setdefault("boot", {})["screen"] = False
+        settings.setdefault("sfx", {})["sounds"] = False
         settings.setdefault("setup", {})["complete"] = True
         settings.setdefault("system", {})["primaryScreen"] = self.screen
         # your desktop widgets, whatever screen they live on, come to the stand's (else a stand on

@@ -9,8 +9,6 @@ import qs.widgets
 // bottom, the top, or upright on the left or the right (BarContent.vertical). Auto-hide (Bar →
 // Auto-hide): the bar slides off its edge leaving a thin line there, windows get the whole
 // screen; the pointer at that edge, Start or a bar menu bring it back.
-// In hell (BarLayout.hell): the circle's ground with calm plates under the widgets and a
-// thin rim along the top (HellBarFrame) — nothing above the bar, nothing over its buttons.
 PanelWindow {
     id: win
 
@@ -102,8 +100,7 @@ PanelWindow {
         item: box
     }
 
-    // the pointer over the taskbar, in screen coordinates (Pointer: the demon's
-    // glass over the Start button clears up as it comes near)
+    // the pointer over the taskbar, in screen coordinates (Pointer)
     HoverHandler {
         id: hover
         onPointChanged: if (hovered)

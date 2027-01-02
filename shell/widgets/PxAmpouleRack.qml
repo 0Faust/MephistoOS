@@ -16,7 +16,7 @@ Item {
     property int pixel: Theme.u
     property int rows: 13
     property bool vertical: false
-    property bool barInk: false             // the hell bar: outlines in the bar's icon colour
+    property bool barInk: false             // outlines in the bar's icon colour
     // the bar's keys: the liquid in the accent like the icons' fills beside it, red only low
     // (the palette picked in Settings stays for the panel and the preview)
     property bool plain: false

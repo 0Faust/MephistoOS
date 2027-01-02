@@ -163,5 +163,5 @@ Singleton {
         else
             app.execute();      // no command line to run with the apps' environment
     }
-    readonly property string userName: Quickshell.env("USER") || "angel"
+    readonly property string userName: Quickshell.env("USER") || "user"
 }

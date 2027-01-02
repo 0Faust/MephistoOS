@@ -9,8 +9,7 @@ import qs.services
 // serp skin (after frostpix's pc-kit): the backdrop Serpantinum's liquid glass refracts. A Wayland client
 // can't see what lies behind its surface, so — as Serpantinum's WallpaperBlur does — every
 // layer-shell window keeps its own copy of the WALLPAPER, laid out in SCREEN space: the file the
-// background really draws on this screen's active desk (a scene's day or night still; hell's own
-// pictures in hell, darkened like modules/background/WallpaperView's hell layer), at half the
+// background really draws on this screen's active desk (a scene's day or night still), at half the
 // screen's size, a light frost on it, mipmapped (the shader blurs by mip level). One per window,
 // at the bottom; it draws nothing itself. The SGlass surfaces of the window sample `texture`.
 // The texture is rendered only when the picture, the screen or the frost changes (`live` for a

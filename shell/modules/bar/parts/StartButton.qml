@@ -5,7 +5,7 @@ import qs.services
 import qs.widgets
 
 // The bar's Start button: bespoke hi-bit/gothic/forged looks for Classic, Mephisto, and Relic,
-// plus XP-style capsule and Hell/Zine fallbacks. Syncs geometry to Shell.startButtonRev so
+// plus XP-style capsule and flat fallbacks. Syncs geometry to Shell.startButtonRev so
 // StartOverlay's mask and placement always match the button's true bounds.
 Item {
     id: root
@@ -606,7 +606,7 @@ Item {
         }
     }
 
-    // 4. Fallback classic bevelled button (Hell, Zine, barInk)
+    // 4. Fallback classic bevelled button (Zine)
     PxButton {
         id: btn
         visible: !root.mosaicLook && !root.capsule && !root.mephistoLook && !root.relicLook && !root.cozyStart
@@ -635,7 +635,7 @@ Item {
         onRightClicked: root.handleClick(Qt.RightButton)
     }
 
-    // 5. XP-style pixel capsule (fallback when hell/zine/barInk + capsule)
+    // 5. XP-style pixel capsule (fallback: zine + capsule)
     Item {
         id: cap
         visible: !root.mosaicLook && root.capsule && !root.mephistoLook && !root.relicLook && !root.cozyStart

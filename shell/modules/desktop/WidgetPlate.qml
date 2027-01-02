@@ -10,7 +10,6 @@ import qs.widgets
 //   none   nothing at all: the content stands on the wallpaper with a hard pixel shadow under
 //          it so it reads on any picture; the tab the same as above
 // The whole frame is the handle (under the content: buttons in it still take their clicks).
-// In hell (Theme.realm) the plate is the circle's obsidian with its rim, like PxWindow.
 Item {
     id: root
 

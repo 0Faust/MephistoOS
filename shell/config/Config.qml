@@ -59,7 +59,8 @@ Singleton {
     readonly property bool mephistoSkin: ready && settingsUi.skin === "mephisto"
     readonly property bool serpSkin: ready && settingsUi.skin === "serp"
     readonly property bool mosaicSkin: ready && settingsUi.skin === "mosaic"
-    property alias y2k: adapter.y2k
+    property alias sfx: adapter.sfx
+    property alias boot: adapter.boot
     property alias cursor: adapter.cursor
     property alias updates: adapter.updates
     property alias network: adapter.network
@@ -74,7 +75,6 @@ Singleton {
     property alias quicklook: adapter.quicklook
     property alias island: adapter.island
     property alias halo: adapter.halo
-    property alias game: adapter.game
     property alias gaming: adapter.gaming
     property alias decor: adapter.decor
     property alias windows: adapter.windows
@@ -98,7 +98,7 @@ Singleton {
         const v = d[key];
         return v !== null && typeof v === "object" ? JSON.parse(JSON.stringify(v)) : v;
     }
-    // put settings back to their defaults: ["y2k.helper", "bar.edge", …]
+    // put settings back to their defaults: ["sfx.sounds", "bar.edge", …]
     function resetKeys(paths) {
         let n = 0;
         for (const path of paths || []) {
@@ -131,9 +131,9 @@ Singleton {
 
     // ---- Undo (Settings → "Undo"): every save remembers what the user changed ----
     // Each step is [{path, old, new}]; bookkeeping the shell does by itself
-    // (counters, the angel's state, update checks) is never a step.
-    readonly property var sections: ["appearance", "bar", "wallpaper", "workspaces", "alttab", "lyrics", "setup", "notifications", "osd", "audio", "launcher", "voxtype", "desktop", "lock", "idle", "sidebar", "capture", "plugins", "dotfiles", "system", "developer", "settingsUi", "y2k", "cursor", "updates", "network", "power", "peripherals", "laptop", "gestures", "stream", "lens", "circle", "quickshare", "quicklook", "island", "halo", "decor", "windows", "desktop10Appearance", "desktop10Wall", "game", "gaming", "mac", "recovery", "wellbeing", "vault", "spell", "keycast", "discord", "menus"]
-    readonly property var notUndoable: ["mac.wallpaperAccent", "launcher.usage", "settingsUi.usage", "settingsUi.searchHistory", "settingsUi.expert", "settingsUi.skinChosen", "settingsUi.viewPicked", "settingsUi.win11Once", "updates.lastCheck", "updates.available", "updates.paperSeen", "updates.notifiedFor", "dotfiles.adminWarned", "setup.complete", "setup.gameAsked", "setup.keyboardAsked", "lyrics.sourcesVersion", "desktop.initialized", "plugins.data", "plugins.lastCheck", "plugins.notifiedFor", "plugins.storeRetired", "stream.dndSet", "stream.suppressed", "stream.castHinted", "stream.privacySet", "lock.chestNotified", "y2k.helperGreeted", "y2k.character", "y2k.demonSince", "y2k.pleas", "y2k.lastPlea", "y2k.pranks", "y2k.nextPrank", "y2k.seenTips", "y2k.angelSaved", "y2k.raysSeen", "y2k.returns", "cursor.beforeHell", "cursor.beforeHellSize", "cursor.beforeMac", "mac.wallBefore", "wallpaper.themes", "wallpaper.themeOf", "wallpaper.releaseSeen", "recovery.lastPush", "appearance.customAccentHell", "game.enabled", "audio.monoDevice"]
+    // (counters, update checks) is never a step.
+    readonly property var sections: ["appearance", "bar", "wallpaper", "workspaces", "alttab", "lyrics", "setup", "notifications", "osd", "audio", "launcher", "voxtype", "desktop", "lock", "idle", "sidebar", "capture", "plugins", "dotfiles", "system", "developer", "settingsUi", "sfx", "boot", "cursor", "updates", "network", "power", "peripherals", "laptop", "gestures", "stream", "lens", "circle", "quickshare", "quicklook", "island", "halo", "decor", "windows", "desktop10Appearance", "desktop10Wall", "gaming", "mac", "recovery", "wellbeing", "vault", "spell", "keycast", "discord", "menus"]
+    readonly property var notUndoable: ["mac.wallpaperAccent", "launcher.usage", "settingsUi.usage", "settingsUi.searchHistory", "settingsUi.expert", "settingsUi.skinChosen", "settingsUi.viewPicked", "settingsUi.win11Once", "updates.lastCheck", "updates.available", "updates.paperSeen", "updates.notifiedFor", "dotfiles.adminWarned", "setup.complete", "setup.keyboardAsked", "lyrics.sourcesVersion", "desktop.initialized", "plugins.data", "plugins.lastCheck", "plugins.notifiedFor", "plugins.storeRetired", "stream.dndSet", "stream.suppressed", "stream.privacySet", "cursor.beforeMac", "mac.wallBefore", "wallpaper.themes", "wallpaper.themeOf", "wallpaper.releaseSeen", "recovery.lastPush", "audio.monoDevice"]
     property var undoStack: []
     readonly property bool canUndo: undoStack.length > 0
     readonly property var lastStep: undoStack.length ? undoStack[undoStack.length - 1] : null

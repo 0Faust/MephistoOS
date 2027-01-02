@@ -8,7 +8,7 @@ import qs.services
 import qs.widgets
 import qs.modules.settings.kit
 
-// System sounds: every MephistoOS sound one by one (services/Sounds, Config.y2k.soundTweaks):
+// System sounds: every MephistoOS sound one by one (services/Sounds, Config.sfx.soundTweaks):
 // on/off, its own volume, which sound it plays (its own, another event's, a file of
 // yours), clicks per mouse button with a release tick, typing, quiet hours and quiet
 // over fullscreen games. The newer events start switched off.
@@ -104,7 +104,7 @@ CatPage {
             id: row
             required property string modelData
             readonly property var t: Sounds.tweak(modelData)
-            enabled: Config.y2k.sounds
+            enabled: Config.sfx.sounds
             opacity: enabled ? 1 : 0.5
             label: page.labelOf(modelData)
             hint: page.hintOf(modelData)
@@ -177,19 +177,19 @@ CatPage {
         CatToggle {
             label: I18n.t("Звуки MephistoOS", "MephistoOS sounds")
             hint: I18n.t("молчат в стрим-режиме", "Quiet in stream mode")
-            checked: Config.y2k.sounds
-            onToggled: c => Config.y2k.sounds = c
+            checked: Config.sfx.sounds
+            onToggled: c => Config.sfx.sounds = c
         }
         CatToggle {
             label: I18n.t("Музыка в настройках", "Music in the settings")
             hint: I18n.t("тихий лаунж, пока открыты настройки — как в лифте", "A quiet lounge tune while the settings are open, as in a lift")
-            present: Config.y2k.sounds
-            checked: Config.y2k.settingsMusic
-            onToggled: c => Config.y2k.settingsMusic = c
+            present: Config.sfx.sounds
+            checked: Config.sfx.settingsMusic
+            onToggled: c => Config.sfx.settingsMusic = c
         }
         CatChoice {
             label: I18n.t("Набор", "Sound pack")
-            hint: Config.y2k.soundPack === "pc2k" ? I18n.t("домашний ПК 2002 года: мышь с шариком, дисковод, CD-привод, мыльница, винчестер, писк спикера", "A home PC of 2002: a ball mouse, the floppy drive, the CD tray, a disposable camera, the hard disk, the PC speaker") : I18n.t("новые звуки (клавиши, столы, блокировка) в Overdose берутся из Y2K", "The newer ones (keys, desks, the lock) come from Y2K in Overdose")
+            hint: Config.sfx.soundPack === "pc2k" ? I18n.t("домашний ПК 2002 года: мышь с шариком, дисковод, CD-привод, мыльница, винчестер, писк спикера", "A home PC of 2002: a ball mouse, the floppy drive, the CD tray, a disposable camera, the hard disk, the PC speaker") : I18n.t("новые звуки (клавиши, столы, блокировка) в Overdose берутся из Y2K", "The newer ones (keys, desks, the lock) come from Y2K in Overdose")
             model: [
                 {
                     "label": "Y2K",
@@ -204,9 +204,9 @@ CatPage {
                     "value": "pc2k"
                 }
             ]
-            currentValue: Config.y2k.soundPack
+            currentValue: Config.sfx.soundPack
             onActivated: v => {
-                Config.y2k.soundPack = v;
+                Config.sfx.soundPack = v;
                 Sounds.preview("notify");
             }
         }
@@ -217,24 +217,24 @@ CatPage {
             to: 100
             stepSize: 5
             suffix: " %"
-            value: Math.round(Config.y2k.soundVolume * 100)
+            value: Math.round(Config.sfx.soundVolume * 100)
             live: false
             onReleased: v => {
-                Config.y2k.soundVolume = v / 100;
+                Config.sfx.soundVolume = v / 100;
                 Sounds.preview("notify");
             }
         }
         CatToggle {
             label: I18n.t("Милые мелочи", "Cute little sounds")
             hint: I18n.t("переключатели, окна MephistoOS, скриншоты, громкость, закрытие окон — разом", "Switches, MephistoOS windows, screenshots, volume, closing windows — all at once")
-            checked: Config.y2k.cuteSounds
-            onToggled: c => Config.y2k.cuteSounds = c
+            checked: Config.sfx.cuteSounds
+            onToggled: c => Config.sfx.cuteSounds = c
         }
         CatToggle {
             label: I18n.t("Тихо в играх", "Quiet in games")
             hint: I18n.t("пока игра или фильм на весь экран, звучат только громкость и скриншот", "While a game or a film fills the screen, only the volume and screenshot sounds play")
-            checked: Config.y2k.quietFullscreen
-            onToggled: c => Config.y2k.quietFullscreen = c
+            checked: Config.sfx.quietFullscreen
+            onToggled: c => Config.sfx.quietFullscreen = c
         }
         CatCustom {
             label: I18n.t("Тихие часы", "Quiet hours")
@@ -244,36 +244,36 @@ CatPage {
                     spacing: Theme.u * 3
                     PxToggle {
                         anchors.verticalCenter: parent.verticalCenter
-                        checked: Config.y2k.quietHours
-                        onToggled: c => Config.y2k.quietHours = c
+                        checked: Config.sfx.quietHours
+                        onToggled: c => Config.sfx.quietHours = c
                     }
                     PxText {
                         anchors.verticalCenter: parent.verticalCenter
                         text: I18n.t("с", "from")
-                        dim: !Config.y2k.quietHours
+                        dim: !Config.sfx.quietHours
                     }
                     PxSpin {
                         anchors.verticalCenter: parent.verticalCenter
-                        enabled: Config.y2k.quietHours
+                        enabled: Config.sfx.quietHours
                         from: 0
                         to: 23
                         suffix: ":00"
-                        value: Config.y2k.quietFrom
-                        onMoved: v => Config.y2k.quietFrom = v
+                        value: Config.sfx.quietFrom
+                        onMoved: v => Config.sfx.quietFrom = v
                     }
                     PxText {
                         anchors.verticalCenter: parent.verticalCenter
                         text: I18n.t("до", "to")
-                        dim: !Config.y2k.quietHours
+                        dim: !Config.sfx.quietHours
                     }
                     PxSpin {
                         anchors.verticalCenter: parent.verticalCenter
-                        enabled: Config.y2k.quietHours
+                        enabled: Config.sfx.quietHours
                         from: 0
                         to: 23
                         suffix: ":00"
-                        value: Config.y2k.quietTo
-                        onMoved: v => Config.y2k.quietTo = v
+                        value: Config.sfx.quietTo
+                        onMoved: v => Config.sfx.quietTo = v
                     }
                 }
             }
@@ -297,7 +297,7 @@ CatPage {
             fade: enabled ? 1 : 0.5
             label: I18n.t("Какие кнопки щёлкают", "Which buttons tick")
             hint: I18n.t("Каким кнопкам мыши звук щелчка.", "Which mouse buttons make the click sound.")
-            enabled: Config.y2k.sounds
+            enabled: Config.sfx.sounds
             CatBox {
                 Flow {
                     width: parent.width
@@ -307,10 +307,10 @@ CatPage {
                         PxCheck {
                             required property var modelData
                             text: modelData[1]
-                            checked: (Config.y2k.clickButtons || ["left", "right"]).includes(modelData[0])
+                            checked: (Config.sfx.clickButtons || ["left", "right"]).includes(modelData[0])
                             onToggled: c => {
-                                const l = (Config.y2k.clickButtons || ["left", "right"]).filter(b => b !== modelData[0]);
-                                Config.y2k.clickButtons = c ? l.concat([modelData[0]]) : l;
+                                const l = (Config.sfx.clickButtons || ["left", "right"]).filter(b => b !== modelData[0]);
+                                Config.sfx.clickButtons = c ? l.concat([modelData[0]]) : l;
                             }
                         }
                     }
@@ -321,9 +321,9 @@ CatPage {
             fade: enabled ? 1 : 0.5
             label: I18n.t("Щелчок при отпускании", "A tick on release")
             hint: I18n.t("второй, тише — как у настоящей мышки", "A second, quieter one — like a real mouse")
-            checked: Config.y2k.clickRelease
-            onToggled: c => Config.y2k.clickRelease = c
-            enabled: Config.y2k.sounds
+            checked: Config.sfx.clickRelease
+            onToggled: c => Config.sfx.clickRelease = c
+            enabled: Config.sfx.sounds
         }
         CatCustom {
             wide: true
@@ -340,7 +340,7 @@ CatPage {
             hint: I18n.t("три чуть разных звука вперемешку — не пулемёт", "Three slightly different ticks in turn — not a machine gun")
             checked: Sounds.tweak("key").vary !== false
             onToggled: c => Sounds.setTweak("key", "vary", c ? null : false)
-            enabled: Config.y2k.sounds && Sounds.isOn("key")
+            enabled: Config.sfx.sounds && Sounds.isOn("key")
         }
     }
     CatGroup {

@@ -21,9 +21,9 @@ Text {
     // a pixel wider. NativeRendering only (QtRendering ignores it)
     readonly property real dpr: Window.window ? Window.window.devicePixelRatio : 1
     readonly property bool fractional: Math.abs(dpr - Math.round(dpr)) > 0.01
-    antialiasing: !(fractional && !script)
+    antialiasing: !fractional
     readonly property bool zoomed: Theme.zoomedFor(parent)
-    renderType: script || zoomed ? Text.QtRendering : Text.NativeRendering
+    renderType: zoomed ? Text.QtRendering : Text.NativeRendering
     verticalAlignment: Text.AlignVCenter
     // AutoText would render HTML found in window titles, track names or the
     // clipboard (<img src=…> even fetches remote images). Opt in per use.

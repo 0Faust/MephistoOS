@@ -9,7 +9,6 @@ import qs.config
 //   "classic"  the original MephistoOS (Win98 / NEEDY GIRL OVERDOSE): square bevelled boxes,
 //              the pixel fonts, sizes on the art-pixel grid (Theme.u), window titles "name.exe"
 //   "relic"    the Relic palette: crimson, gilding and parchment over the classic pixel layout
-// and hell over either while the demon rules ("hell": Theme.hell, the circle's palette).
 // Bind to these, never copy their values: the look, light/dark, the accent, the font scale and
 // Reduce transparency change while the shell runs.
 //
@@ -39,7 +38,7 @@ Singleton {
     readonly property bool reduceTransparency: !Config.appearance.blur
     readonly property bool glass: false
 
-    // ---- colours (premade for the look in use; hell's own while the demon rules) ----
+    // ---- colours (premade for the look in use) ----
     readonly property color accent: Theme.accent
     readonly property color accentText: Theme.selectText
     readonly property color text: Theme.text

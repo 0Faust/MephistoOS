@@ -16,7 +16,7 @@ from pathlib import Path
 
 SECRET = re.compile(r"(sk-[A-Za-z0-9_-]{16,}|ghp_[A-Za-z0-9]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}|\bBearer\s+[A-Za-z0-9._-]{16,})")
 KEEP_SETTINGS = ("settingsUi", "serpSkin", "appearance", "wallpaper", "bar", "workspaces",
-                 "desktop", "island", "y2k", "game", "plugins", "lock", "idle",
+                 "desktop", "island", "sfx", "boot", "y2k", "plugins", "lock", "idle",
                  "alttab", "sidebar", "network", "audio", "power", "peripherals",
                  "laptop", "gestures", "stream", "lens", "circle", "quickshare",
                  "quicklook", "halo", "decor", "windows", "menus", "keycast",

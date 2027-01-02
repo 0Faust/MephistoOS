@@ -14,7 +14,6 @@ import qs.modules.desktop.mosaic
 //   L  the disks, then the folders (Home, Downloads, Documents…) — a click opens one
 // `df` once a minute while the desk is in sight. A btrfs volume mounted many times (/, /home,
 // /var/log…) is one disk; the boot partition and the system's own mounts are left out.
-// In hell (Theme.realm) the meters are dried blood, a nearly full one ends in the accent.
 Item {
     id: root
 
@@ -221,7 +220,7 @@ Item {
                                 width: parent ? (parent.width - 15 * parent.spacing) / 16 : 0
                                 height: parent ? parent.height : 0
                                 opacity: 1
-                                // nearly full: warns in danger above 85% (hell: the one accent)
+                                // nearly full: warns in danger above 85%
                                 color: index >= lit ? (Theme.relic ? (Theme.relicDark ? "#261016" : Qt.alpha(Theme.lo, 0.55)) : Theme.mix(Theme.sunken, Theme.face, 0.16)) : Theme.relic ? Theme.mix(Theme.relicCrimson, Theme.relicGold, index / 15) : d.v > 0.85 ? Theme.danger : Theme.mix(Theme.accent4, Theme.accent, index / 15)
                                 Rectangle {
                                     visible: index < parent.lit

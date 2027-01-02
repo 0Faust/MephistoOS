@@ -11,10 +11,9 @@ JsonAdapter {
         property string customAccent: "#b3262e"
         property string customAccent2: ""   // optional second-cluster accent from OKLCH wallpaper extraction
         property string wallTones: ""       // the wallpaper's ground and three bright colours, for Serpantinum (Glass.js: wall)
-        property string motion: "full"      // how much moves: full | calm (no flashes, shaking, sudden loud sounds) | off (no animations: the shell, niri, hell) — config/Motion
+        property string motion: "full"      // how much moves: full | calm (no flashes, shaking, sudden loud sounds) | off (no animations: the shell, the windows) — config/Motion
         property string iconStyle: "mephisto" // the shell's icons: mephisto (our own; old "angelos" is read as it) | pixelarticons | hackernoon — widgets/IconSets.js (D3)
         property string folders: "theme"     // Pixora's folders (scripts/folder-tint.py): pixora (as drawn) | theme (the accent) | pink | lavender | mint | sky | gold
-        property string customAccentHell: ""  // unused since 2026-10-08: hell wears its circle's accent, not its wallpaper's
         property string language: "ru"
         property string mode: "dark"        // light | dark | auto
         property string dayLook: "dusk"     // the interface by day (Theme.dayLooks): dusk | sage | lavender | olive | amber | glass | scheme
@@ -75,7 +74,7 @@ JsonAdapter {
         property string logoStyle: "classic" // wordmark: classic (Mephisto + OS) | windose (sticker letters) | chrome (Y2K)
         property string logoEmblem: "sigil" // emblem: sigil (the horned Mephisto mark) | pill | star | cd | kitty
         property bool logoFastfetch: true   // fastfetch draws the chosen emblem (~/.config/fastfetch/logo.txt)
-        // fastfetch's style (scripts/fastfetch_style.py, FastfetchLogo.styles): compact | angel |
+        // fastfetch's style (scripts/fastfetch_style.py, FastfetchLogo.styles): compact |
         // helper | receipt | stream | window | mini, or "own"
         // (the config is left to the user; then only logoFastfetch draws into logo.txt)
         property string fastfetchStyle: "compact"
@@ -116,8 +115,8 @@ JsonAdapter {
         property string transition: "mosaic-dither" // mosaic-dither | mosaic | dither | none (only when the picture changes)
         property var behindApps: [{"id": "spotify", "depth": ""}] // angel-niri: apps whose floating windows stand behind a layered scene's nearer things — [{id: app-id, depth: "" | "deep" | "behind:<layer id>"}] (services/SceneBehind)
         property int duration: 750
-        // the verdict transition's word: "auto" (DESCEND into hell, ASCEND out of it, else
-        // DESCEND), "off" (a halo instead), or any text of one's own
+        // the verdict transition's word: "auto" (DESCEND),
+        // "off" (a halo instead), or any text of one's own
         property string verdictTitle: "auto"
         property int maxBlock: 48
         // every theme keeps its own wallpapers (services/GoldenGate: swapWalls): "pixel" (the pixel
@@ -282,13 +281,11 @@ JsonAdapter {
 
     property JsonObject setup: JsonObject {
         property bool complete: false       // the first-run wizard done or set up later (it holds the desktop until then)
-        property bool gameAsked: false      // the installer already asked "with the game?" (MEPHISTO_GAME): the wizard shows that answer
         property bool keyboardAsked: false  // …and the keyboard layouts (KB_LAYOUTS)
         property string from: ""            // the wizard's "where do you come from": windows | mac | linux | new | ""
         property string persona: ""         // the wizard's "who are you": streamer | worker | regular | creative | ""
         property var apps: []               // the apps ticked in the wizard (data/apps-catalog.json ids), browsers included
         property string browser: ""         // the wizard's «Which browser?»: a catalog id or desktop:<file.desktop>; "" = not picked (the default one stays)
-        property int introSeen: 0           // the first run's intro last seen (SetupIntro.version): a newer one plays once after the update
         property string telemetry: ""       // send telemetry to the author (services/Telemetry): "" not asked yet | yes | no — asked by the wizard or TelemetryPrompt
     }
 
@@ -315,6 +312,8 @@ JsonAdapter {
     }
 
     property JsonObject desktop: JsonObject {
+        property bool sparkles: true        // sparkle trail over the bare desktop
+        property var sparkleScreens: []     // empty = every screen
         property var widgets: []            // [{uid, type, screen, x, y, size, frame, scale, settings}]; x/y < 0 = from the right/bottom; size s | m | l; frame "" (= widgetFrame) | window | plate | none
         property bool initialized: false
         property string widgetFrame: "window" // the pixel widgets' frame: window (a little .exe window) | plate (a plain plate, its name on hover) | none (straight on the wallpaper)
@@ -326,7 +325,7 @@ JsonAdapter {
         property string sysmonGpus: "auto" // auto: show the second GPU when detected | on | off
         property string widgetStyle: "auto" // desktop widgets: auto (macOS cards with the Golden Gate skin, pixel windows otherwise) | pixel | mac (DesktopWidgets.macStyle)
         // the right-click menu on the wallpaper (services/DeskMenu, Settings → Right-click menu)
-        property string menuStyle: "list"   // list (the usual) | wings | harp (heaven's own; in hell the circle's own takes their place) | pentagram
+        property string menuStyle: "list"   // list (the usual) | wings | harp | pentagram
         property var menuQuick: ["clipboard", "screenshot", "terminal", "nextWallpaper"] // the top row of signed icons (up to 6)
         property var menuItems: ["addWidget", "note", "wallpaperPick", "displaySettings", "personalize"] // the list under it, in order (up to 8); "sep" = a line
         property var menuCustom: []         // own entries [{id: "custom:<n>", label, icon, kind: app|command|path|url, target}]
@@ -334,7 +333,6 @@ JsonAdapter {
         property bool menuIcons: true       // icons in the list
         property bool menuLabels: true      // names under the ring's icons
         property bool menuAnim: true        // the ring flies out, the list pops
-        property bool menuToys: true        // hell's menu looks play: the wheel spins, the fork pokes… (circles/CircleToy)
     }
 
     property JsonObject voxtype: JsonObject {
@@ -409,11 +407,9 @@ JsonAdapter {
         property bool replay: true          // the stream shows a random video, blurred beyond reading…
         property int replayDelay: 30        // …after this many seconds locked
         property string replayDir: ""       // "" = ~/Videos
-        property bool streamCam: true       // NGO: the angel in a webcam window (sleeps, peeks, cries, cheers)
         property bool streamMeters: true    // NGO: followers / stress / affection / darkness, from the real machine
         property bool streamAlerts: true    // NGO: polls in the chat, donations, raids, followers, milestones
         property bool highlights: true      // NGO: mistakes become clips, the unlock shows the stream's highlights
-        property bool heavenAngel: true     // heaven: the angel by the gate
         property bool notices: true         // heaven: the notice board (updates, notifications, music…)
         property bool sddmWalls: true       // the login screen (SDDM theme) follows the desktop's wallpapers
     }
@@ -431,7 +427,6 @@ JsonAdapter {
         property bool aodMusic: true
         property bool aodNotifications: true
         property bool aodDevices: true
-        property bool aodAngel: true
         // services/Awake: no idle screen, lock, screens off or sleep while…
         property bool awakeStream: true     // …stream mode is on
         property bool awakeFullscreen: true // …a window fills a whole screen (video, game)
@@ -457,7 +452,7 @@ JsonAdapter {
         property bool shotCopy: true        // copied to the clipboard as well
         property bool shotOpen: false       // opened in the image viewer after
         property bool shotPreview: true     // the overlay's saved shot waits in the screen's corner: a click edits it (services/ShotEdit)
-        property string shotPreviewAt: "auto" // where: "auto" (a place the angel and the widgets leave free) or a Place.js name
+        property string shotPreviewAt: "auto" // where: "auto" (a place the widgets leave free) or a Place.js name
         property bool classic: false        // the screenshot key opens the old region selector, not the overlay
         property string recordDir: ""       // "" = ~/Videos
         property int recordFps: 60
@@ -520,7 +515,7 @@ JsonAdapter {
         property bool strataDefaults: false // MephistoOS items in Strata's menu + its theme applied once (services/StrataSetup)
         property string qsWarned: ""        // the outdated Quickshell version already warned about (services/QsVersion)
         property bool rebarWarned: false    // Resizable BAR off, already told; back to false once it is on (services/Care)
-        property string primaryScreen: ""   // the main screen (widgets, the angel, the lock…); "" = the widest
+        property string primaryScreen: ""   // the main screen (widgets, the lock…); "" = the widest
         property bool primaryAsked: false   // asked once (MainScreenPrompt) where the main screen is, or it was picked already
         property var screenTune: ({})       // Monitor → Brightness and colour: {output: {brightness 0.3–1 (gamma), saturation −1…1 (NVIDIA vibrance)}} (services/ScreenTune)
         property bool focusBoost: true      // the focused window's processes a few nice steps up, back when focus leaves (mephisto-game-mode.py --focus-watch)
@@ -537,11 +532,6 @@ JsonAdapter {
         property bool shake: true           // shake the mouse to find the pointer: it grows for a moment (macOS)
         property string shakeSensitivity: "normal" // low | normal | high — how hard a shake has to be
         property real shakeScale: 4         // how big it grows, × the cursor size
-        property string hell: "circle"      // the demon's cursor while she rules: circle (the circle's own, scripts/cursors.py) | a hell theme | "" = she leaves it alone
-        property string hellPick: "angelOS-Hell" // the hell theme last picked by hand (Settings → Cursor → Hell → One theme)
-        property bool hellByCircle: false   // the old default "angelOS-Hell" became "circle" once (services/Cursors)
-        property string beforeHell: ""      // never picked one: the cursor she replaced, put back by the angel
-        property int beforeHellSize: 0
         property string beforeMac: ""       // the cursor the Golden Gate skin's arrow replaced (services/Cursors)
         property bool motion: true          // the living pointer (angel-niri cursor_fx), any theme
         property real motionSize: 2         // × the cursor size, whole numbers (pixels stay even)
@@ -585,7 +575,6 @@ JsonAdapter {
         property int criticalAt: 5
         property string criticalAction: "suspend" // at criticalAt, after a minute's warning: suspend | hibernate | poweroff | nothing
         property bool plugSound: true       // the charger in / out: the USB in / out sounds (Golden Gate: its own "power")
-        property bool angel: true           // the angel (the demon) notices the battery: tired, sleepy, glad of the charger
         property string eco: "auto"         // the eco mode (Motion "off" + no blur + niri's animations off, no cava spectrum, Settings not kept built): auto | on | off
         property int ecoAt: 30              // auto: on battery at or below this; 100 = whenever on battery
         property bool ecoWithSaver: true    // auto: also while the power profile is "power-saver"
@@ -615,7 +604,7 @@ JsonAdapter {
         property int max: 4                 // at most this many on the bar, the rest in the panel
         property string size: "normal"      // the ampoule's width: slim | normal | wide
         property bool rack: true            // the shelf they stand on
-        property string palette: "realm"    // the liquid: realm (the theme's accents; blood and fire in hell) | traffic | ice | mono | custom
+        property string palette: "realm"    // the liquid: realm (the theme's accents) | traffic | ice | mono | custom
         property var colors: ["#e5484d", "#f5c542", "#3fb68b"] // custom: empty, half, full
         property string paint: "height"     // height: the colours run up the glass and the charge cuts them | level: all of it in the level's colour
         property bool steps: true           // pixel steps, a colour an art-pixel row; false = blended
@@ -625,7 +614,6 @@ JsonAdapter {
         property int lowAt: 20
         property int veryLowAt: 10
         property bool fullAlert: false      // …and when one is charged
-        property bool angel: true           // the angel (the demon) notices a device running low
         property bool upower: true          // source: UPower (Bluetooth, Logitech, gamepads)
         property bool vendor: true          // source: the makers' own HID reports (scripts/peripherals.py: LAMZU)
         property bool headset: true         // source: headsetcontrol, where installed (USB headsets)
@@ -658,69 +646,27 @@ JsonAdapter {
         property string sensitivity: "normal" // low | normal | high
     }
 
-    property JsonObject y2k: JsonObject {
-        property bool helper: true          // the pixel angel in a screen corner
-        property string helperScreen: ""   // "" = the main screen (Shell.primaryScreen), "focus" = where the focus is
-        property string helperTips: "rare" // off | rare | often
-        property bool nod: true             // the angel nods to the music's beat (services/Bass)
-        property bool lookAt: true          // her eyes follow the pointer (angel-niri: Niri.pointer)
-        property bool helperGreeted: false
-        property bool sparkles: true        // sparkle trail over the bare desktop
-        property var sparkleScreens: []     // empty = every screen
+    // MephistoOS's own sounds (services/Sounds; Settings → System sounds)
+    property JsonObject sfx: JsonObject {
         property bool sounds: true
-        property bool settingsMusic: true   // the P5 settings window's lounge loop (data/sounds/settings)
         property real soundVolume: 0.55
-        property real helperVolume: 0.6     // the angel's / demon's voice, pips and effects, on top of soundVolume
-        property var soundOff: ["click"]    // events kept quiet: startup notify error click shutdown angel
+        property string soundPack: "y2k"    // y2k (made by scripts/y2k-sounds.py) | overdose (NEEDY GIRL OVERDOSE sounds, downloaded on first use) | pc2k («Нулевые», data/sounds/pc2k)
+        property var soundOff: ["click"]    // events kept quiet: startup notify error click shutdown
         property var soundTweaks: ({})      // System sounds: {event: {on, vol (0–1.5), sound ("" | other event | "file:/path"), vary}}
-        property bool circleDuck: true      // programs slide to 0 while hell's circles change, then back to their faders (services/AppDuck)
+        property bool cuteSounds: true      // overdose pack: little sounds on cute actions (Start, toggles, screenshots…)
+        property bool settingsMusic: true   // the P5 settings window's lounge loop (data/sounds/settings)
         property var clickButtons: ["left", "right"] // which mouse buttons make the click sound (left right middle)
         property bool clickRelease: false   // a softer tick when the button comes up
         property bool quietFullscreen: true // over a fullscreen window (games, films) only the volume and screenshot sounds
         property bool quietHours: false     // no sounds from quietFrom to quietTo (hours)
         property int quietFrom: 23
         property int quietTo: 8
-        property bool boot: true            // CD-ROM style loading screen once per login
-        property var bootScreens: []        // empty = every screen
-        property string soundPack: "y2k"    // y2k (synthesised here) | overdose (NEEDY GIRL OVERDOSE sounds, downloaded on first use) | pc2k («Нулевые», data/sounds/pc2k)
-        property bool cuteSounds: true      // overdose pack: little sounds on cute actions (Start, toggles, screenshots…)
-        // angel ↔ demon (services/Angel): who lives in the corner
-        property string character: "angel"  // angel | demon
-        property double demonSince: 0       // ms; the demon arrived
-        property var pleas: []              // ms of the lucky "come back, angel" pleas; 3 within 2 h bring her back
-        property double lastPlea: 0         // pleas count once per 10 minutes
-        property double wheelAt: 0          // the Wheel of Hell's last spin (one per 20 minutes)
-        property double cursedUntil: 0      // the wheel's cursed cursor: another hell cursor until then
-        property string cursedWas: ""       // the hell cursor it replaced
-        property var pranks: []             // the demon's pranks this round [{id, key, old, new, at, undone}]; each shows off a feature
-        property var seenTips: []           // settings pages whose first-visit tip the angel already told
-        property double nextPrank: 0        // ms; not before
-        property string cracks: "full"      // the demon's broken screen corner: full | weak | off
-        property string breakage: "circle"  // what her fist breaks there: circle (the circle's own set, story/circles.json) | random | one kind (HellLook.breakageKinds)
-        property bool breakageByCircle: false // the old default "glass" became "circle" once (services/Cracks)
-        property bool heavenFx: true        // sun rays and a choir when the angel comes back
-        property bool raysSeen: false       // the rays played when she first appeared; not again on every start
-        property string textShake: "light"  // the helper's letters twitch now and then: off | light | strong
-        property string hellStyle: "pack"   // the demon's wallpaper: pack (pixel paintings, Hell pack) | drawn
-        property bool shake: true           // the angel ↔ demon swap shakes the screen (the demon brings 8-bit rocks)
-        property bool hellWallpaper: true   // (no longer read: the demon always brings hell's wallpaper, the angel gives yours back)
-        property int returns: 0             // times the angel came back from hell; 3 open the portal (Angel.portalOpen)
-        property string hellPicture: ""     // "" = generated pixel hell (scripts/hell-wallpaper.py)
-        property var angelSaved: null       // wallpaper + theme mode kept while the demon rules
-        property bool jokes: true           // she jokes now and then, not only tips
-        property string hellMenu: "circle" // the right-click menu while the demon rules: circle (the circle's own, story/circles.json → dress) | pentagram | a circle's look (HellLook.dressMenuIds) | radial | y2k | tiles | "" (the usual one; heaven's own looks are never hell's — the circle's own takes their place)
-        property string hellSettings: "circle" // Settings while the demon rules: circle (the circle's own) | grimoire (a book) | a circle's look (HellLook.dressSettingsIds) | "" (the usual window)
-        property bool hellDressByCircle: false // the old defaults pentagram / grimoire became "circle" once (services/DeskMenu)
-        property string hellStart: "skin"   // Start while the demon rules: skin (your look, hell version + a hell Start button) | hell (StartHell) | "" (untouched)
-        property bool hellWidgets: true     // desktop widgets burn over to their hell look while the demon rules
-        property string hellAltTab: "hell"  // Alt+Tab while the demon rules: hell (AltTabHell, hell's own) | skin (your style re-inked in the circle's colours) | "" (untouched)
-        property bool hellTerminal: true    // kitty / foot / Alacritty in the circle's colours while the demon rules (+ kitty: a scorched background; fish: her line and the circle's command colours)
-        property bool hellApps: true        // GTK and Qt apps in hell's colours while the demon rules (gtk-live.py, qt-theme.py)
-        property bool hellBar: true         // the bar while the demon rules: each style's hell version (HellBarFrame: the circle's stone at the edges, calm plates under the content; the dock stays as it is)
-        property bool hellLyrics: true      // the bar's lyrics while the demon rules: hell's blackletter in the circle's colour, no typewriter, no animation
-        property string angelLook: "glitch" // glitch (cracked halo, pictures) | chibi (the first pictures) | mini (the first 20×21); kept as picked while the story shows her otherwise (Angel.angelLook)
-        property string demonLook: "glitch" // the same for the demon (glitch: the sleepless neon one)
-        property real helperScale: 1.0      // 0.75–2.00: Ctrl + mouse wheel, 5 % a notch; rendered size capped to screen (Y2K → Helper → Size)
+    }
+
+    // the loading screen, once per login (modules/y2k/BootScreen)
+    property JsonObject boot: JsonObject {
+        property bool screen: true          // CD-ROM style loading screen once per login
+        property var screens: []            // empty = every screen
     }
 
     // Recovery (services/Recovery, scripts/recovery.py): progress and settings on your GitHub
@@ -730,13 +676,13 @@ JsonAdapter {
     }
 
     // Wellbeing (services/Wellbeing; Settings → Wellbeing), like GNOME's: how long you sit at the
-    // computer (~/.local/state/mephistoos/screen-time.json), a daily limit, and breaks the angel
-    // (the demon) reminds you of — the eyes, a stretch, water
+    // computer (~/.local/state/mephistoos/screen-time.json), a daily limit, and breaks it
+    // reminds you of — the eyes, a stretch, water
     property JsonObject wellbeing: JsonObject {
         property bool track: true           // count the screen time (input within the last 2 minutes, unlocked)
         property bool apps: true            // …and per app (the focused window's app id)
         property int dailyLimit: 0          // minutes a day; 0 = no limit
-        property bool limitWarn: true       // at the limit: the angel says so (and again after "15 more minutes")
+        property bool limitWarn: true       // at the limit: says so (and again after "15 more minutes")
         property bool breaks: true          // the reminders at all
         property string via: "notify"       // notify (legacy "angel" is hidden and shown as a notification)
         property bool eyes: true            // look into the distance (20-20-20)
@@ -749,15 +695,8 @@ JsonAdapter {
         property int waterGoal: 8           // glasses a day
         property bool quietFullscreen: true // a game or a video fills the screen: the reminder waits
         property bool quietStream: true     // the stream mode: the reminder waits
-        property bool quietDnd: false       // do not disturb: the reminder waits (off: she is not a notification)
+        property bool quietDnd: false       // do not disturb: the reminder waits (off: it comes anyway)
         property int keepDays: 60           // history kept
-    }
-
-    // the game: MephistoOS is a story played over the real desktop (services/Story, story/).
-    // The player's save is its own file (~/.config/mephistoos/save.json), not here.
-    property JsonObject game: JsonObject {
-        property bool enabled: false        // false: plain dotfiles — no angel, demon, novel or hell (installer MEPHISTO_GAME=0, the setup wizard, `angelos game off`)
-        property bool calm: false           // older settings: became appearance.motion "calm" (config/Motion migrates it once)
     }
 
     // games: handled by scripts/mephisto-game-mode.py and scripts/mouse-coalesce.py
@@ -799,7 +738,7 @@ JsonAdapter {
         property bool showTimers: true
         property bool showRec: true
         // at rest, the closed pill instead of the bare arc (Settings → Halo → «At rest»): a side
-        // each — clock | weather | screen (time today) | none — and the arc or the angel between
+        // each — clock | weather | screen (time today) | none — and the arc or the cat between
         // them; both sides none and the arc = the thin arc alone, as it was
         property string idleLeft: "clock"
         property string idleRight: "weather"
@@ -871,13 +810,11 @@ JsonAdapter {
         property bool manual: false         // stream mode by hand (button, `angelos stream on`)
         property int port: 4455             // obs-websocket port (OBS → Tools → WebSocket Server Settings)
         property var screens: []            // the streamed screens; empty = every screen
-        property bool hideAngel: true       // the angel leaves the streamed screens (or hides)
         property bool mute: true            // MephistoOS sounds stay quiet
         property bool dnd: true             // Do not disturb while live
-        property bool effects: true         // no sparkles, loading screen or angel/demon effects on the streamed screens
+        property bool effects: true         // no sparkles, loading screen or effects on the streamed screens
         property bool dndSet: false         // stream mode switched DND on (switched off again when the stream ends)
         property bool suppressed: false     // switched off by hand during this stream (kept through a shell restart)
-        property bool castHinted: false     // the angel told once that OBS can take her onto the stream (StreamMode.hintCast)
         // the chat on screen (services/StreamChat): a chat reader's session log, read only
         property string chatLog: ""         // the folder of its *.jsonl logs ("" = off)
         property bool chatHalo: true        // each message a moment on the Halo, the cat there cheering
@@ -888,26 +825,11 @@ JsonAdapter {
         property bool privacyPlates: true   // a «Privacy ON» plate over each hidden window, for the viewers alone (modules/y2k/PrivacyCast: OBS's window capture)
         property bool privacySet: false     // …and it was the stream that switched it on (off again when the stream ends)
         // what the viewers see over a hidden window, drawn by angel-niri (services/Privacy:
-        // set-privacy-look): plate | mosaic | cat | angel | image | black; the picture for image;
+        // set-privacy-look): plate | mosaic | cat | image | black; the picture for image;
         // apps with their own {appId: {look, image}}
         property string privacyLook: "plate"
         property string privacyImage: ""
         property var privacyApps: ({})
-        // the angel on stream (services/StreamAngel, modules/y2k/AngelHelper): she sits on the
-        // streamed screen's taskbar (its bottom edge when the bar is elsewhere) and talks with the mic
-        property bool streamer: false
-        // turned off from her own menu ("Перестать быть стримером"): her menu offers it back
-        property bool streamerDropped: false
-        property string streamerMic: "auto" // auto | obs:<OBS input> | pw:<PipeWire source> (scripts/stream-mic.py)
-        property int streamerThreshold: 30  // % of the voice meter (-55…-12 dBFS) where her mouth opens
-        property int streamerSize: 30       // % of the screen's height above the bar (10–50; Ctrl + wheel on her)
-        property string streamerSide: "right" // right | left — the bottom corner she sits in
-        property string streamerScreen: ""  // "" = the first streamed screen (else the main one)
-        // where you see her (Mod+Alt+A switches): screen — on your screen too | obs — only in
-        // her own window for OBS (modules/y2k/StreamerCast: "Window capture (PipeWire)" →
-        // "MephistoOS · ангел для OBS"), which draws her all the time OBS runs either way
-        property string streamerView: "screen"
-        property bool streamerKeys: true    // the niri key Mod+Alt+A (cfg/angelos-windows.kdl)
     }
 
     property JsonObject settingsUi: JsonObject {
@@ -925,7 +847,6 @@ JsonAdapter {
         // while P5 is being redone) | p5 (the P5 window over the desk); asked once (SettingsLookPrompt)
         property string look: "win11"
         property bool lookAsked: false
-        property bool dollRest: true        // P5: the character stands as a flat silhouette at rest (off: always in her colours)
         property bool skinChosen: true      // the look was picked (the wizard, or the banner on the settings home)
         property var usage: ({})            // page id -> visits; "Everyday" on the home page follows it
         property var searchHistory: []      // what was searched and opened, newest first: [{q, title, page, icon}] (SettingsView: a click into the empty search shows it)

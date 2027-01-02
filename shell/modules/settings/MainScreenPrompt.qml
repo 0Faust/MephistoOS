@@ -9,7 +9,7 @@ import qs.widgets
 
 // Two screens or more and nobody ever said which one is the main one: asked once, the first
 // time this version runs (an update brings it). The login (SDDM) and the lock put the
-// password field and the pointer there, the widgets and the angel live there. Somebody who
+// password field and the pointer there, the widgets live there. Somebody who
 // picked one already (Settings → Monitor, the wizard, the installer) is not asked: the
 // login screen just learns it (sddm-theme.py primary).
 PanelWindow {

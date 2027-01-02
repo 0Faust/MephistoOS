@@ -165,7 +165,7 @@ def recolour(base, s):
 
 
 def tile(s):
-    """The chat background: a 48 px tile, faint pixel hearts (or embers and a pentagram)."""
+    """The chat background: a 48 px tile, faint pixel hearts."""
     from PIL import Image, ImageDraw
     size = 48
     bg = s["bg"]

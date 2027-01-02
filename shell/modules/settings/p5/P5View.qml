@@ -29,7 +29,7 @@ FocusScope {
     property bool overDesk: false
     // coming in and going out, as P3 Reload's pause: the frozen screen softens and breaks into
     // pixels, the backdrop shows, the sections slide in from the left one by one, the title drops,
-    // the card comes from the right, she from below, the hints last; `leaving` plays it back, then
+    // the card comes from the right, the hints last; `leaving` plays it back, then
     // `goneOut`. Every piece moves in steps of its own part of `enterT` (stage)
     property bool leaving: false
     signal goneOut
@@ -49,9 +49,6 @@ FocusScope {
     onShownNowChanged: {
         if (!shownNow)
             peeking = false;
-        // opened again: a hello
-        if (shownNow && shownCat && !leaving)
-            remark(shownCat, true);
         if (!shownNow || leaving)
             return;
         leaveRun.stop();
@@ -76,10 +73,10 @@ FocusScope {
     // it is open (data/sounds/settings, made by assets/settings-p5/audio/make.py), the menu's
     // little sounds. All through the shell's one sound stream (Sounds: never a stream of its own)
     readonly property string sndDir: Quickshell.shellDir + "/data/sounds/settings/"
-    readonly property bool sndOn: Config.y2k.sounds && !StreamMode.quiet && !Sounds.quietNow()
+    readonly property bool sndOn: Config.sfx.sounds && !StreamMode.quiet && !Sounds.quietNow()
     function snd(name, vol) {
         if (sndOn)
-            Sounds.playFile(sndDir + name + ".ogg", vol * Config.y2k.soundVolume);
+            Sounds.playFile(sndDir + name + ".ogg", vol * Config.sfx.soundVolume);
     }
     // its own sounds, not the desk's click under them
     Binding {
@@ -87,11 +84,11 @@ FocusScope {
         property: "clickHush"
         value: root.shownNow && !root.leaving && root.sndOn
     }
-    readonly property bool musicWanted: overDesk && shownNow && !leaving && sndOn && Config.y2k.settingsMusic
+    readonly property bool musicWanted: overDesk && shownNow && !leaving && sndOn && Config.sfx.settingsMusic
     property bool musicPlaying: false
     onMusicWantedChanged: {
         musicPlaying = musicWanted;
-        Sounds.loop(musicWanted ? sndDir + "lift.ogg" : "", musicWanted ? 0.32 * Config.y2k.soundVolume : 0);
+        Sounds.loop(musicWanted ? sndDir + "lift.ogg" : "", musicWanted ? 0.32 * Config.sfx.soundVolume : 0);
     }
     // unloaded while it plays (the look switched away from P5, the overlay dropped): no change
     // handler runs then, and the tune would go round with the menu gone
@@ -106,8 +103,6 @@ FocusScope {
             goneOut();
         else if (leaving) {
             leaveRun.restart();
-            speech.shownQ = 0;
-            speech.later = "";
             snd("dong", 0.45);
         } else if (midway)
             enterRun.restart();
@@ -119,10 +114,6 @@ FocusScope {
         to: 1
         // even steps: an easing bunched the last one up and it hung there like a stall
         duration: 640
-        onFinished: if (speech.later) {
-            speech.show(speech.later);
-            speech.later = "";
-        }
     }
     NumberAnimation {
         id: leaveRun

@@ -15,7 +15,7 @@ import qs.config
 // A pack without a file for an event (and the harp) plays the Y2K one.
 // Events: startup notify error click shutdown wallpaper, a USB device plugged in
 // or out (usbIn usbOut: scripts/usb-watch.py, a hub's burst plays once), the "cute" ones
-// (open toggle screenshot volume windowClose — Config.y2k.cuteSounds);
+// (open toggle screenshot volume windowClose — Config.sfx.cuteSounds);
 // harp: the harp menu's strings, HarpLook; desktopOn/Off:
 // the windows switching to Desktop or the Strip, an 8-bit arpeggio up or down; deskCrash/Knock/Drop:
 // the desk throw, a far window slamming into the top and the monitor breaking (three
@@ -26,7 +26,7 @@ import qs.config
 // The removed Golden Gate skin's pack (macEvents, below) is kept for saved settings: sounds in
 // data/sounds/macos, yours of the same name in ~/.local/share/mephistoos/sounds/macos first;
 // its own switch, volume and volume "pop" switch (Config.mac.sounds / soundVolume / volumeSound).
-// Settings → System sounds (SfxPage) tunes each one (Config.y2k.soundTweaks,
+// Settings → System sounds (SfxPage) tunes each one (Config.sfx.soundTweaks,
 // {event: {on, vol, sound, vary}}): on/off, its own volume, another event's sound
 // ("notify"), a classic one ("classic:icq", data/sounds/classic by scripts/classic-sounds.py, yours
 // of the same name in ~/.local/share/mephistoos/sounds/classic first) or a file ("file:/path", e.g.
@@ -39,7 +39,7 @@ Singleton {
     readonly property var events: ["startup", "notify", "error", "click", "shutdown", "wallpaper", "open", "toggle", "screenshot", "volume", "windowClose", "clickRight", "key", "windowOpen", "workspace", "lock", "unlock", "usbIn", "usbOut", "harp", "desktopOn", "desktopOff", "windowCycle", "deskCrash", "deskKnock", "deskDrop", "deskFly", "deskSlide"]
     // off until switched on in System sounds (typing and such would surprise)
     readonly property var optIn: ["clickRight", "key", "windowOpen", "workspace", "lock", "unlock", "windowCycle"]
-    // over a fullscreen window (a game, a film), when asked (y2k.quietFullscreen): all quiet but
+    // over a fullscreen window (a game, a film), when asked (sfx.quietFullscreen): all quiet but
     // these, the ones the player asks for. It used to be the clicks and keys only: notifications
     // and errors sounded over CS2 (16.10)
     readonly property var inGame: ["volume", "screenshot"]
@@ -57,16 +57,16 @@ Singleton {
     // always the synthesised one, whatever the pack
     readonly property var effects: ["harp"]
     function volumeOf(name) {
-        const v = Math.max(0, Math.min(1, Config.y2k.soundVolume));
+        const v = Math.max(0, Math.min(1, Config.sfx.soundVolume));
         const own = Math.max(0, Math.min(1.5, Number(tweak(name).vol === undefined ? 1 : tweak(name).vol)));
         return Math.min(1, v * (name === "voicePip" ? 0.6 : 1) * own);
     }
     // ---- per-event tuning (System sounds) ----
     function tweak(name) {
-        return (Config.y2k.soundTweaks || {})[name] || {};
+        return (Config.sfx.soundTweaks || {})[name] || {};
     }
     function setTweak(name, key, value) {
-        const all = Object.assign({}, Config.y2k.soundTweaks || {});
+        const all = Object.assign({}, Config.sfx.soundTweaks || {});
         const t = Object.assign({}, all[name] || {});
         if (value === undefined || value === null)
             delete t[key];
@@ -76,19 +76,19 @@ Singleton {
             all[name] = t;
         else
             delete all[name];
-        Config.y2k.soundTweaks = all;
+        Config.sfx.soundTweaks = all;
     }
     // the switch of one event (the old "soundOff" list follows along)
     function isOn(name) {
         const t = tweak(name);
         if (t.on !== undefined)
             return !!t.on;
-        return optIn.includes(name) ? false : !(Config.y2k.soundOff || []).includes(name);
+        return optIn.includes(name) ? false : !(Config.sfx.soundOff || []).includes(name);
     }
     function setOn(name, on) {
         setTweak(name, "on", !!on);
-        const off = (Config.y2k.soundOff || []).filter(x => x !== name);
-        Config.y2k.soundOff = on ? off : off.concat([name]);
+        const off = (Config.sfx.soundOff || []).filter(x => x !== name);
+        Config.sfx.soundOff = on ? off : off.concat([name]);
     }
     // what an event plays: "" its own, another event's id, "classic:<id>" or "file:/path"
     function soundOf(name) {
@@ -106,11 +106,11 @@ Singleton {
             return [];
         return classicDirs.reduce((all, d) => all.concat(["ogg", "oga", "opus", "mp3", "wav", "flac"].map(e => d + "/" + id + "." + e)), []);
     }
-    // quiet hours (y2k.quietHours, from → to, whole hours, may wrap past midnight)
+    // quiet hours (sfx.quietHours, from → to, whole hours, may wrap past midnight)
     function quietNow() {
-        if (!Config.y2k.quietHours)
+        if (!Config.sfx.quietHours)
             return false;
-        const h = new Date().getHours(), a = Config.y2k.quietFrom, b = Config.y2k.quietTo;
+        const h = new Date().getHours(), a = Config.sfx.quietFrom, b = Config.sfx.quietTo;
         return a === b ? false : a < b ? (h >= a && h < b) : (h >= a || h < b);
     }
     function fullscreenNow() {
@@ -149,7 +149,7 @@ Singleton {
     readonly property string packVersion: "19"
     readonly property string base: Config.home + "/.local/share/mephistoos/sounds"
     readonly property string dir: base + "/y2k"
-    readonly property string pack: ["overdose", "pc2k"].includes(Config.y2k.soundPack) ? Config.y2k.soundPack : "y2k"
+    readonly property string pack: ["overdose", "pc2k"].includes(Config.sfx.soundPack) ? Config.sfx.soundPack : "y2k"
     readonly property var pc2kDirs: [base + "/pc2k", Quickshell.shellDir + "/data/sounds/pc2k"]
     property bool ready: false               // the synthesised pack is complete
     property bool overdoseReady: false
@@ -305,9 +305,9 @@ Singleton {
     function enabled(name) {
         if (macOwn(name))
             return macEnabled(name);
-        if (!Config.y2k.sounds || !isOn(name))
+        if (!Config.sfx.sounds || !isOn(name))
             return false;
-        return !cute.includes(name) || Config.y2k.cuteSounds;
+        return !cute.includes(name) || Config.sfx.cuteSounds;
     }
     // play even when switched off (the settings page "listen" buttons)
     function preview(name) {
@@ -321,7 +321,7 @@ Singleton {
         if (!enabled(name) || (StreamMode.quiet && !show.includes(name)) || quietNow())
             return;
         // a notification's sound plays in the game when the Halo shows it there
-        if (!inGame.includes(name) && !(name === "notify" && Config.halo.overFullscreen === "notify") && Config.y2k.quietFullscreen && fullscreenNow())
+        if (!inGame.includes(name) && !(name === "notify" && Config.halo.overFullscreen === "notify") && Config.sfx.quietFullscreen && fullscreenNow())
             return;
         _play(name, false, soft);
     }
@@ -431,8 +431,8 @@ Singleton {
     // ---- "Click" and typing: every click / key press on the desktop (issue #10).
     // The shell only sees clicks on its own windows, so scripts/click-watch.py
     // reports them from the mice and keyboards; it runs only while one is on.
-    // Which buttons click: y2k.clickButtons; the right one has its own sound when
-    // "clickRight" is on; y2k.clickRelease: a softer tick on release.
+    // Which buttons click: sfx.clickButtons; the right one has its own sound when
+    // "clickRight" is on; sfx.clickRelease: a softer tick on release.
     readonly property bool clicksWanted: Config.ready && !Shell.dev && (enabled("click") || enabled("clickRight"))
     readonly property bool keysWanted: Config.ready && !Shell.dev && enabled("key")
     readonly property var watchArgs: (clicksWanted ? ["--mouse"] : []).concat(keysWanted ? ["--keys"] : [])
@@ -445,15 +445,15 @@ Singleton {
             return;
         if (button === "right" && enabled("clickRight"))
             play("clickRight");
-        else if ((Config.y2k.clickButtons || ["left", "right"]).includes(button))
+        else if ((Config.sfx.clickButtons || ["left", "right"]).includes(button))
             play("click");
     }
     function onRelease(button) {
-        if (!Config.y2k.clickRelease || clickHush)
+        if (!Config.sfx.clickRelease || clickHush)
             return;
         if (button === "right" && enabled("clickRight"))
             playSoft("clickRight", 0.45);
-        else if ((Config.y2k.clickButtons || ["left", "right"]).includes(button))
+        else if ((Config.sfx.clickButtons || ["left", "right"]).includes(button))
             playSoft("click", 0.45);
     }
     Process {
@@ -648,7 +648,7 @@ Singleton {
                 root.playPending();
             } else {
                 root.ready = false;
-                if ((Config.y2k.sounds || root.pending.length) && !make.running)
+                if ((Config.sfx.sounds || root.pending.length) && !make.running)
                     make.running = true;    // missing or older (louder) pack: made again right away
             }
         }

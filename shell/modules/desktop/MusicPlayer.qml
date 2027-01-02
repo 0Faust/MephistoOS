@@ -6,8 +6,6 @@ import qs.modules.desktop.mosaic
 
 // The music widget's player (MusicWidget: M alone, L over the spectrum): cover, track and
 // controls of the current MPRIS player.
-// In hell (Theme.realm) the cover is the label of a burning record: a pixel disc
-// that turns while the music plays, flames licking up from under it.
 Item {
     id: root
 

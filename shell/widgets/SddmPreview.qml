@@ -44,7 +44,7 @@ Item {
 
     QtObject {
         id: sddm
-        property string hostName: "angel"
+        property string hostName: "mephisto"
         property bool canPowerOff: true
         property bool canReboot: true
         property bool canSuspend: true
@@ -62,7 +62,7 @@ Item {
     ListModel {
         id: userModel
         property int lastIndex: 0
-        property string lastUser: Quickshell.env("USER") || "angel"
+        property string lastUser: Quickshell.env("USER") || "user"
         Component.onCompleted: append({
             "name": lastUser,
             "realName": lastUser,

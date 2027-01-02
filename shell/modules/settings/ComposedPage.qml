@@ -97,7 +97,7 @@ PxPage {
         Part {}
     }
 
-    // ---- the pages next door ("links": the lens from Mouse, the voice from the angel) ----
+    // ---- the pages next door ("links": the lens from Mouse) ----
     readonly property var linkTargets: (entry && entry.links || []).map(l => {
             const [id, group] = String(l).split(":");
             const p = SettingsTree.page(id);

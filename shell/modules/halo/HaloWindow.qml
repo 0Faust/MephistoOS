@@ -1671,7 +1671,6 @@ PanelWindow {
                 id: beat
                 // the song plays in any capsule (a recording takes the pill first) or beside the rest
                 // (a song without synced lyrics: its cover at the side): the bass stays
-                // (the angel may keep the bass running with the glow off: Bass.angelListens)
                 readonly property bool here: Config.halo.bassGlow !== false && (win.items.some(i => i.kind === "music") || win.musicEar) && !win.vol && !win.seeking && Halo.music && Lyrics.playing
                 readonly property real m: win.bassHalo ? 8 : 0
                 x: -m * win.u

@@ -9,7 +9,7 @@ import "../config/Glass.js" as GlassColors
 
 // serp skin (after frostpix's pc-kit): the Serpantinum skin of angelOS — Config.settingsUi.skin "serp".
 // Its own chrome (modules/serp: islands bar, dock, panels, settings) over angelOS's own Strip,
-// windows, Halo, angel and hell. Everything the skin keeps for itself lives in serp.json (not in
+// windows and Halo. Everything the skin keeps for itself lives in serp.json (not in
 // settings.json): the palette, the font, the radius, the bar and the dock. Here: the switch, the
 // settings, the colour roles (Serpantinum's: base / mantle / surface0-2 / text / subtext / accent…)
 // from a preset or from the wallpaper, the measures, and which panel is open where.
@@ -267,7 +267,7 @@ Singleton {
     readonly property color selected: Qt.alpha(accent, 0.2)
     readonly property color line: Qt.alpha(text, 0.08)
     readonly property bool blurOn: cfg.blur && Config.appearance.blur && !glassOn   // the liquid glass replaces Umbriel's blur
-    // liquid glass: on, not in hell (blur is off while a game runs: mephisto-game-mode)
+    // liquid glass: on (blur is off while a game runs: mephisto-game-mode)
     readonly property bool glassOn: on && cfg.glass
     // a plate that stays readable whatever the glass (menus over windows: the plugins' popovers)
     readonly property color solid: Qt.alpha(base, Math.max(0.9, cfg.opacity))

@@ -30,7 +30,7 @@ Singleton {
 
     // ---- the look: MephistoOS's pixel windows or macOS Golden Gate cards ----
     // Config.desktop.widgetStyle: "auto" follows the skin (Golden Gate → cards), "pixel", "mac".
-    // In hell (Theme.realm) the circle's look stays whatever the style: the built-in widgets
+    // The built-in widgets
     // and the plugins that know it ("macLook") draw a card face of their own, the host draws
     // the card (widgets/MacWidgetCard) and drags it by the whole card in edit mode.
     readonly property string style: "pixel"
@@ -280,8 +280,8 @@ Singleton {
         hosts = m;
     }
 
-    // `sizes`: the layouts it has (S/M/L in the right-click menu; L shows more). The pixel and
-    // hell looks follow them; the macOS cards keep one layout (DesktopWidgets.macLook)
+    // `sizes`: the layouts it has (S/M/L in the right-click menu; L shows more). The pixel
+    // look follows them; the macOS cards keep one layout (DesktopWidgets.macLook)
     readonly property var builtin: [
         {
             "type": "clock",

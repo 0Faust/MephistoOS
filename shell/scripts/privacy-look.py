@@ -6,15 +6,14 @@ background colour and scales up in whole steps.
   plate  the eye (widgets/Icons.js, twice as big) over «PRIVACY ON» (Departure Mono,
          data/fonts), accent
   cat    the Halo's cat asleep (modules/halo/HaloCat.js, its first breath), ink
-  angel  the angel sprite's face (modules/y2k/sprites/angel: body, eyes, mouth), as drawn
-  pause  the card of the pause for viewers (niri's set-cast-pause): the Halo's cat asleep over
+    pause  the card of the pause for viewers (niri's set-cast-pause): the Halo's cat asleep over
          «СКОРО ВЕРНУСЬ» (or the text given) and three dots, accent; niri centres it on the background
   picture  the owner's own picture <src> (any format PIL reads, a GIF's first frame), as a PNG
          no bigger than 1920 px; niri fills the window with it
 
 Prints the PNG's path.
 
-    privacy-look.py <plate|cat|angel> <out.png> <ink #rrggbb> <accent #rrggbb>
+    privacy-look.py <plate|cat> <out.png> <ink #rrggbb> <accent #rrggbb>
     privacy-look.py pause <out.png> <ink #rrggbb> <accent #rrggbb> [text]
     privacy-look.py picture <out.png> <src>
     privacy-look.py --batch '[["plate", out, ink, accent], ["picture", out, src], …]'
@@ -80,14 +79,6 @@ def cat(ink, accent):
     return im.crop(im.getbbox())
 
 
-def angel(ink, accent):
-    d = SHELL / "modules/y2k/sprites/angel"
-    im = Image.open(d / "body.png").convert("RGBA")
-    for part in ("eyes", "mouth"):
-        im.alpha_composite(Image.open(d / f"{part}.png").convert("RGBA"))
-    return im.crop(im.getbbox())
-
-
 def pause(ink, accent, text="СКОРО ВЕРНУСЬ"):
     sleeper = cat(ink, accent)
     font = ImageFont.truetype(str(SHELL / "data/fonts/DepartureMono-Regular.otf"), 11)
@@ -121,9 +112,9 @@ def make(args):
     if len(args) == 3 and args[0] == "picture":
         out = args[1]
         im = picture(args[2])
-    elif len(args) == 4 and args[0] in ("plate", "cat", "angel"):
+    elif len(args) == 4 and args[0] in ("plate", "cat"):
         kind, out, ink, accent = args
-        im = {"plate": plate, "cat": cat, "angel": angel}[kind](rgba(ink), rgba(accent))
+        im = {"plate": plate, "cat": cat}[kind](rgba(ink), rgba(accent))
     elif len(args) in (4, 5) and args[0] == "pause":
         out, ink, accent = args[1:4]
         im = pause(rgba(ink), rgba(accent), *args[4:])

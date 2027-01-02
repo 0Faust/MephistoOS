@@ -291,7 +291,7 @@ PxScroll {
     }
     Component.onCompleted: {
         SettingsKeys.load();
-        // a sub-page that is all the page shows is just the page (Stream mode, Hell…)
+        // a sub-page that is all the page shows is just the page (Stream mode…)
         for (const c of col.children)
             if (c.advanced === true && unfold && (unfold.indexOf(c.name) >= 0 || unfold.indexOf("*") >= 0))
                 c.advanced = false;

@@ -64,7 +64,7 @@ Item {
     readonly property color ink: "#3b2f48"
     readonly property color wire: "#2b2433"
 
-    // under the bar when it is on top, in the right third (the angel keeps the bottom corners)
+    // under the bar when it is on top, in the right third
     readonly property real hangTop: BarLayout.edge === "top" ? Theme.barHeight : 0
     readonly property real wireLen: u * 34
     readonly property real paperW: u * 150

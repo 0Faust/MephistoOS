@@ -3,9 +3,6 @@ import qs.config
 import "MacIcons.js" as MacIcons
 
 // NGO-style window: bevelled frame, gradient title bar, pixel buttons.
-// `hell` (Theme.realm, desktop widgets): the circle's dark frame, a blackletter title, and
-// on its edges what the circle did to them (HellEdge: burnt, rimed, rusted…), still — now
-// and then one slow thing happens there (HellAmbient).
 Item {
     id: root
     Accessible.role: Accessible.Pane

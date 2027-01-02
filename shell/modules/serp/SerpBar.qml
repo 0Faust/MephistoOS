@@ -9,7 +9,7 @@ import qs.services
 import qs.widgets
 import qs.modules.bar
 
-// serp-skin: Serpantinum's top bar — floating islands over the wallpaper. Leading: the angel
+// serp-skin: Serpantinum's top bar — floating islands over the wallpaper. Leading: the emblem
 // (Start), the desks as pills, now playing. Centre: angelOS's Halo when it is on, else the clock
 // island (hours big, minutes over seconds, the weather). Trailing: tray, input, network, sound,
 // battery, notifications, quick actions. The islands open the skin's panels (Serp.panel).

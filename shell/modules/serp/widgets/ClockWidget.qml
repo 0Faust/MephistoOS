@@ -12,8 +12,7 @@ import "."
 //   S  the time, the short date and the degrees under it
 //   M  a big Black HH:mm in the accent (seconds small beside it), the date, the weather pill
 //   L  bigger, and the weather in words: feels like, wind, the day's ↑ ↓, the place
-// The weather (services/Weather) is on unless its right-click toggle says no. In hell the roles
-// are hell's already; between three and four in the night the date gives way to "hora diaboli".
+// The weather (services/Weather) is on unless its right-click toggle says no.
 Item {
     id: root
 

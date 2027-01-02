@@ -42,7 +42,6 @@ Singleton {
     readonly property string wallpaper: Wallpapers.classicRoomActive
         ? Wallpapers.classicRoomImage()
         : Wallpapers.origin(Wallpapers.resolve(screenName, workspace ? workspace.idx : 1))
-    // never in hell: there the colours are the circle's (Theme.generated), whatever the picture
     readonly property bool auto: Config.ready && Config.appearance.flavor === "wallpaper" && Config.appearance.autoWallpaperColors
     readonly property bool macAuto: false
     onMacAutoChanged: if (macAuto)
@@ -299,7 +298,6 @@ Singleton {
             }
         }
     }
-    // heaven's accent only: hell's picture recolours nothing (hell wears its circle's colours)
     function apply(accent, switchFlavor, accent2, wall) {
         const tones = (wall || []).join(",");
         if (Config.appearance.wallTones !== tones) {

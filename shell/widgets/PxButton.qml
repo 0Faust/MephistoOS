@@ -349,7 +349,7 @@ Item {
                     : root.accent ? Theme.selectText
                     : Theme.dark ? Theme.text : Theme.edge
                 bad: Theme.danger
-                // the hell bar: the outline only, fills dropped (one weight for every icon)
+                // the outline only, fills dropped (one weight for every icon)
                 palette: ({})
             }
         }

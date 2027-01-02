@@ -8,7 +8,7 @@ var names = {
     "maximize": "maximize", "minus": "minus", "pause": "pause", "next": "skip-forward", "prev": "skip-back",
     "wifiOff": "wifi-off", "wifi1": "wifi-zero", "wifi2": "wifi-low", "ethernet": "ethernet-port", "bolt": "zap",
     "drop": "palette", "note": "file-text", "allDesks": "layers", "strip": "panel-left", "taskbar": "panel-left",
-    "calc": "calculator", "gauge": "gauge", "eye": "eye", "crop": "scan", "bot": "bot", "botHorns": "bot", "botHell": "bot",
+    "calc": "calculator", "gauge": "gauge", "eye": "eye", "crop": "scan", "bot": "bot", "botHorns": "bot",
     "hdd": "hard-drive", "cloud": "cloud", "cloudSun": "sun-dim", "fingerprint": "lock-keyhole", "laptop": "monitor",
     "heartBroken": "heart", "heartHorns": "heart", "heartSmall": "heart", "sparkleStar": "sparkles", "chat": "bell",
     "share": "external-link", "caps": "type", "touchpad": "mouse", "battery": "battery", "ampoule": "pill", "url": "globe", "screen": "monitor", "clipboard": "clipboard-paste",

@@ -100,7 +100,6 @@ Item {
             spacing: Theme.u
             PxText {
                 id: hours
-                // the hell bar keeps its one line
                 text: root.narrow ? root.narrowParts[0] : root.timeParts[0]
                 kind: root.showDate ? "body" : "title"
                 font.bold: !!Theme.relic

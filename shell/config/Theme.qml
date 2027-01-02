@@ -158,11 +158,6 @@ Singleton {
     readonly property var dayLook: night || relic || mephisto || dayLookId === "scheme" ? null : dayLooks[dayLookId]
 
     function generated(isDark) {
-        // the accent "from the wallpaper" is heaven's only: hell wears hell's own, one for every
-        // circle (a new picture in hell used to recolour everything, 2026-10-08). Not the
-        // circle's: a new Theme.accent re-binds the whole shell, and following the circle made
-        // the switch in the dark between circles freeze it for 170–440 ms (the circles' own
-        // colours come through Theme.hell*)
         const seed = Qt.color(Config.appearance.customAccent || "#b3262e");
         if (!isDark) {
             // the paper and the ink stay; the wallpaper gives a calm spot colour (a grey one stays grey)
@@ -732,7 +727,7 @@ Singleton {
     }
     // Relic and Mephisto always use crisp pixel glyphs; other skins keep the user's choice.
     // the painted chrome (widgets/SkinPlate, art/chrome): a set of plates for each of the pixel
-    // looks; "" = flat boxes (hell, the smooth looks, a light day look)
+    // looks; "" = flat boxes (the smooth looks, a light day look)
     readonly property string plates: smooth ? "" : mephisto ? "mephisto" : relic ? "relic" : dark ? "classic" : ""
     readonly property int plateScale: Math.max(1, Math.round(u / 2))
     // the painted icons (assets/icons, art/icons): a set for each of the pixel looks; "" = none

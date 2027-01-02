@@ -7,13 +7,10 @@ import Quickshell.Io
 // How much moves on screen (Settings → Appearance → Motion, the setup wizard, `angelos motion`):
 // one setting instead of three (C4).
 //   full   everything as designed
-//   calm   accessibility: no flashes, no screen shaking, no sudden loud sounds (what the game's
-//          "calm mode" was); the rest moves gently
+//   calm   accessibility: no flashes, no screen shaking, no sudden loud sounds ; the rest moves gently
 //   off    no animations at all, an optimisation mode: the shell's (transitions, menus,
 //          wallpapers, the workspace and window effects), Umbriel's own (mephisto-game-mode sets
-//          `[animation] enabled = false` while this is on, and while a game runs) and hell's
-//          (the circle's splash, the quake, the glass, the flames, the weather). Heaven ⇄ hell
-//          switches at once. Only the angel and the demon keep breathing: blink, wings, tail.
+//          `[animation] enabled = false` while this is on, and while a game runs).
 // The separate animation choices (menus, hearts, wallpaper transition…) stay for fine tuning;
 // `off` wins over them without changing them.
 Singleton {
@@ -42,22 +39,6 @@ Singleton {
             return "full | calm | off";
         Config.appearance.motion = v;
         return v;
-    }
-
-    // the game's old "calm mode" (Config.game.calm) became `calm` here, once
-    Connections {
-        target: Config
-        function onReadyChanged() {
-            root.migrate();
-        }
-    }
-    Component.onCompleted: migrate()
-    function migrate() {
-        if (!Config.ready || !Config.game || !Config.game.calm)
-            return;
-        if (level === "full")
-            Config.appearance.motion = "calm";
-        Config.game.calm = false;
     }
 
     // Umbriel's animations: mephisto-game-mode.py updates [animation] enabled transactionally.

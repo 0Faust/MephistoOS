@@ -309,8 +309,8 @@ Item {
     }
     readonly property var framePresets: [
         {"name": I18n.t("Тема", "Theme"), "style": "pixel", "bg": {"kind": "dither", "a": String(Theme.sunken), "b": String(Theme.accent), "angle": 135}, "edge": String(Theme.text)},
-        {"name": I18n.t("Рай", "Heaven"), "style": "pixel", "bg": {"kind": "dither", "a": "#8ec5ff", "b": "#fff4d6", "angle": 90}, "edge": "#ffffff"},
-        {"name": I18n.t("Ад", "Hell"), "style": "pixel", "bg": {"kind": "dither", "a": "#1a0004", "b": "#c4122f", "angle": 90}, "edge": "#ff9f1c"},
+        {"name": I18n.t("Небо", "Sky"), "style": "pixel", "bg": {"kind": "dither", "a": "#8ec5ff", "b": "#fff4d6", "angle": 90}, "edge": "#ffffff"},
+        {"name": I18n.t("Угли", "Embers"), "style": "pixel", "bg": {"kind": "dither", "a": "#1a0004", "b": "#c4122f", "angle": 90}, "edge": "#ff9f1c"},
         {"name": I18n.t("Ночь", "Night"), "style": "pixel", "bg": {"kind": "dither", "a": "#0b0b2a", "b": "#6b3fa0", "angle": 135}, "edge": "#ffd23f"},
         {"name": I18n.t("Обои", "Wallpaper"), "style": "pixel", "bg": {"kind": "wall", "a": "#202020"}, "edge": "#ffffff"},
         {"name": I18n.t("Закат", "Sunset"), "style": "smooth", "bg": {"kind": "gradient", "a": "#ff7e5f", "b": "#feb47b", "angle": 135}},

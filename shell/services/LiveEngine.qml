@@ -30,7 +30,7 @@ Singleton {
     }
     // a live wallpaper is put up somewhere: the shell's wallpaper window stands on Bottom
     readonly property bool mode: Config.ready && kept.length > 0
-    // the live ones on the screens now: output -> still (none in hell, in the Classic room, without motion)
+    // the live ones on the screens now: output -> still (none in the Classic room, without motion)
     readonly property var showing: {
         const m = {};
         if (!mode || Wallpapers.classicRoomActive || Motion.still)

@@ -245,11 +245,11 @@ def paper_picture(style, emblem_rows, emblem_pal, colors, lang, text_rows, emble
         for a in art:
             lines.append(bg + " " * left + a + bg + " " * (PAPER - w - left) + "\x1b[0m")
     heads = {
-        "receipt": ("♡ " + tr(lang, "МАГАЗИН ANGELOS", "ANGELOS STORE") + " ♡", "⛧ " + tr(lang, "ДОГОВОР", "CONTRACT") + " ⛧"),
-        "scroll": ("✦ " + tr(lang, "СВИТОК ГЕРОЯ", "THE HERO'S SCROLL") + " ✦", "⛧ " + tr(lang, "СВИТОК ГРЕШНИКА", "THE SINNER'S SCROLL") + " ⛧"),
-        "bios": ("MephistoOS BIOS v2004", "⛧ MephistoOS BIOS v2004 ⛧"),
+        "receipt": "♡ " + tr(lang, "МАГАЗИН MEPHISTOOS", "MEPHISTOOS STORE") + " ♡",
+        "scroll": "✦ " + tr(lang, "СВИТОК ГЕРОЯ", "THE HERO'S SCROLL") + " ✦",
+        "bios": "MephistoOS BIOS v2004",
     }
-    head = heads[style][0]
+    head = heads[style]
     if style != "bios":
         lines.append(blank)
     lines.append(bg + fg(accent, True) + bg + (" " + head + " " * PAPER)[:PAPER] if style == "bios" else bg + fg(accent, True) + bg + centred(head, PAPER))
@@ -262,8 +262,6 @@ def paper_picture(style, emblem_rows, emblem_pal, colors, lang, text_rows, emble
         lines.append(bg + " " * PAPER + "\x1b[0m\x1b[%dD" % (PAPER - 1))
     lines.append(edges[1] + "\x1b[0m" if edges else blank)
     return "\n".join(lines) + "\n", PAPER, len(lines), top, {"layers": moving, "texts": []}
-
-
 
 
 def png_half_blocks(png_path):
@@ -332,7 +330,7 @@ def picture(style, emblem_rows, emblem_pal, colors, emblem=""):
             out = art + [cap]
             return "\n".join(out) + "\n", w, len(out), {"layers": [], "texts": []}
     if style == "relic":
-        rendered = png_half_blocks()
+        rendered = png_half_blocks(HERE.parent / "assets" / "relic" / "start-btn-active.png")
         if rendered:
             art, w, h = rendered
             gold = "#d9b45a"
@@ -394,8 +392,7 @@ def picture(style, emblem_rows, emblem_pal, colors, emblem=""):
 UPTIME = "{?days}{days}d {?}{hours}h {minutes}m"
 PKGS = "{all}"
 # the same goes for the processor and the video card: fastfetch keeps Intel's
-# "12th Gen Intel(R) Core(TM) i5-12400F" (36 columns), and with the picture and a key of the
-# circle ("cpu · ожидание") the line ran past an 80-column terminal (#63)
+# "12th Gen Intel(R) Core(TM) i5-12400F" (36 columns), and with the picture beside it the line ran past an 80-column terminal (#63)
 NAME_MAX = 24
 
 
@@ -488,10 +485,6 @@ def modules(style, colors):
         side = "│ "
         mods = [{"type": "custom", "format": top},
                 {"type": "title", "format": "{#%s}│{#} {#%s}{user-name}{#}@{host-name}" % (sgr(accent), sgr(title, True))}]
-        for c in circle:
-            c = dict(c)
-            c["format"] = "{#%s}│{#} " % sgr(accent) + c["format"]
-            mods.append(c)
         rows = [("os", "os", {"format": "{pretty-name}"}), ("kernel", "kernel", {"format": "{release}"}),
                 ("uptime", "uptime", {"format": UPTIME}), ("packages", "pkgs", {"format": PKGS}),
                 ("cpu", "cpu", {"format": CPU}), ("gpu", "gpu", {"format": GPU}),
@@ -552,7 +545,7 @@ def modules(style, colors):
 
     if style == "passport":
         # the data page: the fields beside the photo, the belongings, the machine-readable lines
-        head = tr(lang, "ПАСПОРТ · ANGELOS", "PASSPORT · ANGELOS")
+        head = tr(lang, "ПАСПОРТ · MEPHISTOOS", "PASSPORT · MEPHISTOOS")
         mods = [{"type": "custom", "format": "{#%s}%s{#}" % (sgr(accent, True), head)}] + [
             {"type": "title", "key": tr(lang, "имя", "name"), "format": "{user-name}"},
             {"type": "title", "key": tr(lang, "выдан", "issued"), "format": "{host-name}"},
@@ -565,8 +558,8 @@ def modules(style, colors):
         keyw = max([len(m["key"]) for m in mods if m.get("key")] + [len(tr(lang, "оценено", "valued"))]) + 2
         mods += gear_rows(keyw)
         mods += [{"type": "command", "key": tr(lang, "оценено", "valued"), "text": gear("{#%s}{total}{#}" % sgr(gold, True), total=True, zero=True, lang=lang)},
-                 {"type": "title", "format": "{#%s}P<ANG<<{user-name}<<<<<<<<<<<<{#}" % sgr(dim)},
-                 {"type": "custom", "format": "{#%s}2004<<<<<<<ANGELOS<<<<<<<<<<<<{#}" % sgr(dim)}]
+                 {"type": "title", "format": "{#%s}P<MPH<<{user-name}<<<<<<<<<<<<{#}" % sgr(dim)},
+                 {"type": "custom", "format": "{#%s}2004<<<<<<<MEPHISTOOS<<<<<<<<<{#}" % sgr(dim)}]
         return mods
 
     if style in ("scroll", "bios"):
@@ -580,8 +573,6 @@ def modules(style, colors):
             # "Слово  значение", the word padded to the same width on every line
             return {"type": kind, "key": " ", "format": on + (word + " " * 10)[:10] + fmt, **extra}
 
-        # the circle's lines on the sheet
-        circle = [dict(c, format=on + c["format"]) for c in circle]
         cpu_fmt = fit_name(CPU, W - 10)
         gpu_fmt = "{name:%d}" % (W - 10)
         gear_lines = [{"type": "command", "key": " ", "text": gear(on + "{name} {fill} " + bold + "{price}", nth=i, width=W, lang=lang)} for i in range(SLOTS)]
@@ -676,7 +667,7 @@ def config(style, colors, logo):
     cfg = {"$schema": "https://github.com/fastfetch-cli/fastfetch/raw/master/doc/json_schema.json"}
     if logo:
         path, w, h = logo
-        # (the window's frame is a gap of its own: two columns, so a circle's long keys still fit 80)
+        # (the window's frame is a gap of its own: two columns, so the lines still fit 80)
         pad = {"top": 1 if style not in ("window", "stream", "panels") + PAPERS else 0, "left": 1, "right": 2 if style in ("window", "panels") else 3}
         if style in PAPERS:
             pad["right"] = 0        # the text goes onto the paper (the logo puts the cursor there)

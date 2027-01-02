@@ -7,8 +7,7 @@ import qs.services
 // Which release this is, small and see-through on the wallpaper (Settings → Wallpaper →
 // Release name): «MephistoOS 1.1.0», from data/release.json (Updates.release),
 // so every new release names itself. It sits in a free corner: none a desktop widget covers
-// (`obstacles`: the widgets' faces) and not the angel's (modules/y2k/AngelHelper stands in a
-// bottom corner of her screen), off the bar's edge; Config.wallpaper.releaseMarkCorner
+// (`obstacles`: the widgets' faces), off the bar's edge; Config.wallpaper.releaseMarkCorner
 // pins one. Not before the first release.
 Item {
     id: root

@@ -352,7 +352,7 @@ def voice_pip():
     return pip(880, 0.25, 0.045, 0.97)
 
 
-# the harp menu's strings (modules/background/HarpLook): C Lydian up from middle C, heaven's
+# the harp menu's strings (modules/background/HarpLook): C Lydian up from middle C, a bright
 # mode (the raised fourth), the first string — by the pillar, the longest — the lowest
 HARP = (60, 62, 64, 66, 67, 69, 71, 72, 74, 76, 78, 79, 81, 83, 84, 86)
 

@@ -11,8 +11,7 @@ import qs.widgets
 // (Config.discord.crew, services/DiscordVoice): a body of their own colour, their avatar for a
 // head, the name above. They stroll, stop, look around, wave now and then; whoever speaks hops,
 // the head swollen and a «…» over it; muted ones carry a small red mark, deafened ones
-// headphones; you yourself are half as big again as the rest. They keep out of the angel's
-// corner. Each takes the pointer on itself only: pick one up, carry, throw; whoever leaves the
+// headphones; you yourself are half as big again as the rest. Each takes the pointer on itself only: pick one up, carry, throw; whoever leaves the
 // call bursts. This window is a strip over the bar and stays so; those in the hand or in the air
 // are drawn once more in a second window over the whole screen, which takes no pointer at all.
 PanelWindow {
@@ -25,7 +24,7 @@ PanelWindow {
         left: true
         right: true
     }
-    // like the angel: out of the bar's zone, so they stand on its top edge
+    // out of the bar's zone, so they stand on its top edge
     exclusionMode: ExclusionMode.Normal
     exclusiveZone: 0
     // as tall as the tallest of them needs — but never changed under a pointer that holds one

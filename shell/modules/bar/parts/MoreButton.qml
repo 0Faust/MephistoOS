@@ -16,7 +16,7 @@ PxButton {
     property var barWindow: null
     // BarContent, for the widgets inside the popup (BarItem)
     property Item bar: null
-    // BarItem: the bubble over the key (barTip) and the hell bar's plate (barOpen)
+    // BarItem: the bubble over the key (barTip); open, its plate stays lit (barOpen)
     readonly property bool barOpen: open
     readonly property bool open: !!pop.item && pop.item.visible
     readonly property string barTip: I18n.t("Ещё", "More") + " · " + BarLayout.moreCount

@@ -13,7 +13,7 @@ import "."
 //   S  the system disk
 //   M  every disk (up to five): an icon box, the name, "68 ГБ / 511 ГБ", a pill bar
 //   L  the disks, then the folders (Home, Downloads, Documents…) on chips — a click opens one
-// The bar is the accent, red past 90 %. In hell the roles are hell's colours.
+// The bar is the accent, red past 90 %.
 Item {
     // the pill bar (inline: loaded by URL from the desktop host, sibling files aren't types)
     component SerpPill: Rectangle {

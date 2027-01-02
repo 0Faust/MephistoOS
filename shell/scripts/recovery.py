@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""MephistoOS Recovery: the game's progress and every setting, kept on the user's own GitHub (a
+"""MephistoOS Recovery: every setting and your scores, kept on the user's own GitHub (a
 private repository, angelos-save) or in a file, and brought back on another computer or after a
 reinstall. gh holds the login; MephistoOS keeps no token.
 
@@ -10,10 +10,9 @@ reinstall. gh holds the login; MephistoOS keeps no token.
   recovery.py import FILE [--restart]
   recovery.py files                  what is kept, one path per line
 
-What is kept (paths under $HOME): the settings (~/.config/mephistoos/settings.json), the game's save
-(save.json: the story, the achievements), heaven's stars, the login rewards, the novel's place,
-the plugins you installed (~/.config/mephistoos/plugins) and your keyboard shortcuts
-(~/.config/mephistoos/umbriel-desktop.toml). Not kept: the clipboard, notifications, the owner's marker, anything machine-only.
+What is kept (paths under $HOME): the settings (~/.config/mephistoos/settings.json), the
+runner's scores (save.json), the plugins you installed (~/.config/mephistoos/plugins) and your
+keyboard shortcuts (~/.config/mephistoos/umbriel-desktop.toml). Not kept: the clipboard, notifications, the owner's marker, anything machine-only.
 A restore first copies what is there now into ~/.local/state/mephistoos/backups/recovery-<time>/,
 then (--restart) restarts the shell so it reads the restored files.
 """
@@ -37,9 +36,7 @@ KEEP = [
     CONFIG / "settings.json",
     CONFIG / "save.json",
     CONFIG / "plugins",
-    STATE / "heaven-stars.json",
     STATE / "lock-stream.json",
-    STATE / "novel.json",
     CONFIG / "umbriel-desktop.toml",
 ]
 # old saves carried the niri key profiles; still accepted when restoring
@@ -125,6 +122,8 @@ def unpack(path_or_obj):
         members = [m for m in tar.getmembers() if any(m.name == a or m.name.startswith(a + "/") for a in allowed)
                    and not m.issym() and not m.islnk() and ".." not in Path(m.name).parts]
         tar.extractall(HOME, members=members, filter="data") if sys.version_info >= (3, 12) else tar.extractall(HOME, members=members)
+    # a save made before the story went away has its settings in the old places
+    subprocess.run([sys.executable, str(SHELL / "scripts/settings-move.py")], env=dict(os.environ, MEPHISTO_CONFIG_DIR=str(CONFIG)))
     say(f"» восстановлено: сохранение от {meta.get('time', '?')} ({meta.get('host', '?')}), файлов {len(meta.get('files', []))}")
     return meta
 
@@ -188,7 +187,7 @@ def push():
         raise SystemExit("✕ нет входа в GitHub (gh auth login)")
     if not repo_info(login):
         r = run(["gh", "repo", "create", f"{login}/{REPO}", "--private",
-                 "--description", "MephistoOS Recovery: my progress and settings (private)"])
+                 "--description", "MephistoOS Recovery: my settings (private)"])
         if r.returncode != 0:
             raise SystemExit("✕ не удалось создать приватный репозиторий: " + r.stderr.strip())
         say(f"» создан приватный репозиторий {login}/{REPO}")
@@ -205,7 +204,7 @@ def push():
     with open(d / "angelos-recovery.tar.gz", "wb") as f:
         meta = pack(f)
     (d / "content.sha256").write_text(now + "\n")
-    (d / "README.md").write_text("# MephistoOS Recovery\n\nYour MephistoOS progress and settings. Keep this repository "
+    (d / "README.md").write_text("# MephistoOS Recovery\n\nYour MephistoOS settings. Keep this repository "
                                  "private. Restore: Settings → Account → Recovery, or the setup wizard's GitHub step.\n")
     git(d, "checkout", "--quiet", "-B", "main")
     git(d, "add", "-A")

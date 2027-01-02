@@ -207,7 +207,7 @@ def build(out: Path, wallpaper, palette_name, tall=None, look="mephisto"):
         if src:
             shutil.copy2(src, fonts / name)
             found.append(name)
-    # hell's blackletter with Cyrillic (MephistoOS's own build of Jacquard 12)
+    # the blackletter with Cyrillic (MephistoOS's own build of Jacquard 12)
     if (HERE / "data" / "fonts" / "Jacquard12Hell-Regular.ttf").is_file():
         shutil.copy2(HERE / "data" / "fonts" / "Jacquard12Hell-Regular.ttf", fonts / "Jacquard12Hell-Regular.ttf")
         found.append("Jacquard12Hell-Regular.ttf")

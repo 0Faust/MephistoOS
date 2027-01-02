@@ -9,7 +9,7 @@ import qs.services
 import qs.widgets
 
 // (local patch 56) Heaven's Gate: the wallpaper change as a game's loading screen, over
-// everything on one screen. `grim` freezes the desktop (as ScreenQuake does); the gates slam
+// everything on one screen. `grim` freezes the desktop ; the gates slam
 // shut over it (21:9, Danganronpa's jolt), the chapter types in the upper one, a tip with a
 // cut-out label (Persona 5) in the lower, a halo turns there. Three slabs sweep across and hold
 // as a title card in the new picture's colour, the picture's name stamped on it letter by
@@ -129,7 +129,7 @@ Scope {
         return c.sort((a, b) => a[0] - b[0]);
     }
     function play(name) {
-        if (!Config.y2k.sounds || StreamMode.quiet || Sounds.quietNow())
+        if (!Config.sfx.sounds || StreamMode.quiet || Sounds.quietNow())
             return;
         Sounds.playFile(soundDir + "/" + name + ".wav", Sounds.volumeOf("wallpaper"));
     }

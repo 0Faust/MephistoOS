@@ -5,7 +5,7 @@ import qs.config
 import qs.services
 import qs.widgets
 
-// Heaven's look of RadialMenu: wings. A halo hangs over the pointer and two wings unfold from
+// A look of RadialMenu: wings. A halo hangs over the pointer and two wings unfold from
 // under it; every entry is a long feather, row by row — left, then right (1 is the top left,
 // 2 the top right…) — the longest at the top like a wing's primaries, small coverts over where
 // they start. The icon sits near the feather's tip, the name beside it outside the wing; the

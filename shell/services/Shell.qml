@@ -58,7 +58,7 @@ Singleton {
     // the live ISO's installer has no desktop under it at all (no Halo popping up over its questions)
     readonly property bool desktopHeld: installer || bootCover && !bootCoverShown
     // where it shows: the screens picked (all when none), streamed ones skipped while stream mode is on
-    readonly property var bootScreens: screens.filter(s => (!(Config.y2k.bootScreens || []).length || Config.y2k.bootScreens.includes(s.name)) && StreamMode.effectsOn(s.name))
+    readonly property var bootScreens: screens.filter(s => (!(Config.boot.screens || []).length || Config.boot.screens.includes(s.name)) && StreamMode.effectsOn(s.name))
     // the shell's own pid: its windows (settings, osu!mini…) share it, so
     // "End task" on them would kill MephistoOS itself
     property int pid: 0
@@ -365,8 +365,8 @@ Singleton {
     readonly property var onlyScreens: (Quickshell.env("MEPHISTO_SCREENS") || "").split(",").filter(s => s !== "")
     readonly property var screens: dev && onlyScreens.length ? Quickshell.screens.filter(s => onlyScreens.includes(s.name)) : Quickshell.screens
     readonly property var focusedScreen: screens.find(s => s.name === Niri.focusedOutput) || screens[0]
-    // The main screen (Settings → Monitor → Main screen): the desktop widgets, the angel
-    // and her cracks, rays and quake, the idle screen and the sidebar live there. Not
+    // The main screen (Settings → Monitor → Main screen): the desktop widgets,
+    // the idle screen and the sidebar live there. Not
     // picked, or not connected: the widest screen — the main landscape monitor next to
     // portrait side screens. The lock's password box is there too (Config.lock.passwordOn
     // "main"; keys typed on another screen are handed over to it).
@@ -420,7 +420,7 @@ Singleton {
         return !!size && size[0] >= s.width && size[1] >= s.height;
     }
     // nobody looks at this screen: locked, the first-run wizard over it, the idle screen over
-    // it, or a fullscreen window on top. Timers that only animate things (angel, cava, clocks,
+    // it, or a fullscreen window on top. Timers that only animate things (cava, clocks,
     // the live wallpaper) pause then.
     function hiddenScreen(name) {
         return locked || setupLocked || idleOver(name) || fullscreenOn(name);

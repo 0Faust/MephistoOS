@@ -101,7 +101,7 @@ Item {
             rightMargin: Theme.u * 5
             verticalCenter: parent.verticalCenter
         }
-        renderType: script ? Text.QtRendering : Text.NativeRendering
+        renderType: Text.NativeRendering
         echoMode: root.password ? TextInput.Password : TextInput.Normal
         passwordCharacter: "•"
         selectByMouse: true

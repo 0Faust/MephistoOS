@@ -17,7 +17,6 @@ import "."
 //      the name and the temperature / size under; the network ↓ ↑ as two pills
 //   L  bigger circles, the last minute of CPU and GPU in columns, the three busiest programs
 //      (scripts/top-procs.py, running only while an L is on show) with a thin bar each
-// In hell the roles are hell's colours and the names are HellLook's (Heat, Inferno, Souls…).
 Item {
     // a gauge: a trough, and the serpent that has crept as far round it as the reading is high
     component SerpRing: Item {
@@ -364,7 +363,6 @@ Item {
         "c": Serp.green
     }]
     function labelOf(r) {
-        // hell: the reading's plain name first, the circle's word after it (HellLook.label)
         return r.k;
     }
 

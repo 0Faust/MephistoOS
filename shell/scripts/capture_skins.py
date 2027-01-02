@@ -381,7 +381,7 @@ class StreamSkin(Skin):
         self.px(cr, 0, 0, W, H, rgb(self.c["accent"], 0.06))
         self.scanlines(cr, W, H)
         if sel is None:
-            self.hint(cr, W, H, "♡ angel stream ♡", "выдели кадр или кликни по окну  ·  Esc — отмена")
+            self.hint(cr, W, H, "♡ on air ♡", "выдели кадр или кликни по окну  ·  Esc — отмена")
             return
         x, y, w, h = sel
         self.hole(cr, x, y, w, h)

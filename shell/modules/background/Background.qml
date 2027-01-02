@@ -212,9 +212,8 @@ Variants {
             WlrLayershell.namespace: "mephistoos-desktop"
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
-            readonly property bool sparkles: Config.y2k.sparkles && (!(Config.y2k.sparkleScreens || []).length || Config.y2k.sparkleScreens.includes(modelData.name)) && StreamMode.effectsOn(modelData.name)
-            // where the pointer is, over the widgets too (Pointer: the demon's glass
-            // clears up as it comes near)
+            readonly property bool sparkles: Config.desktop.sparkles && (!(Config.desktop.sparkleScreens || []).length || Config.desktop.sparkleScreens.includes(modelData.name)) && StreamMode.effectsOn(modelData.name)
+            // where the pointer is, over the widgets too (Pointer)
             HoverHandler {
                 onPointChanged: if (hovered)
                     Pointer.report("desk", win.modelData.name, point.position.x, point.position.y)
@@ -423,7 +422,7 @@ Variants {
                 }
             }
 
-            // the ring on the middle button, and the right-click menu's heaven's and hell's looks
+            // the ring on the middle button, and the right-click menu's harp and wings
             Scope {
                 id: ring
                 readonly property var item: ringLoader.item

@@ -661,7 +661,7 @@ Singleton {
             }
         }
     }
-    // settled: Config.ready comes before the settings' values (and the wizard, the demon)
+    // settled: Config.ready comes before the settings' values (and the wizard)
     Timer {
         id: releaseOffer
         interval: 20000

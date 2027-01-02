@@ -136,6 +136,7 @@ restart_shell() {
     mkdir -p "$MEPHISTO_CONFIG_DIR/plugins"
     # the removed story's saves, once, before the new shell writes its files without them
     python3 "$REPO/shell/scripts/story-archive.py" once >/dev/null 2>&1 || true
+    python3 "$REPO/shell/scripts/settings-move.py" || true
     python3 "$SHELL_DIR/scripts/plugin-copies.py" retire || true
 
     # Refresh MEPHISTO_PRIVATE_APPS from current privacy.json.
