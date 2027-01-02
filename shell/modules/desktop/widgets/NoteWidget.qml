@@ -6,7 +6,6 @@ import Quickshell.Io
 import qs.config
 import qs.services
 import qs.widgets
-import qs.modules.desktop.mosaic
 
 // A sticker on the desktop: text and a checklist. Kept as plain text in
 // ~/.config/mephistoos/notes/<uid>.md (any editor may change it: the widget follows the file).
@@ -33,7 +32,7 @@ Item {
     readonly property var st: widget && widget.settings ? widget.settings : ({})
     readonly property string uid: widget ? widget.uid : "note"
     readonly property string path: Config.dir + "/notes/" + uid.replace(/[^\w-]/g, "_") + ".md"
-    readonly property color tint: [Theme.accent, Theme.accent2, Theme.accent3, Theme.accent4][Math.max(0, Math.min(3, st.tint || 0))]
+    readonly property color tint: (Theme.mosaic ? [MosaicGlass.a, MosaicGlass.b, MosaicGlass.c, Theme.accent4] : [Theme.accent, Theme.accent2, Theme.accent3, Theme.accent4])[Math.max(0, Math.min(3, st.tint || 0))]
     readonly property color paper: Theme.mix(Theme.face, tint, Theme.dark ? 0.22 : 0.35)
     readonly property color ink: Theme.text
     readonly property string noteFont: Theme.fontBody
@@ -44,13 +43,12 @@ Item {
             "l": 20
         })[size] || 10
 
-    readonly property bool panes: mosaicView.active
-    implicitWidth: mosaicView.item ? mosaicView.item.implicitWidth : Theme.u * (({
+    implicitWidth: Theme.u * (({
                 "s": 80,
                 "m": 110,
                 "l": 150
             })[size] || 110)
-    implicitHeight: mosaicView.item ? mosaicView.item.implicitHeight : lines.implicitHeight + Theme.u * 8
+    implicitHeight: lines.implicitHeight + Theme.u * 8
 
     // ---- the file ----
     readonly property string text: DesktopWidgets.notes[uid] !== undefined ? DesktopWidgets.notes[uid] : ""
@@ -126,26 +124,16 @@ Item {
         save(all.join("\n"));
     }
 
-    Loader {
-        id: mosaicView
-        active: Theme.mosaic
-        anchors.fill: parent
-        sourceComponent: MosaicNote {
-            src: root
-        }
-    }
-
     // ---- the paper ----
     Rectangle {
-        visible: !root.panes
         anchors.fill: parent
         color: root.paper
         radius: DesktopWidgets.macLook ? DesktopWidgets.mpx(10) : Theme.radius
-        border.width: DesktopWidgets.macLook ? 0 : Math.max(1, Theme.u / 2)
+        border.width: DesktopWidgets.macLook || Theme.mosaic ? 0 : Math.max(1, Theme.u / 2)
         border.color: Qt.alpha(Theme.edge, 0.35)
         // Classic 16-bit Pixelorama brass push-pin in top-right corner
         Image {
-            visible: !DesktopWidgets.macLook && !Theme.relic && !Theme.mephisto && !Theme.zine && Theme.dark
+            visible: !DesktopWidgets.macLook && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && Theme.dark
             width: 24
             height: 24
             source: visible ? Qt.resolvedUrl("../../../assets/classic/note_pin.png") : ""
@@ -161,7 +149,7 @@ Item {
         }
         // the folded corner
         Rectangle {
-            visible: !DesktopWidgets.macLook
+            visible: !DesktopWidgets.macLook && !Theme.mosaic
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             width: Theme.u * 5
@@ -179,13 +167,12 @@ Item {
 
     Column {
         id: lines
-        visible: !root.panes
         x: Theme.u * 4
         y: Theme.u * 4
         width: root.width - Theme.u * 8
         spacing: Theme.u
         Repeater {
-            model: root.panes ? [] : root.parsed.slice(0, root.maxLines)
+            model: root.parsed.slice(0, root.maxLines)
             Item {
                 id: line
                 required property var modelData
@@ -195,8 +182,9 @@ Item {
                 PxBox {
                     id: box
                     visible: line.modelData.kind === "box"
+                    opacity: Theme.mosaic ? 0 : 1
                     y: Theme.u
-                    width: Theme.u * 5
+                    width: Theme.u * (Theme.mosaic ? 7 : 5)
                     height: width
                     sunken: true
                     color: Theme.sunken
@@ -205,6 +193,22 @@ Item {
                         anchors.centerIn: parent
                         name: "check"
                         pixel: Math.max(1, Math.round(Theme.u / 2))
+                    }
+                }
+                Rectangle {
+                    visible: box.visible && box.opacity === 0
+                    anchors.fill: box
+                    radius: Theme.u * 2
+                    color: line.modelData.done ? Theme.accent : "transparent"
+                    border.width: line.modelData.done ? 0 : 1.5
+                    border.color: Theme.textDim
+                    MosaicIcon {
+                        visible: !!line.modelData.done
+                        anchors.centerIn: parent
+                        name: "check"
+                        size: parent.width - 2
+                        stroke: 3
+                        ink: Theme.selectText
                     }
                 }
                 PxText {

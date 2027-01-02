@@ -4,19 +4,13 @@ import QtQuick
 import qs.config
 import qs.services
 import qs.widgets
-import "../../../config/Panes.js" as Panes
 
-// The disks as stained glass (widgets/DisksWidget, `src`): the area of a pane is the room it takes.
-//   S  used and free on the system disk
-//   M  the same disk by kinds of files (services/DiskKinds; until counted: used and free)
-//   L  the same, the other disks and the everyday folders a click away
-PaneSheet {
+// The disks in the Mosaic look (widgets/DisksWidget, `src`): what is free on each and, at L, the
+// everyday folders as tiles.
+Item {
     id: root
 
-    readonly property string size: src.size
-    readonly property bool large: size === "l"
-    readonly property var disk: src.disks[0] || null
-    readonly property var others: large ? src.disks.slice(1, 5) : []
+    required property var src
     readonly property var icons: ({
             "HOME": "house",
             "DOWNLOAD": "download",
@@ -25,165 +19,172 @@ PaneSheet {
             "MUSIC": "music",
             "VIDEOS": "camera"
         })
-    cols: size === "s" ? 2 : 4
-    rows: size === "s" ? 1 : large ? 3 : 2
 
-    readonly property var cut: {
-        if (!disk)
-            return [];
-        const free = Math.max(0, disk.size - disk.used), kinds = size === "s" ? [] : DiskKinds.of(disk.source);
-        const out = Panes.disk(kinds, free, disk.size);
-        // nobody has counted yet: all that is used is one pane
-        return kinds.length ? out : out.map(k => k.id === "rest" ? Object.assign({}, k, {"id": "used"}) : k);
-    }
-    // the largest is the bright one
-    readonly property var tones: {
-        const out = {"free": "glass"};
-        cut.filter(k => k.id !== "free").sort((a, b) => b.size - a.size).forEach((k, i) => out[k.id] = ["a", "b", "c", "ta", "tb"][i] || "tc");
-        return out;
-    }
-    readonly property real part: !large ? 1 : others.length ? 0.6 : 0.76
+    readonly property var inks: [MosaicGlass.a, MosaicGlass.b, MosaicGlass.c]
 
-    Pane {
-        id: wait
-        visible: !root.cut.length
-        at: Qt.rect(0, 0, 1, root.part)
-        PaneText {
-            on: wait
-            soft: true
-            anchors.centerIn: parent
+    implicitWidth: Theme.u * (src.size === "s" ? 108 : src.size === "l" ? 156 : 136)
+    implicitHeight: col.implicitHeight
+
+    Column {
+        id: col
+        width: parent.width
+        spacing: Theme.u * 5
+        Repeater {
+            model: root.src.shown
+            Item {
+                id: d
+                required property var modelData
+                // the three kinds that take the most, as parts of the disk (S: how full is enough)
+                readonly property var kinds: {
+                    const all = root.src.size === "s" ? [] : DiskKinds.of(modelData.source).filter(k => k.size > 0), sum = all.reduce((a, k) => a + k.size, 0);
+                    const fit = Math.min(1, modelData.used / Math.max(1, sum));
+                    return all.filter(k => k.id !== "rest").sort((a, b) => b.size - a.size).slice(0, 3).map(k => ({
+                                "id": k.id,
+                                "size": k.size * fit,
+                                "part": k.size * fit / Math.max(1, modelData.size)
+                            }));
+                }
+                readonly property real width0: lineCol.width
+                readonly property real v: modelData.used / Math.max(1, modelData.size)
+                width: col.width
+                height: Math.max(badge.height, lineCol.implicitHeight)
+                Rectangle {
+                    id: badge
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Theme.u * 20
+                    height: width
+                    radius: Theme.radius
+                    color: Qt.alpha(d.v > 0.9 ? Theme.danger : MosaicGlass.a, 0.18)
+                    MosaicIcon {
+                        anchors.centerIn: parent
+                        name: "hdd"
+                        size: Theme.u * 11
+                        ink: d.v > 0.9 ? Theme.danger : MosaicGlass.a
+                    }
+                }
+                Column {
+                    id: lineCol
+                    anchors.left: badge.right
+                    anchors.leftMargin: Theme.u * 5
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: Theme.u * 2
+                    Item {
+                        width: parent.width
+                        height: title.implicitHeight
+                        PxText {
+                            id: title
+                            width: parent.width - left.implicitWidth - Theme.u * 3
+                            text: d.modelData.name
+                            elide: Text.ElideRight
+                            font.bold: true
+                        }
+                        PxText {
+                            id: left
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            kind: "tiny"
+                            color: Theme.textDim
+                            text: root.src.size === "s" ? Math.round(d.v * 100) + "%" : I18n.t("свободно ", "free ") + root.src.gb(Math.max(0, d.modelData.size - d.modelData.used)) + I18n.t(" из ", " of ") + root.src.gb(d.modelData.size)
+                        }
+                    }
+                    // how full it is; once the files are counted (services/DiskKinds) by their kinds
+                    MosaicLine {
+                        width: parent.width
+                        height: Theme.u * 3
+                        value: d.v
+                        fill: d.v > 0.9 ? Theme.danger : d.kinds.length ? Qt.alpha(Theme.text, 0.3) : MosaicGlass.a
+                        Row {
+                            height: parent.height
+                            Repeater {
+                                model: d.kinds
+                                Rectangle {
+                                    required property var modelData
+                                    required property int index
+                                    width: Math.round(d.width0 * modelData.part)
+                                    height: parent ? parent.height : 0
+                                    topLeftRadius: index ? 0 : height / 2
+                                    bottomLeftRadius: topLeftRadius
+                                    color: root.inks[index]
+                                }
+                            }
+                        }
+                    }
+                    Row {
+                        id: legend
+                        visible: d.kinds.length > 0
+                        spacing: Theme.u * 5
+                        Repeater {
+                            model: d.kinds
+                            Row {
+                                id: kind
+                                required property var modelData
+                                required property int index
+                                spacing: Theme.u * 2
+                                // only whole words: the narrow widget names two kinds
+                                opacity: x + width <= lineCol.width ? 1 : 0
+                                Rectangle {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: Theme.u * 3
+                                    height: width
+                                    radius: width / 2
+                                    color: root.inks[kind.index]
+                                }
+                                PxText {
+                                    kind: "tiny"
+                                    color: Theme.textDim
+                                    text: DiskKinds.label(kind.modelData.id) + " " + root.src.gb(kind.modelData.size).split(" ")[0]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        PxText {
+            visible: root.src.disks.length === 0
             text: I18n.t("смотрю диски…", "looking at the disks…")
+            color: Theme.textDim
         }
-    }
-
-    Repeater {
-        model: root.cut
-        Pane {
-            id: k
-            required property var modelData
-            readonly property bool free: modelData.id === "free"
-            readonly property bool full: free && root.disk && root.disk.used / root.disk.size > 0.9
-            readonly property var words: root.src.gb(modelData.size).split(" ")
-            tone: root.tones[modelData.id] || "glass"
-            at: Qt.rect(modelData.x, modelData.y * root.part, modelData.w, modelData.h * root.part)
-            // what fits: the name and a big number, one line, the name or nothing
-            readonly property bool big: width > Theme.u * 42 && height > Theme.u * 34
-            readonly property bool two: !big && width > Theme.u * 30 && height > Theme.u * 26
-            PaneText {
-                id: name
-                on: k
-                x: k.big || k.two ? k.pad : Theme.u * 4
-                y: k.big || k.two ? k.pad - Theme.u : (parent.height - height) / 2
-                width: parent.width - x * 2
-                visible: k.height >= implicitHeight && k.width > Theme.u * 18
-                fontSizeMode: Text.HorizontalFit
-                minimumPixelSize: 10
-                elide: Text.ElideRight
-                font.bold: !k.free
-                text: DiskKinds.label(k.modelData.id) + (k.big || k.two ? "" : " " + k.words[0])
-            }
-            PaneText {
-                id: amount
-                on: k
-                visible: k.big || k.two
-                x: k.pad
-                anchors.top: name.bottom
-                px: !k.big ? 19 : k.free && k.width > Theme.u * 90 ? 62 : k.width > Theme.u * 62 ? 42 : 27
-                thin: k.big
-                text: k.words[0]
-            }
-            PaneText {
-                on: k
-                visible: amount.visible
-                anchors.left: amount.right
-                anchors.leftMargin: Theme.u * 2
-                anchors.baseline: amount.baseline
-                text: k.words.slice(1).join(" ")
-            }
-            PaneText {
-                on: k
-                soft: true
-                visible: k.free && k.big && k.height > Theme.u * 70
-                x: k.pad
-                anchors.bottom: parent.bottom
-                anchors.bottomMargin: k.pad
-                width: parent.width - k.pad * 2
-                elide: Text.ElideRight
-                text: k.full ? I18n.t("Место кончается", "Running out of room") : I18n.t("из ", "of ") + root.src.gb(root.disk.size)
-            }
-        }
-    }
-
-    // ---- L: the folders, a click opens one ----
-    Repeater {
-        model: root.large ? root.src.folders : []
-        Pane {
-            id: f
-            required property var modelData
-            required property int index
-            at: Qt.rect(index / 6, root.part, 1 / 6, root.others.length ? 0.2 : 1 - root.part)
-            hot: area.containsMouse
-            Accessible.role: Accessible.Button
-            Accessible.name: modelData.label
-            Column {
-                anchors.centerIn: parent
-                width: parent.width - Theme.u * 4
-                spacing: Theme.u * 2
-                MosaicIcon {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    name: root.icons[f.modelData.key] || "folder"
-                    size: Theme.u * 10
-                    ink: f.ink
-                }
-                PaneText {
-                    on: f
-                    width: parent.width
-                    horizontalAlignment: Text.AlignHCenter
-                    kind: "tiny"
-                    fontSizeMode: Text.HorizontalFit
-                    minimumPixelSize: 9
-                    elide: Text.ElideRight
-                    text: f.modelData.key === "PICTURES" ? I18n.t("Картинки", "Pictures") : f.modelData.label
-                }
-            }
-            MouseArea {
-                id: area
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: DesktopActions.openDirectory(f.modelData.key)
-            }
-        }
-    }
-
-    // ---- L: the other disks, each filled as far as it is used ----
-    Repeater {
-        model: root.others
-        Pane {
-            id: d
-            required property var modelData
-            required property int index
-            tone: "ta"
-            at: Qt.rect(index / root.others.length, 0.8, 1 / root.others.length, 0.2)
-            level: modelData.used / Math.max(1, modelData.size)
-            Column {
-                x: d.pad
-                width: parent.width - d.pad * 2
-                anchors.verticalCenter: parent.verticalCenter
-                PaneText {
-                    on: d
-                    width: parent.width
-                    elide: Text.ElideRight
-                    font.bold: true
-                    text: d.modelData.name
-                }
-                PaneText {
-                    on: d
-                    soft: true
-                    kind: "tiny"
-                    width: parent.width
-                    elide: Text.ElideRight
-                    text: I18n.t("свободно ", "free ") + root.src.gb(Math.max(0, d.modelData.size - d.modelData.used))
+        Grid {
+            visible: root.src.size === "l"
+            columns: 3
+            spacing: Theme.u * 4
+            Repeater {
+                model: root.src.size === "l" ? root.src.folders : []
+                MosaicCard {
+                    id: f
+                    required property var modelData
+                    width: (col.width - Theme.u * 8) / 3
+                    height: Theme.u * 30
+                    color: area.containsMouse ? Theme.mix(Theme.faceAlt, MosaicGlass.a, 0.22) : Qt.alpha(Theme.text, 0.045)
+                    Accessible.role: Accessible.Button
+                    Accessible.name: modelData.label
+                    Column {
+                        anchors.centerIn: parent
+                        width: parent.width - Theme.u * 4
+                        spacing: Theme.u * 2
+                        MosaicIcon {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            name: root.icons[f.modelData.key] || "folder"
+                            size: Theme.u * 11
+                            ink: MosaicGlass.a
+                        }
+                        PxText {
+                            width: parent.width
+                            horizontalAlignment: Text.AlignHCenter
+                            kind: "tiny"
+                            elide: Text.ElideRight
+                            text: f.modelData.label
+                        }
+                    }
+                    MouseArea {
+                        id: area
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: DesktopActions.openDirectory(f.modelData.key)
+                    }
                 }
             }
         }

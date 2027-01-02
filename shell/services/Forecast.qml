@@ -3,7 +3,6 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import qs.config
-import "ForecastHours.js" as Hours
 
 // The weather in the corner of the desktop clock. Open-Meteo (no key): the place is where the IP
 // says (ip-api.com) or the city typed in Settings → Widgets (Open-Meteo's geocoding). Asked only
@@ -137,7 +136,7 @@ Singleton {
     }
     function fetchWeather() {
         const p = place;
-        get("https://api.open-meteo.com/v1/forecast?latitude=" + p.lat + "&longitude=" + p.lon + "&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day&hourly=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min&wind_speed_unit=ms&timezone=auto&forecast_days=6", (b, s) => {
+        get("https://api.open-meteo.com/v1/forecast?latitude=" + p.lat + "&longitude=" + p.lon + "&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min&wind_speed_unit=ms&timezone=auto&forecast_days=6", (b, s) => {
             busy = false;
             const c = b && b.current;
             if (!c)
@@ -156,8 +155,6 @@ Singleton {
                             "code": (b.daily.weather_code || [])[i + 1],
                             "max": (b.daily.temperature_2m_max || [])[i + 1]
                         })) : [],
-                // the hours ahead: [{at (ms), temp, code, day}]
-                "hours": Hours.ahead(b, Date.now()),
                 "at": Date.now()
             };
             error = "";

@@ -450,16 +450,13 @@ Singleton {
     // ---- the frame: a little .exe window, a plain plate or none; each widget may differ ----
     readonly property var frameKinds: ["window", "plate", "none"]
     readonly property string frameDefault: frameKinds.includes(Config.desktop.widgetFrame) ? Config.desktop.widgetFrame : "window"
-    // Mosaic's widgets are stained glass (modules/desktop/mosaic), unless one was given a frame of its own
+    // Mosaic's widgets are one sheet of frosted glass (modules/desktop/mosaic/MosaicPlate), unless
+    // one was given a frame of its own
     function frameOf(w) {
         return w && frameKinds.includes(w.frame) ? w.frame : Theme.mosaic ? "glass" : frameDefault;
     }
     function glassOn(screen) {
         return widgets.some(w => screenOf(w) === screen && frameOf(w) === "glass");
-    }
-    // the big cell of the glass: S, M and L are 2 or 4 of them wide, so they stand flush
-    function span(n) {
-        return Theme.u * 56 * n - gutter;
     }
     function setFrame(uid, frame) {
         _patch(uid, {
@@ -471,7 +468,7 @@ Singleton {
                 "window": I18n.t("Окошко ", "Window ") + I18n.exe(""),
                 "plate": I18n.t("Плашка", "Plate"),
                 "none": I18n.t("Без рамки", "No frame")
-            })[f] || (Theme.mosaic ? I18n.t("Витраж", "Stained glass") : I18n.t("Как у всех", "Like the others"));
+            })[f] || (Theme.mosaic ? I18n.t("Стекло", "Glass") : I18n.t("Как у всех", "Like the others"));
     }
     // ---- its depth in a layered wallpaper (widgets/SceneWall, WidgetDepth): between the
     // layers where the nearer ones cover a little of it (auto), more of it, over it all, or

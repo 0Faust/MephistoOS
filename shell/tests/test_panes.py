@@ -1,14 +1,9 @@
 #!/usr/bin/env python3
-"""Mosaic's widgets as stained glass: the wallpaper's three colours (wallpaper-color.py --panes),
-the panes' colours and a disk cut into panes (config/Panes.js)."""
+"""The three colours of a wallpaper for Mosaic's widgets (wallpaper-color.py --panes)."""
 from __future__ import annotations
 
 import colorsys
 import importlib.util
-import json
-import re
-import shutil
-import subprocess
 import unittest
 from pathlib import Path
 
@@ -51,53 +46,6 @@ class Tones(unittest.TestCase):
             a = wall.pane_tones(picture(g))[0]
             self.assertTrue(195 <= self.hue(a) <= 225, a)
             self.assertLess(hls(a)[2], 0.5)
-
-
-@unittest.skipUnless(shutil.which("node"), "needs node")
-class Panes(unittest.TestCase):
-    def js(self, expr):
-        src = re.sub(r"^\.pragma library", "", (SHELL / "config/Panes.js").read_text(encoding="utf-8"), flags=re.M)
-        r = subprocess.run(["node", "-e", f"{src}\nconsole.log(JSON.stringify({expr}))"], capture_output=True, text=True, timeout=30)
-        self.assertEqual(r.returncode, 0, r.stderr)
-        return json.loads(r.stdout)
-
-    def test_every_word_reads_on_every_pane_whatever_is_behind(self):
-        bad = self.js("""(() => { const bad = [];
-          for (let h = 0; h < 360; h += 15) for (const s of [0, 0.2, 0.5, 0.8]) for (const dark of [true, false]) for (const calm of [true, false]) for (const solid of [true, false]) {
-            const t = hex(fromHsl(h, s, 0.5)), p = colours([t, t, t], dark, calm, solid);
-            for (const k of ["a", "b", "c", "ta", "tb", "tc", "glass"]) for (const end of ["top", "end"]) for (const under of [WHITE, BLACK]) {
-              const g = over(rgb(p[k][end]), p[k].alpha, under);
-              for (const ink of ["ink", "dim"]) if (contrast(rgb(p[k][ink]), g) < 4.5) bad.push([h, s, dark, calm, solid, k, end, ink, contrast(rgb(p[k][ink]), g)]);
-            }
-            for (const ink of ["ink", "dim"]) if (contrast(rgb(p.ta[ink]), rgb(p.level)) < 4.5) bad.push(["level", h, s, dark, ink]);
-            } return bad.slice(0, 5); })()""")
-        self.assertEqual(bad, [])
-
-    def test_solid_shows_nothing_through_and_junk_still_gives_colours(self):
-        p = self.js('colours(["#c02020"], true, false, true)')
-        self.assertEqual({p[k]["alpha"] for k in ("a", "ta", "glass")}, {1})
-        self.assertEqual(len(self.js("colours(null, true, false, false).a.top")), 7)
-
-    def test_a_disk_is_covered_once_and_areas_are_sizes(self):
-        got = self.js('disk([{id:"games",size:248},{id:"system",size:82},{id:"video",size:36},{id:"photo",size:24}],606,996)')
-        self.assertEqual([p["id"] for p in got], ["games", "system", "video", "photo", "free"])
-        self.assertAlmostEqual(sum(p["w"] * p["h"] for p in got), 1, 5)
-        for p in got:
-            self.assertAlmostEqual(p["w"] * p["h"], p["size"] / 996, 5)
-
-    def test_crumbs_and_the_uncounted_are_the_rest(self):
-        got = {p["id"]: p["size"] for p in self.js('disk([{id:"games",size:300},{id:"music",size:3}],500,1000)')}
-        self.assertEqual(got, {"games": 300, "rest": 200, "free": 500})
-
-    def test_nothing_counted_yet_full_empty_and_unknown(self):
-        self.assertEqual([p["id"] for p in self.js("disk([],600,1000)")], ["rest", "free"])
-        self.assertEqual([p["id"] for p in self.js("disk([],0,1000)")], ["rest"])
-        self.assertEqual([p["id"] for p in self.js("disk([],1000,1000)")], ["free"])
-        self.assertEqual(self.js("disk([],0,0)"), [])
-
-    def test_more_counted_than_used(self):
-        got = self.js('disk([{id:"games",size:900}],800,1000)')
-        self.assertAlmostEqual(next(p["size"] for p in got if p["id"] == "games"), 200)
 
 
 if __name__ == "__main__":

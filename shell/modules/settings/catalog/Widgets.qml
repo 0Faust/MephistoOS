@@ -711,17 +711,6 @@ CatPage {
             onActivated: v => Config.desktop.sysmonGpus = v
         }
         CatChoice {
-            present: Theme.mosaic
-            label: I18n.t("Стекло", "Glass")
-            hint: I18n.t("виджеты «Мозаики» — витраж в цветах обоев; другую рамку можно дать одному виджету (ПКМ → Рамка)", "Mosaic's widgets are stained glass in the wallpaper's colours; one widget can have another frame (right-click → Frame)")
-            model: [
-                {"label": I18n.t("Ярко", "Bright"), "value": "bright"},
-                {"label": I18n.t("Спокойно", "Calm"), "value": "calm"}
-            ]
-            currentValue: Config.desktop.widgetTone === "calm" ? "calm" : "bright"
-            onActivated: v => Config.desktop.widgetTone = v
-        }
-        CatChoice {
             present: !DesktopWidgets.macLook && !Theme.mosaic
             label: I18n.t("Рамка", "Frame")
             hint: I18n.t("для всех пиксельных виджетов; у любого можно поставить свою (ПКМ → Рамка)", "For every pixel widget; any of them can have its own (right-click → Frame)")

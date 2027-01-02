@@ -584,15 +584,6 @@ Singleton {
                     "run": () => DiskKinds.now()
                 }
             ];
-        if (w.type === "music" && Theme.mosaic && LastSong.known)
-            return [
-                {
-                    "label": I18n.t("Забыть последнюю песню", "Forget the last song"),
-                    "icon": "trash",
-                    "hint": LastSong.title,
-                    "run": () => LastSong.forget()
-                }
-            ];
         if (w.type === "picture") {
             const out = [
                 {

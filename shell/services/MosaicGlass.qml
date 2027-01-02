@@ -4,35 +4,28 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.config
-import "../config/Panes.js" as Panes
 
-// Mosaic's desktop widgets are stained glass (modules/desktop/mosaic): the colours of their panes.
-// Three colours out of the wallpaper (scripts/wallpaper-color.py --panes), its liveliest spot first,
-// whatever accent or scheme the rest of the theme has: widgets lie on the wallpaper. Read once per
-// picture and kept in ~/.cache/mephistoos/wallpaper-panes.json.
+// Mosaic's desktop widgets take the wallpaper's own colours for their thin things (the graphs' lines,
+// the bars, the icons): three of them (scripts/wallpaper-color.py --panes), whatever accent the rest of
+// the theme has, for a widget lies on the wallpaper. Read once per picture and kept in
+// ~/.cache/mephistoos/wallpaper-panes.json.
 Singleton {
     id: root
 
     readonly property bool wanted: Theme.mosaic && Config.ready && DesktopWidgets.widgets.length > 0
     readonly property string wallpaper: wanted ? PaletteGenerator.wallpaper : ""
     readonly property string still: wallpaper ? Wallpapers.still(wallpaper, new Date()) : ""
-    readonly property bool calm: Config.desktop.widgetTone === "calm"
     property var tones: []
-    readonly property var colours: Panes.colours(tones, Theme.dark, calm, !Theme.glass)
-    // a new wallpaper: the panes flow into its colours (not at the shell's start)
-    property bool flows: false
-
-    function of(tone) {
-        return colours[tone] || colours.glass;
+    readonly property color a: ink(0, Theme.accent)
+    readonly property color b: ink(1, Theme.accent2)
+    readonly property color c: ink(2, Theme.accent4)
+    // light enough to be seen on the dark glass, deep enough on the light one
+    function ink(i, other) {
+        if (!tones[i])
+            return other;
+        const t = Qt.color(tones[i]);
+        return Qt.hsla(Math.max(0, t.hslHue), t.hslSaturation, Theme.dark ? 0.64 : 0.42, 1);
     }
-    function fill(tone, end) {
-        const c = of(tone);
-        return Qt.alpha(end ? c.end : c.top, c.alpha);
-    }
-
-    // ---- the pointer over a widget: the seams near it light up (the host's input copy says where) ----
-    property string spotUid: ""
-    property point spot: Qt.point(0, 0)
 
     // ---- reading the wallpaper ----
     property var cache: ({})
@@ -59,16 +52,7 @@ Singleton {
     function take(list) {
         if (String(list) === String(tones))
             return;
-        if (tones.length) {
-            flows = true;
-            flow.restart();
-        }
         tones = list;
-    }
-    Timer {
-        id: flow
-        interval: 1000
-        onTriggered: root.flows = false
     }
     Process {
         id: reader
