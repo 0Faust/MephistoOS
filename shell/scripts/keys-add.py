@@ -23,9 +23,8 @@ TEMPLATE = keybinds.REPO / "session/umbriel-desktop.toml"
 DONE = Path(os.environ.get("MEPHISTO_STATE_DIR") or Path.home() / ".local/state/mephistoos") / "keys-added.json"
 NEW = ["Mod+Ctrl+A", "Mod+Ctrl+D", "Mod+Ctrl+P", "Mod+P", "XF86Display", "Mod+Ctrl+X", "Mod+Ctrl+Shift+X"]
 # keys whose action changed: only where the old one still stands
-CHANGED = {"Mod+W": "column-toggle-tabbed"}
-# keys taken away, likewise: on the Russian layout Mod+/ ran it; Mod+] does the same
-GONE = {"Mod+Period": "window-consume-or-expel-right"}
+# (Mod+Period is what Mod+/ is on the Russian layout; Mod+] still does what it did)
+CHANGED = {"Mod+W": "column-toggle-tabbed", "Mod+Period": "window-consume-or-expel-right"}
 
 
 def main() -> int:
@@ -33,7 +32,7 @@ def main() -> int:
         done = json.loads(DONE.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         done = []
-    todo = [k for k in (*NEW, *CHANGED, *GONE) if k not in done]
+    todo = [k for k in (*NEW, *CHANGED) if k not in done]
     if not todo:
         return 0
     ours = {k: v["action"] for k, v in tomllib.loads(TEMPLATE.read_text(encoding="utf-8"))["keybinds"].items() if isinstance(v, dict)}
@@ -45,9 +44,6 @@ def main() -> int:
         if key in CHANGED:
             if bind and bind["action"] == CHANGED[key]:
                 ops.append({"op": "set", "id": bind["id"], "action": ours[key]})
-        elif key in GONE:
-            if bind and bind["action"] == GONE[key]:
-                ops.append({"op": "delete", "id": bind["id"]})
         elif not bind:
             ops.append({"op": "add", "key": key, "action": ours[key]})
     if ops:

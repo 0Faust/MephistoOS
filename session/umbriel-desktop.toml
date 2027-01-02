@@ -32,6 +32,8 @@ natural_scroll = true
 "Mod+S" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos settings appearance', repeat = false }
 "Mod+Shift+Return" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos settings wallpaper', repeat = false }
 "Mod+Slash" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos keysheet', repeat = false }
+# the same key on the Russian layout, where it writes a period
+"Mod+Period" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos keysheet', repeat = false }
 "Mod+Ctrl+W" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos wallpicker', repeat = false }
 "Mod+Ctrl+T" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos skinpicker', repeat = false }
 "Mod+V" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos clipboard', repeat = false }
@@ -109,7 +111,6 @@ natural_scroll = true
 "Mod+BracketLeft" = "window-consume-or-expel-left"
 "Mod+BracketRight" = "window-consume-or-expel-right"
 "Mod+Comma" = "window-consume-left"
-# no Mod+Period: the Russian layout has the period on the slash key, and Mod+/ would run it
 
 # ─── Monitors ───
 "Mod+Shift+Left" = "output-focus-left"

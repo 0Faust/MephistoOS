@@ -55,10 +55,9 @@ class Promises(unittest.TestCase):
                         missing.append(f"{path.relative_to(REPO)}:{n} {found}")
         self.assertEqual(missing, [])
 
-    def test_no_bind_on_a_symbol_another_layout_has_on_a_bound_key(self):
-        """the Russian layout writes a period on the slash key: Mod+/ ran Mod+Period's action"""
-        bound = {norm(k) for k in binds() if not k.startswith("submap")}
-        self.assertFalse({"mod+slash", "mod+period"} <= bound)
+    def test_the_slash_key_on_the_russian_layout(self):
+        """it writes a period there, and the compositor goes by that"""
+        self.assertEqual(binds()["Mod+Period"], binds()["Mod+Slash"])
 
     def test_every_bound_call_exists(self):
         functions = set(re.findall(r"^    function (\w+)\(", (SHELL / "modules/Ipc.qml").read_text(encoding="utf-8"), re.M))
@@ -169,7 +168,7 @@ class NewKeys(unittest.TestCase):
         """the file as it was before the new keys"""
         period = '"Mod+Period" = "window-consume-or-expel-right"'
         more = (period, *more)
-        new = ("Mod+Ctrl+A", "Mod+Ctrl+D", "Mod+Ctrl+P", "Mod+P", "XF86Display", "Mod+Ctrl+X", "Mod+Ctrl+Shift+X", "Mod+W")
+        new = ("Mod+Ctrl+A", "Mod+Ctrl+D", "Mod+Ctrl+P", "Mod+P", "XF86Display", "Mod+Ctrl+X", "Mod+Ctrl+Shift+X", "Mod+W", "Mod+Period")
         lines = [l for l in TEMPLATE.read_text(encoding="utf-8").splitlines() if not l.startswith(tuple(f'"{k}"' for k in new))]
         at = lines.index("[keybinds]") + 1
         lines[at:at] = ['"Mod+W" = { action = "column-toggle-tabbed", repeat = false }', *more]

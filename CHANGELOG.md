@@ -13,7 +13,7 @@ All notable changes to MephistoOS are documented in this file.
 
 ### Fixed
 - **Mod+W did nothing for a window alone in its column.** Now the window joins its neighbour as a tab and, pressed again, goes back out. Where there is nothing to join (one window, a floating one, layouts without tabs) it shows all windows and desks.
-- **Mod+/ on the Russian layout** moved a window instead of opening the list of keys: that key writes a period there, and Mod+Period was bound too. Mod+Period is gone, Mod+] does the same.
+- **Mod+/ on the Russian layout** moved a window instead of opening the list of keys: that key writes a period there, and Mod+Period was bound too. Mod+Period now opens the list as well; Mod+] still moves the window.
 - **Alt+Shift+Tab** went forward where Alt+Shift switches the keyboard layout; now back.
 - **`mephisto restart` after an update** also restarts the part that talks to the compositor, if it is newer than the running one.
 - **Commands Umbriel 1.1 turned down without a word**: tabs for a column, a window's exact width and height, moving a window by a step, sending a desk to another monitor.
