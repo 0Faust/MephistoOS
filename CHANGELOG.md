@@ -4,6 +4,10 @@ All notable changes to MephistoOS are documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+- **The game panel counts frames in DirectX 12 games.** It showed none there, though the counting was on. Games where it was turned on in 1.2.0 need the button «Show frames» once more, and a restart of Steam.
+- The NVIDIA temperature is back in the game panel with driver 620.
+
 ## [1.2.0] - 2027-01-02
 
 ### Added

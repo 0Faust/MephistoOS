@@ -66,8 +66,8 @@ Singleton {
     readonly property string steamId: (/^steam_app_(\d+)$/.exec(appId) || [])[1] || ""
     readonly property var tuned: steamId ? GameTune.game(steamId) : null
     readonly property var antiCheat: tuned && tuned.anticheat && tuned.anticheat.anticheats || []
-    readonly property bool framesReady: !!tuned && !!tuned.now && String(tuned.now.options || "").includes("mephisto-mh-")
-    readonly property string framesLine: "MANGOHUD=1 MANGOHUD_CONFIG=no_display,control=mephisto-mh-%p,log_interval=0,output_folder=" + Config.cacheDir + "/frames"
+    readonly property bool framesReady: !!tuned && !!tuned.now && /mephistoos\/frames\/(hidden|shown)\.conf/.test(String(tuned.now.options || ""))
+    readonly property string framesLine: "MANGOHUD=1 MANGOHUD_CONFIGFILE=" + (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/mephistoos/frames/hidden.conf"
     function turnFramesOn() {
         if (steamId)
             GameTune.run(["frames", steamId]);

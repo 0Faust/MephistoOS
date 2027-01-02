@@ -7,6 +7,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -53,18 +54,88 @@ class Log(unittest.TestCase):
         self.assertEqual(r.at(11), [10.0] * 5)
 
 
-class Sockets(unittest.TestCase):
-    def test_only_ours(self):
-        text = ("Num RefCount Protocol Flags Type St Inode Path\n"
-                "0: 2 0 10000 1 1 5 @mephisto-mh-123\n0: 2 0 10000 1 1 5 @mangohud\n0: 2 0 10000 1 1 5\n0: 2 0 10000 1 1 5 @mephisto-mh-123\n")
-        self.assertEqual(gs.sockets(text), ["mephisto-mh-123"])
+class Counter(unittest.TestCase):
+    """the files MangoHud watches: counting only while the panel is open"""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        d = Path(tmp.name)
+        for name, value in (("FRAMES", d / "cache"), ("SWITCH", d / "state"), ("OWN", d / "MangoHud.conf")):
+            p = mock.patch.object(gs, name, value)
+            p.start()
+            self.addCleanup(p.stop)
+        self.d = d
+
+    def text(self, name):
+        return (self.d / "state" / name).read_text()
+
+    def test_quiet_until_asked(self):
+        gs.switch(False)
+        self.assertEqual(self.text("hidden.conf"), "no_display\n")
+        self.assertNotIn("autostart_log", self.text("shown.conf"))
+
+    def test_counts_every_frame_and_shows_nothing(self):
+        gs.switch(True)
+        t = self.text("hidden.conf")
+        for need in ("autostart_log=1\n", "log_interval=0\n", "output_folder=%s\n" % (self.d / "cache"), "alpha=0\n", "background_alpha=0\n", "fps=0\n"):
+            self.assertIn(need, t)
+        # MangoHud doesn't count at all with its picture switched off this way
+        self.assertNotIn("no_display", t)
+
+    def test_a_shown_hud_keeps_the_users_look(self):
+        (self.d / "MangoHud.conf").write_text("fps_limit=60\nposition=top-right")
+        gs.switch(True)
+        self.assertTrue(self.text("shown.conf").startswith("fps_limit=60\nposition=top-right\nautostart_log=1\n"))
+        gs.switch(False)
+        self.assertEqual(self.text("shown.conf"), "fps_limit=60\nposition=top-right\n")
+
+    def test_the_same_file_is_written_again(self):
+        # MangoHud watches the file itself: a replaced one it would lose
+        gs.switch(False)
+        before = (self.d / "state/hidden.conf").stat().st_ino
+        gs.switch(True)
+        self.assertEqual((self.d / "state/hidden.conf").stat().st_ino, before)
+
+    def test_closing_stops_it_and_takes_the_logs_away(self):
+        hud = gs.Hud([])
+        self.assertIn("autostart_log", self.text("hidden.conf"))
+        (self.d / "cache/Game.csv").write_text(HEAD + "100,10.0,5\n")
+        hud.look()
+        self.assertEqual(hud.read(), {"hud": True, "fps": 100, "low": 100})
+        hud.close()
+        self.assertEqual(self.text("hidden.conf"), "no_display\n")
+        self.assertEqual(list((self.d / "cache").glob("*.csv")), [])
+
+    def test_knows_a_game_started_with_it(self):
+        env = {**os.environ, "MANGOHUD_CONFIGFILE": str(self.d / "state/hidden.conf")}
+        with subprocess.Popen(["sleep", "5"], env=env) as p, subprocess.Popen(["sleep", "5"]) as other:
+            try:
+                time.sleep(0.2)
+                self.assertTrue(gs.ours([other.pid, p.pid]))
+                self.assertFalse(gs.ours([other.pid, 2 ** 22 + 1]))
+            finally:
+                p.kill()
+                other.kill()
+
+
+class Temperature(unittest.TestCase):
+    def test_whole_and_with_a_fraction(self):
+        # NVIDIA's driver 620 prints 50.46
+        for said, want in (("50\n", 50), ("50.46\n", 50), ("[N/A]\n", None), ("", None)):
+            with mock.patch.object(gs.subprocess, "run", return_value=mock.Mock(stdout=said)):
+                self.assertEqual(gs.nvidia_temp(), want, said)
 
 
 class LaunchLine(unittest.TestCase):
+    OLD = "MANGOHUD=1 MANGOHUD_CONFIG=%s,control=mephisto-mh-%%p,log_interval=0,output_folder=/home/u/.cache/mephistoos/frames "
+
     def test_added_quietly(self):
         line = gt.frames_line("")
-        self.assertTrue(line.startswith("MANGOHUD=1 MANGOHUD_CONFIG=no_display,control=mephisto-mh-%p,log_interval=0,output_folder="), line)
-        self.assertTrue(line.endswith(" %command%"), line)
+        self.assertEqual(line, "MANGOHUD=1 MANGOHUD_CONFIGFILE=%s/hidden.conf %%command%%" % gt.FRAMES_SWITCH)
+
+    def test_both_scripts_mean_the_same_files(self):
+        self.assertEqual(gt.FRAMES_SWITCH, gs.SWITCH)
 
     def test_keeps_the_users_own_line(self):
         line = gt.frames_line("FOO=1 gamemoderun %command% -novid")
@@ -75,10 +146,23 @@ class LaunchLine(unittest.TestCase):
     def test_a_hud_the_user_shows_stays_shown(self):
         for now in ("mangohud %command%", "MANGOHUD=1 %command%"):
             line = gt.frames_line(now)
-            self.assertIn("MANGOHUD_CONFIG=read_cfg,control=", line)
-            self.assertNotIn("no_display", line)
+            self.assertIn("/shown.conf", line)
+            self.assertNotIn("MANGOHUD_CONFIG=", line)
         line = gt.frames_line("MANGOHUD=1 MANGOHUD_CONFIG=fps_limit=60 %command%")
-        self.assertIn("MANGOHUD_CONFIG=fps_limit=60,control=mephisto-mh-%p", line)
+        self.assertIn("MANGOHUD_CONFIG=fps_limit=60,read_cfg ", line)
+        self.assertIn("/shown.conf", line)
+
+    def test_the_line_of_1_2_0_is_renewed(self):
+        # it never counted in DirectX 12 games
+        for first, file, own in (("no_display", "hidden", None), ("read_cfg", "shown", None), ("fps_limit=60", "shown", "fps_limit=60,read_cfg")):
+            line = gt.frames_line(self.OLD % first + "FOO=1 gamemoderun %command%")
+            self.assertFalse(gt.has_frames(self.OLD % first))
+            self.assertNotIn("mephisto-mh-", line)
+            self.assertIn("/%s.conf" % file, line)
+            self.assertTrue(line.endswith("FOO=1 gamemoderun %command%"), line)
+            self.assertEqual("MANGOHUD_CONFIG=" in line, own is not None)
+            if own:
+                self.assertIn("MANGOHUD_CONFIG=" + own, line)
 
     def test_twice_is_once_and_off_takes_it_back(self):
         for now in ("", "FOO=1 gamemoderun %command% -novid", "-novid", "mangohud %command%"):
@@ -87,8 +171,9 @@ class LaunchLine(unittest.TestCase):
             self.assertTrue(gt.has_frames(once))
             self.assertFalse(gt.has_frames(now))
 
-    def test_an_unreadable_line_is_left_alone(self):
+    def test_an_unreadable_line_or_a_file_of_their_own_is_left_alone(self):
         self.assertIsNone(gt.frames_line('FOO="a %command%'))
+        self.assertIsNone(gt.frames_line("MANGOHUD=1 MANGOHUD_CONFIGFILE=/home/u/my.conf %command%"))
 
 
 class RecordScript(unittest.TestCase):

@@ -2,21 +2,22 @@
 """The game panel's numbers (services/GamePanel), a JSON line a second while the panel is open:
 
     game-stats.py [WINDOW_JSON]
-    {"fps", "low", "cpu", "gpu", "hud": a game with our MangoHud socket runs, "pids": the game's}
+    {"fps", "low", "cpu", "gpu", "hud": the game was started with our MangoHud, "pids": the game's}
+    game-stats.py --quiet            only makes the files MangoHud watches, counting off
 
 fps, low: the average and the worst 1 % of the last 10 s, from MangoHud inside the game (the
-launch line comes from game-tune.py frames). It is asked to write its log only meanwhile; the log
-is ours and goes when the panel closes. Ends with its parent or when its stdin closes.
+launch line comes from game-tune.py frames). It writes its log only meanwhile: it watches its
+settings file, and the file is changed here. (Its control socket is no good: a DirectX 12 game has
+two Vulkan instances, the one that draws nothing takes the socket and never answers.) The log is
+ours and goes when the panel closes. Ends with its parent or when its stdin closes.
 """
 from __future__ import annotations
 
 import ctypes
 import json
 import os
-import re
 import select
 import signal
-import socket
 import subprocess
 import sys
 import time
@@ -25,7 +26,9 @@ from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 
 FRAMES = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "mephistoos" / "frames"
-PREFIX = "mephisto-mh-"
+# hidden.conf: nothing on the screen; shown.conf: the user's own MangoHud look (game-tune.py picks)
+SWITCH = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "mephistoos" / "frames"
+OWN = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "MangoHud/MangoHud.conf"
 SECONDS = 10
 
 
@@ -80,34 +83,46 @@ def summary(times: list[float]) -> dict:
     return {"fps": round(1000 * len(times) / sum(times)), "low": round(1000 * len(worst) / sum(worst))}
 
 
-def sockets(unix: str) -> list[str]:
-    return sorted({m for m in re.findall(r" @(%s\d+)$" % PREFIX, unix, re.M)})
+def switch(on: bool):
+    """counting on or off in every running game of ours; the files are changed, never replaced:
+    MangoHud watches the file itself"""
+    SWITCH.mkdir(parents=True, exist_ok=True)
+    FRAMES.mkdir(parents=True, exist_ok=True)
+    try:
+        own = OWN.read_text(encoding="utf-8", errors="replace").rstrip("\n")
+    except OSError:
+        own = ""
+    own = own + "\n" if own else ""
+    count = "autostart_log=1\nlog_interval=0\noutput_folder=%s\n" % FRAMES if on else ""
+    # with no_display MangoHud doesn't count, so while it does its picture is there and is empty
+    blank = "fps=0\nframetime=0\nframe_timing=0\ncpu_stats=0\ngpu_stats=0\nalpha=0\nbackground_alpha=0\n"
+    for name, text in (("hidden.conf", count + blank if on else "no_display\n"), ("shown.conf", own + count)):
+        fd = os.open(SWITCH / name, os.O_WRONLY | os.O_CREAT, 0o644)
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(text)
+            f.truncate()
+
+
+def ours(pids) -> bool:
+    mark = b"MANGOHUD_CONFIGFILE=" + os.fsencode(SWITCH) + b"/"
+    for p in pids:
+        try:
+            if mark in Path("/proc/%d/environ" % p).read_bytes():
+                return True
+        except OSError:
+            pass
+    return False
 
 
 class Hud:
-    """tells every MangoHud of ours to write; the newest log is the game's"""
+    """the newest log is the game's"""
 
-    def __init__(self):
-        self.links, self.log, self.recent, self.start = {}, None, Recent(SECONDS), time.time()
+    def __init__(self, pids):
+        self.pids, self.mine = pids, False
+        self.log, self.recent = None, Recent(SECONDS)
+        switch(True)
 
     def look(self):
-        try:
-            names = sockets(Path("/proc/net/unix").read_text())
-        except OSError:
-            names = []
-        for name in set(self.links) - set(names):
-            self.links.pop(name).close()
-        for name in names:
-            if name in self.links:
-                continue
-            s = socket.socket(socket.AF_UNIX)
-            s.settimeout(0.5)
-            try:
-                s.connect("\0" + name)
-                s.sendall(b":logging=1;")
-                self.links[name] = s
-            except OSError:
-                s.close()
         logs = [f for f in FRAMES.glob("*.csv") if not f.name.endswith("_summary.csv")] if FRAMES.is_dir() else []
         newest = max(logs, key=lambda f: f.stat().st_mtime, default=None)
         if newest and (self.log is None or self.log.path != newest):
@@ -116,17 +131,14 @@ class Hud:
             self.recent.add(self.log.new(), time.monotonic())
 
     def read(self) -> dict:
-        return {"hud": bool(self.links), **summary(self.recent.at(time.monotonic()))}
+        numbers = summary(self.recent.at(time.monotonic()))
+        self.mine = self.mine or bool(numbers) or ours(self.pids)
+        return {"hud": self.mine, **numbers}
 
     def close(self):
-        for s in self.links.values():
-            try:
-                s.sendall(b":logging=0;")
-                s.close()
-            except OSError:
-                pass
-        if self.links:
-            time.sleep(0.3)
+        switch(False)
+        if self.mine:
+            time.sleep(0.5)                  # it looks at the file ten times a second, then ends the log
         clean()
 
 
@@ -168,7 +180,7 @@ def nvidia_temp() -> int | None:
     try:
         out = subprocess.run(["nvidia-smi", "--query-gpu=temperature.gpu", "--format=csv,noheader,nounits"],
                              capture_output=True, text=True, timeout=3).stdout.split()
-        return int(out[0])
+        return round(float(out[0]))
     except (OSError, subprocess.SubprocessError, ValueError, IndexError):
         return None
 
@@ -183,6 +195,9 @@ def game_pids(win: dict) -> list[int]:
 def main() -> int:
     ctypes.CDLL(None).prctl(1, signal.SIGTERM)
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
+    if sys.argv[1:] == ["--quiet"]:
+        switch(False)
+        return 0
     FRAMES.mkdir(parents=True, exist_ok=True)
     clean()
     pids = []
@@ -192,7 +207,7 @@ def main() -> int:
         except Exception:  # noqa: BLE001 - the numbers come without them
             pids = []
     cpu, amd = hwmon(("coretemp", "k10temp", "zenpower")), hwmon(("amdgpu",))
-    hud, turn, gpu = Hud(), 0, None
+    hud, turn, gpu = Hud(pids), 0, None
     try:
         while True:
             hud.look()

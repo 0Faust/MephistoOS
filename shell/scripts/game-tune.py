@@ -824,29 +824,37 @@ def split_line(line):
 
 
 # ---------------------------------------------------------------- frames for the game panel
-# MangoHud inside the game listens on a socket and writes the frame times only while the panel is
-# open (scripts/game-stats.py). Its picture stays off, unless the user shows it already.
-FRAMES = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "mephistoos" / "frames"
-FRAMES_SOCKET = "mephisto-mh-"
+# MangoHud inside the game watches its settings file; the panel changes that file to make it write
+# the frame times only while the panel is open (scripts/game-stats.py switch). Its picture stays
+# off, unless the user shows it already.
+FRAMES_SWITCH = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "mephistoos" / "frames"
+FRAMES_OLD = "control=mephisto-mh-"       # the line of 1.2.0: a socket, deaf in DirectX 12 games
 
 
 def has_frames(line):
-    return FRAMES_SOCKET in (line or "")
+    return "MANGOHUD_CONFIGFILE=" in (line or "") and "mephistoos/frames/" in line
 
 
 def frames_line(line):
-    """the launch line with the frames on; None when it can't be read"""
+    """the launch line with the frames on; None when it can't be read or has a MangoHud file of its own"""
     if has_frames(line):
         return line
     parts = split_line(line)
     if parts is None:
         return None
     env, wraps, args = parts
+    if env.get("MANGOHUD_CONFIGFILE"):
+        return None
     shown = env.get("MANGOHUD") == "1" or "mangohud" in wraps
     own = env.pop("MANGOHUD_CONFIG", "")
     env.pop("MANGOHUD", None)
-    first = own or ("read_cfg" if shown else "no_display")
-    add = {"MANGOHUD": "1", "MANGOHUD_CONFIG": "%s,control=%s%%p,log_interval=0,output_folder=%s" % (first, FRAMES_SOCKET, FRAMES)}
+    if FRAMES_OLD in own:
+        own = own[:own.index(FRAMES_OLD)].rstrip(",")
+        shown = own != "no_display"
+        own = "" if own in ("no_display", "read_cfg") else own
+    add = {"MANGOHUD": "1", "MANGOHUD_CONFIGFILE": "%s/%s.conf" % (FRAMES_SWITCH, "shown" if shown or own else "hidden")}
+    if own:
+        add["MANGOHUD_CONFIG"] = own if "read_cfg" in own.split(",") else own + ",read_cfg"
     words = ["%s=%s" % (k, shlex.quote(v) if v else "") for k, v in {**add, **env}.items()]
     return " ".join(words + [shlex.quote(w) for w in wraps] + ["%command%"] + [shlex.quote(a) for a in args])
 
@@ -864,7 +872,9 @@ def frames_on(appid):
     line = frames_line(now)
     if line is None:
         return {"ok": False, "error": "launch options"}, 1
-    FRAMES.mkdir(parents=True, exist_ok=True)
+    # without the file MangoHud would show its usual picture
+    if not all((FRAMES_SWITCH / f).exists() for f in ("hidden.conf", "shown.conf")):
+        subprocess.run([sys.executable, "-I", str(Path(__file__).with_name("game-stats.py")), "--quiet"], check=False)
     return apply(appid, waiting.get("proton"), line)
 
 
