@@ -5,6 +5,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.config
+import "TabKey.js" as TabKey
 
 // MephistoOS: Niri facade backed by the Umbriel adapter.
 //
@@ -163,6 +164,7 @@ Singleton {
             "is_focused": !!w.active,
             "is_floating": !!w.floating,
             "is_minimized": !!w.minimized,
+            "is_tabbed": !!w.tabbed,
             "is_urgent": !!w.urgent,
             "is_on_top": !!w.pinned,
             "is_sticky": !!w.pinned,
@@ -370,7 +372,31 @@ Singleton {
     function zoomIn() { _action("zoom-in"); }
     function zoomOut() { _action("zoom-out"); }
     function zoomReset() { _action("zoom-reset"); }
-    function toggleTabbed() { _action("column-toggle-tabbed"); }
+    // Mod+W (TabKey.js); false: nothing to put into tabs
+    property var _tabJoined: ({})
+    function tabs() {
+        const ws = allWorkspaces.find(w => w.is_focused);
+        const here = ws ? windows.filter(w => w.workspace_id === ws.id && !w.is_minimized) : [];
+        const plan = TabKey.plan(here.map(w => ({
+                    "id": w.raw_id,
+                    "column": w.layout.pos_in_scrolling_layout[0],
+                    "x": w.layout.x,
+                    "w": w.layout.width,
+                    "focused": w.is_focused,
+                    "floating": w.is_floating,
+                    "tabbed": w.is_tabbed
+                })), ws ? ws.layout : "", _tabJoined);
+        if (plan.mission)
+            return false;
+        _tabJoined = plan.joined;
+        for (const a of plan.actions) {
+            if (a === "tabs")
+                setColumnDisplay("tabbed");
+            else
+                _action(a);
+        }
+        return true;
+    }
     function toggleTabBar() { _action("column-toggle-tab-bar"); }
     function screencastSetWindow(id) {
         const raw = id !== undefined && id !== null ? _origId[id] : "";

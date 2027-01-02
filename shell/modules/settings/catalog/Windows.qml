@@ -1789,7 +1789,7 @@ CatPage {
                     PxButton {
                         compact: true
                         text: I18n.t("Вкладки (Mod+W)", "Tabs (Mod+W)")
-                        onClicked: Niri.toggleTabbed()
+                        onClicked: Niri.tabs()
                     }
                     PxButton {
                         compact: true

@@ -54,6 +54,13 @@ natural_scroll = true
 "Mod+Shift+X" = { action = 'spawn "$MEPHISTO_SHELL/bin/mephisto" privacy toggle', repeat = false }
 "Mod+Shift+K" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos keycast', repeat = false }
 "Mod+Ctrl+S" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos projects', repeat = false }
+"Mod+Ctrl+A" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos aihub', repeat = false }
+"Mod+Ctrl+D" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos themestudio', repeat = false }
+"Mod+Ctrl+P" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos modes', repeat = false }
+"Mod+P" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos laptop project', repeat = false }
+"XF86Display" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos laptop project', repeat = false }
+"Mod+Ctrl+X" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos privacy show', repeat = false }
+"Mod+Ctrl+Shift+X" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos privacy app', repeat = false }
 "Mod+Alt+Equal" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos lens in', repeat = false }
 "Mod+Alt+Minus" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos lens out', repeat = false }
 "Mod+Alt+0" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos lens close', repeat = false }
@@ -122,7 +129,8 @@ natural_scroll = true
 "Mod+F" = { action = "window-toggle-fullscreen", repeat = false }
 "Mod+Shift+F" = { action = "window-toggle-maximize", repeat = false }
 "Mod+M" = { action = "window-toggle-maximize-to-edges", repeat = false }
-"Mod+W" = { action = "column-toggle-tabbed", repeat = false }
+# the window joins its neighbour as a tab, again takes it back out; nothing to join: all windows and desks
+"Mod+W" = { action = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos tabs', repeat = false }
 "Mod+Shift+Space" = { action = "window-toggle-floating", repeat = false }
 "Mod+Alt+V" = { action = "window-focus-switch-floating", repeat = false }
 "Mod+Alt+Space" = { action = "workspace-set-layout toggle scrolling dwindle master stacking", repeat = false }

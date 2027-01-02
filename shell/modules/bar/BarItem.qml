@@ -70,7 +70,7 @@ Loader {
             return BarLayout.aiGrouped;
         if (wid === "more")
             return BarLayout.moreCount >= 2 && !BarLayout.moreInTray;
-        // Desktop has no desk strip on the bar: the desks are in Mission Control (Mod+W)
+        // Desktop has no desk strip on the bar: the desks are in Mission Control (F9)
         if (wid === "workspaces")
             return !WindowConfig.floatAll;
         // network indicators show only where there is such hardware

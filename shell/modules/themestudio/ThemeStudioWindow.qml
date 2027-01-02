@@ -7,7 +7,7 @@ import qs.config
 import qs.services
 import qs.widgets
 
-// Theme & Rice Studio overlay (Mod+Ctrl+R, `mephisto themestudio`):
+// Theme & Rice Studio overlay (Mod+Ctrl+D, `mephisto themestudio`):
 // live theme tuner (skin, flavor, accent, opacity, blur, shadows, pixel/font scale)
 // + 1-click JSON rice preset manager (~/.config/mephistoos/themes/).
 Scope {

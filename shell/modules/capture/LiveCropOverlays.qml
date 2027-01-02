@@ -373,8 +373,8 @@ Scope {
                     visible: win.visible && !!win.tipTarget && tipDelay.shown
                     above: false
                     text: win.tipTarget === drag
-                        ? I18n.t("Перетащите за заголовок. Mod+Ctrl+Shift+P освобождает курсор игры или возвращает его.",
-                            "Drag the title bar. Mod+Ctrl+Shift+P releases or recaptures the game's pointer.")
+                        ? I18n.t("Перетащите за заголовок.",
+                            "Drag the title bar.")
                         : win.tipTarget === obsButton ? obsButton.Accessible.name : editButton.Accessible.name
                 }
                 RightClickGuard {}

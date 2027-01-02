@@ -218,6 +218,48 @@ Singleton {
     // MephistoOS actions that can be put on a key (label, ipc call, icon)
     readonly property var mephistoActions: [
         {
+            "id": "tabs",
+            "label": I18n.t("Окно во вкладку к соседнему и обратно", "Window into its neighbour's tabs and back"),
+            "call": "tabs",
+            "icon": "layers"
+        },
+        {
+            "id": "aihub",
+            "label": I18n.t("Центр ИИ", "AI centre"),
+            "call": "aihub",
+            "icon": "sparkle"
+        },
+        {
+            "id": "themestudio",
+            "label": I18n.t("Студия тем", "Theme studio"),
+            "call": "themestudio",
+            "icon": "palette"
+        },
+        {
+            "id": "modes",
+            "label": I18n.t("Режимы системы", "System modes"),
+            "call": "modes",
+            "icon": "settings"
+        },
+        {
+            "id": "project",
+            "label": I18n.t("Второй экран (проекция)", "Second screen (projection)"),
+            "call": "laptop project",
+            "icon": "monitor"
+        },
+        {
+            "id": "privacyShow",
+            "label": I18n.t("Показать окно на стриме", "Show the window on stream"),
+            "call": "privacy show",
+            "icon": "video"
+        },
+        {
+            "id": "privacyApp",
+            "label": I18n.t("Скрывать программу на стриме", "Hide the app on stream"),
+            "call": "privacy app",
+            "icon": "video"
+        },
+        {
             "id": "launcher",
             "label": I18n.t("Программы (лаунчер)", "Apps (launcher)"),
             "call": "launcher",

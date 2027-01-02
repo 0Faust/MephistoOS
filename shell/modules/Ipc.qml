@@ -233,7 +233,7 @@ IpcHandler {
         Config.bar.startStyle = style;
         return "ok";
     }
-    // Mission Control (Mod+W, modules/mission): the windows of the desk laid out, the desks on top
+    // Mission Control (F9, modules/mission): the windows of the desk laid out, the desks on top
     function nestedEscape(): void {
         if (AltTab.active)
             AltTab.cancel();
@@ -259,6 +259,13 @@ IpcHandler {
         if (Shell.setupLocked)
             return;
         Mission.toggle();
+    }
+    // Mod+W: the window into a tab of its neighbour and back out; nothing to join: Mission Control
+    function tabs(): void {
+        if (Shell.locked || Shell.setupLocked)
+            return;
+        if (Mission.shown || !Niri.tabs())
+            Mission.toggle();
     }
     function launcher(): void {
         if (Shell.setupLocked)

@@ -6,7 +6,7 @@ import Quickshell
 import Quickshell.Io
 import qs.config
 
-// Theme & Rice Studio (Mod+Ctrl+R, `mephisto themestudio`): live appearance tuner
+// Theme & Rice Studio (Mod+Ctrl+D, `mephisto themestudio`): live appearance tuner
 // and 1-click JSON rice preset saver/loader in ~/.config/mephistoos/themes/.
 Singleton {
     id: root

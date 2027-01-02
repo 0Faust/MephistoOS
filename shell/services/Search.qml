@@ -278,7 +278,7 @@ Singleton {
             { id: "rec-screen", title: I18n.t("Запись экрана (старт / стоп) · record video", "Screen recording (start / stop) · record video"), icon: "monitor", key: "", run: () => Capture.record() },
             { id: "color-pick", title: I18n.t("Пипетка цвета (HEX) · color picker", "Color Picker (HEX) · color picker"), icon: "sparkle", key: "", run: () => ColorPicker.pick() },
             { id: "idle-now", title: I18n.t("Запустить заставку (Idle) · screensaver idle", "Start screensaver (Idle) · screensaver idle"), icon: "moon", key: "", run: () => Idle.toggle() },
-            { id: "lock-now", title: I18n.t("Заблокировать экран · lock", "Lock screen · lock"), icon: "lock", key: "Mod+L", run: () => Shell.lock() }
+            { id: "lock-now", title: I18n.t("Заблокировать экран · lock", "Lock screen · lock"), icon: "lock", key: "Mod+Alt+L", run: () => Shell.lock() }
         ];
         for (const qa of quickActs)
             out.push({ "id": "act:" + qa.id, "title": qa.title, "icon": qa.icon, "key": qa.key, "run": qa.run });

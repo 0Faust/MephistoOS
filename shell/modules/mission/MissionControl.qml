@@ -7,7 +7,7 @@ import qs.config
 import qs.services
 import qs.widgets
 
-// Mission Control (services/Mission, Win+Tab / Mod+W):
+// Mission Control (services/Mission, F9; Mod+W where there is nothing to put into tabs):
 // Interactive window & workspace manager with live double-buffered previews (zero flicker),
 // type-to-filter search across all desks, All Windows view, mouse-wheel desk browsing,
 // quick card actions (Float / Fullscreen / Scratchpad / Close), silent drag-n-drop,

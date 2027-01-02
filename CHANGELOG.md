@@ -12,6 +12,8 @@ All notable changes to MephistoOS are documented in this file.
 - `--import-angelos` and the scripts for moving from AngelOS and back.
 
 ### Fixed
+- **Mod+W did nothing for a window alone in its column.** Now the window joins its neighbour as a tab and, pressed again, goes back out. Where there is nothing to join (one window, a floating one, layouts without tabs) it shows all windows and desks.
+- **Keys the shell promised but nothing was bound to**: Mod+Ctrl+A (AI centre), Mod+Ctrl+D (theme studio), Mod+Ctrl+P (system modes), Mod+P and a laptop's display key (second screen), Mod+Ctrl+X (show the window on stream), Mod+Ctrl+Shift+X (hide the app on stream). They are added to your own keys once, where the key is free; one you remove doesn't come back. Hints naming keys that never existed are corrected.
 - **Alt+Tab for people outside the `input` group** (everyone after a fresh install): a quick tap left the switcher hanging and changed nothing. Now it picks the window by itself a moment after the last Tab, and the installer offers the group, with which letting Alt go picks at once. The «Umbriel's own» style, which switched Alt+Tab off, is gone.
 - **Installing on a fresh Arch**: the one-command installer stopped at «git missing» before it got to the packages that bring git.
 - **Classic's headings on a new machine** were set in an ordinary font: theirs can't be downloaded by a script. The installer brings Pixelify Sans, and the shell and the login screen use it where Pixeloid isn't.

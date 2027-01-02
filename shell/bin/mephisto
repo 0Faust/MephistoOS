@@ -168,6 +168,7 @@ restart_shell() {
     done
     python3 "$REPO/shell/scripts/settings-move.py" || true
     python3 "$REPO/shell/scripts/rename-installed.py" apply >/dev/null || true
+    python3 "$REPO/shell/scripts/keys-add.py" --reload || true
 
     # On hybrid iGPU + NVIDIA systems where Umbriel composites on Mesa iGPU, pin Quickshell
     # to Mesa EGL + threaded OpenGL render loop for zero-copy same-GPU frames (no PCIe stall).
