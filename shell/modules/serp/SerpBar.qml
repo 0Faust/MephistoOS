@@ -301,28 +301,38 @@ PanelWindow {
                     return i === active ? wide : dot;
                 }
 
-                Row {
-                    id: slots
-                    anchors.centerIn: parent
-                    spacing: desks.sp
+                Item {
+                    anchors.fill: parent
                     Repeater {
-                        model: desks.list
+                        // by number: a switch brings a new list, and dots made anew would jump to their places
+                        model: desks.list.length
                         Rectangle {
                             id: pill
-                            required property var modelData
-                            readonly property bool used: Niri.windowsOn(modelData.id).length > 0
+                            required property int index
+                            readonly property var desk: desks.list[index] ?? ({})
+                            readonly property real mid: desks.slotX(index) + desks.slotW(index) / 2
+                            // the serpent creeps over a dot and leaves it behind
+                            readonly property bool under: !desks.numbers && mid > ind.l && mid < ind.r
+                            readonly property bool used: Niri.windowsOn(desk.id ?? -1).length > 0
                             anchors.verticalCenter: parent.verticalCenter
-                            width: modelData.is_active ? desks.wide : desks.dot
+                            x: mid - (desks.numbers ? desks.slotW(index) : desks.dot) / 2
+                            width: desks.numbers ? desks.slotW(index) : desks.dot
+                            Behavior on x {
+                                NumberAnimation {
+                                    duration: Motion.ms(340)
+                                    easing.type: Easing.InOutCubic
+                                }
+                            }
                             height: desks.numbers ? Serp.px(18) : desks.dot
                             radius: desks.numbers ? Serp.px(6) : height / 2
                             // the active one's ground is the indicator over it
-                            color: modelData.is_urgent ? Serp.red : desks.numbers ? (used ? Serp.surface2 : Serp.surface0) : used ? Qt.alpha(Serp.text, 0.4) : Qt.alpha(Serp.text, 0.16)
-                            opacity: modelData.is_active ? 0 : 1
-                            scale: deskMa.containsMouse && !modelData.is_active ? 1.2 : deskMa.pressed ? 0.88 : 1
+                            color: desk.is_urgent ? Serp.red : desks.numbers ? (used ? Serp.surface2 : Serp.surface0) : used ? Qt.alpha(Serp.text, 0.4) : Qt.alpha(Serp.text, 0.16)
+                            opacity: desk.is_active || under ? 0 : 1
+                            scale: deskMa.containsMouse && !desk.is_active ? 1.2 : deskMa.pressed ? 0.88 : 1
                             Behavior on width {
                                 NumberAnimation {
-                                    duration: 380
-                                    easing.type: Easing.OutQuint
+                                    duration: Motion.ms(340)
+                                    easing.type: Easing.InOutCubic
                                 }
                             }
                             Behavior on opacity {
@@ -342,9 +352,9 @@ PanelWindow {
                                 }
                             }
                             SText {
-                                visible: desks.numbers && !pill.modelData.is_active
+                                visible: desks.numbers && !pill.desk.is_active
                                 anchors.centerIn: parent
-                                text: pill.modelData.idx
+                                text: pill.desk.idx ?? ""
                                 size: Serp.px(10)
                                 bold: true
                                 color: Serp.subtext
@@ -355,23 +365,27 @@ PanelWindow {
                                 anchors.margins: -Serp.px(4)
                                 hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
-                                onClicked: pill.modelData.output === Niri.focusedOutput ? WorkspaceAnim.go(String(pill.modelData.idx)) : Niri.focusWorkspace(pill.modelData.id)
+                                onClicked: pill.desk.output === Niri.focusedOutput ? WorkspaceAnim.go(String(pill.desk.idx)) : Niri.focusWorkspace(pill.desk.id)
                             }
                         }
                     }
                 }
 
-                // ---- the indicator: to the next desk it flows (the leading edge first, the
-                // trailing one after, so it stretches like Serpantinum's); further, it teleports
-                // the angelOS way: pulled into a point where it was, out of a flash where it goes
+                // ---- the indicator: its two ends are two springs, the leading one quicker than the
+                // trailing one, so it stretches, creeps over and gathers itself up. One motion for
+                // the next desk and for a far one, and a new switch half-way keeps its speed
                 Rectangle {
                     id: ind
-                    // the desk it stands on: the active one at once for a step, after the shrink for a jump
-                    property int at: desks.active
-                    // where that is — a binding, so it follows the layout as it settles (at the shell's
-                    // start the island's width arrives after the desks: it stayed a dot off its place)
-                    property real l: desks.slotX(Math.max(0, at))
-                    property real r: l + desks.slotW(Math.max(0, at))
+                    // where the desk you are on stands, once the layout settles
+                    readonly property real toL: desks.slotX(Math.max(0, desks.active))
+                    readonly property real toR: toL + desks.slotW(Math.max(0, desks.active))
+                    property real l: 0
+                    property real r: 0
+                    property real vl: 0
+                    property real vr: 0
+                    property int was: -1
+                    property bool onward: true
+                    property bool moving: false
                     visible: desks.active >= 0
                     x: l
                     width: Math.max(desks.dot, r - l)
@@ -390,80 +404,47 @@ PanelWindow {
                         bold: true
                         color: Serp.onAccent
                     }
-                    property bool glide: false
-                    Behavior on l {
-                        enabled: ind.glide
-                        NumberAnimation {
-                            id: lAnim
-                            duration: 380
-                            easing.type: Easing.OutQuint
-                        }
-                    }
-                    Behavior on r {
-                        enabled: ind.glide
-                        NumberAnimation {
-                            id: rAnim
-                            duration: 380
-                            easing.type: Easing.OutQuint
-                        }
+                    onToLChanged: settle()
+                    onToRChanged: settle()
+                    Component.onCompleted: settle()
+                    // the layout itself moved (the start, a desk more): it is simply there
+                    function settle() {
+                        if (moving)
+                            return;
+                        l = toL;
+                        r = toR;
+                        vl = vr = 0;
                     }
                     function go(to) {
-                        const from = at;
-                        if (from >= 0 && to >= 0 && to !== from)
-                            snake.dir = to > from ? 1 : -1;
+                        const from = was;
+                        was = to;
+                        if (from < 0 || to < 0 || from === to || Motion.still) {
+                            moving = false;
+                            settle();
+                            return;
+                        }
+                        onward = to > from;
+                        moving = true;
                         flick.restart();
-                        if (from < 0 || to < 0 || Math.abs(to - from) <= 1) {
-                            // a step: the leading edge first (200 ms), the trailing one after (420 ms)
-                            const right = to > from;
-                            lAnim.duration = right ? 420 : 200;
-                            rAnim.duration = right ? 200 : 420;
-                            glide = from >= 0 && to >= 0;
-                            at = to;
-                        } else {
-                            jump.to = to;
-                            jump.restart();
-                        }
                     }
-                    SequentialAnimation {
-                        id: jump
-                        property int to: 0
-                        ParallelAnimation {
-                            NumberAnimation {
-                                target: ind
-                                property: "scale"
-                                to: 0.2
-                                duration: 130
-                                easing.type: Easing.InCubic
-                            }
-                            NumberAnimation {
-                                target: ind
-                                property: "opacity"
-                                to: 0
-                                duration: 130
-                            }
+                    FrameAnimation {
+                        running: ind.moving
+                        // a critically damped spring, solved exactly: the same at 60 and at 144 Hz
+                        function pull(at, to, v, w, t) {
+                            const d = at - to, k = v + w * d, e = Math.exp(-w * t);
+                            return [to + (d + k * t) * e, (v - w * k * t) * e];
                         }
-                        ScriptAction {
-                            script: {
-                                ind.glide = false;
-                                ind.at = jump.to;
-                                flash.restart();
-                            }
-                        }
-                        ParallelAnimation {
-                            NumberAnimation {
-                                target: ind
-                                property: "scale"
-                                from: 0.3
-                                to: 1
-                                duration: 320
-                                easing.type: Easing.OutBack
-                                easing.overshoot: 2.2
-                            }
-                            NumberAnimation {
-                                target: ind
-                                property: "opacity"
-                                to: 1
-                                duration: 160
+                        onTriggered: {
+                            const t = Math.min(0.034, frameTime);
+                            const a = pull(ind.l, ind.toL, ind.vl, ind.onward ? 11 : 19, t);
+                            const b = pull(ind.r, ind.toR, ind.vr, ind.onward ? 19 : 11, t);
+                            ind.l = a[0];
+                            ind.vl = a[1];
+                            ind.r = b[0];
+                            ind.vr = b[1];
+                            if (Math.abs(ind.l - ind.toL) + Math.abs(ind.r - ind.toR) < 0.1 && Math.abs(ind.vl) + Math.abs(ind.vr) < 2) {
+                                ind.moving = false;
+                                ind.settle();
                             }
                         }
                     }
@@ -486,10 +467,20 @@ PanelWindow {
                     toneB: Serp.accent
                     toneC: Serp.accent3
                     glow: 0.55
-                    opacity: ind.opacity
+                    // it turns its head to where it goes
+                    dir: ind.onward ? 1 : -1
+                    Behavior on dir {
+                        NumberAnimation {
+                            duration: Motion.ms(240)
+                            easing.type: Easing.InOutSine
+                        }
+                    }
                     // the tongue flicks as it sets off
                     SequentialAnimation {
                         id: flick
+                        PauseAnimation {
+                            duration: 200
+                        }
                         NumberAnimation {
                             target: snake
                             property: "tongue"
@@ -504,39 +495,6 @@ PanelWindow {
                             property: "tongue"
                             to: 0
                             duration: 180
-                        }
-                    }
-                }
-                // the teleport's flash: a ring of the accent opening where it lands
-                Rectangle {
-                    id: ring
-                    x: ind.x + ind.width / 2 - width / 2
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: desks.dot * 2.6
-                    height: width
-                    radius: width / 2
-                    color: "transparent"
-                    border.width: Serp.px(1.5)
-                    border.color: Serp.accent
-                    opacity: 0
-                    scale: 0.3
-                    ParallelAnimation {
-                        id: flash
-                        NumberAnimation {
-                            target: ring
-                            property: "scale"
-                            from: 0.3
-                            to: 1.25
-                            duration: 420
-                            easing.type: Easing.OutCubic
-                        }
-                        NumberAnimation {
-                            target: ring
-                            property: "opacity"
-                            from: 0.9
-                            to: 0
-                            duration: 420
-                            easing.type: Easing.OutCubic
                         }
                     }
                 }
