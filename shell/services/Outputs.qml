@@ -5,6 +5,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.config
+import "BatteryRules.js" as BatteryRules
 
 // Monitor configuration through niri: live apply via `niri msg output`, persist to monitor.kdl.
 // The main screen: MephistoOS's own (Config.system.primaryScreen → Shell.primaryScreen), and
@@ -75,15 +76,11 @@ Singleton {
         interval: 4000
         onTriggered: root.autoRefresh()
     }
-    // Settings → Battery → «60 Hz on battery» (#120): off the charger the laptop's own screen
-    // goes to the rate nearest 60 at the same size, live only (monitor.kdl untouched); back on
-    // the charger it gets the mode it had, else its fastest again (autoRefresh)
-    readonly property bool batteryHz: false
-    property var hzBack: ({})         // name -> its mode before
-    onBatteryHzChanged: {
-        // Handled through Umbriel output modes via mephisto_outputs.py when enabled.
-        hzBack = ({});
-    }
+    // ---- a rate held over the settings off the charger (services/BatteryRate) ----
+    readonly property string inner: BatteryRules.innerName(Object.keys(outputs))
+    property string heldMode: ""        // "" = nothing is held
+    property string configuredMode: ""  // the user's own mode of that screen, from the settings
+    signal ownRatePicked()              // another rate was picked by hand meanwhile
     Timer {
         id: refreshLater
         interval: 1500
@@ -305,6 +302,13 @@ Singleton {
         if (busy || (nested && DemoGuard.block("monitor change")))
             return;
         previewOutputs = JSON.parse(JSON.stringify(draft));
+        // the calm rate held now is not the user's choice: their own goes into the settings
+        if (heldMode && previewOutputs[inner] && !previewOutputs[inner].off) {
+            const kept = BatteryRules.keptMode(previewOutputs[inner].mode, heldMode, configuredMode);
+            previewOutputs[inner].mode = kept.mode;
+            if (kept.own)
+                ownRatePicked();
+        }
         persistOnKeep = persist;
         run("apply", {outputs: previewOutputs});
     }

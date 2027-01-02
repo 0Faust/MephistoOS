@@ -429,6 +429,7 @@
           "hintEn": "power profiles, battery, sleep and idle",
           "blocks": [
             "battery/status",
+            "battery/screen",
             "battery/eco",
             "laptop/power-idle",
             "system/power",

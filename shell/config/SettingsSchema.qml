@@ -638,7 +638,9 @@ JsonAdapter {
         property bool rotationLock: false   // …held where it is
         property bool tabletKeyboard: true  // tablet mode starts the on-screen keyboard (wvkbd / squeekboard when installed)
         property bool fingerprint: true     // the lock takes a finger too (fprintd with an enrolled finger)
-        property bool batteryHz: false      // the laptop's screen (eDP) at about 60 Hz off the charger (services/Outputs, #120)
+        property bool batteryRate: true     // the laptop's screen at about 60 Hz off the charger (services/BatteryRate)
+        property bool batteryDim: true      // the charger out: the brightness goes down to batteryBrightness, and back with it (services/Backlight)
+        property int batteryBrightness: 70  // % on the brightness slider: 70 as the eye sees it is half the backlight's power
     }
 
     // touchpad gestures of MephistoOS's own (scripts/gesture-watch.py; niri keeps its 3-finger
@@ -707,6 +709,7 @@ JsonAdapter {
         property bool autoMode: true        // the game mode (performance profile, no animations/blur) by itself while a game is in front (services/GameWatch)
         property var apps: ({})             // app id (lower case) -> "game" | "not": the user's word over services/GameRules.js
         property bool batteryGentle: true   // on battery the mode leaves the power profile and the GPU clock alone
+        property bool batteryFullRate: false // on battery the screen leaves 60 Hz while a game is on (laptop.batteryRate, services/BatteryRate)
         property bool missed: true          // after a game one card tells what notifications came meanwhile
         property int mouseRate: 0           // motion reports a second in games: 0 = the mouse as it is | 1000 | 2000 | 4000
         property string mouseDevice: ""     // a part of the mouse's /dev/input/by-id name ("" = the first USB mouse)

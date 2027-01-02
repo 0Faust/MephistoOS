@@ -194,6 +194,11 @@ CatPage {
             currentValue: page.d ? page.d.mode : ""
             onActivated: v => Outputs.set(page.selected, "mode", v)
         }
+        CatNote {
+            present: BatteryRate.held && page.selected === Outputs.inner
+            dim: true
+            text: I18n.t("Сейчас 60 Гц, потому что зарядка вынута (Настройки → Батарея). Выбери другую частоту, и она останется до следующей зарядки.", "60 Hz now because the charger is out (Settings → Battery). Pick another rate and it stays until the next charge.")
+        }
         CatSpin {
             label: I18n.t("Масштаб", "Scale")
             hint: page.d && Math.abs(page.d.scale - Math.round(page.d.scale)) > 0.001 ? I18n.t("дробный масштаб размывает пиксели. Лучше 1 или 2, а крупнее — в «Доступности» → «Размер интерфейса»", "A fractional scale blurs the pixels. Better 1 or 2; bigger in Accessibility → Interface size") : ""

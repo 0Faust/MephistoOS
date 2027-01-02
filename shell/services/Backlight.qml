@@ -6,6 +6,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import qs.config
+import "BatteryRules.js" as BatteryRules
 
 // The laptop panel's backlight and the keyboard's light (/sys/class/backlight, …/leds/*kbd_backlight),
 // set through logind (Session.SetBrightness: the session's owner may, no root, no brightnessctl).
@@ -171,6 +172,65 @@ Singleton {
                 now.reload();
             if (root.kbdAvailable)
                 kbdNow.reload();
+        }
+    }
+
+    // ---- darker off the charger, the old brightness back on it (Settings → Battery) ----
+    // Only the built-in panel, only down; a level set by hand meanwhile stays. What to come back
+    // to is on disk: the shell or the computer may restart before the charger is back.
+    property var held: null                  // {before, set}: raw values
+    function put(v) {
+        if (dimmer.dimmed) {
+            dimmer.raw = v;                  // the screen sleeps dimmed: it wakes up at this
+            return;
+        }
+        raw = v;
+        _want = v;
+        push.restart();
+    }
+    function hold(h) {
+        held = h;
+        heldFile.setText(h ? JSON.stringify(h) : "");
+    }
+    function giveBack() {
+        if (!held || !dev)
+            return;
+        const back = BatteryRules.restored(held, dimmer.dimmed ? dimmer.raw : raw);
+        if (back > 0)
+            put(Math.min(back, max));
+        hold(null);
+    }
+    Connections {
+        target: Power
+        enabled: !Shell.dev && !DemoGuard.nested
+        function onUnplugged() {
+            if (!Power.settled || !root.dev || !Config.laptop.batteryDim)
+                return;
+            const h = BatteryRules.dimmed(dimmer.dimmed ? dimmer.raw : root.raw, root.toRaw(Config.laptop.batteryBrightness / 100));
+            root.hold(h);
+            if (h)
+                root.put(h.set);
+        }
+        function onPluggedIn() {
+            if (Power.settled)
+                root.giveBack();
+        }
+        // the charger came back while the shell was away
+        function onSettledChanged() {
+            if (Power.hasBattery && Power.plugged)
+                root.giveBack();
+        }
+    }
+    FileView {
+        id: heldFile
+        path: Config.stateDir + "/battery-brightness"
+        printErrors: false
+        onLoaded: {
+            if (root.held || !text().trim())
+                return;
+            try {
+                root.held = JSON.parse(text());
+            } catch (e) {}
         }
     }
 

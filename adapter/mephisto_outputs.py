@@ -9,7 +9,9 @@ from __future__ import annotations
 import json
 import os
 import re
+import subprocess as sp
 import sys
+import tomllib
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
@@ -147,13 +149,55 @@ def change_outputs(cmd: str, payload: dict) -> dict:
         return write_outputs(target, outputs, timeout=15.0)
 
 
+def configured_mode(name: str) -> str:
+    try:
+        cfg = tomllib.loads(RUNTIME_TOML.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return ""
+    return str(cfg.get("output", {}).get(name, {}).get("mode") or "")
+
+
+def hold_rate(payload: dict) -> dict:
+    """Hold a mode over the config file (off the charger), or let go of it with mode "".
+
+    A runtime override: the file keeps the user's own mode, and a config reload does not end it.
+    """
+    name = str(payload.get("output") or "")
+    mode = str(payload.get("mode") or "")
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", name) or not re.fullmatch(r"(\d+x\d+@\d+(\.\d+)?)?", mode):
+        raise ValueError("Invalid output or mode")
+    sock = toml_txn.discover_umbriel_socket()
+    if not sock:
+        return {"ok": False, "error": "No running Umbriel session"}
+    umbriel = toml_txn.DEFAULT_UMBRIEL
+    env = {**toml_txn.umbriel_env(umbriel), "UMBRIEL_SOCKET": sock}
+    key = f"output.{name}.mode"
+
+    def config(*args: str) -> sp.CompletedProcess:
+        return sp.run([str(umbriel), "config", *args], env=env, capture_output=True, text=True, timeout=10)
+
+    try:
+        now = json.loads(config("get", key, "--json").stdout)
+    except ValueError:  # no mode for this output anywhere
+        now = {}
+    held = now.get("value") if now.get("override") else None
+    res = None
+    if mode and held != mode:
+        res = config("set", key, json.dumps(mode))
+    elif not mode and held is not None:
+        res = config("unset", key)
+    if res is not None and res.returncode:
+        return {"ok": False, "error": (res.stderr or res.stdout).strip()}
+    return {"ok": True, "held": bool(mode), "configured": configured_mode(name)}
+
+
 def main() -> int:
     try:
         payload = json.loads(sys.argv[2]) if len(sys.argv) > 2 else {}
         if not isinstance(payload, dict) or len(sys.argv) < 2:
             raise ValueError("Expected a monitor command and a JSON object")
-        result = change_outputs(sys.argv[1], payload)
-    except (OSError, ValueError, RuntimeError) as error:
+        result = hold_rate(payload) if sys.argv[1] == "rate" else change_outputs(sys.argv[1], payload)
+    except (OSError, ValueError, RuntimeError, sp.SubprocessError) as error:
         result = {"ok": False, "error": str(error)}
     print(json.dumps(result, ensure_ascii=False))
     return 0 if result["ok"] else 1

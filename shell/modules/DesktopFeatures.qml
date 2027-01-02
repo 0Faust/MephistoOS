@@ -227,6 +227,7 @@ Scope {
             Gestures.status; // touchpad gestures
             AiAgents.viewers; // the AI agents' notifications
             Power.percent; // battery: alerts, eco mode, idle on battery
+            BatteryRate.available; // 60 Hz off the charger
             Backlight.available; // backlight keys and dimming before idle
             SceneSound.on; // layered wallpaper sounds
         }

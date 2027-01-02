@@ -89,6 +89,7 @@ Singleton {
     // startup, while UPower fills in (it says 0 % before it knows)
     property int _told: 101
     property bool _settled: false
+    readonly property bool settled: _settled  // UPower has answered: what follows are real changes
     Timer {
         running: true
         interval: 4000

@@ -210,7 +210,8 @@ Item {
                     id: tiles
                     anchors.fill: parent
                     spacing: Serp.px(6)
-                    readonly property real tileW: (width - spacing * 4) / 5
+                    readonly property int count: BatteryRate.available ? 6 : 5
+                    readonly property real tileW: (width - spacing * (count - 1)) / count
                     component Tile: Rectangle {
                         id: tile
                         property string icon
@@ -312,6 +313,14 @@ Item {
                         label: "Эко"
                         on: Power.eco
                         onClicked: Power.toggleEco()
+                    }
+                    Tile {
+                        visible: BatteryRate.available
+                        icon: "monitor"
+                        label: I18n.t("60 Гц", "60 Hz")
+                        sub: I18n.t("от батареи", "on battery")
+                        on: Config.laptop.batteryRate
+                        onClicked: Config.laptop.batteryRate = !Config.laptop.batteryRate
                     }
                 }
             }

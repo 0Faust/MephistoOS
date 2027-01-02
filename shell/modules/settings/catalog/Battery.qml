@@ -146,11 +146,43 @@ CatPage {
             checked: Config.power.ecoSaverProfile
             onToggled: v => Config.power.ecoSaverProfile = v
         }
+    }
+    CatGroup {
+        name: "screen"
+        title: I18n.t("Экран от батареи", "The screen on battery")
+        icon: "monitor"
+        present: BatteryRate.available || Backlight.laptopAvailable
         CatToggle {
-            label: I18n.t("На батарее — 60 Гц", "60 Hz on battery")
-            hint: I18n.t("Экран ноутбука без зарядки идёт на 60 Гц, с зарядкой — обратно на свою частоту.", "Off the charger the laptop's screen runs at 60 Hz, back at its own rate on the charger.")
-            checked: Config.laptop.batteryHz
-            onToggled: v => Config.laptop.batteryHz = v
+            present: BatteryRate.available
+            label: I18n.t("60 Гц от батареи", "60 Hz on battery")
+            hint: I18n.t("Без зарядки экран ноутбука идёт на 60 Гц, с зарядкой — снова на своей частоте. Экономит больше всего.", "Off the charger the laptop's screen runs at 60 Hz, back at its own rate on the charger. Saves the most.")
+            checked: Config.laptop.batteryRate
+            onToggled: v => Config.laptop.batteryRate = v
+        }
+        CatToggle {
+            present: BatteryRate.available && Config.laptop.batteryRate
+            label: I18n.t("В играх — полная частота", "Full rate in games")
+            hint: I18n.t("Пока идёт игра, экран и от батареи работает на своей частоте. Заряд уходит заметно быстрее.", "While a game is on, the screen keeps its own rate on battery too. The charge goes noticeably faster.")
+            checked: Config.gaming.batteryFullRate
+            onToggled: v => Config.gaming.batteryFullRate = v
+        }
+        CatToggle {
+            present: Backlight.laptopAvailable
+            label: I18n.t("Убавлять яркость", "Lower the brightness")
+            hint: I18n.t("Когда зарядку вынимают. Подключишь — яркость вернётся, а если менять её самостоятельно, останется твоя.", "When the charger is taken out. Plug it in and the brightness is back; change it yourself and yours stays.")
+            checked: Config.laptop.batteryDim
+            onToggled: v => Config.laptop.batteryDim = v
+        }
+        CatSpin {
+            present: Backlight.laptopAvailable && Config.laptop.batteryDim
+            label: I18n.t("До", "To")
+            hint: I18n.t("70 % на глаз — это половина мощности подсветки.", "70% to the eye is half the backlight's power.")
+            from: 10
+            to: 100
+            stepSize: 5
+            value: Config.laptop.batteryBrightness
+            suffix: " %"
+            onMoved: v => Config.laptop.batteryBrightness = v
         }
     }
     CatGroup {

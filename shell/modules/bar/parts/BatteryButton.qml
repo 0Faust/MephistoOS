@@ -767,6 +767,13 @@ PxButton {
                             onFlipped: Power.toggleEco()
                         }
                         SwitchRow {
+                            visible: BatteryRate.available
+                            icon: "monitor"
+                            label: I18n.t("60 Гц от батареи", "60 Hz on battery")
+                            on: Config.laptop.batteryRate
+                            onFlipped: c => Config.laptop.batteryRate = c
+                        }
+                        SwitchRow {
                             visible: Power.profilesAvailable
                             icon: "plug"
                             label: I18n.t("Баланс от сети", "Balanced on AC")
