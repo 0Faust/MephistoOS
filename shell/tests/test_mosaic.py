@@ -286,5 +286,15 @@ class Signs(unittest.TestCase):
             self.assertTrue(f'"{name}":' in src or f'"{name}":' in lines, name)
 
 
+class Taskbar(unittest.TestCase):
+    """An auto-hiding bar comes out over windows: the blur behind it holds the wallpaper only."""
+
+    def test_over_windows_nothing_shows_through(self):
+        bar = (SHELL / "modules/bar/TaskbarWindow.qml").read_text()
+        self.assertIn("readonly property bool solid: Theme.mosaic && autoHide", bar)
+        self.assertRegex(bar, r"color: .*win\.solid \? Theme\.face : Theme\.glassPanel")
+        self.assertRegex(bar, r"blurRegion: .*!win\.solid.*\? blurRegion : null")
+
+
 if __name__ == "__main__":
     unittest.main()

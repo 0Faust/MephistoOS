@@ -39,7 +39,8 @@ Item {
         }
     }
 
-    implicitWidth: mosaicLook ? mosaicRow.implicitWidth : mephistoLook ? mephistoBtn.implicitWidth : relicLook ? relicBtn.implicitWidth : cozyStart ? cozyBtn.implicitWidth : capsule ? cap.implicitWidth : btn.implicitWidth
+    // (the search box keeps the same air on its right as the button does on its left)
+    implicitWidth: mosaicLook ? mosaicRow.implicitWidth + (showWord ? Theme.u * 4 : 0) : mephistoLook ? mephistoBtn.implicitWidth : relicLook ? relicBtn.implicitWidth : cozyStart ? cozyBtn.implicitWidth : capsule ? cap.implicitWidth : btn.implicitWidth
     implicitHeight: mosaicLook ? mosaicRow.implicitHeight : mephistoLook ? mephistoBtn.implicitHeight : relicLook ? relicBtn.implicitHeight : cozyStart ? cozyBtn.implicitHeight : btn.implicitHeight
 
     onXChanged: if (screenName)

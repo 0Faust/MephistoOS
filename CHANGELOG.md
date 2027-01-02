@@ -16,6 +16,7 @@ All notable changes to MephistoOS are documented in this file.
 - **Screen time has one counter instead of two.** The quick panel and Settings show the same numbers now; the history of both is joined once, the old file is put aside in `~/.local/state/mephistoos/archives/`.
 
 ### Fixed
+- **Mosaic's taskbar is solid when it hides by itself**: it comes out over windows, and their words and frames no longer show through it and cut across the clock.
 - A desk full of widgets no longer freezes the shell while it looks for a free place for each.
 - **The game panel counts frames in DirectX 12 games.** It showed none there, though the counting was on. Games where it was turned on in 1.2.0 need the button «Show frames» once more, and a restart of Steam.
 - The NVIDIA temperature is back in the game panel with driver 620.

@@ -18,6 +18,9 @@ PanelWindow {
     readonly property bool vertical: BarLayout.vertical
 
     readonly property bool autoHide: Config.bar.autoHide
+    // Mosaic's glass is for a bar on the wallpaper. Hiding, it comes out over windows, and the
+    // blur there knows the wallpaper only: their words and frames cut sharp through the clock
+    readonly property bool solid: Theme.mosaic && autoHide
     // over a game in front the pointer at the edge means nothing, the keys still open Start
     readonly property bool deaf: autoHide && GameWatch.frontOn(modelData.name)
     // what keeps it up: the pointer on it, Start or one of its menus open on this screen
@@ -96,7 +99,7 @@ PanelWindow {
         key: "taskbar"
     }
 
-    BackgroundEffect.blurRegion: Config.appearance.blur && !Theme.mephisto && (!win.autoHide || win.up) ? blurRegion : null
+    BackgroundEffect.blurRegion: Config.appearance.blur && !Theme.mephisto && !win.solid && (!win.autoHide || win.up) ? blurRegion : null
     Region {
         id: blurRegion
         item: box
@@ -119,7 +122,7 @@ PanelWindow {
             x: win.edge === "left" ? -win.slide : win.edge === "right" ? win.slide : 0
             y: win.edge === "bottom" ? win.slide : win.edge === "top" ? -win.slide : 0
         }
-        color: Theme.relic ? Theme.desk : Theme.glassPanel
+        color: Theme.relic ? Theme.desk : win.solid ? Theme.face : Theme.glassPanel
         corner: 0
         flat: !!Theme.mosaic || !Theme.relic && (settingsSkin === "windose" || p5 || (!!Theme.zine))
         outline: false
@@ -197,7 +200,7 @@ PanelWindow {
             height: win.vertical ? box.height : 1
             x: win.edge === "left" ? box.width - 1 : 0
             y: win.edge === "top" ? box.height - 1 : 0
-            color: Qt.alpha(Theme.text, 0.1)
+            color: win.solid ? Theme.edge : Qt.alpha(Theme.text, 0.1)
         }
         Rectangle {
             visible: Theme.relic && !win.vertical
