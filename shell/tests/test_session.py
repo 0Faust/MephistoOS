@@ -39,6 +39,25 @@ def session_processes(root: Path) -> list[str]:
     return [c for c in found if c]
 
 
+class Renderer(unittest.TestCase):
+    def block(self, cards, env=()):
+        text = (REPO / "session/mephistoos-session.sh").read_text(encoding="utf-8")
+        start = text.index("# No graphics card")
+        with tempfile.TemporaryDirectory() as tmp:
+            for name in cards:
+                (Path(tmp) / name).touch()
+            script = text[start:text.index("\nfi\n", start) + 4].replace("/dev/dri", tmp) + 'echo "${WLR_RENDERER_ALLOW_SOFTWARE-none}"'
+            return subprocess.run(["bash", "-euc", script], env={"PATH": "/usr/bin", **dict(env)}, capture_output=True, text=True).stdout.strip()
+
+    def test_a_machine_without_a_graphics_card(self):
+        """a virtual machine: Umbriel refuses to start unless told that the processor may draw"""
+        self.assertEqual(self.block(["card0"]), "1")
+        self.assertEqual(self.block(["card0"], {"WLR_RENDERER_ALLOW_SOFTWARE": "0"}), "0")
+
+    def test_a_card_is_used(self):
+        self.assertEqual(self.block(["card0", "renderD128"]), "none")
+
+
 class Session(unittest.TestCase):
     def test_nothing_survives_the_session(self):
         with tempfile.TemporaryDirectory() as tmp:

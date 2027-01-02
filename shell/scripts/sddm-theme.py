@@ -202,7 +202,7 @@ def build(out: Path, wallpaper, palette_name, tall=None, look="mephisto"):
     fonts = out / "fonts"
     fonts.mkdir(exist_ok=True)
     found = []
-    for name in ("PixeloidSans.ttf", "PixeloidSans-Bold.ttf", "CozetteVector.ttf"):
+    for name in ("PixeloidSans.ttf", "PixeloidSans-Bold.ttf", "PixelifySans.ttf", "CozetteVector.ttf"):
         src = font_file(name)
         if src:
             shutil.copy2(src, fonts / name)
@@ -229,6 +229,7 @@ def build(out: Path, wallpaper, palette_name, tall=None, look="mephisto"):
         shutil.copy2(FONTS / "CozetteVectorBold.ttf", fonts / "CozetteVectorBold.ttf")
     (fonts / "LICENSES.txt").write_text(
         "Pixeloid Sans by GGBotNet: SIL Open Font License 1.1 (https://openfontlicense.org)\n"
+        "Pixelify Sans by Stefie Justprince: SIL Open Font License 1.1\n"
         "CozetteVector by Ines (slavfox): MIT (https://github.com/the-moonwitch/Cozette)\n"
         "Jacquard 12 by Sarah Cadigan-Fried, Cyrillic added for MephistoOS: SIL Open Font License 1.1\n")
     s = settings()
@@ -290,7 +291,7 @@ def source_fingerprint(here: Path = HERE, fonts: Path = FONTS):
     inputs.extend(here / "widgets" / name for name in ICONS)
     inputs.extend((here / "assets" / "gothic_login").rglob("*"))
     inputs.extend(here / "assets" / "classic" / name for name in CLASSIC_ASSETS)
-    inputs.extend(filter(None, (font_file(name, fonts) for name in ("PixeloidSans.ttf", "PixeloidSans-Bold.ttf", "CozetteVector.ttf"))))
+    inputs.extend(filter(None, (font_file(name, fonts) for name in ("PixeloidSans.ttf", "PixeloidSans-Bold.ttf", "PixelifySans.ttf", "CozetteVector.ttf"))))
     digest = hashlib.sha256()
     for path in sorted((p for p in inputs if p.is_file()), key=str):
         label = path.relative_to(here) if path.is_relative_to(here) else Path("user-fonts") / path.name

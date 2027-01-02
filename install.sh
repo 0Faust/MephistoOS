@@ -171,9 +171,12 @@ find "$REPO/shell/data/fonts" -maxdepth 1 -type f \( -iname '*.ttf' -o -iname '*
 if command -v fc-cache >/dev/null 2>&1; then
     fc-cache -f "$FONT_DIR" >/dev/null 2>&1 || echo "WARNING: font cache refresh failed; fonts will load after login." >&2
 fi
-if ! python3 "$REPO/shell/scripts/fonts.py" install cozette >/dev/null; then
-    echo "WARNING: CozetteVector download failed; install it later in Settings → Appearance → Fonts." >&2
-fi
+# the words (Cozette) and the headings (Pixelify) of Classic
+for font in cozette pixelify; do
+    if ! python3 "$REPO/shell/scripts/fonts.py" install "$font" >/dev/null; then
+        echo "WARNING: the font '$font' was not downloaded; install it later in Settings → Appearance → Fonts." >&2
+    fi
+done
 
 # The public source checkout does not carry the large release wallpaper packs. Make sure a clean
 # install still has a MephistoOS wallpaper, and keep any wallpaper the user already chose.
@@ -305,6 +308,12 @@ else
         echo "WARNING: no login screen is enabled on this system: run ./install.sh --enable-sddm to get one." >&2
     fi
 fi
+# The menus of Wi-Fi and Bluetooth speak to these. Another network service may be in use: only told.
+for unit in NetworkManager:Wi-Fi bluetooth:Bluetooth; do
+    if command -v systemctl >/dev/null 2>&1 && ! systemctl is-enabled --quiet "${unit%%:*}.service" 2>/dev/null; then
+        echo "Tip: the ${unit##*:} menu needs a service that is off now: sudo systemctl enable --now ${unit%%:*}"
+    fi
+done
 if ! in_input_group; then
     echo "Tip: Alt+Tab, the lone Win tap and touchpad gestures need the 'input' group (then log in again):"
     echo "  sudo usermod -aG input $ME"

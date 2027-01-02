@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import pty
+import re
 import shutil
 import subprocess
 import tempfile
@@ -71,6 +72,24 @@ class InputGroup(unittest.TestCase):
         self.assertEqual(self.run_block("y", groups="wheel input"), "")
         self.assertEqual(self.run_block("y", ask=0), "")
         self.assertEqual(self.run_block("y", no_session=1), "")
+
+
+class Fonts(unittest.TestCase):
+    """the faces a theme starts with are there after a fresh install (Pixeloid comes only by hand)"""
+    def test_default_faces_are_installed(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("fonts", REPO / "shell/scripts/fonts.py")
+        fonts = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(fonts)
+        asked = re.search(r"for font in ([a-z ]+); do", TEXT)
+        self.assertIsNotNone(asked, "install.sh names the fonts it downloads")
+        have = {family for f in fonts.CATALOG if f["id"] in asked[1].split() and f["assets"] for family in f["families"]}
+        theme = (REPO / "shell/config/Theme.qml").read_text(encoding="utf-8")
+        chains = re.findall(r"firstFont\(\[([^\]]+)\]\)", theme)
+        self.assertEqual(len(chains), 2, "the title and the monospace face")
+        for chain in chains:
+            last = re.findall(r'"([^"]+)"', chain)
+            self.assertTrue(len(last) > 1 and set(last[1:]) <= have, f"{last}: {have}")
 
 
 class OneCommand(unittest.TestCase):

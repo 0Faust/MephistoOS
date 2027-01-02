@@ -48,6 +48,11 @@ export QT_QPA_PLATFORM="wayland"
 export QT_WAYLAND_DISABLE_WINDOWDECORATION="1"
 export MOZ_ENABLE_WAYLAND="1"
 # Use Intel iHD VA-API hardware video decoder when present (keeps Firefox/video off CPU & 3D engine).
+# No graphics card that can draw (most virtual machines): Umbriel starts only when told that the
+# processor may do it. Slow, but a desktop instead of a black screen.
+if ! compgen -G "/dev/dri/renderD*" >/dev/null; then
+    export WLR_RENDERER_ALLOW_SOFTWARE="${WLR_RENDERER_ALLOW_SOFTWARE-1}"
+fi
 if [[ -z "${LIBVA_DRIVER_NAME:-}" && -r /usr/lib/dri/iHD_drv_video.so ]]; then
     export LIBVA_DRIVER_NAME="iHD"
 fi

@@ -28,9 +28,9 @@ JsonAdapter {
         property bool themeApps: true       // render templates for kitty/foot/gtk/niri
         property var disabledTemplates: []
         property bool qtStyle: false        // Qt apps in MephistoOS colours and a pixel style through qt6ct (scripts/qt-theme.py switches QT_QPA_PLATFORMTHEME for apps)
-        property string fontTitle: ""       // "" = Pixeloid Sans
+        property string fontTitle: ""       // "" = the theme's own
         property string fontBody: ""        // "" = CozetteVector
-        property string fontMono: ""        // "" = Pixeloid Mono
+        property string fontMono: ""        // "" = the theme's own
         property bool autoWallpaperColors: true // flavor "wallpaper": follow wallpaper changes
         property string paletteScreen: ""  // screen whose wallpaper feeds the palette; "" = first
         property string paletteArea: "all" // where in the wallpaper the colour comes from: all | sky | middle | ground | custom (services/PaletteGenerator, ColorQuantizer)

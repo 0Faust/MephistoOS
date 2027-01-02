@@ -8,13 +8,21 @@ All notable changes to MephistoOS are documented in this file.
 - **A cursor of its own for every theme**, changing with it: ordinary clean shapes, smooth at every size, in the theme's colours. Ivory (Classic), gold (Relic), ember (Mephisto), the wallpaper's colour (Serpantinum and Mosaic). Each comes light and dark, as the appearance is, or always the one you like. Settings → Cursor turns this off or keeps one set for all themes; a cursor you had picked before stays.
 
 ### Removed
-- **The story**: the novel, the diary, the flip phone, the story mini-games, the achievements and the cobwebs. Every look the achievements used to open is open to all. Saves are not lost: they are put aside in `~/.local/state/mephistoos/archives/story-saves.tar.gz`.
+- **The story, all of it**: the angel and the demon with their lines, hell and its circles, the novel, the diary, the flip phone, the story mini-games, the achievements, the cobwebs, the wizard's story opening and the fastfetch styles that went with them. Every look the achievements used to open is open to all. Saves are not lost: they are put aside in `~/.local/state/mephistoos/archives/story-saves.tar.gz`. The cat, the real phone's link, search by circle and lens, the games, Typer, Celestia and all five themes stay.
+- `--import-angelos` and the scripts for moving from AngelOS and back.
 
 ### Fixed
 - **Alt+Tab for people outside the `input` group** (everyone after a fresh install): a quick tap left the switcher hanging and changed nothing. Now it picks the window by itself a moment after the last Tab, and the installer offers the group, with which letting Alt go picks at once. The «Umbriel's own» style, which switched Alt+Tab off, is gone.
+- **Installing on a fresh Arch**: the one-command installer stopped at «git missing» before it got to the packages that bring git.
+- **Classic's headings on a new machine** were set in an ordinary font: theirs can't be downloaded by a script. The installer brings Pixelify Sans, and the shell and the login screen use it where Pixeloid isn't.
+- **Without a graphics card** (most virtual machines) the session closed right after the password: now the processor draws it.
+- **A browser's video keeps the screen awake** again, and only while it plays; «О системе» names the version that is installed.
+- **The Steam theme** was never put together: its script looked for a file by an old name.
 - **The serpent on the Serpantinum bar** holds its head straight and creeps from desk to desk in one smooth motion, near or far.
 
 ### Changed
+- **MephistoOS goes by its own name everywhere**; AngelOS, which it grew out of, is thanked in `CREDITS.md`. Files installed under the old name (app colours for GTK, Qt and terminals, fonts, cursors, file manager actions) are renamed by themselves at the next start, together with the lines that read them. A file you changed or linked from elsewhere stays as it is, and `mephisto doctor` names it. Plugins written for the old name keep working; recovery saves and the password store are still found.
+- **Settings of sounds, the boot screen and the sparkles** have sections of their own (`sfx`, `boot`, `desktop`). They move by themselves; the file as it was stays next to it as `settings.json.before-story-removal`.
 - **Dictation (Voxtype) no longer starts at login**: Mod+Shift+V brings it up, and two minutes after the last use it is unloaded.
 
 ## [1.1.0] - 2027-01-02

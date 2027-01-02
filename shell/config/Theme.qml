@@ -965,15 +965,20 @@ Singleton {
     readonly property int barHeight: fit(mosaic ? 22 : 20)
 
     // ---- fonts (sizes are native multiples so glyphs stay crisp) ----
-    readonly property string defaultTitleFont: mosaic ? "Noto Sans" : serp ? "Adwaita Sans" : mephisto || relic ? fontHell : "Pixeloid Sans"
+    readonly property string defaultTitleFont: mosaic ? "Noto Sans" : serp ? "Adwaita Sans" : mephisto || relic ? fontHell : firstFont(["Pixeloid Sans", "Pixelify Sans", "CozetteVector"])
     readonly property string defaultBodyFont: mosaic ? "Noto Sans" : serp ? "Adwaita Sans" : mephisto ? "CozetteVectorBold" : "CozetteVector"
-    readonly property string defaultMonoFont: mosaic ? "Noto Sans Mono" : serp ? "Adwaita Mono" : mephisto ? fontHellText : "Pixeloid Mono"
+    readonly property string defaultMonoFont: mosaic ? "Noto Sans Mono" : serp ? "Adwaita Mono" : mephisto ? fontHellText : firstFont(["Pixeloid Mono", "CozetteVector"])
     // Relic's and Mephisto's headings are their blackletter whatever the words are set in
     readonly property string fontTitle: relic || mephisto ? fontHell : ownFont(Config.appearance.fontTitle) || defaultTitleFont
     // small captions: the words' font (a title font has no small size)
     readonly property string fontTiny: smooth || !(relic || mephisto) ? fontTitle : fontBody
     readonly property string fontBody: ownFont(Config.appearance.fontBody) || defaultBodyFont
     readonly property string fontMono: ownFont(Config.appearance.fontMono) || defaultMonoFont
+    // Pixeloid can't be downloaded by a script: where it isn't, the ones install.sh brings
+    function firstFont(names) {
+        const have = Qt.fontFamilies();
+        return names.find(n => have.includes(n)) || names[names.length - 1];
+    }
     // the font picked in Settings; Mosaic and Serpantinum leave the pixel ones to the other themes
     function ownFont(f) {
         return smooth && fontNative[f] ? "" : f;

@@ -52,6 +52,10 @@ Item {
         id: titleLoader
         source: Qt.resolvedUrl("fonts/PixeloidSans.ttf")
     }
+    FontLoader {        // the heading face install.sh brings, where there is no Pixeloid
+        id: secondTitleLoader
+        source: Qt.resolvedUrl("fonts/PixelifySans.ttf")
+    }
     FontLoader {
         id: bodyLoader
         source: Qt.resolvedUrl("fonts/CozetteVector.ttf")
@@ -60,7 +64,7 @@ Item {
         id: gothicLoader
         source: Qt.resolvedUrl("fonts/Jacquard12Hell-Regular.ttf")
     }
-    readonly property string titleFont: titleLoader.status === FontLoader.Ready ? titleLoader.name : "monospace"
+    readonly property string titleFont: titleLoader.status === FontLoader.Ready ? titleLoader.name : secondTitleLoader.status === FontLoader.Ready ? secondTitleLoader.name : "monospace"
     readonly property string bodyFont: bodyLoader.status === FontLoader.Ready ? bodyLoader.name : titleFont
     readonly property string gothicFont: gothicLoader.status === FontLoader.Ready ? gothicLoader.name : titleFont
     // pixel fonts are sharp only at whole multiples of their cell
