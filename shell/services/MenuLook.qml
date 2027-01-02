@@ -5,8 +5,7 @@ import Quickshell
 import qs.config
 
 // The look of the pixel menus (widgets/PxMenu: the desktop's, a widget's, the bar's, a task's,
-// the tray's, the Halo's): one look for all of them, the bevelled box of Settings' cards, with
-// a hell recolour (Theme.hell: the desktop is in hell while the demon rules). The table of
+// the tray's, the Halo's): one look for all of them, the bevelled box of Settings' cards. The table of
 // tokens below is what the rows and the frame are drawn from. Everything is pixel-hard: no soft
 // gradients, no blurred shadows.
 Singleton {
@@ -60,41 +59,12 @@ Singleton {
     }
     // the metal of the theme's painted chrome: titles, studs, ticks
     readonly property color brass: Theme.mephisto ? "#ff9a3c" : Theme.relic ? "#ffd67a" : "#f0bd62"
-    // tokens: frame (face, edge, hi, lo, flat, outline, hellBox, shadow, shadowColor, shadowU),
+    // tokens: frame (face, edge, hi, lo, flat, outline, shadow, shadowColor, shadowU),
     // title (headText), rows (pad in art px, text, dim, ink for icons, outlineText: the text's
     // 1-pixel outline or "transparent", lit, litText, litInk, markerColor), lines (sepLo, sepHi),
     // tiles (tileBg, tileEdge, tileBevel)
-    // classic in hell: hell's obsidian box (PxBox.hell), a blood-red highlight
-    readonly property var classicHell: ({
-            "name": "classic",
-            "face": Theme.hellPanel,
-            "edge": Theme.hellEdge,
-            "hi": Theme.hellHi,
-            "lo": Theme.hellLo,
-            "flat": false,
-            "outline": true,
-            "hellBox": true,
-            "shadow": true,
-            "shadowColor": Qt.alpha(Theme.shadow, Theme.shadowAlpha),
-            "shadowU": 2,
-            "headText": Theme.hellTextDim,
-            "pad": 5,
-            "text": Theme.hellText,
-            "dim": Theme.hellTextDim,
-            "ink": Theme.hellText,
-            "outlineText": "transparent",
-            "lit": Theme.hellBlood,
-            "litText": Theme.hellText,
-            "litInk": Theme.hellText,
-            "markerColor": Theme.hellBlood,
-            "sepLo": Theme.hellLo,
-            "sepHi": Theme.hellHi,
-            "tileBg": Theme.mix(Theme.hellFace, Theme.hellBlood, 0.3),
-            "tileEdge": Theme.hellEdge,
-            "tileBevel": true
-        })
     // classic as it always was; also what a PxMenuItem outside any PxMenu wears (the bar's
-    // own menus, Start), in hell too: its box is not this engine's
+    // own menus, Start)
     readonly property var plain: ({
             "name": "classic",
             "face": Qt.alpha(Theme.menuSurface, Theme.panelAlpha),
@@ -103,7 +73,6 @@ Singleton {
             "lo": Theme.lo,
             "flat": Theme.zine,
             "outline": true,
-            "hellBox": false,
             "shadow": true,
             "shadowColor": Theme.popShadow,
             "shadowU": 2,

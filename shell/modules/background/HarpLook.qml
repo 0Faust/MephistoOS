@@ -4,7 +4,6 @@ import QtQuick
 import qs.config
 import qs.services
 import qs.widgets
-import qs.modules.background.circles
 
 // Heaven's look of RadialMenu: a harp standing on a cloud, around the pointer. Every entry is
 // a string — the first by the pillar, the longest — with its icon on a pearl where the string
@@ -61,14 +60,14 @@ Item {
     readonly property color wood: Theme.accent
     // the pale plate, its ink, the plate you're on (as much of the accent as still leaves the
     // ink at 4.5:1) and the names' ink, for a palette {dark, face, text, accent, surface} —
-    // the self-test reads every heaven palette through it
+    // the self-test reads every palette through it
     function coloursFor(t) {
         const plate = t.dark ? Theme.mix(t.text, t.surface, 0.12) : t.surface;
         const ink = readable(t.dark ? t.face : t.text, plate);
         let hot = Theme.mix(plate, t.accent, 0.05);
         for (const k of [0.42, 0.34, 0.26, 0.18, 0.1]) {
             const c = Theme.mix(plate, t.accent, k);
-            if (HellLook.contrast(ink, c) >= 4.5) {
+            if (Theme.contrast(ink, c) >= 4.5) {
                 hot = c;
                 break;
             }
@@ -105,7 +104,7 @@ Item {
         const lum = c => 0.299 * c.r + 0.587 * c.g + 0.114 * c.b;
         let c = Qt.color(fg);
         const down = lum(c) < lum(Qt.color(bg));
-        for (let i = 0; i < 10 && HellLook.contrast(c, bg) < 4.5; i++)
+        for (let i = 0; i < 10 && Theme.contrast(c, bg) < 4.5; i++)
             c = down ? Qt.darker(c, 1.12) : Qt.lighter(c, 1.12);
         return c;
     }
@@ -282,7 +281,7 @@ Item {
     Repeater {
         id: strings
         model: look.menu.slots
-        CircleEntry {
+        MenuEntry {
             id: entry
             menu: look.menu
             readonly property real sx: look.strX(index)
@@ -433,7 +432,7 @@ Item {
     }
 
     // the column bends round a circle, the harp is a box: a little further out, past its corners
-    CircleFly {
+    MenuFly {
         menu: look.menu
         reach: look.reachX + Theme.u * 12
         at: look.menu.flyIndex >= 0 ? Qt.point(look.fx + look.strX(look.menu.flyIndex), look.fy + look.boardTop(look.strX(look.menu.flyIndex)) - look.bead / 2) : Qt.point(look.menu.cx, look.menu.cy)

@@ -12,20 +12,13 @@ import qs.config
 //             scripts/sound-pack.py into …/sounds/overdose
 //   pc2k      «Нулевые», a home PC of 2002: shipped in data/sounds/pc2k (scripts/pc2k-sounds.py,
 //             synthesised tones + CC0 recordings), yours of the same name in …/sounds/pc2k first
-// A pack without a file for an event (and every effect below) plays the Y2K one.
-// Events: startup notify error click shutdown angel wallpaper, a USB device plugged in
+// A pack without a file for an event (and the harp) plays the Y2K one.
+// Events: startup notify error click shutdown wallpaper, a USB device plugged in
 // or out (usbIn usbOut: scripts/usb-watch.py, a hub's burst plays once), the "cute" ones
-// (open toggle screenshot volume windowClose — Config.y2k.cuteSounds), the
-// demon's voice, and the effects crack/choir/rocks/shatter (always synthesised;
-// rocks: the demon's 8-bit rockfall, shatter: the screen breaking when the
-// angel and the demon swap; circle: the low hit in the dark between hell's circles,
-// circleSoft its calm version; circleSin: the sin of the circle coming up, one of its two sounds by
-// chance over the blow — coins in Greed, a punch in Wrath, a snicker in Fraud (CC0 recordings
-// put on a stage with reverb and a path across the stereo field by scripts/hell-sounds.py,
-// shipped in data/sounds/hell, not synthesised); harp: the harp menu's strings, HarpLook;
-// desktopOn/Off:
+// (open toggle screenshot volume windowClose — Config.y2k.cuteSounds);
+// harp: the harp menu's strings, HarpLook; desktopOn/Off:
 // the windows switching to Desktop or the Strip, an 8-bit arpeggio up or down; deskCrash/Knock/Drop:
-// angel-niri's desk throw, a far window slamming into the top and the monitor breaking (three
+// the desk throw, a far window slamming into the top and the monitor breaking (three
 // takes), a near one knocking into place (two), one dropping off the bottom, the whoosh of one
 // setting off — each when it
 // happens, told by Niri.desksThrown). Quiet in stream mode (StreamMode.quiet), but for the throw:
@@ -43,38 +36,30 @@ import qs.config
 Singleton {
     id: root
 
-    readonly property var events: ["startup", "notify", "error", "click", "shutdown", "angel", "wallpaper", "open", "toggle", "screenshot", "volume", "windowClose", "demon", "crack", "choir", "rocks", "shatter", "voice", "clickRight", "key", "windowOpen", "workspace", "lock", "unlock", "usbIn", "usbOut", "bark", "circle", "circleSoft", "circleSin", "harp", "chestTick", "chestPrize", "desktopOn", "desktopOff", "windowCycle", "deskCrash", "deskKnock", "deskDrop", "deskFly", "deskSlide"]
+    readonly property var events: ["startup", "notify", "error", "click", "shutdown", "wallpaper", "open", "toggle", "screenshot", "volume", "windowClose", "clickRight", "key", "windowOpen", "workspace", "lock", "unlock", "usbIn", "usbOut", "harp", "desktopOn", "desktopOff", "windowCycle", "deskCrash", "deskKnock", "deskDrop", "deskFly", "deskSlide"]
     // off until switched on in System sounds (typing and such would surprise)
     readonly property var optIn: ["clickRight", "key", "windowOpen", "workspace", "lock", "unlock", "windowCycle"]
     // over a fullscreen window (a game, a film), when asked (y2k.quietFullscreen): all quiet but
-    // these, the ones the player asks for. It used to be the clicks and keys only: notifications,
-    // the chest and errors sounded over CS2 (16.10)
+    // these, the ones the player asks for. It used to be the clicks and keys only: notifications
+    // and errors sounded over CS2 (16.10)
     readonly property var inGame: ["volume", "screenshot"]
-    // the helper's Undertale "pips", one per letter (AngelHelper plays them as
-    // SoundEffect, so they stay .wav); "voice" above is their switch and preview;
-    // key2 key3: the typing variants; voiceFallen1…5: her broken voice's syllables (the story's);
-    // harp1…16: the harp menu's strings, low to high (HarpLook plays them as SoundEffect too;
+    // voicePip: a talking plugin's Undertale "pip", one per letter (Celestia; .wav);
+    // key2 key3: the typing variants; harp1…16: the harp menu's strings, low to high (HarpLook plays them as SoundEffect too;
     // "harp" above is their switch, volume and preview, a glissando)
-    readonly property var fallenVoice: ["voiceFallen1", "voiceFallen2", "voiceFallen3", "voiceFallen4", "voiceFallen5"]
     readonly property var harpStrings: Array.from({
             "length": 16
         }, (_, i) => "harp" + (i + 1))
     // heard on stream too, and never swallowed as a burst (they come timed, close together)
     readonly property var show: ["deskCrash", "deskKnock", "deskDrop", "deskFly", "deskSlide"]
-    readonly property var extra: ["voiceAngel", "voiceDemon", "key2", "key3", "deskCrash2", "deskCrash3", "deskKnock2"].concat(fallenVoice).concat(harpStrings)
+    readonly property var extra: ["voicePip", "key2", "key3", "deskCrash2", "deskCrash3", "deskKnock2"].concat(harpStrings)
     readonly property string customDir: base + "/custom"
     readonly property var cute: ["open", "toggle", "screenshot", "volume", "windowClose"]
-    readonly property var effects: ["crack", "choir", "rocks", "shatter", "voice", "bark", "circle", "circleSoft", "circleSin", "harp", "webSnap", "webSwipe", "webClear"]
-    // heaven ⇄ hell's sounds: never piled up (story/game.json → pace.soundGap)
-    readonly property var transitions: ["crack", "choir", "rocks", "shatter", "circle", "circleSoft", "circleSin"]
-    // ones shipped with the shell rather than synthesised into the pack (the pack check skips them)
-    readonly property var shipped: ["circleSin"]
-    // the helper's own sounds follow "Her voice" (Config.y2k.helperVolume) on top of the volume
-    readonly property var helperSounds: ["angel", "demon", "crack", "choir", "rocks", "shatter", "voice", "voiceAngel", "voiceDemon", "bark"].concat(fallenVoice)
+    // always the synthesised one, whatever the pack
+    readonly property var effects: ["harp"]
     function volumeOf(name) {
         const v = Math.max(0, Math.min(1, Config.y2k.soundVolume));
         const own = Math.max(0, Math.min(1.5, Number(tweak(name).vol === undefined ? 1 : tweak(name).vol)));
-        return Math.min(1, (helperSounds.includes(name) ? v * Math.max(0, Math.min(1, Config.y2k.helperVolume)) : v) * own);
+        return Math.min(1, v * (name === "voicePip" ? 0.6 : 1) * own);
     }
     // ---- per-event tuning (System sounds) ----
     function tweak(name) {
@@ -161,7 +146,7 @@ Singleton {
         }
     }
     // scripts/y2k-sounds.py PACK_VERSION: an older pack is synthesised again
-    readonly property string packVersion: "18"
+    readonly property string packVersion: "19"
     readonly property string base: Config.home + "/.local/share/mephistoos/sounds"
     readonly property string dir: base + "/y2k"
     readonly property string pack: ["overdose", "pc2k"].includes(Config.y2k.soundPack) ? Config.y2k.soundPack : "y2k"
@@ -283,7 +268,7 @@ Singleton {
         return _sfxSend(vol + "\t" + paths.join("\t") + "\n", wake === undefined ? Number(vol) > 0 : wake);
     }
 
-    // a ready file straight to the player: the helper's pips and the harp's strings. Not
+    // a ready file straight to the player: the pips and the harp's strings. Not
     // QtMultimedia's SoundEffect: its PipeWire callback crashed the shell (QSocketNotifier
     // destroyed on the audio thread, caught twice by the gdb trap on 16.10). Volume 0 warms it.
     function playFile(path, vol) {
@@ -326,8 +311,6 @@ Singleton {
     }
     // play even when switched off (the settings page "listen" buttons)
     function preview(name) {
-        if (name === "circleSin")
-            sinCircle = HellLook.circle;
         _play(name, true, 1);
     }
     function play(name) {
@@ -342,39 +325,6 @@ Singleton {
             return;
         _play(name, false, soft);
     }
-    // ---- hell's circles: the sin of the one coming up (CircleFx, at the blow). Two each in
-    // data/sounds/hell/<circle>-1|2.ogg; one by chance, never the same twice running.
-    readonly property string hellDir: Quickshell.shellDir + "/data/sounds/hell"
-    property string sinCircle: ""
-    property string _lastSin: ""
-    function playSin(circle, soft) {
-        sinCircle = circle || "";
-        playSoft("circleSin", soft);
-    }
-    // decoded ahead and the stream opened (volume 0 plays nothing): CircleFx asks a second before
-    // the blow, so the sounds come exactly on it
-    function warm(name) {
-        if (!ready || macOwn(name) || !enabled(name) || StreamMode.quiet || quietNow())
-            return;
-        const chosen = soundOf(name);
-        const files = chosenPaths(chosen);
-        _out(0, files.length ? files : _packPaths(chosen && events.concat(extra).includes(chosen) ? chosen : name), true);
-    }
-    function warmSin(circle) {
-        if (!enabled("circleSin") || StreamMode.quiet || quietNow() || soundOf("circleSin"))
-            return warm("circleSin");
-        if (circle && circle !== "base")
-            for (const i of [1, 2])
-                _out(0, [hellDir + "/" + circle + "-" + i + ".ogg"], true);
-    }
-    function _sinPaths() {
-        const ids = sinCircle && sinCircle !== "base" ? [sinCircle] : ["greed", "wrath", "fraud", "treachery"];
-        const all = ids.reduce((a, c) => a.concat([c + "-1", c + "-2"]), []).filter(f => f !== _lastSin);
-        const pick = all[Math.floor(Math.random() * all.length)];
-        _lastSin = pick;
-        return [hellDir + "/" + pick + ".ogg"];
-    }
-
     // ---- the boot screen's chime (BootScreen), once a show. The screen on view is the user's own
     // choice, so quiet mode and quiet hours don't silence it (they do when it shows on no screen:
     // all of them streamed). In Golden Gate it is the login chime: the session's own one just
@@ -422,7 +372,7 @@ Singleton {
         if (!events.includes(name))
             return;
         // a burst of the same event (volume wheel, many toggles) plays once
-        if (!force && !show.includes(name) && now - (lastAt[key] || 0) < (name === "volume" ? 140 : name === "click" || name === "clickRight" ? 45 : name === "key" ? 25 : transitions.includes(name) ? Story.soundGapMs : 90))
+        if (!force && !show.includes(name) && now - (lastAt[key] || 0) < (name === "volume" ? 140 : name === "click" || name === "clickRight" ? 45 : name === "key" ? 25 : 90))
             return;
         lastAt[key] = now;
         const vol = String(Math.max(0, Math.min(1, volumeOf(name) * (soft || 1))));
@@ -442,13 +392,6 @@ Singleton {
             id = ["deskCrash", "deskCrash2", "deskCrash3"][Math.floor(Math.random() * 3)];
         if (id === "deskKnock" && tweak("deskKnock").vary !== false)
             id = ["deskKnock", "deskKnock2"][Math.floor(Math.random() * 2)];
-        if (id === "circleSin") {
-            sounded(name);
-            const f = _sinPaths();
-            if (!_out(vol, f))
-                Quickshell.execDetached(["pw-play", "--volume", vol, f[0]]);
-            return;
-        }
         // the pack isn't there (or not checked yet): it plays once the check or the synthesis is done
         if (!ready) {
             pending = pending.concat([name]);
@@ -679,7 +622,7 @@ Singleton {
                 root.play("volume");
         }
     }
-    // every wallpaper change, not only the first (the angel only comments now and then)
+    // every wallpaper change, not only the first
     property double wallpaperQuietUntil: 0
     function quietWallpaper(ms) {
         wallpaperQuietUntil = Date.now() + ms;
@@ -690,7 +633,6 @@ Singleton {
     Timer {
         id: wallpaperDebounce
         interval: 200
-        // (local patch 56) not under Heaven's Gate: it has its own sounds, started in the 200 ms
         onTriggered: if (Date.now() > root.wallpaperQuietUntil)
             root.play("wallpaper")
     }
@@ -699,7 +641,7 @@ Singleton {
     Process {
         id: check
         running: true
-        command: ["sh", "-c", 'd="$1"; [ "$(cat "$d/.version" 2>/dev/null)" = "$2" ] || exit 1; shift 2; for n in "$@"; do [ -f "$d/$n.ogg" ] || [ -f "$d/$n.wav" ] || exit 1; done', "sh", root.dir, root.packVersion].concat(root.events.filter(e => !root.shipped.includes(e))).concat(root.extra)
+        command: ["sh", "-c", 'd="$1"; [ "$(cat "$d/.version" 2>/dev/null)" = "$2" ] || exit 1; shift 2; for n in "$@"; do [ -f "$d/$n.ogg" ] || [ -f "$d/$n.wav" ] || exit 1; done', "sh", root.dir, root.packVersion].concat(root.events).concat(root.extra)
         onExited: code => {
             if (code === 0) {
                 root.ready = true;
@@ -756,11 +698,11 @@ Singleton {
         onExited: code => {
             root.overdoseReady = code === 0;
             if (code === 0)
-                root.play("angel");
+                root.play("notify");
         }
     }
 
-    // ---- angel-niri's desk throw: a sound right when each window hits a wall, as loud as it hit
+    // ---- the desk throw: a sound right when each window hits a wall, as loud as it hit
     // (a hard one breaks the screen), its scrape sliding on after, its whoosh as it sets off; the
     // drop leaving ----
     property var _deskDue: []

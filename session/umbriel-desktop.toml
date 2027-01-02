@@ -203,7 +203,6 @@ natural_scroll = true
 
 # ─── MephistoOS: мои хоткеи (Настройки → Горячие клавиши) ───
 "Mod+X" = { action = 'spawn gtk-launch "$(xdg-settings get default-web-browser)"', repeat = false }
-"Mod+Alt+A" = { action = "spawn qs -p \"$MEPHISTO_SHELL\" ipc call mephistoos streamer view", repeat = false }
 
 [colors]
 background = "#e6dabf"

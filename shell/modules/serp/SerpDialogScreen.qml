@@ -14,7 +14,7 @@ SerpDialog {
 
     icon: "monitor"
     title: I18n.t("Какой экран главный?", "Which screen is the main one?")
-    body: I18n.t("Там при входе в систему и на блокировке появятся поле пароля и курсор, там же живут виджеты и ангел. Потом: Настройки → Монитор → Главный экран.", "The password field and the pointer of the login and the lock show there, the widgets and the angel live there. Later: Settings → Monitor → Main screen.")
+    body: I18n.t("Там при входе в систему и на блокировке появятся поле пароля и курсор, там же живут виджеты. Потом: Настройки → Монитор → Главный экран.", "The password field and the pointer of the login and the lock show there, the widgets live there. Later: Settings → Monitor → Main screen.")
     cardWidth: Serp.px(480)
     buttons: [
         {

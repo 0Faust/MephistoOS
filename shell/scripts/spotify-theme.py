@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Spotify in MephistoOS's colours, heaven and hell, over whatever Spicetify theme is set (entry
+"""Spotify in MephistoOS's colours, over whatever Spicetify theme is set (entry
 "spotify" of templates/templates.json).
 
   spotify-theme.py build PALETTE.json   write the extension for the palette and register it
@@ -71,14 +71,14 @@ def extension(pal):
         r, g, b = to255(c)
         lines.append("--spice-%s:#%02x%02x%02x!important;--spice-rgb-%s:%d,%d,%d!important;" % (name, r, g, b, name, r, g, b))
     css = ":root{" + "".join(lines) + "}"
-    realm = "hell" if s["hell"] else "heaven, " + ("dark" if s["dark"] else "light")
+    mode = "dark" if s["dark"] else "light"
     return ("// angelos-colors.js — %s (%s). Rewritten on every palette change.\n"
             "(function angelosColors() {\n"
             "  if (!document.head) { setTimeout(angelosColors, 100); return; }\n"
             "  let el = document.getElementById(\"angelos-colors\");\n"
             "  if (!el) { el = document.createElement(\"style\"); el.id = \"angelos-colors\"; document.head.appendChild(el); }\n"
             "  el.textContent = %s;\n"
-            "})();\n") % (MARK, realm, json.dumps(css))
+            "})();\n") % (MARK, mode, json.dumps(css))
 
 
 def registered():

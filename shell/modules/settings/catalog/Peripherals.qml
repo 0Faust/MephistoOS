@@ -356,7 +356,7 @@ CatPage {
                                 pixel: Theme.u * 2
                                 rows: 13
                                 value: 1
-                                stops: Peripherals.stopsOf(swatch.modelData.value, "heaven")
+                                stops: Peripherals.stopsOf(swatch.modelData.value)
                                 paint: "height"
                                 steps: Config.peripherals.steps
                                 glint: Config.peripherals.glint
@@ -483,12 +483,6 @@ CatPage {
             label: I18n.t("Сказать, когда зарядилось", "Tell me when it is charged")
             checked: Config.peripherals.fullAlert
             onToggled: v => Config.peripherals.fullAlert = v
-        }
-        CatToggle {
-            label: I18n.t("Ангел замечает", "The angel notices")
-            hint: I18n.t("говорит, какое устройство садится; молчит в играх и на стриме", "Says which device is running low; quiet in games and on stream")
-            checked: Config.peripherals.angel
-            onToggled: v => Config.peripherals.angel = v
         }
     }
     CatGroup {

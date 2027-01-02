@@ -15,7 +15,6 @@ Item {
     property real radius: 100
     property real reach: 80
     property real angle: 0                  // where the entry sits
-    property bool hell: false
     anchors.fill: parent
 
     readonly property real rowStep: Math.round(Theme.u * 14 * root.menu.k) + Theme.u * 2

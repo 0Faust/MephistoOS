@@ -18,28 +18,21 @@ Item {
         id: col
         spacing: Theme.u * 4
         Repeater {
-            // hell (manifest "realms"): the same stats as sins, skulls instead of hearts
             model: [
                 {
                     "label": I18n.t("Стресс", "Stress"),
-                    "hell": I18n.t("Гнев", "Wrath"),
                     "v": Stats.stress,
-                    "c": Theme.danger,
-                    "hc": Theme.hellBlood
+                    "c": Theme.danger
                 },
                 {
                     "label": I18n.t("Тьма", "Darkness"),
-                    "hell": I18n.t("Бездна", "Abyss"),
                     "v": Stats.darkness,
-                    "c": Theme.accent4,
-                    "hc": Theme.hellEmber
+                    "c": Theme.accent4
                 },
                 {
                     "label": I18n.t("Любовь", "Love"),
-                    "hell": I18n.t("Одержимость", "Obsession"),
                     "v": Stats.love,
-                    "c": Theme.accent,
-                    "hc": Theme.hellFlame
+                    "c": Theme.accent
                 }
             ]
             Row {

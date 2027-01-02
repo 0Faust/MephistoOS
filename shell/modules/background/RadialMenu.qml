@@ -6,16 +6,13 @@ import Quickshell.Wayland
 import qs.config
 import qs.services
 import qs.widgets
-import qs.modules.background.circles
 
 // The wallpaper's full-screen menus, popups of the wallpaper window:
 //   the ring (RingLook) — the middle button: eight fixed directions around the pointer
 //   (DeskMenu.ring); hold the button, flick towards one, let go: it runs. Let go where it
 //   opened: it stays, a click picks.
-//   the right-click menu in heaven's and hell's own looks (services/DeskMenu.overlayLook):
-//   heaven's wings and harp (WingsLook, HarpLook), hell's pentagram (PentagramLook) and each
-//   circle's own (modules/background/circles: QueueLook … ShardsLook, story/circles.json →
-//   dress), with the desktop's entries (DeskMenu.layout).
+//   the right-click menu's wings and harp (services/DeskMenu.overlayLook: WingsLook, HarpLook),
+//   with the desktop's entries (DeskMenu.layout).
 // This host keeps what they share: the entries (slots), the keyboard selection, opening at
 // the pointer, running an entry. (`fly`: the looks still draw a flyout, there are none now.)
 //   mouse: hover an entry, click to run; click anywhere empty to close; a right click
@@ -29,9 +26,7 @@ PopupWindow {
     property bool ringMode: false           // opened by the middle button: the ring
     property bool armed: false              // …and the button is still held: a flick picks
     readonly property string look: ringMode ? "ring" : DeskMenu.overlayLook
-    // hell's looks open slower, over a darker veil
-    readonly property bool hellLook: look === "pentagram" || HellLook.dressMenuIds.includes(look)
-    // …heaven's own over a little light instead
+    // over a little light
     readonly property bool heavenLook: DeskMenu.heavenly.includes(look)
 
     property real cx: 0                     // where it opened (moved in near the edges)
@@ -217,8 +212,8 @@ PopupWindow {
         property: "reveal"
         from: 0
         to: 1
-        duration: Motion.ms(root.hellLook ? 420 : 230)
-        easing.type: root.hellLook ? Easing.OutCubic : Easing.OutBack
+        duration: Motion.ms(230)
+        easing.type: Easing.OutBack
     }
     Timer {
         id: hoverTimer
@@ -261,7 +256,7 @@ PopupWindow {
     // a light veil (hell: darker, red; heaven's own: a little light)
     Rectangle {
         anchors.fill: parent
-        color: root.look === "pentagram" ? Qt.alpha("#1a0508", 0.35 * root.reveal) : root.hellLook ? Qt.alpha(Theme.hellBody, 0.4 * root.reveal) : root.heavenLook ? Qt.alpha(Theme.face, 0.16 * root.reveal) : Qt.alpha(Theme.shadow, 0.1 * root.reveal)
+        color: root.heavenLook ? Qt.alpha(Theme.face, 0.16 * root.reveal) : Qt.alpha(Theme.shadow, 0.1 * root.reveal)
     }
     // empty space: left closes, right moves the menu
     // (the ring: the button still held, the pointer aims; its release may come here)
@@ -311,16 +306,6 @@ PopupWindow {
         sourceComponent: ({
                 "wings": wingsLook,
                 "harp": harpLook,
-                "pentagram": pentagramLook,
-                "queue": queueLook,
-                "whirl": whirlLook,
-                "plate": plateLook,
-                "roulette": rouletteLook,
-                "ripples": ripplesLook,
-                "tombs": tombsLook,
-                "blades": bladesLook,
-                "masks": masksLook,
-                "shards": shardsLook
             })[root.look] || ringLook
     }
     Component {
@@ -339,67 +324,6 @@ PopupWindow {
     Component {
         id: harpLook
         HarpLook {
-            menu: root
-        }
-    }
-    Component {
-        id: pentagramLook
-        PentagramLook {
-            menu: root
-        }
-    }
-    // the circles' own
-    Component {
-        id: queueLook
-        QueueLook {
-            menu: root
-        }
-    }
-    Component {
-        id: whirlLook
-        WhirlLook {
-            menu: root
-        }
-    }
-    Component {
-        id: plateLook
-        PlateLook {
-            menu: root
-        }
-    }
-    Component {
-        id: rouletteLook
-        RouletteLook {
-            menu: root
-        }
-    }
-    Component {
-        id: ripplesLook
-        RipplesLook {
-            menu: root
-        }
-    }
-    Component {
-        id: tombsLook
-        TombsLook {
-            menu: root
-        }
-    }
-    Component {
-        id: bladesLook
-        BladesLook {
-            menu: root
-        }
-    }
-    Component {
-        id: masksLook
-        MasksLook {
-            menu: root
-        }
-    }
-    Component {
-        id: shardsLook
-        ShardsLook {
             menu: root
         }
     }

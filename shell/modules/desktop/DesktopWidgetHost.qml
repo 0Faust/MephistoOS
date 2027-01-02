@@ -30,11 +30,6 @@ import qs.widgets
 // handle toggles edit mode, Ctrl + wheel (or the wheel in edit mode) zooms it, a right
 // click on a bare spot opens the widget's menu (size S/M/L, frame, its options, remove —
 // DesktopMenu.openWidget). Built-in widgets get their layout as `size` ("s" | "m" | "l").
-// Heaven and hell (Theme.realm): in hell the frame is the circle's, with its rim
-// (PxWindow.hell, HellEdge) and the built-in widgets draw their own hell look; a plugin
-// that doesn't ("realms" in its manifest) is re-inked by shaders/hell_widget.
-// Going over, the widget burns (into hell) or turns to ash (back to heaven) —
-// not on streamed screens, where it simply changes.
 Item {
     id: host
 
@@ -72,11 +67,6 @@ Item {
     readonly property string size: DesktopWidgets.sizeOf(widget)
     // the plate's name tab: the pointer on it (its input copy says so), edit mode, a drag
     readonly property bool nameShown: DesktopWidgets.hoverUid === uid || DesktopWidgets.editMode || dragging
-    // ---- heaven / hell ----
-    readonly property bool selfHell: !info || !info.plugin || (info.plugin.realms || []).includes("hell")
-    readonly property bool fxOn: StreamMode.effectsOn(screenName)
-    readonly property bool burningHere: DesktopWidgets.burning && fxOn
-    readonly property real recolor: 0
     readonly property real widgetScale: DesktopWidgets.scaleOf(widget)
     // 70–130 %: the frame is drawn scaled, the host takes the scaled size
     readonly property real zoom: widgetScale
@@ -397,7 +387,7 @@ Item {
         }
     }
 
-    // room around the frame for its shadow and the burn; the frame itself sits at the
+    // room around the frame for its shadow; the frame itself sits at the
     // host's (0, 0)
     Item {
         id: canvas
@@ -406,22 +396,6 @@ Item {
         y: -pad
         width: host.width + pad * 2
         height: host.height + pad * 2
-        layer.enabled: host.burningHere || host.recolor > 0
-        layer.smooth: false
-        layer.effect: ShaderEffect {
-            readonly property real burn: host.burningHere ? DesktopWidgets.burn : 1
-            readonly property real mode: DesktopWidgets.burnTo === "heaven" ? 1 : 0
-            readonly property real recolor: host.recolor
-            readonly property real seed: (host.uid.length * 7.31) % 13
-            readonly property size cell: Qt.size(Theme.u * host.widgetScale / Math.max(1, canvas.width), Theme.u * host.widgetScale / Math.max(1, canvas.height))
-            readonly property rect box: Qt.rect(canvas.pad / canvas.width, canvas.pad / canvas.height, (canvas.pad + host.width) / canvas.width, (canvas.pad + host.height) / canvas.height)
-            readonly property color cDark: Theme.hellBody
-            readonly property color cBlood: Theme.hellBlood
-            readonly property color cAccent: Theme.hellAccent
-            readonly property color cFlame: Theme.hellFlame
-            readonly property color cBone: Theme.hellText
-            fragmentShader: Qt.resolvedUrl("../../shaders/hell_widget.frag.qsb")
-        }
 
         PxWindow {
             id: pxFrame

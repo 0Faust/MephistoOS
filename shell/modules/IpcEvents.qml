@@ -8,7 +8,7 @@ import qs.services
 // `qs -p "$MEPHISTO_SHELL" ipc listen events [signal]` prints each event, so a stream bot,
 // a fader script or a status bar follows MephistoOS without polling it. `mephisto ipc-target events now`
 // gives the state they describe right now, as JSON. Quickshell lets a signal carry one value:
-// awake gives its reason ("" = off), angelSaid a line of JSON.
+// awake gives its reason ("" = off).
 Scope {
     id: root
 
@@ -22,23 +22,16 @@ Scope {
 
         signal stream(bool active)              // stream mode on/off (OBS or by hand)
         signal awake(string reason)             // stay awake: manual | stream | fullscreen; "" = off
-        signal realm(string realm)              // heaven | hell — the widgets' world
-        signal character(string who)            // angel | demon — who the player is
-        signal circle(string circle)            // the hell circle the player is in ("" outside)
         signal locked(bool locked)
         signal idle(bool active)                // the idle screen
         signal theme(string mode)               // dark | light
         signal dnd(bool on)                     // Do not disturb
-        signal angelSaid(string line)           // the corner helper spoke: {"who": angel|demon, "text": …}
 
         function now(): string {
             return JSON.stringify({
                 "stream": StreamMode.active,
                 "awake": Awake.active,
                 "awakeReason": Awake.reason,
-                "realm": "heaven",
-                "character": "angel",
-                "circle": Story.circle,
                 "locked": Shell.locked,
                 "idle": Idle.active,
                 "theme": Theme.dark ? "dark" : "light",
@@ -68,31 +61,8 @@ Scope {
     Connections {
         target: Theme
         enabled: root.live
-        function onRealmChanged() {
-            ev.realm("heaven");
-        }
         function onDarkChanged() {
             ev.theme(Theme.dark ? "dark" : "light");
-        }
-    }
-    Connections {
-        target: Angel
-        enabled: root.live
-        function onDemonChanged() {
-            ev.character("angel");
-        }
-        function onSaid(text) {
-            ev.angelSaid(JSON.stringify({
-                "who": "angel",
-                "text": text
-            }));
-        }
-    }
-    Connections {
-        target: Story
-        enabled: root.live
-        function onCircleChanged() {
-            ev.circle(Story.circle);
         }
     }
     Connections {

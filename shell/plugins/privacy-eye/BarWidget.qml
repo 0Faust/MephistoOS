@@ -13,7 +13,6 @@ Item {
     property var plugin
     property string screenName
     property var barWindow
-    property bool barInk: false
 
     readonly property bool on: Privacy.on
 
@@ -47,7 +46,6 @@ Item {
         anchors.fill: parent
         flat: true
         compact: true
-        barInk: root.barInk
         onClicked: Shell.openSettings("stream", "stream-privacy")
         onRightClicked: Privacy.set(root.on ? "off" : "on")
         Accessible.name: "Приватность"

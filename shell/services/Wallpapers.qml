@@ -7,18 +7,12 @@ import Quickshell.Io
 import qs.config
 
 // Resolves which wallpaper a screen shows (per workspace > per output > fallback).
-// Heaven and hell have wallpapers of their own (C2): heaven's is Config.wallpaper and is never
-// touched while the demon rules; hell's is the player's save (Story.player.hellWall) — the
-// circle's painting (services/Angel puts it up), or what the player picked in this circle,
-// gone with the next circle. Every setter here writes to the realm that is shown, and in hell
-// only hell's pictures are offered.
 // One wallpaper may come in several files (day / night, 21:9, 32:9, 9:16 …): a pick stores any
 // of them, and every screen shows the one that fits the theme and its shape (pick).
 Singleton {
     id: root
 
-    property var images: []                  // heaven's pictures (Config.wallpaper.dir, not the Hell pack)
-    property var hellImages: []              // hell's: the Hell pack, its cache, the drawn hells
+    property var images: []                  // the pictures of Config.wallpaper.dir
     property var scenes: ({})                // a layered scene's picture -> its folder (widgets/SceneWall)
     function sceneOf(path) {
         return scenes[path] || "";
@@ -118,7 +112,6 @@ Singleton {
         });
         Config.wallpaper.perWall = all;
     }
-    readonly property var hellWall: Story.player.hellWall || null
     // desk 0 became desk 1 (Niri.deskZeroTaken): a desk's own wallpaper goes along with it, as its
     // name does (services/WorkspaceAnim)
     Connections {
@@ -129,16 +122,12 @@ Singleton {
                 Config.wallpaper.workspaces = Niri.shiftDeskKeys(Config.wallpaper.workspaces, output);
             if (own(Config.desktop10Wall.workspaces))
                 Config.desktop10Wall.workspaces = Niri.shiftDeskKeys(Config.desktop10Wall.workspaces, output);
-            if (root.hellWall && own(root.hellWall.workspaces))
-                Story.player.hellWall = Object.assign({}, root.hellWall, {
-                    "workspaces": Niri.shiftDeskKeys(root.hellWall.workspaces, output)
-                });
         }
     }
-    // what the screens show: hell's once it is painted (until then the last picture stays)
+    // what the screens show
     readonly property bool desktop10: false
-    readonly property var heavenWall: desktop10 ? Config.desktop10Wall : Config.wallpaper
-    readonly property var shown: heavenWall
+    readonly property var ownWall: desktop10 ? Config.desktop10Wall : Config.wallpaper
+    readonly property var shown: ownWall
     readonly property string desktop10Default: releasesDir + "/03-principality/wall-1-night.png"
     readonly property int fillMode: !desktop10 ? Image.PreserveAspectCrop
         : Config.desktop10Wall.fit === "contain" ? Image.PreserveAspectFit
@@ -169,11 +158,6 @@ Singleton {
         }
     }
     readonly property var list: images
-    readonly property string hellPack: Config.home + "/Pictures/Hell"
-    readonly property string hellCache: Config.home + "/.local/share/mephistoos/hell-pack"
-    readonly property string hellDrawn: Config.home + "/.local/share/mephistoos/hell"
-    // the paintings are there (installed or fetched once), or only the drawn hells
-    readonly property bool hellPackHere: hellImages.some(p => !p.startsWith(hellDrawn + "/"))
     // pixel transitions of shaders/pixel_transition.frag, in shader order
     readonly property var transitions: [
         { "id": "mosaic-dither", "label": I18n.t("Мозаика + дизер", "Mosaic + dither"), "hint": I18n.t("пиксели укрупняются и рассыпаются в новую картинку", "Pixels grow and dither into the new picture") },
@@ -207,9 +191,9 @@ Singleton {
         return t && t.ms ? t.ms : Config.wallpaper.duration;
     }
     readonly property string dir: Config.expand(Config.wallpaper.dir)
-    readonly property string heavenDir: Config.expand(Config.wallpaper.dir)
+    readonly property string wallDir: Config.expand(Config.wallpaper.dir)
 
-    // wallpapers that change by themselves (services/LiveShow): before whatever was picked, heaven's only
+    // wallpapers that change by themselves (services/LiveShow): before whatever was picked
     property string showWall: ""
     // one was put up by hand
     signal picked
@@ -292,7 +276,7 @@ Singleton {
     // the screen's pixels (every art pixel a whole square), from then on what that screen
     // shows — the desktop, the lock, the login screen, the alive wallpaper (the theme's colours
     // still come from the picture itself: services/PaletteGenerator). Pixel art, and a GIF that
-    // moves, stay as they are. Heaven's only: hell's paintings are the circle's.
+    // moves, stay as they are. 
     readonly property bool pixelOn: Config.wallpaper.pixel && !desktop10
     property var pixeled: ({})         // key (path, screen, the numbers) -> the script's JSON
     property var pixelOrigin: ({})     // a copy -> the picture it was made from
@@ -437,10 +421,9 @@ Singleton {
     property var meta: ({})                  // path -> {w, h, time: day | night | "", key, name, dup?}
     readonly property int copiesHidden: variantsOn ? images.filter(p => (meta[p] || {}).dup && images.includes(meta[p].dup)).length : 0
     readonly property bool variantsOn: Config.wallpaper.variants !== false
-    readonly property var heavenSets: _group(images, meta)
-    readonly property var hellSets: _group(hellImages, meta)
+    readonly property var sets: _group(images, meta)
     // the wallpapers to offer: one entry per wallpaper (every file when variants are off)
-    readonly property var heads: variantsOn ? heavenSets.heads : list
+    readonly property var heads: variantsOn ? sets.heads : list
     function _group(paths, m) {
         const byKey = {}, heads = [], members = {}, copies = [], here = new Set(paths);
         for (const p of paths) {
@@ -468,7 +451,7 @@ Singleton {
         };
     }
     function members(path) {
-        return variantsOn ? heavenSets.members[path] || hellSets.members[path] || [path] : [path];
+        return variantsOn ? sets.members[path] || [path] : [path];
     }
     function sameSet(a, b) {
         a = origin(a);
@@ -592,7 +575,7 @@ Singleton {
         id: metaTimer
         interval: 200
         onTriggered: {
-            if (metaReader.running || scanner.running || releaseScanner.running || hellScanner.running)
+            if (metaReader.running || scanner.running || releaseScanner.running)
                 return restart();
             // the releases' pictures too: the wallpaper folder may be another one
             const rel = [];
@@ -601,7 +584,7 @@ Singleton {
                     for (const f of [w.day, w.night])
                         if (f && !root.images.includes(f))
                             rel.push(f);
-            metaReader.paths = root.images.concat(root.hellImages, rel);
+            metaReader.paths = root.images.concat(rel);
             metaReader.running = true;
         }
     }
@@ -614,7 +597,6 @@ Singleton {
         onTriggered: root.settled = true
     }
     onImagesChanged: metaTimer.restart()
-    onHellImagesChanged: metaTimer.restart()
     onReleasesChanged: metaTimer.restart()
 
     // ---- the wallpapers of MephistoOS's big releases ----
@@ -699,37 +681,23 @@ Singleton {
         }
     }
 
-    // a pick in hell: hell's wallpaper for this circle only (the next circle puts its own)
-    function _hellEdit(fn) {
-        const w = JSON.parse(JSON.stringify(hellWall || {
-            "fallback": "",
-            "outputs": {},
-            "workspaces": {}
-        }));
-        w.outputs = w.outputs || {};
-        w.workspaces = w.workspaces || {};
-        fn(w);
-        w.circle = Story.circle;
-        w.picked = true;
-        Story.player.hellWall = w;
-    }
     function setForOutput(output, path) {
         picked();
         if (path && classicRoomActive)
             Config.wallpaper.classicRoom = false;
-        Config.setIn(heavenWall, "outputs", output, checkPick(path));
+        Config.setIn(ownWall, "outputs", output, checkPick(path));
     }
     function setForWorkspace(output, idx, path) {
         picked();
         if (path && classicRoomActive)
             Config.wallpaper.classicRoom = false;
-        Config.setIn(heavenWall, "workspaces", key(output, idx), checkPick(path));
+        Config.setIn(ownWall, "workspaces", key(output, idx), checkPick(path));
     }
-    // one picture for another wherever it is put up (heaven's: everywhere, a monitor, a desk) —
+    // one picture for another wherever it is put up (everywhere, a monitor, a desk) —
     // a scene made from it (services/SceneMaker) and back; nowhere: on that screen
     function swapPicture(from, to, output) {
         scan();
-        const w = heavenWall;
+        const w = ownWall;
         let n = 0;
         if (w.fallback && sameSet(w.fallback, from)) {
             w.fallback = to;
@@ -752,9 +720,9 @@ Singleton {
         picked();
         if (path && classicRoomActive)
             Config.wallpaper.classicRoom = false;
-        heavenWall.fallback = checkPick(path);
-        heavenWall.outputs = ({});
-        heavenWall.workspaces = ({});
+        ownWall.fallback = checkPick(path);
+        ownWall.outputs = ({});
+        ownWall.workspaces = ({});
     }
     function checkPick(path) {
         const p = Config.expand(path);
@@ -868,13 +836,9 @@ Singleton {
         scanner.running = true;
         releaseScanner.running = false;
         releaseScanner.running = true;
-        hellScanner.running = false;
-        hellScanner.running = true;
     }
 
-    onHeavenDirChanged: if (Config.ready)
-        scan()
-    onHellOnChanged: if (Config.ready)
+    onWallDirChanged: if (Config.ready)
         scan()
     Connections {
         target: Config
@@ -922,24 +886,6 @@ Singleton {
     }
     Process {
         id: loginWallsRun
-    }
-
-    // no Hell pack yet: fetch it once (scripts/hell-wallpaper.py downloads the Hell folder of
-    // the wallpapers repo into its cache, like the installer would into ~/Pictures/Hell)
-    property bool fetching: false
-    function fetchHell() {
-        if (fetching)
-            return;
-        fetching = true;
-        fetcher.running = true;
-    }
-    Process {
-        id: fetcher
-        command: ["python3", Quickshell.shellDir + "/scripts/hell-wallpaper.py", root.hellDrawn, "--pack", root.hellPack, "--cache", root.hellCache, "1920x1080"]
-        onExited: {
-            root.fetching = false;
-            root.scan();
-        }
     }
 
     Process {
@@ -1022,10 +968,9 @@ Singleton {
 
     Process {
         id: scanner
-        // heaven's pictures: the Hell pack is hell's (C2: no picking the wrong realm by accident)
         // then the layered scenes (scripts/scene-list.py): a scene is one wallpaper, its neutral
         // picture in the list, never its layers, masks and frames
-        command: ["sh", "-c", 'find -L "$1" -maxdepth 3 -type f "(" -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.webp" -o -iname "*.gif" -o -iname "*.bmp" ")" -not -path "*/Screenshots/*" -not -path "$2/*"; echo "@scenes"; python3 "$3" "$1" "$4"', "sh", root.heavenDir, root.hellPack, Quickshell.shellDir + "/scripts/scene-list.py", root.releasesDir]
+        command: ["sh", "-c", 'find -L "$1" -maxdepth 3 -type f "(" -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.webp" -o -iname "*.gif" -o -iname "*.bmp" ")" -not -path "*/Screenshots/*"; echo "@scenes"; python3 "$2" "$1" "$3"', "sh", root.wallDir, Quickshell.shellDir + "/scripts/scene-list.py", root.releasesDir]
         stdout: StdioCollector {
             onStreamFinished: {
                 const [files, sc] = text.split("@scenes\n");
@@ -1043,14 +988,6 @@ Singleton {
             }
         }
     }
-    Process {
-        id: hellScanner
-        // the pack (installed, else its fetched copy — the same names), then the drawn hells
-        command: ["sh", "-c", 'for d in "$1" "$2"; do ls "$d"/*.png 2>/dev/null && break; done; ls "$3"/hell-*.png 2>/dev/null; true', "sh", root.hellPack, root.hellCache, root.hellDrawn]
-        stdout: StdioCollector {
-            onStreamFinished: root.hellImages = text.split("\n").filter(l => l !== "")
-        }
-    }
 
     // ---- new pictures: Settings → Wallpaper «Добавить обои…» or a drop from the file manager.
     // Copied into the folder (the same file already there is skipped, another one of that name
@@ -1063,7 +1000,7 @@ Singleton {
         if (paths.length === 0 || importer.running)
             return;
         importNote = "";
-        importer.command = ["sh", "-c", 'd="$1"; shift; mkdir -p "$d" || exit 1; n=0; k=0; for f; do [ -f "$f" ] || continue; case "$f" in "$d"/*) k=$((k+1)); continue;; esac; b=$(basename "$f"); t="$d/$b"; if [ -e "$t" ]; then if cmp -s "$f" "$t"; then k=$((k+1)); continue; fi; s="${b%.*}"; e="${b##*.}"; i=2; while [ -e "$d/$s-$i.$e" ]; do i=$((i+1)); done; t="$d/$s-$i.$e"; fi; cp "$f" "$t" && n=$((n+1)); sc="${f%.*}.scene.json"; [ -f "$sc" ] && cp -n "$sc" "${t%.*}.scene.json"; done; echo "$n $k"', "sh", heavenDir].concat(paths);
+        importer.command = ["sh", "-c", 'd="$1"; shift; mkdir -p "$d" || exit 1; n=0; k=0; for f; do [ -f "$f" ] || continue; case "$f" in "$d"/*) k=$((k+1)); continue;; esac; b=$(basename "$f"); t="$d/$b"; if [ -e "$t" ]; then if cmp -s "$f" "$t"; then k=$((k+1)); continue; fi; s="${b%.*}"; e="${b##*.}"; i=2; while [ -e "$d/$s-$i.$e" ]; do i=$((i+1)); done; t="$d/$s-$i.$e"; fi; cp "$f" "$t" && n=$((n+1)); sc="${f%.*}.scene.json"; [ -f "$sc" ] && cp -n "$sc" "${t%.*}.scene.json"; done; echo "$n $k"', "sh", wallDir].concat(paths);
         importer.running = true;
     }
     function pickToImport() {
@@ -1093,7 +1030,7 @@ Singleton {
     }
     Process {
         id: dirPicker
-        command: ["python3", Quickshell.shellDir + "/scripts/pick-file.py", "--dir", "--start", root.heavenDir, I18n.t("MephistoOS — папка с обоями", "MephistoOS — the wallpaper folder")]
+        command: ["python3", Quickshell.shellDir + "/scripts/pick-file.py", "--dir", "--start", root.wallDir, I18n.t("MephistoOS — папка с обоями", "MephistoOS — the wallpaper folder")]
         stdout: StdioCollector {
             onStreamFinished: {
                 const d = text.trim();

@@ -31,10 +31,7 @@ Singleton {
     property var casts: []
 
     readonly property string hiddenPrefix: "angelos-minimized-"
-    readonly property string castTitle: "MephistoOS · ангел для OBS"
     readonly property string plateTitle: "MephistoOS · Privacy для OBS"
-    property int castWindowId: -1
-    property int castWindowWs: -1
     property int plateWindowId: -1
     property int plateWindowWs: -1
 

@@ -5,7 +5,6 @@ Everything in this repository not listed here is © 2026 MixaDoDs under the MIT 
 
 | What | Where | License | Source |
 |---|---|---|---|
-| Caveat | `shell/data/fonts/` | SIL OFL 1.1 | [googlefonts/caveat](https://github.com/googlefonts/caveat) |
 | Jacquard 12, Jacquard 24 | `shell/data/fonts/` | SIL OFL 1.1 | [Soft Type Jacquard](https://github.com/scfried/soft-type-jacquard) |
 | Jacquard 12 Hell (Jacquard 12 + Cyrillic) | `shell/data/fonts/` | SIL OFL 1.1 (a modified version) | ours on top of Jacquard 12 |
 | Departure Mono | `shell/data/fonts/` | SIL OFL 1.1 | [Departure Mono](https://departuremono.com) by Helena Zhang |

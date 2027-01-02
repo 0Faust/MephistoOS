@@ -10,9 +10,8 @@ Item {
     property var plugin
     property string screenName
     property var barWindow
-    // the pixel bar's hooks: its padding and the hell bar's ink go to the button
+    // the pixel bar's hooks: its padding goes to the button
     property int hpad: -1
-    property bool barInk: false
     readonly property string icon: btn.icon
     readonly property string text: btn.text
 
@@ -31,7 +30,6 @@ Item {
         anchors.fill: parent
         compact: true
         hpad: root.hpad
-        barInk: root.barInk
         icon: "heart"
         text: root.label
         onClicked: root.click()

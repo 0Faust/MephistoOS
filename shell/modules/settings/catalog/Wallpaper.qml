@@ -17,12 +17,6 @@ CatPage {
         const w = Niri.activeWorkspace(output);
         return w ? w.idx : 1;
     }
-    // in hell: hell's own wallpaper, heaven's waits untouched (C2)
-    CatCustom {
-        wide: true
-        CatBox {
-        }
-    }
     // the Classic skin's live scene (widgets/ClassicStudio)
     CatGroup {
         name: "classicRoom"
@@ -727,7 +721,7 @@ CatPage {
         CatChoice {
             present: Config.wallpaper.transition === "verdict" || Config.wallpaper.transition === "random"
             label: I18n.t("Слово «Вердикта»", "The verdict's word")
-            hint: I18n.t("«Авто» — DESCEND в ад, ASCEND обратно; без слова — пиксельный нимб. Своё слово — verdictTitle в settings.json", "Auto: DESCEND into hell, ASCEND back; no word: a pixel halo. A word of your own: verdictTitle in settings.json")
+            hint: I18n.t("«Авто» — DESCEND; без слова — пиксельный нимб. Своё слово — verdictTitle в settings.json", "Auto: DESCEND; no word: a pixel halo. A word of your own: verdictTitle in settings.json")
             model: [
                 {
                     "label": I18n.t("Авто", "Auto"),

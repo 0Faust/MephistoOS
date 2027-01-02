@@ -17,10 +17,6 @@ Loader {
     property real lyricsMax: Theme.u * 150
     // the dense right side: narrower buttons (widgets built on PxButton)
     property bool dense: false
-    // the hell bar (BarContent.hellInk): every widget in the circle's own colours — the ones
-    // that can (barInk: PxButton and the bar's parts, hellBar: plugins that draw it) are told
-    // so, the rest goes through HellBarTint
-    readonly property bool hellBar: !!bar && bar.hellInk
     // a taskbar on the left or the right edge (BarContent.vertical): the widgets in a column
     readonly property bool vertical: !!bar && bar.vertical === true
     // the bar's grid (not on the hell bar, which keeps its own): every button in a cell as tall
@@ -39,8 +35,6 @@ Loader {
             item.vertical = Qt.binding(() => root.vertical);
         if (item && item.hpad !== undefined)
             item.hpad = Qt.binding(() => root.dense ? Theme.u * 2 : Theme.mosaic ? Theme.u * 4 : -1);
-        if (item && item.barInk !== undefined)
-            item.barInk = Qt.binding(() => false);
         if (item && item.contentLift !== undefined)
             item.contentLift = Qt.binding(() => root.lift);
         if (item && item.barGrid !== undefined)
@@ -48,7 +42,7 @@ Loader {
     }
     // an icon without words takes a square cell on the hell bar: one grid, equal steps
     // (a plugin drawn as one square — the eye — is an icon too: one cell, its margin may spill into the gap)
-    readonly property bool iconOnly: !!item && (item.barInk !== undefined && item.icon !== undefined && item.icon !== "" && item.text === "" || item.square === true)
+    readonly property bool iconOnly: !!item && (item.icon !== undefined && item.icon !== "" && item.text === "" || item.square === true)
 
     readonly property bool tall: wid === "start" || wid === "tasks" || wid === "media" || wid === "lyrics" || wid === "runner" || wid === "peripherals" || wid === "eq"
     // Windows 11-like centred taskbar: the window buttons as wide as they need, shrinking when crowded
@@ -178,7 +172,7 @@ Loader {
     Timer {
         id: tipWait
         interval: 600
-        onTriggered: tip.visible = tipHover.hovered && !root.itemOpen && !(root.item && root.item.checked === true && root.item.barInk !== undefined && root.wid !== "awake" && root.wid !== "layout")
+        onTriggered: tip.visible = tipHover.hovered && !root.itemOpen && !(root.item && root.item.checked === true && root.wid !== "awake" && root.wid !== "layout")
     }
     onItemOpenChanged: if (itemOpen)
         tip.visible = false
@@ -438,15 +432,8 @@ Loader {
                 width: root.lift > 0 && lifts ? parent.width : parent.square ? parent.implicitWidth : implicitWidth
                 height: root.lift > 0 && lifts ? parent.height : parent.square ? parent.implicitHeight : implicitHeight
                 readonly property var p: Plugins.byId(root.wid.slice(7))
-                // the hell bar: a plugin with `hellBar` draws it itself; any other goes through the
-                // tint, so its sprite keeps its shape and its darks don't sink into the plate
-                readonly property bool own: !!item && false !== undefined
                 readonly property bool barOpen: !!item && item.barOpen === true
-                layer.enabled: false
-                layer.effect: HellBarTint {}
                 onLoaded: {
-                    if (own)
-                        item.hellBar = Qt.binding(() => false);
                     if (item.contentLift !== undefined)
                         item.contentLift = Qt.binding(() => root.lift);
                 }

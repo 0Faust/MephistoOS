@@ -47,9 +47,6 @@ CatPage {
                 Image {
                     anchors.centerIn: parent
                     visible: (!!card.modelData.installed || !!card.modelData.skin) && source !== ""
-                    // in the grimoire (or a dress): an engraving the right way round, not a negative
-                    layer.enabled: Theme.inkWindows.length > 0 && Theme.inkWindows.includes(Window.window)
-                    layer.effect: GrimoirePhoto {}
                     source: card.modelData.preview ? "file://" + card.modelData.preview + "?" + Cursors.catalog.length + (card.modelData.accent || "") : ""
                     cache: false
                     smooth: !!card.modelData.skin && height !== 48
@@ -178,15 +175,15 @@ CatPage {
             wide: true
             CatBox {
                 Grid {
-                    id: heavenGrid
+                    id: grid
                     width: parent.width
                     columns: Math.max(1, Math.floor(width / (Theme.u * 150)))
                     spacing: Theme.u * 3
                     Repeater {
-                        model: Cursors.heavenly
+                        model: Cursors.loose
                         CursorCard {
-                            columns: heavenGrid.columns
-                            gap: heavenGrid.spacing
+                            columns: grid.columns
+                            gap: grid.spacing
                         }
                     }
                 }

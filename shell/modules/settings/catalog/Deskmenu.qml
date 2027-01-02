@@ -346,18 +346,15 @@ CatPage {
             label: I18n.t("Стиль", "Style")
             hint: ({
                     "list": I18n.t("как все меню: ряд значков сверху, короткий список под ним", "like every menu: a row of icons on top, a short list under it"),
-                    "wings": I18n.t("райское: под нимбом раскрываются крылья, пункты — перья; ←/→ — на другое крыло, ↑/↓ — вдоль крыла", "heaven's own: wings unfold under a halo, the entries are feathers; ←/→ to the other wing, ↑/↓ along one"),
-                    "harp": I18n.t("райское: арфа на облаке, пункты — струны; наведи — струна звенит, проведи поперёк — глиссандо", "heaven's own: a harp on a cloud, the entries are strings; hover plucks one, a sweep across is a glissando"),
-                    "pentagram": I18n.t("пентаграмма ада: 5 главных на лучах, остальное — руны", "hell's pentagram: the main five on its points, the rest as runes")
+                    "wings": I18n.t("под нимбом раскрываются крылья, пункты — перья; ←/→ — на другое крыло, ↑/↓ — вдоль крыла", "wings unfold under a halo, the entries are feathers; ←/→ to the other wing, ↑/↓ along one"),
+                    "harp": I18n.t("арфа на облаке, пункты — струны; наведи — струна звенит, проведи поперёк — глиссандо", "a harp on a cloud, the entries are strings; hover plucks one, a sweep across is a glissando")
                 })[DeskMenu.chosen] || ""
             CatBox {
                 Flow {
                     width: parent.width
                     spacing: Theme.u * 4
                     Repeater {
-                        // the pentagram is hell's own: offered only while the demon rules
-                        // (or while it is the one in use — the portal lets it stay in heaven)
-                        model: DeskMenu.styles.filter(s => s !== "pentagram" || DeskMenu.chosen === s)
+                        model: DeskMenu.styles
                         PxButton {
                             id: styleCard
                             required property string modelData
@@ -406,7 +403,7 @@ CatPage {
         }
         CatToggle {
             label: I18n.t("Подписи в кольце", "Names in the ring")
-            hint: I18n.t("короткие названия под значками кольца (и у перьев и струн райских меню); полное — над серединой", "short names under the ring's icons (and by heaven's feathers and strings); the full one above the middle")
+            hint: I18n.t("короткие названия под значками кольца (и у перьев и струн); полное — над серединой", "short names under the ring's icons (and by the feathers and strings); the full one above the middle")
             checked: Config.desktop.menuLabels !== false
             onToggled: c => Config.desktop.menuLabels = c
         }
@@ -414,12 +411,6 @@ CatPage {
             label: I18n.t("Значки в списке", "Icons in the list")
             checked: Config.desktop.menuIcons !== false
             onToggled: c => Config.desktop.menuIcons = c
-        }
-        CatToggle {
-            label: I18n.t("Игрушки в меню ада", "Toys in hell's menus")
-            hint: I18n.t("С меню ада можно поиграть: крутить колесо, зажигать свечи… Пункты работают как обычно.", "Hell's menus can be played with: spin the wheel, light candles… The entries work as usual.")
-            checked: Config.desktop.menuToys !== false
-            onToggled: c => Config.desktop.menuToys = c
         }
         CatToggle {
             label: I18n.t("Анимация", "Animation")

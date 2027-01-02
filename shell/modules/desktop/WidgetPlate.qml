@@ -15,7 +15,6 @@ Item {
     id: root
 
     property bool bare: false               // "none"
-    property bool hell: false
     property bool fill: true                // false: an input copy over its face draws only what's on top
     property bool shadow: Config.appearance.shadows
     property bool showName: false

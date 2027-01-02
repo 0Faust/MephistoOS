@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""The Steam client in MephistoOS's colours, heaven and hell and every circle (a Millennium
+"""The Steam client in MephistoOS's colours (a Millennium
 theme; entry "steam" of templates/templates.json).
 
-  steam-theme.py build PALETTE.json   write the theme for the palette (realm, circle, mode)
+  steam-theme.py build PALETTE.json   write the theme for the palette (its colours and mode)
                                       and put it where Millennium looks for themes
   steam-theme.py apply                make it Millennium's active theme (Steam closed; its
                                       config is backed up once)
@@ -19,7 +19,7 @@ How it follows: data/steam/mephistoos.js (Millennium loads it into every Steam w
 recolours Steam's own stylesheets by what each colour is — greys onto MephistoOS's surfaces and
 text by brightness, blues onto the accent, greens onto "ok", reds onto "danger" — as
 --ao-* variables, and fetches colors.json, the variables' values, every few seconds. So a new
-palette, the light or dark mode, the demon's hell and its circles reach an open Steam on the
+palette, the light or dark mode reach an open Steam on the
 fly; the store and the community are other sites and only take the colours on their next
 page (webkit.css, written with them).
 """
@@ -62,42 +62,29 @@ def lum(c):
 def colours(pal):
     """The --ao-* variables: s0…s7 the ramp Steam's greys land on (dark to light as Steam
     sees them), the accent and its lighter text, ok and danger, and a few names for the CSS."""
-    hell = pal.get("realm") == "hell" and pal.get("hell")
-    if hell:
-        h = {k: rgb(v) for k, v in hell.items() if isinstance(v, str) and v.startswith("#")}
-        ramp = [h["edge"], h["sunken"], h["body"], h["face"], h["faceAlt"], h["textDim"], h["text"],
-                mix(h["text"], (1, 1, 1), 0.35)]
-        accent, accent_text = h["accent"], mix(h["accent"], h["text"], 0.35)
-        # Steam's reds are warnings to read: the circle's accent, deepened by its blood
-        ok, danger = h["ok"], mix(h["accent"], h["blood"], 0.3)
-        on_accent = h["text"] if lum(accent) < 0.55 else h["body"]
-        dark = True
+    p = {k: rgb(v) for k, v in pal.items() if isinstance(v, str) and len(v) == 7 and v.startswith("#")}
+    dark = pal.get("mode") != "light"
+    text = p.get("text", rgb("#fafafa" if dark else "#2a1a22"))
+    accent = p.get("accent", rgb("#ff5cad"))
+    if dark:
+        ramp = [mix(p["desk"], (0, 0, 0), 0.45), p["desk"], p["face"], p["faceAlt"], p.get("hi", p["faceAlt"]),
+                p["textDim"], text, mix(text, (1, 1, 1), 0.5)]
+        accent_text = p.get("accent2", mix(accent, text, 0.35))
     else:
-        p = {k: rgb(v) for k, v in pal.items() if isinstance(v, str) and len(v) == 7 and v.startswith("#")}
-        dark = pal.get("mode") != "light"
-        text = p.get("text", rgb("#fafafa" if dark else "#2a1a22"))
-        accent = p.get("accent", rgb("#ff5cad"))
-        if dark:
-            ramp = [mix(p["desk"], (0, 0, 0), 0.45), p["desk"], p["face"], p["faceAlt"], p.get("hi", p["faceAlt"]),
-                    p["textDim"], text, mix(text, (1, 1, 1), 0.5)]
-            accent_text = p.get("accent2", mix(accent, text, 0.35))
-        else:
-            # Steam is dark: in a light palette its dark grounds become the light surfaces and
-            # its light text the dark ink
-            ramp = [p["face"], p["desk"], p["faceAlt"], mix(p["faceAlt"], p.get("hi", p["faceAlt"]), 0.5),
-                    p.get("hi", p["faceAlt"]), p["textDim"], text, mix(text, (0, 0, 0), 0.3)]
-            accent_text = mix(accent, text, 0.3)
-        ok, danger = p.get("ok", rgb("#57e3a2")), p.get("danger", rgb("#ff4f6d"))
-        on_accent = p.get("selectText", ramp[1]) if lum(accent) > 0.62 else rgb("#ffffff")
+        # Steam is dark: in a light palette its dark grounds become the light surfaces and
+        # its light text the dark ink
+        ramp = [p["face"], p["desk"], p["faceAlt"], mix(p["faceAlt"], p.get("hi", p["faceAlt"]), 0.5),
+                p.get("hi", p["faceAlt"]), p["textDim"], text, mix(text, (0, 0, 0), 0.3)]
+        accent_text = mix(accent, text, 0.3)
+    ok, danger = p.get("ok", rgb("#57e3a2")), p.get("danger", rgb("#ff4f6d"))
+    on_accent = p.get("selectText", ramp[1]) if lum(accent) > 0.62 else rgb("#ffffff")
     out = {"s%d" % i: hexa(c) for i, c in enumerate(ramp)}
     out.update({
         "accent": hexa(accent), "accentText": hexa(accent_text), "onAccent": hexa(on_accent),
         "ok": hexa(ok), "danger": hexa(danger),
         "desk": out["s1"], "line": out["s4"], "text": out["s6"],
-        "realm": "hell" if hell else "heaven", "mode": "dark" if dark else "light",
+        "mode": "dark" if dark else "light",
     })
-    if hell:
-        out["circle"] = pal["hell"].get("circle", "")
     return out
 
 

@@ -341,12 +341,6 @@ Singleton {
             root.applyStacking();
         }
     }
-    Connections {
-        target: Angel
-        function onDemonChanged() {
-            root.applyStacking();
-        }
-    }
     property bool _settled: false
     Timer {
         interval: 5000

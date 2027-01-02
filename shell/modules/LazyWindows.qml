@@ -215,13 +215,6 @@ Scope {
         }
     }
 
-    // the game's debug panel: the author's only, its window comes with owner/debug
-    // (services/GameDebug; no source, nothing looked for, in a public install)
-    LazyLoader {
-        source: GameDebug.windowUrl
-        active: GameDebug.shown
-    }
-
     // the live wallpaper's scene editor (modules/sceneeditor, services/SceneEditor)
     LazyLoader {
         source: SceneEditor.windowUrl

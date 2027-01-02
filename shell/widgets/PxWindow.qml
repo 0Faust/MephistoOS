@@ -10,16 +10,16 @@ Item {
     id: root
     Accessible.role: Accessible.Pane
     Accessible.name: title
-
-    property bool hell: false
     property string skin: ""
     readonly property bool relic: Theme.relic
     readonly property bool mephisto: Theme.mephisto
     readonly property string settingsSkin: "classic"
     // the window by day: the title a solid plate, a rule of the outline's colour under it
     readonly property bool zine: Theme.zine
-    property bool flamesLive: true         // (kept for plugins: hell's rim is still now, HellAmbient moves it)
-    property bool trim: true               // hell's rim (a copy drawn over its twin leaves it to it)
+    // nothing any more: plugins of the old look API still set them
+    property bool hell: false
+    property bool flamesLive: true
+    property bool trim: true
     // a desktop widget in the Relic skin: wider padding and the blackletter title (the frame comes
     // from relicPlate's host, so Settings and the shell's other windows keep their own chrome)
     property bool relicPlate: false

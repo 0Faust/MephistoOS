@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Strata (the file manager) in MephistoOS's colours, heaven and hell (entry "strata" of
+"""Strata (the file manager) in MephistoOS's colours (entry "strata" of
 templates/templates.json; Settings → Default apps → Files · Strata picks it).
 
   strata-theme.py build PALETTE.json   write ~/.config/strata/themes/angelos.toml for the palette
@@ -7,8 +7,8 @@ templates/templates.json; Settings → Default apps → Files · Strata picks it
 
 Strata leaves GTK's CSS alone (~/.config/gtk-4.0/gtk.css can't reach it, on purpose): its look is
 nine colour tokens in a TOML file. It watches ~/.config/strata/themes while it runs and re-applies
-a changed file to every open window, so a new palette, the dark or light mode and the demon's
-hell reach it on the fly — once «MephistoOS» is the theme it uses (scripts/strata-setup.py apply).
+a changed file to every open window, so a new palette, the dark or light mode
+reach it on the fly — once «MephistoOS» is the theme it uses (scripts/strata-setup.py apply).
 
 The tokens, darkest to lightest in a dark theme as Strata's own themes have them: background
 (the desk), surface (the sidebar: the face), muted (hover: faceAlt), highlight (the selection:
@@ -23,13 +23,6 @@ from pathlib import Path
 
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
 THEME = CONFIG / "strata/themes/angelos.toml"
-
-# hell's colours, the same as scripts/telegram-theme.py and Theme.hell*
-HELL = {
-    "body": "#160609", "face": "#2a0b10", "faceAlt": "#3d1016", "sunken": "#0c0305",
-    "edge": "#050102", "hi": "#6e1a21", "blood": "#b3142b", "ember": "#ff6a1a",
-    "flame": "#ffb02e", "gold": "#d9a441", "text": "#f3d9c0", "textDim": "#a8857a",
-}
 
 
 def rgb(h):
@@ -65,16 +58,6 @@ def readable(fill, text, toward, ratio=4.5):
 
 
 def tokens(pal):
-    if pal.get("realm") == "hell":
-        h = {k: rgb(v) for k, v in HELL.items()}
-        bg, text = h["sunken"], h["text"]
-        return {
-            "background": bg, "surface": h["body"], "muted": h["face"],
-            "highlight": readable(h["hi"], text, bg), "border": h["faceAlt"],
-            "text": text, "dim_text": h["textDim"], "accent": h["ember"], "danger": h["blood"],
-            "syntax_keyword": h["ember"], "syntax_string": h["gold"], "syntax_constant": h["flame"],
-            "syntax_type": h["textDim"], "syntax_preprocessor": h["blood"],
-        }
     p = {k: rgb(v) for k, v in pal.items() if isinstance(v, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", v)}
     dark = pal.get("mode") == "dark"
     text = p.get("text", rgb("#fafafa" if dark else "#2a1a22"))
@@ -96,8 +79,7 @@ def tokens(pal):
 
 
 def render(pal):
-    realm = "hell" if pal.get("realm") == "hell" else "heaven"
-    lines = [f"# MephistoOS · {realm} · {pal.get('mode', 'dark')} — written by MephistoOS (scripts/strata-theme.py)",
+    lines = [f"# MephistoOS · {pal.get('mode', 'dark')} — written by MephistoOS (scripts/strata-theme.py)",
              'name = "MephistoOS"']
     lines += [f'{k} = "{hexa(v)}"' for k, v in tokens(pal).items()]
     return "\n".join(lines) + "\n"

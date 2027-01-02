@@ -1,6 +1,6 @@
 #version 440
 // Celestia's face, the whole of it: one signed-distance scene drawn smooth (Golden Gate) or
-// through a matrix of dots or square pixels (Classic, hell, the bar). Redrawn only when one of
+// through a matrix of dots or square pixels (Classic, the bar). Redrawn only when one of
 // these values changes, so a face at rest costs nothing.
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;

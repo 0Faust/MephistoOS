@@ -26,7 +26,7 @@ Item {
     readonly property int cols: c.size === "slim" ? 4 : c.size === "wide" ? 8 : 6
     // the text's colour, not the icons' outline: in a light theme whose outlines are light too
     // the tags (outlines only) and the glass would be lost on the bar
-    readonly property color ink: barInk ? Theme.hellBarIcon : Theme.text
+    readonly property color ink: Theme.text
     readonly property bool shelf: c.rack && !vertical && devices.length > 0
     // the tags: outlines a few art pixels across, one weight, so three of them stay quieter
     // than one ampoule
@@ -87,7 +87,7 @@ Item {
                     glint: root.c.glint
                     bubbles: root.c.bubbles
                     ink: root.ink
-                    lowColor: root.barInk ? Theme.hellAccent : Theme.danger
+                    lowColor: Theme.danger
                     // almost empty: it blinks (calm motion: it doesn't)
                     SequentialAnimation {
                         running: cell.blink
@@ -116,7 +116,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     text: cell.modelData.percent
                     kind: "tiny"
-                    color: cell.low ? (root.barInk ? Theme.hellAccent : Theme.danger) : root.barInk ? Theme.hellText : Theme.text
+                    color: cell.low ? Theme.danger : Theme.text
                     opacity: cell.modelData.asleep ? 0.45 : 1
                 }
             }

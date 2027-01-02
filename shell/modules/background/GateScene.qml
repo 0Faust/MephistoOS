@@ -52,7 +52,7 @@ Scope {
     readonly property string soundVersion: "2"
     readonly property var sounds: ["rumble", "slam", "tick1", "tick2", "swish", "stamp", "whoosh", "choir", "bell", "shine"]
 
-    // what the loading screen tells: the shell's keys, and now and then the angel
+    // what the loading screen tells: the shell's keys, and now and then a word of its own
     readonly property var tips: [
         { "label": I18n.t("СОВЕТ", "TIP"), "text": I18n.t("Mod+Space - все программы под рукой", "Mod+Space - every app at hand") },
         { "label": I18n.t("СОВЕТ", "TIP"), "text": I18n.t("Mod+V открывает историю буфера обмена", "Mod+V opens the clipboard history") },
@@ -66,10 +66,10 @@ Scope {
         { "label": I18n.t("СОВЕТ", "TIP"), "text": I18n.t("Ctrl+Alt+Del - выключение, как в старые добрые", "Ctrl+Alt+Del - shut down, like the good old days") },
         { "label": I18n.t("СОВЕТ", "TIP"), "text": I18n.t("Mod+Shift+X прячет приватные окна на стриме", "Mod+Shift+X hides private windows on stream") },
         { "label": I18n.t("СОВЕТ", "TIP"), "text": I18n.t("mephisto wallpaper random - обои наугад", "mephisto wallpaper random - a wallpaper by chance") },
-        { "label": I18n.t("АНГЕЛ", "ANGEL"), "text": I18n.t("Не торопись. Я ещё рисую", "Take your time. I'm still painting") },
-        { "label": I18n.t("АНГЕЛ", "ANGEL"), "text": I18n.t("Даже у врат рая есть экран загрузки", "Even heaven's gate has a loading screen") },
-        { "label": I18n.t("АНГЕЛ", "ANGEL"), "text": I18n.t("Новые обои - новая глава", "A new wallpaper is a new chapter") },
-        { "label": I18n.t("АНГЕЛ", "ANGEL"), "text": I18n.t("Нимб крутится - значит, всё работает", "The halo turns, so all is well") }
+        { "label": "MEPHISTOOS", "text": I18n.t("Не торопись, картина ещё рисуется", "Take your time, the picture is still being painted") },
+        { "label": "MEPHISTOOS", "text": I18n.t("Даже у ворот есть экран загрузки", "Even a gate has a loading screen") },
+        { "label": "MEPHISTOOS", "text": I18n.t("Новые обои - новая глава", "A new wallpaper is a new chapter") },
+        { "label": "MEPHISTOOS", "text": I18n.t("Нимб крутится - значит, всё работает", "The halo turns, so all is well") }
     ]
 
     function roman(n) {

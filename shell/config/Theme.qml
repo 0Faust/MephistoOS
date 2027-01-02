@@ -525,8 +525,7 @@ Singleton {
     readonly property var flavor: dayLook || schemeFlavor
 
     // Relic / Sanctum: the active colour roles are isolated from the user's chosen flavour.
-    // The demon's realm retains its own HellLook palette, rather than repainting story scenes.
-    readonly property bool relic: Config.relicSkin && realm !== "hell"
+    readonly property bool relic: Config.relicSkin
     readonly property bool relicDark: relic
     readonly property color relicGold: "#e5b34b"
     readonly property color relicGoldBright: "#ffd67a"   // the picked thing among gold ones
@@ -554,11 +553,11 @@ Singleton {
     // Adapts its 5-tone flame ramp perceptually from Config.appearance.customAccent (preserving
     // cold hues on blue/green wallpapers) and switches between black basalt (night) and
     // scorched ash stone (day). Every text surface is verified >= 4.61:1 WCAG 2.1.
-    readonly property bool mephisto: Config.mephistoSkin && realm !== "hell"
-    readonly property bool serp: Config.serpSkin && realm !== "hell"
+    readonly property bool mephisto: Config.mephistoSkin
+    readonly property bool serp: Config.serpSkin
     // Mosaic: Windows 10's taskbar and tiles, Plasma's frames, Material's colours from the
     // wallpaper (Mosaic.js). `smooth`: a look without pixel art, the shared windows drop theirs
-    readonly property bool mosaic: Config.mosaicSkin && realm !== "hell"
+    readonly property bool mosaic: Config.mosaicSkin
     readonly property bool smooth: serp || mosaic
     readonly property var mosaicPalette: MosaicColors.palette(hex(Qt.color(schemeFlavor.accent)), night)
     // Serpantinum: coloured glass (Glass.js, widgets/GlassPlate)
@@ -734,10 +733,10 @@ Singleton {
     // Relic and Mephisto always use crisp pixel glyphs; other skins keep the user's choice.
     // the painted chrome (widgets/SkinPlate, art/chrome): a set of plates for each of the pixel
     // looks; "" = flat boxes (hell, the smooth looks, a light day look)
-    readonly property string plates: smooth || realm === "hell" ? "" : mephisto ? "mephisto" : relic ? "relic" : dark ? "classic" : ""
+    readonly property string plates: smooth ? "" : mephisto ? "mephisto" : relic ? "relic" : dark ? "classic" : ""
     readonly property int plateScale: Math.max(1, Math.round(u / 2))
     // the painted icons (assets/icons, art/icons): a set for each of the pixel looks; "" = none
-    readonly property string iconArt: smooth || realm === "hell" ? "" : mephisto ? "mephisto" : relic ? "relic" : iconStyle === "mephisto" ? "classic" : ""
+    readonly property string iconArt: smooth ? "" : mephisto ? "mephisto" : relic ? "relic" : iconStyle === "mephisto" ? "classic" : ""
     readonly property string iconStyle: (relic || mephisto || smooth) ? "mephisto" : (Config.appearance.iconStyle === "angelos" ? "mephisto" : Config.appearance.iconStyle || "mephisto")
     // the shell's own windows and menus (PxWindow, MenuLook)
     readonly property color popShadow: Qt.alpha(shadow, shadowAlpha)
@@ -851,43 +850,31 @@ Singleton {
         return false;
     }
 
-    // ---- the two dimensions: heaven and hell ----
-    // The desktop widgets live in one of them: heaven (the usual look) or hell while
-    // the demon rules (Y2K → Angel or demon → Widgets in hell). DesktopWidgets sets
-    // `realm` midway through the widgets' burn, so a widget can simply bind to it:
-    //   color: Theme.hell ? Theme.hellEmber : Theme.accent
-    // Plugins declare that they draw both in manifest.json: "realms": ["heaven", "hell"].
-    property string realm: "heaven"
+    // ---- for plugins of the old look API ----
+    // There is one look now. `hell` is never on and the realm never changes; the colours are here
+    // for plugins that name them.
     readonly property bool hell: false
-    // hell's palette: the circle's (config/HellLook.qml, story/circles.json), not the flavour's
-    readonly property color hellBody: HellLook.palette.body
-    readonly property color hellFace: HellLook.palette.face
-    readonly property color hellFaceAlt: HellLook.palette.faceAlt
-    readonly property color hellSunken: HellLook.palette.sunken
-    readonly property color hellEdge: HellLook.palette.edge
-    readonly property color hellHi: HellLook.palette.hi
-    readonly property color hellLo: HellLook.palette.lo
-    readonly property color hellBlood: HellLook.palette.blood
-    readonly property color hellEmber: HellLook.palette.ember
-    readonly property color hellFlame: HellLook.palette.flame
-    readonly property color hellGold: HellLook.palette.gold
-    readonly property color hellText: HellLook.palette.text
-    readonly property color hellTextDim: HellLook.palette.textDim
-    // calm ground under text and icons, the thin rim of hell's frames, the one accent
-    readonly property color hellPlate: HellLook.palette.plate
-    readonly property color hellRim: HellLook.palette.rim
-    readonly property color hellAccent: HellLook.palette.accent
+    readonly property string realm: "heaven"
+    readonly property color hellBody: "#0b0809"
+    readonly property color hellFace: "#16100f"
+    readonly property color hellFaceAlt: "#1f1716"
+    readonly property color hellSunken: "#070505"
+    readonly property color hellEdge: "#040303"
+    readonly property color hellHi: "#2c211f"
+    readonly property color hellLo: "#060404"
+    readonly property color hellBlood: "#6b2420"
+    readonly property color hellEmber: "#e2703f"
+    readonly property color hellFlame: "#c99a5e"
+    readonly property color hellGold: "#8a7444"
+    readonly property color hellText: "#d9cbbd"
+    readonly property color hellTextDim: "#9c8f85"
+    readonly property color hellPlate: "#0f0a0b"
+    readonly property color hellRim: "#3b2a26"
+    readonly property color hellAccent: "#e2703f"
     readonly property color hellPanel: Qt.alpha(hellBody, Math.max(0.82, panelAlpha))
-    // the hell bar's roles (HellLook.barRoles): icons, the hover and the active plate, a
-    // sprite's body and its lighter parts — the accent only for a state
-    readonly property color hellBarIcon: HellLook.barRole.barIcon
-    readonly property color hellBarHover: HellLook.barRole.barHover
-    readonly property color hellBarActive: HellLook.barRole.barActive
-    readonly property color hellSprite: HellLook.barRole.sprite
-    readonly property color hellSpriteHi: HellLook.barRole.spriteHi
     // Jacquard 12 Hell (OFL, data/fonts): Jacquard 12, a pixel blackletter, with the Cyrillic
     // drawn for MephistoOS on its own grid (sources and the build: data/fonts/src/jacquard12-hell).
-    // Hell's headings, crisp at 21 px and its multiples (Theme.hellPx).
+    // The gothic themes' headings, crisp at 21 px and its multiples (Theme.hellPx).
     readonly property string fontHell: hellFont.status === FontLoader.Ready ? hellFont.name : fontTitle
     function hellPx(n) {
         return 21 * Math.max(1, Math.round(n || 1));
@@ -918,7 +905,7 @@ Singleton {
         id: hellFont
         source: Qt.resolvedUrl("../data/fonts/Jacquard12Hell-Regular.ttf")
     }
-    // Departure Mono (OFL, data/fonts): hell's text — labels, values, her lines. 11 px grid.
+    // Departure Mono (OFL, data/fonts): the gothic themes' text. 11 px grid.
     readonly property string fontHellText: hellTextFont.status === FontLoader.Ready ? hellTextFont.name : fontBody
     function hellTextPx(n) {
         return 11 * Math.max(1, Math.round(n || 1));
@@ -947,28 +934,9 @@ Singleton {
     // the cut-out letters of its headings: a font per letter, each with Cyrillic (the last
     // four come with MephistoOS's fonts, ~/.local/share/fonts/mephistoos)
     readonly property var p5Ransom: [fontTitle, fontHell, fontP5Body, fontMono, dotGothicFont.status === FontLoader.Ready ? dotGothicFont.name : fontBody, fontHellText, "Press Start 2P", "Monocraft", "Tiny5", fontBody]
-    // (hell's lyrics used to have a font of their own; now the headings' — kept for plugins)
-    readonly property string fontLyricsHell: fontHell
 
-    // ---- the grimoire's handwriting ----
-    // Caveat (OFL, data/fonts; Latin and Cyrillic): while Settings are the demon's book
-    // (SettingsView puts its window in scriptWindows), every PxText and field in that window
-    // writes by hand, a size larger — a script's small letters need it to read. Elsewhere
-    // nothing changes and nothing is looked up (PxText checks scriptWindows first).
-    readonly property string fontScript: scriptFont.status === FontLoader.Ready ? scriptFont.name : fontBody
     // the open Settings windows (SettingsView: each adds itself, there can be several)
     property var settingsViews: []
-    readonly property var scriptWindows: settingsViews.map(v => v.scriptHost).filter(w => !!w)
-    // the windows whose content is re-inked on paper (the grimoire, a circle's dress): their
-    // pictures come out as engravings the right way round (widgets/GrimoirePhoto)
-    readonly property var inkWindows: settingsViews.map(v => v.inkHost).filter(w => !!w)
-    function scriptPx(px) {
-        return Math.round(px * 1.38);
-    }
-    FontLoader {
-        id: scriptFont
-        source: Qt.resolvedUrl("../data/fonts/Caveat-Variable.ttf")
-    }
 
     // ---- metrics ----
     readonly property int u: Math.max(1, Config.appearance.px)   // one art pixel
@@ -1059,6 +1027,16 @@ Singleton {
     readonly property int normal: 220
     readonly property int slow: 380
 
+    // WCAG contrast of two colours ("#rrggbb" or a colour)
+    function contrast(a, b) {
+        const lum = h => {
+            const c = Qt.color(h);
+            const f = v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+            return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
+        };
+        const x = lum(a), y = lum(b);
+        return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+    }
     function mix(a, b, t) {
         // accepts colors or "#rrggbb" strings
         if (a === undefined || a === null || b === undefined || b === null)

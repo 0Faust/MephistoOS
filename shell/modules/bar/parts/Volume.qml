@@ -15,13 +15,13 @@ PxButton {
     // the bubble over it (BarItem)
     readonly property string barTip: Audio.muted ? I18n.t("Без звука", "Muted") : I18n.t("Громкость ", "Volume ") + Math.round(Audio.volume * 100) + " %"
 
-    readonly property bool mephistoIcon: Theme.mephisto && !barInk
+    readonly property bool mephistoIcon: Theme.mephisto
     compact: true
     flat: !Theme.barKeyFrame
     icon: mephistoIcon ? "" : (Audio.muted || Audio.volume <= 0.001 ? "speakerMute" : "speaker")
     // the number stays in the tooltip and the mixer, so the key keeps its width and the bar
     // doesn't shift while the volume changes (the hell bar keeps the number always)
-    text: barInk ? Math.round(Audio.volume * 100) + "%" : ""
+    text: ""
     checked: pop.visible
 
     Image {

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Browsers in MephistoOS's colours, heaven and hell: Helium, Chromium, Firefox
+"""Browsers in MephistoOS's colours: Helium, Chromium, Firefox
 (Settings → Windows → Browsers; entry "helium" of templates/templates.json builds the themes).
 
-  browser-theme.py build PALETTE.json          write the static themes for the palette's realm
+  browser-theme.py build PALETTE.json          write the static themes for the palette
   browser-theme.py status                      every browser found, as JSON
   browser-theme.py apply ID [--restart|--wait] turn MephistoOS's look on in ID's profile
   browser-theme.py tabs ID [--restart|--wait]  Helium, Chromium: the look "tabs" instead
@@ -11,10 +11,10 @@
 
 Two looks:
   live    the browser follows GTK — MephistoOS's GTK theme (scripts/gtk-live.py) switches live
-          between heaven and hell, title bar buttons included. Helium and Chromium: their
+          with the palette, title bar buttons included. Helium and Chromium: their
           theme "GTK" (Settings → Appearance → Theme). Firefox: its "System theme — auto",
           the default one.
-  static  a theme file for the current palette and realm, read when the browser starts:
+  static  a theme file for the current palette, read when the browser starts:
           Chromium's theme extension ~/.local/share/mephistoos/helium/theme (helium://extensions
           → Developer mode → Load unpacked, once) and
           Firefox's userChrome.css (MephistoOS turns it on in the profile by `apply firefox`).
@@ -23,7 +23,7 @@ Two looks:
           other lines and a --load-extension of the user's own are kept). For Helium, where
           the GTK theme cannot show which tab is open (it paints the strip, the open tab and
           the toolbar in one colour and fills no other tab): here the open tab is the bright
-          one. The colours are read at the browser's start, so heaven and hell do not switch
+          one. The colours are read at the browser's start, so a new palette does not switch
           live. `apply` (back to GTK) and `revert` take the line out again.
 
 Profiles are touched only by `apply`/`revert` (a button in Settings), never by `build`.
@@ -56,13 +56,6 @@ STATE = DATA / "browsers"
 THEME = DATA / "helium/theme"                    # Chromium's theme extension (path kept: loaded copies point here)
 FF_CSS = STATE / "firefox/angelos-theme.css"     # Firefox's userChrome part, linked into the profile
 MARK_BEGIN, MARK_END = "MephistoOS begin", "MephistoOS end"
-
-HELL = {
-    "body": "#160609", "face": "#2a0b10", "faceAlt": "#3d1016", "sunken": "#0c0305",
-    "edge": "#050102", "hi": "#6e1a21", "blood": "#b3142b", "ember": "#ff6a1a",
-    "flame": "#ffb02e", "gold": "#d9a441", "text": "#f3d9c0", "textDim": "#a8857a",
-}
-
 
 def test_profile(name):
     """MEPHISTO_BROWSER_<NAME>: a test profile instead of the real one (tests/browsers); empty =
@@ -109,25 +102,14 @@ def luma(h):
     return (0.299 * r + 0.587 * g + 0.114 * b) / 255
 
 
-def looks(p, hell):
-    """The browser's parts in the palette's (or hell's) colours, as #rrggbb.
+def looks(p):
+    """The browser's parts in the palette's colours, as #rrggbb.
     The open tab must be seen at a glance. It is the toolbar's colour ("toolbar"), so that one
-    is the bright one — in heaven the theme's own colour for the browsers' bar (palette key
+    is the bright one — the theme's own colour for the browsers' bar (palette key
     browserBar, Settings → Windows) — and the frame and the other tabs ("tab") are dark.
     Chromium lays the other tabs flat on the dark frame, the open one joins the toolbar.
     Helium paints its tab strip in the toolbar's colour too: there the other tabs are dark
     plates on it and the open one is the bright gap between them."""
-    if hell:
-        h = HELL
-        return {
-            "frame": h["face"], "frameInactive": h["sunken"],
-            "incognito": h["body"], "incognitoInactive": h["sunken"],
-            "tab": h["sunken"], "tabInactive": h["sunken"], "tabText": h["flame"], "tabTextDim": h["textDim"],
-            "toolbar": mix(h["faceAlt"], h["blood"], 0.35), "text": h["text"], "barText": h["text"], "icon": h["flame"],
-            "field": h["sunken"], "desk": h["body"], "link": h["ember"], "accent": h["blood"],
-            "button": h["faceAlt"], "edge": h["edge"], "select": h["blood"], "selectText": h["text"],
-            "dark": True,
-        }
     dark = p.get("mode") == "dark"
     bar = p.get("browserBar") or mix(p["faceAlt"], p["accent"], 0.30 if dark else 0.16)
     text = p.get("browserBarText") or p["text"]         # on the bar: a picked one may be light
@@ -162,7 +144,7 @@ def chromium_colors(c):
     }
 
 
-def firefox_css(c, realm):
+def firefox_css(c):
     """userChrome.css variables, Firefox 157's names and the older ones (ESR) side by side."""
     v = {
         "toolbox-background-color": c["frame"], "toolbox-background-color-inactive": c["frameInactive"],
@@ -189,14 +171,14 @@ def firefox_css(c, realm):
     }
     body = "\n".join("  --%s: %s !important;" % kv for kv in v.items())
     scheme = "dark" if c["dark"] else "light"
-    return ("/* MephistoOS — %s (browser-theme.py rewrites this file; Firefox reads it when it starts) */\n"
+    return ("/* MephistoOS (browser-theme.py rewrites this file; Firefox reads it when it starts) */\n"
             ":root {\n  color-scheme: %s !important;\n%s\n}\n"
             "#navigator-toolbox { background-color: %s !important; color: %s !important; }\n"
             "#navigator-toolbox:-moz-window-inactive { background-color: %s !important; }\n"
             "#nav-bar, #PersonalToolbar { background-color: %s !important; color: %s !important; }\n"
             ".tab-background[selected] { background-color: %s !important; }\n"
             "menupopup, panel { --panel-background: %s !important; --panel-color: %s !important; }\n"
-            % (realm, scheme, body, c["frame"], c["text"], c["frameInactive"], c["toolbar"], c["barText"],
+            % (scheme, body, c["frame"], c["text"], c["frameInactive"], c["toolbar"], c["barText"],
                c["toolbar"], c["toolbar"], c["barText"]))
 
 
@@ -212,15 +194,13 @@ def write_text(path, text):
 
 
 def build(pal):
-    hell = pal.get("realm") == "hell"
-    realm = "hell" if hell else "heaven"
-    c = looks(pal, hell)
+    c = looks(pal)
     colors = chromium_colors(c)
     manifest = {
         "manifest_version": 3,
         "name": "MephistoOS",
-        "version": "1.%d.%d" % (1 if hell else 0, int(hashlib.sha1(json.dumps(colors, sort_keys=True).encode()).hexdigest()[:6], 16) % 65535),
-        "description": "MephistoOS — " + ("hell, while the demon rules" if hell else "heaven, the MephistoOS palette") + " (rewritten by MephistoOS; the browser reads it at start)",
+        "version": "1.0.%d" % (int(hashlib.sha1(json.dumps(colors, sort_keys=True).encode()).hexdigest()[:6], 16) % 65535),
+        "description": "MephistoOS palette (rewritten by MephistoOS; the browser reads it at start)",
         "theme": {"colors": colors, "properties": {"ntp_background_alignment": "bottom"}},
     }
     new = json.dumps(manifest, indent=2, ensure_ascii=False) + "\n"
@@ -230,8 +210,8 @@ def build(pal):
         for stale in THEME.glob("Cached Theme*.pak"):
             stale.unlink()
         changed = write_text(THEME / "manifest.json", new)
-    changed = write_text(FF_CSS, firefox_css(c, realm)) or changed
-    return changed, realm
+    changed = write_text(FF_CSS, firefox_css(c)) or changed
+    return changed
 
 
 # ── processes ────────────────────────────────────────────────────────────────
@@ -280,7 +260,7 @@ def started_at(pid):
 
 def stale(b):
     """Open with old colours: its theme file (read at start) was rewritten after it started —
-    a theme switch (light/dark, heaven/hell) that shows only after a restart."""
+    a theme switch (light/dark) that shows only after a restart."""
     f = THEME / "manifest.json" if b["kind"] == "chromium" else FF_CSS
     pids = main_pids(b)
     start = started_at(pids[0]) if pids else None
@@ -756,8 +736,8 @@ def edit(bid, on, mode):
 def main():
     a = sys.argv[1:]
     if len(a) == 2 and a[0] == "build":
-        changed, realm = build(json.loads(Path(a[1]).read_text()))
-        print(json.dumps({"ok": True, "changed": changed, "realm": realm}))
+        changed = build(json.loads(Path(a[1]).read_text()))
+        print(json.dumps({"ok": True, "changed": changed}))
     elif a == ["status"]:
         status()
     elif len(a) >= 2 and a[0] in ("apply", "revert", "tabs") and a[1] in BROWSERS:

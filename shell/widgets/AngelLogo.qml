@@ -11,7 +11,6 @@ Item {
     id: root
 
     property bool emblemOnly: false
-    property bool hell: false
     property int pixel: Theme.u
     readonly property var variants: ["classic", "windose", "chrome"]
     readonly property var emblemNames: ["sigil", "pill", "star", "cd", "kitty"]
@@ -22,8 +21,6 @@ Item {
     // whole (crisp), so the letters match "Mephisto" set in it (scripts/wordmark-art.py)
     property int wordPixel: Math.max(1, Math.round(fontSize / 9))
     readonly property var wordArt: Logos.wordmark(variant)
-    // kept for calls from the old look API; the sigil has no halo
-    property bool horns: false
 
     readonly property var emblemRows: Logos.emblem(emblemName)
 

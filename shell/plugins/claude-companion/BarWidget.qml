@@ -14,9 +14,6 @@ Item {
     property var barWindow
 
     readonly property string limitMode: plugin ? plugin.get("barLimit", "off") : "off"   // five | week | both | off
-    // the hell bar draws the mask itself (Breath.barLook) instead of tinting it; the popup
-    // open is the state the bar shows
-    property bool hellBar: false
     readonly property bool barOpen: popup.visible
     visible: !plugin || plugin.get("barAlways", true) || Pulse.state !== "none"
     implicitWidth: visible ? Theme.u * (limitMode === "off" ? 14 : limitMode === "both" ? 50 : 32) : 0
@@ -29,7 +26,6 @@ Item {
         Breath {
             anchors.verticalCenter: parent.verticalCenter
             plugin: root.plugin
-            barLook: false
             pixel: Theme.u
         }
         PxText {
@@ -39,7 +35,6 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: !Usage.ok ? "—" : root.limitMode === "week" ? Usage.weekLeft + "%" : root.limitMode === "both" ? Usage.fiveLeft + "% · " + Usage.weekLeft + "%" : Usage.fiveLeft + "%"
             readonly property real remaining: root.limitMode === "week" ? Usage.weekLeft : Math.min(Usage.fiveLeft, root.limitMode === "both" ? Usage.weekLeft : 100)
-            // the hell bar: the text colour, the accent once the limit runs low (a state)
             color: Usage.colorFor(remaining, Theme)
             font.bold: true
         }

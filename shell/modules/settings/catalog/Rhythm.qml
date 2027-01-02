@@ -8,12 +8,12 @@ import qs.modules.settings.kit
 
 // Music and rhythm (tree.json "rhythm"): everything that moves with the music. The page is put
 // together from groups that live by their features — the wallpaper's (Wallpaper "scene-rhythm"),
-// the Halo's ("bass"), the windows' ("kick"), the angel's (Y2k "nod"), the lyrics' ("beat"); this
+// the Halo's ("bass"), the windows' ("kick"), the lyrics' ("beat"); this
 // file holds what belongs to none of them: how the shell hears the music (services/Bass).
 CatPage {
     id: page
     heading: I18n.t("Музыка и ритм", "Music and rhythm")
-    subtitle: I18n.t("Всё, что двигается под музыку: обои, Нимб, окна, ангел, текст песни.", "Everything that moves with the music: the wallpaper, the Halo, the windows, the angel, the lyrics.")
+    subtitle: I18n.t("Всё, что двигается под музыку: обои, Нимб, окна, текст песни.", "Everything that moves with the music: the wallpaper, the Halo, the windows, the lyrics.")
     CatGroup {
         name: "hearing"
         title: I18n.t("Слух", "Hearing")

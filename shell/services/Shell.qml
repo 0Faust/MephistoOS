@@ -21,13 +21,7 @@ Singleton {
     // again from Settings (or `angelos setup`) it has "Close", and Settings come back after.
     property bool setupFirstRun: false
     property bool setupAfter: false           // the wizard is closed but still has something to show (its tips, the wallpaper search)
-    // the next opening plays the first run's intro too (Settings → Account, in debug mode)
-    property bool setupIntroOnce: false
-    // the first run's intro alone, over the desktop: once for everyone after an update brings a
-    // new one (SetupIntro.version), or `angelos intro`; holds the desktop like the wizard
-    property bool introOpen: false
-    signal introRequested()
-    readonly property bool setupLocked: setupOpen || introOpen
+    readonly property bool setupLocked: setupOpen
     property bool settingsAfterSetup: false
     onSetupLockedChanged: if (setupLocked) {
         settingsAfterSetup = settingsOpen && !setupFirstRun;
@@ -784,8 +778,8 @@ Singleton {
             for (const k of ["MEPHISTO_SERVICE", "INVOCATION_ID", "JOURNAL_STREAM", "SYSTEMD_EXEC_PID", "MANAGERPID", "MANAGERPIDFDID", "MEMORY_PRESSURE_WATCH", "MEMORY_PRESSURE_WRITE"])
                 e[k] = null;
         }
-        if (Cursors.active) {
-            e.XCURSOR_THEME = Cursors.active;
+        if (Cursors.theme) {
+            e.XCURSOR_THEME = Cursors.theme;
             e.XCURSOR_SIZE = String(Cursors.size);
         }
         return e;

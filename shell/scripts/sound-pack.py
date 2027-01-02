@@ -7,7 +7,7 @@ The sounds come from Plasma-Overdose (github.com/Notify-ctrl/Plasma-Overdose,
 a KDE theme after the game; the sounds belong to the game's authors). They are
 fetched on the user's machine when the pack is switched on and are not shipped
 with MephistoOS. Each MephistoOS event gets the Windose sound that fits it; events
-the game has nothing for (the demon's glass, the angel's choir) stay with the
+the game has nothing for stay with the
 synthesised Y2K pack.
 """
 import json
@@ -26,14 +26,12 @@ OVERDOSE = {
     "error": "dialog-warning",
     "click": "button-pressed",
     "shutdown": "desktop-logout",
-    "angel": "item-selected",
     "wallpaper": "complete",
     "open": "window-unminimized",
     "toggle": "button-pressed-modifier",
     "screenshot": "message-sent-instant",
     "volume": "audio-volume-change",
     "windowClose": "window-close",
-    "demon": "dialog-error",
 }
 
 

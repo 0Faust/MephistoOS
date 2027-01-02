@@ -242,11 +242,8 @@ class Recovery:
         elif refresh:
             return
         else:
-            lines = []
-            for name in ("lines-lore.json", "lines-work.json"):
-                data = read(self.source / "extras/boot-cover" / name)
-                if isinstance(data, list):
-                    lines.extend(data)
+            data = read(self.source / "extras/boot-cover/lines-work.json")
+            lines = data if isinstance(data, list) else []
             previous = read(self.runtime / "cover-message.json").get("label")
             labels = [line[lang] for line in lines if line[lang] != previous]
             payload = {

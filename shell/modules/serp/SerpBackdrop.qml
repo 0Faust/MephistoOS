@@ -98,7 +98,6 @@ Item {
         const m = path && Wallpapers.sceneOf(path) ? Wallpapers.meta[path] : null;
         return m && m.w ? Qt.rect(8, 8, m.w - 16, m.h - 16) : null;
     }
-    readonly property var hellLook: HellLook.backdrop || ({})
 
     visible: active
     width: 0
@@ -176,9 +175,6 @@ Item {
             blurEnabled: root.blur > 0
             blurMax: 16
             blur: Math.min(1, root.blur)
-            // hell: the circle's dark over the picture (HellLook.backdrop), roughly
-            saturation: 0
-            brightness: 0
         }
     }
 
@@ -231,7 +227,5 @@ Item {
     onTexWChanged: refresh()
     onTexHChanged: refresh()
     onBlurChanged: refresh()
-    onHellChanged: refresh()
-    onHellLookChanged: refresh()
     onActiveChanged: refresh()
 }

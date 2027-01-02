@@ -16,8 +16,8 @@ Item {
     readonly property bool on: !!entry && MenuLook.on(entry.checked, false)
     readonly property bool usable: !!entry && MenuLook.on(entry.enabled, true)
     readonly property bool lit: (mouse.containsMouse || highlighted) && usable
-    readonly property bool serpMenu: Theme.smooth && !root.t.hellBox
-    readonly property bool plated: Theme.plates !== "" && !root.t.hellBox
+    readonly property bool serpMenu: Theme.smooth
+    readonly property bool plated: Theme.plates !== ""
     signal triggered
     signal choiceTriggered(int index)
 
@@ -55,7 +55,6 @@ Item {
         anchors.fill: parent
         visible: !root.plated && !root.serpMenu && (root.lit || root.on)
         sunken: mouse.pressed || root.on
-        hell: root.t.hellBox
         color: root.on ? Theme.mix(root.t.tileBg, Theme.accent, 0.35) : root.t.tileBg
     }
     Column {

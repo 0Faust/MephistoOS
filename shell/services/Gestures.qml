@@ -5,7 +5,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.config
-import "AngelLines.js" as Lines
 
 // MephistoOS's own touchpad gestures (Settings → Devices → Touchpad → Gestures): scripts/gesture-watch.py
 // tells which (four-finger pinches and swipes, edge swipes, taps, a hold) — niri keeps its own
@@ -29,7 +28,7 @@ Singleton {
             "edgeLeft": "none",
             "edgeRight": "sidebar",
             "tap3": "none",
-            "tap4": "angel",
+            "tap4": "none",
             "hold3": "none"
         })
     function label(g) {
@@ -98,15 +97,13 @@ Singleton {
         {
             "label": I18n.t("заблокировать", "Lock"),
             "value": "lock"
-        },
-        {
-            "label": I18n.t("ангел ♡", "the angel ♡"),
-            "value": "angel"
         }
     ]
     function actionOf(g) {
         const m = Config.gestures.map || {};
-        return m[g] !== undefined ? m[g] : defaults[g] || "none";
+        const v = m[g] !== undefined ? m[g] : defaults[g];
+        // an action that is no more does nothing
+        return actions.some(a => a.value === v) ? v : "none";
     }
     function setAction(g, a) {
         Config.setIn(Config.gestures, "map", g, a === defaults[g] ? undefined : a);
@@ -166,9 +163,6 @@ Singleton {
             break;
         case "lock":
             Shell.lock();
-            break;
-        case "angel":
-            
             break;
         }
     }

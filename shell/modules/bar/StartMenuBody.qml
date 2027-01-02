@@ -71,13 +71,6 @@ PxBox {
             "act": () => Shell.openSettings("studio")
         },
         {
-            "text": I18n.t("Отладка игры…", "Game debug…"),
-            "extra": true,
-            "icon": "chip",
-            "show": GameDebug.allowed,
-            "act": () => GameDebug.open = true
-        },
-        {
             "text": I18n.t("Редактор живых обоев…", "Alive wallpaper editor…"),
             "extra": true,
             "icon": "layers",

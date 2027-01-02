@@ -14,10 +14,9 @@ Item {
 
     required property string screenName
     property real maxWidth: Theme.u * 200
-    property bool barInk: false
     readonly property bool here: Waiting.shown && Waiting.screen === screenName
-    readonly property color ink: barInk ? Theme.hellBarIcon : Theme.dark ? Theme.text : Theme.edge
-    readonly property color dimInk: barInk ? Theme.hellTextDim : Theme.textDim
+    readonly property color ink: Theme.dark ? Theme.text : Theme.edge
+    readonly property color dimInk: Theme.textDim
 
     implicitWidth: here ? Math.max(0, Math.min(maxWidth, Theme.u * 200)) : 0
     implicitHeight: Theme.u * 15
@@ -300,7 +299,7 @@ Item {
             width: Math.min(implicitWidth, root.width - root.u * 20)
             elide: Text.ElideRight
             text: root.summary
-            color: root.barInk ? Theme.hellText : Theme.text
+            color: Theme.text
         }
     }
 }

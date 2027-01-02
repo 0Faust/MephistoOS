@@ -23,7 +23,7 @@ PxButton {
     // the bar's cell is `height`; the ampoules take what is left of it above the shelf
     // in the bar's grid (BarItem): as tall as the icons beside it
     property bool barGrid: false
-    readonly property int fit: barGrid && !barInk ? 9 : vertical ? 13 : Math.max(9, Math.min(15, Math.floor(height / Theme.u) - 2))
+    readonly property int fit: barGrid ? 9 : vertical ? 13 : Math.max(9, Math.min(15, Math.floor(height / Theme.u) - 2))
 
     compact: true
     flat: !Theme.barKeyFrame
@@ -41,8 +41,7 @@ PxButton {
         devices: Peripherals.onBar
         rows: root.fit
         vertical: root.vertical
-        barInk: root.barInk
-        plain: root.barGrid && !root.barInk
+        plain: !!root.barGrid
     }
 
     // built when the pointer comes to the button, gone a while after it closed (LazyPopup)

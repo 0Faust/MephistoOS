@@ -30,7 +30,7 @@ Item {
     readonly property var wx: Forecast.now || ({})
     readonly property int wxCode: root.wx.code === undefined ? -1 : root.wx.code
     readonly property bool wxDay: root.wx.day !== false
-    readonly property var body: heavenBody
+    readonly property var body: pixelBody
     readonly property int minContentW: Theme.u * (size === "l" ? 156 : size === "m" ? 136 : 76)
     implicitWidth: mosaicView.item ? mosaicView.item.implicitWidth : Math.max(minContentW, body.implicitWidth + (size === "s" ? 0 : Theme.u * 8))
     implicitHeight: mosaicView.item ? mosaicView.item.implicitHeight : body.implicitHeight
@@ -57,7 +57,6 @@ Item {
         }
     }
 
-    // ---- heaven ----
     // (Components, not inline `component`s: those can't see this file's ids)
     Component {
         id: timeView
@@ -86,7 +85,7 @@ Item {
         }
     }
     Item {
-        id: heavenBody
+        id: pixelBody
         visible: !mosaicView.active
         implicitWidth: root.size === "s" ? sCol.implicitWidth : root.size === "l" ? lCol.implicitWidth : mRow.implicitWidth
         implicitHeight: root.size === "s" ? sCol.implicitHeight : root.size === "l" ? lCol.implicitHeight : mRow.implicitHeight
@@ -357,14 +356,5 @@ Item {
                 }
             }
         }
-    }
-
-    // ---- hell ----
-    // the degrees in Roman too ("nulla" for zero, as the Romans had no numeral for it)
-    function hellDeg(t) {
-        if (t === undefined || t === null || isNaN(t))
-            return "—";
-        const r = Math.round(t);
-        return r === 0 ? "nulla°" : (r < 0 ? "−" : "") + Theme.roman(Math.abs(r)) + "°";
     }
 }

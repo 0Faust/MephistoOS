@@ -1,7 +1,7 @@
-/* MephistoOS window decorations ({{realm}}) — GTK 3, generated (templates/gtk3-decor.css).
+/* MephistoOS window decorations — GTK 3, generated (templates/gtk3-decor.css).
    Title bars and their buttons as angel-niri draws its own (Р34): a header in the menu
    colour, the buttons flat — the pixel glyphs × _ □ over a shadow, a plate under the
-   pointer, red under close. In hell: obsidian and blood. The selectors are long on
+   pointer, red under close. The selectors are long on
    purpose: adw-gtk3 styles title buttons with :not(.appmenu) and resets the background
    in :backdrop, so ours must weigh more in every state. */
 headerbar,

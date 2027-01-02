@@ -11,8 +11,6 @@ Column {
     id: root
 
     property bool compact: false
-    // hell's look (the desktop orb while the demon rules): fire meters, bone text
-    property bool hell: false
     property bool mac: false
     spacing: Theme.u * (compact ? 2 : 4)
 

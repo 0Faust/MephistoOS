@@ -21,9 +21,6 @@ GridLayout {
     flow: vertical ? GridLayout.TopToBottom : GridLayout.LeftToRight
     rows: vertical ? -1 : 1
     columns: vertical ? 1 : -1
-    // the bar's keys stand apart (BarItem): even "compact" leaves a seam between two of them;
-    // the hell bar keeps its own steps
-    readonly property bool hell: !!bar && bar.hellInk === true
     readonly property bool mosaic: Theme.mosaic
     // Mosaic: the keys stand side by side, a plate shows only under the pointer
     readonly property real gap: mosaic ? (density === "airy" ? Theme.u * 2 : 0) : Theme.relic ? (density === "compact" ? Theme.u : density === "airy" ? Theme.u * 4 : Theme.u * 2) : density === "compact" ? Theme.u * 2 : density === "airy" ? Theme.u * 5 : Theme.u * 3

@@ -6,9 +6,8 @@ import Quickshell.Io
 import qs.config
 
 // Stream mode: while OBS streams (obs-websocket, scripts/obs-watch.py) or when
-// switched on by hand, MephistoOS keeps out of the picture — the angel leaves the
-// streamed screens, its sounds stay quiet, Do not disturb is on, and sparkles,
-// the loading screen and the angel/demon effects skip the streamed screens.
+// switched on by hand, MephistoOS keeps out of the picture: its sounds stay quiet, Do not disturb is on, and sparkles and
+// the loading screen skip the streamed screens.
 // Settings → Y2K → Stream mode; `angelos stream on|off|auto`.
 Singleton {
     id: root
@@ -46,12 +45,6 @@ Singleton {
         return !(Config.stream.effects && onStream(name));
     }
     readonly property bool quiet: active && Config.stream.mute
-    // the angel's screen during the stream: off the streamed screens, or none
-    function angelScreen(wanted) {
-        if (!active || !Config.stream.hideAngel || !wanted || !onStream(wanted.name))
-            return wanted;
-        return Shell.screens.find(s => !onStream(s.name)) || null;
-    }
 
     function set(mode) {
         if (mode !== "toggle")
@@ -91,26 +84,11 @@ Singleton {
         }
     }
 
-    // ---- OBS as a habit: once, the angel's hint that she can sit on the stream (StreamerCast) ----
     property bool obsRec: false
     property real recSince: 0
     onObsLiveChanged: if (!obsLive)
         unsuppress()
     onObsRecChanged: recSince = obsRec ? Date.now() : 0
-    onObsUpChanged: if (obsUp)
-        hintTimer.restart()
-    Timer {
-        id: hintTimer
-        interval: 8000
-        onTriggered: root.hintCast()
-    }
-    function hintCast() {
-        if (Config.stream.castHinted || !root.obsUp || Shell.setupLocked)
-            return;
-        Config.stream.castHinted = true;
-        const text = I18n.t("Пст… в OBS можно взять меня с края экрана на стрим: «Источник → Захват экрана (PipeWire)» → окно «%1». Сяду в уголок кадра ♡", "Psst… OBS can take me from the edge of your screen onto the stream: “Source → Screen Capture (PipeWire)” → the window “%1”. I'll sit in the corner of the frame ♡").arg(Niri.castTitle);
-        Quickshell.execDetached(["notify-send", "-a", "MephistoOS", "-i", "camera-web", I18n.t("OBS и ангел", "OBS and the angel"), text]);
-    }
 
     // Settings → Streaming → OBS: connect again (a new port, OBS just started)
     function reconnect() {
@@ -132,7 +110,7 @@ Singleton {
         id: obsKeep
         interval: 60000
     }
-    readonly property bool watchWanted: Config.ready && (Config.stream.auto || Config.stream.manual || Config.stream.streamer) && (obsWindow || obsUp || obsKeep.running)
+    readonly property bool watchWanted: Config.ready && (Config.stream.auto || Config.stream.manual) && (obsWindow || obsUp || obsKeep.running)
     Process {
         id: watch
         // while any stream feature wants OBS knowledge (auto switch, manual mode,

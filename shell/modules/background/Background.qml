@@ -13,7 +13,7 @@ import "../../services/DesktopPlacement.js" as Placement
 
 // Two background-layer surfaces per screen:
 //   mephistoos-wallpaper — the picture, the desktop widgets' faces, the release's name
-//                       (ReleaseMark) and the demon's broken glass (ScreenCracks); niri keeps it
+//                       (ReleaseMark); niri keeps it
 //                       in the backdrop (layer-rule place-within-backdrop): it
 //                       does not slide with workspaces and shows once in the
 //                       overview, but gets no input
@@ -176,12 +176,6 @@ Variants {
             ReleaseMark {
                 anchors.fill: parent
                 obstacles: faceArea
-                screenName: scope.modelData.name
-            }
-
-            // her glass, where her fist landed: pinned like the wallpaper
-            ScreenCracks {
-                anchors.fill: parent
                 screenName: scope.modelData.name
             }
 

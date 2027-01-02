@@ -13,10 +13,6 @@
     "classic",
     "relic"
   ],
-  "realms": [
-    "heaven",
-    "hell"
-  ],
   "barWidget": "TyperBar.qml",
   "launcher": "TyperLauncher.qml",
   "settings": "TyperSettings.qml",

@@ -19,9 +19,9 @@ PxButton {
     Accessible.description: Power.percent + "%" + (Power.charging ? I18n.t(", заряжается", ", charging") : "") + (root.saver ? I18n.t(", эконом (CPU ограничен)", ", power-saver (CPU throttled)") : "")
 
     property bool above: true
-    readonly property bool mephistoHearts: Theme.mephisto && !barInk
-    readonly property bool cozyBattery: !mephistoHearts && !Theme.relic && !barInk && !Theme.zine && !Theme.mosaic
-    readonly property bool mosaicBattery: Theme.mosaic && !barInk
+    readonly property bool mephistoHearts: Theme.mephisto
+    readonly property bool cozyBattery: !mephistoHearts && !Theme.relic && !Theme.zine && !Theme.mosaic
+    readonly property bool mosaicBattery: Theme.mosaic
     readonly property bool heartsRow: !mephistoHearts && !cozyBattery && !mosaicBattery
     readonly property bool mephistoAnim: mephistoHearts && Config.appearance.mephistoAnim !== false && !Motion.still
     readonly property real mephistoPs: Theme.artScaleV5(Screen.devicePixelRatio)
@@ -353,7 +353,7 @@ PxButton {
             pixel: Math.max(1, Theme.u - 1)
             value: Power.percent / 100
             icon: "star"
-            fill: root.low ? Theme.danger : root.barInk ? Theme.hellBarIcon : Theme.accent
+            fill: root.low ? Theme.danger : Theme.accent
             opacity: root.blink && root.blinkDim ? 0.25 : 1
             scale: root.pulseUp ? 1.08 : 1
         }
@@ -363,7 +363,7 @@ PxButton {
             anchors.verticalCenter: parent.verticalCenter
             name: "bolt"
             pixel: Math.max(1, Theme.u - 1)
-            fill3: root.barInk ? Theme.hellAccent : Theme.accent3
+            fill3: Theme.accent3
             opacity: Power.holding ? 0.5 : 1
         }
         PxIcon {
@@ -372,7 +372,7 @@ PxButton {
             anchors.verticalCenter: parent.verticalCenter
             name: "leaf"
             pixel: Math.max(1, Theme.u - 1)
-            fill3: root.barInk ? Theme.hellAccent : Theme.accent2
+            fill3: Theme.accent2
         }
     }
     PxText {
@@ -381,7 +381,7 @@ PxButton {
         anchors.centerIn: parent
         text: Power.percent + "%"
         kind: "tiny"
-        color: root.low ? Theme.danger : root.barInk ? Theme.hellText : Theme.text
+        color: root.low ? Theme.danger : Theme.text
     }
     // MephistoOS thorny-heart animation driver (pauses when locked/idle, calmer charging cadence)
     Timer {

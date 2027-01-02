@@ -85,7 +85,7 @@ Item {
             visible: Notifs.history.length === 0
             Layout.alignment: Qt.AlignHCenter
             Layout.bottomMargin: Serp.px(40)
-            text: "Тишина. Ангел доволен."
+            text: I18n.t("Тишина. Ничего нового.", "All quiet. Nothing new.")
             size: Serp.px(13)
             dim: true
         }

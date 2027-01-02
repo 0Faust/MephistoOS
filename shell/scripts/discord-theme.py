@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Discord and Vesktop in MephistoOS's pixels and colours, heaven and hell (Settings → Window
+"""Discord and Vesktop in MephistoOS's pixels and colours (Settings → Window
 behavior → Apps follow the theme; entry "discord" of templates/templates.json).
 
-  discord-theme.py build PALETTE.json   write the theme for the palette (realm, circle, mode,
+  discord-theme.py build PALETTE.json   write the theme for the palette (mode,
                                         fonts) and put it in every Vencord's themes folder
   discord-theme.py apply [CLIENT]       make it the client's theme (the client closed; the two
                                         keys it changes are saved once, for revert)
@@ -18,7 +18,7 @@ With Vencord (Vesktop has it built in; Equibop and Equicord are its forks): the 
 ~/.local/share/mephistoos/discord/MephistoOS.theme.css, copied into <client>/themes/. Vencord
 watches that folder (its patcher.js: watch(THEMES_DIR) → "VencordThemeUpdate") and reloads
 the themes when a file there changes, so an open Discord follows every palette, light or
-dark, heaven or the demon's hell, on the fly. A file of that name MephistoOS did not write (no
+dark, on the fly. A file of that name MephistoOS did not write (no
 "written by MephistoOS" in its head) is left alone. Vencord does not watch its settings.json and
 writes it back from memory while it runs: `apply` only touches it with the client closed;
 with it open, Vencord → Themes → MephistoOS is one click.
@@ -34,8 +34,7 @@ the theme active is started as it is, no port.
 
 The look (data/discord/mephistoos.css on the --ao-* variables written here): corners a little
 round everywhere (--ao-r), squared-off avatars and server icons, Win98 bevels, hard pixel shadows, the window's top
-strip like an MephistoOS title bar, pixel fonts, faint pixel hearts behind the chat (embers and
-a pentagram in hell).
+strip like an MephistoOS title bar, pixel fonts, faint pixel hearts behind the chat.
 """
 import base64
 import hashlib
@@ -55,7 +54,7 @@ from pathlib import Path
 HOME = Path.home()
 SHELL = Path(__file__).resolve().parent.parent
 SRC = SHELL / "data/discord/mephistoos.css"
-HELL_FONT = SHELL / "data/fonts/Jacquard12Hell-Regular.ttf"
+GOTHIC_FONT = SHELL / "data/fonts/Jacquard12Hell-Regular.ttf"
 BASE = Path(os.environ.get("MEPHISTO_DATA_DIR") or (HOME / ".local/share/mephistoos")) / "discord"
 NAME = "MephistoOS.theme.css"
 THEME = BASE / NAME
@@ -132,52 +131,35 @@ def apart(c, ground, toward, need, most=1.0):
 
 def scheme(pal):
     """The --ao-* colours: the surfaces from the rail to the chat, the bevel, the text, the
-    accents. Heaven from MephistoOS's palette (its light or dark mode, not Discord's); hell from
-    the circle the demon rules (pal["hell"]), like scripts/steam-theme.py."""
-    hell = pal.get("realm") == "hell" and pal.get("hell")
-    if hell:
-        h = {k: rgb(v) for k, v in hell.items() if isinstance(v, str) and v.startswith("#")}
-        dark = True
-        s = {
-            "deep": h["edge"], "desk": h["body"], "face": h["face"], "faceAlt": h["faceAlt"],
-            "sunken": h["sunken"], "hi": h["hi"], "lo": h["lo"], "edge": h["edge"],
-            "text": h["text"], "textDim": h["textDim"],
-            "accent": h["accent"], "accent2": h["flame"],
-            "accentText": mix(h["accent"], h["text"], 0.35),
-            "title1": mix(h["faceAlt"], h["blood"], 0.55), "title2": h["face"],
-            "titleText": h["flame"],
-            "danger": mix(h["accent"], h["blood"], 0.3), "ok": h["ok"], "warn": h["gold"],
-            "shadow": (0, 0, 0), "pattern": h["blood"], "ember": h["ember"],
-        }
-    else:
-        p = {k: rgb(v) for k, v in pal.items() if isinstance(v, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", v)}
-        dark = pal.get("mode") != "light"
-        text = p.get("text", rgb("#fafafa" if dark else "#2a1a22"))
-        accent = p.get("accent", rgb("#ff8fb8"))
-        face = p.get("face", rgb("#2a2440" if dark else "#f4e8f0"))
-        desk = p.get("desk", face)
-        face_alt = p.get("faceAlt", face)
-        s = {
-            "deep": mix(desk, (0, 0, 0), 0.45) if dark else mix(desk, text, 0.12),
-            "desk": desk, "face": face, "faceAlt": face_alt,
-            "sunken": p.get("sunken", desk),
-            "hi": p.get("hi", face_alt), "lo": p.get("lo", desk), "edge": p.get("edge", desk),
-            "text": text, "textDim": p.get("textDim", mix(text, face, 0.35)),
-            "accent": accent, "accent2": p.get("accent2", accent),
-            # links: the lighter accent in a dark theme, a deeper one in a light one
-            "accentText": p.get("accent2", accent) if dark else mix(accent, text, 0.25),
-            "title1": p.get("title1", accent), "title2": p.get("title2", accent),
-            "titleText": p.get("titleText", rgb("#ffffff")),
-            "danger": p.get("danger", rgb("#ff4f6d")), "ok": p.get("ok", rgb("#57e3a2")),
-            "warn": p.get("color3", rgb("#e2b45a")),
-            "shadow": p.get("shadow", (0, 0, 0)), "pattern": accent, "ember": accent,
-        }
-        if pal.get("skin") == "desktop10":
-            # Desktop 10: a step off black, on Windows' own greys (the palette's #101010 is the
-            # taskbar's): the chat #202020, the server rail #171717, the panes #2b2b2b
-            s.update({k: rgb(v) for k, v in (
-                {"deep": "#171717", "desk": "#1c1c1c", "sunken": "#202020", "face": "#2b2b2b", "faceAlt": "#323232"} if dark else
-                {"deep": "#e6e6e6", "desk": "#eeeeee", "sunken": "#ffffff", "face": "#f3f3f3", "faceAlt": "#f9f9f9"}).items()})
+    accents, from MephistoOS's palette (its light or dark mode, not Discord's)."""
+    p = {k: rgb(v) for k, v in pal.items() if isinstance(v, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", v)}
+    dark = pal.get("mode") != "light"
+    text = p.get("text", rgb("#fafafa" if dark else "#2a1a22"))
+    accent = p.get("accent", rgb("#ff8fb8"))
+    face = p.get("face", rgb("#2a2440" if dark else "#f4e8f0"))
+    desk = p.get("desk", face)
+    face_alt = p.get("faceAlt", face)
+    s = {
+        "deep": mix(desk, (0, 0, 0), 0.45) if dark else mix(desk, text, 0.12),
+        "desk": desk, "face": face, "faceAlt": face_alt,
+        "sunken": p.get("sunken", desk),
+        "hi": p.get("hi", face_alt), "lo": p.get("lo", desk), "edge": p.get("edge", desk),
+        "text": text, "textDim": p.get("textDim", mix(text, face, 0.35)),
+        "accent": accent, "accent2": p.get("accent2", accent),
+        # links: the lighter accent in a dark theme, a deeper one in a light one
+        "accentText": p.get("accent2", accent) if dark else mix(accent, text, 0.25),
+        "title1": p.get("title1", accent), "title2": p.get("title2", accent),
+        "titleText": p.get("titleText", rgb("#ffffff")),
+        "danger": p.get("danger", rgb("#ff4f6d")), "ok": p.get("ok", rgb("#57e3a2")),
+        "warn": p.get("color3", rgb("#e2b45a")),
+        "shadow": p.get("shadow", (0, 0, 0)), "pattern": accent,
+    }
+    if pal.get("skin") == "desktop10":
+        # Desktop 10: a step off black, on Windows' own greys (the palette's #101010 is the
+        # taskbar's): the chat #202020, the server rail #171717, the panes #2b2b2b
+        s.update({k: rgb(v) for k, v in (
+            {"deep": "#171717", "desk": "#1c1c1c", "sunken": "#202020", "face": "#2b2b2b", "faceAlt": "#323232"} if dark else
+            {"deep": "#e6e6e6", "desk": "#eeeeee", "sunken": "#ffffff", "face": "#f3f3f3", "faceAlt": "#f9f9f9"}).items()})
     # the bevel and the frame: a wallpaper palette can make hi the face, lo and edge the desk —
     # nothing would show. Light up hi, darken lo and edge until they read against the face.
     white, black = (1, 1, 1), (0, 0, 0)
@@ -185,19 +167,18 @@ def scheme(pal):
     s["lo"] = apart(s["lo"], s["face"], black, 1.35, 0.6)
     s["edge"] = apart(s["edge"], s["face"], black if dark else s["text"], 1.8)
     s["dark"] = dark
-    s["hell"] = bool(hell)
     s["hover"] = mix(s["faceAlt"], s["accent"], 0.14)
     s["active"] = mix(s["faceAlt"], s["accent"], 0.28)
     s["muted"] = mix(s["textDim"], s["face"], 0.4)
     s["strong"] = mix(s["text"], white if dark else black, 0.35)
     s["accentHover"] = mix(s["accent"], white if dark else black, 0.12)
     s["accentActive"] = mix(s["accent"], black, 0.18)
-    s["onAccent"] = (s["text"] if hell else rgb("#ffffff")) if lum(s["accent"]) < 0.62 else s["desk"]
+    s["onAccent"] = rgb("#ffffff") if lum(s["accent"]) < 0.62 else s["desk"]
     return s
 
 
 def pattern(s):
-    """The chat's ground: a 48 px tile of faint pixel hearts (in hell embers and a pentagram),
+    """The chat's ground: a 48 px tile of faint pixel hearts ,
     its colours baked in, as an SVG data URL."""
     bg = s["sunken"]
     ink = hexa(mix(bg, s["pattern"], 0.16 if s["dark"] else 0.2))
@@ -210,19 +191,11 @@ def pattern(s):
                 if ch == "#":
                     rects.append('<rect x="%d" y="%d" width="%d" height="%d" fill="%s"/>' % (x0 + x * px, y0 + y * px, px, px, col))
 
-    if s["hell"]:
-        star = ["..#..", "#####", ".#.#.", "#...#"]
-        blit(star, 6, 8, ink)
-        blit(star, 30, 36, ink2)
-        ember = hexa(mix(bg, s["ember"], 0.22))
-        for (x, y) in ((34, 30), (38, 6), (14, 38), (26, 20)):
-            rects.append('<rect x="%d" y="%d" width="2" height="2" fill="%s"/>' % (x, y, ember))
-    else:
-        heart = [".#.#.", "#####", "#####", ".###.", "..#.."]
-        blit(heart, 6, 6, ink)
-        blit(heart, 30, 30, ink2)
-        for (x, y) in ((36, 10), (12, 36)):
-            rects.append('<rect x="%d" y="%d" width="2" height="2" fill="%s"/>' % (x, y, ink2))
+    heart = [".#.#.", "#####", "#####", ".###.", "..#.."]
+    blit(heart, 6, 6, ink)
+    blit(heart, 30, 30, ink2)
+    for (x, y) in ((36, 10), (12, 36)):
+        rects.append('<rect x="%d" y="%d" width="2" height="2" fill="%s"/>' % (x, y, ink2))
     svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" shape-rendering="crispEdges">'
            + "".join(rects) + "</svg>")
     return 'url("data:image/svg+xml,%s")' % re.sub(r'[<>#"%]', lambda m: "%%%02X" % ord(m.group(0)), svg)
@@ -234,13 +207,8 @@ def font_stack(name, *fallback):
 
 
 def variables(pal, s):
-    hell = s["hell"]
     title = pal.get("fontTitle") or "Pixeloid Sans"
-    if hell:
-        # hell's own gothic Jacquard for the headings
-        title_stack = font_stack("Jacquard 12 Hell", "Pixeloid Sans", title)
-    else:
-        title_stack = font_stack(title, "Pixeloid Sans")
+    title_stack = font_stack(title, "Pixeloid Sans")
     # what is read and typed stays a plain sans at Discord's own size: pixel fonts are too
     # small and tiring there (the user's call, 2026-10-08) — only the headings are pixel
     body_stack = font_stack("gg sans", "Inter", "Noto Sans")
@@ -256,18 +224,17 @@ def variables(pal, s):
         "    --ao-font-body: %s;" % body_stack,
         "    --ao-font-mono: %s;" % mono_stack,
         "    --ao-pattern: %s;" % pattern(s),
-        "    --ao-realm: %s;" % ("hell" if hell else "heaven"),
         "    --ao-scheme: %s;" % ("dark" if s["dark"] else "light"),
     ]
     return ":root {\n" + "\n".join(out) + "\n}\n"
 
 
-def hell_font():
+def gothic_font():
     """Jacquard 12 Hell is MephistoOS's own (loaded by the shell, not installed): in the theme
     itself, as a data: URL (Vencord lets data: fonts through Discord's CSP; without Vencord the
     font falls back to Pixeloid)."""
     try:
-        data = base64.b64encode(HELL_FONT.read_bytes()).decode()
+        data = base64.b64encode(GOTHIC_FONT.read_bytes()).decode()
     except OSError:
         return ""
     return ('@font-face {\n    font-family: "Jacquard 12 Hell";\n    src: local("Jacquard 12 Hell"), '
@@ -276,12 +243,12 @@ def hell_font():
 
 def theme(pal):
     s = scheme(pal)
-    realm = "hell (%s)" % pal["hell"].get("circle", "") if s["hell"] else "heaven, %s" % ("dark" if s["dark"] else "light")
+    mode = "dark" if s["dark"] else "light"
     head = ("/**\n * @name MephistoOS\n * @author MephistoOS\n"
-            " * @description Discord in MephistoOS's pixels: heaven and hell, light and dark — it follows the desktop on the fly.\n"
+            " * @description Discord in MephistoOS's pixels, light and dark — it follows the desktop on the fly.\n"
             " * @version 1.0.0\n */\n"
-            "/* %s (scripts/discord-theme.py) for %s: rewritten on every theme change, edits here are lost */\n" % (MARK, realm))
-    return head + variables(pal, s) + (hell_font() if (s["hell"] or "Jacquard 12 Hell" in (pal.get("fontTitle") or "")) else "") + SRC.read_text()
+            "/* %s (scripts/discord-theme.py) for %s: rewritten on every theme change, edits here are lost */\n" % (MARK, mode))
+    return head + variables(pal, s) + (gothic_font() if "Jacquard 12 Hell" in (pal.get("fontTitle") or "") else "") + SRC.read_text()
 
 
 # ---- files ----
@@ -321,7 +288,7 @@ def build(palette_file):
     pal = json.loads(Path(palette_file).read_text())
     text = theme(pal)
     changed = write(THEME, text)
-    out = {"ok": True, "changed": changed, "realm": pal.get("realm", "heaven"), "theme": str(THEME), "clients": {}}
+    out = {"ok": True, "changed": changed, "theme": str(THEME), "clients": {}}
     for cid, _, data, _ in clients():
         dest = data / "themes" / NAME
         if dest.exists() and not ours(dest):

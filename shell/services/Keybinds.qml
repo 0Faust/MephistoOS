@@ -434,12 +434,6 @@ Singleton {
             "icon": "micMute"
         },
         {
-            "id": "streamerView",
-            "label": I18n.t("Стример: окно для OBS / на экране", "Streamer: OBS window / on screen"),
-            "call": "streamer view",
-            "icon": "user"
-        },
-        {
             "id": "taskmgr",
             "label": I18n.t("Диспетчер задач", "Task Manager"),
             "call": "taskManager",

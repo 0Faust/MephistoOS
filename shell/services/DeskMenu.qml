@@ -29,18 +29,11 @@ Singleton {
     readonly property int windowCount: Niri.windows.length
     onWindowCountChanged: x11Lookup.running = true
 
-    // the wallpaper menu's looks: list (the usual) · wings · harp (heaven's own) ·
-    // pentagram (hell's own). While the demon rules, Y2K → Hell → "Right-click menu" takes over
-    // (the circle's own unless turned off).
-    readonly property var styles: ["list", "wings", "harp", "pentagram"]
-    // heaven's own: feathers of two wings under a halo, the strings of a harp on a cloud
+    // the wallpaper menu's looks: list (the usual), feathers of two wings under a halo, the strings
+    // of a harp on a cloud
+    readonly property var styles: ["list", "wings", "harp"]
     readonly property var heavenly: ["wings", "harp"]
-    // the pentagram is hell's own: in heaven only once the portal is open (Angel.hellAllowed)
-    readonly property string chosen: !styles.includes(Config.desktop.menuStyle) || (Config.desktop.menuStyle === "pentagram") ? "list" : Config.desktop.menuStyle
-    // in hell (Y2K → Hell → "Right-click menu"): "circle" is the circle's own (story/circles.json
-    // → dress: the pentagram before any circle, then one of the circles' looks), or one look always
-    readonly property string hellPick: Config.y2k.hellMenu === "circle" ? HellLook.dressMenu : Config.y2k.hellMenu
-    readonly property bool hellPickOk: !heavenly.includes(hellPick) && (styles.includes(hellPick) || HellLook.dressMenuIds.includes(hellPick))
+    readonly property string chosen: styles.includes(Config.desktop.menuStyle) ? Config.desktop.menuStyle : "list"
     readonly property string style: chosen
     // everything but the list is a full-screen popup (RadialMenu)
     readonly property bool overlay: style !== "list"
@@ -49,46 +42,9 @@ Singleton {
         return ({
                 "list": I18n.t("Обычное", "Default"),
                 "wings": I18n.t("Крылья", "Wings"),
-                "harp": I18n.t("Арфа", "Harp"),
-                "pentagram": I18n.t("Пентаграмма", "Pentagram"),
-                "circle": I18n.t("Свой у каждого круга", "Each circle's own"),
-                "queue": I18n.t("Талоны", "Tickets"),
-                "whirl": I18n.t("Вихрь", "Whirlwind"),
-                "plate": I18n.t("Тарелка", "Plate"),
-                "roulette": I18n.t("Рулетка", "Roulette"),
-                "ripples": I18n.t("Круги на воде", "Ripples"),
-                "tombs": I18n.t("Гробницы", "Tombs"),
-                "blades": I18n.t("Клинки", "Blades"),
-                "masks": I18n.t("Маски", "Masks"),
-                "shards": I18n.t("Лёд", "Ice")
+                "harp": I18n.t("Арфа", "Harp")
             })[s] || s;
     }
-    // the old defaults (the pentagram, the grimoire) become "circle" once; a later pick of
-    // either is the player's own and stays. A beat after Config is ready: the file's values
-    // land just after `ready`
-    Connections {
-        target: Config
-        function onReadyChanged() {
-            if (Config.ready)
-                migrateSoon.restart();
-        }
-    }
-    Component.onCompleted: if (Config.ready)
-        migrateSoon.restart()
-    Timer {
-        id: migrateSoon
-        interval: 400
-        onTriggered: {
-            if (!Config.ready || Config.y2k.hellDressByCircle)
-                return;
-            if (Config.y2k.hellMenu === "pentagram")
-                Config.y2k.hellMenu = "circle";
-            if (Config.y2k.hellSettings === "grimoire")
-                Config.y2k.hellSettings = "circle";
-            Config.y2k.hellDressByCircle = true;
-        }
-    }
-
     // ---- the targets and what suits them ----
     readonly property var targets: ["desktop", "panel", "task", "widget"]
     function targetLabel(t) {

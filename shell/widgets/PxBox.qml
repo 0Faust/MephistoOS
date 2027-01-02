@@ -8,8 +8,7 @@ import qs.config
 // `hell: Theme.hell` gives it hell's obsidian bevels (Theme.realm).
 Item {
     id: root
-
-    property bool hell: false
+    property bool hell: false              // nothing any more: plugins of the old look API still set it
     readonly property string settingsSkin: Theme.settingsSkinFor(root.parent)
     // the P5 settings window: a flat paper plate with a black outline
     readonly property bool p5: settingsSkin === "p5"

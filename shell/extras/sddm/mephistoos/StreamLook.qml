@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Window
 
 // MephistoOS login (SDDM), the "stream" look (Main.qml picks it): the lock screen's look before
-// anyone has logged in — the NGO stream that is "starting soon". The pixelated wallpaper, floating hearts, the MephistoOS
+// anyone has logged in — a stream that is "starting soon". The pixelated wallpaper, floating hearts, the MephistoOS
 // wordmark and clock, the login window ("login.exe") whose password turns into pixel
 // hearts, a waiting chat, and the power buttons. Colours, wallpaper and language come
 // from theme.conf, written by `mephistoos sddm install` from the desktop's own theme.
@@ -785,8 +785,8 @@ Rectangle {
     property alias chatModel: chatModel
     // the login screen's chat sits by the login; the second camera's has room
     readonly property int chatLines: portrait ? 11 : primary ? 7 : 14
-    readonly property var waitLines: [t("стрим скоро начнётся ♡", "stream starting soon ♡"), t("первый!", "first!"), t("жду-жду", "waiting~"), t("фамильяр, просыпайся", "familiar, wake up"), t("чай готов ☕", "tea's ready ☕"), "OMG kawaii", "♡♡♡", t("пароль не подсматриваем 👀", "no peeking 👀"), t("сегодня что-то будет", "something's happening today"), t("всем привет!", "hi everyone!"), "internet familiar ✧", t("ставлю будильник", "setting an alarm")]
-    readonly property var nicks: ["first_fan", "lurker404", "ame_fan", "pixel_familiar", "familiar_love", "p-chan", "hikiko", "sugar_rush", "moe_moe", "pill_cat"]
+    readonly property var waitLines: [t("стрим скоро начнётся ♡", "stream starting soon ♡"), t("первый!", "first!"), t("жду-жду", "waiting~"), t("кто ещё не спит?", "who else is up?"), t("чай готов ☕", "tea's ready ☕"), "OMG kawaii", "♡♡♡", t("пароль не подсматриваем 👀", "no peeking 👀"), t("сегодня что-то будет", "something's happening today"), t("всем привет!", "hi everyone!"), t("свет выключен, можно начинать", "lights off, ready to go"), t("ставлю будильник", "setting an alarm")]
+    readonly property var nicks: ["first_fan", "lurker404", "night_owl", "pixel_cat", "coffee_first", "p-chan", "hikiko", "sugar_rush", "moe_moe", "pill_cat"]
     // a line not among the last few
     function fresh(lines) {
         let m = "";
@@ -802,7 +802,7 @@ Rectangle {
     }
     function say(lines, bot) {
         chatModel.append({
-            "nick": bot ? "familiarbot" : nicks[Math.floor(Math.random() * nicks.length)],
+            "nick": bot ? "streambot" : nicks[Math.floor(Math.random() * nicks.length)],
             "msg": fresh(lines),
             "bot": !!bot,
             "hue": Math.random()
@@ -810,14 +810,14 @@ Rectangle {
         while (chatModel.count > chatLines)
             chatModel.remove(0);
     }
-    readonly property var camLines: [t("тсс, фамильяр спит 💤", "shh, familiar is asleep 💤"), t("второй кам лучший кам", "cam 2 best cam"), t("у неё крылья дёргаются", "her wings are twitching"), "zzz", t("какая милая", "so cute"), t("не будите!!", "don't wake her!!"), t("сколько она спит??", "how long has she been asleep??"), t("ASMR дыхания фамильяра", "familiar breathing ASMR"), t("она приоткрыла глаз 👀", "she opened an eye 👀"), "♡♡♡", t("жду с самого утра", "been waiting since morning"), t("фамильяр, просыпайся", "familiar, wake up")]
+    readonly property var camLines: [t("второй кам лучший кам", "cam 2 best cam"), t("считаю звёзды", "counting stars"), "zzz", t("тихо как", "so quiet"), t("одна звезда подмигнула 👀", "one star just winked 👀"), "♡♡♡", t("жду с самого утра", "been waiting since morning"), t("чай остыл", "my tea went cold"), t("красивое небо", "what a sky"), t("я только посмотреть", "just here to look")]
     // a chat that has been going for a while: the bot's line and a few viewers'
     // (a moment after start: the screen's role and theme.conf are known by then)
     Timer {
         interval: 150
         running: true
         onTriggered: {
-            root.say([root.primary ? root.t("стрим начнётся после входа", "the stream starts after login") : root.t("камера 2: фамильяр ещё спит", "cam 2: familiar is still asleep")], true);
+            root.say([root.primary ? root.t("стрим начнётся после входа", "the stream starts after login") : root.t("камера 2: пока только звёзды", "cam 2: just the stars so far")], true);
             for (let i = 0; i < (root.portrait || !root.primary ? 5 : 3); i++)
                 root.say(root.primary ? root.waitLines : root.camLines);
         }
@@ -977,10 +977,9 @@ Rectangle {
                 fontSize: root.titlePx(9) < 13 ? 13 : root.titlePx(9)
                 title: root.exe(root.t("кам2", "cam2"))
                 icon: "monitor"
-                readonly property int spritePx: root.u * (root.portrait ? 2 : 1.5)
-                width: Math.min(root.portrait ? root.width - cam.m * 2 : root.width * 0.42, familiar.implicitWidth + root.u * 40)
-                height: titleHeight + familiar.implicitHeight + root.u * 42
-                // her room at night: a sky, a few stars twinkling, the familiar asleep
+                width: Math.min(root.portrait ? root.width - cam.m * 2 : root.width * 0.42, root.u * 200)
+                height: titleHeight + root.u * 132
+                // the night sky, a few stars twinkling
                 Rectangle {
                     anchors.fill: parent
                     anchors.bottomMargin: root.u * 12
@@ -1012,23 +1011,12 @@ Rectangle {
                             opacity: 0.3 + 0.7 * Math.abs(Math.sin(root.secs * 0.8 + index * 1.7))
                         }
                     }
-                    AngelCam {
-                        id: familiar
-                        objectName: "familiar"
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        anchors.bottom: parent.bottom
-                        anchors.bottomMargin: root.u * 4
-                        px: camWin.spritePx
-                        time: root.secs
-                        font: root.titleFont
-                        zEdge: root.pal.edge
-                    }
                 }
                 Text {
                     anchors.bottom: parent.bottom
                     anchors.left: parent.left
                     anchors.bottomMargin: -root.u * 2
-                    text: familiar.peek ? root.t("👀 …ещё пять минуточек", "👀 …five more minutes") : root.t("💤 фамильяр спит — стрим начнётся, когда она войдёт", "💤 familiar is asleep — the stream starts when she logs in")
+                    text: root.t("💤 эфир начнётся после входа", "💤 the stream starts after the login")
                     color: root.pal.textDim
                     font.family: root.bodyFont
                     font.pixelSize: root.bodyPx(13)

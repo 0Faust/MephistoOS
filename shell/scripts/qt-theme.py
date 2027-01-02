@@ -5,15 +5,14 @@ usage: qt-theme.py PALETTE.json
        qt-theme.py --status        JSON: {"on", "platformTheme", "niri", "qt6ct"}
 
 On (palette key qtStyle): qt6ct carries the look — a colour scheme from the palette
-(~/.config/qt6ct/colors/angelos.conf: heaven's, or hell's while the demon rules, the
-palette's "apps" overrides), a pixel stylesheet (~/.config/qt6ct/qss/angelos.qss: the MephistoOS
+(~/.config/qt6ct/colors/angelos.conf), a pixel stylesheet (~/.config/qt6ct/qss/angelos.qss: the MephistoOS
 pixel frame on buttons and fields — a 2 px outline with corners stepped in by one art pixel and
 a 2 px bevel, the same frame GTK gets (templates/gtk3.css); the accent for selections) and
 Fusion underneath. The frames are small nine-slice PNGs next to the stylesheet; the stylesheet
 names a hash of them, so new frames change its text and qt6ct reloads it.
 qt6ct watches its folder — only the folder itself, not qss/ or colors/ — so after a change a
 stamp is written there (.angelos-stamp) and running Qt apps take the new look on the fly
-(qt6ct waits 3 s), heaven ↔ hell included. Telegram draws its own fields: the stylesheet
+(qt6ct waits 3 s). Telegram draws its own fields: the stylesheet
 leaves them to it (its theme follows MephistoOS too, scripts/telegram-theme.py).
 Apps only use qt6ct with QT_QPA_PLATFORMTHEME=qt6ct: this sets it in niri's environment
 block (cfg/misc.kdl, the old value kept in a comment), in systemd's user manager and
@@ -150,8 +149,8 @@ def colours(p):
         disabled[i] = dim
     disabled[12] = mix(acc, bg, 0.5)
     inactive = list(active)
-    return "[ColorScheme]\n# MephistoOS %s (scripts/qt-theme.py) — generated, edits are overwritten\nactive_colors=%s\ndisabled_colors=%s\ninactive_colors=%s\n" % (
-        p.get("appsRealm", "heaven"), ", ".join(active), ", ".join(disabled), ", ".join(inactive))
+    return "[ColorScheme]\n# MephistoOS (scripts/qt-theme.py) — generated, edits are overwritten\nactive_colors=%s\ndisabled_colors=%s\ninactive_colors=%s\n" % (
+        ", ".join(active), ", ".join(disabled), ", ".join(inactive))
 
 
 def stylesheet(p, frame=None):
@@ -166,7 +165,7 @@ def stylesheet(p, frame=None):
     for kind in ("raised", "sunken", "default", "focus"):
         c["frame_" + kind] = ("border-image: url(%s) 4 4 4 4 stretch stretch;" % frame[kind]) if kind in frame else ""
     c["frames"] = frame.get("hash", "")
-    css = """/* MephistoOS pixel style for Qt (scripts/qt-theme.py, %(realm)s) — generated; frames %(frames)s */
+    css = """/* MephistoOS pixel style for Qt (scripts/qt-theme.py) — generated; frames %(frames)s */
 QPushButton, QToolButton[popupMode="1"], QComboBox {
     background: %(face)s; color: %(fg)s;
     border: 4px solid %(edge)s; %(frame_raised)s
@@ -229,7 +228,7 @@ Ui--RpWidget QTextEdit, Ui--RpWidget QLineEdit, Ui--MaskedInputField {
     selection-background-color: palette(highlight); selection-color: palette(highlighted-text);
 }
 Ui--RpWidget QTextEdit:focus, Ui--RpWidget QLineEdit:focus, Ui--MaskedInputField:focus { border: none; border-image: none; }
-""" % dict(c, realm=p.get("appsRealm", "heaven"))
+""" % c
     return css
 
 
@@ -584,7 +583,7 @@ def main():
             session_env(was)
         print(json.dumps({"qt": "off"}))
         return
-    p = dict(pal, **(pal.get("apps") or {}))
+    p = pal
     changed = write(SCHEME, colours(p))
     changed = write(QSS, stylesheet_mac(p) if mac else stylesheet_d10(p) if d10 else stylesheet(p, frames(p))) or changed
     # qt6ct reloads on a change in its folder only: a stamp there tells running apps
@@ -593,7 +592,7 @@ def main():
     set_conf(True, mac, mac_icons(pal), d10)
     if niri_env(True) == "set":
         session_env("qt6ct")
-    print(json.dumps({"qt": "on", "realm": p.get("appsRealm", "heaven")}))
+    print(json.dumps({"qt": "on"}))
 
 
 if __name__ == "__main__":

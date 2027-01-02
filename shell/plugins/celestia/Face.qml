@@ -23,7 +23,6 @@ Item {
     Component.onCompleted: Brain.see(faceId, live)
     Component.onDestruction: Brain.see(faceId, false)
 
-    readonly property bool hell: Brain.forceLook === "hell"
     readonly property bool small: look === "bar"
 
     ShaderEffect {
@@ -42,10 +41,10 @@ Item {
         property vector4d mouth: Qt.vector4d(Brain.mouthOpen, Brain.mouthW, Brain.smile, root.small ? 0 : Brain.music)
         property vector4d fx: Qt.vector4d(Brain.bounce, Brain.beat, Brain.glitch, Brain.think)
         property vector4d fx2: Qt.vector4d(1, Brain.sweat, 0, Brain.sleeping ? 1 : 0)
-        // Classic: a matrix of square pixels; hell: heavier
+        // Classic: a matrix of square pixels
         property vector4d cfg: Qt.vector4d(root.small ? 13 : 37, 1, 0, Brain.clock)
         property vector4d res: Qt.vector4d(width, height, root.small ? 1 : 0, 0)
-        // the mood's colour; hell keeps its own fire
+        // the mood's colour
         property vector4d tint: Qt.vector4d(Brain.tintR, Brain.tintG, Brain.tintB, Brain.tintA)
     }
 }

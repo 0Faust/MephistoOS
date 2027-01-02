@@ -367,11 +367,9 @@ Singleton {
         const out = [];
         const seenPages = {};
         const developer = Config.developer.enabled;
-        const author = GameDebug.allowed;
         for (const raw of entries) {
-            // developer mode's own groups and rows only while it is on; the author's (the
-            // game's debug panel, owner/debug) only for the author
-            if (raw.developer && !developer || raw.owner && !author || raw.needs && !Laptop.has(raw.needs))
+            // developer mode's own groups and rows only while it is on
+            if (raw.developer && !developer || raw.needs && !Laptop.has(raw.needs))
                 continue;
             const e = raw;
             // the page of the tree it is on now (services/SettingsTree): a group by its name, a

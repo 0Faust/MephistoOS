@@ -71,7 +71,7 @@ Item {
 
     // ---- a new wallpaper from a picture (scripts/wall-studio.py) ----
     readonly property string script: Quickshell.shellDir + "/scripts/wall-studio.py"
-    readonly property string projects: Wallpapers.heavenDir + "/studio"
+    readonly property string projects: Wallpapers.wallDir + "/studio"
     property var asking: null             // {path, width, height}: an ordinary picture, how to take it
     readonly property bool busy: inspector.running || maker.running
     function ask(path) {

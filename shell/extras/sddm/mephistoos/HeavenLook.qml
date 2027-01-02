@@ -3,8 +3,7 @@ import QtQuick
 // MephistoOS login, the "heaven" look: a sky of the hour (dawn pink, clear day, gold-pink
 // evening, a starry night), pixel clouds drifting in layers, the gold gate with the light of
 // the other side, and before it a plate on the clouds: the halo, the name, the password as
-// little stars. The angel dozes on a cloud by the gate. Other screens: the sky, the clock
-// and the angel asleep.
+// little stars. Other screens: the sky, the clock and a cloud.
 Item {
     id: root
 
@@ -215,34 +214,6 @@ Item {
             rim: root.sky.rim
             x: Math.round(((index * 0.137) % 1.1 - 0.12) * root.width + Math.sin(g.secs * 0.05 + index) * root.u * 10)
             y: Math.round(root.seaY - height * (index % 3 === 0 ? 0.55 : 0.4) + (index >= 5 ? root.u * 22 : 0))
-        }
-    }
-
-    // the angel dozes on a cloud by the gate's right pillar (landscape; portrait has no room)
-    Item {
-        visible: root.primary && !root.portrait && angelNap.ready
-        x: Math.round(Math.min(root.width - width - root.u * 12, gate.x + gate.width + (root.width - gate.x - gate.width - width) * 0.35))
-        y: Math.round(root.seaY - angelNap.height * 0.92 + Math.sin(g.secs * 0.7) * root.u * 2)
-        width: angelNap.width
-        height: angelNap.height
-        PixelArt {
-            shape: "cloud"
-            seed: 91
-            cell: root.u * 3
-            cols: Math.round(angelNap.width / cell * 1.5)
-            rows: 16
-            body: root.sky.cloud
-            shade: root.sky.shade
-            rim: root.sky.rim
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: Math.round(angelNap.height * 0.78)
-        }
-        AngelCam {
-            id: angelNap
-            px: root.u
-            time: g.secs
-            font: g.titleFont
-            zEdge: root.sky.ink
         }
     }
 
@@ -687,7 +658,7 @@ Item {
         }
     }
 
-    // ---- the other screens: the sky, the clock, the angel asleep on a cloud ----
+    // ---- the other screens: the sky, the clock, a cloud ----
     Column {
         id: camMain
         objectName: "camMain"
@@ -719,8 +690,8 @@ Item {
         }
         Item {
             anchors.horizontalCenter: parent.horizontalCenter
-            width: Math.max(camCloud.width, camAngel.width)
-            height: camAngel.height + camCloud.height * 0.6
+            width: camCloud.width
+            height: camCloud.height
             PixelArt {
                 id: camCloud
                 shape: "cloud"
@@ -731,28 +702,9 @@ Item {
                 body: root.sky.cloud
                 shade: root.sky.shade
                 rim: root.sky.rim
-                anchors.bottom: parent.bottom
-                anchors.horizontalCenter: parent.horizontalCenter
-            }
-            AngelCam {
-                id: camAngel
-                px: root.u * 2
-                time: g.secs
-                font: g.titleFont
-                zEdge: root.sky.ink
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: Math.round(Math.sin(g.secs * 0.7) * root.u * 2)
             }
-        }
-        Text {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: g.t("✦ хранитель дремлет на облаке ✦", "✦ the familiar rests on a cloud ✦")
-            color: "#ffffff"
-            style: Text.Outline
-            styleColor: root.night ? "#2a2f6a" : "#8a5a14"
-            font.family: g.bodyFont
-            font.pixelSize: g.bodyPx(13)
-            renderType: Text.NativeRendering
         }
     }
 

@@ -44,10 +44,6 @@ CatPage {
             "click": [I18n.t("Клик", "Click"), Sounds.clickStatus === "noperm" ? I18n.t("нет доступа к мыши (группа input) — клики не слышно", "No access to the mouse (the input group): clicks stay silent") : I18n.t("щелчок на клик, во всех окнах", "A tick on a click, in every window")],
             "clickRight": [I18n.t("Правый клик — свой звук", "Right click — its own sound"), I18n.t("выключено: правая кнопка щёлкает как левая", "Off: the right button ticks like the left")],
             "key": [I18n.t("Клавиши", "Keys"), I18n.t("звук набора на каждую клавишу; слышно только тебе", "A typing tick on every key; only you hear it")],
-            "voice": [I18n.t("Голоса (пип-пип)", "Voices (pip-pip)"), I18n.t("как в Undertale: писк на каждую букву", "Like Undertale: a pip for every letter")],
-            "crack": [I18n.t("Удар по стеклу", "The glass punch"), ""],
-            "rocks": [I18n.t("Тряска и камни", "Quake and rocks"), ""],
-            "shatter": [I18n.t("Экран ломается", "The screen breaks"), ""],
             "harp": [I18n.t("Арфа", "The harp"), I18n.t("ПКМ-меню «Арфа»: струна звенит под курсором, при открытии — глиссандо", "The Harp right-click menu: a string rings under the pointer, a glissando as it opens")]
         })
     function labelOf(id) {
@@ -65,7 +61,7 @@ CatPage {
                 "label": I18n.t("Свой звук", "Its own"),
                 "value": ""
             }];
-        const others = Sounds.events.filter(e => e !== id && e !== "voice" && labels[e]).map(e => ({
+        const others = Sounds.events.filter(e => e !== id && labels[e]).map(e => ({
                     "label": "♪ " + labelOf(e),
                     "value": e
                 }));

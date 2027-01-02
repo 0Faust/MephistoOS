@@ -52,14 +52,10 @@ class PluginManifests(unittest.TestCase):
                     self.assertTrue(rel.endswith(".qml"), f"{key}: {rel}")
                     self.assertTrue((path.parent / rel).is_file(), f"missing {key}: {rel}")
 
-    def test_realms_only_heaven_and_hell(self):
+    def test_no_realms(self):
         for path in self.manifests():
-            data = json.loads(path.read_text(encoding="utf-8"))
-            realms = data.get("realms")
-            if realms is not None:
-                with self.subTest(plugin=path.parent.name):
-                    self.assertIsInstance(realms, list)
-                    self.assertTrue(set(realms) <= {"heaven", "hell"})
+            with self.subTest(plugin=path.parent.name):
+                self.assertNotIn("realms", json.loads(path.read_text(encoding="utf-8")))
 
     def test_docs_exist_and_mention_theme_api(self):
         doc = (REPO / "docs/PLUGINS.md").read_text(encoding="utf-8")
@@ -164,8 +160,6 @@ class ScriptsAndPaths(unittest.TestCase):
             ("shell/scripts/care.py", "mephistoos-archive"),
             ("shell/scripts/mephisto-record-overlay.py", "capture_skins"),
             ("shell/scripts/mephisto-record-region.sh", "MEPHISTO_CONFIG_DIR"),
-            ("shell/scripts/terminal-hell.py", "mephistoos-realm.fish"),
-            ("shell/templates/templates.json", "mephistoos-realm.fish"),
             ("shell/extras/nautilus/mephistoos_mediafix.py", "MEPHISTO_SHELL_DIR"),
             ("shell/extras/nautilus/mephistoos_open_terminal.py", "MEPHISTO_CONFIG_DIR"),
             ("shell/extras/nautilus/mephistoos_share.py", "MEPHISTO_SHELL_DIR"),

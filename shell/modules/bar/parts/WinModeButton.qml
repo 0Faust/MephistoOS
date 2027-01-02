@@ -39,7 +39,7 @@ PxButton {
     compact: true
     flat: true
     icon: icons[current] || "strip"
-    iconSource: Theme.mephisto && !barInk ? Qt.resolvedUrl("../../../assets/mephisto/tray/layout_scroll.png") : ""
+    iconSource: Theme.mephisto ? Qt.resolvedUrl("../../../assets/mephisto/tray/layout_scroll.png") : ""
     readonly property string tileName: ({
             "scrolling": I18n.t("Лента", "Scrolling"),
             "dwindle": I18n.t("Сетка", "Dwindle"),

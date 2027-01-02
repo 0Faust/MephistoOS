@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""GTK in MephistoOS's colours and window decorations — live, heaven and hell.
+"""GTK in MephistoOS's colours and window decorations — live.
 
 usage: gtk-live.py PALETTE.json      (run by render-templates.py, entry "gtk-live")
 
@@ -10,7 +10,7 @@ MephistoOS colours (~/.config/gtk-3.0/angelos.css, rendered just before) and the
 decorations (templates/gtk3-decor.css: the buttons as angel-niri draws its title bars — the
 glyphs × _ □ over a shadow, a plate under the pointer, red under ×, or keys
 (templates/gtk-decor-keys.css after it, palette key decorKeys); the header in the menu
-colour; obsidian and blood in hell) on top. Two copies, MephistoOS-a and MephistoOS-b, take
+colour) on top. Two copies, MephistoOS-a and MephistoOS-b, take
 turns: the new look goes into the one not in use and gtk-theme switches to it, so open
 GTK 3 apps — and Helium/Chromium set to the "GTK" theme, its title bar buttons
 included — change at once. The user's own gtk-3.0/angelos.css becomes a stub then (it
@@ -335,10 +335,9 @@ def live(pal):
     decor4_tpl = SHELL / ("templates/gtk4-decor%s.css" % tail)
     # Settings → Windows → «Window buttons» → Keys: their CSS after the decorations
     keys_css = "" if mac or d10 or not pal.get("decorKeys") else "\n" + (SHELL / "templates/gtk-decor-keys.css").read_text()
-    # the palette CSS's frames, next to it, in the apps' colours (hell's while the demon rules)
-    apps = dict(pal, **(pal.get("apps") or {}))
-    step("frames gtk-3.0", frames, GTK3, apps)
-    step("frames gtk-4.0", frames, GTK4, apps)
+    # the palette CSS's frames, next to it
+    step("frames gtk-3.0", frames, GTK3, pal)
+    step("frames gtk-4.0", frames, GTK4, pal)
 
     if not on or base_dir is None:
         # back to the plain theme; the user's palette CSS comes back with the next render
@@ -376,7 +375,7 @@ def live(pal):
         d = THEMES / name
 
         def theme():
-            write(d / "index.theme", "[Desktop Entry]\nType=X-GNOME-Metatheme\nName=%s\nComment=MephistoOS (generated, %s)\nEncoding=UTF-8\n\n[X-GNOME-Metatheme]\nGtkTheme=%s\n" % (name, pal.get("realm", "heaven"), name))
+            write(d / "index.theme", "[Desktop Entry]\nType=X-GNOME-Metatheme\nName=%s\nComment=MephistoOS (generated)\nEncoding=UTF-8\n\n[X-GNOME-Metatheme]\nGtkTheme=%s\n" % (name, name))
             write(d / "gtk-3.0/gtk.css", css3)
             write(d / "gtk-4.0/gtk.css", css4)
             assets(d / "gtk-3.0", pal)

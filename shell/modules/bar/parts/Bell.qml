@@ -18,13 +18,13 @@ PxButton {
     // the bubble over it (BarItem)
     readonly property string barTip: (Notifs.unread > 0 ? I18n.t("Непрочитанных: ", "Unread: ") + Notifs.unread : I18n.t("Новых уведомлений нет", "No new notifications")) + (Config.notifications.dnd ? I18n.t(" · не беспокоить", " · do not disturb") : "")
 
-    readonly property bool mephistoIcon: Theme.mephisto && !barInk
+    readonly property bool mephistoIcon: Theme.mephisto
     compact: true
     flat: !Theme.barKeyFrame
     icon: mephistoIcon ? "" : (Config.notifications.dnd ? "bellOff" : "bell")
     // unread ones: a dot in the key's corner, not the count (80 and 2 read the same — something
     // is waiting); the list itself is in the panel the click opens. The hell bar keeps the count.
-    text: barInk && Notifs.unread > 0 ? String(Notifs.unread) : ""
+    text: ""
     checked: pop.visible
 
     Image {
@@ -40,7 +40,7 @@ PxButton {
     }
 
     Rectangle {
-        visible: Notifs.unread > 0 && !root.barInk
+        visible: Notifs.unread > 0
         x: parent.width - width - Theme.u * 2
         y: Theme.u * 2
         width: Theme.u * 4

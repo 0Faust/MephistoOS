@@ -59,7 +59,7 @@ ShellRoot {
     Component.onCompleted: Clipboard.history
     Component.onDestruction: {
         Config.persist();
-        Story.persist();
+        Save.persist();
     }
 
     Background {}

@@ -317,7 +317,7 @@ class StreamSkin(Skin):
     def __init__(self, colors):
         super().__init__(colors)
         self.viewers = random.randint(900, 2400)
-        self.phrase = random.choice(["OMG kawaii ♡", "ангел, снимай!", "лайк за кадр ♡", "internet angel ✧",
+        self.phrase = random.choice(["OMG kawaii ♡", "снимай, снимай!", "лайк за кадр ♡", "ещё дубль ✧",
                                      "чат, смотрите!", "кадр века ✧"])
 
     def scanlines(self, cr, W, H):

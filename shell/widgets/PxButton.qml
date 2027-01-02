@@ -16,11 +16,8 @@ Item {
     property bool danger: false
     property bool flat: false
     property bool compact: false
-    property bool hell: false              // hell's palette (Theme.realm): obsidian, blood, bone text
-    // the hell bar (BarItem sets it): no face of its own — a flat plate only while the pointer
-    // is on it (Theme.hellBarHover) or it is open / on (hellBarActive), as tall as the bar's
-    // cell; the icon is its outline in the icon colour, the accent only for a state (open, on,
-    // the strike of "off")
+    // nothing any more: plugins of the old look API still set them
+    property bool hell: false
     property bool barInk: false
     // no face of its own at all (its host draws one)
     property bool bare: false
@@ -34,13 +31,13 @@ Item {
     readonly property string settingsSkin: root.flatChrome ? "classic" : Theme.settingsSkinFor(root.parent)
     // the P5 settings window: a slanted paper plate on a black shadow — black when on, the
     // accent under the pointer (P5Slant)
-    readonly property bool p5: settingsSkin === "p5" && !root.barInk
-    readonly property bool relic: Theme.relic && !p5 && !root.barInk
-    readonly property bool mephisto: Theme.mephisto && !p5 && !root.barInk
-    readonly property bool serpBtn: Theme.smooth && !p5 && !root.barInk && !root.bare && !root.flatChrome
+    readonly property bool p5: settingsSkin === "p5"
+    readonly property bool relic: Theme.relic && !p5
+    readonly property bool mephisto: Theme.mephisto && !p5
+    readonly property bool serpBtn: Theme.smooth && !p5 && !root.bare && !root.flatChrome
     readonly property bool mosaicBtn: root.serpBtn && Theme.mosaic
     readonly property bool pixelClassic: settingsSkin === "classic" || settingsSkin === "relic"
-    readonly property bool cozy: !root.mephisto && !root.relic && !root.serpBtn && !root.p5 && !Theme.zine && !root.flatChrome && !root.barInk && !root.bare && root.pixelClassic
+    readonly property bool cozy: !root.mephisto && !root.relic && !root.serpBtn && !root.p5 && !Theme.zine && !root.flatChrome && !root.bare && root.pixelClassic
     readonly property bool cozyLit: root.cozy && (root.accent || (!root.quietChecked && !root.flat && root.checked))
     readonly property bool cozyFramedActive: root.cozy && root.checked && (root.quietChecked || root.flat)
     property int iconPixel: Theme.u
@@ -98,19 +95,13 @@ Item {
         border.width: 2
         border.color: Theme.accent
     }
-
-    Rectangle {
-        anchors.fill: parent
-        visible: root.barInk && (mouse.containsMouse || root.checked)
-        color: root.checked ? Theme.hellBarActive : Theme.hellBarHover
-    }
     Rectangle {
         anchors.fill: parent
         visible: root.flatChrome && !root.bare
         color: root.checked ? Theme.mix(Theme.face, root.tint, 0.26) : root.pressed || root.hovered ? Theme.mix(Theme.face, Theme.text, root.pressed ? 0.18 : 0.10) : "transparent"
     }
     // the theme's painted key (SkinPlate): at rest, under the pointer, pressed, on, the accent's
-    readonly property bool plated: Theme.plates !== "" && !p5 && !root.flatChrome && !root.barInk && !root.bare && root.pixelClassic
+    readonly property bool plated: Theme.plates !== "" && !p5 && !root.flatChrome && !root.bare && root.pixelClassic
     Loader {
         anchors.fill: parent
         active: root.plated
@@ -225,10 +216,10 @@ Item {
     // the pixel looks' plate (not made for the others)
     Loader {
         anchors.fill: parent
-        active: !root.plated && !root.serpBtn && !root.mephisto && !root.flatChrome && !root.barInk && !root.bare && root.pixelClassic
+        active: !root.plated && !root.serpBtn && !root.mephisto && !root.flatChrome && !root.bare && root.pixelClassic
         sourceComponent: PxBox {
                 anchors.fill: parent
-                visible: !root.plated && !root.serpBtn && !root.mephisto && !root.flatChrome && !root.barInk && !root.bare && root.pixelClassic && (!root.flat || mouse.containsMouse || root.checked)
+                visible: !root.plated && !root.serpBtn && !root.mephisto && !root.flatChrome && !root.bare && root.pixelClassic && (!root.flat || mouse.containsMouse || root.checked)
                 cornerStep: root.cozy ? Theme.u : 0
                 sunken: root.cozy ? mouse.pressed : root.down
                 flat: root.cozy
@@ -322,8 +313,8 @@ Item {
     Row {
         id: row
         anchors.centerIn: parent
-        anchors.horizontalCenterOffset: root.leadingContent ? Math.round((width - root.width) / 2) + Theme.u * 5 : (root.cozy || root.plated ? mouse.pressed : root.down) && !root.flatChrome && !root.barInk && !root.mosaicBtn ? Theme.u : 0
-        anchors.verticalCenterOffset: root.contentLift > 0 ? -root.contentLift : (root.cozy || root.plated ? mouse.pressed : root.down) && !root.flatChrome && !root.barInk && !root.mosaicBtn ? Theme.u : 0
+        anchors.horizontalCenterOffset: root.leadingContent ? Math.round((width - root.width) / 2) + Theme.u * 5 : (root.cozy || root.plated ? mouse.pressed : root.down) && !root.flatChrome && !root.mosaicBtn ? Theme.u : 0
+        anchors.verticalCenterOffset: root.contentLift > 0 ? -root.contentLift : (root.cozy || root.plated ? mouse.pressed : root.down) && !root.flatChrome && !root.mosaicBtn ? Theme.u : 0
         spacing: Theme.u * 3
 
         Loader {
@@ -348,25 +339,18 @@ Item {
                 name: root.icon || "heart"
                 pixel: root.iconPixel
                 // Mosaic: one size beside words and in the bar's row, and never larger than that
-                lineBox: root.mosaicBtn && !root.barInk && (root.barGrid || root.text !== "") && root.iconPixel <= Theme.u ? Theme.u * (root.barGrid ? 9 : 8) : 0
+                lineBox: root.mosaicBtn && (root.barGrid || root.text !== "") && root.iconPixel <= Theme.u ? Theme.u * (root.barGrid ? 9 : 8) : 0
                 lineMax: root.mosaicBtn && root.iconPixel <= Theme.u ? Theme.u * 9 : 0
-                ink: root.barInk ? (root.checked ? Theme.hellAccent : Theme.hellBarIcon)
-                    : root.p5 ? (root.checked || root.danger ? Theme.p5Paper : Theme.p5Black)
+                ink: root.p5 ? (root.checked || root.danger ? Theme.p5Paper : Theme.p5Black)
                     : root.mosaicBtn ? (root.accent && !root.enabled ? Theme.text : root.accent ? Theme.selectText : root.danger ? "#ffffff" : root.checked ? root.tint : Theme.text)
                     : !root.pixelClassic ? (root.accent || root.checked ? Theme.selectText : Theme.text)
                     : root.mephisto && (root.accent || root.checked) ? "#fff2e2"
                     : root.cozyLit ? Theme.selectText
                     : root.accent ? Theme.selectText
                     : Theme.dark ? Theme.text : Theme.edge
-                bad: root.barInk ? Theme.hellAccent : Theme.danger
+                bad: Theme.danger
                 // the hell bar: the outline only, fills dropped (one weight for every icon)
-                palette: root.barInk ? ({
-                        "o": "none",
-                        "x": "none",
-                        "y": "none",
-                        "w": "none",
-                        "f": "none"
-                    }) : ({})
+                palette: ({})
             }
         }
         Image {
@@ -388,7 +372,7 @@ Item {
             text: root.text
             kind: root.kind
             anchors.verticalCenter: parent.verticalCenter
-            color: root.serpBtn ? (root.accent && root.mosaicBtn && !root.enabled ? Theme.text : root.accent ? Theme.selectText : root.danger ? "#ffffff" : Theme.text) : root.barInk ? (root.checked ? Theme.hellAccent : Theme.hellText) : root.p5 ? (root.checked || root.danger ? Theme.p5Paper : Theme.p5Black) : !root.pixelClassic ? (root.danger ? "#ffffff" : root.accent || root.checked ? Theme.selectText : Theme.text) : root.mephisto && (root.accent || root.checked) ? "#fff2e2" : root.plated && root.checked && !root.accent ? "#fff6e0" : root.cozyLit ? Theme.selectText : root.accent ? Theme.selectText : root.danger && mouse.containsMouse ? "#ffffff" : Theme.text
+            color: root.serpBtn ? (root.accent && root.mosaicBtn && !root.enabled ? Theme.text : root.accent ? Theme.selectText : root.danger ? "#ffffff" : Theme.text) : root.p5 ? (root.checked || root.danger ? Theme.p5Paper : Theme.p5Black) : !root.pixelClassic ? (root.danger ? "#ffffff" : root.accent || root.checked ? Theme.selectText : Theme.text) : root.mephisto && (root.accent || root.checked) ? "#fff2e2" : root.plated && root.checked && !root.accent ? "#fff6e0" : root.cozyLit ? Theme.selectText : root.accent ? Theme.selectText : root.danger && mouse.containsMouse ? "#ffffff" : Theme.text
             font.bold: root.checked || root.accent || root.p5
         }
     }

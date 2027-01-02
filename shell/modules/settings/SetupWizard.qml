@@ -19,17 +19,11 @@ import qs.widgets
 // is broken: `mephisto setup skip` from a text console, and when the questions themselves
 // fail to load, the screens are let go at once. Opened again from Settings or `mephisto
 // setup` it is the same full screen, with "Close" and Esc.
-// The first run's intro also plays alone (Shell.introOpen: once after an update, `mephisto intro`):
-// the same covers over a still of the desktop, no questions.
 Scope {
     id: root
 
     SetupFlow {
         id: flow
-    }
-    // the first run's intro: its sounds and its clock (the screens draw it)
-    SetupIntro {
-        id: introCtl
     }
 
     // ---- the admin password (#62): pkexec asks through a polkit agent while the covers hold the
@@ -103,7 +97,7 @@ Scope {
                 onTriggered: inhibitor.rearming = false
             }
 
-            // what the screen shows (the first run's intro draws it through its waking up: SetupWake)
+            // what the screen shows
             Item {
                 id: scene
                 anchors.fill: parent
@@ -111,7 +105,6 @@ Scope {
                 // Atmospheric MephistoOS studio backdrop: deep desk gradient with subtle bottom accent wash
                 Rectangle {
                     anchors.fill: parent
-                    visible: !still.shown
                     gradient: Gradient {
                         GradientStop {
                             position: 0.0
@@ -129,7 +122,6 @@ Scope {
                 }
                 // Crisp top accent hairline across the viewport
                 Rectangle {
-                    visible: !still.shown
                     height: 2
                     color: Qt.alpha(Theme.accent, 0.55)
                     anchors {
@@ -140,7 +132,7 @@ Scope {
                 }
                 // Top brand header bar (MephistoOS identity)
                 Row {
-                    visible: Shell.setupOpen && !still.shown
+                    visible: Shell.setupOpen
                     spacing: Theme.u * 4
                     anchors {
                         top: parent.top
@@ -178,26 +170,6 @@ Scope {
                         }
                     }
                 }
-                // the intro alone: the desktop as it was (grim, just before), woken up at the cut
-                Image {
-                    id: still
-                    readonly property bool shown: introCtl.alone && status === Image.Ready
-                    anchors.fill: parent
-                    visible: shown
-                    source: introCtl.alone ? introCtl.shotUrl(cover.modelData.name) : ""
-                    cache: false
-                    asynchronous: true
-                    smooth: false
-                }
-
-                // the intro alone: dimmed behind its question, and on into the minute
-                Rectangle {
-                    anchors.fill: parent
-                    color: "#000000"
-                    opacity: introCtl.alone ? introCtl.askDim * (introCtl.phase === "reveal" ? 1 - introCtl.reveal : introCtl.askIn) : 0
-                    visible: opacity > 0
-                }
-
                 // the questions (their own file: when it fails, the screens are let go)
                 Loader {
                     id: questions
@@ -205,7 +177,6 @@ Scope {
                     active: cover.hosting && Shell.setupOpen
                     source: "SetupAssistant.qml"
                     onLoaded: {
-                        item.held = Qt.binding(() => introCtl.active);
                         item.wizard = flow;
                         item.screenName = cover.modelData.name;
                         flow.assistant = item;
@@ -276,149 +247,13 @@ Scope {
                     opacity: 0.7
                     text: I18n.t("Мастер не отвечает? Ctrl+Alt+F3, войди и набери: mephisto setup skip", "Wizard stuck? Ctrl+Alt+F3, log in and type: mephisto setup skip")
                 }
-
-                // the first run's minute before the questions (SetupIntro), over all of it
-                SetupIntroScreen {
-                    anchors.fill: parent
-                    intro: introCtl
-                    hosting: cover.hosting
-                    here: cover.modelData
-                    host: flow.host
-                    pointer: introPointer.containsMouse ? Qt.point(introPointer.mouseX, introPointer.mouseY) : Qt.point(-1, -1)
-                }
-            }
-            SetupWake {
-                anchors.fill: parent
-                intro: introCtl
-                source: scene
-            }
-
-            // the intro alone asks first: «Обновление скачано — продолжить?». Either answer goes on;
-            // «Нет» says «Да» for ten frames first
-            PxBox {
-                id: ask
-                visible: cover.hosting && introCtl.asking
-                opacity: introCtl.askIn
-                anchors.centerIn: parent
-                width: Math.min(parent.width - Theme.u * 24, Theme.u * 170)
-                height: askBody.implicitHeight + askBar.height + Theme.u * 16
-                color: Theme.face
-                shadow: true
-                Rectangle {
-                    id: askBar
-                    x: ask.inset
-                    y: ask.inset
-                    width: ask.width - ask.inset * 2
-                    height: askBarText.implicitHeight + Theme.u * 4
-                    color: Theme.accent
-                    PxText {
-                        id: askBarText
-                        x: Theme.u * 4
-                        anchors.verticalCenter: parent.verticalCenter
-                        font.bold: true
-                        color: Theme.dark ? Theme.desk : "#ffffff"
-                        text: I18n.t("MephistoOS — обновление", "MephistoOS — update")
-                    }
-                }
-                Column {
-                    id: askBody
-                    x: Theme.u * 8
-                    y: askBar.y + askBar.height + Theme.u * 6
-                    width: ask.width - Theme.u * 16
-                    spacing: Theme.u * 6
-                    PxText {
-                        kind: "title"
-                        text: I18n.t("Обновление скачано", "The update is downloaded")
-                    }
-                    PxText {
-                        width: parent.width
-                        wrapMode: Text.Wrap
-                        text: I18n.t("Вы хотите продолжить?", "Do you want to continue?")
-                    }
-                    Row {
-                        anchors.right: parent.right
-                        spacing: Theme.u * 4
-                        PxButton {
-                            accent: true
-                            text: I18n.t("Да", "Yes")
-                            onClicked: introCtl.answer()
-                        }
-                        PxButton {
-                            id: no
-                            property bool lying: false
-                            text: lying ? I18n.t("Да", "Yes") : I18n.t("Нет", "No")
-                            onClicked: if (!lying) {
-                                lying = true;
-                                frames.n = 0;
-                                frames.start();
-                            }
-                            // ten frames of this screen, then «Нет» again — and on all the same
-                            FrameAnimation {
-                                id: frames
-                                property int n: 0
-                                onTriggered: if (++n >= 10) {
-                                    stop();
-                                    no.lying = false;
-                                    introCtl.answer();
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            Shortcut {
-                sequences: ["Return", "Enter"]
-                enabled: cover.hosting && introCtl.asking
-                onActivated: introCtl.answer()
-            }
-
-            // the intro's way out: space five times
-            Shortcut {
-                sequence: "Space"
-                enabled: cover.hosting && (introCtl.phase === "run" || introCtl.phase === "pre")
-                onActivated: introCtl.press()
             }
             Shortcut {
                 sequence: "Escape"
                 enabled: cover.hosting && Shell.setupOpen && !Shell.setupFirstRun
                 onActivated: flow.close()
             }
-            Shortcut {
-                sequence: "Escape"
-                enabled: cover.hosting && introCtl.alone
-                onActivated: introCtl.skip()
-            }
-            // her answer, while the minute before waits on it: sent as it is, or the line rubbed out
-            Shortcut {
-                sequences: ["Return", "Enter"]
-                enabled: cover.hosting && !!introCtl.gate && introCtl.gate.id === "unsaid"
-                onActivated: introCtl.keyAt(true)
-            }
-            Shortcut {
-                sequence: "Backspace"
-                enabled: cover.hosting && !!introCtl.gate && introCtl.gate.id === "unsaid"
-                onActivated: introCtl.keyAt(false)
-            }
             RightClickGuard {}
-            // no pointer at all while the intro plays (alone: until the desktop is back)
-            MouseArea {
-                id: introPointer
-                anchors.fill: parent
-                visible: introCtl.active
-                hoverEnabled: true
-                acceptedButtons: Qt.AllButtons
-                cursorShape: Qt.BlankCursor
-                onWheel: wheel => wheel.accepted = true
-                // while the minute before waits for you, your pointer is her hand on her screen
-                onPositionChanged: mouse => {
-                    if (cover.hosting && introCtl.gate)
-                        introCtl.pointAt(mouse.x / width, mouse.y / height, width / height);
-                }
-                onClicked: mouse => {
-                    if (cover.hosting && introCtl.gate && mouse.button === Qt.LeftButton)
-                        introCtl.clickAt(mouse.x / width, mouse.y / height, width / height);
-                }
-            }
         }
     }
 }

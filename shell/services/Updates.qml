@@ -462,7 +462,7 @@ Singleton {
                 // the installer ships default binds / cursor: put the user's choices back
                 WorkspaceAnim.reapply();
                 if (Cursors.pick)
-                    Cursors.put(Cursors.heavenTheme, Config.cursor.size);
+                    Cursors.put(Cursors.theme, Config.cursor.size);
                 // also after a "nothing new" run while an earlier update still waits
                 if (root.needsRestart)
                     root.askRestart = true;

@@ -14,14 +14,12 @@ Item {
     property string screenName
     property var barWindow
     property int hpad: -1
-    property bool barInk: false
-    property bool hellBar: false
 
     readonly property string icon: "note"
     readonly property string text: ""
     readonly property bool barOpen: TyperNotes.editorOpen
     // Classic dark: one framed key of the bar's grid, like the rest of the controls
-    readonly property bool boxed: Theme.barKeyFrame && !root.barInk
+    readonly property bool boxed: Theme.barKeyFrame
 
     implicitWidth: boxed ? Theme.fit(15) : Theme.u * 16
     implicitHeight: boxed ? Theme.fit(15) : Theme.u * 14
@@ -33,7 +31,6 @@ Item {
         compact: true
         checked: TyperNotes.editorOpen
         icon: root.icon
-        barInk: !!root.barInk
         hpad: root.hpad
         Accessible.name: "MephistoOS Typer"
         onClicked: Quickshell.execDetached(["qs", "-p", Quickshell.env("MEPHISTO_SHELL") || Quickshell.shellDir, "ipc", "call", "typer-notes", "toggle"])

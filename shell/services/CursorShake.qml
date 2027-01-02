@@ -176,7 +176,7 @@ Singleton {
     }
 
     // the arrow of the current theme, again when the theme changes
-    readonly property string theme: Cursors.active || "default"
+    readonly property string theme: Cursors.theme || "default"
     onThemeChanged: if (wanted)
         imager.load()
     Component.onCompleted: {

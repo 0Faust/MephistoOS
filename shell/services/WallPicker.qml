@@ -177,7 +177,7 @@ Singleton {
         Config.wallpaper.recent = (Config.wallpaper.recent || []).filter(p => !was(p));
         if (was(Config.lock.wallpaper))
             Config.lock.wallpaper = "";
-        const w = Wallpapers.heavenWall;
+        const w = Wallpapers.ownWall;
         if (was(w.fallback))
             w.fallback = next;
         for (const part of ["outputs", "workspaces"])
@@ -451,7 +451,7 @@ Singleton {
     }
     readonly property var shownItems: source === "wallhaven" ? items : items.filter(i => !folderFilter || i.folder === folderFilter)
     readonly property string scriptPath: Quickshell.shellDir + "/scripts/wallfetch.py"
-    readonly property string downloadDir: Wallpapers.heavenDir + "/" + I18n.t("Скачанные", "Downloaded")
+    readonly property string downloadDir: Wallpapers.wallDir + "/" + I18n.t("Скачанные", "Downloaded")
 
     function setSource(s) {
         Config.wallpaper.pickerSource = s;

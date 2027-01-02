@@ -27,12 +27,9 @@ Item {
     // scrolling up and down once there are more than fit
     property bool vertical: false
     readonly property int cellH: Math.min(width, Theme.u * 18)
-    // the hell bar (BarItem): flat buttons with the one plate rule, the focused window's the
-    // active plate, app icons in the circle's ramp
-    property bool barInk: false
     property bool pixelBar: false
-    readonly property bool pixelTasks: !barInk && pixelBar
-    readonly property bool cozyTask: !Theme.mephisto && !Theme.relic && !Theme.zine && !Theme.mosaic && !Serp.on && !barInk && Theme.dark
+    readonly property bool pixelTasks: pixelBar
+    readonly property bool cozyTask: !Theme.mephisto && !Theme.relic && !Theme.zine && !Theme.mosaic && !Serp.on && Theme.dark
     readonly property var ws: Niri.activeWorkspace(screenName)
     // the windows of the desktop in front, and the ones minimized on this screen (dimmed, a click
     // brings one back — as Windows' taskbar keeps them); in Desktop every desk's of this screen;
@@ -431,9 +428,8 @@ Item {
                     }
                     width: root.buttonWidth
                     height: root.vertical ? root.cellH : flick.height
-                    barInk: root.barInk
                     bare: root.cozyTask
-                    flat: (Theme.mephisto || Theme.mosaic) && !root.barInk
+                    flat: !!(Theme.mephisto || Theme.mosaic)
                     quietChecked: !Theme.mephisto && !Theme.relic && !Theme.zine && !Theme.mosaic
                     checked: !!win && win.is_focused
                     // Classic 16-bit Cartridge / Dock-Slot socket (matches brass-trimmed Start button)
@@ -464,7 +460,7 @@ Item {
                     }
                     // Cozy hardware LED indicator (focused: wide glowing warm-brass bar w/ bright core; open: crisp pip)
                     Rectangle {
-                        visible: !Theme.mephisto && !Theme.relic && !Theme.zine && !Theme.mosaic && !root.barInk && !btn.ghost && (!btn.group || root.labels)
+                        visible: !Theme.mephisto && !Theme.relic && !Theme.zine && !Theme.mosaic && !btn.ghost && (!btn.group || root.labels)
                         width: root.vertical ? 2 : (btn.checked ? Math.max(Theme.u * 6, Math.round(btn.width * 0.42)) : Theme.u * 3)
                         height: root.vertical ? (btn.checked ? Math.max(Theme.u * 6, Math.round(btn.height * 0.42)) : Theme.u * 3) : 2
                         x: root.vertical ? 3 : Math.round((btn.width - width) / 2)
@@ -481,7 +477,7 @@ Item {
                     }
                     // Mosaic: a line along the bottom, wide and in the accent under the window in front
                     Rectangle {
-                        visible: Theme.mosaic && !root.barInk && !btn.ghost
+                        visible: Theme.mosaic && !btn.ghost
                         property int span: Math.round((root.vertical ? btn.height : btn.width) * (btn.checked ? 0.56 : btn.hovered ? 0.4 : 0.24))
                         width: root.vertical ? 3 : span
                         height: root.vertical ? span : 3
@@ -498,7 +494,7 @@ Item {
                     }
                     // Noble forged-iron socket for Mephisto task buttons (matches Start button, no loud orange box)
                     Rectangle {
-                        visible: Theme.mephisto && !root.barInk && !btn.ghost
+                        visible: Theme.mephisto && !btn.ghost
                         anchors.fill: parent
                         anchors.margins: 1
                         z: -1
@@ -508,7 +504,7 @@ Item {
                     }
                     // Sleek reliquary underline: gold for focused window, muted bronze for others.
                     Rectangle {
-                        visible: Theme.relic && !root.barInk && !btn.ghost
+                        visible: Theme.relic && !btn.ghost
                         width: root.vertical ? Theme.u : Math.max(0, btn.width - Theme.u * 6)
                         height: root.vertical ? Math.max(0, btn.height - Theme.u * 6) : Theme.u
                         x: root.vertical ? Theme.u * 2 : Theme.u * 3
@@ -517,7 +513,7 @@ Item {
                     }
                     // Mephisto v5 forged ember underline for focused / open task buttons.
                     Rectangle {
-                        visible: Theme.mephisto && !root.barInk && !btn.ghost
+                        visible: Theme.mephisto && !btn.ghost
                         width: root.vertical ? 2 : Math.max(0, btn.width - 10)
                         height: root.vertical ? Math.max(0, btn.height - 10) : 2
                         x: root.vertical ? 3 : 5
@@ -637,15 +633,14 @@ Item {
 
                     AppIcon {
                         id: ico
-                        x: (root.labels ? Theme.u * 4 : Math.round((btn.width - width) / 2)) + (root.cozyTask ? 0 : ((btn.bare ? btn.pressed : btn.down) && !root.barInk ? Theme.u : 0))
+                        x: (root.labels ? Theme.u * 4 : Math.round((btn.width - width) / 2)) + (root.cozyTask ? 0 : ((btn.bare ? btn.pressed : btn.down) ? Theme.u : 0))
                         anchors.verticalCenter: parent ? parent.verticalCenter : undefined
-                        anchors.verticalCenterOffset: root.cozyTask ? (btn.pressed ? 1 : (!root.labels && !btn.ghost ? -1 : 0)) : (((root.pixelTasks ? btn.pressed : btn.down) && !root.barInk ? Theme.u : 0) - (root.pixelTasks && btn.group && !root.labels ? Theme.u * 2 : 0))
+                        anchors.verticalCenterOffset: root.cozyTask ? (btn.pressed ? 1 : (!root.labels && !btn.ghost ? -1 : 0)) : (((root.pixelTasks ? btn.pressed : btn.down) ? Theme.u : 0) - (root.pixelTasks && btn.group && !root.labels ? Theme.u * 2 : 0))
                         appId: btn.win ? btn.win.app_id || "" : btn.appKey
                         pid: btn.win ? btn.win.pid || 0 : 0
                         size: root.labels ? Theme.u * 8 : Math.max(Theme.u * 8, btn.height - Theme.u * 6)
                         opacity: (root.pixelTasks || root.cozyTask) && btn.minimized ? 0.55 : 1
                         tint: Config.bar.tintTasks && !btn.checked ? Config.bar.trayTint : "off"
-                        hellBar: root.barInk
                     }
                     PxText {
                         visible: root.labels
@@ -654,12 +649,12 @@ Item {
                         anchors.right: parent.right
                         anchors.rightMargin: closeX.visible ? closeX.width + Theme.u * 4 : Theme.u * 4
                         anchors.verticalCenter: parent.verticalCenter
-                        anchors.verticalCenterOffset: (root.pixelTasks ? btn.pressed : btn.down) && !root.barInk ? Theme.u : 0
+                        anchors.verticalCenterOffset: (root.pixelTasks ? btn.pressed : btn.down) ? Theme.u : 0
                         text: btn.title
                         elide: Text.ElideRight
                         font.bold: btn.checked
                         readonly property bool urgent: !!btn.win && btn.win.is_urgent
-                        color: root.barInk ? (urgent ? Theme.hellAccent : btn.ghost ? Theme.hellTextDim : Theme.hellText) : urgent ? Theme.danger : btn.ghost || (root.pixelTasks && btn.minimized) ? Theme.textDim : Theme.text
+                        color: urgent ? Theme.danger : btn.ghost || (root.pixelTasks && btn.minimized) ? Theme.textDim : Theme.text
                     }
                     // × on hover (Settings → Bar → Closing windows)
                     Rectangle {
@@ -704,7 +699,7 @@ Item {
                                 x: index * (segs.w + Theme.u)
                                 width: segs.w
                                 height: Theme.u
-                                color: Qt.alpha(root.barInk ? Theme.hellText : Theme.text, 0.45)
+                                color: Qt.alpha(Theme.text, 0.45)
                             }
                         }
                         Rectangle {
@@ -712,7 +707,7 @@ Item {
                             x: Math.max(0, segs.front) * (segs.w + Theme.u)
                             width: segs.w
                             height: Theme.u
-                            color: root.barInk ? Theme.hellAccent : Theme.accent
+                            color: Theme.accent
                             Behavior on x {
                                 NumberAnimation {
                                     duration: Motion.ms(140)
@@ -726,7 +721,7 @@ Item {
                         visible: btn.group && btn.wins.length > 4
                         kind: "tiny"
                         text: "+" + (btn.wins.length - 4)
-                        color: root.barInk ? Theme.hellTextDim : Theme.textDim
+                        color: Theme.textDim
                         anchors.right: parent.right
                         anchors.rightMargin: Theme.u * 2
                         y: btn.height - height - Theme.u

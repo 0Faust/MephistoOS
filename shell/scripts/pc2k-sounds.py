@@ -3,7 +3,7 @@
 The tones are synthesised here (the PC speaker's beep, polyphonic-ringtone jingles, messenger
 blips: original, none copied from a real OS or messenger); the machine itself is CC0 recordings
 from Freesound (data/sounds/pc2k/SOURCES.md, trimmed into src/): a ball mouse, a membrane
-keyboard, the floppy drive, the CD tray, a disposable camera, a hard disk spinning up and down,
+keyboard, the floppy drive, a disposable camera, a hard disk spinning up and down,
 a CRT's degauss.
 
   pc2k-sounds.py [dir] [name…]   writes the events below as .ogg (Vorbis through ffmpeg; .wav
@@ -238,51 +238,14 @@ def usb_out():
     return onepole(buf, 3400)
 
 
-def achievement():
-    # a ringtone's fanfare
-    return tune([(72, 1), (76, 1), (79, 1), (84, 2), (79, 1), (84, 3)], 0.09,
-                bass=[(48, 3), (55, 3), (48, 3)])
-
-
-def stars():
-    # two quiet high glints
-    buf = np.zeros(int(0.5 * RATE))
-    place(buf, beep(note(96), 0.12, 0.125, decay=20) * 0.3, 0.0)
-    place(buf, beep(note(103), 0.2, 0.125, decay=16) * 0.3, 0.09)
-    return echo(onepole(buf, 6000), 0.11, 0.3, 2)
-
-
-def chest_open():
-    # the CD tray slides out
-    return rec("cd-tray")
-
-
-def chest_tick():
-    # the roll's tick: one PC-speaker click
-    sec = 0.012
-    return pulse(2000.0, sec, 0.5) * np.exp(-t_axis(sec) * 300)
-
-
-def chest_prize():
-    return tune([(79, 1), (84, 1), (88, 2)], 0.08)
-
-
-def chest_legend():
-    return tune([(72, 1), (79, 1), (84, 1), (88, 1), (91, 1), (96, 4)], 0.085,
-                bass=[(48, 2), (53, 2), (55, 2), (60, 3)])
-
-
 SOUNDS = {"startup": startup, "shutdown": shutdown, "notify": notify, "error": error, "click": click,
           "clickRight": click_right, "key": key, "key2": lambda: key(1), "key3": lambda: key(2),
           "toggle": toggle, "open": open_, "windowOpen": window_open, "windowClose": window_close,
           "workspace": workspace, "screenshot": screenshot, "volume": volume, "wallpaper": wallpaper,
-          "lock": lock, "unlock": unlock, "usbIn": usb_in, "usbOut": usb_out, "achievement": achievement,
-          "stars": stars, "chestOpen": chest_open, "chestTick": chest_tick, "chestPrize": chest_prize,
-          "chestLegend": chest_legend}
+          "lock": lock, "unlock": unlock, "usbIn": usb_in, "usbOut": usb_out}
 # RMS ceilings, dBFS (the same places as the Y2K pack's: typing and ticks under everything)
 LOUDNESS = {"key": -27.0, "key2": -27.0, "key3": -27.0, "clickRight": -22.0, "workspace": -24.0,
-            "achievement": -23.0, "stars": -31.0, "chestOpen": -27.0, "chestTick": -32.0,
-            "chestPrize": -26.0, "chestLegend": -24.0, "startup": -21.0, "shutdown": -22.0,
+            "startup": -21.0, "shutdown": -22.0,
             "volume": -18.0, "wallpaper": -22.0}
 
 

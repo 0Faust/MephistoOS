@@ -17,7 +17,7 @@ PxButton {
 
     property bool above: true
 
-    readonly property bool mephistoIcon: Theme.mephisto && !barInk
+    readonly property bool mephistoIcon: Theme.mephisto
     compact: true
     flat: !Theme.barKeyFrame
     icon: mephistoIcon ? "" : (!Wifi.enabled ? "wifiOff" : !Wifi.connected ? "wifiOff" : ["wifi1", "wifi1", "wifi2", "wifi", "wifi"][Wifi.bars(Wifi.strength)])

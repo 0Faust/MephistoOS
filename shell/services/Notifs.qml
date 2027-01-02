@@ -55,7 +55,7 @@ Singleton {
         return focused;
     }
     // every incoming notification ({appName, summary, urgency, quiet}); the Y2K
-    // sounds and the angel listen here
+    // sounds listen here
     signal arrived(var info)
     property var history: []     // plain objects, newest first
     readonly property int unread: history.filter(h => !h.read).length
@@ -369,7 +369,7 @@ Singleton {
                 "critical": n.urgency === NotificationUrgency.Critical,
                 "quiet": dnd
             });
-            // a sender of ours may name its own sound (x-angelos-sound: heaven's stars ✦ have a quiet one)
+            // a sender of ours may name its own sound (x-angelos-sound)
             const own = String((n.hints || {})["x-angelos-sound"] || "");
             const sound = n.urgency === NotificationUrgency.Critical ? "error" : root.isScreenshot(entry) ? "screenshot" : Sounds.events.includes(own) ? own : "notify";
             if (!dnd)

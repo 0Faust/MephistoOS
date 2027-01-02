@@ -13,15 +13,12 @@ Item {
 
     required property string screenName
     readonly property var list: Niri.workspacesOn(screenName)
-    // the hell bar (BarItem): the active desk is the accent (a state), a desk with windows the
-    // sprite tone, an empty one only its outline; app icons in the circle's ramp
-    property bool barInk: false
     // a taskbar on the left or the right edge (BarItem): the hearts in a column, no name badge
     // beside them (it would run off the bar)
     property bool vertical: false
 
     // Classic Dark: Hi-Bit Night-Sky Celestial Workspaces (golden crescent moon + stars + shooting comet)
-    readonly property bool cozyWs: !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && !root.barInk && Theme.dark
+    readonly property bool cozyWs: !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && Theme.dark
     property bool moonTwinkle: false
     // the badge only takes room while it is shown: the slot opens, then closes again
     readonly property real badgeWidth: Math.min(Theme.u * 64, badgeMetrics.advanceWidth("✧ " + flashText) + Theme.u * 10)
@@ -71,7 +68,7 @@ Item {
                 anchors.centerIn: parent
                 name: "plus"
                 pixel: Theme.u
-                ink: root.barInk ? (zeroCell.lit ? Theme.hellAccent : Theme.hellSprite) : zeroCell.lit ? Theme.accent : Theme.accent4
+                ink: zeroCell.lit ? Theme.accent : Theme.accent4
                 opacity: zeroCell.lit || zeroMouse.containsMouse ? 1 : 0.45
             }
             MouseArea {
@@ -94,7 +91,7 @@ Item {
                 required property int index
                 readonly property var modelData: root.list[index] || ({})
                 readonly property bool active: modelData.is_active
-                readonly property bool mephistoWs: Theme.mephisto && !root.barInk
+                readonly property bool mephistoWs: Theme.mephisto
                 readonly property real sealPs: Theme.artScaleV5(Screen.devicePixelRatio)
                 readonly property int sealSz: Theme.snapPx(28 * sealPs, Screen.devicePixelRatio)
                 // looks inactive while the classic animation is still flying here (Mephisto uses its own 5-frame heat transfer)
@@ -141,8 +138,8 @@ Item {
                     anchors.fill: parent
                     anchors.topMargin: Theme.u
                     anchors.bottomMargin: Theme.u
-                    color: root.barInk ? (cell.lit ? Theme.hellBarActive : mouse.containsMouse ? Theme.hellBarHover : "transparent") : cell.mephistoWs ? (cell.lit ? "#331714" : mouse.containsMouse ? "#241719" : "#171012") : cell.lit ? Qt.alpha(Theme.accent, 0.28) : mouse.containsMouse ? Qt.alpha(Theme.accent, 0.12) : "transparent"
-                    border.width: (cell.lit || cell.mephistoWs) && !root.barInk ? Math.max(1, Theme.u / 2) : 0
+                    color: cell.mephistoWs ? (cell.lit ? "#331714" : mouse.containsMouse ? "#241719" : "#171012") : cell.lit ? Qt.alpha(Theme.accent, 0.28) : mouse.containsMouse ? Qt.alpha(Theme.accent, 0.12) : "transparent"
+                    border.width: (cell.lit || cell.mephistoWs) ? Math.max(1, Theme.u / 2) : 0
                     border.color: cell.mephistoWs ? (cell.lit ? Theme.accent : "#3d2a28") : Theme.accent
                 }
                 Row {
@@ -157,9 +154,8 @@ Item {
                             required property var modelData
                             appId: modelData.app_id || ""
                             size: Theme.u * 8
-                            opacity: cell.lit || root.barInk ? 1 : 0.7
+                            opacity: cell.lit ? 1 : 0.7
                             tint: Config.bar.tintTasks && !cell.lit ? Config.bar.trayTint : "off"
-                            hellBar: root.barInk
                         }
                     }
                     PxText {
@@ -237,10 +233,9 @@ Item {
                     pixel: Theme.u
                     lit: cell.lit
                     hollow: !cell.lit && !cell.occupied
-                    tone: root.barInk ? (cell.modelData.is_urgent ? Theme.hellAccent : Theme.hellSprite) : cell.modelData.is_urgent ? Theme.danger : Theme.accent4
-                    fill: root.barInk ? (cell.modelData.is_urgent || cell.lit ? Theme.hellAccent : Theme.hellSprite) : cell.modelData.is_urgent ? Theme.danger : cell.lit ? Theme.accent : Theme.accent4
-                    barInk: root.barInk
-                    opacity: cell.lit || mouse.containsMouse || root.barInk ? 1 : 0.75
+                    tone: cell.modelData.is_urgent ? Theme.danger : Theme.accent4
+                    fill: cell.modelData.is_urgent ? Theme.danger : cell.lit ? Theme.accent : Theme.accent4
+                    opacity: cell.lit || mouse.containsMouse ? 1 : 0.75
                     scale: cell.lit ? 1.0 : 0.8
                     Behavior on scale {
                         NumberAnimation {
@@ -288,7 +283,7 @@ Item {
     Connections {
         target: Shell
         function onHeartDemo(from, to) {
-            if (Theme.mephisto && !root.barInk)
+            if (Theme.mephisto)
                 return;
             if (from >= 0 && to >= 0 && from < root.list.length && to < root.list.length) {
                 if (root.cozyWs)
@@ -300,7 +295,7 @@ Item {
     }
     WsAnimator {
         id: anim
-        visible: (!Theme.mephisto && !root.cozyWs) || root.barInk
+        visible: (!Theme.mephisto && !root.cozyWs)
         x: row.x
         y: row.y
         width: row.width
@@ -328,7 +323,7 @@ Item {
     // with 3-step trailing sparks and a brief arrival heat ring (zero queue on rapid switches).
     Item {
         id: mephistoArc
-        visible: Theme.mephisto && !root.barInk && sparkProg > 0 && sparkProg < 1
+        visible: Theme.mephisto && sparkProg > 0 && sparkProg < 1
         anchors.fill: row
         z: 8
 
@@ -339,7 +334,7 @@ Item {
         property real sparkProg: 0
 
         function launch(fromIdx, toIdx) {
-            if (!Theme.mephisto || root.barInk || !Config.appearance.mephistoAnim || Motion.calm)
+            if (!Theme.mephisto || !Config.appearance.mephistoAnim || Motion.calm)
                 return;
             if (fromIdx < 0 || toIdx < 0 || fromIdx === toIdx)
                 return;
@@ -539,7 +534,7 @@ Item {
             const toIdx = root.list.findIndex(w => w.id === ws.id);
             if (root.cozyWs)
                 cozyArc.launch(root.previousIndex, toIdx);
-            else if (!Theme.mephisto || root.barInk)
+            else if (!Theme.mephisto)
                 anim.play(root.previousIndex, toIdx);
             else
                 mephistoArc.launch(root.previousIndex, toIdx);
@@ -559,7 +554,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         width: root.badgeWidth
         height: Theme.u * 11
-        color: root.barInk ? Theme.hellAccent : Theme.accent
+        color: Theme.accent
         PxText {
             id: badgeText
             anchors.centerIn: parent
@@ -567,7 +562,7 @@ Item {
             text: "✧ " + root.flashText
             horizontalAlignment: Text.AlignHCenter
             elide: Text.ElideRight
-            color: root.barInk ? Theme.hellPlate : Theme.mephisto ? "#f2e8de" : Theme.selectText
+            color: Theme.mephisto ? "#f2e8de" : Theme.selectText
             font.bold: true
         }
     }

@@ -36,7 +36,7 @@ PxButton {
     readonly property var loose: SystemTray.items.values.filter(t => !BarLayout.pinned(t))
     readonly property int rows: Math.ceil(loose.length / columns)
     readonly property real gridHeight: Math.max(0, rows * (cellSize + cellGap) - cellGap)
-    readonly property bool mephistoIcon: Theme.mephisto && !barInk && !vertical
+    readonly property bool mephistoIcon: Theme.mephisto && !vertical
     compact: true
     flat: !Theme.barKeyFrame
     quietChecked: true

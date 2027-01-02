@@ -169,7 +169,7 @@ Item {
             maximumLineCount: 1
             text: root.title
             kind: root.classic || root.fluent ? "body" : "title"
-            font.pixelSize: script ? Theme.scriptPx(Math.max(basePx, Theme.sizeTiny + 2)) : p5Body ? Theme.p5BodyPx(basePx) : basePx
+            font.pixelSize: p5Body ? Theme.p5BodyPx(basePx) : basePx
             font.capitalization: Font.MixedCase
             font.letterSpacing: 0
             color: root.p5 ? Theme.p5AccentInk : root.plated && root.angel && root.outlined ? "#fff0d2" : root.angel ? Theme.toneOf(root.settingsSkin, "text") : Theme.toneOf(root.settingsSkin, "textDim")

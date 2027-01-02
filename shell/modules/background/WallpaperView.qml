@@ -25,8 +25,7 @@ Item {
     // -1 = no transition; "random" picks again for every change
     property int styleIndex: Wallpapers.transitionIndex(Config.wallpaper.transition)
     readonly property bool verdict: styleIndex >= 0 && styleIndex === Wallpapers.transitionIndex("verdict")
-    // the verdict's word: which way the change went (into hell or out of it), else down
-    property bool wasHell: false
+    // the verdict's word
     property string verdictWord: ""
     // the layered scene on show (widgets/SceneWall), for the desktop widgets to stand in; else null
     readonly property Item sceneItem: sceneWall.covers ? sceneWall : null
@@ -179,8 +178,7 @@ Item {
         }
         anim.stop();
         const t = Config.wallpaper.verdictTitle;
-        verdictWord = t === "off" ? "" : t && t !== "auto" ? t : wasHell ? "ASCEND" : "DESCEND";
-        wasHell = false;
+        verdictWord = t === "off" ? "" : t && t !== "auto" ? t : "DESCEND";
         // (local patch 56) Heaven's Gate: the scene freezes the screen first and the picture
         // changes under it (gate.onCovered); over a full-screen window, or with no frame in
         // time, the shader's cinema instead
@@ -299,28 +297,6 @@ Item {
 
     Item {
         anchors.fill: parent
-        // in hell the circle lays its dark over the picture (HellLook.backdrop); heaven
-        // draws the wallpaper untouched
-        layer.enabled: false
-        layer.smooth: false
-        layer.effect: ShaderEffect {
-            readonly property var b: HellLook.backdrop || ({})
-            property real dim: b.dim !== undefined ? b.dim : 0.5
-            property real desat: b.desat !== undefined ? b.desat : 0.3
-            property real vignette: b.vignette !== undefined ? b.vignette : 0.6
-            property real cell: Theme.u * 2 * root.dpr
-            property size resolution: Qt.size(root.width * root.dpr, root.height * root.dpr)
-            property color tint: b.tint || Theme.hellBody
-            // the circle's ambient (fog, rain, the Styx…), still but for the rare event
-            readonly property var kinds: ["", "fog", "wind", "rain", "dust", "ripple", "embers", "sand", "pitch", "ice"]
-            property real kind: Math.max(0, kinds.indexOf(""))
-            property real event: HellLook.eventTarget === -2 ? HellLook.event : 0
-            property real phase: HellLook.eventTarget === -2 ? HellLook.phase : 0
-            property real seed: root.screenName.length
-            property color light: Theme.hellTextDim
-            property color accent: Theme.hellAccent
-            fragmentShader: Qt.resolvedUrl("../../shaders/hell_backdrop.frag.qsb")
-        }
 
         // at rest on a static wallpaper: render toImg directly without keeping a full-screen FBO or running the transition shader
         Image {

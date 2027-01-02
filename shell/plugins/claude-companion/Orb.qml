@@ -29,10 +29,9 @@ Item {
             pixel: Theme.u * 4
             scale: 0.96 + 0.04 * glow * (root.plugin ? root.plugin.get("swell", 1.0) : 1)
         }
-        // hell (manifest "realms"): her words in blackletter, the obsidian palette
         PxText {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: Pulse.wordFor(false)
+            text: Pulse.wordFor()
             kind: "title"
             font.family: Theme.fontTitle
             font.pixelSize: Theme.sizeTitle

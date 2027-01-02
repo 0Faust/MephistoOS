@@ -7,9 +7,6 @@ import "."
 import "Frames.js" as Frames
 
 // Animated cat: idle below walk threshold, walks, then runs faster with load.
-// While the demon rules it is a puppy Cerberus (Frames.cerberus*): three heads, ember
-// eyes, in the circle's colours — walking and running the same way; asleep he lies still
-// (no zzz blinking: in hell things move rarely).
 Item {
     id: root
 
@@ -44,7 +41,7 @@ Item {
         onTriggered: root.frame = (root.frame + 1) % 5
     }
     Timer {
-        // slow zzz / breathing blink while asleep (paused in reduced motion; the Cerberus sleeps without it)
+        // slow zzz / breathing blink while asleep (paused in reduced motion)
         interval: root.mephistoCat ? 950 : 700
         running: root.pace === "idle" && root.onScreen && !Motion.calm && !root.master && (!root.mephistoCat || Config.appearance.mephistoAnim)
         repeat: true
@@ -79,16 +76,6 @@ Item {
         fill: Theme.accent
         fill3: Theme.accent2
         light: "#ffffff"
-        y: root.pace !== "idle" && root.frame % 2 === 1 ? 0 : root.pixel
-    }
-    CerberusSprite {
-        id: cerberus
-        visible: false
-        pixel: root.pixel
-        frame: visible ? root.frame : 0
-        asleep: !visible || root.pace === "idle"
-        alert: visible && root.pace === "run"
-        blink: visible && root.frame === 1
         y: root.pace !== "idle" && root.frame % 2 === 1 ? 0 : root.pixel
     }
 }

@@ -8,7 +8,7 @@ import qs.config
 import qs.services
 import qs.widgets
 
-// Broadcast lock: pixelated wallpaper, a familiar mascot, stream chat and a blurred replay;
+// Broadcast lock: pixelated wallpaper, stream chat and a blurred replay;
 // the clock and login window stay sharp when scaled up.
 // (Config.lock.size, whole screen pixels only — the art stays sharp).
 Item {
@@ -544,11 +544,8 @@ Item {
         anchors.fill: parent
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton
-        onPositionChanged: if (stream.item) {
-            stream.item.mouseMoved();
-            if (stream.item.camAngel)
-                stream.item.camAngel.poke();
-        }
+        onPositionChanged: if (stream.item)
+            stream.item.mouseMoved()
         onClicked: {
             root.lockScope.hurry();
             field.focusField();

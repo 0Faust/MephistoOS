@@ -9,7 +9,7 @@ as its command module for the boxes. The values come from fastfetch's own JSON o
 the few it doesn't give (processor temperature, video card load, ping, the gear) come from
 sysfs, ping and scripts/gear.py.
 
-  fastfetch_panels.py --colors-b64 BASE64 [--hell-b64 BASE64] --line N
+  fastfetch_panels.py --colors-b64 BASE64 --line N
       prints one line (0..LINES-1); fastfetch gives each line its own command module, so
       every one stays beside the picture. The first call of a run computes all the lines
       and caches them for a moment (the others read the cache, so fastfetch runs fastfetch
@@ -292,18 +292,11 @@ def pad_centre(text, width):
     return " " * left + text + " " * (width - len(text) - left)
 
 
-def draw(colors, hell):
+def draw(colors):
     accent, heading = colors.get("accent", "#ff6fb0"), colors.get("accent2", "#c9b6ff")
     gold, dim = colors.get("accent3", "#ffe066"), colors.get("dim", "#9c8fa8")
     text = colors.get("text") or "#ffffff"
-    lang = colors.get("lang") or (hell or {}).get("lang") or "ru"
-    if hell:
-        pal = hell.get("palette") or {}
-        accent = hell.get("keys") or accent
-        heading = hell.get("title") or heading
-        text = hell.get("title") or text
-        dim = hell.get("dim") or dim
-        gold = pal.get("y") or gold
+    lang = colors.get("lang") or "ru"
 
     def tr(ru, en):
         return en if lang == "en" else ru
@@ -428,14 +421,7 @@ def draw(colors, hell):
         return [line_top(title_word)] + rows + [line_bottom()]
 
     # header
-    if hell:
-        what = ("%s %s" % (hell.get("circleWord", "Circle"), hell.get("roman", ""))).strip()
-        if hell.get("name"):
-            what += " · " + str(hell.get("name"))
-        head = ("⛧ " + what) if what else "⛧ MephistoOS"
-        mark, rest = "⛧", head[1:]
-    else:
-        mark, rest = "✦", " %s on %s" % (user, host)
+    mark, rest = "✦", " %s on %s" % (user, host)
     shown = mark + rest
     left = max(0, (W - 4 - len(shown)) // 2)
     right = max(0, W - 4 - len(shown) - left)
@@ -481,13 +467,13 @@ def draw(colors, hell):
 CACHE_TTL = 2.0     # seconds a computed screen is reused by the next lines of the same run
 
 
-def cache_path(colors, hell):
-    key = hashlib.sha1(json.dumps([colors, hell], sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:12]
+def cache_path(colors):
+    key = hashlib.sha1(json.dumps(colors, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:12]
     return Path(tempfile.gettempdir()) / ("mephistoos-panels-%d-%s.json" % (os.getuid(), key))
 
 
-def screen_lines(colors, hell):
-    path = cache_path(colors, hell)
+def screen_lines(colors):
+    path = cache_path(colors)
     lock_path = path.with_suffix(".lock")
     try:
         data = json.loads(path.read_text())
@@ -506,7 +492,7 @@ def screen_lines(colors, hell):
                 return data["lines"]
         except (OSError, ValueError, TypeError):
             pass
-        lines = draw(colors, hell)
+        lines = draw(colors)
         try:
             tmp = path.with_name(path.name + ".%d.tmp" % os.getpid())
             tmp.write_text(json.dumps({"t": time.time(), "lines": lines}, ensure_ascii=False))
@@ -526,18 +512,15 @@ def screen_lines(colors, hell):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--colors-b64", default="")
-    ap.add_argument("--hell-b64", default="")
     ap.add_argument("--colors", default="")
-    ap.add_argument("--hell", default="")
     ap.add_argument("--line", type=int, default=-1)
     a = ap.parse_args()
     try:
         colors = json.loads(dec(a.colors_b64) if a.colors_b64 else (a.colors or "{}"))
-        hell = json.loads(dec(a.hell_b64) if a.hell_b64 else (a.hell or "{}")) or None
     except ValueError:
-        colors, hell = {}, None
+        colors = {}
     try:
-        lines = screen_lines(colors, hell)
+        lines = screen_lines(colors)
     except Exception:
         lines = ["\u00a0"] * LINES
     if a.line >= 0:

@@ -25,7 +25,7 @@ Singleton {
 
     // ---- what is wanted ----
     readonly property var kept: {
-        const w = Wallpapers.heavenWall;
+        const w = Wallpapers.ownWall;
         return [LiveShow.wall, w.fallback].concat(Object.values(w.outputs || {}), Object.values(w.workspaces || {})).map(p => Config.expand(p || "")).filter(p => isLive(p));
     }
     // a live wallpaper is put up somewhere: the shell's wallpaper window stands on Bottom

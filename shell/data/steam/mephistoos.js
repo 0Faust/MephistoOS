@@ -5,7 +5,7 @@
 // MephistoOS's surfaces and text by their brightness, Steam's blues onto the accent, its greens
 // onto "ok", its reds onto "danger"; the rest stays. They become the --ao-* variables, which
 // colors.json fills in — fetched again every few seconds, so a new palette, the dark or light
-// mode, the demon's hell and each of its circles show up at once.
+// mode show up at once.
 const ROOT = document.documentElement;
 const COLORS = new URL("colors.json", import.meta.url);
 
@@ -111,7 +111,7 @@ function sweep() {
 }
 
 // the palette: the variables, fetched again now and then (colors.json is rewritten for every
-// palette, mode, realm and circle)
+// palette and mode)
 let last = "";
 async function palette() {
     try {
@@ -125,7 +125,6 @@ async function palette() {
         const vars = JSON.parse(text);
         for (const k in vars)
             ROOT.style.setProperty("--ao-" + k, vars[k]);
-        ROOT.dataset.angelos = vars.realm || "heaven";
     } catch (e) {}
 }
 

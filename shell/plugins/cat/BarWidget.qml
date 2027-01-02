@@ -5,7 +5,7 @@ import qs.widgets
 import qs.modules.bar
 import "."
 
-// The cat on the panel: the pixel cat (the Cerberus while the demon rules).
+// The cat on the panel: the pixel cat.
 // Sizes and colours: the Theme API (Skin).
 Item {
     id: root
@@ -14,9 +14,6 @@ Item {
     property string screenName
     property var barWindow
     readonly property bool showPercent: plugin ? plugin.get("showPercent", false) : false
-    // the hell bar draws the Cerberus as he is (his colours are made for the dark plates)
-    // instead of tinting him; the popup open is the state the bar shows
-    property bool hellBar: false
     property real contentLift: 0
     readonly property bool barOpen: pop.visible
 

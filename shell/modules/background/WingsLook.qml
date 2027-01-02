@@ -4,7 +4,6 @@ import QtQuick
 import qs.config
 import qs.services
 import qs.widgets
-import qs.modules.background.circles
 
 // Heaven's look of RadialMenu: wings. A halo hangs over the pointer and two wings unfold from
 // under it; every entry is a long feather, row by row — left, then right (1 is the top left,
@@ -49,14 +48,14 @@ Item {
     // and lights the one you're on like the ring's
     // the pale plate, its ink, the plate you're on (as much of the accent as still leaves the
     // ink at 4.5:1) and the names' ink, for a palette {dark, face, text, accent, surface} —
-    // the self-test reads every heaven palette through it
+    // the self-test reads every palette through it
     function coloursFor(t) {
         const plate = t.dark ? Theme.mix(t.text, t.surface, 0.12) : t.surface;
         const ink = readable(t.dark ? t.face : t.text, plate);
         let hot = Theme.mix(plate, t.accent, 0.05);
         for (const k of [0.42, 0.34, 0.26, 0.18, 0.1]) {
             const c = Theme.mix(plate, t.accent, k);
-            if (HellLook.contrast(ink, c) >= 4.5) {
+            if (Theme.contrast(ink, c) >= 4.5) {
                 hot = c;
                 break;
             }
@@ -95,7 +94,7 @@ Item {
         const lum = c => 0.299 * c.r + 0.587 * c.g + 0.114 * c.b;
         let c = Qt.color(fg);
         const down = lum(c) < lum(Qt.color(bg));
-        for (let i = 0; i < 10 && HellLook.contrast(c, bg) < 4.5; i++)
+        for (let i = 0; i < 10 && Theme.contrast(c, bg) < 4.5; i++)
             c = down ? Qt.darker(c, 1.12) : Qt.lighter(c, 1.12);
         return c;
     }
@@ -473,7 +472,7 @@ Item {
     // the icons near the tips and the names beside them, over the wings
     Repeater {
         model: look.menu.slots
-        CircleEntry {
+        MenuEntry {
             id: entry
             menu: look.menu
             readonly property int side: index % 2 ? 1 : -1
@@ -529,7 +528,7 @@ Item {
         }
     }
 
-    CircleFly {
+    MenuFly {
         menu: look.menu
         reach: look.reachX
         at: {

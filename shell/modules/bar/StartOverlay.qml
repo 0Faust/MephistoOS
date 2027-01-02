@@ -14,8 +14,7 @@ import qs.widgets
 // iPhone-like grid, PSP XMB — the whole screen; Spotlight — a search pill centred in the
 // upper third. All of them animate
 // through `reveal` (0 → 1) and share the body interface: closeRequested, current,
-// reset(), setQuery(text), key(event). While the demon rules: each of them in a hell
-// version (re-inked, the circle's rim on its edges), or hell's own (StartHell).
+// reset(), setQuery(text), key(event).
 Variants {
     model: Shell.screens
 
@@ -31,7 +30,7 @@ Variants {
         property bool shown: false
         property real reveal: 0
         // this look's deep settings (services/StartPrefs: Settings → Bar → Start → Fine-tune)
-        readonly property var prefs: StartPrefs.of(style === "hell" || style === "serp" ? "classic" : style === "mosaic" ? "win11" : style)
+        readonly property var prefs: StartPrefs.of(style === "serp" ? "classic" : style === "mosaic" ? "win11" : style)
 
         screen: modelData
         visible: shown
@@ -244,7 +243,7 @@ Variants {
                 // Fine-tune → Animation can make any of them fade, slide or zoom instead
                 readonly property string kind: win.prefs.animKind || "auto"
                 readonly property bool slides: kind === "slide" || (kind === "auto" && (win.style === "win11" || win.style === "mosaic" || Config.bar.taskbarAlign === "center"))
-                readonly property bool zooms: kind === "zoom" || (kind === "auto" && (win.style === "classic" || win.style === "hell") && !slides)
+                readonly property bool zooms: kind === "zoom" || (kind === "auto" && win.style === "classic" && !slides)
                 // Spotlight: a fifth down the screen, dropping in a little
                 y: win.full ? 0 : win.spot ? Math.round(win.height * 0.2) - (kind === "auto" || kind === "slide" ? (1 - win.reveal) * Theme.u * 10 : 0) : restY + (slides && !win.side ? (win.above ? 1 : -1) * (1 - win.reveal) * Theme.u * 24 : 0) - lane.y
                 opacity: win.full ? 1 : win.reveal
@@ -259,20 +258,8 @@ Variants {
                         "win11": win11Comp,
                         "spotlight": spotComp,
                         "serp": serpComp,
-                        "mosaic": mosaicComp,
-                        "hell": hellComp
+                        "mosaic": mosaicComp
                     })[win.style] || classicComp
-                // hell's version of whatever look this is
-                layer.enabled: false
-                layer.effect: ShaderEffect {
-                    fragmentShader: Qt.resolvedUrl("../../shaders/hell_ink.frag.qsb")
-                    property real keep: 0.3
-                    property color plate: Theme.hellPlate
-                    property color face: Theme.mix(Theme.hellRim, Theme.hellFace, 0.4)
-                    property color dim: Theme.hellTextDim
-                    property color text: Theme.hellText
-                    property color accent: Theme.hellAccent
-                }
                 onLoaded: {
                     item.closeRequested.connect(Shell.closeStart);
                     if (item.menuAsked)
@@ -333,12 +320,6 @@ Variants {
         Component {
             id: mosaicComp
             StartMosaic {}
-        }
-        Component {
-            id: hellComp
-            StartHell {
-                reveal: win.reveal
-            }
         }
 
         RightClickGuard {}

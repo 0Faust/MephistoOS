@@ -26,7 +26,6 @@
   "icon": "heart",
   "enabledByDefault": false,
   "themes": ["classic", "relic"],
-  "realms": ["heaven", "hell"],
   "menu": [{ "label": "Привет", "icon": "heart", "exec": "notify-send MephistoOS 'привет'" }],
   "barWidget": "BarWidget.qml",
   "desktopTitle": "my-plugin",
@@ -84,20 +83,12 @@
 - устаревшее значение `"pixel"` читается как `"classic"`;
 - `"mac"` (удалённый Golden Gate) и любые другие имена запрещены.
 
-Тема вкл./выкл. берётся из `Skin.settingsSkin` (`classic`/`relic`), а флаг адского режима —
-из `Theme.hell` (см. ниже).
+Тема вкл./выкл. берётся из `Skin.settingsSkin` (`classic`/`relic`).
 
-### `realms` — heaven и hell
+### `realms` (устарело)
 
-```json
-"realms": ["heaven", "hell"]
-```
-
-Виджет рабочего стола должен рисовать оба мира: обычный (`Theme.hell === false`) и адский
-(`Theme.hell === true`) с теми же данными и кнопками. Если `realms` не включает `"hell"`,
-хост сам перекрашивает виджет шейдером `hell_widget`; если включает — виджет обязан сам
-читать `Theme.hell`/`Theme.realm`. Plugin Studio проверяет это правило и гоняет черновик
-в `classic`, `relic` и `classic + hell` (offscreen в bubblewrap).
+Раньше виджет рисовал ещё и «адский» вид. Его больше нет: поле `realms` в старых плагинах
+принимается и ничего не меняет, в новых не нужно. `Theme.hell` всегда `false`, `Theme.realm` — `"heaven"`.
 
 ### `vault` (опционально)
 
@@ -140,7 +131,7 @@ Column {
     PxText { text: "Заголовок"; kind: "title"; color: Skin.text }
     SkinCard {
         width: Skin.px(180)
-        PxButton { text: Theme.hell ? "Ещё душу" : "+1"; accent: !Theme.hell; hell: Theme.hell }
+        PxButton { text: "+1"; accent: true }
     }
 }
 ```
@@ -152,11 +143,10 @@ Column {
 | `Skin.skinName` | `"classic"` или `"relic"` (учитывает `Skin.force` в проверке Studio) |
 | `Skin.settingsSkin` | то же, что читают общие контролы |
 | `Skin.force` | `""` \| `"classic"` \| `"relic"` — только для Plugin Studio HARNESS |
-| `Skin.name` | `"hell"` в аду, иначе `skinName` |
-| `Skin.hell` | `Theme.hell` (адский режим) |
+| `Skin.name` | то же, что `skinName` |
 | `Skin.pixel`, `Skin.mac`, `Skin.macWidgets`, `Skin.glass` | legacy-флаги: `pixel` всегда `true`, остальные `false` |
 | `Skin.dark` | тёмный ли интерфейс |
-| `Skin.accent`, `Skin.accentText`, `Skin.text`, `Skin.textDim`, `Skin.textFaint` | цвета текста и акцента (в аду — палитра `Theme.hell*`) |
+| `Skin.accent`, `Skin.accentText`, `Skin.text`, `Skin.textDim`, `Skin.textFaint` | цвета текста и акцента |
 | `Skin.surface`, `Skin.surfaceAlt`, `Skin.sunken`, `Skin.separator`, `Skin.hover` | поверхности: карточка, группа, углубление, разделитель, наведение |
 | `Skin.danger`, `Skin.ok`, `Skin.warn`, `Skin.shadow` | служебные цвета |
 | `Skin.mix(a, b, t)` | смешать цвета (`Theme.mix`) |
@@ -170,7 +160,7 @@ Column {
 | `Skin.ms(v)` | длительность с учётом «Настройки → Движение» |
 | `Skin.reduceTransparency` | включено ли уменьшение прозрачности |
 
-### `Theme` — токены и адский мир
+### `Theme` — токены
 
 - Повседневные цвета и шрифты: `Theme.face`, `Theme.faceAlt`, `Theme.sunken`, `Theme.edge`,
   `Theme.text`, `Theme.textDim`, `Theme.accent`, `Theme.accent2`, `Theme.accent3`,
@@ -178,14 +168,11 @@ Column {
   (размер арт-пикселя), `Theme.pad`, `Theme.fs`, `Theme.size*`.
 - Тематические переключатели: `Theme.settingsUi`/`Theme.skin` (`services/Skin.qml`),
   `Theme.settingsSkinFor(item)` — какая тема действует для конкретного элемента.
-- Ад (`Theme.hell === true`): `Theme.hellFace`, `Theme.hellFaceAlt`, `Theme.hellSunken`,
-  `Theme.hellEdge`, `Theme.hellBody`, `Theme.hellText`, `Theme.hellTextDim`, `Theme.hellAccent`,
-  `Theme.hellFlame`, `Theme.fontHell`, `Theme.hellPx(...)`, `Theme.hellCovers(text)` — готический
-  шрифт покрывает ли текст; `Theme.realm` (`"heaven"`/`"hell"`) выставляется хостом/Studio.
+- Готический шрифт: `Theme.fontHell`, `Theme.hellPx(...)`, `Theme.hellCovers(text)` — покрывает ли он текст.
 - Свет/тьма: `Theme.dark`, `Theme.night`, `Theme.appearanceMode`.
 
 Правило: **привязывайтесь** к этим свойствам, не копируйте значения в константы — тема,
-свет/тьма, ад, масштаб шрифта и прозрачность меняются во время работы.
+свет/тьма, масштаб шрифта и прозрачность меняются во время работы.
 
 ## Проверка и публикация
 

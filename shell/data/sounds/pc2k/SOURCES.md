@@ -15,7 +15,6 @@ before each and levels it.
 | key-switch.ogg | toggle | Single Keyboard Stroke | moogleoftheages | whole | https://freesound.org/people/moogleoftheages/sounds/564507/ |
 | floppy-in.ogg | unlock | Inserting 3.5 inch floppy-disk into floppy disk drive | micropolis | 0.20–1.35 s | https://freesound.org/people/micropolis/sounds/637057/ |
 | floppy-out.ogg | lock | Taking 3.5-inch floppy-disk from floppy disk drive | micropolis | 0.25–1.30 s | https://freesound.org/people/micropolis/sounds/637058/ |
-| cd-tray.ogg | chestOpen | CD-tray, open & close.wav | Ryding | 0.05–1.45 s | https://freesound.org/people/Ryding/sounds/109308/ |
 | camera-shutter.ogg | screenshot | Disposable_camera_shutter.aif | tmkappelt | 0.25–0.75 s | https://freesound.org/people/tmkappelt/sounds/85675/ |
 | camera-wind.ogg | screenshot | Disposable_camera_wind.aif | tmkappelt | 0.15–1.00 s | https://freesound.org/people/tmkappelt/sounds/85676/ |
 | hdd-up.ogg | startup | Old Hard Drive Spin Up and Spin Down | Exacom | 2.5–7.0 s | https://freesound.org/people/Exacom/sounds/554672/ |

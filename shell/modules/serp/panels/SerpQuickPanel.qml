@@ -394,7 +394,7 @@ Item {
                     }
                     SText {
                         visible: Notifs.history.length === 0
-                        text: "Тишина. Ангел доволен."
+                        text: I18n.t("Тишина. Ничего нового.", "All quiet. Nothing new.")
                         size: Serp.px(12)
                         dim: true
                     }

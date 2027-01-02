@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Telegram Desktop in MephistoOS's colours, heaven and hell (Settings → Window behavior →
+"""Telegram Desktop in MephistoOS's colours (Settings → Window behavior →
 Apps follow the theme; entry "telegram" of templates/templates.json).
 
-  telegram-theme.py build PALETTE.json   write the theme for the palette (and realm)
+  telegram-theme.py build PALETTE.json   write the theme for the palette
   telegram-theme.py apply                hand the theme to the running ones (see push), and put
                                          its path on the clipboard for "Choose from file" where
                                          that can't be done
@@ -23,13 +23,12 @@ window_theme.cpp) and applies it again whenever the file changes. So the theme i
 once — Telegram → Settings → Chat Settings → ⋮ → "Choose from file" → this file (`apply`
 puts its path on the clipboard: Ctrl+L, Ctrl+V in the file dialog) — and from then on MephistoOS rewrites
 ~/.local/share/mephistoos/telegram/MephistoOS.tdesktop-theme for every new palette, the dark
-or light mode, the demon's hell, and Telegram follows on the fly.
+or light mode, and Telegram follows on the fly.
 
 The colours: Telegram's own day or night palette (data/telegram/*.palette, every key
 resolved) recoloured — its greys onto MephistoOS's surfaces and text by brightness, its blues
 onto the accent, the rest (names, file icons, red and green) left alone. The chat
-background is a tile of faint pixel hearts on the desk colour; in hell, embers and
-pentagrams on obsidian.
+background is a tile of faint pixel hearts on the desk colour.
 
 Telegram draws its own text fields with these keys (historyComposeArea*, inputBorderFg,
 activeLineFg, filterInput*); a box around its message field was never one of them but
@@ -54,13 +53,6 @@ SHELL = Path(__file__).resolve().parent.parent
 BASE = Path(os.environ.get("MEPHISTO_DATA_DIR") or (HOME / ".local/share/mephistoos")) / "telegram"
 THEME = BASE / "MephistoOS.tdesktop-theme"
 STATE = BASE / "applied.json"
-
-# hell's colours, the same as scripts/browser-theme.py and Theme.hell*
-HELL = {
-    "body": "#160609", "face": "#2a0b10", "faceAlt": "#3d1016", "sunken": "#0c0305",
-    "edge": "#050102", "hi": "#6e1a21", "blood": "#b3142b", "ember": "#ff6a1a",
-    "flame": "#ffb02e", "gold": "#d9a441", "text": "#f3d9c0", "textDim": "#a8857a",
-}
 
 
 def rgb(h):
@@ -95,15 +87,6 @@ def load_palette(name):
 
 def scheme(pal):
     """The surfaces, the text and the accents the theme is made of."""
-    if pal.get("realm") == "hell":
-        h = {k: rgb(v) for k, v in HELL.items()}
-        return {
-            "dark": True,
-            "deep": h["edge"], "desk": h["sunken"], "face": h["body"], "faceAlt": h["face"],
-            "hover": h["faceAlt"], "line": h["hi"], "textDim": h["textDim"], "text": h["text"],
-            "accent": h["blood"], "accentText": h["ember"], "onAccent": h["text"],
-            "bg": h["sunken"], "pattern": h["blood"],
-        }
     dark = pal.get("mode") == "dark"
     p = {k: rgb(v) for k, v in pal.items() if isinstance(v, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", v)}
     accent = p.get("accent", rgb("#ff8fb8"))
@@ -184,7 +167,6 @@ def recolour(base, s):
 def tile(s):
     """The chat background: a 48 px tile, faint pixel hearts (or embers and a pentagram)."""
     from PIL import Image, ImageDraw
-    hell = s["pattern"] == rgb(HELL["blood"])
     size = 48
     bg = s["bg"]
     img = Image.new("RGB", (size, size), hexa(bg))
@@ -199,18 +181,11 @@ def tile(s):
                 if ch == "#":
                     d.rectangle([x0 + x * px, y0 + y * px, x0 + x * px + px - 1, y0 + y * px + px - 1], fill=hexa(col))
 
-    if hell:
-        star = ["..#..", "#####", ".#.#.", "#...#"]           # a tiny pentagram-ish star
-        blit(star, 6, 8, ink)
-        for (x, y) in ((34, 30), (38, 6), (14, 38), (26, 20)):
-            d.rectangle([x, y, x + 1, y + 1], fill=hexa(mix(bg, rgb(HELL["ember"]), 0.22)))
-        blit(star, 30, 36, ink2)
-    else:
-        heart = [".#.#.", "#####", "#####", ".###.", "..#.."]
-        blit(heart, 6, 6, ink)
-        blit(heart, 30, 30, ink2)
-        for (x, y) in ((36, 10), (12, 36)):
-            d.rectangle([x, y, x + 1, y + 1], fill=hexa(ink2))
+    heart = [".#.#.", "#####", "#####", ".###.", "..#.."]
+    blit(heart, 6, 6, ink)
+    blit(heart, 30, 30, ink2)
+    for (x, y) in ((36, 10), (12, 36)):
+        d.rectangle([x, y, x + 1, y + 1], fill=hexa(ink2))
     buf = io.BytesIO()
     img.save(buf, "PNG")
     return buf.getvalue()
@@ -221,7 +196,7 @@ def build(pal):
     base = load_palette("night" if s["dark"] else "day")
     colours = recolour(base, s)
     head = "// MephistoOS — %s (rewritten by MephistoOS on every theme change; Telegram follows the file)\n" % (
-        "hell, while the demon rules" if pal.get("realm") == "hell" else "heaven, the MephistoOS palette")
+        "the MephistoOS palette")
     text = head + "".join("%s: %s;\n" % kv for kv in colours.items())
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
@@ -407,7 +382,7 @@ def main():
         pal = json.loads(Path(a[1]).read_text())
         changed = build(pal)
         pushed = push()
-        print(json.dumps({"ok": True, "changed": changed, "realm": pal.get("realm", "heaven"), "pushed": pushed}))
+        print(json.dumps({"ok": True, "changed": changed, "pushed": pushed}))
     elif a == ["apply"]:
         sys.exit(apply())
     elif a and a[0] == "push":

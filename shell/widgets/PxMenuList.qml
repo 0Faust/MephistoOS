@@ -197,8 +197,8 @@ Item {
 
     PxBox {
         id: frame
-        readonly property bool plated: Theme.plates !== "" && !list.t.hellBox
-        readonly property bool isSerpMenu: Theme.smooth && !list.t.hellBox
+        readonly property bool plated: Theme.plates !== ""
+        readonly property bool isSerpMenu: Theme.smooth
         readonly property int scrollPadX: plated ? Theme.plateScale * 3 : isSerpMenu ? 4 : 0
         readonly property int scrollPadY: plated ? Theme.plateScale * 7 : isSerpMenu ? Theme.u * 2 : 0
         readonly property real natural: Math.max(list.minWidth, titleNeed, quickRow.visible ? quickRow.implicitWidth + Theme.u * (plated ? 10 : 4) : 0, ...rowCol.children.map(list.need), ...headCol.children.map(list.need), ...footCol.children.map(list.need))
@@ -209,7 +209,6 @@ Item {
         // everything but the rows: what a limited height leaves them
         readonly property real chrome: (plainText.visible ? plainText.height : 0) + (quickHolder.visible ? quickHolder.height + quickLine.height : 0) + headCol.height + footCol.height + inset * 2 + scrollPadY * 2
         largeRelicFrame: list.minWidth >= Theme.u * 60
-        hell: list.t.hellBox
         color: plated || isSerpMenu ? Qt.rgba(0, 0, 0, 0) : list.t.face
         outline: plated || isSerpMenu ? false : list.t.outline
         flat: plated || isSerpMenu ? true : list.t.flat

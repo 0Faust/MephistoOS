@@ -30,7 +30,6 @@ CatPage {
     }
     // the main screen: where the desk lives (Shell.primaryScreen)
     readonly property int widgetsElsewhere: DesktopWidgets.widgets.filter(w => w.screen !== Shell.primaryName).length
-    readonly property string angelOwn: Config.y2k.helperScreen && Config.y2k.helperScreen !== "focus" && Config.y2k.helperScreen !== Shell.primaryName ? Config.y2k.helperScreen : ""
     CatGroup {
         name: "arrangement"
         title: I18n.t("Расположение", "Arrangement")
@@ -405,7 +404,7 @@ CatPage {
         icon: "star"
         CatCustom {
             label: I18n.t("Главный экран", "Main screen")
-            hint: I18n.t("здесь виджеты, ангел, заставка, пароль на замке. «Авто» — самый широкий экран", "The widgets, the angel, the idle screen and the lock's password live here. Auto: the widest screen")
+            hint: I18n.t("здесь виджеты, заставка, пароль на замке. «Авто» — самый широкий экран", "The widgets, the idle screen and the lock's password live here. Auto: the widest screen")
             CatBox {
                 Flow {
                     width: parent.width
@@ -451,14 +450,7 @@ CatPage {
             text: confirming ? I18n.t("Точно? Ещё раз", "Sure? Again") : I18n.t("Перенести сюда", "Move here")
             onConfirmed: DesktopWidgets.moveAllTo(Shell.primaryName)
         }
-        // her screen and the sidebar's are set on their own pages: links there
-        CatLink {
-            present: page.angelOwn !== ""
-            label: I18n.t("У ангела свой экран: ", "The angel has her own screen: ") + page.angelOwn
-            hint: I18n.t("«На каком экране»; пусто — главный, и её трещины и лучи тоже уйдут туда", "“Screen”; empty is the main one, and her cracks and rays move there too")
-            page: "helper"
-            group: "demon-corner"
-        }
+        // the sidebar's screen is set on its own page: a link there
         CatLink {
             present: !!Config.sidebar.screen && Config.sidebar.screen !== Shell.primaryName
             label: I18n.t("У сайдбара свой экран: ", "The sidebar has its own screen: ") + Config.sidebar.screen
@@ -469,12 +461,6 @@ CatPage {
             textKind: "tiny"
             dim: !Outputs.primaryLog.startsWith("niri: ")
             text: Outputs.primaryLog || (Outputs.niriFocused.length ? I18n.t("Umbriel при входе фокусирует: ", "Umbriel focuses at login: ") + Outputs.niriFocused.join(", ") : I18n.t("Umbriel при входе фокусирует первый экран (focus-at-startup не задан)", "Umbriel focuses the first screen at login (no focus-at-startup)"))
-        }
-        CatNote {
-            textKind: "tiny"
-            dim: true
-            present: StreamMode.active && Config.stream.hideAngel && StreamMode.onStream(Shell.primaryName)
-            text: I18n.t("Сейчас идёт эфир: ангел и её эффекты ушли с этого экрана (Стрим → Стрим-режим)", "You're live: the angel and her effects have left this screen (Streaming → Stream mode)")
         }
     }
     // a turned / re-moded screen comes back by itself unless kept

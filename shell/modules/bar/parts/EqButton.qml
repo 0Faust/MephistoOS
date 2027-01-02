@@ -12,7 +12,6 @@ import "EqMotion.js" as EqMotion
 Item {
     id: root
     property bool above: true
-    property bool barInk: false
     property bool vertical: false
     property var barWindow: null
     readonly property var levels: Eq.levels
@@ -74,9 +73,9 @@ Item {
         { "id": "air", "label": I18n.t("ВОЗДУХ", "AIR") },
         { "id": "soft", "label": I18n.t("МЯГКО", "SOFT") }
     ]
-    readonly property bool mephistoIcon: Theme.mephisto && !root.barInk
+    readonly property bool mephistoIcon: Theme.mephisto
     // Mosaic: an icon like the others', the curve is in the panel
-    readonly property bool plainIcon: Theme.mosaic && !root.barInk
+    readonly property bool plainIcon: Theme.mosaic
     property real contentLift: 0
     implicitWidth: mephistoIcon ? Math.round(30 * Theme.artScaleV5(Screen.devicePixelRatio)) : (vertical || plainIcon ? Theme.u * 17 : Theme.u * 45)
     implicitHeight: mephistoIcon ? Math.max(Theme.u * 15, Math.round(28 * Theme.artScaleV5(Screen.devicePixelRatio))) : Theme.u * 15
@@ -112,7 +111,7 @@ Item {
         anchors.fill: parent
         anchors.topMargin: Theme.u
         anchors.bottomMargin: Theme.u
-        visible: Theme.relic && !root.barInk && !pop.visible
+        visible: Theme.relic && !pop.visible
         color: Theme.relicDark ? Qt.alpha("#0b0507", 0.72) : Qt.alpha(Theme.sunken, 0.88)
         border.width: Theme.u
         border.color: root.active ? Qt.alpha(Theme.relicGold, 0.7) : Qt.alpha(Theme.relicBronze, 0.5)
@@ -139,11 +138,10 @@ Item {
     }
     PxBox {
         anchors.fill: parent
-        visible: !root.mephistoIcon && !root.plainIcon && (!Theme.relic || root.barInk || pop.visible)
+        visible: !root.mephistoIcon && !root.plainIcon && (!Theme.relic || pop.visible)
         sunken: pop.visible
         prominent: Theme.relic && pop.visible
-        hell: root.barInk
-        color: root.barInk ? Theme.hellFace : Theme.relic ? (Theme.relicDark ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.4) : Theme.mix(Theme.face, Theme.relicCrimson, 0.18)) : Theme.face
+        color: Theme.relic ? (Theme.relicDark ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.4) : Theme.mix(Theme.face, Theme.relicCrimson, 0.18)) : Theme.face
     }
     PxText {
         id: mark
@@ -154,7 +152,7 @@ Item {
         text: "EQ"
         kind: "tiny"
         font.bold: Theme.relic && root.active
-        color: root.barInk ? Theme.hellText : Theme.relic ? (root.active ? Theme.relicGold : Theme.relicInkDim) : root.active ? Theme.accent : Theme.textDim
+        color: Theme.relic ? (root.active ? Theme.relicGold : Theme.relicInkDim) : root.active ? Theme.accent : Theme.textDim
     }
     Canvas {
         id: thumbnail
@@ -171,7 +169,7 @@ Item {
             ctx.lineWidth = 1;
             ctx.strokeStyle = Theme.textDim;
             ctx.beginPath(); ctx.moveTo(0, height / 2); ctx.lineTo(width, height / 2); ctx.stroke();
-            ctx.fillStyle = root.barInk ? Theme.hellEmber : Theme.accent2;
+            ctx.fillStyle = Theme.accent2;
             ctx.globalAlpha = root.active ? 0.78 : 0.26;
             for (let i = 0; i < 10; i++) {
                 let amount = EqMotion.displayLevel(root.spectrumLevels[i] || 0);
@@ -180,7 +178,7 @@ Item {
                     ctx.fillRect(i * unit + 1, height - amount * height, Math.max(1, unit - 2), amount * height);
                 }
             }
-            ctx.strokeStyle = root.barInk ? Theme.hellEmber : Theme.accent;
+            ctx.strokeStyle = Theme.accent;
             ctx.globalAlpha = root.active ? 1 : 0.5;
             ctx.lineWidth = Math.max(1, Theme.u);
             ctx.beginPath();

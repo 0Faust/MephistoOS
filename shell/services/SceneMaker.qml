@@ -82,7 +82,7 @@ Singleton {
     }
     Process {
         id: originReader
-        command: ["python3", "-c", "import glob,json,os,sys\nout={}\nfor f in glob.glob(sys.argv[1]+'/*/*/scene.json')+glob.glob(sys.argv[1]+'/*/scene.json'):\n  try:\n    g=json.load(open(f)).get('generated')\n  except Exception:\n    continue\n  if g and g.get('from'):\n    g['from']=os.path.normpath(g['from'])\n    out[os.path.normpath(os.path.dirname(f))+'/reference/neutral.png']=g\nprint(json.dumps(out))", Wallpapers.heavenDir]
+        command: ["python3", "-c", "import glob,json,os,sys\nout={}\nfor f in glob.glob(sys.argv[1]+'/*/*/scene.json')+glob.glob(sys.argv[1]+'/*/scene.json'):\n  try:\n    g=json.load(open(f)).get('generated')\n  except Exception:\n    continue\n  if g and g.get('from'):\n    g['from']=os.path.normpath(g['from'])\n    out[os.path.normpath(os.path.dirname(f))+'/reference/neutral.png']=g\nprint(json.dumps(out))", Wallpapers.wallDir]
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
@@ -120,7 +120,7 @@ Singleton {
             "replacing": replacing || photo,
             "done": done || null,
             "mode": mode,
-            "out": Wallpapers.heavenDir.replace(/\/+$/, "") + "/" + I18n.t("Сцены", "Scenes") + "/" + name + "-" + mode,
+            "out": Wallpapers.wallDir.replace(/\/+$/, "") + "/" + I18n.t("Сцены", "Scenes") + "/" + name + "-" + mode,
             // "": the scene only takes the picture's place where it is up (the picker's card menu)
             "screen": screenName || "",
             "w": sc ? sc.width : 1920,

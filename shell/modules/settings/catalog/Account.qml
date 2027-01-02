@@ -239,38 +239,8 @@ CatPage {
                         icon: "sparkle"
                         onClicked: Shell.setupOpen = true
                     }
-                    // debug mode (the game's debug panel or developer mode): with the first run's
-                    // minute before it — the installer, the waking up, the sound
-                    PxButton {
-                        visible: GameDebug.allowed || Config.developer.enabled
-                        compact: true
-                        text: I18n.t("С интро", "With the intro")
-                        icon: "play"
-                        onClicked: {
-                            Shell.setupIntroOnce = true;
-                            Shell.setupOpen = true;
-                        }
-                    }
-                    // …or alone, as everyone sees it once after an update brings a new one
-                    PxButton {
-                        visible: GameDebug.allowed || Config.developer.enabled
-                        compact: true
-                        text: I18n.t("Интро как после обновления", "The intro as after an update")
-                        icon: "play"
-                        onClicked: Shell.introRequested()
-                    }
                 }
             }
-        }
-        // the first run's intro: no longer before the wizard (SetupIntro), here when wanted
-        CatButton {
-            present: Config.game.enabled !== false && !Shell.setupOpen
-            label: I18n.t("Вступление", "The intro")
-            hint: I18n.t("ролик MephistoOS, около пяти минут: звук, тряска, вспышки", "MephistoOS's opening, about five minutes: sound, shaking, flashes")
-            compact: true
-            text: I18n.t("Посмотреть", "Watch")
-            icon: "play"
-            onClicked: Shell.introRequested()
         }
         CatButton {
             label: I18n.t("Подсказки по интерфейсу", "Interface tips")

@@ -86,14 +86,12 @@ Item {
 
     TextInput {
         id: input
-        // handwritten in the grimoire (Theme.scriptWindows), like PxText
-        readonly property bool script: Theme.scriptWindows.length > 0 && Theme.scriptWindows.includes(Window.window)
         clip: true
         color: Theme.toneOf(root.settingsSkin, "text")
         selectionColor: Theme.select
         selectedTextColor: Theme.selectText
-        font.family: script ? Theme.fontScript : root.kind === "title" ? Theme.fontTitle : Theme.fontBody
-        font.pixelSize: script ? Theme.scriptPx(root.kind === "title" ? Theme.sizeTitle : Theme.sizeBody) : root.kind === "title" ? Theme.sizeTitle : Theme.sizeBody
+        font.family: root.kind === "title" ? Theme.fontTitle : Theme.fontBody
+        font.pixelSize: root.kind === "title" ? Theme.sizeTitle : Theme.sizeBody
         font.hintingPreference: Font.PreferFullHinting
         Accessible.name: A11y.name(A11y.rowLabel(root), null, root.placeholder)
         anchors {

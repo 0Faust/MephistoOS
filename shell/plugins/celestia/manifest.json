@@ -13,10 +13,6 @@
     "classic",
     "relic"
   ],
-  "realms": [
-    "heaven",
-    "hell"
-  ],
   "main": "Main.qml",
   "barWidget": "BarWidget.qml",
   "desktopTitle": "celestia",

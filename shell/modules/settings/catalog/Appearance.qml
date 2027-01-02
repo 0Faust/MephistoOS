@@ -472,10 +472,8 @@ CatPage {
         icon: "sparkle"
         CatChoice {
             id: motionRow
-            // D4: the way into a circle at this level — the jolt, the slow dark, or a cut
-            preview: "CircleFx"
             label: I18n.t("Анимации", "Animations")
-            hint: Motion.level === "off" ? I18n.t("всё стоит: анимации оболочки, Umbriel и Ада выключены, рай ⇄ ад меняются сразу; ангел и демоница только тихо дышат. Режим оптимизации", "Everything stands still: the shell's, Umbriel's and hell's animations are off, heaven ⇄ hell switch at once; the angel and the demon only breathe quietly. The optimisation mode") : Motion.level === "calm" ? I18n.t("без вспышек, тряски экрана и резких звуков: лучи ангела и тряска не появляются, переходы между кругами медленнее и тише, буквы реплик не дрожат", "No flashes, screen shaking or sudden loud sounds: no angel rays or shaking, hell's transitions are slower and quieter, the letters of her lines don't tremble") : I18n.t("всё как задумано; отдельные анимации — в своих разделах", "Everything as designed; single animations live in their own sections")
+            hint: Motion.level === "off" ? I18n.t("всё стоит: анимации оболочки и Umbriel выключены. Режим оптимизации", "Everything stands still: the shell's and Umbriel's animations are off. The optimisation mode") : Motion.level === "calm" ? I18n.t("без вспышек, тряски экрана и резких звуков", "No flashes, screen shaking or sudden loud sounds") : I18n.t("всё как задумано; отдельные анимации — в своих разделах", "Everything as designed; single animations live in their own sections")
             model: [
                 {
                     "label": I18n.t("Полное", "Full"),

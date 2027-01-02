@@ -20,9 +20,7 @@ Item {
 
     property var wizard: null
     property string screenName: ""          // the screen it is on (SetupWizard): a quiet streamed one has no effects
-    // held back while the first run's intro plays over it (SetupWizard: SetupIntro): no keys, no effects
-    property bool held: false
-    readonly property bool fxLive: !Motion.still && StreamMode.effectsOn(screenName) && !held
+    readonly property bool fxLive: !Motion.still && StreamMode.effectsOn(screenName)
     readonly property var step: wizard ? wizard.cur : null
     readonly property int index: wizard ? wizard.step : 0
     readonly property int count: wizard ? wizard.steps.length : 1
@@ -581,13 +579,11 @@ Item {
     }
     Shortcut {
         sequences: ["Return", "Enter"]
-        enabled: !root.held
         onActivated: if (root.wizard)
             root.wizard.next()
     }
     Shortcut {
         sequence: "Alt+Left"
-        enabled: !root.held
         onActivated: if (root.wizard)
             root.wizard.back()
     }

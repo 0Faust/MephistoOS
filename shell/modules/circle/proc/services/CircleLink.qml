@@ -19,7 +19,6 @@ Singleton {
     property bool streamActive: false
     property bool calm: false
     property bool still: false
-    property bool hell: false
     property bool privacy: false
     property bool liveCrop: false
     property var cropWindow: -1

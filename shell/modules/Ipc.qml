@@ -68,10 +68,6 @@ IpcHandler {
     function setup(): void {
         Shell.setupOpen = true;
     }
-    // the first run's intro alone, as everyone sees it once after an update brings a new one
-    function intro(): void {
-        Shell.introRequested();
-    }
     // open the wizard on a given step (0 = welcome)
     function setupStep(step: int): void {
         Shell.setupOpen = true;
@@ -202,78 +198,6 @@ IpcHandler {
             "fullscreen": Awake.fullscreenWindow ? Awake.fullscreenWindow.app_id || "" : ""
         });
     }
-    // the angel on stream (services/StreamAngel): on | off | toggle | drop (her menu's
-    // "stop being a streamer": off, and her menu offers it back) | test (show her now,
-    // without a stream; again hides her) | view (Mod+Alt+A: on the bar ⇄ hidden) |
-    // screen | obs (on your screen too, or only in her window for OBS) | status
-    function streamer(mode: string): string {
-        if (["on", "off", "toggle", "drop", "test", "view", "screen", "obs"].includes(mode))
-            StreamAngel.set(mode);
-        else if (mode !== "status" && mode !== "")
-            return "on | off | toggle | drop | test | view | screen | obs | status";
-        return JSON.stringify({
-            "enabled": false,
-            "shown": false,
-            "preview": false,
-            "obs": StreamAngel.obsUp ? (StreamAngel.obsLive ? "live" : "up") : "down",
-            "mic": StreamAngel.using,
-            "level": StreamAngel.level,
-            "talking": StreamAngel.talking,
-            "view": StreamAngel.view,
-            "cast": StreamAngel.castOpen ? (Niri.castWindowId >= 0 ? "window " + Niri.castWindowId : "opening") : "closed",
-            "error": StreamAngel.error
-        });
-    }
-    // the game (services/Story): `angelos game off` — out of the game at once (also
-    // Mod+Ctrl+Shift+Escape), on, calm on|off (no flashes, shaking or sudden loud sounds),
-    // status, reset (the save starts over); developer mode (Settings → System) or the dev
-    // stand: circle <1–9|id>, scene <id>, sin <name> [+1|-1|N], outcome stars|pact|limbo, try
-    function game(line: string): string {
-        const a = String(line || "").trim().split(/\s+/);
-        switch (a[0]) {
-        case "off":
-            return Story.setEnabled(false);
-        case "on":
-            return Story.setEnabled(true);
-        case "calm":
-            // older: the calm mode is Motion "calm" now (Settings → Appearance → Motion)
-            Motion.set(a[1] === "off" ? "full" : "calm");
-            return "calm " + (Motion.calm ? "on" : "off") + " (motion " + Motion.level + ")";
-        case "reset":
-            return Story.reset();
-        case "":
-        case "status":
-            return Story.status();
-        }
-        if (!Shell.dev && !Config.developer.enabled)
-            return "off | on | calm on|off | status | reset" + " (circle, scene, sin, outcome, try: developer mode — Settings → System → For developers)";
-        switch (a[0]) {
-        case "circle":
-            return Story.jump(a[1] || "");
-        case "sin":
-            {
-                const set = {};
-                // "N" sets it, "+N" / "-N" moves it (a plain number stays a number in the save)
-                set[a[1] || "limbo"] = /^\d+(\.\d+)?$/.test(a[2] || "") ? Number(a[2]) : a[2] || "+1";
-                Story.applySet(set);
-                return JSON.stringify(Story.vars);
-            }
-        case "outcome":
-            return "not in hell";
-        case "try":
-            return Story.attempt(true);
-        case "ambient":
-            return "not in hell";
-            HellAmbient.now();
-            return "ok";
-        }
-        return "off | on | calm on|off | status | reset | circle <1–9|id> | scene <id> | sin <name> [+1] | outcome stars|pact|limbo | try | ambient";
-    }
-    // the game's debug panel: the author's only (services/GameDebug → owner/debug/GameDebugCore,
-    // which knows the commands); anyone else gets "owner only"
-    function debug(line: string): string {
-        return GameDebug.command(line);
-    }
     // the live wallpaper's scene editor, a window of the shell: the author's only
     // (services/SceneEditor → modules/sceneeditor). `angelos scene edit [picture] | close | status`
     function scene(line: string): string {
@@ -282,71 +206,6 @@ IpcHandler {
     // the wallpaper editor (services/WallStudio): `angelos studio edit [picture] | close | status`
     function studio(line: string): string {
         return WallStudio.command(line);
-    }
-    function helper(line: string): string {
-        const cmd = String(line).trim().split(/\s+/)[0];
-        const arg = String(line).trim().slice(cmd.length).trim();
-        const debug = Shell.dev || Owner.enabled;
-        if (cmd === "angel")
-            return Angel.ownerAngel() ? "ok" : !Owner.enabled ? "owner only" : "she is an angel already";
-        if (cmd === "summon")
-            return Angel.summon();
-        // heaven ↔ hell at once, once the angel has come back three times (or for the owner)
-        if (cmd === "portal")
-            return Angel.portal() ? "ok" : "closed: " + Angel.returns + "/" + Angel.returnsNeeded + " returns";
-        if (cmd === "tip")
-            Angel.tip();
-        else if (cmd === "joke")
-            Angel.joke();
-        else if (cmd === "hint")
-            Angel.hint();
-        else if (cmd === "ask")
-            Angel.answer(arg);
-        else if (cmd === "plea")
-            Angel.plea();
-        // the demon of a circle: a word, a gift her sin loves, staying (Story → closeness)
-        else if (cmd === "talk" || cmd === "gift" || cmd === "stay")
-            Angel.demonDo(cmd);
-        else if (cmd === "menu")
-            Angel.openMenu(arg || "main");
-        else if (debug && cmd === "prank")
-            return Angel.prank() ? "ok" : "not now";
-        else if (debug && cmd === "ascend")
-            Angel.getOut("stars");
-        // the angel goes to hell only by being thrown down (AngelHelper); dev: pretend
-        else if (debug && cmd === "hell")
-            Angel.toHell();
-        else if (debug && cmd === "throw")
-            Angel.released(true, -40, 30);
-        // dev: a real drag on her by dx, dy pixels over ms (TestEvent): "drag 0 90 300"
-        else if (Shell.dev && cmd === "drag") {
-            const a = arg.split(/\s+/).map(Number);
-            Angel.devDrag(a[0] || 0, a[1] || 0, a[2] || 300);
-        }
-        // dev: the pointer swung to and fro over her head N times, no button (TestEvent): "pet 8"
-        else if (Shell.dev && cmd === "pet")
-            Angel.devPet(Number(arg) || 6);
-        else if (debug && cmd === "fx")
-            Angel.effect();
-        else if (debug && cmd === "hellwall")
-            return Angel.newHell() ? "ok" : "not now (angel, off, or your own picture)";
-        // the widgets burn over to the other side and back: "realm [hell|heaven]"
-        else if (debug && cmd === "realm")
-            return "burning to " + DesktopWidgets.burnPreview(arg);
-        else if (cmd !== "status")
-            return "summon | portal | tip | joke | hint | ask <text> | plea | talk | gift | stay | menu [main|ask] | status" + (Owner.enabled ? " | angel" : "");
-        return JSON.stringify({
-            "character": Story.player.character,
-            "shown": false,
-            "screen": "",
-            "transition": "",
-            "realm": "heaven" + (DesktopWidgets.burning ? " → " + DesktopWidgets.burnTo : ""),
-            "cursor": Cursors.active,
-            "circle": Story.circle,
-            "returns": Angel.returns + "/" + Angel.returnsNeeded + "",
-            "pranks": (Story.player.pranks || []).map(p => p.id + (p.undone ? " (undone)" : "")),
-            "text": ""
-        });
     }
     // dev only: run a shell command the way the shell starts apps (Shell.sh)
     function devExec(cmd: string): string {

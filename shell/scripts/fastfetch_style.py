@@ -8,7 +8,7 @@
       config.before-angelos.jsonc. A config of the user's own is left alone.
   fastfetch_style.py restore
       puts config.before-angelos.jsonc back (the style "own")
-  fastfetch_style.py preview --style STYLE [same options] [--hell JSON]
+  fastfetch_style.py preview --style STYLE [same options]
       runs fastfetch in that style (in a temporary folder) and prints what the terminal
       would show as JSON: {"cols", "lines": [[[text, fg, bg, bold], …], …]}
   fastfetch_style.py styles
@@ -17,8 +17,6 @@
 The styles (pictures are half blocks: one character is two square pixels). Each shows the
 gear with its price (scripts/gear.py): that's what people giggle at, never leave it out.
   compact  the emblem of Settings → Bar → Logo at twice the size, short lines, the gear priced
-  angel    the winged heart with the halo and the pill, every reading and the gear's total
-  helper   the Y2K corner's angel herself: says hi, the readings, her word on the total
   receipt  an MephistoOS store receipt: the paper (with the emblem) is the logo, the readings are
            printed onto it (each paper line leaves the cursor at its margin), ИТОГО at the end
   stream   the emblem on a LIVE webcam, the readings as the chat, the gear as superchats
@@ -26,11 +24,7 @@ gear with its price (scripts/gear.py): that's what people giggle at, never leave
   panels   the big emblem and the readings in framed boxes: System, Hardware (the gear priced), Live
   mini     no picture: eight lines
 
-In hell (scripts/terminal-hell.py, --hell): the same style in the circle — its sigil instead
-of the emblem, its number and name, its line, its words for the readings ("cpu · жар"),
-its colours. Each of the nine circles has a sigil of its own; the angel gives way to the
-demon, the receipt turns into a contract for the soul. The words follow "lang" (ru | en)
-in --colors (or in --hell).
+The words follow "lang" (ru | en) in --colors.
 """
 import argparse
 import base64
@@ -57,70 +51,25 @@ FISH_HOOK = r"""# MephistoOS: fastfetch's picture moves for a moment when it gre
 # scripts/fastfetch_style.py; without angelos-anim.json fastfetch is plain.
 status is-interactive; or return
 function fastfetch --wraps fastfetch --description 'fastfetch (MephistoOS: its picture moves for a moment)'
-    set -l conf
     set -l spec (set -q XDG_CONFIG_HOME; and echo $XDG_CONFIG_HOME; or echo $HOME/.config)/fastfetch/angelos-anim.json
-    set -l term (set -q XDG_DATA_HOME; and echo $XDG_DATA_HOME; or echo $HOME/.local/share)/angelos/terminal
-    # in hell: the circle's fastfetch (scripts/terminal-hell.py)
-    if test -f $term/realm; and test (string trim < $term/realm) = hell; and test -f $term/fastfetch.jsonc
-        set conf --config $term/fastfetch.jsonc
-        set spec $term/fastfetch-anim.json
-    end
     if test (count $argv) -eq 0; and test -f $spec; and test -f {anim}; and isatty stdin; and isatty stdout
-        command fastfetch $conf --pipe false | python3 {anim} $spec
+        command fastfetch --pipe false | python3 {anim} $spec
     else
-        command fastfetch $conf $argv
+        command fastfetch $argv
     end
 end
 """
 MARK = "// MephistoOS fastfetch style:"
 # the config the dotfiles shipped before the styles: ours to replace
 SHIPPED = "NEEDY GIRL OVERDOSE: KAngel's winged heart"
-STYLES = ("classic", "mephisto", "relic", "serp", "compact", "angel", "helper", "receipt", "passport", "scroll", "bios", "stream", "window", "panels", "mini")
+STYLES = ("classic", "mephisto", "relic", "serp", "compact", "receipt", "passport", "scroll", "bios", "stream", "window", "panels", "mini")
 PANELS_HEIGHT = 30      # the lines the panels style's boxes take (scripts/fastfetch_panels.py)
 # the styles printed on a sheet the logo draws (paper_picture): fastfetch writes onto it
 PAPERS = ("receipt", "scroll", "bios")
 GEAR = "python3 " + str(HERE / "gear.py")
 
-# ---- the circles' sigils: 19 × 12, in the emblem alphabet ('#' ink, 'o' the circle's
-# accent, 'x' blood, 'y' flame, 'w' bone, 'f' ash) ----
-SIGILS = {
-    # Limbo: a ghost under a faint halo
-    "limbo": ["......fffffff......", ".....f.......f.....", "......fffffff......", "...................",
-              "......#######......", ".....#wwwwwww#.....", "....#ww#www#ww#....", "....#ww#www#ww#....",
-              "....#wwwwwwwww#....", "....#wwwwwwwww#....", "....#w#ww#ww#w#....", "....#.#..#..#.#...."],
-    # Lust: a heart caught in the black wind
-    "lust": ["...ffffffffff......", "..f..........f.....", ".f...##...##..f....", "f...#oo#.#oo#..f...",
-             "f..#ooooooooo#..f..", "f..#owooooooo#..f..", ".f..#ooooooo#..f...", "..f..#ooooo#..f....",
-             "...f..#ooo#..f.....", "....ff.#o#.ff......", "......ff#ff........", ".......fffff......."],
-    # Gluttony: a skull drooling
-    "gluttony": ["....###########....", "...#wwwwwwwwwww#...", "..#wwwwwwwwwwwww#..", "..#ww###www###ww#..",
-                 "..#ww#o#www#o#ww#..", "..#ww###w#w###ww#..", "..#wwwwww#wwwwww#..", "...#wwwwwwwwwww#...",
-                 "....#w#w#w#w#w#....", "....###########....", ".....#o#...#o#.....", "......o.....o......"],
-    # Greed: a heavy gold coin
-    "greed": ["...................", "......#######......", "....##yyyyyyy##....", "...#yyyyy#yyyyy#...",
-              "..#yyyy#####yyyy#..", "..#yyy#y#yyyyyyy#..", "..#yyyy####yyyyy#..", "..#yyyyyyy#y#yyy#..",
-              "..#yyyy#####yyyy#..", "...#yyyyy#yyyyy#...", "....##yyyyyyy##....", "......#######......"],
-    # Wrath: a hand rising out of the Styx
-    "wrath": ["......#.#.#.#......", "......#w#w#w#......", "......#w#w#w#.#....", "......#wwwwwww#....",
-              "......#wwwwwww#....", ".......#wwwww#.....", ".......#wwwww#.....", ".oo...oo#www#.oo...",
-              "oo..oooo..oooo..ooo", "..oo....oo....oo...", "xxxxxxxxxxxxxxxxxxx", ".x.x.x.x.x.x.x.x.x."],
-    # Heresy: a tomb on fire
-    "heresy": [".........y.........", "........yoy........", ".......yoooy..y....", "......yoyoyo.yoy...",
-               "...#############...", "...#fffffffffff#...", "...#fffff#fffff#...", "...#ffff###ffff#...",
-               "...#fffff#fffff#...", "...#fffff#fffff#...", "...#############...", "..#ooooooooooooo#.."],
-    # Violence: a dagger, and the blood off it
-    "violence": [".........#.........", "........#w#........", "........#w#........", "........#w#........",
-                 "........#w#........", "........#x#........", "....#yyyyyyyyy#....", "........#f#........",
-                 "........#f#....x...", "........#y#...xxx..", ".........#.....x...", "..................."],
-    # Fraud: a mask, laughing on one side and weeping on the other
-    "fraud": ["...#############...", "..#wwwwww#ffffff#..", "..#w##www#fff##f#..", "..#w#o#ww#ff#o#f#..",
-              "..#wwwwww#ffffff#..", "..#wwwwww#ffxfff#..", "...#wwwww#fffxf#...", "...#w#ww#w#f##f#...",
-              "....#w##w#f#ff#....", ".....#wwww#ff#.....", "......#######......", "..................."],
-    # Treachery: the ice of Cocytus
-    "treachery": [".........o.........", "......o..w..o......", ".......o.w.o.......", "..o.....www.....o..",
-                  "...oo..wwwww..oo...", ".wwwwwwwwowwwwwwww.", "...oo..wwwww..oo...", "..o.....www.....o..",
-                  ".......o.w.o.......", "......o..w..o......", ".........o.........", "..................."],
-}
+# the picture when no emblem is given: the winged heart's plain heart
+HEART = [".##.##.", "#######", "#######", ".#####.", "..###..", "...#..."]
 
 
 def rgb(hex_colour):
@@ -214,23 +163,9 @@ def halo_of(rows, key):
     return None
 
 
-def motion(kind, rows, colors, hell, emblem=""):
-    """the effects of a picture: emblem | heart (the winged heart) | sigil | girl"""
-    if hell:
-        pal = hell.get("palette") or {}
-        fx = {"embers": 3, "ember": [pal.get("y", "#ffb347"), pal.get("x", "#a01818")],
-              "flicker": ["y", "o"] if kind == "sigil" else ["r", "o"]}
-        if kind == "sigil" and hell.get("circle") in ("greed", "treachery"):
-            fx["glint"] = True              # the gold coin and the ice shine
-        if kind == "girl":
-            fx = {"embers": 3, "ember": fx["ember"]}
-        return fx
+def motion(kind, rows, colors, emblem=""):
+    """the effects of a picture: emblem"""
     spark = [colors.get("accent2", "#c9b6ff"), "#ffffff"]
-    if kind == "girl":
-        return {"sparkles": 2, "spark": spark, "pulse": ["l"]}
-    if kind == "heart":
-        return {"glint": True, "sparkles": 2, "spark": spark, "flap": [[0, 10, 5, 15], [29, 39, 5, 15]],
-                "halo": [12, 27, 0, 2], "twinkle": ["b"], "pulse": ["e"]}
     fx = {"glint": True, "sparkles": 2, "spark": spark}
     halo = halo_of(rows, "y")
     if halo:
@@ -252,7 +187,7 @@ def tr(lang, ru, en):
     return en if lang == "en" else ru
 
 
-def gear(fmt, nth=None, total=False, width=0, lang="ru", voice=None, zero=False, fill=None):
+def gear(fmt, nth=None, total=False, width=0, lang="ru", zero=False, fill=None):
     """the command line of a gear.py reading (the prices are the point: never left out)"""
     cmd = ["python3", str(HERE / "gear.py"), "--fmt", fmt, "--lang", lang]
     if nth is not None:
@@ -265,22 +200,7 @@ def gear(fmt, nth=None, total=False, width=0, lang="ru", voice=None, zero=False,
         cmd += ["--width", str(width)]
     if fill:
         cmd += ["--fill-char", fill]
-    if voice:
-        cmd += ["--voice", voice]
     return " ".join(shlex.quote(c) for c in cmd)
-
-
-def sprite(who, frame="up", ink=None):
-    """the Y2K corner's mini girl (modules/y2k/AngelSpriteMini.js or DemonSpriteMini.js, 20×21)
-    in the colours AngelHelper gives her: (rows, palette); `ink` her outline (light on a dark
-    terminal, dark on the passport's photo)"""
-    src = (ROOT / "modules" / "y2k" / ("DemonSpriteMini.js" if who == "demon" else "AngelSpriteMini.js")).read_text()
-    rows = re.findall(r'"([^"]*)"', re.search(r"const %s = \[(.*?)\];" % frame, src, re.DOTALL).group(1))
-    if who == "demon":
-        pal = {"#": ink or "#1a0a14", "x": "#3a1a46", "f": "#f7d9e3", "o": "#ff3b6b", "r": "#d8203a", "w": "#7a1e46", "y": "#ffe07a"}
-    else:
-        pal = {"#": ink or "#e8dcf0", "y": "#ffe07a", "f": "#ffd9c7", "o": "#ff6fb0", "w": "#ffffff", "x": "#3a1a46", "r": "#d8203a"}
-    return rows, pal
 
 
 def centred(text, width, seen=None):
@@ -289,29 +209,27 @@ def centred(text, width, seen=None):
     return " " * left + text + " " * max(0, width - seen - left)
 
 
-# the receipt: a strip of paper (parchment in hell) the readings are printed on
+# the receipt: a strip of paper the readings are printed on
 PAPER = 38                       # columns, a margin of one on each side
 SLOTS = 6                        # gear lines it has room for (the interface, what is plugged into it)
 
 
-def paper_colours(hell, style="receipt"):
+def paper_colours(style="receipt"):
     """(paper, ink, accent or None for the theme's) of a sheet"""
     if style == "bios":
-        return "#000000", "#aaaaaa", hell.get("keys", "#ff5555") if hell else "#ffffff"
+        return "#000000", "#aaaaaa", "#ffffff"
     if style == "scroll":
-        return ("#3a1612", "#e8c9a0", hell.get("keys", "#c0392b")) if hell else ("#f1e2b8", "#4a3520", "#8a5a1a")
-    if hell:
-        return "#e8d5ae", "#4a0e0e", hell.get("keys", "#a01818")
+        return ("#f1e2b8", "#4a3520", "#8a5a1a")
     return "#fbf6ee", "#3b2a35", None
 
 
-def paper_picture(style, emblem_rows, emblem_pal, colors, hell, lang, text_rows, emblem=""):
+def paper_picture(style, emblem_rows, emblem_pal, colors, lang, text_rows, emblem=""):
     """the logo of a sheet (PAPERS): its top edge, a picture and a heading, then blank paper the
     readings are printed on (each of those lines ends with the cursor back at its left margin,
     so fastfetch writes onto the paper), its bottom edge. The receipt: torn, the shop's emblem;
     the scroll: rolled ends, the emblem; the BIOS: a black
     screen, no picture. (text, width, height, the first paper line for the text, what moves)"""
-    paper, ink, accent = paper_colours(hell, style)
+    paper, ink, accent = paper_colours(style)
     accent = accent or colors.get("accent", "#ff6fb0")
     bg = "\x1b[48;2;%d;%d;%dm" % rgb(paper)
     blank = bg + " " * PAPER + "\x1b[0m"
@@ -319,12 +237,11 @@ def paper_picture(style, emblem_rows, emblem_pal, colors, hell, lang, text_rows,
              "scroll": (fg(accent) + "▄" * PAPER, fg(accent) + "▀" * PAPER)}.get(style)
     lines = [edges[0] + "\x1b[0m", blank] if edges else [blank]
     moving = []
-    sigil = SIGILS.get(hell.get("circle", "")) if hell else None
     if style != "bios":
-        rows = sigil or emblem_rows
+        rows = emblem_rows
         art, w = half_blocks(rows, emblem_pal, paper)
         left = (PAPER - w) // 2
-        moving.append(layer(rows, emblem_pal, len(lines), left, 1, paper, motion("sigil" if sigil else "emblem", rows, colors, hell, emblem)))
+        moving.append(layer(rows, emblem_pal, len(lines), left, 1, paper, motion("emblem", rows, colors, emblem)))
         for a in art:
             lines.append(bg + " " * left + a + bg + " " * (PAPER - w - left) + "\x1b[0m")
     heads = {
@@ -332,7 +249,7 @@ def paper_picture(style, emblem_rows, emblem_pal, colors, hell, lang, text_rows,
         "scroll": ("✦ " + tr(lang, "СВИТОК ГЕРОЯ", "THE HERO'S SCROLL") + " ✦", "⛧ " + tr(lang, "СВИТОК ГРЕШНИКА", "THE SINNER'S SCROLL") + " ⛧"),
         "bios": ("MephistoOS BIOS v2004", "⛧ MephistoOS BIOS v2004 ⛧"),
     }
-    head = heads[style][1 if hell else 0]
+    head = heads[style][0]
     if style != "bios":
         lines.append(blank)
     lines.append(bg + fg(accent, True) + bg + (" " + head + " " * PAPER)[:PAPER] if style == "bios" else bg + fg(accent, True) + bg + centred(head, PAPER))
@@ -387,7 +304,7 @@ def png_half_blocks(png_path):
     return lines, w, len(lines)
 
 
-def picture(style, emblem_rows, emblem_pal, colors, hell, emblem=""):
+def picture(style, emblem_rows, emblem_pal, colors, emblem=""):
     """the logo file's text, width and height for this style, and what moves in it ({"layers",
     "texts"}, positions in the logo) — None: no picture"""
     if style == "mini" or style in PAPERS:
@@ -402,7 +319,7 @@ def picture(style, emblem_rows, emblem_pal, colors, hell, emblem=""):
             cap = fg(brass, True) + centred("✦  MephistoOS · Classic  ☾", w) + "\x1b[0m"
             out = art + [cap]
             return "\n".join(out) + "\n", w, len(out), {"layers": [], "texts": []}
-        pal = (hell or {}).get("palette") or emblem_pal
+        pal = emblem_pal
         art, w = half_blocks(scaled(emblem_rows, 2), pal)
         return logo_text(art, w, [])[:3] + ({"layers": [], "texts": []},)
     if style == "mephisto":
@@ -415,8 +332,7 @@ def picture(style, emblem_rows, emblem_pal, colors, hell, emblem=""):
             out = art + [cap]
             return "\n".join(out) + "\n", w, len(out), {"layers": [], "texts": []}
     if style == "relic":
-        sigil = HERE.parent / "assets" / "relic" / "start-btn-active.png"
-        rendered = png_half_blocks(sigil)
+        rendered = png_half_blocks()
         if rendered:
             art, w, h = rendered
             gold = "#d9b45a"
@@ -424,7 +340,7 @@ def picture(style, emblem_rows, emblem_pal, colors, hell, emblem=""):
             out = art + [cap]
             return "\n".join(out) + "\n", w, len(out), {"layers": [], "texts": []}
     if style == "serp":
-        pal = (hell or {}).get("palette") or emblem_pal
+        pal = emblem_pal
         art, w = half_blocks(scaled(emblem_rows, 2), pal)
         ice = "#88d4f5"
         cap = fg(ice, True) + centred("○  MephistoOS · Glass  ○", w) + "\x1b[0m"
@@ -432,73 +348,45 @@ def picture(style, emblem_rows, emblem_pal, colors, hell, emblem=""):
         return "\n".join(out) + "\n", w, len(out), {"layers": [], "texts": []}
     if style == "panels":
         # the emblem at twice the size; config() centres it on the boxes' height
-        pal = (hell or {}).get("palette") or emblem_pal
+        pal = emblem_pal
         art, w = half_blocks(scaled(emblem_rows, 2), pal)
         return logo_text(art, w, [])[:3] + ({"layers": [], "texts": []},)
-    lang = colors.get("lang") or (hell or {}).get("lang") or "ru"
-    if style == "helper":
-        who = "demon" if hell else "angel"
-        rows, pal = sprite(who)
-        art, w = half_blocks(rows, pal)
-        frames = {f: sprite(who, f)[0] for f in ("down", "blink", "talk")}
-        return logo_text(art, w, [])[:3] + ({"layers": [layer(rows, pal, 0, 0, fx=motion("girl", rows, colors, hell), frames=frames)], "texts": []},)
+    lang = colors.get("lang") or "ru"
     if style == "passport":
-        # the photo: the girl on a pale square with a column of it on each side, the stamp under
-        who = "demon" if hell else "angel"
-        photo = "#3a2230" if hell else "#dfe8dc"
-        rows, pal = sprite(who, ink="#1a0a14" if not hell else None)
+        # the photo: the emblem on a pale square with a column of it on each side, the stamp under
+        photo = "#dfe8dc"
+        rows, pal = emblem_rows, emblem_pal
         art, w = half_blocks(rows, pal, photo)
         pb = "\x1b[48;2;%d;%d;%dm" % rgb(photo)
         out = [pb + " " * (w + 2) + "\x1b[0m"] + [pb + " " + a + pb + " \x1b[0m" for a in art] + [pb + " " * (w + 2) + "\x1b[0m"]
-        word = ("⛧ " + tr(lang, "ГРЕШНИК", "SINNER") + " ⛧") if hell else tr(lang, "ПАСПОРТ", "PASSPORT")
-        stamp = fg((hell or {}).get("keys", "#c0304a"), True) + centred(word, w + 2) + "\x1b[0m"
+        word = tr(lang, "ПАСПОРТ", "PASSPORT")
+        stamp = fg("#c0304a", True) + centred(word, w + 2) + "\x1b[0m"
         out += ["", stamp]
-        frames = {f: sprite(who, f, ink="#1a0a14" if not hell else None)[0] for f in ("down", "blink", "talk")}
-        return "\n".join(out) + "\n", w + 2, len(out), {"layers": [layer(rows, pal, 1, 1, 1, photo, motion("girl", rows, colors, hell), frames)], "texts": []}
+        return "\n".join(out) + "\n", w + 2, len(out), {"layers": [layer(rows, pal, 1, 1, 1, photo, motion("emblem", rows, colors, emblem))], "texts": []}
     if style == "stream":
-        sigil = SIGILS.get(hell.get("circle", "")) if hell else None
-        rows = sigil or emblem_rows
-        pal = (hell or {}).get("palette") or emblem_pal
+        rows = emblem_rows
+        pal = emblem_pal
         art, w = half_blocks(scaled(rows, 2), pal)
-        edge = fg((hell or {}).get("keys", accent))
+        edge = fg(accent)
         badge = "\x1b[1;38;2;255;255;255m\x1b[48;2;230;33;23m"
-        live = badge + (" ⛧ LIVE " if hell else " ● LIVE ") + "\x1b[0m"
+        live = badge + (" ● LIVE ") + "\x1b[0m"
         inner = w + 4
-        who = (hell.get("circleWord", "Circle") + " " + hell.get("roman", "")).strip() if hell and hell.get("roman") else tr(lang, "MephistoOS-тян", "MephistoOS-chan")
+        who = tr(lang, "MephistoOS-тян", "MephistoOS-chan")
         tail = " " + who + " "
         out = [edge + "╭─" + "\x1b[0m" + live + edge + "─" * (inner - 9) + "╮\x1b[0m"]
         out += [edge + "│\x1b[0m" + " " * inner + edge + "│\x1b[0m"]
         out += [edge + "│\x1b[0m  " + a + "  " + edge + "│\x1b[0m" for a in art]
         out += [edge + "│\x1b[0m" + " " * inner + edge + "│\x1b[0m"]
-        out += [edge + "╰" + "─" * (inner - len(tail) - 2) + "\x1b[0m" + fg((hell or {}).get("title", title), True) + tail + "\x1b[0m" + edge + "──╯\x1b[0m"]
-        moving = {"layers": [layer(rows, pal, 2, 3, 2, fx=motion("sigil" if sigil else "emblem", rows, colors, hell, emblem))],
+        out += [edge + "╰" + "─" * (inner - len(tail) - 2) + "\x1b[0m" + fg(title, True) + tail + "\x1b[0m" + edge + "──╯\x1b[0m"]
+        moving = {"layers": [layer(rows, pal, 2, 3, 2, fx=motion("emblem", rows, colors, emblem))],
                   # the dot of LIVE blinks
                   "texts": [{"line": 0, "col": 2, "every": 0.5, "on": live, "off": badge + "   LIVE " + "\x1b[0m"}]}
         return "\n".join(out) + "\n", inner + 2, len(out), moving
-    if hell:
-        sigil = SIGILS.get(hell.get("circle", ""), None)
-        rows = sigil or emblem_rows
-        pal = hell.get("palette") or emblem_pal
-        k = 2 if style in ("angel", "compact", "window") else 1
-        art, w = half_blocks(scaled(rows, k), pal)
-        head = "⛧ %s %s ⛧" % (hell.get("circleWord", "Circle").upper(), hell.get("roman", "")) if hell.get("roman") else "⛧ MephistoOS ⛧"
-        name = str(hell.get("name", "")).upper()
-        caps = [(fg(hell.get("keys", accent), True) + head + "\x1b[0m", len(head))]
-        if hell.get("roman") and name:
-            caps.append((fg(hell.get("title", title)) + name + "\x1b[0m", len(name)))
-        text, W, H, x = logo_text(art, w, caps)
-        return text, W, H, {"layers": [layer(rows, pal, 0, x, k, fx=motion("sigil" if sigil else "emblem", rows, colors, hell, emblem))], "texts": []}
-    if style == "angel":
-        data = json.loads((ROOT / "data" / "fastfetch" / "angel.json").read_text())
-        art, w = half_blocks(data["rows"], data["palette"])
-        word = "✧ MephistoOS ✧"
-        text, W, H, x = logo_text(art, w, [(fg(accent, True) + word + "\x1b[0m", len(word))])
-        return text, W, H, {"layers": [layer(data["rows"], data["palette"], 0, x, fx=motion("heart", data["rows"], colors, hell))], "texts": []}
     # compact, window: the Start emblem at twice the size (one pixel was too small to see)
     art, w = half_blocks(scaled(emblem_rows, 2), emblem_pal)
     word = "MephistoOS"
     text, W, H, x = logo_text(art, w, [(fg(accent, True) + word + "\x1b[0m", len(word))])
-    return text, W, H, {"layers": [layer(emblem_rows, emblem_pal, 0, x, 2, fx=motion("emblem", emblem_rows, colors, hell, emblem))], "texts": []}
+    return text, W, H, {"layers": [layer(emblem_rows, emblem_pal, 0, x, 2, fx=motion("emblem", emblem_rows, colors, emblem))], "texts": []}
 
 
 # short on purpose: fastfetch's own "1 day, 1 hour, 43 mins" and the per-manager package
@@ -558,31 +446,12 @@ CPU, CPU_NAME = short_cpu()
 GPU = "{name:%d}" % NAME_MAX
 
 
-def modules(style, colors, hell):
+def modules(style, colors):
     accent, title = colors.get("accent", "#ff6fb0"), colors.get("accent2", "#c9b6ff")
     gold, dim = colors.get("accent3", "#ffe066"), colors.get("dim", "#9c8fa8")
-    labels = (hell or {}).get("labels") or {}
-    lang = colors.get("lang") or (hell or {}).get("lang") or "ru"
-    voice = "demon" if hell else "angel"
+    lang = colors.get("lang") or "ru"
 
-    def key(word, kind=None):
-        # in hell: "cpu · жар"
-        lab = labels.get(kind or word)
-        return "%s · %s" % (word, lab) if lab else word
-
-    if hell:
-        accent, title, dim = hell.get("keys", accent), hell.get("title", title), hell.get("dim", dim)
-        gold = (hell.get("palette") or {}).get("y", gold)
-        pal = hell.get("palette") or {}
-        row = hearts([pal.get(k) or accent for k in ("o", "x", "y", "r", "w")], "⛧")
-    else:
-        row = hearts([accent, title, gold, colors.get("pink", accent), colors.get("lilac", title)])
-    circle = []
-    if hell:
-        what = "%s %s · %s" % (hell.get("circleWord", "Circle"), hell.get("roman", ""), hell.get("name", "")) if hell.get("roman") else hell.get("name", "")
-        circle.append({"type": "custom", "format": "{#%s}⛧ %s{#}" % (sgr(accent, True), what)})
-        if hell.get("where"):
-            circle.append({"type": "custom", "format": "{#%s}%s{#}" % (sgr(dim), hell["where"])})
+    row = hearts([accent, title, gold, colors.get("pink", accent), colors.get("lilac", title)])
 
     def gear_rows(keyw, side=""):
         """a line per device, "клава   NuPhy Air60 HE  $120", looking like the keyed rows"""
@@ -595,21 +464,18 @@ def modules(style, colors, hell):
         def b64(value):
             return base64.b64encode(json.dumps(value, ensure_ascii=False).encode()).decode()
         args = [sys.executable, str(HERE / "fastfetch_panels.py"), "--colors-b64", b64(dict(colors, lang=lang))]
-        if hell:
-            slim = {k: hell.get(k) for k in ("keys", "title", "dim", "palette", "circleWord", "roman", "name", "lang") if hell.get(k) is not None}
-            args += ["--hell-b64", b64(slim)]
         # fastfetch keeps a multi-line command result beside the picture only on its first
         # line, so each of the screen's lines is a one-line command of its own
         return [{"type": "command", "key": " ", "text": shlex.join(args + ["--line", str(i)])} for i in range(PANELS_HEIGHT)]
 
     if style == "mini":
-        head = "{#%s}%s MephistoOS{#} {#%s}·{#} {user-name}@{host-name}" % (sgr(accent, True), "⛧" if hell else "♡", sgr(dim))
-        return [{"type": "title", "format": head}] + circle + [
+        head = "{#%s}%s MephistoOS{#} {#%s}·{#} {user-name}@{host-name}" % (sgr(accent, True), "♡", sgr(dim))
+        return [{"type": "title", "format": head}] + [
             {"type": "os", "key": "os", "format": "{pretty-name}"},
             {"type": "uptime", "key": "up", "format": UPTIME},
-            {"type": "cpu", "key": key("cpu"), "format": CPU},
-            {"type": "gpu", "key": key("gpu"), "format": GPU},
-            {"type": "memory", "key": key("ram"), "format": "{used} / {total}"},
+            {"type": "cpu", "key": "cpu", "format": CPU},
+            {"type": "gpu", "key": "gpu", "format": GPU},
+            {"type": "memory", "key": "ram", "format": "{used} / {total}"},
             {"type": "packages", "key": "pkgs", "format": PKGS},
             {"type": "command", "key": "gear", "text": gear("{#%s}{total}{#} · {count} %s" % (sgr(gold, True), tr(lang, "шт.", "pcs")), total=True, lang=lang)},
             {"type": "custom", "format": row},
@@ -617,8 +483,8 @@ def modules(style, colors, hell):
 
     if style == "window":
         bar = "─" * 15
-        name = str(colors.get("windowTitle") or (hell or {}).get("windowTitle") or "MephistoOS.exe")
-        top = "{#%s}╭─{#} {#%s}%s %s{#} {#%s}%s ─ □ ✕{#}" % (sgr(accent), sgr(title, True), "⛧" if hell else "♡", name, sgr(accent), bar)
+        name = str(colors.get("windowTitle") or "MephistoOS.exe")
+        top = "{#%s}╭─{#} {#%s}%s %s{#} {#%s}%s ─ □ ✕{#}" % (sgr(accent), sgr(title, True), "♡", name, sgr(accent), bar)
         side = "│ "
         mods = [{"type": "custom", "format": top},
                 {"type": "title", "format": "{#%s}│{#} {#%s}{user-name}{#}@{host-name}" % (sgr(accent), sgr(title, True))}]
@@ -628,8 +494,8 @@ def modules(style, colors, hell):
             mods.append(c)
         rows = [("os", "os", {"format": "{pretty-name}"}), ("kernel", "kernel", {"format": "{release}"}),
                 ("uptime", "uptime", {"format": UPTIME}), ("packages", "pkgs", {"format": PKGS}),
-                ("cpu", key("cpu"), {"format": CPU}), ("gpu", key("gpu"), {"format": GPU}),
-                ("memory", key("ram"), {"format": "{used} / {total}"}),
+                ("cpu", "cpu", {"format": CPU}), ("gpu", "gpu", {"format": GPU}),
+                ("memory", "ram", {"format": "{used} / {total}"}),
                 ("disk", "disk", {"folders": "/", "format": "{size-used} / {size-total}"})]
         for kind, k, extra in rows:
             mods.append({"type": kind, "key": side + k, **extra})
@@ -638,88 +504,36 @@ def modules(style, colors, hell):
         mods.append({"type": "custom", "format": "{#%s}╰%s{#}  %s" % (sgr(accent), "─" * 20, row)})
         return mods
 
-    if style == "angel":
-        mods = ["title", "separator"] + circle + [
-            {"type": "os", "key": "os", "format": "{pretty-name}"},
-            {"type": "kernel", "key": "kernel", "format": "{release}"},
-            {"type": "uptime", "key": "uptime", "format": UPTIME},
-            {"type": "packages", "key": "packages", "format": PKGS},
-            {"type": "wm", "key": "wm"},
-            "break",
-            {"type": "cpu", "key": key("cpu"), "format": CPU},
-            {"type": "gpu", "key": key("gpu"), "format": GPU},
-            {"type": "memory", "key": key("ram"), "format": "{used} / {total}"},
-            {"type": "disk", "key": "disk", "folders": "/", "format": "{size-used} / {size-total}"},
-            "break",
-            # the gear worth showing off (scripts/gear.py); nothing printed = no line
-            {"type": "command", "key": "keyboard", "text": GEAR + " --kind keyboard"},
-            {"type": "command", "key": "mouse", "text": GEAR + " --kind mouse"},
-            {"type": "command", "key": "mic", "text": GEAR + " --kind mic"},
-            {"type": "command", "key": tr(lang, "итого", "total"),
-             "text": gear("{#%s}~{total}{#} %s" % (sgr(gold, True), tr(lang, "на столе", "on the desk")), total=True, lang=lang)},
-            "break",
-            {"type": "custom", "format": row},
-        ]
-        return mods
-
-    if style == "helper":
-        # she talks: hello, the readings, the gear with its prices and her word on the total
-        hello = tr(lang, "привет, ", "hi, ") if not hell else tr(lang, "ну здравствуй, ", "well hello, ")
-        rest = tr(lang, "вот что у нас тут:", "here's what we've got:") if not hell else tr(lang, "посмотрим, что у тебя:", "let's see what you've got:")
-        mods = ["break",
-                {"type": "title", "format": "{#%s}◀ %s{user-name}! %s{#}" % (sgr(accent, True), hello, "⛧" if hell else "♡")},
-                # on a line of its own: with a long name or the demon's hello the line ran past 80 columns (#63)
-                {"type": "custom", "format": "{#%s}  %s{#}" % (sgr(dim), rest)},
-                {"type": "custom", "format": "{#%s}%s{#}" % (sgr(dim), "┄" * 34)}] + circle + [
-            {"type": "os", "key": "os", "format": "{pretty-name}"},
-            {"type": "kernel", "key": "kernel", "format": "{release}"},
-            {"type": "uptime", "key": "uptime", "format": UPTIME},
-            {"type": "packages", "key": "pkgs", "format": PKGS},
-            {"type": "wm", "key": "wm"},
-            {"type": "cpu", "key": key("cpu"), "format": CPU},
-            {"type": "gpu", "key": key("gpu"), "format": GPU},
-            {"type": "memory", "key": key("ram"), "format": "{used} / {total}"},
-            {"type": "custom", "format": "{#%s}%s{#}" % (sgr(dim), "┄" * 34)}]
-        keyw = max(len(m["key"]) for m in mods if isinstance(m, dict) and m.get("key")) + 2
-        mods += gear_rows(keyw)
-        mods.append({"type": "command", "key": " ",
-                     "text": gear("{#%s}%s {total}{#}  {#%s}— {say}" % (sgr(gold, True), tr(lang, "итого", "total"), sgr(title)),
-                                  total=True, zero=True, lang=lang, voice=voice)})
-        mods += ["break", {"type": "custom", "format": row}]
-        return mods
-
     if style == "stream":
         # the readings as the chat, the gear as superchats
         nick = [("cpu", "cpu_enjoyer", "#4fc3f7", {"format": CPU}),
-                ("gpu", "rtx_tyan" if not hell else "gpu_burner", "#ba68c8", {"format": GPU}),
+                ("gpu", "rtx_tyan", "#ba68c8", {"format": GPU}),
                 ("memory", "ram_eater", "#81c784", {"format": "{used} / {total}"}),
                 ("os", "linux_enjoyer", "#ffb74d", {"format": "{pretty-name}"}),
                 ("uptime", "no_sleep_andy", "#f06292", {"format": UPTIME}),
                 ("packages", "pkg_hoarder", "#4db6ac", {"format": PKGS}),
                 ("wm", "tiling_fan", "#9575cd", {"format": "{pretty-name}"})]
         head = "{#%s}{user-name}{#} {#%s}%s{#}" % (sgr(title, True), sgr(dim), tr(lang, "стримит с {host-name}", "streaming from {host-name}"))
-        mods = [{"type": "title", "format": head}] + circle + [
+        mods = [{"type": "title", "format": head}] + [
             {"type": "custom", "format": "{#%s}── %s %s{#}" % (sgr(dim), tr(lang, "чат", "chat"), "─" * 24)}]
         for kind, k, colour, extra in nick:
             mods.append({"type": kind, "key": k, "keyColor": sgr(colour, True), **extra})
         mods.append({"type": "custom", "format": "{#%s}── %s %s{#}" % (sgr(dim), tr(lang, "суперчаты", "superchats"), "─" * 18)})
         mods += [{"type": "command", "key": " ", "text": gear("{tier} {price} {#} {name}", nth=i, lang=lang)} for i in range(SLOTS)]
         mods.append({"type": "command", "key": " ",
-                     "text": gear("{#%s}%s %s: {total}{#}" % (sgr(gold, True), "⛧" if hell else "♡", tr(lang, "донатов на сетап", "donated to the setup")),
+                     "text": gear("{#%s}%s %s: {total}{#}" % (sgr(gold, True), "♡", tr(lang, "донатов на сетап", "donated to the setup")),
                                   total=True, zero=True, lang=lang)})
         return mods
 
     if style == "receipt":
-        paper, ink, _ = paper_colours(hell)
+        paper, ink, _ = paper_colours()
         on = "{#48;2;%d;%d;%d;38;2;%d;%d;%d}" % (*rgb(paper), *rgb(ink))
         bold = "{#1;48;2;%d;%d;%d;38;2;%d;%d;%d}" % (*rgb(paper), *rgb(ink))
         W = PAPER - 2
         line = lambda ch: {"type": "custom", "format": on + ch * W}
-        who = tr(lang, "грешник", "sinner") if hell else tr(lang, "кассир", "cashier")
+        who = tr(lang, "кассир", "cashier")
         mods = [{"type": "title", "key": " ", "format": on + who + " {user-name}@{host-name}"},
                 {"type": "datetime", "key": " ", "format": on + "{year}-{month-pretty}-{day-pretty} {hour-pretty}:{minute-pretty}"}]
-        if hell and hell.get("roman"):
-            mods.append({"type": "custom", "format": on + "%s %s · %s" % (hell.get("circleWord", "Circle"), hell["roman"], str(hell.get("name", ""))[:W - 10])})
         mods += [line("-"),
                  {"type": "cpu", "key": " ", "format": on + "CPU  " + fit_name(CPU, W - 5)},
                  {"type": "gpu", "key": " ", "format": on + "GPU  {name:%d}" % (W - 5)},
@@ -731,28 +545,23 @@ def modules(style, colors, hell):
         mods += [{"type": "command", "key": " ", "text": gear(on + "{name} {fill} " + bold + "{price}", nth=i, width=W, lang=lang)} for i in range(SLOTS)]
         mods += [line("="),
                  {"type": "command", "key": " ", "text": gear(bold + tr(lang, "ИТОГО", "TOTAL") + " {fill} {total}", total=True, zero=True, width=W, lang=lang)}]
-        if hell:
-            mods.append({"type": "custom", "format": on + "+ " + tr(lang, "душа", "soul") + " " + "." * (W - 7 - len(tr(lang, "душа", "soul"))) + " ×1"})
         mods.append({"type": "custom", "format": on})
-        if hell:
-            mods.append({"type": "custom", "format": on + tr(lang, "подпись: ________ (кровью)", "signed: ________ (in blood)")})
-        else:
-            mods.append({"type": "custom", "format": on + centred("▌▍█▏▌▋▍▏█▌▎▍▋▌▏█▍▌▎▋▌█▍▏▋▌", W)})
-            mods.append({"type": "custom", "format": on + centred(tr(lang, "СПАСИБО ЗА ПОКУПКУ ♡", "THANK YOU FOR SHOPPING ♡"), W)})
+        mods.append({"type": "custom", "format": on + centred("▌▍█▏▌▋▍▏█▌▎▍▋▌▏█▍▌▎▋▌█▍▏▋▌", W)})
+        mods.append({"type": "custom", "format": on + centred(tr(lang, "СПАСИБО ЗА ПОКУПКУ ♡", "THANK YOU FOR SHOPPING ♡"), W)})
         return mods
 
     if style == "passport":
         # the data page: the fields beside the photo, the belongings, the machine-readable lines
-        head = tr(lang, "ПАСПОРТ · ANGELOS", "PASSPORT · ANGELOS") if not hell else "⛧ " + tr(lang, "ПАСПОРТ ГРЕШНИКА", "A SINNER'S PASSPORT") + " ⛧"
-        mods = [{"type": "custom", "format": "{#%s}%s{#}" % (sgr(accent, True), head)}] + circle + [
+        head = tr(lang, "ПАСПОРТ · ANGELOS", "PASSPORT · ANGELOS")
+        mods = [{"type": "custom", "format": "{#%s}%s{#}" % (sgr(accent, True), head)}] + [
             {"type": "title", "key": tr(lang, "имя", "name"), "format": "{user-name}"},
             {"type": "title", "key": tr(lang, "выдан", "issued"), "format": "{host-name}"},
             {"type": "datetime", "key": tr(lang, "дата", "date"), "format": "{day-pretty}.{month-pretty}.{year}"},
             {"type": "uptime", "key": tr(lang, "срок", "valid"), "format": tr(lang, "до перезагрузки · ", "till a reboot · ") + UPTIME},
             {"type": "os", "key": tr(lang, "родом", "from"), "format": "{pretty-name}"},
-            {"type": "cpu", "key": key("cpu"), "format": CPU},
-            {"type": "gpu", "key": key("gpu"), "format": GPU},
-            {"type": "memory", "key": key("ram"), "format": "{used} / {total}"}]
+            {"type": "cpu", "key": "cpu", "format": CPU},
+            {"type": "gpu", "key": "gpu", "format": GPU},
+            {"type": "memory", "key": "ram", "format": "{used} / {total}"}]
         keyw = max([len(m["key"]) for m in mods if m.get("key")] + [len(tr(lang, "оценено", "valued"))]) + 2
         mods += gear_rows(keyw)
         mods += [{"type": "command", "key": tr(lang, "оценено", "valued"), "text": gear("{#%s}{total}{#}" % sgr(gold, True), total=True, zero=True, lang=lang)},
@@ -761,7 +570,7 @@ def modules(style, colors, hell):
         return mods
 
     if style in ("scroll", "bios"):
-        paper, ink, acc = paper_colours(hell, style)
+        paper, ink, acc = paper_colours(style)
         on = "{#48;2;%d;%d;%d;38;2;%d;%d;%d}" % (*rgb(paper), *rgb(ink))
         bold = "{#1;48;2;%d;%d;%d;38;2;%d;%d;%d}" % (*rgb(paper), *rgb(acc or ink))
         W = PAPER - 2
@@ -780,7 +589,7 @@ def modules(style, colors, hell):
             mods = [{"type": "title", "key": " ", "format": on + (tr(lang, "Герой", "Hero") + " " * 10)[:10] + "{user-name}"},
                     {"type": "title", "key": " ", "format": on + (tr(lang, "Мир", "World") + " " * 10)[:10] + "{host-name}"},
                     field("wm", tr(lang, "Класс", "Class"), "{pretty-name}"),
-                    field("uptime", tr(lang, "В пути", "Journey"), UPTIME)] + circle + [
+                    field("uptime", tr(lang, "В пути", "Journey"), UPTIME)] + [
                     line("~"),
                     field("cpu", tr(lang, "Сила", "Might"), cpu_fmt), field("gpu", tr(lang, "Магия", "Magic"), gpu_fmt),
                     field("memory", tr(lang, "Мана", "Mana"), "{used} / {total}"),
@@ -799,7 +608,7 @@ def modules(style, colors, hell):
                 field("os", tr(lang, "Загрузка", "Boot"), "{pretty-name:%d}" % (W - 10)),
                 field("kernel", tr(lang, "Ядро", "Kernel"), "{release}"),
                 field("uptime", tr(lang, "Работает", "Up"), UPTIME),
-                field("packages", tr(lang, "Пакеты", "Packages"), PKGS)] + circle + [
+                field("packages", tr(lang, "Пакеты", "Packages"), PKGS)] + [
                 {"type": "custom", "format": on},
                 {"type": "custom", "format": on + tr(lang, "Обнаружены устройства:", "Devices found:")}] + gear_lines + [
                 {"type": "command", "key": " ", "text": gear(bold + tr(lang, "Итого", "Total") + " {fill} {total}", total=True, zero=True, width=W, lang=lang)},
@@ -817,7 +626,7 @@ def modules(style, colors, hell):
         }
         primary, secondary, g1, g2, tl, ml, bl, vl, hl, _tag, pal_sw = theme_cfg[style]
         cream = colors.get("text", "#f5efe6")
-        lang = colors.get("lang") or (hell or {}).get("lang") or "ru"
+        lang = colors.get("lang") or "ru"
         sys_hdr = tr(lang, "Система", "System")
         hw_hdr = tr(lang, "Железо", "Hardware")
         swatches = " ".join("{#%s}██{#}" % sgr(c) for c in pal_sw)
@@ -841,31 +650,29 @@ def modules(style, colors, hell):
             {"type": "custom", "format": "  " + swatches},
         ]
 
-    mods = [{"type": "title", "format": "{#%s}{user-name}{#}@{#%s}{host-name}{#}" % (sgr(title, True), sgr(title, True))}] + circle + [
+    mods = [{"type": "title", "format": "{#%s}{user-name}{#}@{#%s}{host-name}{#}" % (sgr(title, True), sgr(title, True))}] + [
         {"type": "os", "key": "os", "format": "{pretty-name}"},
         {"type": "kernel", "key": "kernel", "format": "{release}"},
         {"type": "uptime", "key": "uptime", "format": UPTIME},
         {"type": "packages", "key": "pkgs", "format": PKGS},
         {"type": "wm", "key": "wm"},
         {"type": "terminal", "key": "term"},
-        {"type": "cpu", "key": key("cpu"), "format": CPU},
-        {"type": "gpu", "key": key("gpu"), "format": GPU},
-        {"type": "memory", "key": key("ram"), "format": "{used} / {total}"}]
+        {"type": "cpu", "key": "cpu", "format": CPU},
+        {"type": "gpu", "key": "gpu", "format": GPU},
+        {"type": "memory", "key": "ram", "format": "{used} / {total}"}]
     keyw = max(len(m["key"]) for m in mods if m.get("key")) + 2
     return mods + gear_rows(keyw) + [{"type": "custom", "format": row}]
 
 
-def config(style, colors, logo, hell=None):
+def config(style, colors, logo):
     """the config as a dict; `logo` = (path, width, height) or None"""
     accent, title = colors.get("accent", "#ff6fb0"), colors.get("accent2", "#c9b6ff")
     dim = colors.get("dim", "#9c8fa8")
-    if hell:
-        accent, title, dim = hell.get("keys", accent), hell.get("title", title), hell.get("dim", dim)
-    mods = modules(style, colors, hell)
+    mods = modules(style, colors)
     # the readings in a column: the longest key and two spaces (fastfetch pads the key to
     # the width instead of printing the separator)
     keys = [len(m["key"]) for m in mods if isinstance(m, dict) and m.get("key", " ") != " "]
-    keyw = max(keys) + 2 if keys and style not in ("angel", "stream") else 0
+    keyw = max(keys) + 2 if keys and style != "stream" else 0
     cfg = {"$schema": "https://github.com/fastfetch-cli/fastfetch/raw/master/doc/json_schema.json"}
     if logo:
         path, w, h = logo
@@ -878,7 +685,7 @@ def config(style, colors, logo, hell=None):
         cfg["logo"] = {"type": "file-raw", "source": str(path), "width": w, "height": h, "padding": pad}
     else:
         cfg["logo"] = {"type": "none"}
-    sep = {"angel": " ⛧ " if hell else " ♡ ", "stream": ": "}.get(style, "  ")
+    sep = ": " if style == "stream" else "  "
     # sizes with one decimal: "755.0 GiB / 927.5 GiB" (#63)
     disp = {"separator": sep, "color": {"keys": sgr(accent), "title": sgr(title), "separator": sgr(dim)}, "size": {"ndigits": 1}}
     if keyw:
@@ -899,20 +706,20 @@ def config(style, colors, logo, hell=None):
     return cfg
 
 
-def render_all(style, colors, emblem_rows, emblem_pal, logo_path, hell=None, emblem="", seconds=0):
+def render_all(style, colors, emblem_rows, emblem_pal, logo_path, emblem="", seconds=0):
     """(config text, logo text or None, the animation's spec or None) for this style. The spec
     (scripts/fastfetch_anim.py) places what moves in fastfetch's output: the logo's padding
     added to its place in the logo."""
     if style in PAPERS:
-        lang = colors.get("lang") or (hell or {}).get("lang") or "ru"
-        text_rows = len(modules(style, colors, hell))
-        text, w, h, top, moving = paper_picture(style, emblem_rows, (hell or {}).get("palette") or emblem_pal, colors, hell, lang, text_rows, emblem)
-        cfg = config(style, colors, (logo_path, w, h), hell)
+        lang = colors.get("lang") or "ru"
+        text_rows = len(modules(style, colors))
+        text, w, h, top, moving = paper_picture(style, emblem_rows, emblem_pal, colors, lang, text_rows, emblem)
+        cfg = config(style, colors, (logo_path, w, h))
         cfg["modules"] = ["break"] * top + cfg["modules"]
         pic = (text, w, h, moving)
     else:
-        pic = picture(style, emblem_rows, emblem_pal, colors, hell, emblem)
-        cfg = config(style, colors, (logo_path, pic[1], pic[2]) if pic else None, hell)
+        pic = picture(style, emblem_rows, emblem_pal, colors, emblem)
+        cfg = config(style, colors, (logo_path, pic[1], pic[2]) if pic else None)
     head = "%s %s\n// Written by MephistoOS (Settings → System → fastfetch). Pick \"own\" there and this file\n// is yours again (the one you had first is config.before-angelos.jsonc).\n" % (MARK, style)
     spec = None
     if pic and seconds > 0 and (pic[3]["layers"] or pic[3]["texts"]):
@@ -927,9 +734,9 @@ def render_all(style, colors, emblem_rows, emblem_pal, logo_path, hell=None, emb
     return head + json.dumps(cfg, ensure_ascii=False, indent=2) + "\n", pic[0] if pic else None, spec
 
 
-def render(style, colors, emblem_rows, emblem_pal, logo_path, hell=None):
+def render(style, colors, emblem_rows, emblem_pal, logo_path):
     """(config text, logo text or None) for this style"""
-    return render_all(style, colors, emblem_rows, emblem_pal, logo_path, hell)[:2]
+    return render_all(style, colors, emblem_rows, emblem_pal, logo_path)[:2]
 
 
 def ours(path):
@@ -1057,7 +864,6 @@ def main():
     ap.add_argument("--emblem-rows", default="[]")
     ap.add_argument("--emblem-palette", default="{}")
     ap.add_argument("--colors", default="{}")
-    ap.add_argument("--hell", default="")
     ap.add_argument("--emblem", default="", help="the Start emblem's name (its wings flap, the CD spins…)")
     ap.add_argument("--anim", type=float, default=0, help="seconds the picture moves in a new terminal (0: still)")
     a = ap.parse_args()
@@ -1076,13 +882,12 @@ def main():
         return 0
     rows, pal, colors = json.loads(a.emblem_rows), json.loads(a.emblem_palette), json.loads(a.colors)
     if not rows:
-        rows = SIGILS["limbo"]
-    hell = json.loads(a.hell) if a.hell else None
+        rows = HEART
     if a.cmd == "preview":
         with tempfile.TemporaryDirectory() as tmp:
             logo = Path(tmp) / "logo.txt"
             # the preview moves too (Settings, the setup wizard): 3 s of frames
-            conf_text, logo_text_, spec = render_all(a.style, colors, rows, pal, logo, hell, a.emblem, 3)
+            conf_text, logo_text_, spec = render_all(a.style, colors, rows, pal, logo, a.emblem, 3)
             if logo_text_:
                 logo.write_text(logo_text_)
             conf = Path(tmp) / "config.jsonc"
@@ -1107,7 +912,7 @@ def main():
         return 0
     if CONFIG.exists() and not CONFIG.read_text(errors="replace").startswith(MARK) and not BEFORE.exists():
         shutil.copyfile(CONFIG, BEFORE)
-    conf_text, logo_text_, spec = render_all(a.style, colors, rows, pal, LOGO, hell, a.emblem, a.anim)
+    conf_text, logo_text_, spec = render_all(a.style, colors, rows, pal, LOGO, a.emblem, a.anim)
     if logo_text_:
         write(LOGO, logo_text_)
     if spec:

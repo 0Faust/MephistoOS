@@ -13,9 +13,8 @@ Item {
     property var plugin
     property string screenName
     property var barWindow
-    // the pixel bar's hooks (BarItem): its padding and the hell bar's ink go to the button
+    // the pixel bar's hooks (BarItem): its padding goes to the button
     property int hpad: -1
-    property bool barInk: false
     property real contentLift: 0
     readonly property string icon: btn.icon
     readonly property string text: btn.text
@@ -30,11 +29,10 @@ Item {
         compact: true
         flat: true
         hpad: root.hpad
-        barInk: root.barInk
         barGrid: root.contentLift > 0
         contentLift: root.contentLift
         icon: "gauge"
-        iconSource: Theme.mephisto && !root.barInk ? Qt.resolvedUrl(Quickshell.shellPath("assets/mephisto/tray/speedtest.png")) : ""
+        iconSource: Theme.mephisto ? Qt.resolvedUrl(Quickshell.shellPath("assets/mephisto/tray/speedtest.png")) : ""
         text: Speed.running ? "…" : ""
         checked: popup.visible
         onClicked: popup.toggle()

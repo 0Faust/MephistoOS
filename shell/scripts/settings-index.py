@@ -12,8 +12,6 @@ titles, the entries' labels and hints, and the texts inside a row or group
 (options, buttons) as extra words. New settings become searchable by themselves.
 A group or row shown only in developer mode (`shown:`/`visible: Config.developer.enabled`)
 is marked "developer": true, its rows too — the search leaves them out while the mode is off.
-One shown only to the author (`shown: GameDebug.allowed`, the game's debug panel from
-owner/debug) is marked "owner": true — the search leaves it out for everyone else.
 One about hardware (`visible: Laptop.has("lid")`) is marked "needs": "lid", its rows too —
 the search leaves it out on a machine without it (a desktop: no lid, no laptop keys).
 
@@ -35,7 +33,6 @@ SETS = re.compile(r'onToggled:\s*(\w+)\s*=>\s*Config\.(\w+\.\w+)\s*=\s*\1\s*;?\s
 PROP = re.compile(r'^\s*"?(heading|subtitle|title|label|hint|text|placeholder)"?\s*:\s*(.*)$')
 OPEN = re.compile(r"^\s*([A-Z][\w.]*)\s*\{")
 DEV = re.compile(r"^\s*(shown|visible|present)\s*:\s*Config\.developer\.enabled\s*$")
-OWNER = re.compile(r"^\s*(shown|visible|present)\s*:\s*(GameDebug)\.allowed\s*$")
 NEEDS = re.compile(r'^\s*(shown|visible|present)\s*:\s*Laptop\.has\("(\w+)"\)\s*$')
 # the catalog's kinds (modules/settings/kit); the pixel widgets' names still count inside a
 # custom part
@@ -83,7 +80,7 @@ def index_page(path):
                 grp = next((e for c, _, e in reversed(stack) if c in GROUPS and e), None)
                 entry = {"page": pid, "kind": "row", "ru": "", "en": "", "name": grp["name"] if grp else "", "hint": {"ru": "", "en": ""}, "words": {"ru": [], "en": []},
                          "group": {"ru": grp["ru"], "en": grp["en"]} if grp else {"ru": "", "en": ""}}
-                for gate in ("developer", "owner", "needs"):
+                for gate in ("developer", "needs"):
                     if grp and grp.get(gate):
                         entry[gate] = grp[gate]
             if entry is not None:
@@ -91,8 +88,6 @@ def index_page(path):
             stack.append((comp, depth, entry))
         if DEV.match(code) and stack and stack[-1][2] is not None and stack[-1][0] in GROUPS + ROWS:
             stack[-1][2]["developer"] = True
-        if OWNER.match(code) and stack and stack[-1][2] is not None and stack[-1][0] in GROUPS + ROWS:
-            stack[-1][2]["owner"] = True
         nd = NEEDS.match(code)
         if nd and stack and stack[-1][2] is not None and stack[-1][0] in GROUPS + ROWS:
             stack[-1][2]["needs"] = nd.group(2)

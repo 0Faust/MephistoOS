@@ -7,8 +7,7 @@ import qs.config
 import qs.services
 import qs.widgets
 
-// Sanctuary: a gate over a sea of clouds, with a pixel familiar that reacts to typing and
-// password state. The sky follows the hour and shell theme; the side board shows system status.
+// Sanctuary: a gate over a sea of clouds. The sky follows the hour and shell theme; the side board shows system status.
 // A key or a click wakes it ("press any key"); the login plate rises over the gate (the
 // key already counts). A wrong password clouds the sky with lightning; the right one
 // opens the gate (the unlock style "gate" carries the light on over the desktop).
@@ -174,32 +173,13 @@ Item {
         }
     }
 
-    // ---- the gate, and the angel by it ----
+    // ---- the gate ----
     HeavenGate {
         id: gate
         cell: Math.max(Theme.u * 2, Math.floor(Math.min(root.height * 0.52 / rows, root.width * 0.5 / cols)))
         anchors.horizontalCenter: parent.horizontalCenter
         y: Math.round(root.height * 0.29)
         heart: Theme.accent
-    }
-    // what she says
-    Item {
-        visible: angel.visible && angel.say !== ""
-        x: Math.round(angel.x + angel.width * 0.5 - width / 2)
-        y: Math.round(angel.y - height - Theme.u * 2)
-        width: bubbleText.implicitWidth + Theme.u * 14
-        height: bubbleText.implicitHeight + Theme.u * 10
-        HeavenPlate {
-            anchors.fill: parent
-            pill: true
-            dark: root.dark
-        }
-        PxText {
-            id: bubbleText
-            anchors.centerIn: parent
-            text: angel.say
-            color: root.ink
-        }
     }
 
     // ---- corners: the logo, the indicators, who and where ----
@@ -279,12 +259,26 @@ Item {
     // ---- right: the notice board ----
     property int missedNow: Notifs.history.filter(h => h.time > root.lockScope.lockedAt).length
     property string uptime: ""
+    FileView {
+        id: uptimeFile
+        path: "/proc/uptime"
+        blockLoading: true
+    }
+    function uptimeText() {
+        uptimeFile.reload();
+        const sec = parseFloat(String(uptimeFile.text() || "0").split(" ")[0]) || 0;
+        const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60);
+        if (I18n.english)
+            return h ? h + (h === 1 ? " hour" : " hours") : m + " min";
+        const word = (v, one, few, many) => v % 10 === 1 && v % 100 !== 11 ? one : v % 10 >= 2 && v % 10 <= 4 && (v % 100 < 12 || v % 100 > 14) ? few : many;
+        return h ? h + " " + word(h, "час", "часа", "часов") : m + " " + word(m, "минута", "минуты", "минут");
+    }
     Timer {
         interval: 60000
         repeat: true
         running: root.primary
         triggeredOnStart: true
-        onTriggered: root.uptime = Story.uptimeText()
+        onTriggered: root.uptime = root.uptimeText()
     }
     readonly property var notices: {
         const out = [];
@@ -637,7 +631,6 @@ Item {
             root.lockScope.hurry();
             root.awake = true;
             doze.restart();
-            angel.poke();
             field.focusField();
         }
     }

@@ -10,15 +10,13 @@ Row {
 
     property int maxWidth: Theme.u * 160
     property bool showTitle: true
-    // the hell bar (BarItem): its buttons and words in the circle's colours
-    property bool barInk: false
     // full song name in the bar's tooltip; the bar itself keeps a short, elided title
     readonly property string trackText: player ? Lyrics.title + (Lyrics.artist ? " — " + Lyrics.artist : "") : ""
     readonly property string barTip: trackText
     readonly property var player: Lyrics.player
     // Classic dark: the same framed key as the rest of the bar's controls
-    readonly property bool boxed: Theme.barKeyFrame && !root.barInk
-    readonly property bool smooth: Theme.mosaic && !root.barInk
+    readonly property bool boxed: Theme.barKeyFrame
+    readonly property bool smooth: Theme.mosaic
     // Mosaic: one button and the song; previous and next come up over the song under the pointer
     readonly property bool tight: smooth && root.showTitle && root.maxWidth > 0
 
@@ -32,7 +30,6 @@ Row {
         width: root.boxed ? root.height : implicitWidth
         height: root.boxed || root.smooth ? root.height : implicitHeight
         hpad: root.smooth ? Theme.u * 3 : -1
-        barInk: root.barInk
         icon: "prev"
         iconPixel: Theme.u
         onClicked: root.player.previous()
@@ -43,7 +40,6 @@ Row {
         width: root.boxed ? root.height : implicitWidth
         height: root.boxed || root.smooth ? root.height : implicitHeight
         hpad: root.smooth ? Theme.u * 3 : -1
-        barInk: root.barInk
         icon: root.player && root.player.isPlaying ? "pause" : "play"
         iconPixel: Theme.u
         onClicked: root.player.togglePlaying()
@@ -55,7 +51,6 @@ Row {
         width: root.boxed ? root.height : implicitWidth
         height: root.boxed || root.smooth ? root.height : implicitHeight
         hpad: root.smooth ? Theme.u * 3 : -1
-        barInk: root.barInk
         icon: "next"
         iconPixel: Theme.u
         onClicked: root.player.next()
@@ -69,11 +64,8 @@ Row {
             visible: !root.tight
             name: "music"
             pixel: Theme.u
-            ink: root.barInk ? Theme.hellBarIcon : Theme.dark ? Theme.text : Theme.edge
-            palette: root.barInk ? ({
-                    "o": "none",
-                    "w": "none"
-                }) : ({})
+            ink: Theme.dark ? Theme.text : Theme.edge
+            palette: ({})
             anchors.verticalCenter: parent.verticalCenter
         }
         PxText {
@@ -85,7 +77,7 @@ Row {
             anchors.verticalCenter: parent.verticalCenter
             text: root.trackText
             elide: Text.ElideRight
-            color: root.barInk ? Theme.hellText : Theme.text
+            color: Theme.text
         }
         // left: lyrics on/off, right: the song's menu, middle: pause / play
         MouseArea {

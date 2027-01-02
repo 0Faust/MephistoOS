@@ -589,18 +589,6 @@ def validate_files(files, directory, spec, taken, edit=False):
                 errors.append(desktop + ": missing " + prop)
         if re.search(r"\b(?:PanelWindow|PopupWindow|Window)\s*\{", source):
             errors.append(desktop + ": return content Item, not a window")
-    # heaven and hell (contract "Two realms"): a new desktop widget draws both;
-    # an edited one keeps what it declares
-    realms = manifest.get("realms")
-    if realms is not None and (not isinstance(realms, list) or any(r not in ("heaven", "hell") for r in realms)):
-        errors.append('manifest.realms must be a list of "heaven" and "hell"')
-    elif isinstance(desktop, str) and desktop in files:
-        if not edit and set(realms or []) != {"heaven", "hell"}:
-            errors.append('A desktop widget must draw both realms: add "realms": ["heaven", "hell"] to manifest.json '
-                          "and a hell look bound to Theme.hell (contract: Two realms)")
-        if "hell" in (realms or []) and not any(re.search(r"\bTheme\.(?:hell|realm)\b", t)
-                                                for n, t in files.items() if n.endswith((".qml", ".js"))):
-            errors.append('manifest.realms has "hell", but no QML reads Theme.hell or Theme.realm')
     # classic and relic (contract "Two looks"): a new plugin draws both and takes its look from the
     # Theme API; an edited one keeps what it declares. Legacy "pixel" is read as "classic";
     # "mac" belonged to the removed Golden Gate look and is no longer accepted.
@@ -621,7 +609,7 @@ def validate_files(files, directory, spec, taken, edit=False):
             continue
         code = re.sub(r"//[^\n]*", "", text)
         if re.search(r"(?<![\w#])[\"']#[0-9a-fA-F]{3,8}[\"']", code):
-            errors.append(name + ": hard-coded colour; use the Theme API (Skin.text, Skin.accent …) or Theme.hell… in hell")
+            errors.append(name + ": hard-coded colour; use the Theme API (Skin.text, Skin.accent …)")
         if re.search(r"font\.family\s*:\s*[\"']", code):
             errors.append(name + ": hard-coded font family; use PxText kind or Skin.font / Skin.mono")
         if "I18n.exe(" in code:
@@ -659,13 +647,11 @@ ShellRoot {
                 continue;
             }
             // every entry point in both looks (Skin.force: classic, then relic — the bindings of the
-            // classic one re-run under it), a desktop widget also made in hell
+            // classic one re-run under it)
             // (a service or a launcher provider has no look: made once)
-            const runs = e.kind === "desktopWidget" ? [["classic", "heaven"], ["relic", "heaven"], ["classic", "hell"]] : e.kind === "main" || e.kind === "launcher" ? [["classic", ""]] : [["classic", ""], ["relic", ""]];
-            for (const [look, realm] of runs) {
+            const runs = e.kind === "main" || e.kind === "launcher" ? ["classic"] : ["classic", "relic"];
+            for (const look of runs) {
                 Skin.force = look;
-                Theme.realm = realm || "heaven";
-                const tag = look + (realm === "hell" ? " hell" : "");
                 const props = {"plugin": plugin};
                 if (e.kind === "desktopWidget") { props.screenName = "CHECK-1"; props.widget = {"uid": "check", "x": 0, "y": 0, "settings": {}}; }
                 if (e.kind === "barWidget") { props.screenName = "CHECK-1"; props.barWindow = null; }
@@ -673,13 +659,12 @@ ShellRoot {
                 if (e.kind === "menuComponent") props.menu = {"close": () => {}};
                 if (e.kind === "sidebarWidget") props.width = 300;
                 const o = c.createObject(host, props);
-                if (!o) { console.log("CHECK-FAIL " + e.kind + " (" + tag + ") :: could not be created"); continue; }
+                if (!o) { console.log("CHECK-FAIL " + e.kind + " (" + look + ") :: could not be created"); continue; }
                 if (e.kind === "launcher" && typeof o.query === "function") {
                     try { o.query("test", false); } catch (err) { console.log("CHECK-FAIL launcher :: query() threw " + err); }
                 }
-                console.log("CHECK-OK " + e.kind + " " + Math.round(o.implicitWidth) + "x" + Math.round(o.implicitHeight) + " " + tag);
+                console.log("CHECK-OK " + e.kind + " " + Math.round(o.implicitWidth) + "x" + Math.round(o.implicitHeight) + " " + look);
             }
-            Theme.realm = "heaven";
             Skin.force = "";
         }
         done.start();

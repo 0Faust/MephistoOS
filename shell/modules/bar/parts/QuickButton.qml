@@ -13,7 +13,7 @@ PxButton {
     compact: true
     flat: !Theme.barKeyFrame
     quietChecked: true
-    icon: Theme.mosaic && !barInk ? "sliders" : "sparkle"
+    icon: Theme.mosaic ? "sliders" : "sparkle"
     checked: pop.visible
     Accessible.name: I18n.t("Быстрые настройки", "Quick Settings")
     onClicked: pop.toggle()

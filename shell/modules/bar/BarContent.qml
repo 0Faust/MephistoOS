@@ -5,14 +5,7 @@ import qs.services
 import qs.widgets
 
 // Left / center / right sections from BarLayout, across the taskbar or (on a side edge) in one
-// column. In hell
-// (BarLayout.hell) the widgets draw themselves in the circle's colours — the bar's roles
-// (Theme.hellBar*, HellLook.barRoles): icons as outlines in one colour on one grid, a square
-// cell each, a flat plate only while hovered or open (one height, one rule: BarItem,
-// PxButton.barInk), the accent only for a state; app icons and plugins without a hell look
-// of their own through the sprite ramp (HellBarTint) — and `hellPlates` tells the window's
-// HellBarFrame where the runs of widgets are, so they sit on a calm plate and never on the
-// pattern. Nothing is re-rendered as a whole: each widget repaints only itself.
+// column.
 Item {
     id: root
 
@@ -26,64 +19,7 @@ Item {
     property bool vertical: false
     property int itemHeight: Theme.u * 15
     readonly property bool above: BarLayout.edge === "bottom"
-    readonly property bool pixelBar: above && !vertical && !hellInk && Config.settingsUi.skin === "classic"
-    // where a section's widgets really are, in its own coordinates: [from, to] or null (a
-    // stretched "Windows" counts as wide as its buttons)
-    function usedRange(sec) {
-        let a = Infinity, b = -Infinity;
-        for (const c of sec.children) {
-            if (c.wid === undefined || !c.visible || c.width <= 0)
-                continue;
-            if (vertical) {         // upright: the run from top to bottom
-                const h = c.wid === "tasks" && c.item && c.item.naturalHeight !== undefined ? Math.min(c.height, c.item.naturalHeight) : c.height;
-                if (h <= 0)
-                    continue;
-                a = Math.min(a, c.y);
-                b = Math.max(b, c.y + h);
-                continue;
-            }
-            const w = c.wid === "tasks" && c.item && c.item.naturalWidth !== undefined ? Math.min(c.width, c.item.naturalWidth) : c.width;
-            if (w <= 0)
-                continue;
-            a = Math.min(a, c.x);
-            b = Math.max(b, c.x + w);
-        }
-        return a < b ? [a, b] : null;
-    }
-    // the runs of widgets in hell, in this item's coordinates: [{x, y, w, h}]
-    readonly property var hellPlates: {
-        if (!hellInk)
-            return [];
-        const out = [];
-        const pad = Theme.u * 2;
-        const h = itemHeight + Theme.u * 2;
-        const y = Math.round((height - h) / 2);
-        const secs = vertical ? [[vTop, column], [vBottom, column]] : [[left, full], [center, full], [right, full]];
-        for (const [sec, holder] of secs) {
-            if (!sec || !sec.visible)
-                continue;
-            const r = usedRange(sec);
-            if (!r)
-                continue;
-            if (vertical) {
-                out.push({
-                    "x": Theme.u,
-                    "y": holder.y + sec.y + r[0] - pad,
-                    "w": width - Theme.u * 2,
-                    "h": r[1] - r[0] + pad * 2
-                });
-                continue;
-            }
-            const x0 = holder.x + sec.x + r[0] - pad;
-            out.push({
-                "x": x0,
-                "y": y,
-                "w": r[1] - r[0] + pad * 2,
-                "h": h
-            });
-        }
-        return out;
-    }
+    readonly property bool pixelBar: above && !vertical && Config.settingsUi.skin === "classic"
     readonly property var layout: BarLayout.effective
     readonly property bool lyricsShown: BarLayout.has("lyrics") && Config.lyrics.enabled && Lyrics.visibleToggle && Lyrics.hasLyrics && Lyrics.placeOn(screenName) === "bar"
     readonly property int gap: Theme.u * 4
@@ -197,7 +133,7 @@ Item {
         // (stops cleanly before the recessed LCD clock and ShowDesktop strip)
         Item {
             id: classicTrayBay
-            readonly property bool classicDark: !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && !root.hellInk && Theme.dark
+            readonly property bool classicDark: !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && Theme.dark
             readonly property real padLeft: Theme.u * 2
             readonly property real padRight: Math.min(Theme.u * 2, Math.max(Theme.u, Math.floor(right.gap / 2)))
             readonly property real spanStart: {
@@ -265,7 +201,7 @@ Item {
         }
         // Recessed Sanctum obsidian-and-bronze system tray well behind right-side indicators
         Rectangle {
-            visible: Theme.relic && !root.hellInk && right.visible && right.width > 0
+            visible: Theme.relic && right.visible && right.width > 0
             x: right.x - Theme.u * 2
             anchors.verticalCenter: right.verticalCenter
             width: right.width + Theme.u * 4

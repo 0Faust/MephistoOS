@@ -179,10 +179,5 @@ CatPage {
             hint: I18n.t("что грузит процессор; отчёт — MephistoOS: mephisto ipc perfReport", "What loads the CPU; the report — MephistoOS: mephisto ipc perfReport")
             onClicked: Perf.start(10)
         }
-        CatButton {
-            present: GameDebug.allowed
-            text: I18n.t("Отладка игры", "Game debug")
-            onClicked: GameDebug.toggle()
-        }
     }
 }

@@ -13,7 +13,6 @@
   "barWidget": "BarWidget.qml",
   "desktopTitle": "__ID__",
   "desktopWidget": "DesktopWidget.qml",
-  "realms": ["heaven", "hell"],
   "settings": "Settings.qml",
   "main": "Main.qml"
 }

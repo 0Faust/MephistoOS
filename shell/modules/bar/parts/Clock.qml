@@ -23,15 +23,13 @@ Item {
         const t = I18n.time(clock.date, Config.bar.showSeconds).split(" ");
         return [t[0], t.slice(1).join(" ")];
     }
-    // the hell bar (BarItem): the circle's text colours; the calendar open is its state
-    property bool barInk: false
     readonly property bool barOpen: pop.visible
     Accessible.role: Accessible.Button
     Accessible.name: I18n.t("Календарь", "Calendar")
     Accessible.focusable: true
     Accessible.onPressAction: pop.toggle()
 
-    implicitWidth: col.implicitWidth + Theme.u * (barInk ? 8 : 10)
+    implicitWidth: col.implicitWidth + Theme.u * 10
     implicitHeight: col.implicitHeight
 
     // pauses on lock/idle, but keeps ticking when a window is fullscreen so the bar time stays accurate
@@ -41,7 +39,7 @@ Item {
         precision: Config.bar.showSeconds ? SystemClock.Seconds : SystemClock.Minutes
     }
 
-    readonly property bool cozyClock: !root.barInk && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && Theme.dark
+    readonly property bool cozyClock: !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && Theme.dark
 
     // Classic 16-bit recessed LCD/CRT clock dock
     Rectangle {
@@ -83,7 +81,7 @@ Item {
     }
 
     PxBox {
-        visible: Theme.relic && !root.barInk && (mouse.containsMouse || root.barOpen)
+        visible: Theme.relic && (mouse.containsMouse || root.barOpen)
         anchors.fill: parent
         prominent: true
         sunken: root.barOpen
@@ -103,17 +101,17 @@ Item {
             PxText {
                 id: hours
                 // the hell bar keeps its one line
-                text: root.narrow ? root.narrowParts[0] : root.barInk ? I18n.time(clock.date, Config.bar.showSeconds) : root.timeParts[0]
+                text: root.narrow ? root.narrowParts[0] : root.timeParts[0]
                 kind: root.showDate ? "body" : "title"
-                font.bold: Theme.relic && !root.barInk
-                color: root.barInk ? (root.barOpen ? Theme.hellAccent : Theme.hellText) : Theme.relic ? Theme.relicInk : Theme.text
+                font.bold: !!Theme.relic
+                color: Theme.relic ? Theme.relicInk : Theme.text
             }
             PxText {
-                visible: !root.narrow && !root.barInk && text !== ""
+                visible: !root.narrow && text !== ""
                 y: Theme.u
                 text: root.narrow ? "" : root.timeParts[1]
                 kind: "tiny"
-                color: root.barInk ? Theme.hellTextDim : Theme.relic ? Theme.relicGold : Theme.textDim
+                color: Theme.relic ? Theme.relicGold : Theme.textDim
             }
         }
         PxText {
@@ -122,15 +120,15 @@ Item {
             text: root.narrow ? root.narrowParts[1] : ""
             kind: "tiny"
             dim: true
-            color: root.barInk ? Theme.hellTextDim : Theme.textDim
+            color: Theme.textDim
         }
         PxText {
             visible: root.showDate
             anchors.horizontalCenter: parent.horizontalCenter
             text: I18n.locale.toString(clock.date, I18n.english ? "ddd, MMM d" : "ddd d MMM")
             kind: "tiny"
-            dim: !(Theme.relic && !root.barInk)
-            color: root.barInk ? Theme.hellTextDim : Theme.relic ? Theme.relicInkDim : Theme.textDim
+            dim: !Theme.relic
+            color: Theme.relic ? Theme.relicInkDim : Theme.textDim
         }
     }
 

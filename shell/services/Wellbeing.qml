@@ -5,7 +5,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import qs.config
-import "AngelLines.js" as Lines
+import "WellbeingLines.js" as Lines
 
 // Wellbeing (2026-10-08), like GNOME's (and Noctalia's): how long you sit at the computer, a
 // daily limit, and the breaks the angel (the demon) reminds you of — the eyes (20-20-20), a
@@ -251,15 +251,18 @@ Singleton {
             if (cfg[k] && used(k) >= every(k))
                 return remind(k);
     }
+    property var _said: ({})
     function lines(kind) {
-        const set = Lines.wellbeing.angel;
-        return set[kind] || [];
+        return Lines.lines[kind] || [];
     }
     function text(kind) {
         const l = lines(kind);
         if (!l.length)
             return "";
-        const s = Story.render(Angel.line(l, "wb-" + kind + false));
+        // in turn, so the same words don't come twice in a row
+        const at = (_said[kind] || 0) % l.length;
+        _said[kind] = at + 1;
+        const s = I18n.t(l[at][0], l[at][1]);
         const sat = kind === "limit" || kind === "limitAgain" ? todaySeconds : _move;
         return s.replace(/%t/g, fmt(sat)).replace(/%n/g, String(waterToday)).replace(/%g/g, String(cfg.waterGoal));
     }
@@ -283,7 +286,7 @@ Singleton {
         return [
             {
                 "id": "done",
-                "label": kind === "water" ? I18n.t("Попил{g:|а|и} ♡", "Done ♡") : kind === "move" ? I18n.t("Иду!", "Going!") : I18n.t("Смотрю вдаль", "Looking away"),
+                "label": kind === "water" ? I18n.t("Вода выпита", "Done") : kind === "move" ? I18n.t("Иду!", "Going!") : I18n.t("Смотрю вдаль", "Looking away"),
                 "icon": kind === "water" ? "drop" : "heart"
             },
             {
@@ -316,9 +319,7 @@ Singleton {
         }
         if (kind !== "limit" && !forced)
             _pending = kind;
-        const bs = buttons(kind).map(b => Object.assign({}, b, {
-                "label": Story.render(b.label)
-            }));
+        const bs = buttons(kind);
         notify.kind = kind;
         notify.command = ["notify-send", "-a", "MephistoOS", "--wait", "-t", "60000", "-h", "string:x-angelos-sound:notify", "-i", Quickshell.shellDir + "/data/icons/" + (kind === "water" ? "water.svg" : "wellbeing.svg")].concat(...bs.map(b => ["-A", b.id + "=" + b.label])).concat([title(kind), msg]);
         notify.running = false;

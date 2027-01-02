@@ -35,8 +35,8 @@ PxButton {
     compact: true
     flat: !Theme.barKeyFrame
     icon: "bot"
-    iconSource: Theme.mephisto && !barInk ? Qt.resolvedUrl("../../../assets/mephisto/tray/ai_daemon.png") : ""
-    text: !vertical && plugins.length > 1 && !(Theme.mosaic && !barInk) ? String(plugins.length) : ""
+    iconSource: Theme.mephisto ? Qt.resolvedUrl("../../../assets/mephisto/tray/ai_daemon.png") : ""
+    text: !vertical && plugins.length > 1 && !Theme.mosaic ? String(plugins.length) : ""
     checked: pop.visible
     onClicked: pop.toggle()
 

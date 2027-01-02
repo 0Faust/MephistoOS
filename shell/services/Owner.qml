@@ -32,7 +32,6 @@ Singleton {
     readonly property bool enabled: hasDir && hasMarker && verified
     // look again for owner/ and the marker, then ask GitHub (the setup wizard, after it
     // fetched the author's tools)
-    // (services/GameDebug looks for owner/debug again on it)
     signal refreshed
     function refresh() {
         dirProbe.running = false;
@@ -67,9 +66,7 @@ Singleton {
         repeat: true
         onTriggered: root.recheck()
     }
-    // the author's tools again (scripts/author-tools.sh fetch: only the files not there yet,
-    // e.g. owner/debug that came after owner/): the Dotfiles page's button, and once by
-    // itself when owner/debug is missing (services/GameDebug); nothing for anyone else
+    // the author's tools again (scripts/author-tools.sh fetch: only the files not there yet): the Dotfiles page's button
     readonly property bool fetching: fetcher.running
     property string fetchNote: ""
     function fetchTools() {

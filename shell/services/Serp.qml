@@ -223,14 +223,6 @@ Singleton {
             "mauve": Theme.accent, "blue": Theme.accent2, "red": Theme.danger, "green": Theme.ok,
             "yellow": Theme.ansi[3], "peach": Theme.accent3, "teal": Theme.ansi[6], "pink": Theme.mix(Theme.accent, Theme.accent2, 0.5), "on": Theme.selectText
         })
-    readonly property var hellPalette: ({
-            "name": "Ад",
-            "base": Theme.hellBody, "mantle": Theme.hellSunken, "crust": "#000000",
-            "text": Theme.hellText, "subtext0": Theme.hellTextDim, "subtext1": Theme.hellTextDim,
-            "surface0": Theme.hellFace, "surface1": Theme.hellFaceAlt, "surface2": Theme.hellPlate, "overlay0": Theme.hellRim,
-            "mauve": Theme.hellAccent, "blue": Theme.hellEmber, "red": Theme.hellBlood, "green": Theme.hellGold,
-            "yellow": Theme.hellGold, "peach": Theme.hellFlame, "teal": Theme.hellFlame, "pink": Theme.hellEmber
-        })
     readonly property var pal: cfg.palette === "wallpaper" || cfg.palette === "serpent" ? wallPalette : palettes[cfg.palette] || (cfg.palette === "angel" ? angelPalette : wallPalette)
     function paletteOf(id) {
         if (id === "serpent" || id === "wallpaper") {
@@ -439,7 +431,6 @@ Singleton {
         function status(): string {
             return JSON.stringify({
                 "on": root.on,
-                "hell": false,
                 "palette": root.cfg.palette,
                 "accent": root.accent.toString(),
                 "palettes": root.paletteIds.length,

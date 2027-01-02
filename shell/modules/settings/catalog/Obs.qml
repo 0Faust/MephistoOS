@@ -6,11 +6,11 @@ import qs.services
 import qs.widgets
 import qs.modules.settings.kit
 
-// Streaming → OBS (2026-10-07): the link to OBS that stream mode and the angel on stream use
+// Streaming → OBS (2026-10-07): the link to OBS that stream mode uses
 // (obs-websocket; the password comes from OBS's own config, scripts/obs-watch.py).
 CatPage {
     heading: "OBS"
-    subtitle: I18n.t("Связь с OBS: стрим-режим и ангел узнают через неё, что идёт эфир.", "The link to OBS: stream mode and the angel learn from it that you're live.")
+    subtitle: I18n.t("Связь с OBS: стрим-режим узнаёт через неё, что идёт эфир.", "The link to OBS: stream mode learns from it that you're live.")
     CatGroup {
         name: "obs"
         title: I18n.t("Подключение", "Connection")

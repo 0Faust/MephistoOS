@@ -14,20 +14,19 @@ Item {
     property bool small: false
     property string screenName: ""
     property var barWindow: null
-    property bool barInk: false
     property bool barGrid: false
     readonly property bool capsule: Config.bar.startButtonStyle === "capsule"
     readonly property bool open: Shell.startScreen !== "" && Shell.startScreen === screenName
-    readonly property bool relicLook: Theme.relic && !barInk
-    readonly property bool mephistoLook: Theme.mephisto && !barInk
-    readonly property bool cozyStart: !barInk && !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic
+    readonly property bool relicLook: Theme.relic
+    readonly property bool mephistoLook: Theme.mephisto
+    readonly property bool cozyStart: !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic
     readonly property bool showWord: !small && Config.bar.logoText !== false
     readonly property string labelText: Config.bar.startLabel && Config.bar.startLabel !== "MephistoOS" && Config.bar.startLabel !== "angelOS" ? Config.bar.startLabel : I18n.t("Пуск", "Start")
     readonly property string lowerLabel: Config.bar.startLabel && Config.bar.startLabel !== "MephistoOS" && Config.bar.startLabel !== "angelOS" ? Config.bar.startLabel : I18n.t("пуск", "start")
 
     // Mosaic: the button and the search box beside it, as on Windows 10's taskbar; both open
     // Start, which takes the keyboard to its own search
-    readonly property bool mosaicLook: Theme.mosaic && !barInk
+    readonly property bool mosaicLook: Theme.mosaic
 
     function handleClick(button) {
         if (button === Qt.LeftButton) {
@@ -615,7 +614,6 @@ Item {
         Accessible.name: I18n.t("Пуск", "Start")
         text: ""
         icon: ""
-        barInk: root.barInk
         flat: root.barGrid
         downColor: Theme.mix(Theme.face, Theme.lo, Theme.dark ? 0.6 : 0.45)
         implicitWidth: logo.implicitWidth + Theme.u * 8
@@ -631,7 +629,6 @@ Item {
             anchors.verticalCenterOffset: btn.down ? Theme.u : 0
             emblemOnly: !root.showWord
             emblemName: emblemNames.includes(Config.bar.logoEmblem) ? Config.bar.logoEmblem : "sigil"
-            horns: false
         }
 
         onClicked: Shell.toggleStart(root.screenName)
@@ -652,7 +649,6 @@ Item {
 
         readonly property int u: Theme.u
         readonly property bool down: mouse.pressed || root.open
-        readonly property bool hell: root.barInk
         readonly property bool relic: Theme.relic
         readonly property bool mephisto: Theme.mephisto
         readonly property bool cozy: !mephisto && !relic && !Theme.zine

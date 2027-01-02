@@ -166,17 +166,16 @@ Singleton {
 
     // ---- what the viewers see over a hidden window: angel-niri draws it (set-privacy-look) ----
     // Config.stream.privacyLook for every app, Config.stream.privacyApps {appId: {look, image}}
-    // for the ones with their own: plate | cat | angel (scripts/privacy-look.py draws them in the
+    // for the ones with their own: plate | cat (scripts/privacy-look.py draws them in the
     // theme's colours, niri centres them on Theme.desk) | mosaic | image (the owner's picture,
     // filling the window) | black. Stock niri and older angel-niri: black, and the OBS plates
     // (PrivacyCast) instead.
-    readonly property var looks: ["plate", "mosaic", "cat", "angel", "image", "black"]
+    readonly property var looks: ["plate", "mosaic", "cat", "image", "black"]
     function lookName(look) {
         return {
             "plate": I18n.t("Плашка", "Plate"),
             "mosaic": I18n.t("Мозаика", "Mosaic"),
             "cat": I18n.t("Котик", "Cat"),
-            "angel": I18n.t("Ангел", "Angel"),
             "image": I18n.t("Картинка", "Picture"),
             "black": I18n.t("Чёрное", "Black")
         }[look] || look;
@@ -331,7 +330,7 @@ Singleton {
             if (e.look === "image") {
                 e.png = lookDir + "/picture-" + i + ".png";
                 jobs.push(["picture", e.png, e.image]);
-            } else if (["plate", "cat", "angel"].includes(e.look)) {
+            } else if (["plate", "cat"].includes(e.look)) {
                 e.png = lookDir + "/" + e.look + ".png";
                 if (!jobs.some(j => j[1] === e.png))
                     jobs.push([e.look, e.png, _hex(Theme.text), _hex(Theme.accent)]);
@@ -360,7 +359,7 @@ Singleton {
                 look = drawn.includes(lookDir + "/plate.png") ? "plate" : "black";
             const png = look === e.look ? e.png : lookDir + "/plate.png";
             const args = {
-                "look": ["plate", "cat", "angel", "image"].includes(look) ? "image" : look,
+                "look": ["plate", "cat", "image"].includes(look) ? "image" : look,
                 "cell": 16,
                 "cover": look === "image",
                 "background": _hex(Theme.desk)

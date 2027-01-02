@@ -10,11 +10,8 @@ Templates are listed in <shell>/templates/templates.json and in
 ~/.config/mephistoos/templates/*.json (user entries override by id).
 Placeholders: {{key}} -> "#rrggbb", {{key.strip}} -> "rrggbb", plus
 {{mode}} (light|dark), {{flavor}}, {{gtkSuffix}} ("-dark" or ""), {{shellDir}},
-{{paletteFile}}, and the window-decoration keys ThemeExport adds ({{realm}},
-{{decor*}}: heaven's or hell's colours for title bars and their buttons).
-Entries with "terminal": true render with the palette's "term" overrides on top
-(hell's colours while the demon rules, Y2K → Terminal in hell) and {{kittyExtra}};
-entries with "apps": true with its "apps" overrides (GTK, Qt: Y2K → Apps in hell).
+{{paletteFile}}, {{kittyExtra}} and the window-decoration keys ThemeExport adds
+({{decor*}}: the colours of title bars and their buttons).
 An entry with a "command" lists the files it writes in "writes" (~/ paths, {a,b}
 alternatives): an update's snapshot takes them too, so «Вернуть как было» removes
 or restores them (scripts/update-txn.py).
@@ -140,10 +137,6 @@ def main():
             continue
         try:
             p = pal
-            for flag, key in (("terminal", "term"), ("apps", "apps")):
-                if e.get(flag) and isinstance(pal.get(key), dict) and pal[key]:
-                    p = dict(p, **pal[key])
-                    p["gtkSuffix"] = "-dark" if p.get("mode") == "dark" else ""
             changed = True
             if e.get("template") or e.get("target"):
                 dst = Path(os.path.expanduser(e["target"]))

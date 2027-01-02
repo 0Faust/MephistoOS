@@ -25,11 +25,7 @@ import qs.modules.settings.p5
 // The keyboard is the same everywhere: Ctrl+F searches, ↓ from an empty search walks the
 // view's navigation (arrows, Enter; typing searches again), Ctrl+PgUp/PgDn the sections,
 // Ctrl+Tab the pages of a section, Alt+↑ goes up, Alt+←/→ through the history.
-// The desktop skins (Config.settingsUi.skin: Windose, Stream) leave it in its own look. While the
-// demon rules it is her grimoire (GrimoireBook): the sidebar becomes the book's spread, any
-// other view is written on one parchment page inside the same leather cover — or the
-// circle's own dress (story/circles.json → dress, modules/settings/dresses: the case file,
-// the letter, the bill of fare…), the view written on its page the same way.
+// The desktop skins (Config.settingsUi.skin: Windose, Stream) leave it in its own look.
 Item {
     id: win
 
@@ -68,7 +64,6 @@ Item {
             sub: win.settingsNav.settingsSub,
             section: sectionOf(win.settingsNav.settingsPage),
             view: viewId,
-            dress: dressId,
             viewStatus: viewLoader.status,
             atHome: atHome,
             source: String(shownPage.source),
@@ -113,21 +108,11 @@ Item {
     readonly property var pageItem: atHome ? null : shownPage.item
     // the page in front is up: its loaded page, or P5's own rows for it (P5 draws the catalog itself)
     readonly property bool pageUp: atHome ? false : p5 ? !!p5Loader.item && p5Loader.item.pageId === win.settingsNav.settingsPage && p5Loader.item.pageReady : !!shownPage.item
-    // while the demon rules (Y2K → Angel or demon → Settings in hell): a grimoire (GrimoireBook)
-    // or a circle's own dress (HellLook.settingsPick)
-    readonly property string dressId: ""
-    readonly property bool grimoire: dressId === "grimoire"
-    readonly property bool dressed: dressId !== "" && !grimoire
-    readonly property bool hellDress: grimoire || dressed
-    // …written by hand: every PxText in this window takes the grimoire's script (Theme.fontScript)
-    // (the letter, lust's dress, is handwritten too)
-    readonly property var scriptHost: grimoire || dressId === "letter" ? win.Window.window : null
-    readonly property var inkHost: hellDress ? win.Window.window : null
     readonly property string skin: ["classic", "relic", "mephisto", "serp", "mosaic"].includes(Config.settingsUi.skin) ? Config.settingsUi.skin : "classic"
-    readonly property string settingsSkin: hellDress ? "classic" : fluent ? "classic" : skin
+    readonly property string settingsSkin: fluent ? "classic" : skin
     // the P5 window (modules/settings/p5) when it is the look picked (services/SettingsLook): its own
-    // frame, sections, card and search, the settings straight from the catalog; hell's dresses keep theirs
-    readonly property bool p5: !hellDress && SettingsLook.p5
+    // frame, sections, card and search, the settings straight from the catalog
+    readonly property bool p5: SettingsLook.p5
     // (there is no simple view or Expert any more: every page is a click away)
     readonly property bool expert: true
 
@@ -144,15 +129,13 @@ Item {
     // the Windows 11 look: a category with several pages has a page of its own ("cat:<id>",
     // CategoryPage), sub-pages unfold in place (PxGroup), every setting is a card (SettingRow)
     readonly property bool fluent: viewId === "win11"
-    readonly property bool pixelLayout: skin === "classic" && !p5 && !hellDress && viewId === "win11"
+    readonly property bool pixelLayout: skin === "classic" && !p5 && viewId === "win11"
     readonly property var viewItem: viewLoader.item
     // a folder of icons / the tiles: "home" is the view's own screen, no page on it
     readonly property bool hasHome: viewId === "controlpanel" || viewId === "tiles"
     readonly property bool atHome: hasHome && (win.settingsNav.settingsPage === "home" || win.settingsNav.settingsPage === "more")
     // properties: a section's pages and a page's sub-pages are its tabs, not links on the page
     readonly property bool ownsSubpages: viewId === "properties"
-    // the grimoire's spread is the sidebar laid out as a book
-    readonly property bool spread: grimoire && viewId === "sidebar"
 
     // ---- every page, by id: titles, the page loader, the search's crumbs ----
     // The tree (services/SettingsTree, modules/settings/tree.json): your account, the
@@ -211,7 +194,7 @@ Item {
         }
     ].concat(visibleRuns)
     readonly property var navSections: [accountSection].concat(visibleSections)
-    // the same as groups of sections (the grimoire's contents, Windose and Stream's home)
+    // the same as groups of sections (Windose and Stream's home)
     readonly property var visibleGroups: visibleRuns.map(r => ({
                 "title": r.title,
                 "pages": r.sections.map(s => ({
@@ -875,49 +858,9 @@ Item {
         onActivated: win.navPage(-1)
     }
 
-    // ---- the grimoire: the book's cover (and, for the sidebar, its spread) ----
-    GrimoireBook {
-        id: book
-        anchors.fill: parent
-        view: win
-        visible: win.grimoire
-        spread: win.spread
-    }
-    // …or the circle's own dress round one page
-    Loader {
-        id: dressLoader
-        anchors.fill: parent
-        active: win.dressed
-        function load() {
-            if (win.dressed)
-                setSource(Qt.resolvedUrl("dresses/" + win.dressId.charAt(0).toUpperCase() + win.dressId.slice(1) + "Dress.qml"), {
-                    "view": win
-                });
-        }
-        Component.onCompleted: load()
-        Connections {
-            target: win
-            function onDressIdChanged() {
-                dressLoader.load();
-            }
-        }
-    }
-    // the grimoire (or the dress) re-inks what it shows on its paper
-    readonly property var inkSource: dressed && dressLoader.item ? dressLoader.item : book
-    Component {
-        id: inkFx
-        ShaderEffect {
-            fragmentShader: Qt.resolvedUrl("../../shaders/grimoire.frag.qsb")
-            property color paper: win.inkSource.paper
-            property color ink: win.inkSource.ink
-            property color redInk: win.inkSource.redInk
-            property real invert: Theme.dark ? 1 : 0
-        }
-    }
-
     PxWindow {
         id: pxFrame
-        visible: !win.hellDress && !win.p5
+        visible: !win.p5
         anchors.fill: parent
         anchors.rightMargin: Theme.smooth ? 0 : (Config.appearance.shadows ? Theme.u * 2 : 0)
         anchors.bottomMargin: Theme.smooth ? 0 : (Config.appearance.shadows ? Theme.u * 2 : 0)
@@ -970,7 +913,7 @@ Item {
         }
     }
 
-    // the chosen view; in the grimoire's spread its place is taken by the book
+    // the chosen view
     Item {
         id: offstage
         visible: false
@@ -978,10 +921,8 @@ Item {
     Loader {
         id: viewLoader
         active: !win.p5
-        parent: !win.hellDress ? viewHost : win.spread ? offstage : win.dressed ? (dressLoader.item ? dressLoader.item.viewSlot : offstage) : book.viewSlot
+        parent: viewHost
         anchors.fill: parent
-        layer.enabled: (win.grimoire && !win.spread) || win.dressed
-        layer.effect: inkFx
         function load() {
             const v = win.views.find(x => x.id === win.viewId) || win.views[0];
             setSource(Qt.resolvedUrl("views/" + v.file), {
@@ -1046,8 +987,6 @@ Item {
             // a hidden one keeps its size: resizing the window doesn't lay out every kept page again, only the one on view
             // (its own condition, not `visible`: that follows the parent's and made a binding loop)
             anchors.fill: current && !win.atHome ? parent : undefined
-            layer.enabled: win.spread
-            layer.effect: inkFx
             visible: current && !win.atHome
             active: !win.p5 && seen && (win.hostWindow ? shownLately.alive || Shell.settingsWarm : true)
             onLoaded: if (current && win.pendingTarget)
@@ -1074,11 +1013,9 @@ Item {
     readonly property bool searchFocused: searchInput.input.activeFocus
     Item {
         id: searchArea
-        parent: win.spread ? book.fieldSlot : win.viewItem && win.viewItem.searchSlot ? win.viewItem.searchSlot : offstage
+        parent: win.viewItem && win.viewItem.searchSlot ? win.viewItem.searchSlot : offstage
         anchors.fill: parent
         z: 5
-        layer.enabled: win.spread
-        layer.effect: inkFx
 
         PxField {
             id: searchInput
@@ -1173,17 +1110,10 @@ Item {
     // results: wherever the view puts them, while there is a query
     Item {
         id: resultsArea
-        parent: win.spread ? book.resultsSlot : win.viewItem && win.viewItem.resultsSlot ? win.viewItem.resultsSlot : offstage
+        parent: win.viewItem && win.viewItem.resultsSlot ? win.viewItem.resultsSlot : offstage
         anchors.fill: parent
         visible: win.searching
         z: 5
-        layer.enabled: win.spread
-        layer.effect: inkFx
-        Rectangle {
-            visible: win.spread
-            anchors.fill: parent
-            color: Theme.face
-        }
         PxScroll {
             id: resultsBox
             reserveScrollbar: win.pixelLayout
@@ -1362,10 +1292,8 @@ Item {
     }
     Loader {
         id: page
-        parent: win.spread ? book.pageSlot : win.viewItem && win.viewItem.pageSlot ? win.viewItem.pageSlot : offstage
+        parent: win.viewItem && win.viewItem.pageSlot ? win.viewItem.pageSlot : offstage
         anchors.fill: parent
-        layer.enabled: win.spread
-        layer.effect: inkFx
         visible: !win.atHome
         // a kept page (above) is shown by its own loader; the main window built ahead
         // (Shell.settingsWarm) keeps its page while hidden

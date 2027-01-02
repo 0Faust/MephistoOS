@@ -7,12 +7,11 @@ import qs.widgets
 import "."
 
 // Remaining share of each Codex window, credits and today's tokens. Pixel: blocky meters;
-// the Mac look (Skin.mac, not in hell): thin rounded bars, like the Claude companion's.
+// the Mac look (Skin.mac): thin rounded bars, like the Claude companion's.
 Column {
     id: root
 
     property bool compact: false
-    property bool hell: false               // the desktop orb in hell: fire meters
     readonly property bool mac: Skin.mac
     spacing: mac ? Skin.px(compact ? 6 : 8) : Theme.u * (compact ? 2 : 4)
 

@@ -21,7 +21,6 @@ import toml_txn
 TARGET = toml_txn.desktop_toml_path()
 IPC_ACTION = 'spawn qs -p "$MEPHISTO_SHELL" ipc call mephistoos '
 BINDINGS = {
-    "streamAngel": {"Mod+Alt+A": IPC_ACTION + "streamer view"},
     "lens": {
         "Mod+Alt+Equal": IPC_ACTION + "lens in",
         "Mod+Alt+Minus": IPC_ACTION + "lens out",
@@ -264,7 +263,6 @@ def current() -> dict:
         "alttab": "switchWindow" in binds_blob,
         "lens": binding_state(keybinds, BINDINGS["lens"]),
         "quit": "game off" in binds_blob,
-        "streamAngel": binding_state(keybinds, BINDINGS["streamAngel"]),
         "chalk": "chalk" in binds_blob,
         "peek": "showDesktop" in binds_blob,
     }

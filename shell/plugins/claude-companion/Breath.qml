@@ -44,28 +44,16 @@ Item {
                 root.glow = stepped;
         }
     }
-
-    // the demon rules: horns where the halo was (on the bar too); on the desktop in
-    // hell (Theme.hell) a mask in the circle's colours — the state shows only as a faint
-    // tint and in the two embers of its eyes
-    property bool horns: false
-    // on the hell bar: the mask drawn like the bar's icons — its outline and horns in the
-    // icon colour, no fill — and its eyes tell the state: the accent only when it wants you
-    property bool barLook: false
-
     PxIcon {
         id: face
-        name: root.hellLook || root.barLook ? "botHell" : root.horns ? "botHorns" : "bot"
+        name: "bot"
         pixel: root.pixel
-        ink: root.barLook ? Theme.hellBarIcon : root.hellLook ? Theme.hellRim : (Theme.dark ? Theme.text : Theme.edge)
-        body: root.hellLook ? Theme.mix(Theme.hellFace, Pulse.hellColorFor(root.state, Theme), 0.2) : Pulse.colorFor(root.state, Theme)
-        palette: root.barLook ? ({
-                "f": "none"
-            }) : ({})
-        fill: root.hellLook || root.barLook ? Theme.hellBlood : Theme.accent
+        ink: Theme.dark ? Theme.text : Theme.edge
+        body: Pulse.colorFor(root.state, Theme)
+        fill: Theme.accent
         fill3: root.state === "none" ? Theme.textDim : Theme.accent3
-        light: root.barLook ? Pulse.hellColorFor(root.state, Theme) : root.hellLook ? (root.state === "none" || root.state === "idle" ? Theme.hellRim : Theme.hellAccent) : "#ffffff"
-        bad: root.barLook ? Theme.hellBarIcon : root.hellLook ? Theme.hellTextDim : "#e0203a"
-        opacity: root.state === "none" ? (root.barLook ? 0.8 : 0.6) : root.glow
+        light: "#ffffff"
+        bad: "#e0203a"
+        opacity: root.state === "none" ? 0.6 : root.glow
     }
 }

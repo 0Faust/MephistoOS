@@ -133,7 +133,7 @@ CatPage {
         }
         CatNote {
             dim: true
-            text: I18n.t("Набор меняет только вид: движение, эффекты, прозрачность, ангела, обои, блокировку. Остальное — твоё.", "A preset changes only the look: motion, effects, glass, the angel, wallpapers, lock. The rest stays yours.")
+            text: I18n.t("Набор меняет только вид: движение, эффекты, прозрачность, обои, блокировку. Остальное — твоё.", "A preset changes only the look: motion, effects, glass, wallpapers, lock. The rest stays yours.")
         }
         CatButton {
             present: Presets.canUndo

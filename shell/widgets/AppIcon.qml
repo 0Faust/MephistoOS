@@ -11,11 +11,6 @@ Item {
     property string iconName: ""
     property int size: Theme.u * 8
     property string tint: "off"   // off | mono | accent
-    // on the hell bar: the circle's sprite ramp instead (HellBarTint), so no app icon turns
-    // into a blot or sinks into the plate
-    property bool hellBar: false
-    layer.enabled: false
-    layer.effect: HellBarTint {}
 
     // the window's pid, when known: services/AppLookup finds a flatpak or a launched .desktop by it
     property int pid: 0

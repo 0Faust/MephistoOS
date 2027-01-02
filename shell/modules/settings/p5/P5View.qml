@@ -7,7 +7,6 @@ import qs.config
 import qs.services
 import qs.widgets
 import qs.modules.settings.kit
-import "P5Lines.js" as Lines
 
 // The Settings window in the MephistoOS look, the Persona 5 way: the sections slanted down the
 // left, the section's card on the right with its pages as tabs (Q/E) and its settings as a
@@ -15,10 +14,8 @@ import "P5Lines.js" as Lines
 // under it, typing anywhere searches, Tab held shows the desk under the window.
 // «P5, quieter» (decisions №15–18, 30–33, 25.10): the accent only on what is picked (the
 // section, the tab, the line, the value), the rest black, paper and grey; at rest only the
-// picked line and the slow backdrop move, everything else plays on an action; she stands as a
-// dark silhouette behind the menu until something wakes her; a tab changes at once, only a
-// section plays the cut. Behind it all the rays turn and the angel
-// (a sister of the circles in the dark theme) plays every move and talks (P5Doll). The settings come straight
+// picked line and the slow backdrop move, everything else plays on an action; a tab changes at once, only a
+// section plays the cut. Behind it all the rays turn. The settings come straight
 // from the catalog (modules/settings/catalog) through the settings tree (SettingsTree): the
 // same entries the other looks draw with the pixel widgets.
 // Narrow (half a screen, a laptop with big pixels) the sections hide behind the card — Esc
@@ -74,14 +71,6 @@ FocusScope {
             root.snd("ding", 0.55);
         }
     }
-
-    // her coming in (the owner: she popped in in a frame and out in another): a longer part of the
-    // way in, finer steps, a shorter rise with weight; a black silhouette, the accent, then her
-    // colours (P5's cut-ins); going out the same backwards
-    readonly property real arrive: swing(0.55, 1.0, 14)
-    readonly property real reveal: stage(0.55, 0.85, 6)
-    // (not there at all before her turn: the menu first, then she cuts in)
-    readonly property bool dollIn: enterT >= 0.55
 
     // ---- sound: a lift's ride, quietly — its bell as it opens and closes, a lounge tune while
     // it is open (data/sounds/settings, made by assets/settings-p5/audio/make.py), the menu's
@@ -221,7 +210,7 @@ FocusScope {
         go(tabs[(i + delta + tabs.length) % tabs.length]);
     }
 
-    // ---- the card shows `shownPage`: it follows pageId, under the angel's wipe on a section change ----
+    // ---- the card shows `shownPage`: it follows pageId, under the cut on a section change ----
     property string shownPage: ""
     property string shownCat: ""
     onPageIdChanged: follow()
@@ -235,16 +224,11 @@ FocusScope {
         if (!c)
             return;
         const newCat = c.id;
-        // a tab: its own shot of her (the first tab: the section's)
-        const v = Math.max(0, c.pages.indexOf(pageId));
         // (opening, or coming in: no cut over the way in — the page is just there)
         if (!shownCat || !shownNow || firstFrame || enterRun.running) {
-            // the window opens: she bursts in (no cut: the coming in plays instead, the same each time)
+            // the window opens: no cut, the coming in plays instead
             shownCat = newCat;
             show(pageId);
-            angel.go(newCat, 1, false, v);
-            if (newCat !== remarked)
-                remark(newCat, true);
             return;
         }
         if (shownCat === newCat && shownPage === pageId)
@@ -262,50 +246,8 @@ FocusScope {
         catSlam.restart();
         title.hop();
         shownCat = newCat;
-        pending = {
-            "cat": newCat,
-            "dir": dir,
-            "v": v
-        };
         slash.cut(dir);
         snd("whoosh", 0.45);
-    }
-    // what she says on a section: its first visit (the game remembers which), all of them seen,
-    // the angel remembering a sister she saw in the dark, a hello when opened again
-    property string remarked: ""
-    function remark(c, opening) {
-        remarked = c;
-        const who = angel.who, en = I18n.english;
-        const seenBefore = sessionSeen;
-        const fresh = !seenBefore.includes(c);
-        if (fresh)
-            sessionSeen = sessionSeen.concat([c]);
-        const all = sections.filter(x => x.id !== "author").every(x => x.id === c || seenBefore.includes(x.id) || sessionSeen.includes(x.id));
-        if (fresh && all)
-            return angel.speak(Lines.all(en));
-        if (fresh && !opening)
-            return angel.speak(Lines.first(who, c, en));
-        const sisters = angel.sistersSeen;
-        if (who === "angel" && sisters.length && Math.random() < 0.3) {
-            return angel.speak(Lines.seen(sisters[Math.floor(Math.random() * sisters.length)], en));
-        }
-        if (opening && Math.random() < 0.35)
-            angel.speak(Lines.react(who, "back", en));
-    }
-    property var sessionSeen: []
-    // the card and her shot change under the slash
-    property var pending: null
-    Connections {
-        target: slash
-        function onCovered() {
-            const p = root.pending;
-            if (!p)
-                return;
-            root.pending = null;
-            angel.go(p.cat, p.dir, false, p.v);
-            if (p.cat !== root.remarked)
-                root.remark(p.cat, false);
-        }
     }
 
     // ---- the catalogs the shown page is made of ----
@@ -585,8 +527,6 @@ FocusScope {
             return;
         if (!byPointer)
             ensureVisible(r);
-        const n = Math.max(1, rowsRep.count);
-        angel.lookY = (i - (n - 1) / 2) / n * 0.03;
     }
     // (picked by keys: the line opening its hint and preview is kept in sight as it grows)
     property bool selByPointer: false
@@ -706,15 +646,10 @@ FocusScope {
     onQueryChanged: {
         if (query.trim())
             SettingsSearch.load();
-        const was = !!lastQuery;
-        lastQuery = query;
-        if (!!query !== was)
-            angel.go(query ? "search" : shownCat, query ? 1 : -1, false);
         sel = -1;
         flick.contentY = 0;
         Qt.callLater(root.selectFirst);
     }
-    property string lastQuery: ""
     function openResult(r) {
         query = "";
         view.openResult(r);
@@ -920,144 +855,11 @@ FocusScope {
         star: root.pal.paper
         still: root.still
         slabWidth: root.mode === "wide" ? 0.55 : root.mode === "half" ? 0.4 : 0.6
-        // the light theme (the angel): P3 Reload's water, in greys; the dark one (the fallen): P5's rays
+        // the light theme: P3 Reload's water, in greys; the dark one: P5's rays
         water: !Theme.dark
         deep: Theme.mix(root.pal.bg, "#000000", 0.3)
         shallow: Theme.mix(root.pal.bg, "#ffffff", 0.35)
         glint: root.pal.white
-    }
-    P5Doll {
-        id: angel
-        opacity: root.dollIn ? 1 : 0
-        transform: Translate {
-            x: (1 - root.arrive) * root.width * 0.06
-            y: (1 - root.arrive) * root.height * 0.3
-        }
-        anchors.fill: parent
-        // the angel in heaven's light; in the dark the sisters of the circles, one per section
-        // (the owner, 23.10: only them)
-        cast: Theme.dark ? ["limbo", "heresy", "fraud", "greed"] : ["angel"]
-        tabCounts: root.sections.reduce((o, s) => Object.assign(o, {
-                [s.id]: (s.pages || []).length
-            }), {})
-        // carried off: over the card, not behind it
-        z: carried ? 30 : 0
-        // (wide: close enough to lean over the card's edge)
-        zone: root.mode === "wide" ? 0.3 : root.mode === "half" ? 0.88 : 0.62
-        accent: root.pal.grey
-        black: root.pal.black
-        paper: root.pal.paper
-        restSolid: Config.settingsUi.dollRest ? root.pal.shade : "transparent"
-        still: root.still
-        gaze: pointer.hovered ? pointer.point.position : Qt.point(-1, -1)
-        onSay: text => speech.show(text)
-        front: dollFront
-        reveal: root.reveal
-        frontBand: root.mode === "wide" ? Qt.rect(card.x - px * 30, card.y - px * 6, px * 30 + root.cardField, card.height + px * 12) : Qt.rect(0, 0, 0, 0)
-        // wide: her canvas well past the field's end — the card hides her beyond it, so only the
-        // field shows her, never its words (the owner, 23.10: «заметно, но по полю»)
-        edgeX: root.mode === "wide" ? root.cardX + root.cardField * 1.4 : -1
-        topY: root.height * 0.05
-        // her eyes: right of the menu (the picked one's bolt too), short of the card's words, under the title
-        eyeZone: root.mode === "wide" ? Qt.rect(catFlick.x + catList.width + px * 10, title.y + title.height + px * 4, root.cardX + root.cardField - px * 6 - (catFlick.x + catList.width + px * 10), root.height * 0.68 - title.y - title.height) : Qt.rect(0, 0, 0, 0)
-        onPoked: root.snd("boop", 0.5)
-        // a shot per section ("face": the pose's own face point)
-        shots: ({
-                "main": {
-                    "a": [0.5, 0.5],
-                    "dx": 0,
-                    "wy": 0.6,
-                    "s": 0.95,
-                    "r": 0
-                },
-                "system": {
-                    "a": "face",
-                    "dx": 0.02,
-                    "wy": 0.4,
-                    "s": 1.2,
-                    "r": -7
-                },
-                "devices": {
-                    "a": [0.5, 0.55],
-                    "dx": 0.04,
-                    "wy": 0.6,
-                    "s": 1.05,
-                    "r": 8
-                },
-                "network": {
-                    "a": [0.5, 0.5],
-                    "dx": -0.03,
-                    "wy": 0.42,
-                    "s": 0.62,
-                    "r": -5,
-                    "f": -1
-                },
-                "personal": {
-                    "a": [0.5, 0.42],
-                    "dx": 0,
-                    "wy": 0.62,
-                    "s": 1.25,
-                    "r": 0
-                },
-                "windows": {
-                    "a": "face",
-                    "dx": -0.02,
-                    "wy": 0.45,
-                    "s": 1.05,
-                    "r": 9,
-                    "f": -1
-                },
-                "apps": {
-                    "a": [0.5, 0.5],
-                    "dx": 0.03,
-                    "wy": 0.58,
-                    "s": 0.95,
-                    "r": -8
-                },
-                "stream": {
-                    "a": [0.5, 0.45],
-                    "dx": 0.05,
-                    "wy": 0.62,
-                    "s": 0.95,
-                    "r": -16
-                },
-                "a11y": {
-                    "a": [0.5, 0.32],
-                    "dx": 0,
-                    "wy": 0.52,
-                    "s": 1.35,
-                    "r": 0,
-                    "f": -1
-                },
-                "game": {
-                    "a": "face",
-                    "dx": 0,
-                    "wy": 0.42,
-                    "s": 1.45,
-                    "r": 4
-                },
-                "angelos": {
-                    "a": [0.5, 0.15],
-                    "dx": 0,
-                    "wy": 0.22,
-                    "s": 1.15,
-                    "r": 0
-                },
-                "author": {
-                    "a": [0.5, 0.4],
-                    "dx": 0.02,
-                    "wy": 0.55,
-                    "s": 1.0,
-                    "r": 6
-                },
-                "search": {
-                    "a": "face",
-                    "dx": 0.02,
-                    "wy": 0.92,
-                    "s": 1.2,
-                    "r": -6
-                }
-            })
     }
 
     // ---- the title ----
@@ -1692,7 +1494,7 @@ FocusScope {
                         onHeightChanged: if (selected && !root.selByPointer)
                             root.ensureVisible(this)
                         gate: g => root.pointerMoved(g)
-                        onMoved: dir => root.angel_flap(dir)
+                        onMoved: dir => root.snd("value", 0.35)
                         onFollow: l => {
                             if (l.result)
                                 root.openResult(l.result);
@@ -1715,10 +1517,6 @@ FocusScope {
             height: Math.max(px * 8, flick.height * flick.height / flick.contentHeight)
             color: root.cardPal.black
         }
-    }
-    function angel_flap(dir) {
-        snd("value", 0.35);
-        angel.flap(dir);
     }
 
     // a tab or a section swap: the card comes in from the right, the rows slide in after it
@@ -1750,17 +1548,6 @@ FocusScope {
         from: 0
         to: 1
         duration: 200
-    }
-
-    // her strip over the card's left edge (P5Doll.front): she breaks the card's frame a little
-    Item {
-        id: dollFront
-        anchors.fill: parent
-        opacity: root.dollIn ? 1 : 0
-        transform: Translate {
-            x: (1 - root.arrive) * root.width * 0.06
-            y: (1 - root.arrive) * root.height * 0.3
-        }
     }
 
     // ---- the hint strip ----
@@ -1797,81 +1584,6 @@ FocusScope {
         }
     }
 
-    // ---- what she says: a plate over the hint strip, by her side; types in, stays a while ----
-    Item {
-        id: speech
-        property string full: ""
-        property string later: ""
-        property int n: 0
-        property real shownQ: 0
-        function show(t) {
-            // (coming in: after it, as she has landed)
-            if (root.firstFrame || enterRun.running) {
-                later = t;
-                return;
-            }
-            full = t;
-            n = root.still ? full.length : 0;
-            shownQ = 1;
-            if (!root.still)
-                speechTyper.restart();
-            speechAway.interval = 2600 + full.length * 45;
-            speechAway.restart();
-        }
-        visible: shownQ > 0 && full !== "" && root.mode === "wide"
-        z: 40
-        x: root.mode === "half" ? root.width - width - px * 6 : px * 6
-        y: hintBar.y - height - px * 6 + (1 - shownQ) * px * 12
-        // wide: by her, short of the card; narrower windows: across
-        width: root.mode === "wide" ? Math.min(px * 190, root.cardX - px * 10) : Math.min(root.width - px * 12, px * 230)
-        height: speechText.implicitHeight + speechName.implicitHeight + px * 12
-        P5Plate {
-            anchors.fill: parent
-            poly: [[px * 3, 0], [width, px * 2], [width - px * 3, height], [0, height - px * 2]]
-            color: root.pal.black
-            rim: root.pal.paper
-            rimWidth: px
-            shadow: "#000000"
-            shadowX: px * 3
-            shadowY: px * 3
-        }
-        PxText {
-            id: speechName
-            x: px * 8
-            y: px * 4
-            kind: "body"
-            font.bold: true
-            color: root.pal.grey
-            text: angel.who === "angel" ? I18n.t("Ангел", "Angel") : Lines.name(angel.who, I18n.english)
-        }
-        PxText {
-            id: speechText
-            x: px * 8
-            anchors.top: speechName.bottom
-            anchors.topMargin: px * 2
-            width: parent.width - px * 16
-            wrapMode: Text.Wrap
-            kind: "title"
-            font.bold: true
-            color: root.pal.paper
-            text: speech.full.slice(0, speech.n)
-        }
-    }
-    Timer {
-        id: speechTyper
-        interval: 16
-        repeat: true
-        onTriggered: {
-            speech.n += 1;
-            if (speech.n >= speech.full.length)
-                stop();
-        }
-    }
-    Timer {
-        id: speechAway
-        onTriggered: speech.shownQ = 0
-    }
-
     // the cut over everything: a section or a tab changes under it
     P5Slash {
         id: slash
@@ -1880,10 +1592,6 @@ FocusScope {
         black: root.pal.black
         accent: root.pal.accent
         still: root.still
-        sprite: angel.sprite
-        eyes: angel.eyeSpots
-        eyeR: angel.eyeR
-        glow: root.pal.paper
     }
 
     // the window's corner: resize

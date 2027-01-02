@@ -62,18 +62,8 @@ PxWindow {
             "Taskbar": taskbar,
             "DeskSwitch": deskSwitch,
             "LockScreen": lockScreen,
-            "CaptureSkin": captureSkin,
-            "CircleFx": circleFx,
-            "Breakage": breakage
+            "CaptureSkin": captureSkin
         })
-    Component {
-        id: breakage
-        Breakage {}
-    }
-    Component {
-        id: circleFx
-        CircleFx {}
-    }
     Component {
         id: deskSwitch
         DeskSwitch {}

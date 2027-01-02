@@ -92,9 +92,6 @@ Item {
         function pause(on: bool): void {
             Brain.paused = on;
         }
-        function look(name: string): void {
-            Brain.forceLook = name;
-        }
         function sleep(): void {
             Brain.sleeping = true;
         }

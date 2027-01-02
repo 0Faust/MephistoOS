@@ -24,7 +24,6 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             pixel: Theme.u * 3
         }
-        // hell (manifest "realms"): her words in blackletter, fire colours
         PxText {
             anchors.horizontalCenter: parent.horizontalCenter
             text: CodexState.words[CodexState.state] || ""

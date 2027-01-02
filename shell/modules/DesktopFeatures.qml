@@ -149,10 +149,6 @@ Scope {
         PxPreview {}
     }
     Component {
-        id: grimoirePhotoTypeAnchor
-        GrimoirePhoto {}
-    }
-    Component {
         id: fastfetchPreviewTypeAnchor
         FastfetchPreview {}
     }

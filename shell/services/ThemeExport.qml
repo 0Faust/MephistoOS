@@ -4,7 +4,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.config
-import "AngelLines.js" as Lines
 import "../widgets/Logos.js" as Logos
 
 // Pushes the current palette to other apps through templates (kitty, foot, gtk, niri…).
@@ -15,10 +14,8 @@ Singleton {
 
     readonly property string paletteFile: Config.cacheDir + "/palette.json"
     // the palette itself, as it would be written: everything it depends on is in it, so any
-    // change re-renders — also the ones that come late: Theme.realm turns midway through the
-    // widgets' burn, after Angel.demon (a return "as in the game" used to render heaven's
-    // file with hell's accent and stay so); hell's wallpaper accent lands a beat after the circle
-    readonly property string paletteText: JSON.stringify(Object.assign(Theme.exportPalette(), decorPalette(), terminalPalette(), appsPalette(), hellPalette(), macPalette(), windowsPalette(), fontPalette(), folderPalette()), null, 2)
+    // change re-renders — also the ones that come late
+    readonly property string paletteText: JSON.stringify(Object.assign(Theme.exportPalette(), decorPalette(), terminalPalette(), appsPalette(), macPalette(), windowsPalette(), fontPalette(), folderPalette()), null, 2)
     readonly property string disabled: (Config.appearance.disabledTemplates || []).join(",")
     readonly property string signature: Config.appearance.themeApps + "|" + disabled + "|" + paletteText
     property string lastLog: ""
@@ -83,144 +80,56 @@ Singleton {
     }
 
     // window decorations (templates gtk3-decor/gtk4-decor, scripts/gtk-live.py, Helium):
-    // heaven's title bars like MephistoOS's own windows, hell's in obsidian and blood
+    // title bars like MephistoOS's own windows
     // the browsers' bar when Settings → Windows picks no colour: a step brighter than the
     // title bars, so the open tab (the bar's colour) stands out from the dark ones
     readonly property color browserBarAuto: Theme.mix(Theme.faceAlt, Theme.accent, Theme.dark ? 0.30 : 0.16)
     function decorPalette() {
-        const hell = false;
         const h = c => Theme.hex(c);
-        // the browsers' bar (Settings → Windows → Title bars): a colour of its own in heaven, its
-        // text light or dark by how bright it is; hell keeps obsidian and blood
-        const own = !hell && /^#[0-9a-f]{6}$/i.test(Config.decor.browserBar || "") ? Qt.color(Config.decor.browserBar) : null;
-        const bar = own || (hell ? Theme.mix(Theme.hellFaceAlt, Theme.hellBlood, 0.35) : browserBarAuto);
-        const barText = own ? (0.299 * own.r + 0.587 * own.g + 0.114 * own.b < 0.58 ? "#fafafa" : "#16181d") : h(hell ? Theme.hellText : (Theme.dark ? Theme.text : Theme.edge));
+        // the browsers' bar (Settings → Windows → Title bars): a colour of its own, its
+        // text light or dark by how bright it is
+        const own = /^#[0-9a-f]{6}$/i.test(Config.decor.browserBar || "") ? Qt.color(Config.decor.browserBar) : null;
+        const bar = own || (browserBarAuto);
+        const barText = own ? (0.299 * own.r + 0.587 * own.g + 0.114 * own.b < 0.58 ? "#fafafa" : "#16181d") : h((Theme.dark ? Theme.text : Theme.edge));
         return {
             "browserBar": h(bar),
             "browserBarText": barText,
-            "realm": hell ? "hell" : "heaven",
             "decorGtk": Config.decor.gtkButtons ? "1" : "",
             // Settings → Windows → «Window buttons»: keys instead of bare glyphs, as niri's
             "decorKeys": Config.windows.buttonLook === "keys" ? "1" : "",
             // Desktop: all three, as niri's lights and any usual desktop; the Strip: as set
             "decorButtons": WindowConfig.floatAll ? "minimize,maximize,close" : /^[a-z,]*$/.test(Config.decor.gtkLayout || "") ? Config.decor.gtkLayout : "maximize,close",
-            "decorHeader": h(hell ? Theme.mix(Theme.hellFaceAlt, Theme.hellBlood, 0.35) : Theme.menuHeader),
-            "decorFace": h(hell ? Theme.hellFace : Theme.face),
-            "decorFaceAlt": h(hell ? Theme.hellFace : Theme.faceAlt),
-            "decorHover": h(hell ? Theme.hellFaceAlt : Theme.mix(Theme.face, Theme.accent, 0.25)),
-            "decorHi": h(hell ? Theme.hellHi : Theme.hi),
-            "decorLo": h(hell ? Theme.hellLo : Theme.lo),
-            "decorEdge": h(hell ? Theme.hellEdge : Theme.edge),
-            "decorText": h(hell ? Theme.hellText : (Theme.dark ? Theme.text : Theme.edge)),
-            "decorTextDim": h(hell ? Theme.hellTextDim : Theme.textDim),
-            "decorTitle": h(hell ? Theme.hellFlame : Theme.text),
-            "decorDanger": h(hell ? Theme.hellBlood : Theme.danger)
+            "decorHeader": h(Theme.menuHeader),
+            "decorFace": h(Theme.face),
+            "decorFaceAlt": h(Theme.faceAlt),
+            "decorHover": h(Theme.mix(Theme.face, Theme.accent, 0.25)),
+            "decorHi": h(Theme.hi),
+            "decorLo": h(Theme.lo),
+            "decorEdge": h(Theme.edge),
+            "decorText": h((Theme.dark ? Theme.text : Theme.edge)),
+            "decorTextDim": h(Theme.textDim),
+            "decorTitle": h(Theme.text),
+            "decorDanger": h(Theme.danger)
         };
     }
     function h(c) {
         return Theme.hex(c);
     }
-    // a terminal colour in the circle: the hue kept, pulled `k` of the way into its dim ink
-    function ash(c, k) {
-        return h(Theme.mix(Qt.color(c), Theme.hellTextDim, k));
-    }
     function terminalPalette() {
-        const bgImage = Config.home + "/.local/share/mephistoos/terminal/hell.png";
         return {
-            "termRealm": "heaven",
-            "term": ({}),
-            "hellLines": [],
-            "kittyExtra": "# heaven: kitty's own defaults\ncursor_trail 0\ncursor_blink_interval -1\nbackground_image none\nbackground_tint 0.0"
-        };
-        return {
-            "termRealm": "hell",
-            "term": {
-                "mode": "dark",
-                "bg": h(Theme.hellBody),
-                "fg": h(Theme.hellText),
-                "bgAlt": h(Theme.hellFace),
-                "accent": h(Theme.hellAccent),
-                "accent2": h(Theme.hellFlame),
-                "selectText": h(Theme.hellBody),
-                "textDim": h(Theme.hellTextDim),
-                "lo": h(Theme.hellFaceAlt),
-                "color0": h(Theme.hellSunken),
-                "color1": ash("#c0392b", 0.3),
-                "color2": ash("#6f8f3a", 0.35),
-                "color3": ash("#c9963a", 0.3),
-                "color4": ash("#4a6aa8", 0.35),
-                "color5": ash("#8e3a6e", 0.35),
-                "color6": ash("#3f8f88", 0.35),
-                "color7": h(Theme.hellTextDim),
-                "color8": h(Theme.hellRim),
-                "color9": ash("#e0533f", 0.25),
-                "color10": ash("#93b552", 0.3),
-                "color11": ash("#e2b45a", 0.25),
-                "color12": ash("#7390d6", 0.3),
-                "color13": ash("#b8568f", 0.3),
-                "color14": ash("#64b8ae", 0.3),
-                "color15": h(Theme.hellText)
-            },
-            "hellLines": Lines.demonTerminal.map(l => I18n.english ? l[1] : l[0]),
-            "fastfetch": fastfetchHell(),
-            "kittyExtra": "# hell (Settings → The angel → Hell → Terminal in hell): a scorched background, nothing moving\ncursor_trail 0\ncursor_blink_interval -1\nbackground_image " + bgImage + "\nbackground_image_layout scaled\nbackground_tint 0.7"
+            "kittyExtra": "# kitty's own defaults\ncursor_trail 0\ncursor_blink_interval -1\nbackground_image none\nbackground_tint 0.0"
         };
     }
 
-    // fastfetch in hell (scripts/terminal-hell.py writes its config from the user's own): the
-    // circle — its number and name, its one line, the words for the readings ("CPU · жар") —
-    // its colours, and the emblem with horns in them (unless the logo is left to the user)
-    function fastfetchHell() {
-        const n = HellLook.number;
-        const lab = id => HellLook.look.labels && HellLook.look.labels[id] ? I18n.label(HellLook.look.labels[id]) : "";
-        const ink = Theme.mix(Theme.hellAccent, Theme.hellEdge, 0.55);
-        return {
-            "style": FastfetchLogo.style,
-            "windowTitle": I18n.exe("MephistoOS"),
-            "lang": I18n.english ? "en" : "ru",
-            "anim": FastfetchLogo.animSeconds,      // its picture moves for a moment (scripts/fastfetch_anim.py)
-            "circle": HellLook.circle,
-            "number": n,
-            "roman": n > 0 ? Theme.roman(n) : "",
-            "name": I18n.label(HellLook.title),
-            "where": I18n.label(HellLook.where),
-            "circleWord": I18n.t("Круг", "Circle"),
-            "labels": {
-                "cpu": lab("cpu"),
-                "gpu": lab("gpu"),
-                "ram": lab("ram"),
-                "vram": lab("vram")
-            },
-            "keys": h(Theme.hellAccent),
-            "title": h(Theme.hellText),
-            "dim": h(Theme.hellTextDim),
-            "logo": Config.bar.logoFastfetch === false ? null : {
-                "rows": Logos.emblem(["sigil", "pill", "star", "cd", "kitty"].includes(Config.bar.logoEmblem) ? Config.bar.logoEmblem : "sigil", true),
-                "palette": {
-                    "#": h(ink),
-                    "o": h(Theme.hellAccent),
-                    "x": h(Theme.hellBlood),
-                    "y": h(Theme.hellFlame),
-                    "w": h(Theme.hellText),
-                    "f": h(Theme.hellTextDim),
-                    "r": h(Theme.hellAccent),
-                    "p": h(Theme.mix(Theme.hellAccent, Theme.hellText, 0.45))
-                }
-            }
-        };
-    }
     function appsPalette() {
         return {
-            "appsRealm": "heaven",
-            "qtStyle": Config.appearance.qtStyle ? "1" : "",
-            "apps": ({})
+            "qtStyle": Config.appearance.qtStyle ? "1" : ""
         };
     }
 
     // the fonts, for apps that take a stylesheet (scripts/discord-theme.py): the user's own
     // choice and the body size on its pixel grid (13 px at ×1)
-    // Pixora's folders (scripts/folder-tint.py): their body and shade in the accent (hell's in
-    // hell), in one of the fixed colours, or as Pixora draws them
+    // Pixora's folders (scripts/folder-tint.py): their body and shade in the accent, in one of the fixed colours, or as Pixora draws them
     readonly property var folderColors: ({
             "pink": ["#ff9ec7", "#c2668f"],
             "lavender": ["#c9b0ff", "#8f74c9"],
@@ -249,35 +158,6 @@ Singleton {
             "fontBody": Theme.fontBody,
             "fontMono": Theme.fontMono,
             "sizeBody": Theme.sizeBody
-        };
-    }
-
-    // the circle's whole palette while the demon rules (scripts/steam-theme.py): the apps that
-    // follow the realm on their own, whatever Y2K → Apps in hell says
-    function hellPalette() {
-        return {
-            "hell": ({})
-        };
-        return {
-            "hell": {
-                "circle": HellLook.circle,
-                "body": h(Theme.hellBody),
-                "face": h(Theme.hellFace),
-                "faceAlt": h(Theme.hellFaceAlt),
-                "sunken": h(Theme.hellSunken),
-                "hi": h(Theme.hellHi),
-                "lo": h(Theme.hellLo),
-                "edge": h(Theme.hellEdge),
-                "rim": h(Theme.hellRim),
-                "text": h(Theme.hellText),
-                "textDim": h(Theme.hellTextDim),
-                "accent": h(Theme.hellAccent),
-                "blood": h(Theme.hellBlood),
-                "flame": h(Theme.hellFlame),
-                "ember": h(Theme.hellEmber),
-                "gold": h(Theme.hellGold),
-                "ok": ash("#6f8f3a", 0.35)
-            }
         };
     }
 

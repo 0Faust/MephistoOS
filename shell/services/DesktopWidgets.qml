@@ -180,73 +180,8 @@ Singleton {
         interval: 70
         onTriggered: root.advance()
     }
-    property real burn: 1                    // 0 → 1 through a burn-over; 1 = settled
-    property string burnTo: ""               // "hell" | "heaven" while burning
-    readonly property bool burning: burnTo !== ""
-    readonly property int burnMs: 1500
-    property bool _realmSet: false
-    onHellWantedChanged: Qt.callLater(settleRealm)
-    Component.onCompleted: {
-        Qt.callLater(settleRealm);
-        if (Config.ready)
-            Qt.callLater(migrate);
-    }
-    Connections {
-        target: Config
-        function onReadyChanged() {
-            Qt.callLater(root.settleRealm);
-        }
-    }
-    Connections {
-        target: Angel
-        function onHoldWidgetsChanged() {
-            Qt.callLater(root.settleRealm);
-        }
-    }
-    function settleRealm() {
-        if (!Config.ready)
-            return;
-        const want = "heaven";
-        if (!_realmSet) {
-            _realmSet = true;
-            Theme.realm = want;
-            return;
-        }
-        if (want === (burning ? burnTo : "heaven"))
-            return;
-        // the quiet switch (Angel.instant, C1): straight over, no burn
-        if (Motion.still) {
-            burnAnim.stop();
-            burnTo = "";
-            burn = 1;
-            Theme.realm = want;
-            return;
-        }
-        burnTo = want;
-        burnAnim.restart();
-    }
-    // dev/owner (`angelos helper realm`): burn over to the other side and back, for a look
-    function burnPreview(to) {
-        burnTo = to === "hell" || to === "heaven" ? to : "hell";
-        burnAnim.restart();
-        return burnTo;
-    }
-    NumberAnimation {
-        id: burnAnim
-        target: root
-        property: "burn"
-        from: 0
-        to: 1
-        duration: root.burnMs
-        onFinished: {
-            Theme.realm = root.burnTo || "heaven";
-            root.burnTo = "";
-            // the wish may have changed while it burned (a quick toggle)
-            Qt.callLater(root.settleRealm);
-        }
-    }
-    onBurnChanged: if (burnTo && burn >= 0.5 && "heaven" !== burnTo)
-        Theme.realm = burnTo
+    Component.onCompleted: if (Config.ready)
+        Qt.callLater(migrate)
 
     property var hosts: ({})                 // uid -> DesktopWidgetHost, the input copy
     property var faces: ({})                 // uid -> DesktopWidgetHost, the face
@@ -408,14 +343,6 @@ Singleton {
             "icon": "fire",
             "title": "chatrace",
             "sizes": ["s", "m", "l"]
-        },
-        {
-            // hell's own: offered, shown and spun only while the demon rules
-            "type": "hellwheel",
-            "label": I18n.t("Колесо Ада", "Wheel of Hell"),
-            "icon": "pentagram",
-            "title": "wheel666",
-            "hell": true
         }
     ]
     // the types that became others (2026-10-09): cava → music S, nowplaying → music M, gif → picture
@@ -464,9 +391,7 @@ Singleton {
                 "title": p.desktopTitle || p.id,
                 "plugin": p
             }))
-    // the demon's widgets (the Wheel of Hell) don't exist in heaven: not offered, not shown
-    // (they stay in the settings and come back with her)
-    readonly property var types: builtin.filter(t => !t.hell).concat(pluginTypes)
+    readonly property var types: builtin.concat(pluginTypes)
     // saved entries whose type is not available (a plugin is switched off or not installed):
     // keep them out of the desktop, but show them in Settings so they can be managed or removed
     readonly property var rawWidgets: Config.desktop.widgets || []

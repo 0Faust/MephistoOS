@@ -579,15 +579,11 @@ Scope {
         }
         function onSetupSkipRequested() {
             root.marker = 1;
-            Shell.introOpen = false;
             if (Shell.setupOpen || !Config.setup.complete)
                 root.later();
         }
         function onSetupOpenChanged() {
             root.opened();
-        }
-        function onIntroOpenChanged() {
-            root.pickHost();
         }
     }
 
@@ -611,7 +607,7 @@ Scope {
         value: root.tipsOn !== "" || root.wallsWaiting
     }
 
-    // the questions (and the update's intro) on the screen in use when they open
+    // the questions on the screen in use when they open
     function pickHost() {
         if (Shell.setupLocked && hostName === "")
             hostName = Shell.focusedScreen ? Shell.focusedScreen.name : "";

@@ -30,7 +30,7 @@ PxButton {
     flat: !Theme.barKeyFrame
     quietChecked: true
     icon: vertical ? (open ? "arrowUp" : "arrowDown") : (open ? "arrowLeft" : "arrowRight")
-    iconSource: Theme.mephisto && !barInk && !vertical ? Qt.resolvedUrl("../../../assets/mephisto/tray/" + (open ? "more_left.png" : "more_right.png")) : ""
+    iconSource: Theme.mephisto && !vertical ? Qt.resolvedUrl("../../../assets/mephisto/tray/" + (open ? "more_left.png" : "more_right.png")) : ""
     checked: open
     onClicked: {
         if (pop.item)

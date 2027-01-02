@@ -12,7 +12,6 @@ Item {
     property var plugin
     property string screenName
     property var barWindow
-    property bool hellBar: false
     readonly property bool barOpen: popup.visible
     readonly property string limitMode: plugin ? plugin.get("barLimit", "off") : "off"
     readonly property bool mac: Skin.mac

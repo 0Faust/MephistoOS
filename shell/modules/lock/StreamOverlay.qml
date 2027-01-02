@@ -10,7 +10,7 @@ import qs.widgets
 // nothing is sent anywhere.
 //   top left   LIVE, viewers (services/LockStream: nobody on day 1, ~1000–1500 by day 30),
 //              time on air, the stream day, the title
-//   left       broadcast status and the MephistoOS familiar's webcam
+//   left       broadcast status
 //   right      the chat: people with their own nicks, colours, badges and manners (caps,
 //              lowercase, emotes, typos), talking at uneven moments, answering each other,
 //              in waves when something happens ("F" for a mistake). It knows what you were
@@ -33,7 +33,6 @@ Item {
     property real startedAt: Date.now()
     property int elapsed: 0                    // seconds on air
     property var clips: []                     // {n, title, at}
-    readonly property var camAngel: cam.visible ? cam.angel : null
     property string bestLine: ""
 
     // ---- people: the regulars are the same every day, the rest come and go ----
@@ -46,7 +45,7 @@ Item {
         t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
         return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     }
-    readonly property var heads: ["ame", "kangel", "pixel", "net", "hiki", "sugar", "moe", "pill", "jine", "y2k", "cyber", "milk", "ghost", "neko", "usagi", "angel", "yami", "lofi", "404", "sad", "kawaii", "byte", "mochi", "star", "void", "cloud"]
+    readonly property var heads: ["ame", "melody", "pixel", "net", "hiki", "sugar", "moe", "pill", "jine", "y2k", "cyber", "milk", "ghost", "neko", "usagi", "luna", "yami", "lofi", "404", "sad", "kawaii", "byte", "mochi", "star", "void", "cloud"]
     readonly property var tails: ["_fan", "chan", "_love", "girl", "_irl", "tea", "cat", "_dayo", "kun", "_uwu", "_rin", "bunny", "_x", "lord", "_desu", "", "", ""]
     property var people: []
     function makePeople() {
@@ -59,7 +58,7 @@ Item {
                 "months": Math.floor(day / 30) + 1
             },
             {
-                "nick": "angel_mod",
+                "nick": "mephisto_mod",
                 "style": "proper",
                 "mod": true,
                 "months": Math.floor(day / 30) + 1
@@ -147,7 +146,7 @@ Item {
             return;
         recent = recent.concat([t]).slice(-12);
         chatModel.append({
-            "nick": k === "bot" ? "angelbot" : p.nick,
+            "nick": k === "bot" ? "mephistobot" : p.nick,
             "text": t,
             "col": k === "bot" ? String(Theme.accent) : String(colorOf(p.nick)),
             "kind": k,
@@ -206,7 +205,7 @@ Item {
     }
 
     // ---- what they say ----
-    readonly property var idleLines: [I18n.t("ждём ангела", "waiting for angel"), "brb?", I18n.t("кто тут", "who's here"), I18n.t("какие обои красивые", "love this wallpaper"), I18n.t("пароль не подсматриваем 👀", "no peeking at the password 👀"), I18n.t("пейте воду, чат", "drink water, chat"), "OMG kawaii", I18n.t("ангел возвращайся", "angel come back"), "♡♡♡", "internet angel ✧", I18n.t("перерыв затянулся", "long break huh"), "W", "lol", I18n.t("чат живой?", "chat alive?"), I18n.t("я просто посмотреть", "just lurking"), I18n.t("всем привет", "hi all"), I18n.t("о, я успел", "oh I made it"), I18n.t("что я пропустил", "what did I miss"), I18n.t("ору с этого стрима", "this stream lmao"), I18n.t("а музыку можно громче", "turn the music up"), I18n.t("я спать скоро", "going to sleep soon"), I18n.t("у кого ещё ночь", "who else is up at night"), I18n.t("ангел лучшая", "angel is the best"), I18n.t("скучно без неё", "boring without her"), I18n.t("кто-нибудь знает когда она вернётся", "anyone know when she's back"), I18n.t("сижу с чаем", "sitting here with tea"), I18n.t("лайк поставил", "liked"), I18n.t("я с работы смотрю тихонько", "watching from work quietly")]
+    readonly property var idleLines: [I18n.t("ждём стримера", "waiting for the streamer"), "brb?", I18n.t("кто тут", "who's here"), I18n.t("какие обои красивые", "love this wallpaper"), I18n.t("пароль не подсматриваем 👀", "no peeking at the password 👀"), I18n.t("пейте воду, чат", "drink water, chat"), "OMG kawaii", I18n.t("стример, возвращайся", "streamer come back"), "♡♡♡", "best stream ✧", I18n.t("перерыв затянулся", "long break huh"), "W", "lol", I18n.t("чат живой?", "chat alive?"), I18n.t("я просто посмотреть", "just lurking"), I18n.t("всем привет", "hi all"), I18n.t("о, я успел", "oh I made it"), I18n.t("что я пропустил", "what did I miss"), I18n.t("ору с этого стрима", "this stream lmao"), I18n.t("а музыку можно громче", "turn the music up"), I18n.t("я спать скоро", "going to sleep soon"), I18n.t("у кого ещё ночь", "who else is up at night"), I18n.t("лучший стрим", "best stream ever"), I18n.t("скучно без неё", "boring without her"), I18n.t("кто-нибудь знает когда она вернётся", "anyone know when she's back"), I18n.t("сижу с чаем", "sitting here with tea"), I18n.t("лайк поставил", "liked"), I18n.t("я с работы смотрю тихонько", "watching from work quietly")]
     readonly property var replyLines: [I18n.t("реал", "real"), "+", I18n.t("ахахах", "lmao"), I18n.t("база", "based"), I18n.t("согл", "agreed"), I18n.t("ты тут каждый день лол", "you're here every day lol"), I18n.t("привет!!", "hi!!"), I18n.t("не, ну это правда", "no but that's true"), I18n.t("чё", "what"), I18n.t("ору", "dying"), I18n.t("ты чего", "you ok"), "^", I18n.t("плюсую", "this")]
     readonly property var questionLines: [I18n.t("кто с первого дня тут?", "who's here since day one?"), I18n.t("а вы откуда все?", "where's everyone from?"), I18n.t("чат, что слушаете?", "chat, what are you listening to?"), I18n.t("кто тоже не спит?", "who else can't sleep?")]
     readonly property var emoteOnly: ["♡", "♡♡♡", "KEKW", ":3", "🥺", ")))", "uwu", "💀", "OMEGALUL", "<3 <3"]
@@ -219,7 +218,7 @@ Item {
     readonly property var failLines: ["F", "F", "F", "💀", I18n.t("мимо", "miss"), "KEKW", I18n.t("ахахах", "lmao"), I18n.t("бывает", "it happens")]
     readonly property var mouseLines: [I18n.t("мышка дёрнулась 👀", "the mouse moved 👀"), I18n.t("кто-то есть?", "someone there?"), I18n.t("кот прошёл по столу", "a cat walked on the desk")]
     readonly property var replayLines: [I18n.t("о повтор", "oh a replay"), I18n.t("что там ничего не видно 😭", "can't see a thing 😭"), I18n.t("блюр спасает приватность", "blur saves privacy"), I18n.t("я помню этот момент", "I remember this"), I18n.t("клипните кто-нибудь", "someone clip it")]
-    readonly property var scLines: [I18n.t("на кофе ♡", "for coffee ♡"), I18n.t("спасибо за стримы", "thanks for the streams"), I18n.t("ангел ты лучшая", "angel you're the best"), I18n.t("за обои", "for the wallpaper"), I18n.t("купи себе пиццу", "buy yourself a pizza")]
+    readonly property var scLines: [I18n.t("на кофе ♡", "for coffee ♡"), I18n.t("спасибо за стримы", "thanks for the streams"), I18n.t("ты лучше всех", "you're the best"), I18n.t("за обои", "for the wallpaper"), I18n.t("купи себе пиццу", "buy yourself a pizza")]
 
     // what was on screen when it locked: said once each, by whoever
     property var contextLeft: []
@@ -288,7 +287,7 @@ Item {
                     root.alert("milestone", I18n.t("%1 зрителей!!", "%1 viewers!!").arg(m), I18n.t("спасибо, что вы тут ♡", "thank you for being here ♡"));
             const m = root.elapsed / 60;
             if (root.elapsed % 60 === 0 && [1, 5, 15, 30, 60, 120].includes(m))
-                root.say(m === 1 ? [I18n.t("уже минуту AFK", "a minute AFK already")] : m < 30 ? [I18n.t("уже %1 мин без ангела", "%1 min without angel").arg(m), I18n.t("стример ты где??", "streamer where are you??")] : [I18n.t("%1 минут… чат засыпает 💤", "%1 minutes… chat is falling asleep 💤").arg(m)], [I18n.t("перерыв: %1 мин", "break: %1 min").arg(m)]);
+                root.say(m === 1 ? [I18n.t("уже минуту AFK", "a minute AFK already")] : m < 30 ? [I18n.t("уже %1 мин без стримера", "%1 min without the streamer").arg(m), I18n.t("стример ты где??", "streamer where are you??")] : [I18n.t("%1 минут… чат засыпает 💤", "%1 minutes… chat is falling asleep 💤").arg(m)], [I18n.t("перерыв: %1 мин", "break: %1 min").arg(m)]);
             root.pollTick();
             if (Config.lock.streamAlerts && root.elapsed % 20 === 0 && root.elapsed > 0)
                 root.maybeAlert();
@@ -451,7 +450,7 @@ Item {
             if (!n.length)
                 return;
             const app = n[n.length - 1];
-            root.say([I18n.t("%1 пишет! 📩", "%1 is texting! 📩"), I18n.t("у тебя сообщение в %1", "you've got a message in %1"), I18n.t("%1 опять спамит", "%1 is spamming again"), I18n.t("ангел, тебе в %1 пишут", "angel, %1 wants you")].map(l => l.arg(app)), [I18n.t("уведомление: %1", "notification: %1").arg(app)]);
+            root.say([I18n.t("%1 пишет! 📩", "%1 is texting! 📩"), I18n.t("у тебя сообщение в %1", "you've got a message in %1"), I18n.t("%1 опять спамит", "%1 is spamming again"), I18n.t("стример, тебе в %1 пишут", "streamer, %1 wants you")].map(l => l.arg(app)), [I18n.t("уведомление: %1", "notification: %1").arg(app)]);
         }
     }
     property string song: Lyrics.title
@@ -497,9 +496,9 @@ Item {
             if (f === 2)
                 root.say([I18n.t("капс не нажат?", "caps lock?"), I18n.t("раскладка %1?", "layout %1?").arg(Niri.layoutShort)]);
             else if (f >= 4)
-                root.say([I18n.t("ангел это вообще ты?", "angel is that even you?"), I18n.t("чат звоним в поддержку", "chat call support")]);
+                root.say([I18n.t("это вообще ты?", "is that even you?"), I18n.t("чат звоним в поддержку", "chat call support")]);
             // the mistake becomes a clip
-            const title = root.lockScope.caps ? I18n.t("капс-катастрофа", "caps catastrophe") : f === 1 ? I18n.t("ангел забыл(а) пароль", "angel forgot the password") : f === 2 ? I18n.t("попытка №2", "attempt #2") : f === 3 ? I18n.t("третий раз не везёт", "third time unlucky") : I18n.t("пароль-спидран ×%1", "password speedrun ×%1").arg(f);
+            const title = root.lockScope.caps ? I18n.t("капс-катастрофа", "caps catastrophe") : f === 1 ? I18n.t("пароль забыт", "forgot the password") : f === 2 ? I18n.t("попытка №2", "attempt #2") : f === 3 ? I18n.t("третий раз не везёт", "third time unlucky") : I18n.t("пароль-спидран ×%1", "password speedrun ×%1").arg(f);
             root.clips = root.clips.concat([
                 {
                     "n": root.clips.length + 1,
@@ -660,14 +659,14 @@ Item {
         }
         PxText {
             anchors.verticalCenter: parent.verticalCenter
-            text: Config.lock.streamTitle || (root.seen.app ? I18n.t("ушла из %1 на перерыв ♡ скоро вернусь", "left %1 for a break ♡ brb").arg(root.seen.app) : I18n.t("ангел ушёл на перерыв ♡ скоро вернусь", "angel is on a break ♡ be right back"))
+            text: Config.lock.streamTitle || (root.seen.app ? I18n.t("перерыв от %1 ♡ скоро вернусь", "left %1 for a break ♡ brb").arg(root.seen.app) : I18n.t("перерыв ♡ скоро вернусь", "on a break ♡ be right back"))
             color: "#ffffff"
             style: Text.Outline
             styleColor: Theme.edge
         }
     }
 
-    // ---- left: broadcast stats and the familiar webcam ----
+    // ---- left: broadcast stats ----
     StreamMeters {
         id: meters
         visible: Config.lock.streamMeters

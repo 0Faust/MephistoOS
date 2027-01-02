@@ -124,7 +124,7 @@ Item {
                 }
                 Image {
                     id: coverArt
-                    // heaven: crisp 1u accent-framed cover; hell: the record's label in the middle
+                    // a crisp 1u accent-framed cover
                     readonly property int side: Theme.relic ? parent.width - Theme.u * 4 : parent.width - Theme.u * 2
                     anchors.centerIn: parent
                     width: side
@@ -147,51 +147,6 @@ Item {
                     mipmap: false
                 }
 
-                // ---- hell: the record ----
-                Canvas {
-                    id: vinyl
-                    readonly property int n: Math.max(8, Math.floor(width / Theme.u))   // art pixels across
-                    readonly property int labelPx: Math.round(n * 0.22) * Theme.u
-                    property int step: 0
-                    visible: false
-                    anchors.fill: parent
-                    renderStrategy: Canvas.Cooperative
-                    onStepChanged: requestPaint()
-                    onNChanged: requestPaint()
-                    onVisibleChanged: if (visible)
-                        requestPaint()
-                    onPaint: {
-                        const ctx = getContext("2d");
-                        const u = width / n, c = (n - 1) / 2, R = n / 2 - 0.5, L = n * 0.22;
-                        ctx.clearRect(0, 0, width, height);
-                        const glint = step * Math.PI / 4;
-                        for (let y = 0; y < n; y++)
-                            for (let x = 0; x < n; x++) {
-                                const dx = x - c, dy = y - c, r = Math.sqrt(dx * dx + dy * dy);
-                                if (r > R || r <= L)
-                                    continue;
-                                let col = String(Theme.hellSunken);
-                                if (r > R - 1)
-                                    col = String(Theme.hellFaceAlt);
-                                else if (Math.round(r) % 3 === 0)
-                                    col = String(Theme.hellFace);
-                                let a = Math.atan2(dy, dx) - glint;
-                                a = Math.atan2(Math.sin(a), Math.cos(a));
-                                if (Math.abs(a) < 0.28 && r > L + 1 && r < R - 1)
-                                    col = String(Theme.hellRim);
-                                if (r <= L + 1)
-                                    col = String(Theme.hellBlood);
-                                ctx.fillStyle = col;
-                                ctx.fillRect(Math.round(x * u), Math.round(y * u), Math.ceil(u), Math.ceil(u));
-                            }
-                    }
-                    Timer {
-                        interval: 6000
-                        repeat: true
-                        running: vinyl.visible && root.playing && root.live
-                        onTriggered: vinyl.step = (vinyl.step + 1) % 8
-                    }
-                }
             }
 
             Column {
