@@ -7,7 +7,7 @@ import qs.config
 import qs.services
 import qs.widgets
 
-// System Modes overlay (Mod+Ctrl+P, `angelos modes`): switch between Work, Code,
+// System Modes overlay (Mod+Ctrl+P, `mephisto modes`): switch between Work, Code,
 // Gaming, Night, Cinema, and custom user-saved modes in one click or with arrows + Enter.
 Scope {
     // kept a while after it closes: a quick reopen has nothing to build

@@ -6,7 +6,7 @@ import Quickshell
 import Quickshell.Io
 import qs.config
 
-// System Modes (Mod+Ctrl+P, `angelos modes`): 1-click environment profiles that
+// System Modes (Mod+Ctrl+P, `mephisto modes`): 1-click environment profiles that
 // switch power profile, DND, nightlight, eco mode, and optional wallpaper together.
 Singleton {
     id: root

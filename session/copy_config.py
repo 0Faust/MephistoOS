@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Copy a live AngelOS profile into a target HOME (seed or nested session).
+"""Copy the live MephistoOS profile into a target HOME, for a nested test session.
 
 Only reads the source.  Secrets are never copied: plugin data blocks and any
 file that contains a token-like string are skipped.  The settings file is
@@ -73,11 +73,11 @@ def main() -> int:
     if len(args) != 2:
         print("usage: copy_config.py [--nested] SOURCE_HOME DEST_HOME", file=sys.stderr)
         return 2
-    source = Path(args[0]) / ".config" / "angelos"
+    source = Path(args[0]) / ".config" / "mephistoos"
     dest_root = Path(args[1])
-    dest = dest_root / ".config" / "angelos"
+    dest = dest_root / ".config" / "mephistoos"
     if not source.is_dir():
-        print(f"no AngelOS profile at {source}", file=sys.stderr)
+        print(f"no MephistoOS profile at {source}", file=sys.stderr)
         return 1
 
     dest.mkdir(parents=True, exist_ok=True)
@@ -97,7 +97,7 @@ def main() -> int:
                 plugins.pop("searchHistory", None)
                 data["plugins"] = plugins
             data = {key: sanitize(value) for key, value in data.items() if key in KEEP_SETTINGS}
-            # Fallback any removed skin/style to classic / angelos.
+            # Fallback any removed skin/style to classic.
             if isinstance(data.get("settingsUi"), dict):
                 data["settingsUi"] = dict(data["settingsUi"])
                 if data["settingsUi"].get("skin") not in ("classic", "relic", "mephisto", "serp", "mosaic"):
@@ -108,13 +108,6 @@ def main() -> int:
                 data["bar"]["autoHide"] = False
                 if data["bar"].get("startStyle") == "tiles":
                     data["bar"]["startStyle"] = "classic"
-            if isinstance(data.get("bar"), dict):
-                if data["bar"].get("startLabel") in ("angelOS", "AngelOS"):
-                    data["bar"]["startLabel"] = "MephistoOS"
-            if isinstance(data.get("alttab"), dict):
-                data["alttab"] = dict(data["alttab"])
-                if data["alttab"].get("style") not in ("angelos", "niri"):
-                    data["alttab"]["style"] = "angelos"
             # The nested output is WL-1 or HEADLESS-1, not eDP-1: show the Halo everywhere.
             if isinstance(data.get("halo"), dict):
                 data["halo"] = dict(data["halo"])
@@ -132,17 +125,17 @@ def main() -> int:
                 continue
             copy_file(path, dest / "plugins" / path.relative_to(plugins_src))
 
-    state_src = Path(args[0]) / ".local" / "state" / "angelos"
+    state_src = Path(args[0]) / ".local" / "state" / "mephistoos"
     if state_src.is_dir():
         for path in state_src.iterdir():
             if not path.is_file() or path.name in ("backups", "clipboard.json"):
                 continue
-            copy_file(path, dest_root / ".local" / "state" / "angelos" / path.name)
+            copy_file(path, dest_root / ".local" / "state" / "mephistoos" / path.name)
 
     # Reuse the last weather answer so the clock shows weather offline.
-    weather_cache = Path(args[0]) / ".cache" / "angelos" / "weather.json"
+    weather_cache = Path(args[0]) / ".cache" / "mephistoos" / "weather.json"
     if weather_cache.is_file():
-        copy_file(weather_cache, dest_root / ".cache" / "angelos" / "weather.json")
+        copy_file(weather_cache, dest_root / ".cache" / "mephistoos" / "weather.json")
 
     # Keybinds (Settings → Shortcuts) and the terminal theme come from the live
     # profile.  These are plain config files; secrets are still filtered.

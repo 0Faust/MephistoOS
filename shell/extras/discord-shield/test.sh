@@ -50,7 +50,7 @@ echo "discord heard: new sink-input $NEW, remove $RM (of 30 programs' streams)"
 VISIBLE=$("$T/bin/discord" list sink-inputs | grep -c 'node.name = "mix_out"')
 echo "discord sees the system mix loopback: $VISIBLE"
 grep -h "Discord client" "$T/wp.log" | head -2
-grep -iE "angelos|lua|error" "$T/wp.log" | head -5; pw-cli ls Client 2>/dev/null | grep -E "process.binary|pipewire.protocol|access" | sort | uniq -c | head; kill $P5 $P4 2>/dev/null
+grep -iE "mephistoos|lua|error" "$T/wp.log" | head -5; pw-cli ls Client 2>/dev/null | grep -E "process.binary|pipewire.protocol|access" | sort | uniq -c | head; kill $P5 $P4 2>/dev/null
 cp "$(command -v paplay)" "$T/bin/discord-play"
 "$T/bin/discord-play" "$T/beep.wav"; PLAYED=$?
 SINKS=$("$T/bin/discord" list short sinks | wc -l)

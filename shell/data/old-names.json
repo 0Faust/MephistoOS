@@ -1,0 +1,29 @@
+{
+  "shell": [
+    "angelos"
+  ],
+  "recoveryRepos": [
+    "angelos-save"
+  ],
+  "keyring": [
+    "angelos-vault"
+  ],
+  "pluginRegistry": "https://raw.githubusercontent.com/futureUnd1ground/angelos-community-registry/main/plugins.json",
+  "goneCursors": "^angelOS-(Hell|Circle-|Frost)",
+  "settings": {
+    "appearance.iconStyle": {
+      "angelos": "mephisto"
+    },
+    "voxtype.indicator": {
+      "angelos": "mephisto"
+    },
+    "bar.startLabel": {
+      "angelOS": "MephistoOS",
+      "AngelOS": "MephistoOS"
+    },
+    "cursor.theme": {
+      "angelOS-Pixel": "MephistoOS-Pixel",
+      "angelOS-Glitter": "MephistoOS-Glitter"
+    }
+  }
+}

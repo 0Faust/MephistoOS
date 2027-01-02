@@ -371,7 +371,7 @@ def sizes(kind, files):
         # the first picture made for real in every format, scaled by everyone's pixels
         first = todo[0]
         scale = sum(pixels(f) for f in todo) / max(1, pixels(first))
-        tmp = Path(tempfile.mkdtemp(prefix="angelos-sizes-"))
+        tmp = Path(tempfile.mkdtemp(prefix="mephistoos-sizes-"))
         try:
             for i, _ in FORMATS["image"]:
                 try:
@@ -474,7 +474,7 @@ def shrink(src, start, end, mb):
     out = free_name(out)
     show = {"file": str(out), "total": limit}
     gpu = nvenc()
-    tmp = Path(tempfile.mkdtemp(prefix="angelos-videograb-"))
+    tmp = Path(tempfile.mkdtemp(prefix="mephistoos-videograb-"))
     try:
         cut = ["-ss", f"{start:.3f}", "-t", f"{length:.3f}", "-i", str(src)]
         vf = ["-vf", f"scale=-2:{height}"] if height else []
@@ -538,7 +538,7 @@ def grab(url, audio, dest):
     dest = Path(dest)
     dest.mkdir(parents=True, exist_ok=True)
     # a hidden folder beside: services/Downloads sees only the finished file come in
-    tmp = Path(tempfile.mkdtemp(prefix=".angelos-grab-", dir=dest))
+    tmp = Path(tempfile.mkdtemp(prefix=".mephistoos-grab-", dir=dest))
     ext = "m4a" if audio else "mp4"
     how = ["-f", "ba[ext=m4a]/ba", "-x", "--audio-format", "m4a"] if audio else \
           ["-f", "bv*+ba/b", "-S", "res:1080,vcodec:h264,acodec:aac,ext:mp4:m4a", "--merge-output-format", "mp4"]

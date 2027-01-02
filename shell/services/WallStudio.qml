@@ -6,7 +6,7 @@ import Quickshell
 
 // The wallpaper editor, a window of the shell (modules/wallstudio): a picture, its speakers and how
 // they move with the music, all kept in a layered scene's scene.json (widgets/SceneWall).
-//   angelos studio [edit [picture or scene folder]] | close | status
+//   mephisto studio [edit [picture or scene folder]] | close | status
 //   Settings → Wallpaper → Wallpaper sounds
 Singleton {
     id: root

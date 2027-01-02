@@ -49,7 +49,7 @@ Item {
         scale: look.menu.reveal
         color: hubMouse.containsMouse ? Theme.mix(Theme.face, Theme.accent, 0.35) : Qt.alpha(Theme.menuSurface, Math.max(0.85, Theme.panelAlpha))
         shadow: Config.appearance.shadows
-        AngelLogo {
+        MephistoLogo {
             anchors.centerIn: parent
             emblemOnly: true
             pixel: Math.max(1, Math.round(Theme.u * look.k * 0.75))

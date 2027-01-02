@@ -3,7 +3,7 @@
 
   strata-setup.py status            -> JSON: what is installed and applied
   strata-setup.py apply             -> MephistoOS's items in Strata's menu (Open in terminal, mediafix,
-                                       Send nearby: ~/.config/strata/actions/angelos-*), the
+                                       Send nearby: ~/.config/strata/actions/mephistoos-*), the
                                        MephistoOS theme (scripts/strata-theme.py) as the one it uses
                                        and Pixora's icons (see below)
   strata-setup.py theme             -> only make «MephistoOS» the theme (apply does it too)
@@ -71,16 +71,16 @@ def q(text):
 
 def actions():
     r = ru()
-    script, angelos = str(SHELL / "scripts/strata-setup.py"), str(SHELL / "bin/mephisto")
+    script, mephistoos = str(SHELL / "scripts/strata-setup.py"), str(SHELL / "bin/mephisto")
     return {
-        "angelos-terminal": {
+        "mephistoos-terminal": {
             "name": "Открыть в терминале" if r else "Open in terminal",
             "description": "Терминал из настроек MephistoOS в этой папке" if r else "The MephistoOS terminal in this folder",
             "icon": "terminal", "menu": "top",
             "when": {"max_items": 1},
             "run": {"program": "python3", "args": [script, "terminal", "{path}"], "mode": "per-item"},
         },
-        "angelos-mediafix": {
+        "mephistoos-mediafix": {
             "name": "Подготовить для DaVinci Resolve (mediafix)" if r else "Prepare for DaVinci Resolve (mediafix)",
             "description": "Перекодировать видео так, чтобы Resolve его открыл" if r else "Re-encode videos so Resolve opens them",
             "icon": "video", "menu": "submenu",
@@ -94,21 +94,21 @@ def actions():
             "description": "Quick Look с метками обрезки и кнопками «≤20 МБ», «Для монтажа», «Звук WAV»" if r else "Quick Look with cut marks and «≤20 MB», «For editing», «Sound WAV»",
             "icon": "video", "menu": "top",
             "when": {"kinds": ["file"], "extensions": VIDEO, "max_items": 1},
-            "run": {"program": angelos, "args": ["quicklook", "{path}"], "mode": "per-item"},
+            "run": {"program": mephistoos, "args": ["quicklook", "{path}"], "mode": "per-item"},
         },
-        "angelos-discord": {
+        "mephistoos-discord": {
             "name": "Сжать для Discord" if r else "Squeeze for Discord",
             "description": "Под лимит из настроек MephistoOS, на Полку и в буфер" if r else "Under the limit from MephistoOS's settings, onto the shelf and into the clipboard",
             "icon": "video", "menu": "submenu",
             "when": {"kinds": ["file"], "extensions": VIDEO},
-            "run": {"program": angelos, "args": ["discord", "{paths}"], "mode": "whole-selection"},
+            "run": {"program": mephistoos, "args": ["discord", "{paths}"], "mode": "whole-selection"},
         },
-        "angelos-share": {
+        "mephistoos-share": {
             "name": "Отправить рядом (LocalSend)" if r else "Send nearby (LocalSend)",
             "description": "Окно MephistoOS «Отправить рядом» с этими файлами" if r else "MephistoOS's Send nearby window with these files",
             "icon": "send", "menu": "top",
             "when": {},
-            "run": {"program": angelos, "args": ["share", "{paths}"], "mode": "whole-selection"},
+            "run": {"program": mephistoos, "args": ["share", "{paths}"], "mode": "whole-selection"},
         },
     }
 
@@ -173,7 +173,7 @@ def put(text, key, value):
 
 def write_settings(text):
     STRATA.mkdir(parents=True, exist_ok=True)
-    tmp = SETTINGS.with_name(".settings.toml.angelos")
+    tmp = SETTINGS.with_name(".settings.toml.mephistoos")
     tmp.write_text(text)
     tmp.chmod(0o600)
     tmp.replace(SETTINGS)
@@ -210,8 +210,8 @@ def status():
         "default": default_is_strata(),
         "fileManager1": file_manager1(),
         "actions": have,
-        "theme": (STRATA / "themes/angelos.toml").is_file(),
-        "themeSelected": setting(text, "theme") == "angelos" and setting(text, "mode") in (None, "theme"),
+        "theme": (STRATA / "themes/mephistoos.toml").is_file(),
+        "themeSelected": setting(text, "theme") == "mephistoos" and setting(text, "mode") in (None, "theme"),
         "portal": (DATA / "xdg-desktop-portal/portals/strata.portal").is_file(),
         "icons": ENVD.is_file(),
         "ffmpeg": bool(shutil.which("ffmpeg")),
@@ -231,7 +231,7 @@ def backup_dir():
 
 def build_theme(errors):
     palette = Path(os.environ.get("MEPHISTO_CACHE_DIR") or (HOME / ".cache/mephistoos")) / "palette.json"
-    if (STRATA / "themes/angelos.toml").is_file():
+    if (STRATA / "themes/mephistoos.toml").is_file():
         return
     if not palette.is_file():
         errors.append("no palette yet (~/.cache/mephistoos/palette.json)")
@@ -245,13 +245,13 @@ def select_theme(done):
     if strata_pids():
         return False
     text = read_settings()
-    if setting(text, "theme") == "angelos" and setting(text, "mode") in (None, "theme"):
+    if setting(text, "theme") == "mephistoos" and setting(text, "mode") in (None, "theme"):
         return True
     if not BEFORE.exists():
         STATE.mkdir(parents=True, exist_ok=True)
         BEFORE.write_text(json.dumps({"theme": setting(text, "theme"), "mode": setting(text, "mode")}))
-    write_settings(put(put(text, "mode", "theme"), "theme", "angelos"))
-    done.append("theme = angelos")
+    write_settings(put(put(text, "mode", "theme"), "theme", "mephistoos"))
+    done.append("theme = mephistoos")
     return True
 
 
@@ -308,7 +308,7 @@ def remove():
             done.append("removed " + aid)
     icons(False, done)
     text = read_settings()
-    if setting(text, "theme") == "angelos" and not strata_pids():
+    if setting(text, "theme") == "mephistoos" and not strata_pids():
         try:
             before = json.loads(BEFORE.read_text())
         except (OSError, ValueError):

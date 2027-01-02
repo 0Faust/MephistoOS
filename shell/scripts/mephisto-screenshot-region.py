@@ -49,7 +49,6 @@ def load_capture_settings():
     base = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
     for path in ([os.path.join(cfg_dir, "settings.json")] if cfg_dir else []) + [
         os.path.join(base, "mephistoos/settings.json"),
-        os.path.join(base, "angelos/settings.json"),
     ]:
         try:
             with open(path) as f:

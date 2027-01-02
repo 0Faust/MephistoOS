@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// A layered pixel-art scene (scene.json, schema angelos.layered-scene.v1): full-canvas layers
+// A layered pixel-art scene (scene.json, schema mephistoos.layered-scene.v1): full-canvas layers
 // in z order, a soft parallax from the pointer, a puppet warp for plants (root pinned), frame
 // sequences (the CRT), slow clouds and a rare window glint. The picture is a pure function of
 // `time` and the camera, so it can be paused, stepped frame by frame and compared. Texels stay

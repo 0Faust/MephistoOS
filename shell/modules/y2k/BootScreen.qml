@@ -10,7 +10,7 @@ import qs.widgets
 
 // Y2K loading screen, like a CD-ROM game from 2000: spinning disc, "insert
 // disc 1", a chunky progress bar and the startup chime. Once per login (a
-// marker in $XDG_RUNTIME_DIR, so crash restarts and `angelos restart` skip it),
+// marker in $XDG_RUNTIME_DIR, so crash restarts and `mephisto restart` skip it),
 // on the screens picked in Settings → Y2K. A click skips it.
 // The login starts black: a cover goes up with the shell's very first windows and holds a
 // second (the desktop loads under it, the sound player starts), then the show plays in the
@@ -41,7 +41,7 @@ Scope {
     // the first start of this login, known at once (a blocking read, no process)
     FileView {
         id: marker
-        path: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/angelos-booted"
+        path: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/mephistoos-booted"
         blockLoading: true
         blockWrites: true
         printErrors: false
@@ -240,7 +240,7 @@ Scope {
                     spacing: Theme.u * 6
                     width: Math.min(win.width * 0.7, Theme.u * 300)
 
-                    AngelLogo {
+                    MephistoLogo {
                         anchors.horizontalCenter: parent.horizontalCenter
                         pixel: Theme.u * 3
                         fontSize: Math.round(Theme.sizeHuge * 1.6)

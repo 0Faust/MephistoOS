@@ -10,7 +10,7 @@ fonts, so the letters are the same size as the text wordmarks (Classic 95):
            a dark-red drop shadow, a near-black outline and a few drips
 
 A dev tool: its output is pasted into widgets/Logos.js (no fonts needed at run time).
-AngelLogo scales an art pixel to fontSize / 9 × `scale`, the grid of the 9 px title
+MephistoLogo scales an art pixel to fontSize / 9 × `scale`, the grid of the 9 px title
 font, so the rows here line up with "angel" set in it (each mark keeps the whole line
 box — ascent to descent — and pads it evenly, centred like the text).
 
@@ -150,7 +150,7 @@ PALETTE = {  # preview colours (a pink dark theme); the shell uses the theme's
 def preview(marks, out, pix_regular):
     scale = 2       # an 18 px title: the 9 px grid at 2 screen px
     blocks = []
-    # the reference: "angel" + "OS" set in the title font as AngelLogo does (18 px)
+    # the reference: "angel" + "OS" set in the title font as MephistoLogo does (18 px)
     ft = ImageFont.truetype(pix_regular, 18)
     ref = Image.new("RGBA", (200, 30), (0, 0, 0, 0))
     d = ImageDraw.Draw(ref)

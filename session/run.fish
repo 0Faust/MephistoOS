@@ -1,7 +1,7 @@
 #!/usr/bin/env fish
 # Run MephistoOS stage 3 in a nested Umbriel window on the current Wayland
 # session.  Everything lives under a fresh HOME/XDG tree; the host session,
-# its niri config and the angelos profile are only read, never written.
+# its niri config and the profile are only read, never written.
 
 # Keep the flags: argparse rewrites $argv, and the private-bus re-exec needs them.
 set -l original_argv $argv
@@ -70,7 +70,7 @@ set -l session (mktemp -d "$HOME/mephisto-session.XXXXXX")
 mkdir -p $session/home $session/run $session/state $session/data $session/cache
 chmod 700 $session $session/run
 
-# Copy the live AngelOS profile into the temporary HOME (read-only source,
+# Copy the live profile into the temporary HOME (read-only source,
 # no secrets).  Absolute wallpaper paths keep working because they point at
 # the real Pictures folder.
 python3 $repo/session/copy_config.py --nested $host_home $session/home
@@ -81,11 +81,11 @@ set -gx XDG_CONFIG_HOME $session/home/.config
 set -e NIRI_SOCKET
 set -gx DBUS_SYSTEM_BUS_ADDRESS unix:path=$session/run/unavailable-system-bus
 set -gx MEPHISTO_SHELL $repo/shell
-# copy_config.py writes the nested profile into ~/.config/angelos; point the
+# copy_config.py writes the nested profile into ~/.config/mephistoos; point the
 # shell at it so the nested session uses the copied profile and plugins.
-set -gx MEPHISTO_CONFIG_DIR $session/home/.config/angelos
-set -gx MEPHISTO_STATE_DIR $session/home/.local/state/angelos
-set -gx MEPHISTO_CACHE_DIR $session/home/.cache/angelos
+set -gx MEPHISTO_CONFIG_DIR $session/home/.config/mephistoos
+set -gx MEPHISTO_STATE_DIR $session/home/.local/state/mephistoos
+set -gx MEPHISTO_CACHE_DIR $session/home/.cache/mephistoos
 set -gx MEPHISTO_CLIPBOARD_DIR $MEPHISTO_STATE_DIR/clipboard
 set -gx XDG_STATE_HOME $session/state
 set -gx XDG_DATA_HOME $session/data
@@ -99,9 +99,9 @@ end
 if command -q fc-cache
     fc-cache -f >/dev/null 2>&1
 end
-# Install the built-in AngelOS plugins that the live profile does not carry.
+# Install the built-in plugins that the live profile does not carry.
 if test -d $repo/shell/plugins
-    cp -rn $repo/shell/plugins/. $session/home/.config/angelos/plugins/
+    cp -rn $repo/shell/plugins/. $session/home/.config/mephistoos/plugins/
 end
 set -gx XDG_SESSION_TYPE wayland
 set -gx XDG_CURRENT_DESKTOP MephistoOS
@@ -113,7 +113,7 @@ set -gx MEPHISTO_KEYBOARD_LAYOUTS ru,us
 set -gx MEPHISTO_KEYBOARD_INDEX 0
 # Nested demo: power, sleep, logout, lock and maintenance never touch the host.
 set -gx MEPHISTO_NESTED 1
-set -l private_apps (python3 $repo/session/preview_policy.py $host_home/.config/angelos/privacy.json $repo/session/umbriel.toml $session/umbriel.toml)
+set -l private_apps (python3 $repo/session/preview_policy.py $host_home/.config/mephistoos/privacy.json $repo/session/umbriel.toml $session/umbriel.toml)
 or exit 1
 set -gx MEPHISTO_PRIVATE_APPS $private_apps
 

@@ -83,9 +83,9 @@ CatPage {
             model: !StrataSetup.installed ? [] : [
                 [I18n.t("Открывает папки (Win+E, «Пуск»)", "Opens folders (Win+E, Start)"), !!StrataSetup.status.default, I18n.t("кнопка «Сделать основным»", "the «Make it the default» button")],
                 [I18n.t("«Показать в папке» из браузера и программ", "«Show in folder» from browsers and apps"), !!StrataSetup.status.fileManager1, I18n.t("включится вместе с «основным»", "comes with «the default»")],
-                [I18n.t("Открыть в терминале", "Open in terminal"), !!StrataSetup.status.actions && StrataSetup.status.actions["angelos-terminal"], ""],
-                [I18n.t("Отправить рядом (LocalSend)", "Send nearby (LocalSend)"), !!StrataSetup.status.actions && StrataSetup.status.actions["angelos-share"], ""],
-                ["mediafix", !!StrataSetup.status.actions && StrataSetup.status.actions["angelos-mediafix"], ""],
+                [I18n.t("Открыть в терминале", "Open in terminal"), !!StrataSetup.status.actions && StrataSetup.status.actions["mephistoos-terminal"], ""],
+                [I18n.t("Отправить рядом (LocalSend)", "Send nearby (LocalSend)"), !!StrataSetup.status.actions && StrataSetup.status.actions["mephistoos-share"], ""],
+                ["mediafix", !!StrataSetup.status.actions && StrataSetup.status.actions["mephistoos-mediafix"], ""],
                 ["ffmpeg (mediafix)", !!StrataSetup.status.ffmpeg, "sudo pacman -S ffmpeg"],
                 [I18n.t("Тема MephistoOS (меняется на лету)", "The MephistoOS theme (live)"), !!StrataSetup.status.themeSelected, StrataSetup.themePending ? I18n.t("включится, когда Strata закроется", "switches on once Strata closes") : ""]
             ]

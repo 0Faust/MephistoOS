@@ -12,7 +12,7 @@ JsonAdapter {
         property string customAccent2: ""   // optional second-cluster accent from OKLCH wallpaper extraction
         property string wallTones: ""       // the wallpaper's ground and three bright colours, for Serpantinum (Glass.js: wall)
         property string motion: "full"      // how much moves: full | calm (no flashes, shaking, sudden loud sounds) | off (no animations: the shell, the windows) — config/Motion
-        property string iconStyle: "mephisto" // the shell's icons: mephisto (our own; old "angelos" is read as it) | pixelarticons | hackernoon — widgets/IconSets.js (D3)
+        property string iconStyle: "mephisto" // the shell's icons: mephisto (our own) | pixelarticons | hackernoon — widgets/IconSets.js (D3)
         property string folders: "theme"     // Pixora's folders (scripts/folder-tint.py): pixora (as drawn) | theme (the accent) | pink | lavender | mint | sky | gold
         property string language: "ru"
         property string mode: "dark"        // light | dark | auto
@@ -217,7 +217,7 @@ JsonAdapter {
 
     property JsonObject windows: JsonObject {
         // Desktop instead of the Strip: windows float with title bars (angel-niri's stacking; on
-        // plain niri a rule in angelos.kdl, ThemeExport); Golden Gate is always Desktop (WindowConfig)
+        // plain niri a rule in mephistoos.kdl, ThemeExport); Golden Gate is always Desktop (WindowConfig)
         property bool floatAll: false
         property bool desktopHintSeen: false // the first-time keys hint (modules/osd/Osd.qml) was shown
         property bool pixelCorners: true    // angel-niri: square windows get pixel staircase corners (services/WindowConfig)
@@ -627,7 +627,7 @@ JsonAdapter {
 
     // laptops: keys, the backlight, the lid, a convertible (services/Laptop, Backlight)
     property JsonObject laptop: JsonObject {
-        property bool keys: true            // cfg/angelos-laptop.kdl: brightness, keyboard light, touchpad, airplane, Mod+P projection keys
+        property bool keys: true            // cfg/mephistoos-laptop.kdl: brightness, keyboard light, touchpad, airplane, Mod+P projection keys
         property int brightnessStep: 5      // % per brightness key press
         property real minBrightness: 0.02   // the keys never go darker than this (0 would black out some panels)
         property bool kbdAuto: true         // the keyboard light goes out with the screen and comes back with it
@@ -802,12 +802,12 @@ JsonAdapter {
         property string shape: "circle"     // circle | square
         property bool crisp: true           // sharp pixels (off: smoothed like KDE)
         property int refresh: 0             // s; re-take the picture under the lens this often (0 = only on a click / R)
-        property bool keys: true            // niri keys Mod+Alt+= / Mod+Alt+- / Mod+Alt+0 (cfg/angelos-windows.kdl)
+        property bool keys: true            // niri keys Mod+Alt+= / Mod+Alt+- / Mod+Alt+0 (cfg/mephistoos-windows.kdl)
     }
 
     property JsonObject stream: JsonObject {
         property bool auto: true            // follow OBS: stream mode while OBS streams (obs-websocket)
-        property bool manual: false         // stream mode by hand (button, `angelos stream on`)
+        property bool manual: false         // stream mode by hand (button, `mephisto stream on`)
         property int port: 4455             // obs-websocket port (OBS → Tools → WebSocket Server Settings)
         property var screens: []            // the streamed screens; empty = every screen
         property bool mute: true            // MephistoOS sounds stay quiet

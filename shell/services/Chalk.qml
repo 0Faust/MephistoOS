@@ -7,7 +7,7 @@ import qs.config
 
 // The chalk: hold Mod+Alt and the left button and the mouse draws pixel chalk over the screen under it; let go
 // and it melts away (modules/chalk). An Overlay layer, so the stream sees it too. The key is
-// angel-niri's press/release bind (`angelos chalk on|off`): written to cfg/angelos-windows.kdl
+// angel-niri's press/release bind (`mephisto chalk on|off`): written to cfg/mephistoos-windows.kdl
 // through window-config.py once angel-niri answers Niri.pointer (the same build has the
 // binds), taken out again on another niri, where the config would not load with it. The held Mod+D
 // (show the desktop while held, `show-desktop --release`) goes the same way, once WindowDither is

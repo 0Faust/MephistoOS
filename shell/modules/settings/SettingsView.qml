@@ -594,7 +594,7 @@ Item {
             return m;
         }
     }
-    // `angelos settingsQuery "…"`: type into the search box (scripts, previews)
+    // `mephisto settingsQuery "…"`: type into the search box (scripts, previews)
     function setQuery(t) {
         searchInput.text = t;
         query = t;
@@ -789,7 +789,7 @@ Item {
         }
         return false;
     }
-    // `angelos settingsKey …` (dev): the same, without a real key press
+    // `mephisto settingsKey …` (dev): the same, without a real key press
     function navKeyForTest(key) {
         return navKey({
             "key": key,

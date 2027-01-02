@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
-# MephistoOS installer (safe, idempotent, never touches ~/.config/angelos or ~/.config/niri).
+# MephistoOS installer (safe, idempotent, never touches ~/.config/niri).
 #
 # Usage:
 #   ./install.sh                  Install user CLI (~/.local/bin/mephisto), validate config,
 #                                 seed ~/.config/mephistoos if missing and register the SDDM session.
 #   ./install.sh --dry-run        Check dependencies and validate config without writing anything.
-#   ./install.sh --import-angelos Re-import sanitized settings from ~/.config/angelos with backup.
 #   ./install.sh --no-session     Install user files only; do not write system session files.
 #   ./install.sh --enable-sddm    Also enable SDDM for the next boot (does not stop this session).
 #   ./install.sh --keep-display-manager  Keep the current display manager (the default).
@@ -36,7 +35,6 @@ fi
 CONFIG_DIR="${MEPHISTO_CONFIG_DIR:-$HOME/.config/mephistoos}"
 
 DRY_RUN=0
-IMPORT_ANGELOS=0
 UNINSTALL=0
 NO_SESSION=0
 ENABLE_SDDM=0
@@ -45,7 +43,6 @@ INPUT_GROUP=1
 for arg in "$@"; do
     case "$arg" in
         --dry-run) DRY_RUN=1 ;;
-        --import-angelos) IMPORT_ANGELOS=1 ;;
         --uninstall) UNINSTALL=1 ;;
         --no-session) NO_SESSION=1 ;;
         --enable-sddm) ENABLE_SDDM=1 ;;
@@ -75,7 +72,7 @@ if [[ "$UNINSTALL" -eq 1 ]]; then
               "$HOME/.config/xdg-desktop-portal/umbriel-portals.conf"
         command -v fc-cache >/dev/null 2>&1 && fc-cache -f "$HOME/.local/share/fonts" >/dev/null 2>&1 || true
         echo "Removed CLI, MephistoOS fonts, cursors, and portal config."
-        echo "(~/.config/mephistoos, ~/Pictures/MephistoOS, and ~/.config/angelos were left untouched.)"
+        echo "(~/.config/mephistoos and ~/Pictures/MephistoOS were left untouched.)"
     fi
     echo "To also remove the SDDM Wayland session entry (optional):"
     echo "  sudo rm -f /usr/share/wayland-sessions/mephistoos.desktop /usr/local/bin/mephistoos-session"
@@ -140,7 +137,7 @@ if [[ "$DRY_RUN" -eq 1 ]]; then
     exit 0
 fi
 
-# 3. Install user CLI and MephistoOS-only portal config (never affects niri/AngelOS)
+# 3. Install user CLI and MephistoOS-only portal config (never affects niri)
 mkdir -p "$HOME/.local/bin" "$CONFIG_DIR/plugins" "$CONFIG_DIR/backups" "$HOME/.config/xdg-desktop-portal"
 MEPHISTO_CONFIG_DIR="$CONFIG_DIR" python3 -c 'import sys; sys.path.insert(0, sys.argv[1]); import toml_txn; toml_txn.desktop_toml_path()' "$REPO/adapter"
 ln -sf "$REPO/shell/bin/mephisto" "$HOME/.local/bin/mephisto"
@@ -187,32 +184,6 @@ if [[ ! -e "$WALLPAPER" ]]; then
     fi
 fi
 
-# 4. Seed or re-import sanitized AngelOS settings (with versioned backup)
-if [[ "$IMPORT_ANGELOS" -eq 1 || ! -f "$CONFIG_DIR/settings.json" ]]; then
-    if [[ -f "$CONFIG_DIR/settings.json" ]]; then
-        cp -a "$CONFIG_DIR/settings.json" "$CONFIG_DIR/backups/settings.$(date +%Y%m%d-%H%M%S).json"
-    fi
-    if [[ -d "$HOME/.config/angelos" ]]; then
-        seed_tmp="$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/mephisto-install.XXXXXX")"
-        python3 "$REPO/session/copy_config.py" "$HOME" "$seed_tmp"
-        cp -Rn "$seed_tmp/.config/angelos/." "$CONFIG_DIR/"
-        if [[ -d "$seed_tmp/.local/share/fonts" ]]; then
-            mkdir -p "$HOME/.local/share/fonts"
-            cp -Rn "$seed_tmp/.local/share/fonts/." "$HOME/.local/share/fonts/" 2>/dev/null || true
-        fi
-        if [[ -d "$seed_tmp/.local/state/angelos" ]]; then
-            mkdir -p "${MEPHISTO_STATE_DIR:-$HOME/.local/state/mephistoos}"
-            cp -Rn "$seed_tmp/.local/state/angelos/." "${MEPHISTO_STATE_DIR:-$HOME/.local/state/mephistoos}/" 2>/dev/null || true
-        fi
-        if [[ -f "$seed_tmp/.cache/angelos/weather.json" ]]; then
-            mkdir -p "${MEPHISTO_CACHE_DIR:-$HOME/.cache/mephistoos}"
-            cp -n "$seed_tmp/.cache/angelos/weather.json" "${MEPHISTO_CACHE_DIR:-$HOME/.cache/mephistoos}/weather.json" 2>/dev/null || true
-        fi
-        rm -rf "$seed_tmp"
-        echo "Imported sanitized profile into $CONFIG_DIR (original ~/.config/angelos untouched)."
-    fi
-fi
-
 # Install the Classic theme's own pointer before the first login (the shell changes it with the
 # theme from then on). Pillow is part of the bootstrap package set; nothing is downloaded. Keep
 # an explicitly chosen cursor from an existing MephistoOS profile.
@@ -230,7 +201,7 @@ else
     echo "WARNING: the default cursor could not be installed; choose or install one in Settings → Cursor." >&2
 fi
 
-# AngelOS profiles may say setup is complete even though MephistoOS's first-run app install
+# A profile may say setup is complete even though the first-run app install
 # never ran. When there is a saved app selection but no MephistoOS install record, reopen the
 # wizard so its final step can install the selected apps. Preserve the selection and back up the
 # profile before changing only this completion flag.

@@ -217,8 +217,8 @@ def server_ready():
 
 def open_stream():
     proc = subprocess.Popen(["pacat", "--playback", "--raw", "--format=float32le", f"--rate={RATE}",
-                             f"--channels={CHANNELS}", "--latency-msec=30", "--client-name=angelos-sfx",
-                             "--stream-name=MephistoOS sounds", "--property=application.name=angelos-sfx",
+                             f"--channels={CHANNELS}", "--latency-msec=30", "--client-name=mephistoos-sfx",
+                             "--stream-name=MephistoOS sounds", "--property=application.name=mephistoos-sfx",
                              "--property=media.role=event"], stdin=subprocess.PIPE)
     try:
         fcntl.fcntl(proc.stdin.fileno(), F_SETPIPE_SZ, PIPE_SIZE)

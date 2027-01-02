@@ -98,7 +98,7 @@ Singleton {
     }
     Process {
         id: picker
-        command: ["sh", "-c", 'python3 "$1" "$2" "$3" "*.tar.gz" "*.angelos"', "sh", Quickshell.shellDir + "/scripts/pick-file.py", I18n.t("MephistoOS — восстановить из файла", "MephistoOS — restore from a file"), I18n.t("Сохранения MephistoOS", "MephistoOS saves")]
+        command: ["sh", "-c", 'python3 "$1" "$2" "$3" "*.tar.gz"', "sh", Quickshell.shellDir + "/scripts/pick-file.py", I18n.t("MephistoOS — восстановить из файла", "MephistoOS — restore from a file"), I18n.t("Сохранения MephistoOS", "MephistoOS saves")]
         stdout: StdioCollector {
             onStreamFinished: {
                 const f = text.trim();

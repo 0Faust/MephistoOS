@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "MephistoOS device description",
-  "description": "One device of the devices' driver (docs/devices.md). `angelos devices check FILE` is the checker the shell itself uses; this schema is the same rules for editors.",
+  "description": "One device of the devices' driver (docs/devices.md). `mephisto devices check FILE` is the checker the shell itself uses; this schema is the same rules for editors.",
   "type": "object",
   "required": [
     "schema",

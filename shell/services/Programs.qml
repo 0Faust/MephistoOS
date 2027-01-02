@@ -5,7 +5,7 @@ import Quickshell
 import Quickshell.Io
 import qs.config
 
-// Installed programs (Settings → Apps → Programs, `angelos programs`): what is there, removing
+// Installed programs (Settings → Apps → Programs, `mephisto programs`): what is there, removing
 // one — planned first (what goes along, what refuses), then done with one admin password
 // (scripts/programs.py remove --events → pkexec, pacman only) — and the clean-up: packages
 // nothing needs any more, pacman's download cache, Flatpak's unused runtimes.

@@ -16,7 +16,7 @@ VIDEO_EXTENSIONS = {".mp4", ".mkv", ".mov", ".avi", ".mxf", ".webm", ".ts", ".mt
                     ".flv", ".wmv", ".mpg", ".mpeg", ".m4v", ".3gp"}
 
 
-class AngelosMediafix(GObject.GObject, Nautilus.MenuProvider):
+class MephistoMediafix(GObject.GObject, Nautilus.MenuProvider):
     @staticmethod
     def path(file):
         uri = file.get_uri()
@@ -33,7 +33,7 @@ class AngelosMediafix(GObject.GObject, Nautilus.MenuProvider):
             return []
         if any(os.path.splitext(self.path(f))[1].lower() not in VIDEO_EXTENSIONS for f in files):
             return []
-        item = Nautilus.MenuItem(name="AngelosMediafix::prepare",
+        item = Nautilus.MenuItem(name="MephistoMediafix::prepare",
                                  label="Подготовить для DaVinci Resolve (mediafix)")
         item.connect("activate", self.run, files)
         return [item]

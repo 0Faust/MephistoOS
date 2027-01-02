@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""`angelos perf` — what MephistoOS spends while it runs, and where.
+"""`mephisto perf` — what MephistoOS spends while it runs, and where.
 
-  angelos perf [seconds]             a sample of the running shell (10 s): CPU and wake-ups by
+  mephisto perf [seconds]             a sample of the running shell (10 s): CPU and wake-ups by
                                      thread, its helper processes, memory, the frames each window
                                      drew, what keeps ticking in the windows (timers, endless
                                      animations), processes started
-  angelos perf --stand [seconds]     the same of a fresh copy of the shell, started for it (own
+  mephisto perf --stand [seconds]     the same of a fresh copy of the shell, started for it (own
                                      HOME seeded from your settings, on one screen: --screen,
                                      default a screen stream mode does not stream), left to settle
                                      for --settle seconds (45) first; MEPHISTO_PERF_ENV="A=1 B=2"
                                      passes variables to it (to compare)
-  angelos perf --profile [seconds]   a stand with the QML profiler: the signal handlers, bindings
+  mephisto perf --profile [seconds]   a stand with the QML profiler: the signal handlers, bindings
                                      and functions that take the time, with file:line
                                      (scripts/perf-trace.py; the trace stays in --out)
   --json                             the numbers as JSON
@@ -265,7 +265,7 @@ class Stand:
         for d in (".config/mephistoos", ".local/share", ".cache", ".local/state"):
             os.makedirs(os.path.join(h, d), exist_ok=True)
         os.makedirs(os.path.join(self.dir, "rt"), mode=0o700, exist_ok=True)
-        for d in ("fonts", "angelos"):
+        for d in ("fonts",):
             src = os.path.expanduser("~/.local/share/" + d)
             if os.path.exists(src):
                 os.symlink(src, os.path.join(h, ".local/share", d))
@@ -391,8 +391,8 @@ def show(r):
             print("  %s %5.0f MB  %s" % (cpu, h["pssMB"], h["name"]))
     if sh.get("error"):
         if "Function not found" in sh["error"] or "invalid literal" in sh["error"]:
-            print(t("\nОкна и кадры: эта оболочка запущена до `angelos perf` — `angelos restart`, и они будут",
-                    "\nWindows and frames: this shell was started before `angelos perf` — `angelos restart` brings them"))
+            print(t("\nОкна и кадры: эта оболочка запущена до `mephisto perf` — `mephisto restart`, и они будут",
+                    "\nWindows and frames: this shell was started before `mephisto perf` — `mephisto restart` brings them"))
         else:
             print(t("\nОболочка не ответила: ", "\nThe shell did not answer: ") + sh["error"])
         return
@@ -487,7 +487,7 @@ def main(argv):
                 die(t("MephistoOS не запущен", "MephistoOS is not running"))
             env = os.environ.copy()
         if want_profile:
-            out = out or os.path.join(tempfile.gettempdir(), "angelos-perf-%d.qtd" % int(time.time()))
+            out = out or os.path.join(tempfile.gettempdir(), "mephistoos-perf-%d.qtd" % int(time.time()))
             if not profile(stand, int(seconds), out):
                 die(t("профиль не записался", "the profile was not written"))
             subprocess.run([sys.executable, os.path.join(SHELL_DIR, "scripts", "perf-trace.py"), out]

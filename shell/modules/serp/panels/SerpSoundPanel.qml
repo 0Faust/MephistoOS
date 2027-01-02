@@ -7,7 +7,7 @@ import qs.services
 import qs.widgets
 import qs.modules.serp
 
-// serp-skin: the sound (Serpantinum's VolumePopup) over angelOS's services/Audio: the liquid
+// serp-skin: the sound (Serpantinum's VolumePopup) over MephistoOS's services/Audio: the liquid
 // core with its gauge ring (drag / wheel = volume, click = mute), the default device beside it,
 // the switch Выходы | Входы | Потоки and the rows under it: every output or input (the default
 // one marked, a click makes another one the default) or every program playing, each with its
@@ -264,7 +264,7 @@ Item {
                 spacing: Serp.px(10)
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
-                // by identity: a row being dragged stays when angelOS's own clicks come and go
+                // by identity: a row being dragged stays when MephistoOS's own clicks come and go
                 model: ScriptModel {
                     values: root.tab === 0 ? Audio.sinks : root.tab === 1 ? Audio.sources : Audio.appStreams
                 }

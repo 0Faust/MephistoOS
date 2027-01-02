@@ -5,6 +5,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.config
+import "PluginCommand.js" as PluginCommand
 
 // Plugin registry. A plugin is a folder with manifest.json (see docs/PLUGINS.md):
 //   ~/.config/mephistoos/plugins/<id>/   (user)
@@ -153,10 +154,17 @@ Singleton {
         return c;
     }
 
+    // names the shell went by: older plugins' commands call it by them
+    property var oldNames: []
+    FileView {
+        path: Quickshell.shellDir + "/data/old-names.json"
+        onLoaded: root.oldNames = JSON.parse(text()).shell
+    }
+
     function run(entry) {
         // in the apps' environment (Shell.childEnv), never the shell's own
         if (entry.exec)
-            Shell.exec(["sh", "-c", entry.exec]);
+            Shell.exec(["sh", "-c", PluginCommand.command(entry.exec, oldNames, Quickshell.shellDir)]);
         if (entry.settings)
             Shell.openSettings(entry.settings);
         if (entry.url)

@@ -2,7 +2,7 @@
 """Tell the Alt+Tab switcher when Alt is let go (with --mod meta: the ⌘Tab one, when the
 Windows key — ⌘ of the Golden Gate skin's Mac keys — is let go).
 
-niri runs `angelos alttab next` on every Tab while Alt is held, but it has no
+niri runs `mephisto alttab next` on every Tab while Alt is held, but it has no
 bind for a key release — so this reads the keyboards (evdev, the `input`
 group, like meta-tap.py) and prints, then exits:
 

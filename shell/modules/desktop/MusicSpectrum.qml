@@ -122,7 +122,7 @@ Item {
     property var levels: []
     property bool missing: false
     readonly property string conf: Quickshell.env("HOME") + "/.cache/mephistoos/cava-" + (widget ? widget.uid : "x") + ".conf"
-    readonly property string fifo: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/angelos-cava-" + (widget ? widget.uid : "x") + ".fifo"
+    readonly property string fifo: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/mephistoos-cava-" + (widget ? widget.uid : "x") + ".fifo"
 
     readonly property int block: Theme.u * 2
     readonly property int blockGap: Math.max(1, Theme.u / 2)

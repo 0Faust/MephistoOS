@@ -33,7 +33,7 @@ def shown_apps() -> set[str]:
 
 
 def private_apps(profile: Path, include_probe: bool = True) -> list[str]:
-    # Same initial list as AngelOS services/Privacy.qml.
+    # Same initial list as services/Privacy.qml.
     defaults = ["org.telegram.desktop", "io.github.snowyfluffy.freshgram",
                 "Bitwarden", "helium", "discord"]
     if profile.exists():

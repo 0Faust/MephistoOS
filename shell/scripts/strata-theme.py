@@ -2,7 +2,7 @@
 """Strata (the file manager) in MephistoOS's colours (entry "strata" of
 templates/templates.json; Settings → Default apps → Files · Strata picks it).
 
-  strata-theme.py build PALETTE.json   write ~/.config/strata/themes/angelos.toml for the palette
+  strata-theme.py build PALETTE.json   write ~/.config/strata/themes/mephistoos.toml for the palette
   strata-theme.py path                 where the theme lives
 
 Strata leaves GTK's CSS alone (~/.config/gtk-4.0/gtk.css can't reach it, on purpose): its look is
@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
-THEME = CONFIG / "strata/themes/angelos.toml"
+THEME = CONFIG / "strata/themes/mephistoos.toml"
 
 
 def rgb(h):
@@ -91,7 +91,7 @@ def build(palette_file):
     if THEME.exists() and THEME.read_text() == text:
         return False
     THEME.parent.mkdir(parents=True, exist_ok=True)
-    tmp = THEME.with_name(".angelos.toml.tmp")  # not *.toml: Strata would read it half-written
+    tmp = THEME.with_name(".mephistoos.toml.tmp")  # not *.toml: Strata would read it half-written
     tmp.write_text(text)
     tmp.replace(THEME)  # one change for Strata's watcher, never a half-written file
     return True

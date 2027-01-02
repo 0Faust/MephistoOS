@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only AngelOS sampler. The frame probe opens one synthetic Wayland window."""
+"""Read-only MephistoOS sampler. The frame probe opens one synthetic Wayland window."""
 import argparse
 import json
 import math
@@ -33,9 +33,9 @@ def processes():
 def snapshot(niri):
     rows = processes()
     selected = {pid for pid, (name, _, _, _, args) in rows.items()
-                if pid == niri or (name in ("qs", "quickshell") and b"angelos" in args)}
+                if pid == niri or (name in ("qs", "quickshell") and b"mephistoos" in args)}
     if niri not in rows or len(selected) < 2:
-        raise RuntimeError("Процессы niri и Quickshell AngelOS недоступны")
+        raise RuntimeError("Процессы niri и Quickshell MephistoOS недоступны")
     # Only shell children: normal desktop applications can be children of niri.
     parents = selected - {niri}
     while parents:
@@ -94,7 +94,7 @@ def startup(dest, runtime, deadline):
             try:
                 reply = sp.run(["niri","msg","-j","layers"], env=dict(os.environ,NIRI_SOCKET=str(sock)),
                                capture_output=True,timeout=1)
-                if reply.returncode == 0 and b'"angelos-bar"' in reply.stdout:
+                if reply.returncode == 0 and b'"mephistoos-bar"' in reply.stdout:
                     return {"pid":pid, "niri_to_mapped_bar_ms":
                             round(1000*(time.clock_gettime(time.CLOCK_BOOTTIME)-row[3]/HZ)), "poll_ms":50}
             except sp.TimeoutExpired:

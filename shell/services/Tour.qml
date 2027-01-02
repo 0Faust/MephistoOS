@@ -151,7 +151,7 @@ Singleton {
         {
             "key": "keys:shot",
             "demo": "shot",
-            "keys": keysFor("angelos capture", ["Mod", "Shift", "S"]),
+            "keys": keysFor("mephisto capture", ["Mod", "Shift", "S"]),
             "title": I18n.t("Скриншот и «найти»", "Screenshot and find"),
             "text": I18n.t("Выдели кусок экрана: картинка в буфере и в Изображения/Screenshots, а ещё можно найти похожее, вытащить текст, перевести. Mod+Shift+R — то же видео.", "Pick a piece of the screen: the picture is in the clipboard and in Pictures/Screenshots, and you can search it, take its text, translate it. Mod+Shift+R records it.")
         },

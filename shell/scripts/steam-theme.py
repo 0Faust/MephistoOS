@@ -13,7 +13,7 @@ nor Millennium. Millennium 3.x keeps its themes in <Steam>/millennium/themes/<na
 skin.json (its src/system/filesystem.cc: get_millennium_path() = the Steam folder +
 "millennium"); the theme "MephistoOS" is written to ~/.local/share/mephistoos/steam/MephistoOS and
 copied there — into each Steam found (the native one, the Flatpak one). A folder "MephistoOS"
-there that MephistoOS did not write (no .angelos mark) is left alone.
+there that MephistoOS did not write (no .mephistoos mark) is left alone.
 
 How it follows: data/steam/mephistoos.js (Millennium loads it into every Steam window)
 recolours Steam's own stylesheets by what each colour is — greys onto MephistoOS's surfaces and
@@ -35,11 +35,11 @@ SHELL = Path(__file__).resolve().parent.parent
 SRC = SHELL / "data/steam"
 BASE = Path(os.environ.get("MEPHISTO_DATA_DIR") or (HOME / ".local/share/mephistoos")) / "steam/MephistoOS"
 NAME = "MephistoOS"
-MARK = ".angelos"
+MARK = ".mephistoos"
 STEAMS = [HOME / ".local/share/Steam", HOME / ".steam/steam",
           HOME / ".var/app/com.valvesoftware.Steam/.local/share/Steam"]
 CONFIG = Path(os.environ.get("MILLENNIUM__CONFIG_PATH") or HOME / ".config/millennium") / "config.json"
-STATIC = ["skin.json", "angelos.css", "angelos.js"]
+STATIC = ["skin.json", "mephistoos.css", "mephistoos.js"]
 
 
 def rgb(h):
@@ -107,7 +107,7 @@ def webkit(c):
 
 
 def write(path, text):
-    """Write when it changed (Millennium and Steam are told nothing; angelos.js polls)."""
+    """Write when it changed (Millennium and Steam are told nothing; mephistoos.js polls)."""
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.is_file() and path.read_text() == text:
         return False
@@ -173,7 +173,7 @@ def steam_running():
 
 def apply():
     """Millennium's active theme := MephistoOS. Millennium rewrites its config while Steam runs,
-    so only with Steam closed; the config is backed up once (config.json.angelos-before)."""
+    so only with Steam closed; the config is backed up once (config.json.mephistoos-before)."""
     if not steams():
         return {"ok": False, "error": "no Millennium"}
     if steam_running():
@@ -182,7 +182,7 @@ def apply():
         cfg = json.loads(CONFIG.read_text())
     except (OSError, ValueError):
         return {"ok": False, "error": "no Millennium config"}
-    backup = CONFIG.with_name("config.json.angelos-before")
+    backup = CONFIG.with_name("config.json.mephistoos-before")
     if not backup.exists():
         shutil.copy2(CONFIG, backup)
     cfg.setdefault("themes", {})["activeTheme"] = NAME

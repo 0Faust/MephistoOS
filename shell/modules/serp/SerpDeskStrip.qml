@@ -7,7 +7,7 @@ import qs.config
 import qs.services
 import qs.widgets
 
-// serp-skin: Serpantinum's desk switch in place of angelOS's heart strip (WorkspaceStrip) and its
+// serp-skin: Serpantinum's desk switch in place of MephistoOS's heart strip (WorkspaceStrip) and its
 // desk-name popup (WorkspacePopup). On a desk switch on this screen (Niri.workspaceActivated, not
 // in the overview — as WorkspaceFx): a vertical island at the right edge with the desks as pills
 // (Settings → Столы → the indicator) and, beside it, a card with the desk's name (the popup

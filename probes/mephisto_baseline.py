@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Measure live MephistoOS (Umbriel + adapter + Quickshell) PSS RAM and idle CPU,
-and compare directly against the AngelOS baseline (angelos2).
+and compare directly against the MephistoOS baseline (mephistoos2).
 
 Usage:
   python3 ~/MephistoOS/probes/mephisto_baseline.py --out ~/mephisto-bench --warmup 30 --duration 120
@@ -17,8 +17,8 @@ import sys
 import time
 
 
-ANGELOS2_PSS_KIB = 1174458
-ANGELOS2_CPU_PCT = 6.113
+MEPHISTO_PSS_KIB = 1174458
+MEPHISTO_CPU_PCT = 6.113
 
 
 def find_mephisto_procs() -> dict[int, tuple[str, str]]:
@@ -128,21 +128,21 @@ def main() -> int:
         "pss_by_role_kib": role_medians,
         "cpu_idle_pct": round(total_cpu, 3),
         "cpu_by_role_pct": cpu_by_role,
-        "comparison_vs_angelos2": {
-            "angelos2_pss_median_kib": ANGELOS2_PSS_KIB,
-            "delta_pss_kib": median_pss - ANGELOS2_PSS_KIB,
-            "delta_pss_pct": round((median_pss - ANGELOS2_PSS_KIB) / ANGELOS2_PSS_KIB * 100.0, 1),
-            "angelos2_cpu_idle_pct": ANGELOS2_CPU_PCT,
-            "delta_cpu_pct": round(total_cpu - ANGELOS2_CPU_PCT, 3),
+        "comparison_vs_mephistoos2": {
+            "mephistoos2_pss_median_kib": MEPHISTO_PSS_KIB,
+            "delta_pss_kib": median_pss - MEPHISTO_PSS_KIB,
+            "delta_pss_pct": round((median_pss - MEPHISTO_PSS_KIB) / MEPHISTO_PSS_KIB * 100.0, 1),
+            "mephistoos2_cpu_idle_pct": MEPHISTO_CPU_PCT,
+            "delta_cpu_pct": round(total_cpu - MEPHISTO_CPU_PCT, 3),
         },
     }
     out_file = args.out / "summary.json"
     out_file.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     print(f"\nMephistoOS ({len(pss_samples)} отсчётов за {elapsed:.1f} с):")
-    print(f"  PSS медиана : {median_pss} KiB ({median_pss / 1024:.1f} MiB)  [AngelOS2: {ANGELOS2_PSS_KIB} KiB, разница {summary['comparison_vs_angelos2']['delta_pss_pct']:+.1f}%]")
+    print(f"  PSS медиана : {median_pss} KiB ({median_pss / 1024:.1f} MiB)  [MephistoOS2: {MEPHISTO_PSS_KIB} KiB, разница {summary['comparison_vs_mephistoos2']['delta_pss_pct']:+.1f}%]")
     print(f"  По ролям    : { {k: f'{v/1024:.1f} MiB' for k, v in role_medians.items()} }")
-    print(f"  CPU в простое: {total_cpu:.2f}% ядра  [AngelOS2: {ANGELOS2_CPU_PCT:.2f}%, разница {total_cpu - ANGELOS2_CPU_PCT:+.2f}%]")
+    print(f"  CPU в простое: {total_cpu:.2f}% ядра  [MephistoOS2: {MEPHISTO_CPU_PCT:.2f}%, разница {total_cpu - MEPHISTO_CPU_PCT:+.2f}%]")
     print(f"  Отчёт       : {out_file}")
     return 0
 

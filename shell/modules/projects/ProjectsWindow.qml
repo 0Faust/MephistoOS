@@ -7,7 +7,7 @@ import qs.config
 import qs.services
 import qs.widgets
 
-// Niri Projects & Workspaces Hub overlay (Mod+Ctrl+S, `angelos projects`):
+// Niri Projects & Workspaces Hub overlay (Mod+Ctrl+S, `mephisto projects`):
 // global window search across all Niri workspaces, click to jump, inline workspace
 // rename, and saved Niri window layout management.
 Scope {

@@ -60,7 +60,7 @@ NAME = "MephistoOS.theme.css"
 THEME = BASE / NAME
 BEFORE = BASE / "before.json"
 MARK = "written by MephistoOS"
-STATE = Path(os.environ.get("XDG_RUNTIME_DIR") or BASE) / "angelos-discord.json"
+STATE = Path(os.environ.get("XDG_RUNTIME_DIR") or BASE) / "mephistoos-discord.json"
 APPS = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share") / "applications"
 # the page Discord's app is (the tests point it at a page of their own)
 URL_MATCH = os.environ.get("MEPHISTO_DISCORD_URL_MATCH", "discord.com")
@@ -356,7 +356,7 @@ def write_json(path, data):
 def apply(cid):
     """enabledThemes := [MephistoOS], themeLinks := [] (a linked theme is always on in Vencord and
     would paint over ours); useQuickCss and the rest stay. The two keys as they were go to
-    before.json once, the whole settings.json to settings.json.angelos-before once."""
+    before.json once, the whole settings.json to settings.json.mephistoos-before once."""
     targets = pick(cid)
     if not targets:
         return {"ok": False, "error": "no Vencord" if not cid else "no such client: " + cid}
@@ -377,7 +377,7 @@ def apply(cid):
             before[c[0]] = {k: cfg[k] for k in ("enabledThemes", "themeLinks") if k in cfg}
             write_json(BEFORE, before)
         if path.exists():
-            backup = path.with_name("settings.json.angelos-before")
+            backup = path.with_name("settings.json.mephistoos-before")
             if not backup.exists():
                 shutil.copy2(path, backup)
         cfg["enabledThemes"] = [NAME]
@@ -614,19 +614,19 @@ class WS:
 
 # ---- the theme into the page ----
 
-PROBE = "(window.__angelosDiscord && document.adoptedStyleSheets.includes(window.__angelosDiscord.sheet)) ? window.__angelosDiscord.v : ''"
+PROBE = "(window.__mephistoosDiscord && document.adoptedStyleSheets.includes(window.__mephistoosDiscord.sheet)) ? window.__mephistoosDiscord.v : ''"
 
 INJECT = """(function (css, v) {
-    var st = window.__angelosDiscord;
+    var st = window.__mephistoosDiscord;
     var sheet = st && st.sheet || new CSSStyleSheet();
     sheet.replaceSync(css);
     if (!document.adoptedStyleSheets.includes(sheet))
         document.adoptedStyleSheets = document.adoptedStyleSheets.concat([sheet]);
-    window.__angelosDiscord = {v: v, sheet: sheet};
-    var mark = document.getElementById("angelos-discord");
+    window.__mephistoosDiscord = {v: v, sheet: sheet};
+    var mark = document.getElementById("mephistoos-discord");
     if (!mark) {
         mark = document.createElement("meta");
-        mark.id = "angelos-discord";
+        mark.id = "mephistoos-discord";
         document.head.appendChild(mark);
     }
     mark.dataset.v = v;

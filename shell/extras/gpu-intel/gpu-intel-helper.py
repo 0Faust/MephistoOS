@@ -9,7 +9,7 @@ import sys
 import tempfile
 import time
 
-STATE = Path('/run/angelos-gpu-intel/state')
+STATE = Path('/run/mephistoos-gpu-intel/state')
 
 
 def render_load(sample):

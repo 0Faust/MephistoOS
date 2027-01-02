@@ -122,7 +122,7 @@ Singleton {
         const g = game(appid);
         if (!g)
             return;
-        const file = Quickshell.env("XDG_RUNTIME_DIR") + "/angelos-game-" + appid + ".md";
+        const file = Quickshell.env("XDG_RUNTIME_DIR") + "/mephistoos-game-" + appid + ".md";
         Quickshell.execDetached(["sh", "-c", 'python3 -I "$1" context "$2" > "$3" && exec "$4" --context "$3" "$5"', "sh", Quickshell.shellPath("scripts/game-tune.py"), appid, file, Quickshell.shellPath("scripts/help-agent.sh"), I18n.t("Подбери лучшие настройки для игры «", "Find the best settings for the game \"") + g.name + I18n.t("»: какой Proton и какие параметры запуска, по отчётам ProtonDB и моему железу. Сначала расскажи, что предлагаешь и почему, потом примени через game-tune.py, если я соглашусь.", "\": which Proton and which launch options, from ProtonDB's reports and my hardware. First say what you suggest and why, then apply it with game-tune.py if I agree.")]);
     }
 

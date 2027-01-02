@@ -39,7 +39,10 @@ import urllib.request
 import zipfile
 from pathlib import Path, PurePosixPath
 
-REGISTRY_URL = "https://raw.githubusercontent.com/futureUnd1ground/angelos-community-registry/main/plugins.json"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from old_names import OLD  # noqa: E402
+
+REGISTRY_URL = OLD["pluginRegistry"]        # someone else's repository, it has kept its name
 MAX_REGISTRY = 2 * 1024 * 1024
 MAX_ARCHIVE = 64 * 1024 * 1024
 MAX_FILES = 2000
@@ -136,7 +139,7 @@ def _download(url, limit, timeout):
 
 def catalog():
     # Cache-busting matters when a maintainer suspends an approved entry.
-    url = REGISTRY_URL + "?_angelos=" + str(time.time_ns())
+    url = REGISTRY_URL + "?_mephistoos=" + str(time.time_ns())
     payload = json.loads(_download(url, MAX_REGISTRY, 20).decode("utf-8"))
     if not isinstance(payload, dict) or payload.get("version") != 1 or not isinstance(payload.get("plugins"), list):
         raise ValueError("Unsupported community registry format")
@@ -159,8 +162,7 @@ def catalog():
         # the looks it draws (manifest "themes": "pixel", "mac"); none: made before the Mac look
         value = entry.get("themes")
         safe["themes"] = [t for t in value if t in ("pixel", "mac")] if isinstance(value, list) else []
-        for field in ("author", "description", "category", "license", "repository", "homepage", "changelog", "icon",
-                      "minAngelOSVersion"):
+        for field in ("author", "description", "category", "license", "repository", "homepage", "changelog", "icon"):
             safe[field] = entry[field] if isinstance(entry.get(field), str) else ""
         if safe["repository"] and urllib.parse.urlsplit(safe["repository"]).scheme != "https":
             safe["repository"] = ""
@@ -327,7 +329,7 @@ def github_latest(url):
 
 def _peek(data):
     """the id and version an archive's manifest says (checked again when it is placed)"""
-    with tempfile.TemporaryDirectory(prefix="angelos-peek-"):
+    with tempfile.TemporaryDirectory(prefix="mephistoos-peek-"):
         manifests = []
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
             for name in archive.namelist():

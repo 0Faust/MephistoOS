@@ -37,7 +37,7 @@ Window {
     property string origin: ""          // what it was last asked to open
     function go(u) {
         origin = u;
-        view.settings.localContentCanAccessRemoteUrls = /^file:\/\/.*\/angelos-island-lens\.html$/.test(u);
+        view.settings.localContentCanAccessRemoteUrls = /^file:\/\/.*\/mephistoos-island-lens\.html$/.test(u);
         view.url = u;
     }
     // Google's "unusual traffic" check (/sorry/, a captcha: a profile Google doesn't know gets it,
@@ -46,7 +46,7 @@ Window {
     function sorry(u) {
         const m = /[?&]continue=([^&]+)/.exec(u);
         const back = m ? decodeURIComponent(m[1]) : "";
-        toBrowser(/angelos-island-lens\.html$/.test(origin) || !/^https?:/.test(back) ? origin : back);
+        toBrowser(/mephistoos-island-lens\.html$/.test(origin) || !/^https?:/.test(back) ? origin : back);
     }
     // ↗: the page it is on now (not the link it opened with) goes to the default browser —
     // the shell opens it (xdg-open, as all its links); on its own, the island opens it itself
@@ -115,7 +115,7 @@ Window {
 
     WebEngineProfilePrototype {
         id: proto
-        storageName: "angelos-island"
+        storageName: "mephistoos-island"
         persistentCookiesPolicy: WebEngineProfile.AllowPersistentCookies
     }
 

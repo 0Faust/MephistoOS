@@ -203,7 +203,7 @@ Scope {
         PaletteGenerator.auto; // follow wallpaper colours from startup
         Fonts.files; // register fonts installed into ~/.local/share/fonts/mephistoos
         Outputs.monitorFile; // monitors nobody picked a mode for: their full refresh rate, not niri's 60 Hz
-        WorkspaceAnim.current; // control socket for `angelos ws`
+        WorkspaceAnim.current; // control socket for `mephisto ws`
         Sounds.ready; // Y2K sound pack (generated on first use)
         wakeInput.start();
         wakeDesktop.start();

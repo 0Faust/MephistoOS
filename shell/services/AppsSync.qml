@@ -11,7 +11,7 @@ import qs.config
 // «Поставить» (the shell's own window, modules/settings/AppsSyncPrompt.qml: what is new, a tick
 // each, then the install right there — one admin password through pkexec, progress per item;
 // apps-install.py sync --events) and «Не надо» (ack: not offered again). Nothing is installed
-// without the user, nothing is ever removed. `angelos apps` opens the window by hand.
+// without the user, nothing is ever removed. `mephisto apps` opens the window by hand.
 // Not on the author's own machine (owner/), not before the setup wizard ran (it asks itself).
 // At login it also puts the author's Spotify look back after a Spotify update (spicetify-apply.sh).
 Singleton {
@@ -222,7 +222,7 @@ Singleton {
             skip();
             return "ok";
         }
-        return "angelos apps [open] | status | check | skip — the author's new apps after an update";
+        return "mephisto apps [open] | status | check | skip — the author's new apps after an update";
     }
 
     Process {

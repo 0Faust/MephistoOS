@@ -9,13 +9,13 @@ import "."
 import qs.modules.serp.panels
 import qs.modules.desktop
 
-// serp-skin: angelOS's Music widget (modules/desktop/widgets/MusicWidget + MusicPlayer +
+// serp-skin: MephistoOS's Music widget (modules/desktop/widgets/MusicWidget + MusicPlayer +
 // MusicSpectrum) in Serpantinum's face (its MusicFace / Visualizer / WavySeekBar), same sizes:
 //   S  the spectrum alone: mirrored round bars in the accent (nothing to click)
 //   M  the player: a rounded cover, the title Bold, the artist, a wavy seek line with the
 //      times, round prev / play / next (play bigger, in the accent)
 //   L  bigger: a spinning disc with the cover in its middle, and the spectrum under it all
-// The data is the original's: services/Lyrics (the now-playing hub) and angelOS's MusicSpectrum
+// The data is the original's: services/Lyrics (the now-playing hub) and MephistoOS's MusicSpectrum
 // (one shared cava, honouring widget.settings.bars / .source), here invisible and only read.
 // Nothing moves while nobody can see it: the position timer, the wave and the disc run only while
 // this copy is on show and the music plays.
@@ -120,7 +120,7 @@ Item {
         Lyrics.updateIndex();
     }
 
-    // ---- the spectrum's data: angelOS's own, unseen ----
+    // ---- the spectrum's data: MephistoOS's own, unseen ----
     MusicSpectrum {
         id: spec
         width: 1

@@ -70,7 +70,7 @@ build() {
   command -v ninja >/dev/null || command -v make >/dev/null || fail "missing tool: ninja or make"
   [[ "$(sha256sum "$PATCH" | cut -d' ' -f1)" == "$PATCH_SHA" ]] || fail "patch file was modified"
   [[ -d "/usr/include/qt6/QtWaylandClient/$v/QtWaylandClient/private" ]] || fail "Qt private headers for $v not found"
-  tmp="$(mktemp -d "${TMPDIR:-/tmp}/angelos-qt-egl.XXXXXX")"
+  tmp="$(mktemp -d "${TMPDIR:-/tmp}/mephistoos-qt-egl.XXXXXX")"
   trap 'rm -rf -- "${tmp:-}"' EXIT
   mkdir -p "$tmp/src"
   echo "» Qt $v: downloading the wayland-egl plugin sources (github.com/qt/qtbase, tag v$v)"
@@ -87,9 +87,9 @@ build() {
   echo "» applying qtbase change 723039 (QTBUG-95817)"
   # the patch is written against the qtbase tree; strip the directory part
   (cd "$tmp/src" && patch -p8 --batch --quiet --no-backup-if-mismatch <"$PATCH") || fail "patch does not apply to Qt $v"
-  cat >"$tmp/src/angelos.cmake" <<'EOF'
+  cat >"$tmp/src/mephistoos.cmake" <<'EOF'
 cmake_minimum_required(VERSION 3.22)
-project(angelos_wayland_egl LANGUAGES CXX)
+project(mephistoos_wayland_egl LANGUAGES CXX)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_CXX_STANDARD 17)
 find_package(Qt6 ${QTVER} EXACT REQUIRED COMPONENTS Core Gui OpenGL WaylandClient)
@@ -110,7 +110,7 @@ target_link_libraries(QWaylandEglClientBufferPlugin PRIVATE ${CMAKE_DL_LIBS}
     Qt6::Core Qt6::Gui Qt6::OpenGLPrivate Qt6::WaylandClientPrivate Qt6::GuiPrivate Qt6::CorePrivate PkgConfig::WL)
 EOF
   mv "$tmp/src/CMakeLists.txt" "$tmp/src/CMakeLists.qt.txt"
-  mv "$tmp/src/angelos.cmake" "$tmp/src/CMakeLists.txt"
+  mv "$tmp/src/mephistoos.cmake" "$tmp/src/CMakeLists.txt"
   echo "» configuring"
   local gen=()
   command -v ninja >/dev/null && gen=(-G Ninja)

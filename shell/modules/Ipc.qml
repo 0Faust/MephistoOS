@@ -73,7 +73,7 @@ IpcHandler {
         Shell.setupOpen = true;
         Shell.setupStepRequested(step);
     }
-    // the way out of the first-run wizard, also when its window is broken: `angelos setup
+    // the way out of the first-run wizard, also when its window is broken: `mephisto setup
     // skip` (scripts/setup-cli.py) leaves ~/.config/mephistoos/setup-skipped first, then asks here
     function setupSkip(): void {
         Shell.setupSkipRequested();
@@ -146,7 +146,7 @@ IpcHandler {
         });
     }
     // privacy on stream (services/Privacy): on | off | toggle — the mode; app — the focused
-    // window's app into its list or out of it; status. The `angelos privacy …` of the CLI goes
+    // window's app into its list or out of it; status. The `mephisto privacy …` of the CLI goes
     // to the tool itself (~/.local/bin/niri-cast-privacy), which needs no shell
     function privacy(cmd: string): string {
         if (["on", "off", "toggle"].includes(cmd))
@@ -199,11 +199,11 @@ IpcHandler {
         });
     }
     // the live wallpaper's scene editor, a window of the shell: the author's only
-    // (services/SceneEditor → modules/sceneeditor). `angelos scene edit [picture] | close | status`
+    // (services/SceneEditor → modules/sceneeditor). `mephisto scene edit [picture] | close | status`
     function scene(line: string): string {
         return SceneEditor.command(line);
     }
-    // the wallpaper editor (services/WallStudio): `angelos studio edit [picture] | close | status`
+    // the wallpaper editor (services/WallStudio): `mephisto studio edit [picture] | close | status`
     function studio(line: string): string {
         return WallStudio.command(line);
     }
@@ -473,7 +473,7 @@ IpcHandler {
     function circleOn(screen: string): void {
         captureOn(screen);
     }
-    // toggle a desktop widget: angelos widget clock DP-1 (types: clock sysmon music picture note disks plugin:<id>)
+    // toggle a desktop widget: mephisto widget clock DP-1 (types: clock sysmon music picture note disks plugin:<id>)
     function widget(type: string, screen: string): string {
         if (!DesktopWidgets.typeInfo(type))
             return "unknown widget: " + type + " (" + DesktopWidgets.types.map(t => t.type).join(", ") + ")";
@@ -630,7 +630,7 @@ IpcHandler {
             return;
         DesktopActions.launchMonitor();
     }
-    // Wellbeing (services/Wellbeing): `angelos wellbeing` (status) | water | unwater |
+    // Wellbeing (services/Wellbeing): `mephisto wellbeing` (status) | water | unwater |
     // test eyes|move|water|limit (the reminder now) | clear (the history gone)
     function wellbeing(cmd: string): string {
         const [c, arg] = String(cmd || "").trim().split(/\s+/);
@@ -658,15 +658,15 @@ IpcHandler {
             return;
         Shell.openSettings(page);
     }
-    // one more Settings window: `angelos settingsNew sound` (no page: the main window's page)
+    // one more Settings window: `mephisto settingsNew sound` (no page: the main window's page)
     function settingsNew(page: string): string {
         if (Shell.setupLocked)
-            return "the setup wizard holds the desktop (angelos setup skip)";
+            return "the setup wizard holds the desktop (mephisto setup skip)";
         if (!Shell.newSettingsWindow(page || Shell.settingsPage))
             return "no more than " + Shell.settingsMoreMax + " more windows";
         return "windows: " + (Shell.settingsMore.count + (Shell.settingsOpen ? 1 : 0));
     }
-    // what's new in Settings (services/SettingsNews): `angelos settingsNews` (what is starred) |
+    // what's new in Settings (services/SettingsNews): `mephisto settingsNews` (what is starred) |
     // seen (all of it read) | forget <file/group[/Russian label]> (starred again)
     function settingsNews(cmd: string): string {
         const c = String(cmd || "").trim();
@@ -685,7 +685,7 @@ IpcHandler {
             "underMore": Object.keys(n.more)
         });
     }
-    // the Settings window's look: `angelos settingsView win11|p5` (no argument: which one).
+    // the Settings window's look: `mephisto settingsView win11|p5` (no argument: which one).
     // Comes with the next opening
     function settingsView(view: string): string {
         const looks = ["win11", "p5"];
@@ -714,7 +714,7 @@ IpcHandler {
         return "ok";
     }
     // a key on the open Settings window, for tests and scripts (MEPHISTO_DEV only):
-    // `angelos settingsKey down` — what the view's navigation does with it
+    // `mephisto settingsKey down` — what the view's navigation does with it
     function settingsKey(key: string): string {
         if (!Shell.dev)
             return "dev only";
@@ -737,7 +737,7 @@ IpcHandler {
             return "keys: " + Object.keys(keys).join(" ");
         return v.navKeyForTest(k) ? "ok" : "not handled";
     }
-    // settings search: `angelos searchSettings "прозрачность панели"` → the best matches
+    // settings search: `mephisto searchSettings "прозрачность панели"` → the best matches
     function searchSettings(text: string): string {
         SettingsSearch.load();
         return JSON.stringify({
@@ -760,10 +760,10 @@ IpcHandler {
                 Shell.settingsView.setQuery(text);
         });
     }
-    // open settings at the best match: `angelos openSetting blur`
+    // open settings at the best match: `mephisto openSetting blur`
     function openSetting(text: string): string {
         if (Shell.setupLocked)
-            return "the setup wizard holds the desktop (angelos setup skip)";
+            return "the setup wizard holds the desktop (mephisto setup skip)";
         Shell.openSettings();
         SettingsSearch.load();
         const r = SettingsSearch.search(text, 1)[0];
@@ -786,7 +786,7 @@ IpcHandler {
     // for old scripts
     function desktopMenu(screen: string, x: int, y: int, sub: string): string {
         if (Shell.setupLocked)
-            return "the setup wizard holds the desktop (angelos setup skip)";
+            return "the setup wizard holds the desktop (mephisto setup skip)";
         const m = Shell.desktopMenus[screen || (Shell.focusedScreen ? Shell.focusedScreen.name : "")];
         if (!m)
             return "no desktop on " + screen;
@@ -832,7 +832,7 @@ IpcHandler {
     // experimental sidebar (Settings → Bar → Sidebar)
     function sidebar(): string {
         if (Shell.setupLocked)
-            return "the setup wizard holds the desktop (angelos setup skip)";
+            return "the setup wizard holds the desktop (mephisto setup skip)";
         if (!Sidebar.enabled)
             return "sidebar is off (Settings → Taskbar → Sidebar)";
         Sidebar.toggle();
@@ -861,7 +861,7 @@ IpcHandler {
     function flavor(name: string): void {
         Config.appearance.flavor = name;
     }
-    // `angelos perf [seconds]` (scripts/perf.py): what the shell spends — services/Perf
+    // `mephisto perf [seconds]` (scripts/perf.py): what the shell spends — services/Perf
     function perf(): string {
         return Perf.snapshot();
     }
@@ -871,7 +871,7 @@ IpcHandler {
     function perfReport(): string {
         return Perf.report();
     }
-    // how much moves: `angelos motion full|calm|off` (no argument: the level now)
+    // how much moves: `mephisto motion full|calm|off` (no argument: the level now)
     function motion(level: string): string {
         if (!level || level === "status")
             return Motion.level;
@@ -883,7 +883,7 @@ IpcHandler {
         else
             Wallpapers.setEverywhere(path);
     }
-    // wallpaper for one monitor: angelos wallpaperOn DP-1 <path|random>
+    // wallpaper for one monitor: mephisto wallpaperOn DP-1 <path|random>
     function wallpaperOn(screen: string, path: string): string {
         if (!Shell.screenByName(screen))
             return "no screen " + screen;
@@ -893,7 +893,7 @@ IpcHandler {
             Wallpapers.setForOutput(screen, path);
         return "ok";
     }
-    // half-alive wallpapers: `angelos liveWall status|on|off|analyze|<event>` (what the focused screen's
+    // half-alive wallpapers: `mephisto liveWall status|on|off|analyze|<event>` (what the focused screen's
     // picture has; analyze looks at it again)
     function liveWall(cmd: string): string {
         const scr = Shell.focusedScreen ? Shell.focusedScreen.name : (Shell.screens[0] ? Shell.screens[0].name : "");
@@ -917,7 +917,7 @@ IpcHandler {
             return "usage: liveWall status|on|off|analyze|reload <path>|glint|pebble|gust|eye|rings|blink";
         return (Config.wallpaper.live ? "on" : "off") + "  " + path + "\n" + LiveWalls.describe(path) + "\n" + JSON.stringify(LiveWalls.effective(path));
     }
-    // pixel wallpapers: `angelos pixelWall status|on|off|size N|colors N|dither N` (any picture
+    // pixel wallpapers: `mephisto pixelWall status|on|off|size N|colors N|dither N` (any picture
     // redrawn in big pixels, a copy per screen: services/Wallpapers, scripts/wall-pixelate.py)
     function pixelWall(cmd: string): string {
         const scr = Shell.focusedScreen ? Shell.focusedScreen.name : (Shell.screens[0] ? Shell.screens[0].name : "");
@@ -936,7 +936,7 @@ IpcHandler {
         const raw = Wallpapers.pick(Wallpapers.raw(scr, ws ? ws.idx : 1), scr);
         return (Config.wallpaper.pixel ? "on" : "off") + "  size " + Config.wallpaper.pixelSize + "  colors " + Config.wallpaper.pixelColors + "  dither " + Config.wallpaper.pixelDither + "\n" + raw + "\n" + Wallpapers.resolve(scr, ws ? ws.idx : 1) + "\n" + JSON.stringify(Wallpapers.pixelInfo(raw, scr));
     }
-    // laptops: the brightness keys (cfg/angelos-laptop.kdl): up | down | 0…100
+    // laptops: the brightness keys (cfg/mephistoos-laptop.kdl): up | down | 0…100
     function brightness(cmd: string): string {
         if (!Backlight.available)
             return "no backlight";
@@ -962,35 +962,35 @@ IpcHandler {
             Backlight.setKbd(parseInt(cmd));
         return Backlight.kbd + "/" + Backlight.kbdMax;
     }
-    // the rest of the laptop: `angelos laptop help` (services/Laptop.ipc)
+    // the rest of the laptop: `mephisto laptop help` (services/Laptop.ipc)
     function laptop(line: string): string {
         return Laptop.ipc(line);
     }
-    // the devices' charge (the bar's ampoules): `angelos peripherals list | refresh`
+    // the devices' charge (the bar's ampoules): `mephisto peripherals list | refresh`
     // (services/Peripherals.ipc)
     function peripherals(line: string): string {
         return Peripherals.ipc(line);
     }
-    // the devices' driver (mice): `angelos devices status`; the rest of
-    // `angelos devices …` is scripts/devices.py and needs no shell (services/Devices.ipc)
+    // the devices' driver (mice): `mephisto devices status`; the rest of
+    // `mephisto devices …` is scripts/devices.py and needs no shell (services/Devices.ipc)
     function devices(line: string): string {
         return Devices.ipc(line);
     }
-    // presets of settings: `angelos preset help` (services/Presets.ipc)
+    // presets of settings: `mephisto preset help` (services/Presets.ipc)
     function preset(line: string): string {
         return Presets.ipc(line);
     }
-    // the author's new apps after an update, in the shell's own window: `angelos apps help`
+    // the author's new apps after an update, in the shell's own window: `mephisto apps help`
     // (services/AppsSync.ipc)
     function apps(line: string): string {
         return AppsSync.ipc(line);
     }
-    // password managers in the launcher: `angelos vault help` (services/Vault.ipc); no secret
+    // password managers in the launcher: `mephisto vault help` (services/Vault.ipc); no secret
     // ever crosses this channel
     function vault(line: string): string {
         return Vault.ipc(line);
     }
-    // spelling in notes and replies: `angelos spell help` (services/Spell.ipc)
+    // spelling in notes and replies: `mephisto spell help` (services/Spell.ipc)
     function spell(line: string): string {
         return Spell.ipc(line);
     }
@@ -1048,7 +1048,7 @@ IpcHandler {
     }
     // Settings → Updates: check | update | prompt (the restart question an update ends with) | later |
     // restart | status | log N (the log lines from number N on: {"next": …, "lines": […]}).
-    // `angelos updates check|update` follows these until the run ends (scripts/updates-cli.py)
+    // `mephisto updates check|update` follows these until the run ends (scripts/updates-cli.py)
     function updates(cmd: string): string {
         const a = String(cmd || "").trim().split(/\s+/);
         if (a[0] === "check") {
@@ -1137,8 +1137,8 @@ IpcHandler {
         if (ws)
             Niri.workspaceActivated(ws, false);
     }
-    // the newest card's reply, for tests (MEPHISTO_DEV only): `angelos notifReply open` puts its
-    // field up, `angelos notifReply close` takes it down, anything else is sent as typed there
+    // the newest card's reply, for tests (MEPHISTO_DEV only): `mephisto notifReply open` puts its
+    // field up, `mephisto notifReply close` takes it down, anything else is sent as typed there
     function notifReply(text: string): string {
         if (!Shell.dev)
             return "dev only";
@@ -1204,7 +1204,7 @@ IpcHandler {
         if (["note", "cover"].includes(mode))
             Config.lyrics.artwork = mode;
     }
-    // font presets: angelos | arcade | soft | block (missing fonts are downloaded)
+    // font presets: mephistoos | arcade | soft | block (missing fonts are downloaded)
     function fontPreset(id: string): string {
         const p = Fonts.presets.find(x => x.id === id);
         if (!p)

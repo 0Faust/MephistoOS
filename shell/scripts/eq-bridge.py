@@ -33,7 +33,7 @@ RODE_OUTPUTS = {
 }
 EE_OUTPUT_NODE = "ee_soe_output_level"
 EE_SINK = "easyeffects_sink"
-IGNORED_APPLICATIONS = {"angelos-sfx", "easyeffects", "Easy Effects", "pw-record"}
+IGNORED_APPLICATIONS = {"mephistoos-sfx", "easyeffects", "Easy Effects", "pw-record"}
 # Share of the largest boost taken back from the output gain. Bell bands lift the whole
 # signal by far less than their peak, so full compensation only makes everything quieter.
 HEADROOM_SHARE = 0.5

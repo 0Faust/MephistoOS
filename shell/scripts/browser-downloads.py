@@ -15,7 +15,7 @@ Chromium family (Helium, Chromium, Brave): the unpacked extension named in the l
 file (--load-extension, one line, other paths kept — browser-theme.py's theme shares it) and the
 host's manifest in <profile root>/NativeMessagingHosts. Branded Chrome/Edge ignore
 --load-extension: there only the host goes in. Firefox family: the host's manifest only — a
-release Firefox installs signed add-ons alone (the extension's id is downloads@angelos).
+release Firefox installs signed add-ons alone (the extension's id is downloads@mephistoos).
 A browser reads its flags when it starts: one already open needs a restart once.
 """
 import json
@@ -31,9 +31,9 @@ SHELL = Path(__file__).resolve().parent.parent
 SRC = SHELL / "data/browser-downloads"
 EXT = DATA / "browser-downloads"           # the copy the browsers load (stable path)
 HOST = SHELL / "scripts/browser-downloads-host.py"
-NAME = "org.angelos.downloads"
+NAME = "org.mephistoos.downloads"
 CHROME_ID = "mblodkbgkjnmhkbecpmfgjannflbgncc"      # from the manifest's "key"
-GECKO_ID = "downloads@angelos"
+GECKO_ID = "downloads@mephistoos"
 FLAG = "--load-extension="
 
 CHROMIUMS = [
@@ -71,7 +71,7 @@ def write(path, text):
     except OSError:
         pass
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(path.name + ".angelos-tmp")
+    tmp = path.with_name(path.name + ".mephistoos-tmp")
     tmp.write_text(text)
     tmp.replace(path)
     return True
@@ -129,7 +129,7 @@ def flags_set(path, on):
     if new == old:
         return False
     if old:
-        keep = path.with_name(path.name + ".angelos-before-downloads")
+        keep = path.with_name(path.name + ".mephistoos-before-downloads")
         if not keep.exists():
             keep.write_text(old)
     if new:

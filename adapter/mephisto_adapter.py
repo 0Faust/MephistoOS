@@ -459,7 +459,7 @@ class Adapter:
         self.set_theme(nxt)
 
     async def _apply_borders(self) -> None:
-        """Give Umbriel the AngelOS focus-ring colours of the current theme."""
+        """Give Umbriel the MephistoOS focus-ring colours of the current theme."""
 
         def ink(part: float, alpha: str = "FF") -> str:
             """Serpantinum's dark glass: the wallpaper's accent, `part` of its light."""
@@ -468,7 +468,7 @@ class Adapter:
             return "#" + "".join(f"{round((c * 0.6 + grey * 0.4) * part):02X}" for c in rgb) + alpha
 
         colors = {
-            # angelos.kdl: focus-ring #b3779f, inactive #1a1720; relic takes the gold.
+            # mephistoos.kdl: focus-ring #b3779f, inactive #1a1720; relic takes the gold.
             "classic": ("#B3779FFF", "#1A1720FF", "#1A1720FF"),
             "relic": ("#E5B34BFF", "#2B060DFF", "#2B060DFF"),
             "mephisto": ("#F4742AFF", "#2D2A34FF", "#151319FF"),

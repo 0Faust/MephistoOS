@@ -10,7 +10,7 @@ import qs.config
 // old caches that fill themselves again, temporary leftovers, MephistoOS's backups (archived),
 // the package cache, orphans; one admin password for all the root parts. First a scan shows
 // what would go and how much it frees (nothing changes), then "Start" cleans the ticked ones.
-// Settings → System → Maintenance, the Start menu, `angelos care`.
+// Settings → System → Maintenance, the Start menu, `mephisto care`.
 Singleton {
     id: root
 

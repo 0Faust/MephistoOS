@@ -85,7 +85,7 @@ Scope {
 
     Process {
         id: makeDir
-        command: ["mktemp", "-d", root.runtime + "/angelos-window-crop.XXXXXXXX"]
+        command: ["mktemp", "-d", root.runtime + "/mephistoos-window-crop.XXXXXXXX"]
         stdout: StdioCollector {
             id: dirOutput
         }

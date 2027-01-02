@@ -25,7 +25,7 @@ Window {
     readonly property string cmdFile: args[1] || ""
     readonly property string hl: flag("hl")
     // tests use a scratch profile: the island's is the owner's
-    readonly property string storage: flag("storage") || "angelos-island"
+    readonly property string storage: flag("storage") || "mephistoos-island"
     readonly property string fake: flag("fake")     // a canned answer instead of Google (dev)
     readonly property bool dev: args.indexOf("dev", 2) >= 2
 

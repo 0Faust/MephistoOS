@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """MephistoOS Recovery: every setting and your scores, kept on the user's own GitHub (a
-private repository, angelos-save) or in a file, and brought back on another computer or after a
+private repository, mephistoos-save) or in a file, and brought back on another computer or after a
 reinstall. gh holds the login; MephistoOS keeps no token.
 
   recovery.py status                 JSON {gh, login, repo, exists, last, files}
@@ -19,6 +19,7 @@ then (--restart) restarts the shell so it reads the restored files.
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -26,12 +27,15 @@ import tarfile
 import time
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from old_names import OLD  # noqa: E402
+
 HOME = Path.home()
 XDG_CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config")
 CONFIG = Path(os.environ.get("MEPHISTO_CONFIG_DIR") or (HOME / ".config/mephistoos"))
 STATE = Path(os.environ.get("MEPHISTO_STATE_DIR") or (HOME / ".local/state/mephistoos"))
 CACHE = Path(os.environ.get("MEPHISTO_CACHE_DIR") or (HOME / ".cache/mephistoos"))
-REPO = "angelos-save"
+REPO = "mephistoos-save"
 KEEP = [
     CONFIG / "settings.json",
     CONFIG / "save.json",
@@ -70,14 +74,14 @@ def gh_login():
 
 def pack(fileobj):
     with tarfile.open(fileobj=fileobj, mode="w:gz") as tar:
-        meta = {"angelos": "recovery", "version": 1, "time": time.strftime("%Y-%m-%d %H:%M"),
+        meta = {"mephistoos": "recovery", "version": 1, "time": time.strftime("%Y-%m-%d %H:%M"),
                 "host": os.uname().nodename, "files": []}
         for p in KEEP:
             if p.exists():
                 tar.add(p, arcname=rel(p), filter=lambda ti: None if "__pycache__" in ti.name else ti)
                 meta["files"].append(rel(p))
         data = json.dumps(meta, ensure_ascii=False, indent=2).encode()
-        ti = tarfile.TarInfo("angelos-recovery.json")
+        ti = tarfile.TarInfo("mephistoos-recovery.json")
         ti.size = len(data)
         ti.mtime = int(time.time())
         tar.addfile(ti, io.BytesIO(data))
@@ -110,9 +114,11 @@ def unpack(path_or_obj):
     with tarfile.open(path_or_obj, mode="r:gz") if isinstance(path_or_obj, (str, Path)) else \
             tarfile.open(fileobj=path_or_obj, mode="r:gz") as tar:
         names = tar.getnames()
-        if "angelos-recovery.json" not in names:
+        # named after the shell, whatever it was called when the save was made
+        about = next((n for n in names if re.fullmatch(r"\w+-recovery\.json", n)), None)
+        if not about:
             raise SystemExit("✕ это не сохранение MephistoOS")
-        meta = json.loads(tar.extractfile("angelos-recovery.json").read())
+        meta = json.loads(tar.extractfile(about).read())
         before = snapshot()
         say(f"» то, что было, отложено в {before}")
         # whole folders (the plugins) are replaced, not merged
@@ -161,11 +167,15 @@ def clone(login):
 
 
 def repo_info(login):
-    r = run(["gh", "api", f"repos/{login}/{REPO}", "--jq", "[.private, .pushed_at] | @tsv"])
-    if r.returncode != 0:
-        return None
-    private, pushed = (r.stdout.strip().split("\t") + [""])[:2]
-    return {"private": private == "true", "pushed": pushed}
+    """the save's repository, None without one; a save made under an old name stays where it is"""
+    global REPO
+    for name in dict.fromkeys([REPO, *OLD["recoveryRepos"]]):
+        r = run(["gh", "api", f"repos/{login}/{name}", "--jq", "[.private, .pushed_at] | @tsv"])
+        if r.returncode == 0:
+            REPO = name
+            private, pushed = (r.stdout.strip().split("\t") + [""])[:2]
+            return {"private": private == "true", "pushed": pushed}
+    return None
 
 
 def status():
@@ -201,7 +211,7 @@ def push():
     for f in d.iterdir():
         if f.name != ".git":
             shutil.rmtree(f) if f.is_dir() else f.unlink()
-    with open(d / "angelos-recovery.tar.gz", "wb") as f:
+    with open(d / "mephistoos-recovery.tar.gz", "wb") as f:
         meta = pack(f)
     (d / "content.sha256").write_text(now + "\n")
     (d / "README.md").write_text("# MephistoOS Recovery\n\nYour MephistoOS settings. Keep this repository "
@@ -226,8 +236,8 @@ def pull(do_restart):
     if not repo_info(login):
         raise SystemExit(f"✕ сохранения нет: {login}/{REPO} не найден")
     d = clone(login)
-    f = d / "angelos-recovery.tar.gz"
-    if not f.exists():
+    f = next(iter(sorted(d.glob("*-recovery.tar.gz"))), None)
+    if not f:
         raise SystemExit("✕ в репозитории нет сохранения")
     unpack(f)
     if do_restart:

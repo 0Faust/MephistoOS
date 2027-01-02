@@ -400,7 +400,7 @@ Item {
         color: hubMouse.containsMouse ? look.plumeHot : look.plume
         border.width: look.px
         border.color: look.rim
-        AngelLogo {
+        MephistoLogo {
             anchors.centerIn: parent
             emblemOnly: true
             pixel: Math.max(1, Math.round(Theme.u * look.k * 0.75))

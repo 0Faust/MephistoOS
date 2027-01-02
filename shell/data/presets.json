@@ -1,6 +1,6 @@
 {
   "_comment": [
-    "The author's presets of settings (services/Presets, Settings → Presets, `angelos preset`).",
+    "The author's presets of settings (services/Presets, Settings → Presets, `mephisto preset`).",
     "They share one list of settings: every key any of them names. A preset puts each key of that",
     "list to its own value (\"set\") or, when it doesn't name it, to its default — so the presets",
     "replace each other cleanly, and nothing outside the list is ever touched. Keys are",

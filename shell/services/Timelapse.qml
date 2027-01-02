@@ -5,7 +5,7 @@ import Quickshell
 import Quickshell.Io
 import qs.config
 
-// The day's timelapse (Settings → Screenshots and recording, `angelos timelapse on|off|build`):
+// The day's timelapse (Settings → Screenshots and recording, `mephisto timelapse on|off|build`):
 // gpu-screen-recorder writes the main screen all day at a frame a second, small, into
 // ~/.local/state/mephistoos/timelapse/<date>/<time>.mkv (only you can read it); at midnight, or at
 // the shell's next start, scripts/timelapse.py glues each finished day into

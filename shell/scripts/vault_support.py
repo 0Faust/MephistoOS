@@ -12,7 +12,9 @@ import time
 
 RU = os.environ.get("MEPHISTO_LANG", "ru") != "en"
 FIELDS = ("password", "username", "totp")
-SERVICE = "angelos-vault"
+from old_names import OLD
+
+SERVICE = "mephistoos-vault"
 PIN_TRIES = 5
 MARKS = os.path.join(os.environ.get("MEPHISTO_STATE_DIR") or os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"), "mephistoos"), "vault-saved.json")
 
@@ -69,11 +71,15 @@ def saved_mode(plugin_id):
 
 
 def keyring(what, plugin_id, label, value=None):
-    argv = ["secret-tool", what]
-    if what == "store":
-        argv += ["--label", "MephistoOS: " + label]
-    argv += ["service", SERVICE, "backend", plugin_id]
-    code, text, err = run(argv, stdin=value.encode() if value is not None else None, timeout=30)
+    """secret-tool store | lookup | clear; what was stored under an old name is found and cleared too"""
+    for service in (SERVICE,) if what == "store" else (SERVICE, *OLD["keyring"]):
+        argv = ["secret-tool", what]
+        if what == "store":
+            argv += ["--label", "MephistoOS: " + label]
+        argv += ["service", service, "backend", plugin_id]
+        code, text, err = run(argv, stdin=value.encode() if value is not None else None, timeout=30)
+        if code == 0 and what == "lookup":
+            break
     return code == 0, text if code == 0 else err
 
 

@@ -341,8 +341,8 @@ CatPage {
         }
         CatButton {
             label: I18n.t("Блестящий курсор", "Glitter cursor")
-            hint: Cursors.theme === "angelOS-Glitter" ? I18n.t("уже включён", "In use") : I18n.t("MephistoOS Pixel с мерцающими искорками, во всех программах", "MephistoOS Pixel with twinkling sparks, in every app")
-            enabled: !Cursors.busy && Cursors.theme !== "angelOS-Glitter"
+            hint: Cursors.theme === "MephistoOS-Glitter" ? I18n.t("уже включён", "In use") : I18n.t("MephistoOS Pixel с мерцающими искорками, во всех программах", "MephistoOS Pixel with twinkling sparks, in every app")
+            enabled: !Cursors.busy && Cursors.theme !== "MephistoOS-Glitter"
             icon: "cursor"
             text: Cursors.busy ? I18n.t("Ставлю…", "Installing…") : I18n.t("Поставить", "Use it")
             onClicked: Cursors.install("glitter", true)

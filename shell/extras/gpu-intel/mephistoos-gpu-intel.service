@@ -4,15 +4,15 @@ After=systemd-udev-settle.service
 
 [Service]
 Type=simple
-ExecStart=/usr/bin/python3 /usr/local/lib/angelos/gpu-intel-helper.py
-RuntimeDirectory=angelos-gpu-intel
+ExecStart=/usr/bin/python3 /usr/local/lib/mephistoos/gpu-intel-helper.py
+RuntimeDirectory=mephistoos-gpu-intel
 RuntimeDirectoryMode=0755
 Restart=on-failure
 RestartSec=5
 NoNewPrivileges=true
 ProtectHome=true
 ProtectSystem=strict
-ReadWritePaths=/run/angelos-gpu-intel
+ReadWritePaths=/run/mephistoos-gpu-intel
 
 [Install]
 WantedBy=multi-user.target

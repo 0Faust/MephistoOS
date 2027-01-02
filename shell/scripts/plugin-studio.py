@@ -153,7 +153,7 @@ def provider_request(provider, model, key, system, messages, schema, tokens, eff
         headers["Authorization"] = "Bearer " + key
         body = {"model": model, "instructions": system, "input": messages,
                 "max_output_tokens": tokens, "store": False,
-                "text": {"format": {"type": "json_schema", "name": "angelos_plugin",
+                "text": {"format": {"type": "json_schema", "name": "mephistoos_plugin",
                                     "strict": True, "schema": schema}}}
         if effort:
             body["reasoning"] = {"effort": effort}

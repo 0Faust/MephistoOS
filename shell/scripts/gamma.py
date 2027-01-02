@@ -166,7 +166,7 @@ class Output:
         for c in white:
             k = brightness * c * 65535.0
             ramp.extend(min(65535, int(v * k + 0.5)) for v in curve)
-        fd = os.memfd_create("angelos-gamma", os.MFD_CLOEXEC)
+        fd = os.memfd_create("mephistoos-gamma", os.MFD_CLOEXEC)
         try:
             os.write(fd, ramp.tobytes())
             os.lseek(fd, 0, os.SEEK_SET)

@@ -4,13 +4,13 @@ import QtQuick
 import Quickshell
 import qs.config
 
-// What the shell spends while it runs — `angelos perf [seconds]` (scripts/perf.py) asks here.
+// What the shell spends while it runs — `mephisto perf [seconds]` (scripts/perf.py) asks here.
 // Every window signs in through its RightClickGuard (each window has one: scripts/test-ui.sh
 // checks); a walk over them finds what keeps working while nobody looks — repeating timers,
 // endless animations, FrameAnimations, shaders on screen, helper processes — and a sample of N
 // seconds counts the frames each window drew and the processes it started. Nothing is watched
 // until a sample is asked for. The services' own timers show in the QML profile instead
-// (`angelos perf --profile`, scripts/perf-trace.py): Quickshell's Scope does not list its
+// (`mephisto perf --profile`, scripts/perf-trace.py): Quickshell's Scope does not list its
 // children, so a walk cannot reach them.
 //   snapshot()        JSON: the walk alone
 //   start(seconds)    begin a sample; report() after it (scripts/perf.py waits in between)

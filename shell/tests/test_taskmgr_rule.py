@@ -21,7 +21,7 @@ BASE = "[layout]\ngap = 8\n"
 
 
 def want(w="fixed 1200", h="fixed 760", place="center"):
-    return {"appIds": ["angelos.taskmgr", "org.gnome.SystemMonitor"], "width": w, "height": h, "place": place}
+    return {"appIds": ["mephistoos.taskmgr", "org.gnome.SystemMonitor"], "width": w, "height": h, "place": place}
 
 
 class TaskManagerRule(unittest.TestCase):

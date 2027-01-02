@@ -12,7 +12,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 HERE = Path(__file__).resolve().parent
-spec = importlib.util.spec_from_file_location('angelos_discord_theme', HERE / 'discord-theme.py')
+spec = importlib.util.spec_from_file_location('mephistoos_discord_theme', HERE / 'discord-theme.py')
 theme = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(theme)
 SNAPSHOT = (HERE / 'discord-voice-snapshot.js').read_text()
@@ -23,7 +23,7 @@ def port():
     if not value:
         paths = [Path(os.environ.get('MEPHISTO_CONFIG_DIR') or (Path.home() / '.config/mephistoos')) / 'discord-voice.json']
         if os.environ.get('XDG_RUNTIME_DIR'):
-            paths.insert(0, Path(os.environ['XDG_RUNTIME_DIR']) / 'angelos-discord-voice.json')
+            paths.insert(0, Path(os.environ['XDG_RUNTIME_DIR']) / 'mephistoos-discord-voice.json')
         for path in paths:
             try:
                 value = json.loads(path.read_text())['port']
@@ -129,7 +129,7 @@ class Reader:
         # not in every build): toggle only when the state differs, so a repeat cannot flip it back.
         expr = """(() => {
             const id = %s, value = %s, quiet = %s;
-            const s = window.__angelosVoiceStores, actions = s?.AudioActions, media = s?.MediaEngineStore;
+            const s = window.__mephistoosVoiceStores, actions = s?.AudioActions, media = s?.MediaEngineStore;
             if (!actions) return false;
             if (!quiet) { actions.setLocalVolume(id, value); return true; }
             if (typeof actions.setLocalMute === 'function') { actions.setLocalMute(id, value); return true; }

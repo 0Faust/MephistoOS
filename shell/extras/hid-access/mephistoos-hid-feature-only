@@ -1,7 +1,7 @@
 #!/bin/sh
-# angelOS: is this hidraw node a maker's configuration interface that carries no input?
-#   angelos-hid-feature-only /sys/devices/…/hidraw/hidrawN      exit 0 = yes
-# udev asks it (70-angelos-peripherals.rules, as root, only for the makers listed there)
+# MephistoOS: is this hidraw node a maker's configuration interface that carries no input?
+#   mephistoos-hid-feature-only /sys/devices/…/hidraw/hidrawN      exit 0 = yes
+# udev asks it (70-mephistoos-peripherals.rules, as root, only for the makers listed there)
 # before letting the user at the seat open the node: the charge of a wireless mouse is read
 # from its dongle with a feature report (scripts/peripherals.py). Yes only for a report
 # descriptor that opens with a vendor usage page (06 xx FF), has a feature report of 64 bytes

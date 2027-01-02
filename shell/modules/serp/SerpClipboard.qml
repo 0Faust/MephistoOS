@@ -9,7 +9,7 @@ import qs.services
 import qs.widgets
 import "../../services/Links.js" as Links
 
-// serp-skin: Serpantinum's launcher-like clipboard in place of angelOS's ClipboardPanel (Mod+V,
+// serp-skin: Serpantinum's launcher-like clipboard in place of MephistoOS's ClipboardPanel (Mod+V,
 // Shell.clipboardOpen) — the same history (services/Clipboard) and keys: type to filter, Up/Down,
 // Enter or a click pastes into the window you were in (Shift+Enter only copies), Delete removes,
 // Ctrl+D or the star keeps an entry in Favourites, Ctrl+O opens its link in the mini island,

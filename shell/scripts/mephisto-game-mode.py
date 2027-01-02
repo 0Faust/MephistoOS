@@ -54,7 +54,6 @@ STRETCH = SCRIPTS / "game-stretch.py"
 STRETCH_GAMES = ("cs2",)
 GPU_CLOCKS = (
     Path("/usr/local/lib/mephistoos/gpu-clocks"),
-    Path("/usr/local/lib/angelos/gpu-clocks"),  # the helper older installs had
 )
 SCX_MODES = ("auto", "gaming", "powersave", "lowlatency", "server")
 FOCUS_BOOST = 3
@@ -67,7 +66,7 @@ GAME_APPS = re.compile(
     re.I,
 )
 NON_GAMES = re.compile(
-    r"^(steam|lutris|heroic|bottles|quickshell|mephistoos|angelos|firefox|chromium|google-chrome|helium|zen|"
+    r"^(steam|lutris|heroic|bottles|quickshell|mephistoos|firefox|chromium|google-chrome|helium|zen|"
     r"brave|vivaldi|obsidian|code|codium|antigravity|discord|vesktop|telegram|obs|com\.obsproject|mpv|vlc|"
     r"pixelorama|blender|gimp|krita|foot|kitty|alacritty|wezterm|ghostty|nautilus|dolphin|thunar)$",
     re.I,

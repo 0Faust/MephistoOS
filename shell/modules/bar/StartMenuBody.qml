@@ -202,7 +202,7 @@ PxBox {
             anchors.verticalCenter: parent.verticalCenter
             pixel: Math.max(1, Math.floor(root.iu * 0.65))
         }
-        AngelLogo {
+        MephistoLogo {
             x: Math.floor((parent.width - width) / 2)
             y: Math.floor((parent.height - height) / 2)
             pixel: root.iu

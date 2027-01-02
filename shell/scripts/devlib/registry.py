@@ -191,7 +191,7 @@ def stamp():
 
 def schema():
     """The same rules as check(), as a JSON Schema for editors (data/devices/schema.json is
-    this, written by `angelos devices schema`)."""
+    this, written by `mephisto devices schema`)."""
     num = {"type": "number"}
     caps = {}
     for name, fields in CAPABILITIES.items():
@@ -204,7 +204,7 @@ def schema():
     return {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "title": "MephistoOS device description",
-        "description": "One device of the devices' driver (docs/devices.md). `angelos devices check FILE` is the checker the shell itself uses; this schema is the same rules for editors.",
+        "description": "One device of the devices' driver (docs/devices.md). `mephisto devices check FILE` is the checker the shell itself uses; this schema is the same rules for editors.",
         "type": "object",
         "required": ["schema", "id", "name", "kind", "family", "usb", "channel", "support", "capabilities"],
         "properties": {

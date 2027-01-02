@@ -1,13 +1,13 @@
 #!/bin/sh
-# angelOS: set the battery charge limit (Settings → Battery → Gentle charging).
-# Runs as root through pkexec (org.angelos.charge-limit: the active session, no password).
+# MephistoOS: set the battery charge limit (Settings → Battery → Gentle charging).
+# Runs as root through pkexec (org.mephistoos.charge-limit: the active session, no password).
 # Takes one number, 50…100 (100 = no limit), and writes it to every laptop battery's
 # charge_control_end_threshold; a start threshold above it is lowered first (ThinkPads refuse
 # an end below the start). Nothing else: no paths, no other files.
 set -eu
 v="${1:-}"
 case "$v" in
-    ''|*[!0-9]*) echo "usage: angelos-charge-limit 50…100" >&2; exit 2 ;;
+    ''|*[!0-9]*) echo "usage: mephistoos-charge-limit 50…100" >&2; exit 2 ;;
 esac
 [ "$v" -ge 50 ] && [ "$v" -le 100 ] || { echo "the limit must be 50…100" >&2; exit 2; }
 done_any=0

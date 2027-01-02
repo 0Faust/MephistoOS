@@ -8,7 +8,7 @@ import qs.modules.lock
 
 // serp-skin: the lock screen in Serpantinum's look (modules/lock/LockScreen loads it while the skin
 // is on, in place of the face Settings → Lock → Look picks). Only the look is the skin's: the
-// password is typed into angelOS's own field (HeartPassword — here invisible, it keeps the
+// password is typed into MephistoOS's own field (HeartPassword — here invisible, it keeps the
 // keyboard, exactly as on the NGO face) and goes to the lock's own submit() → PAM; the shake,
 // the success, the relay from the other screens, the preview's demo typing and its Esc, the
 // "hurry" click, the caps lock and the wish toggle are wired as the NGO face wires them. The
@@ -282,7 +282,7 @@ Item {
                     color: root.failed ? Serp.red : root.won ? Serp.green : Serp.subtext1
                 }
 
-                // the real field: angelOS's own, invisible here (opacity, so it keeps the keys)
+                // the real field: MephistoOS's own, invisible here (opacity, so it keeps the keys)
                 HeartPassword {
                     id: field
                     x: dotsArea.x
@@ -534,7 +534,7 @@ Item {
         }
     }
 
-    // `angelos lockPreviewTry <text>`: types it in, key by key, then presses Enter
+    // `mephisto lockPreviewTry <text>`: types it in, key by key, then presses Enter
     Timer {
         id: demoKeys
         interval: 85

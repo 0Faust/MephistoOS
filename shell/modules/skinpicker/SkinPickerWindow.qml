@@ -7,7 +7,7 @@ import qs.config
 import qs.services
 import qs.widgets
 
-// Quick skin switcher overlay (Mod+Ctrl+T, `angelos skinpicker`): switch between
+// Quick skin switcher overlay (Mod+Ctrl+T, `mephisto skinpicker`): switch between
 // Relic and Classic with arrow keys + Enter or a single click, without opening Settings.
 Scope {
     // kept a while after it closes: a quick reopen has nothing to build

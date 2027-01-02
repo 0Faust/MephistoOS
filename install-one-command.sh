@@ -36,7 +36,6 @@ Options:
   --no-session       Install user files without registering a system session
   --keep-display-manager  Keep the currently configured display manager
   --no-input-group   Do not offer the 'input' group (Alt+Tab, the Win key, gestures)
-  --import-angelos   Import sanitized AngelOS settings with a backup
 
 The default leaves the current display manager unchanged. Run as your regular user;
 sudo is requested only for pacman and system session files.
@@ -52,7 +51,7 @@ while (($#)); do
             (($# >= 2)) || { echo "--install-dir requires a directory" >&2; exit 2; }
             INSTALL_DIR="$2"; shift
             ;;
-        --no-session|--no-input-group|--enable-sddm|--keep-display-manager|--import-angelos) INSTALL_ARGS+=("$1") ;;
+        --no-session|--no-input-group|--enable-sddm|--keep-display-manager) INSTALL_ARGS+=("$1") ;;
         *) echo "Unknown option: $1" >&2; usage >&2; exit 2 ;;
     esac
     shift

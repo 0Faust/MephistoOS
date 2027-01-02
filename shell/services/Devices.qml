@@ -261,7 +261,7 @@ Singleton {
         return I18n.t(e.ru || "Ошибка обмена с устройством.", e.en || "An I/O error talking to the device.");
     }
 
-    // ---- IPC: `angelos devices status` (the rest of `angelos devices …` is scripts/devices.py) ----
+    // ---- IPC: `mephisto devices status` (the rest of `mephisto devices …` is scripts/devices.py) ----
     function ipc(line) {
         const words = String(line || "status").trim().split(/\s+/);
         const cmd = words[0];
@@ -308,6 +308,6 @@ Singleton {
                 "working": working,
                 "error": error ? error.code : ""
             });
-        return "angelos devices [list | info | check FILE | status]";
+        return "mephisto devices [list | info | check FILE | status]";
     }
 }

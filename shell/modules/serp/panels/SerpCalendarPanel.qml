@@ -8,7 +8,7 @@ import qs.modules.serp
 
 // serp-skin: Serpantinum's calendar dashboard (its Dashboard / CalendarPopup / SunArc) as a
 // panel's content, three columns in one card: the month, the big clock with the sun's arc, the
-// weather (angelOS's Weather). Sunrise and sunset are worked out from the place's latitude and
+// weather (MephistoOS's Weather). Sunrise and sunset are worked out from the place's latitude and
 // longitude (a plain solar formula); without a place: 7:00 and 17:00.
 Item {
     id: root

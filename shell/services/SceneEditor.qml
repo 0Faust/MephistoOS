@@ -16,7 +16,7 @@ import qs.config
 //   picture  what to open in it ("" — the picture on the focused screen)
 // The author's own extra: the «Claude» tab, requests handed to Claude over MCP
 // (owner/scene-editor/scene-mcp.py) — only where that is (`claude`).
-// `angelos scene edit [picture]`, «Пуск» → «Редактор живых обоев…», Settings → Wallpaper → Alive,
+// `mephisto scene edit [picture]`, «Пуск» → «Редактор живых обоев…», Settings → Wallpaper → Alive,
 // Dotfiles → «Анимация…» next to a release's picture.
 Singleton {
     id: root
@@ -49,7 +49,7 @@ Singleton {
     onAllowedChanged: if (!allowed)
         open = false
 
-    // `angelos scene …` (modules/Ipc): edit [picture] | close | status
+    // `mephisto scene …` (modules/Ipc): edit [picture] | close | status
     function command(line: string): string {
         if (!allowed)
             return "owner only";

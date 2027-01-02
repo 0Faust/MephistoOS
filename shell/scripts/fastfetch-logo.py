@@ -19,7 +19,7 @@ from pathlib import Path
 DIR = Path.home() / ".config/fastfetch"
 LOGO = DIR / "logo.txt"
 ORIGINAL = DIR / "logo-original.txt"
-STAMP = DIR / ".angelos-logo"          # hash of the last logo.txt written here
+STAMP = DIR / ".mephistoos-logo"          # hash of the last logo.txt written here
 WIDTH, HEIGHT = 40, 16
 TEXT = ["\x1b[1;38;2;255;111;176m✧ MEPHISTOOS ✧\x1b[0m"]
 TEXT_WIDTH = [14]

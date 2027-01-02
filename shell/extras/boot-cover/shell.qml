@@ -4,10 +4,10 @@ import Quickshell.Io
 import Quickshell.Wayland
 import "HaloCat.js" as Cat
 
-// The cover while the shell comes up (`angelos cover`, launched by the service: a
+// The cover while the shell comes up (`mephisto cover`, launched by the service: a
 // restart, a crash, the login): the desktop half-built — no bar, bare wallpaper, windows popping
 // in — is never seen, on the stream either. A quickshell of its own, small and quick to start;
-// `angelos cover` runs it from a copy in the runtime dir with the Halo's RunCat cat
+// `mephisto cover` runs it from a copy in the runtime dir with the Halo's RunCat cat
 // (modules/halo/HaloCat.js) beside it. It goes when the new shell is ready (it touches
 // $MEPHISTO_COVER_READY), on a click, or after 45 s whatever happens. The look (colours, font,
 // the words) is the last shell's, from $MEPHISTO_COVER_LOOK; the login's Y2K show

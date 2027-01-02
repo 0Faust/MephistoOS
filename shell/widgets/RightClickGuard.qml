@@ -8,7 +8,7 @@ import qs.services
 // (QQuickDeliveryAgentPrivate::contextMenuTargets → QQuickItem::mapToScene).
 // A menu opened at the pointer puts its corner right under the next click.
 // Every MephistoOS window carries one of these: it takes right presses on that pixel. It also
-// signs its window in for `angelos perf` (services/Perf), which has no other way to find them.
+// signs its window in for `mephisto perf` (services/Perf), which has no other way to find them.
 MouseArea {
     readonly property var hostWindow: Window.window
     Component.onCompleted: Perf.addWindow(this)

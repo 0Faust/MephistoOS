@@ -4,7 +4,7 @@
     let req;
     function exports() {
         if (!req && window.webpackChunkdiscord_app) {
-            const key = 'angelos_voice_' + Date.now();
+            const key = 'mephistoos_voice_' + Date.now();
             window.webpackChunkdiscord_app.push([[key], {}, r => { req = r; }]);
             window.webpackChunkdiscord_app.pop();
         }
@@ -20,7 +20,7 @@
         || all().find(x => safe(() => x.getName?.() === name));
     // Found once per page and kept: scanning every module on each poll (five times a second)
     // would cost the client real CPU. A reload (Ctrl+R) starts a new window, so a new search.
-    let s = window.__angelosVoiceStores;
+    let s = window.__mephistoosVoiceStores;
     if (!s) {
         s = {};
         for (const name of ['SelectedChannelStore', 'VoiceStateStore', 'UserStore', 'ChannelStore', 'MediaEngineStore']) {
@@ -36,7 +36,7 @@
         s.AudioActions = safe(() => api?.findByProps?.('setLocalVolume'))
             || safe(() => window.BdApi?.Webpack?.getByKeys?.('setLocalVolume'))
             || all().find(x => has(x, 'setLocalVolume'));
-        window.__angelosVoiceStores = s;
+        window.__mephistoosVoiceStores = s;
     }
     const users = s.UserStore, media = s.MediaEngineStore, members = s.GuildMemberStore, speaking = s.SpeakingStore;
     const me = users.getCurrentUser()?.id;

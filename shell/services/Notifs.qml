@@ -369,8 +369,8 @@ Singleton {
                 "critical": n.urgency === NotificationUrgency.Critical,
                 "quiet": dnd
             });
-            // a sender of ours may name its own sound (x-angelos-sound)
-            const own = String((n.hints || {})["x-angelos-sound"] || "");
+            // a sender of ours may name its own sound (x-mephistoos-sound)
+            const own = String((n.hints || {})["x-mephistoos-sound"] || "");
             const sound = n.urgency === NotificationUrgency.Critical ? "error" : root.isScreenshot(entry) ? "screenshot" : Sounds.events.includes(own) ? own : "notify";
             if (!dnd)
                 Sounds.play(sound);

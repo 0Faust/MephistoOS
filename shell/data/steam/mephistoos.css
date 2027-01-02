@@ -1,5 +1,5 @@
 /* MephistoOS for Steam (Millennium; scripts/steam-theme.py): what Steam's own colours can't say.
-   The colours themselves are Steam's, recoloured by angelos.js onto the --ao-* variables
+   The colours themselves are Steam's, recoloured by mephistoos.js onto the --ao-* variables
    (colors.css, rewritten for every palette). */
 ::selection {
     background: var(--ao-accent);

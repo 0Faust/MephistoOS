@@ -10,7 +10,7 @@ import qs.config
 //   in: a question in a notification (Accept / Accept and always from <name> / Decline);
 //       trusted devices come without one; what came is on the clipboard at once (files as
 //       files, one picture as a picture, a message as text); the files land in ~/Downloads/LocalSend
-//   out: `angelos share <files…>`, Nautilus → "Send nearby", Circle to Search, the sheet
+//   out: `mephisto share <files…>`, Nautilus → "Send nearby", Circle to Search, the sheet
 //        (modules/quickshare/ShareSheet) with the devices found and a drop area
 //   KDE Connect: its daemon's devices are here too (fp "kdc:<id>") — the LocalSend app on a phone
 //        sleeps once it is locked, KDE Connect's does not; a phone linked by it is sent to through

@@ -7,7 +7,7 @@
 #   scripts/static-checks.sh [MephistoOS dir]     exit 0 = all good, 1 = something to fix (✕ lines)
 #
 # Run by scripts/test-ui.sh (the publish check) and by scripts/qml-check.sh (before every
-# `angelos restart`): one place, so a change that breaks them shows up at the restart already.
+# `mephisto restart`): one place, so a change that breaks them shows up at the restart already.
 set -uo pipefail
 DIR="$(cd "${1:-"$(dirname "$0")/.."}" && pwd)"
 fail=0
@@ -29,7 +29,7 @@ while IFS= read -r f; do
 done < <(grep -rlE '^\s*(FileView|Process|StdioCollector|SplitParser|SocketServer|IpcHandler|Socket|JsonAdapter)\s*\{' --include='*.qml' "$DIR" | grep -v -e '/tests/' -e '\.bak')
 ((io_fail)) || ok "Quickshell.Io types come with their import"
 
-# the screenshot keys in the key templates: Mod+Shift+S and Print → angelos capture (the old
+# the screenshot keys in the key templates: Mod+Shift+S and Print → mephisto capture (the old
 # region tool when no shell answers), Mod+Shift+T bound nowhere (tests/keys)
 if out=$(python3 "$DIR/tests/keys/test_capture_keys.py" "$DIR" 2>&1); then ok "${out#  ✓ }"; else while IFS= read -r l; do bad "${l#  ✕ }"; done <<<"$out"; fi
 

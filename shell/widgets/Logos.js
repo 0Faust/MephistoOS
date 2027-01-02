@@ -1,8 +1,8 @@
 .pragma library
 
-// MephistoOS logos (widgets/AngelLogo.qml; Settings → Bar → Logo). ASCII bitmaps in the
+// MephistoOS logos (widgets/MephistoLogo.qml; Settings → Bar → Logo). ASCII bitmaps in the
 // Icons.js alphabet ('#' ink, 'o' accent, 'x' accent2, 'y' gold, 'w' white, 'f' lavender,
-// 'r' red) plus a few colours of their own that AngelLogo passes as a palette.
+// 'r' red) plus a few colours of their own that MephistoLogo passes as a palette.
 
 // ---- emblems: 19 wide ----
 const emblems = {
@@ -86,7 +86,7 @@ function emblemHasHalo() {
     return false;
 }
 
-// ---- pixel wordmarks (the classic wordmark is drawn by AngelLogo in the title font) ----
+// ---- pixel wordmarks (the classic wordmark is drawn by MephistoLogo in the title font) ----
 // Made by scripts/wordmark-art.py from pixel fonts, on the 9 px title font's grid.
 //   windose: white sticker letters, an ink outline, a coloured rim
 //   chrome:  Y2K bands white → silver → grey horizon → pink ('s' 'g' 'p'), a sparkle

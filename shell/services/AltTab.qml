@@ -17,9 +17,9 @@ import qs.config
 // nobody says so: then it shows at once and picks by itself a moment after the last Tab.
 // Windows are in most-recently-used order: niri's focus timestamps, then every
 // focus change moves a window to the front.
-// ⌘Tab of the Golden Gate skin's Mac keys (`angelos alttab apps|appsback`) is the same switcher
+// ⌘Tab of the Golden Gate skin's Mac keys (`mephisto alttab apps|appsback`) is the same switcher
 // in `mode` "apps": one item per app, every desktop, held by ⌘ (the Windows key) instead of Alt;
-// ⌘` (`angelos alttab appwin|appwinback`) steps through the front app's windows at once.
+// ⌘` (`mephisto alttab appwin|appwinback`) steps through the front app's windows at once.
 // In Golden Gate without the Mac keys Alt+Tab is that apps switcher too (step(): the styles above
 // don't apply there). With the Mac keys in front (KeyProfile "macos") Alt+Tab is not bound at all — the block keeps
 // niri's own switcher off but leaves Alt(Option)+Tab to the apps, as on a Mac.
@@ -414,7 +414,7 @@ Singleton {
     // ---- the niri side: binds + recent-windows off, or back to niri's own ----
     // true (Alt+Tab → the shell) | false (niri's own) | "mac" (no Alt+Tab, ⌘Tab is the switcher)
     readonly property var niriWant: KeyProfile.want === "macos" ? "mac" : true
-    property var niriRouted: false           // what cfg/angelos-windows.kdl holds now
+    property var niriRouted: false           // what cfg/mephistoos-windows.kdl holds now
     property var writing: false              // what the writer is putting there
     property bool niriRead: false
     property string log: ""

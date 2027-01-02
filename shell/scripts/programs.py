@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Installed programs: what is there, removing one, and cleaning the system up
-(Settings → Apps → Programs, `angelos programs`).
+(Settings → Apps → Programs, `mephisto programs`).
 
   programs.py list [--repo DIR]     JSON {"apps": [{item, names, icon, source, pkg, size, keep,
                                     needed, catalog}]} — one row per thing that can be removed:
@@ -149,7 +149,7 @@ def owners(files):
 
 def base_lists(repo):
     names = set()
-    for f in ("pacman.txt", "angelos.txt"):
+    for f in ("pacman.txt", "mephistoos.txt"):
         try:
             lines = (Path(repo) / "packages" / f).read_text().splitlines() if repo else []
         except OSError:

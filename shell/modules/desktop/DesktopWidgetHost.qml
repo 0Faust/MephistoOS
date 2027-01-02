@@ -306,7 +306,7 @@ Item {
         }
     }
 
-    // ---- scripted input for `angelos widgetClick/widgetProbe` (tests) ----
+    // ---- scripted input for `mephisto widgetClick/widgetProbe` (tests) ----
     // The deepest visible, enabled item under the point that has `signalName`.
     function targetAt(px, py, signalName) {
         let item = host, x = px, y = py, found = null;
@@ -351,7 +351,7 @@ Item {
     TestEvent {
         id: sim
     }
-    // dev (`angelos widgetDrag uid dx dy ms`): a real drag by the title bar, replayed
+    // dev (`mephisto widgetDrag uid dx dy ms`): a real drag by the title bar, replayed
     function devDrag(dx, dy, ms) {
         // in the desk's coordinates: the widget itself moves under the pointer
         const p = gripBar.mapToItem(host.area, gripBar.width / 3, Math.min(gripBar.height / 2, Theme.u * 8));

@@ -6,7 +6,7 @@
 The shell runs as a systemd user service (bin/mephisto start), and systemd only
 hands it the manager's environment. niri's `environment {}` block (GDK_BACKEND,
 NVIDIA variables, Electron hints…) reaches processes niri spawns, so
-`angelos start` — spawned by niri at login — writes its own environment here
+`mephisto start` — spawned by niri at login — writes its own environment here
 and the unit reads it back (EnvironmentFile=). `<pid>` takes the environment of
 a running shell instead (moving an older instance under the service).
 

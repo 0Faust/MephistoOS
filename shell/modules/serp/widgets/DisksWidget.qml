@@ -8,7 +8,7 @@ import qs.services
 import qs.modules.serp
 import "."
 
-// serp-skin: the disks in Serpantinum's face (angelOS's modules/desktop/widgets/DisksWidget:
+// serp-skin: the disks in Serpantinum's face (MephistoOS's modules/desktop/widgets/DisksWidget:
 // the same `df` once a minute while the desk is in sight, one btrfs volume is one disk).
 //   S  the system disk
 //   M  every disk (up to five): an icon box, the name, "68 ГБ / 511 ГБ", a pill bar

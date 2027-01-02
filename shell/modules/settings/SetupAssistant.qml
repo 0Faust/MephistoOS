@@ -598,7 +598,7 @@ Item {
     }
     Component {
         id: artHello
-        AngelLogo {
+        MephistoLogo {
             pixel: Theme.u * 2
             fontSize: Theme.sizeHuge
         }

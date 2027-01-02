@@ -7,7 +7,7 @@ import qs.widgets
 // mixer, Wi-Fi, the tray… — built at start and kept hidden were ~2700 objects a screen
 // (2026-10-12). The BarPopup inside is built in the background when the pointer comes to its
 // button (`warm`), at once when it is toggled before that, and goes half a minute after it
-// closed. `visible` and toggle() are the popup's; `angelos panel ID` and the gestures find it by
+// closed. `visible` and toggle() are the popup's; `mephisto panel ID` and the gestures find it by
 // `panelId` while it is not built (PopupManager.showPanel).
 //
 //   LazyPopup {

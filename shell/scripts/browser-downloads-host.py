@@ -13,7 +13,7 @@ import sys
 import time
 
 # a browser started from a launcher may have no XDG_RUNTIME_DIR: the shell's is /run/user/<uid>
-OUT = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or "/run/user/%d" % os.getuid(), "angelos-browser-downloads.json")
+OUT = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or "/run/user/%d" % os.getuid(), "mephistoos-browser-downloads.json")
 
 
 def write(data):

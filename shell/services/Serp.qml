@@ -7,8 +7,8 @@ import qs.config
 import qs.services
 import "../config/Glass.js" as GlassColors
 
-// serp skin (after frostpix's pc-kit): the Serpantinum skin of angelOS — Config.settingsUi.skin "serp".
-// Its own chrome (modules/serp: islands bar, dock, panels, settings) over angelOS's own Strip,
+// serp skin (after frostpix's pc-kit): the Serpantinum skin of MephistoOS — Config.settingsUi.skin "serp".
+// Its own chrome (modules/serp: islands bar, dock, panels, settings) over MephistoOS's own Strip,
 // windows and Halo. Everything the skin keeps for itself lives in serp.json (not in
 // settings.json): the palette, the font, the radius, the bar and the dock. Here: the switch, the
 // settings, the colour roles (Serpantinum's: base / mantle / surface0-2 / text / subtext / accent…)
@@ -74,7 +74,7 @@ Singleton {
             property bool dockMagnify: true
             property var dockApps: []                // desktop ids; empty: Start's pinned apps
             property bool dockRunning: true          // running apps that aren't pinned come after a separator
-            // notifications: where the cards come out (angelOS's corners)
+            // notifications: where the cards come out (MephistoOS's corners)
             property string notifPosition: "top-right"
         }
     }
@@ -86,7 +86,7 @@ Singleton {
     }
     readonly property int radius: px(cfg.radius)
     readonly property int radiusSmall: px(Math.max(4, cfg.radius - 4))
-    // the islands stand where angelOS's Halo stands (HaloWindow: the float look's pill is u·4 from
+    // the islands stand where MephistoOS's Halo stands (HaloWindow: the float look's pill is u·4 from
     // the edge and px(16) tall, px = its size step × the art pixel) — one line across the top
     // not in circle-root: Halo there brings half the shell and its helpers up a second time
     readonly property bool haloFloat: awake && !isCircle && Halo.skin === "float"
@@ -164,7 +164,7 @@ Singleton {
     // Serpantinum's roles (Catppuccin names): base mantle crust / text subtext0 subtext1 /
     // surface0-2 overlay0 / mauve (the accent) blue red green yellow peach teal pink. Its 94
     // presets come along in data/palettes.json; "wallpaper" is its matugen idea done with
-    // angelOS's own quantizer; "angel" is ours.
+    // MephistoOS's own quantizer; "angel" is ours.
     property var palettes: ({})
     FileView {
         path: Quickshell.shellDir + "/modules/serp/data/palettes.json"
@@ -178,7 +178,7 @@ Singleton {
         }
     }
     readonly property var angelPalette: ({
-            "name": "angelOS",
+            "name": "MephistoOS",
             "base": "#12101a", "mantle": "#0c0a12", "crust": "#07060b",
             "text": "#f1ecff", "subtext0": "#a79fc2", "subtext1": "#c9c2e0",
             "surface0": "#1d1a28", "surface1": "#272336", "surface2": "#322d44", "overlay0": "#5d5675",
@@ -374,7 +374,7 @@ Singleton {
     function wallsDrawn(screens) {
         return (screens || []).every(s => !!wallDrawn[s.name]);
     }
-    // the bar's tray orb opens / gathers (SerpBar): `qs -c angelos ipc call serp tray`, a key bind
+    // the bar's tray orb opens / gathers (SerpBar): `qs -p ~/MephistoOS/shell ipc call serp tray`, a key bind
     signal trayToggled(string screen)
     // «clear all» notifications: the cards fly off to the right one after another (SerpNotifCard,
     // 35 ms apart, at most 8 steps), then the history goes. Motion off: at once
@@ -397,7 +397,7 @@ Singleton {
             root.notifsClearing = false;
         }
     }
-    // the bar's devices panel (SerpBar): `qs -c angelos ipc call serp devices`
+    // the bar's devices panel (SerpBar): `qs -p ~/MephistoOS/shell ipc call serp devices`
     signal devicesToggled(string screen)
     IpcHandler {
         target: "serp"

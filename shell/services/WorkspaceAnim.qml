@@ -12,7 +12,7 @@ import qs.config
 //                              away by shaders/ws_transition.frag (modules/workspace/SwitchFx),
 //                              following the direction of the switch (up / down).
 // For every animated style the workspace keys (Mod+1…9, Mod+wheel, Mod+O) go
-// through `angelos ws …` → the control socket here (captured styles grab the
+// through `mephisto ws …` → the control socket here (captured styles grab the
 // screen first; niri's own slides first swap the desktop widgets for their
 // pinned pictures, DesktopWidgets.prepareSwitch); scripts/workspace-anim.py
 // rewrites those binds and back, and niri falls back to itself if the shell is
@@ -140,7 +140,7 @@ Singleton {
         })
     readonly property var current: styles.find(s => s.id === (legacy[Config.workspaces.switchFx] || Config.workspaces.switchFx)) || styles[0]
     readonly property bool captured: current.fx !== undefined
-    // the workspace keys go through `angelos ws` for every animated style: the
+    // the workspace keys go through `mephisto ws` for every animated style: the
     // captured ones grab the screen first, niri's own slides first put the
     // desktop widgets' pictures up (DesktopWidgets.prepareSwitch)
     function wantsRoute(s) {
@@ -160,7 +160,7 @@ Singleton {
                 })[niriPreset] || 380) / speed)
     // the captured effect's length (SwitchFx)
     readonly property int fxMs: Math.round((current.ms || 500) / speed)
-    property bool routed: false          // workspace keys go through `angelos ws`
+    property bool routed: false          // workspace keys go through `mephisto ws`
     property string log: ""
     readonly property bool busy: writer.running
     // SwitchFx of that screen captures, then calls niriAct(target); dir: 1 down (the new
@@ -354,7 +354,7 @@ Singleton {
                 })[target], {});
     }
 
-    // `angelos ws …` (and `angelos alttab …`) from the niri keybinds land here (a few ms instead of `qs ipc`)
+    // `mephisto ws …` (and `mephisto alttab …`) from the niri keybinds land here (a few ms instead of `qs ipc`)
     readonly property string runtimeDir: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/mephistoos"
     readonly property string socketPath: runtimeDir + (Shell.dev ? "/ctl-dev.sock" : "/ctl.sock")
     property bool socketReady: false
@@ -378,7 +378,7 @@ Singleton {
             parser: SplitParser {
                 onRead: line => {
                     // `ws <target> <press ms>`: a press older than socat's 1 s wait was already done by
-                    // niri itself (`angelos ws` falls back while the shell hangs) — doing it again on
+                    // niri itself (`mephisto ws` falls back while the shell hangs) — doing it again on
                     // waking threw the desks back and forth
                     // wheel-*/carry-* are the wheel's (Mod: switch, Mod+Ctrl: carry the window along);
                     // side-* its sideways turn (and Mod+Shift's): through the columns, nothing in
@@ -391,7 +391,7 @@ Singleton {
                     // Alt+Tab shares the socket (services/AltTab): one hop instead of `qs ipc`
                     // (and ⌘Tab / ⌘` of the Golden Gate skin's Mac keys: apps, appsback, appwin, appwinback)
                     const a = line.trim().match(/^alttab (next|prev|cancel|apps|appsback|appwin|appwinback)$/);
-                    // the launcher, the clipboard and the session menu (`angelos open …`): their keys
+                    // the launcher, the clipboard and the session menu (`mephisto open …`): their keys
                     // answer ~40 ms sooner than through `qs ipc`
                     const o = line.trim().match(/^open (launcher|clipboard|session|mission|search|actions)$/);
                     if (o) {

@@ -3,7 +3,7 @@
 page, every niri change and every agent session leaves a folder there (850 of them, 1.5 GB by
 2026-10-15). Of each kind (cursor, anim, window-layout, claude, update, …) the newest KEEP (3
 of whole copies of the shell) and everything younger than DAYS stay as they are; the rest goes into one tar.zst in
-~/angelos-archive/ (with an INDEX.md line per folder), then out of the backups folder.
+~/mephistoos-archive/ (with an INDEX.md line per folder), then out of the backups folder.
 
   backups-tidy.py [--days 14] [--keep 20] [--apply] [--json]
       without --apply it only says what it would do (nothing is moved)
@@ -85,7 +85,7 @@ def apply(moves, archive_dir=ARCHIVE):
         return None
     stamp = time.strftime("%Y%m%d-%H%M%S")
     archive_dir.mkdir(parents=True, exist_ok=True)
-    tar_path = archive_dir / f"angelos-backups-{stamp}.tar"
+    tar_path = archive_dir / f"mephistoos-backups-{stamp}.tar"
     with tarfile.open(tar_path, "w") as t:
         for m in moves:
             t.add(m["path"], arcname=Path(m["path"]).name)

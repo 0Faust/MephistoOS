@@ -10,7 +10,7 @@ import qs.modules.serp
 import qs.widgets
 import "."
 
-// serp-skin: the system monitor in Serpantinum's face (angelOS's modules/desktop/widgets/
+// serp-skin: the system monitor in Serpantinum's face (MephistoOS's modules/desktop/widgets/
 // SysmonWidget: the same readers, paused while the desk is out of sight).
 //   S  four little cards: CPU, GPU, RAM in %, the network ↓
 //   M  four usage circles (CPU mauve, GPU blue, RAM peach, VRAM teal), the % in the middle,

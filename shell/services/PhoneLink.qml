@@ -12,7 +12,7 @@ import qs.config
 // my phone») and, once wireless debugging is paired, to adb + scrcpy (the screen, an app as a
 // window, the camera as a webcam, the microphone). The phone's notifications and calls already
 // come up as our notifications through kdeconnectd; with adb a call gets «Ответить/Сбросить».
-// `angelos phonelink`, the launcher's «Телефон», Settings → Account → «Окно телефона».
+// `mephisto phonelink`, the launcher's «Телефон», Settings → Account → «Окно телефона».
 Singleton {
     id: root
 
@@ -109,7 +109,7 @@ Singleton {
 
     // the phone's camera as a webcam needs a v4l2loopback device: made once, kept for the next boots
     function setupCamera() {
-        Quickshell.execDetached(["pkexec", "sh", "-c", "printf 'v4l2loopback\\n' > /etc/modules-load.d/angelos-phonecam.conf && printf 'options v4l2loopback video_nr=42 card_label=\"Phone camera\" exclusive_caps=1\\n' > /etc/modprobe.d/angelos-phonecam.conf && modprobe v4l2loopback video_nr=42 card_label='Phone camera' exclusive_caps=1"]);
+        Quickshell.execDetached(["pkexec", "sh", "-c", "printf 'v4l2loopback\\n' > /etc/modules-load.d/mephistoos-phonecam.conf && printf 'options v4l2loopback video_nr=42 card_label=\"Phone camera\" exclusive_caps=1\\n' > /etc/modprobe.d/mephistoos-phonecam.conf && modprobe v4l2loopback video_nr=42 card_label='Phone camera' exclusive_caps=1"]);
         later.restart();
     }
     Timer {

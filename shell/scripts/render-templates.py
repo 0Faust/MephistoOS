@@ -17,7 +17,7 @@ alternatives): an update's snapshot takes them too, so «Вернуть как �
 or restores them (scripts/update-txn.py).
 "variants" swaps an entry's template by the palette's "skin": {"goldengate": "gtk3-mac.css"}
 renders the Golden Gate skin's version into the same target (services/ThemeExport.macPalette).
-A target in niri's config (~/.config/niri/*.kdl: angelos.kdl — the borders, the Golden Gate
+A target in niri's config (~/.config/niri/*.kdl: mephistoos.kdl — the borders, the Golden Gate
 skin's window rules and Mac keys) is written as Settings → Windows writes niri's files
 (window-config.py): the old one backed up to ~/.local/state/mephistoos/backups/niri-render-*,
 `niri validate`, and put back if niri says no.
@@ -93,16 +93,16 @@ def render(text, pal, quote=None):
 def ensure_gtk_import(folder):
     """~/.config/gtk-{3,4}.0/gtk.css is the one file GTK reads of ours, and libadwaita apps
     (Nautilus, most of GNOME's) read nothing else — they ignore the theme name. The repository
-    never shipped it (the author's came from Noctalia's days), so on a fresh install angelos.css
+    never shipped it (the author's came from Noctalia's days), so on a fresh install mephistoos.css
     was rendered and never loaded: Nautilus & co. stayed plain Adwaita. A gtk.css of the user's
-    keeps its lines; the import goes on top (a Noctalia one counts as wired, switch.py swaps it)."""
+    keeps its lines; the import goes on top."""
     css = folder / "gtk.css"
     if css.is_symlink():
         return
     text = css.read_text() if css.exists() else ""
-    if re.search(r"""@import\s+(url\()?\s*["']?(angelos|noctalia)\.css""", text):
+    if re.search(r"""@import\s+(url\()?\s*["']?(mephistoos|noctalia)\.css""", text):
         return
-    css.write_text('@import url("angelos.css");\n' + text)
+    css.write_text('@import url("mephistoos.css");\n' + text)
     print(f"wrote {css}")
 
 
@@ -117,7 +117,7 @@ def main():
     if text is not None:
         json.loads(text)                   # a broken palette never replaces a good one
         path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = path.with_suffix(path.suffix + ".angelos-tmp")
+        tmp = path.with_suffix(path.suffix + ".mephistoos-tmp")
         tmp.write_text(text)
         tmp.replace(path)
     sys.argv[1:] = args
@@ -151,11 +151,11 @@ def main():
                     out = render(src.read_text(), p)
                     changed = not dst.exists() or dst.read_text() != out
                     if changed:
-                        tmp = dst.with_suffix(dst.suffix + ".angelos-tmp")
+                        tmp = dst.with_suffix(dst.suffix + ".mephistoos-tmp")
                         tmp.write_text(out)
                         tmp.replace(dst)
                         print(f"wrote {dst}")
-                if dst.name == "angelos.css" and dst.parent.name in ("gtk-3.0", "gtk-4.0"):
+                if dst.name == "mephistoos.css" and dst.parent.name in ("gtk-3.0", "gtk-4.0"):
                     ensure_gtk_import(dst.parent)
             if e.get("command"):
                 subprocess.run(["sh", "-c", render(e["command"], p, shlex.quote)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)

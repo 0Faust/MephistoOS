@@ -54,7 +54,7 @@ WEEK = 7 * 86400
 DEFAULT_TOOLS = ("proton-cachyos-slr", "proton-cachyos")
 # the switch: one compatibility tool Steam keeps for a game while Protons are compared; each run it
 # starts the one named in STATE/switch/<appid> (no Steam restart between runs)
-SWITCH = "angelos-proton"
+SWITCH = "mephistoos-proton"
 RUNTIME = "4183110"          # Steam Linux Runtime 4, what every current Proton runs in
 # not games: Steam's own runtimes and Proton builds show up as apps
 NOT_GAME = re.compile(r"^(Proton|Steam Linux Runtime|Steamworks Common|Steam Audio|SteamVR)\b", re.IGNORECASE)
@@ -667,10 +667,10 @@ def listing():
 # ---------------------------------------------------------------- writing to Steam
 def write_vdf(path, data):
     path = Path(path)
-    bak = path.with_name(path.name + ".angelos-bak")
+    bak = path.with_name(path.name + ".mephistoos-bak")
     if not bak.exists() and path.exists():
         bak.write_bytes(path.read_bytes())
-    tmp = path.with_name(path.name + ".angelos-tmp")
+    tmp = path.with_name(path.name + ".mephistoos-tmp")
     tmp.write_text(vdf_dumps(data), encoding="utf-8")
     tmp.replace(path)
 
@@ -719,7 +719,7 @@ def write_mappings(root, changes):
 
 
 # ---------------------------------------------------------------- without a Steam restart (instant)
-# Steam keeps one tool for every Windows game: the switch (angelos-proton, Steam's default "0").
+# Steam keeps one tool for every Windows game: the switch (mephistoos-proton, Steam's default "0").
 # Each game's Proton and what MephistoOS adds to its start (variables, the game's own flags) are files
 # the switch reads at every start — STATE/switch/<appid> (or default), STATE/run/<appid>.env|.args —
 # so "Apply" counts from the game's next start, Steam left alone. The user's own launch options in
@@ -1102,7 +1102,7 @@ id="${SteamAppId:-${STEAM_COMPAT_APP_ID:-0}}"
 st="${MEPHISTO_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/mephistoos}/game-tune"
 dir="$(cat "$st/switch/$id" 2>/dev/null)"
 [ -n "$dir" ] && [ -x "$dir/proton" ] || dir="$(cat "$st/switch/default" 2>/dev/null)"
-[ -n "$dir" ] && [ -x "$dir/proton" ] || { echo "angelos-proton: no Proton chosen for $id" >&2; exit 1; }
+[ -n "$dir" ] && [ -x "$dir/proton" ] || { echo "mephistoos-proton: no Proton chosen for $id" >&2; exit 1; }
 if [ -r "$st/run/$id.env" ]; then
   while IFS= read -r kv; do
     case "$kv" in [A-Za-z_]*=*) export "$kv" ;; esac
@@ -1124,10 +1124,10 @@ def install_switch(root):
     (d / "compatibilitytool.vdf").write_text(vdf_dumps({"compatibilitytools": {"compat_tools": {SWITCH: {
         "install_path": ".", "display_name": "MephistoOS: Proton per game", "from_oslist": "windows", "to_oslist": "linux"}}}}))
     (d / "toolmanifest.vdf").write_text(vdf_dumps({"manifest": {
-        "version": "2", "commandline": "/angelos-proton %verb%", "require_tool_appid": RUNTIME,
+        "version": "2", "commandline": "/mephistoos-proton %verb%", "require_tool_appid": RUNTIME,
         "use_sessions": "1", "compatmanager_layer_name": "proton"}}))
-    (d / "angelos-proton").write_text(SWITCH_SCRIPT)
-    (d / "angelos-proton").chmod(0o755)
+    (d / "mephistoos-proton").write_text(SWITCH_SCRIPT)
+    (d / "mephistoos-proton").chmod(0o755)
     return new
 
 

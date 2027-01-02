@@ -13,7 +13,7 @@ import qs.config
 // Mod+Ctrl+X shows the focused app on stream for as long as the owner wants (`show`, not saved).
 // Nothing is said on the screen when it switches (the owner's wish). This only reads the files
 // and asks the tool to change them; the plates viewers see over hidden windows: PrivacyCast.
-// Settings → Streaming → Stream mode → Privacy on stream; `angelos privacy …`.
+// Settings → Streaming → Stream mode → Privacy on stream; `mephisto privacy …`.
 Singleton {
     id: root
 
@@ -250,7 +250,7 @@ Singleton {
     // ---- the pause for viewers (angel-niri's set-cast-pause): every screencast shows a card
     // (scripts/privacy-look.py pause: the cat asleep, «СКОРО ВЕРНУСЬ») on the desk's colour, no
     // pointer; the screens go on as they are, sound too (it goes to OBS past niri). Mod+Alt+P,
-    // `angelos castPause on|off|toggle`. The Halo keeps a capsule while it's on — on the
+    // `mephisto castPause on|off|toggle`. The Halo keeps a capsule while it's on — on the
     // streamed screen too: the viewers see the card, not it. Not kept over a shell restart:
     // niri keeps it, so a restart sends off first
     property bool paused: false

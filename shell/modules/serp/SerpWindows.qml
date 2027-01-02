@@ -12,7 +12,7 @@ Scope {
         active: Serp.on && Serp.settingsOpen
         SerpSettings {}
     }
-    // the clipboard history (Mod+V…) in the skin's look; angelOS's own steps aside (LazyWindows)
+    // the clipboard history (Mod+V…) in the skin's look; MephistoOS's own steps aside (LazyWindows)
     Linger {
         id: clipKeep
         when: Serp.on && Shell.clipboardOpen

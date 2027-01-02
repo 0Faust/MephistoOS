@@ -107,7 +107,7 @@ Singleton {
         while (used.has(slot))
             ++slot;
         cardsModel.append(Object.assign(region, {
-            clipId: "angelos-live-crop-" + sessionId + "-" + nextId++,
+            clipId: "mephistoos-live-crop-" + sessionId + "-" + nextId++,
             windowId: pick.windowId,
             screen: pick.screen,
             appId: pick.appId,

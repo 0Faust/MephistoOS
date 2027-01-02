@@ -66,28 +66,6 @@ Singleton {
         repeat: true
         onTriggered: root.recheck()
     }
-    // the author's tools again (scripts/author-tools.sh fetch: only the files not there yet): the Dotfiles page's button
-    readonly property bool fetching: fetcher.running
-    property string fetchNote: ""
-    function fetchTools() {
-        if (fetcher.running)
-            return;
-        fetchNote = "";
-        fetcher.running = true;
-    }
-    Process {
-        id: fetcher
-        command: ["sh", Quickshell.shellDir + "/scripts/author-tools.sh", "fetch"]
-        stdout: StdioCollector {
-            onStreamFinished: if (text.trim())
-                root.fetchNote = text.trim().split("\n").pop()
-        }
-        stderr: StdioCollector {
-            onStreamFinished: if (text.trim())
-                root.fetchNote = text.trim().split("\n").pop()
-        }
-        onExited: root.refresh()
-    }
     // background jobs live here so an update keeps running when the settings page closes
     readonly property var jobs: jobsLoader.item
 
@@ -121,7 +99,7 @@ Singleton {
         id: jobsLoader
         active: root.enabled
         // no source without owner/: Qt would look for the file anyway and warn in
-        // every public install's log (seen in an issue's angelos report). hasDir, not
+        // every public install's log (seen in an issue's mephisto report). hasDir, not
         // enabled: the source has to be there before active turns on, a later source
         // is not picked up
         source: root.hasDir ? "file://" + root.dir + "/DotfilesJobs.qml" : ""

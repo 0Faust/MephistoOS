@@ -9,7 +9,7 @@ import "WellbeingLines.js" as Lines
 
 // Wellbeing (2026-10-08), like GNOME's (and Noctalia's): how long you sit at the computer, a
 // daily limit, and the breaks it reminds you of — the eyes (20-20-20), a
-// stretch, a glass of water. Settings → Wellbeing; `angelos wellbeing`.
+// stretch, a glass of water. Settings → Wellbeing; `mephisto wellbeing`.
 //
 //   counting   while you're there: some input in the last 2 minutes (a playing video keeps it,
 //              like the screensaver), not locked, no screensaver. A tick every 15 s; a gap
@@ -321,7 +321,7 @@ Singleton {
             _pending = kind;
         const bs = buttons(kind);
         notify.kind = kind;
-        notify.command = ["notify-send", "-a", "MephistoOS", "--wait", "-t", "60000", "-h", "string:x-angelos-sound:notify", "-i", Quickshell.shellDir + "/data/icons/" + (kind === "water" ? "water.svg" : "wellbeing.svg")].concat(...bs.map(b => ["-A", b.id + "=" + b.label])).concat([title(kind), msg]);
+        notify.command = ["notify-send", "-a", "MephistoOS", "--wait", "-t", "60000", "-h", "string:x-mephistoos-sound:notify", "-i", Quickshell.shellDir + "/data/icons/" + (kind === "water" ? "water.svg" : "wellbeing.svg")].concat(...bs.map(b => ["-A", b.id + "=" + b.label])).concat([title(kind), msg]);
         notify.running = false;
         notify.running = true;
     }
@@ -383,7 +383,7 @@ Singleton {
         setUsed(kind, 0);
         rev++;
     }
-    // a glass of water: +1 today (the page's button, the reminder's, `angelos wellbeing water`)
+    // a glass of water: +1 today (the page's button, the reminder's, `mephisto wellbeing water`)
     function drink() {
         const k = dayKey();
         const d = days[k] || {
@@ -506,7 +506,7 @@ Singleton {
     Component.onDestruction: if (_dirty)
         save()
 
-    // `angelos wellbeing` (status) | water | unwater | test eyes|move|water|limit | clear
+    // `mephisto wellbeing` (status) | water | unwater | test eyes|move|water|limit | clear
     function status() {
         return JSON.stringify({
             "today": fmt(todaySeconds),

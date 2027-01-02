@@ -14,7 +14,7 @@ mixer it does nothing. Nothing is rerouted, only what Discord may see.
 - installed by `install.sh` (step `install_discord_shield`): links in
   `~/.local/share/wireplumber/scripts/mephistoos/` and `~/.config/mephistoos/discord-shield.off`,
   read at WirePlumber's next start (`systemctl --user restart wireplumber`, not during a call);
-  `DISCORD_SHIELD=0` or `~/.config/angelos/discord-shield.off` leaves it out (note: `~/.config/angelos/` is the legacy fallback)
+  `DISCORD_SHIELD=0` or `~/.config/mephistoos/discord-shield.off` leaves it out (note: `~/.config/mephistoos/` is the legacy fallback)
 - `journalctl --user -u wireplumber -g "Discord client"` — shielded, and how many streams hidden
 - `./test.sh` — an isolated PipeWire (temp HOME, no ALSA, no D-Bus) with a stand-in "discord":
   `NOMIXER=1` and `NOSHIELD=1` are the cases where it must hear every stream

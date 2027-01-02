@@ -37,7 +37,7 @@ Singleton {
     property var hidden: ({})               // window id -> true: gone with its app (⌘H), not in the Dock
     property var lastDesk: ({})             // output -> id of the desktop last in front there
     property var _to: ({})                  // window id -> id of the desktop it is coming back to
-    readonly property string dir: Quickshell.env("XDG_RUNTIME_DIR") + "/angelos-minimized"
+    readonly property string dir: Quickshell.env("XDG_RUNTIME_DIR") + "/mephistoos-minimized"
     // the minimized windows (the Dock's), in the order they were minimized
     readonly property var windows: {
         const mine = Niri.windows.filter(w => isMinimized(w) && !hidden[w.id]);
@@ -118,7 +118,7 @@ Singleton {
     // ignores, and sends "<pid>\t<title>" here — in every skin since 16.10: the pixel taskbar
     // shows a minimized window dimmed and brings it back (modules/bar/parts/Tasks), so the
     // «Minimize» button the wizard's «from Windows» adds works there too
-    readonly property string socketPath: Quickshell.env("XDG_RUNTIME_DIR") + "/angelos-minimize.sock"
+    readonly property string socketPath: Quickshell.env("XDG_RUNTIME_DIR") + "/mephistoos-minimize.sock"
     // (angel-niri gets the buttons itself: with the socket closed the hook lets them through)
     SocketServer {
         active: !Niri.nativeMinimize
@@ -136,22 +136,22 @@ Singleton {
     }
     // apps the session bus starts (Nautilus) get their environment from systemd's user manager;
     // environment.d can't hold ld.so's literal $LIB, so the shell puts the preload there each
-    // login (extras/minimize-hook/install.sh puts it in angelos.service and niri's config; the
+    // login (extras/minimize-hook/install.sh puts it in mephistoos.service and niri's config; the
     // dotfiles' install.sh too, for everyone) — not once `install.sh --remove` left minimize-hook.off
-    readonly property string hookLib: Quickshell.env("HOME") + "/.local/lib/angelos/$LIB/libangelos-minimize.so"
+    readonly property string hookLib: Quickshell.env("HOME") + "/.local/lib/mephistoos/$LIB/libmephistoos-minimize.so"
     // (not under angel-niri, which needs no hook: there the preload is taken out again)
     Connections {
         target: Niri
         function onMinimizeProbedChanged() {
             if (Niri.nativeMinimize)
-                Quickshell.execDetached(["sh", "-c", 'cur=$(systemctl --user show-environment 2>/dev/null | sed -n "s/^LD_PRELOAD=//p" | sed "s/^\\$\x27\\(.*\\)\x27$/\\1/"); case "$cur" in *libangelos-minimize.so*) ;; *) exit 0 ;; esac; v=$(printf %s "$cur" | tr : "\\n" | grep -v libangelos-minimize.so | paste -sd:); if [ -n "$v" ]; then systemctl --user set-environment "LD_PRELOAD=$v"; else systemctl --user unset-environment LD_PRELOAD; fi']);
+                Quickshell.execDetached(["sh", "-c", 'cur=$(systemctl --user show-environment 2>/dev/null | sed -n "s/^LD_PRELOAD=//p" | sed "s/^\\$\x27\\(.*\\)\x27$/\\1/"); case "$cur" in *libmephistoos-minimize.so*) ;; *) exit 0 ;; esac; v=$(printf %s "$cur" | tr : "\\n" | grep -v libmephistoos-minimize.so | paste -sd:); if [ -n "$v" ]; then systemctl --user set-environment "LD_PRELOAD=$v"; else systemctl --user unset-environment LD_PRELOAD; fi']);
             else
                 hookEnv.running = true;
         }
     }
     Process {
         id: hookEnv
-        command: ["sh", "-c", 'lib="$1"; [ -f "$(printf %s "$lib" | sed "s/\\$LIB/lib/")" ] || exit 0; [ -e "$HOME/.config/mephistoos/minimize-hook.off" ] && exit 0; cur=$(systemctl --user show-environment 2>/dev/null | sed -n "s/^LD_PRELOAD=//p" | sed "s/^\\$\x27\\(.*\\)\x27$/\\1/"); case "$cur" in *libangelos-minimize.so*) exit 0 ;; "") v="$lib" ;; *) v="$cur:$lib" ;; esac; systemctl --user set-environment "LD_PRELOAD=$v"', "sh", root.hookLib]
+        command: ["sh", "-c", 'lib="$1"; [ -f "$(printf %s "$lib" | sed "s/\\$LIB/lib/")" ] || exit 0; [ -e "$HOME/.config/mephistoos/minimize-hook.off" ] && exit 0; cur=$(systemctl --user show-environment 2>/dev/null | sed -n "s/^LD_PRELOAD=//p" | sed "s/^\\$\x27\\(.*\\)\x27$/\\1/"); case "$cur" in *libmephistoos-minimize.so*) exit 0 ;; "") v="$lib" ;; *) v="$cur:$lib" ;; esac; systemctl --user set-environment "LD_PRELOAD=$v"', "sh", root.hookLib]
     }
     // which window of that process: the one with that title (Nautilus runs all its windows in one
     // process), the focused one, the last focused

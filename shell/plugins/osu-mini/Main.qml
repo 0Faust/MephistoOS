@@ -41,7 +41,7 @@ Item {
                 Shell.gameOpen = false
 
             // ♡ the hearts (Game) or ♪ the rhythm mode (Rhythm), as last picked; the Halo's «Ритм»
-            // and `angelos rhythm` (Shell.gameAsk = "rhythm") go straight into a round
+            // and `mephisto rhythm` (Shell.gameAsk = "rhythm") go straight into a round
             property string mode: root.plugin.get("mode", "hearts")
             function pick(m) {
                 mode = m;

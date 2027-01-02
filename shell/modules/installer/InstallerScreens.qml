@@ -244,7 +244,7 @@ Scope {
     // ---- the answers ----
     Component {
         id: logoArt
-        AngelLogo {
+        MephistoLogo {
             pixel: Theme.u * 2
             fontSize: Theme.sizeHuge
         }

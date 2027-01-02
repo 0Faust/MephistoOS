@@ -14,11 +14,11 @@ Singleton {
     property bool setupOpen: false
     property int setupCovers: 0              // the wizard's screen covers still there (modules/settings/SetupWizard)
     signal setupStepRequested(int step)
-    signal setupSkipRequested()       // `angelos setup skip`: out of the wizard at once
+    signal setupSkipRequested()       // `mephisto setup skip`: out of the wizard at once
     // The setup wizard (modules/settings/SetupWizard) covers every screen and the desktop
     // waits — Start, the launcher, Settings, the menus, the shell's hotkeys and niri's do
-    // nothing. The first run lets go only when it is done (or `angelos setup skip`); opened
-    // again from Settings (or `angelos setup`) it has "Close", and Settings come back after.
+    // nothing. The first run lets go only when it is done (or `mephisto setup skip`); opened
+    // again from Settings (or `mephisto setup`) it has "Close", and Settings come back after.
     property bool setupFirstRun: false
     property bool setupAfter: false           // the wizard is closed but still has something to show (its tips, the wallpaper search)
     readonly property bool setupLocked: setupOpen
@@ -133,7 +133,7 @@ Singleton {
     readonly property bool demo: Quickshell.env("MEPHISTO_DEMO") === "1"
     property var desktopMenus: ({})   // screen name -> DesktopMenu
     property string launcherText: ""
-    // plays the workspace heart animation on the bars without switching (settings preview, `angelos heartDemo`)
+    // plays the workspace heart animation on the bars without switching (settings preview, `mephisto heartDemo`)
     signal heartDemo(int from, int to)
 
     function lock() {
@@ -207,7 +207,7 @@ Singleton {
     // ---- Start menu: a layer-shell overlay per screen (xdg popups opened without
     // a click are dismissed by the compositor, so Meta taps could not use them) ----
     property string startScreen: ""          // screen whose Start menu is open
-    property string startPrefill: ""         // `angelos startText …`: typed into Start's search when it opens
+    property string startPrefill: ""         // `mephisto startText …`: typed into Start's search when it opens
     property var startButtons: ({})          // screen -> {item, window} of its Start button
     property int startButtonRev: 0           // bumped when a Start button registers or moves/resizes
     property double _startClosedAt: 0        // timestamp of last closeStart to prevent press-close + release-reopen bounce
@@ -497,7 +497,7 @@ Singleton {
         if (!id)
             return false;
         // Never treat launchers, browsers, editors, media players, or shell windows as games
-        if (/^(steam|lutris|heroic|bottles|quickshell|mephistoos|angelos|firefox|chromium|google-chrome|helium|zen|brave|vivaldi|obsidian|code|codium|antigravity|discord|vesktop|telegram|obs|com\.obsproject|mpv|vlc|pixelorama|blender|gimp|krita|foot|kitty|alacritty|wezterm|ghostty|nautilus|dolphin|thunar)$/.test(id))
+        if (/^(steam|lutris|heroic|bottles|quickshell|mephistoos|firefox|chromium|google-chrome|helium|zen|brave|vivaldi|obsidian|code|codium|antigravity|discord|vesktop|telegram|obs|com\.obsproject|mpv|vlc|pixelorama|blender|gimp|krita|foot|kitty|alacritty|wezterm|ghostty|nautilus|dolphin|thunar)$/.test(id))
             return false;
         if (id.startsWith("steam_app_") || id === "gamescope" || id.endsWith(".exe")) // suffix-ok: matching a game's executable name
             return true;
@@ -559,7 +559,7 @@ Singleton {
             for (const w of wins) {
                 if (w.workspace_id !== ws.id || w.is_minimized)
                     continue;
-                if (/^(quickshell|angelos|mephisto)/i.test(String(w.app_id || "")))
+                if (/^(quickshell|mephisto)/i.test(String(w.app_id || "")))
                     continue;
                 const l = w.layout;
                 const sz = l ? l.window_size : null;
@@ -669,7 +669,7 @@ Singleton {
             settingsSub = sub;
         settingsOpen = true;
     }
-    // ---- more Settings windows than one (Ctrl+N, a middle click on a section, `angelos settingsNew`) ----
+    // ---- more Settings windows than one (Ctrl+N, a middle click on a section, `mephisto settingsNew`) ----
     // The main window keeps its place here (settingsPage, settingsSub, settingsOpen); each of the
     // others has its own SettingsNav with the same three names, so the views and the pages read
     // either one the same way: Shell.settingsNavFor(item) is the place of the window the item is in.
@@ -798,7 +798,7 @@ Singleton {
         if (!scopes || !cmd || !cmd.length)
             return cmd;
         const name = String(cmd[0]).split("/").pop().replace(/[^A-Za-z0-9_.]/g, "_").slice(0, 40) || "app";
-        return ["systemd-run", "--user", "--scope", "--quiet", "--collect", "--slice=app.slice", "--unit=app-angelos-" + name + "-" + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36), "--"].concat(cmd);
+        return ["systemd-run", "--user", "--scope", "--quiet", "--collect", "--slice=app.slice", "--unit=app-mephistoos-" + name + "-" + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36), "--"].concat(cmd);
     }
     // apps that draw their own title bar (Config.mac.ownFrameApps, by desktop id or app id —
     // Telegram and its forks): no Qt frame of Golden Gate's over it (QT_WAYLAND_DECORATION adwaita

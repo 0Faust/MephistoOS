@@ -57,10 +57,10 @@ CATALOG = [
      "about": "soft, in the wallpaper's colour", "license": "MIT (MephistoOS)", "build": "bundled"},
     {"id": "skin-mosaic", "theme": "Mephisto-Mosaic", "name": "Mosaic", "skin": "mosaic",
      "about": "plain and flat, in the wallpaper's colour", "license": "MIT (MephistoOS)", "build": "bundled"},
-    {"id": "angelos", "theme": "angelOS-Pixel", "name": "MephistoOS Pixel",
+    {"id": "mephistoos", "theme": "MephistoOS-Pixel", "name": "MephistoOS Pixel",
      "about": "pixel-cursors in the MephistoOS colours (accent, edge, light)", "license": "GPL-3.0 (mikaeladev/pixel-cursors)",
      "build": "pixel", "palette": None},
-    {"id": "glitter", "theme": "angelOS-Glitter", "name": "MephistoOS Glitter",
+    {"id": "glitter", "theme": "MephistoOS-Glitter", "name": "MephistoOS Glitter",
      "about": "MephistoOS Pixel with twinkling Y2K sparkles", "license": "GPL-3.0 (mikaeladev/pixel-cursors)",
      "build": "pixel", "palette": None, "glitter": True},
     {"id": "mephisto", "theme": "Mephisto-Pixel", "name": "Mephisto Pixel",
@@ -379,7 +379,7 @@ def shade_forged_iron_hd(im12, default_pal, nominal, is_wait=False):
 def build_pixel(entry, accent=None, edge=None, light=None):
     from PIL import Image
     data = pixel_source()
-    with tempfile.TemporaryDirectory(prefix="angelos-pixel-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="mephistoos-pixel-") as tmp:
         with tarfile.open(fileobj=io.BytesIO(data)) as tar:
             tar.extractall(tmp, members=list(safe_members(tar)), filter="data")
         src = next(Path(tmp).iterdir())
@@ -751,7 +751,7 @@ def apply(theme, size, flatpak=True):
         done.append("dbus")
     # the shell's own service reads the login's environment back from session.env (bin/mephisto,
     # scripts/session-env.py): without this a restart would bring the old cursor back to Qt
-    senv = Path(os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}") / "angelos/session.env"
+    senv = Path(os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}") / "mephistoos/session.env"
     if senv.is_file():
         text = senv.read_text()
         for key, value in (("XCURSOR_THEME", theme), ("XCURSOR_SIZE", str(size))):

@@ -2,7 +2,7 @@ import QtQuick
 import qs.services
 
 // serp-skin: a device's line icon (services/Peripherals kinds) in the skin's look — Lucide's own
-// shapes (ISC), the ones angelOS's line set lacks (headphones above all) included, drawn as SVG
+// shapes (ISC), the ones MephistoOS's line set lacks (headphones above all) included, drawn as SVG
 // at its size in any colour, as SIcon draws the rest.
 Image {
     id: root

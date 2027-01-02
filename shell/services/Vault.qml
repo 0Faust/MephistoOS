@@ -6,7 +6,7 @@ import Quickshell
 import Quickshell.Io
 import qs.config
 
-// Password managers (Settings → Apps → Passwords, the launcher's `pw …`, `angelos vault`):
+// Password managers (Settings → Apps → Passwords, the launcher's `pw …`, `mephisto vault`):
 // External password managers behind scripts/vault.py. The shell knows the entries' names and
 // logins, never a password: Enter in the launcher makes the selected manager
 // hand the secret from the manager's CLI to the clipboard — marked sensitive, so the clipboard
@@ -560,7 +560,7 @@ Singleton {
         }
     }
 
-    // `angelos vault …`
+    // `mephisto vault …`
     function ipc(line) {
         const words = String(line || "").trim().split(/\s+/).filter(w => w);
         const cmd = words[0] || "status";
@@ -607,6 +607,6 @@ Singleton {
             openSettings();
             return "ok";
         }
-        return "angelos vault [status] | refresh | unlock ID | lock | sync | find TEXT | open — password manager (Settings → Apps → Passwords; in the launcher: pw NAME)";
+        return "mephisto vault [status] | refresh | unlock ID | lock | sync | find TEXT | open — password manager (Settings → Apps → Passwords; in the launcher: pw NAME)";
     }
 }

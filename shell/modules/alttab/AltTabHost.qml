@@ -152,7 +152,7 @@ Scope {
                 }
                 Component {
                     id: angelAltTabComp
-                    AltTabAngel {
+                    AltTabPixel {
                         host: win
                     }
                 }

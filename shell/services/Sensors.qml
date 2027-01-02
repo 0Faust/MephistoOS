@@ -30,7 +30,7 @@ Singleton {
         objects: root.wanted ? root.captures : []
     }
     // our own taps and the plumbing: never "someone listens"
-    readonly property var ownNames: ["pw-record", "pw-cat", "quickshell", "angelos-cava", "cava"]
+    readonly property var ownNames: ["pw-record", "pw-cat", "quickshell", "mephistoos-cava", "cava"]
     function app(n) {
         const p = n.properties || {};
         if (String(p["stream.capture.sink"]) === "true" || String(p["node.virtual"]) === "true")
@@ -38,7 +38,7 @@ Singleton {
         if (String(p["node.link-group"] || "").startsWith("loopback"))
             return "";
         const name = String(p["application.name"] || "");
-        if (!name || ownNames.includes(name.toLowerCase()) || (String(p["node.name"] || "").startsWith("angelos") || String(p["node.name"] || "").startsWith("mephisto")))
+        if (!name || ownNames.includes(name.toLowerCase()) || String(p["node.name"] || "").startsWith("mephisto"))
             return "";
         return name;
     }

@@ -125,7 +125,7 @@ Singleton {
         };
     }
 
-    readonly property string cmdFile: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/angelos-island.json"
+    readonly property string cmdFile: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/mephistoos-island.json"
 
     // "github.com/x" → "https://github.com/x"; mail and phones as their own schemes
     function normalize(u) {
@@ -356,7 +356,7 @@ Singleton {
             open(searchUrl(text));
     }
     // a picture to Google Lens: a page of ours posts it (the PNG inline), the results come back here
-    readonly property string lensFile: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/angelos-island-lens.html"
+    readonly property string lensFile: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/mephistoos-island-lens.html"
     function lensPage(b64, ts, mime) {
         return '<!doctype html><meta charset="utf-8"><title>Google Lens…</title>' + '<body style="background:#16141c;color:#d8d0ea;font:16px sans-serif;display:grid;place-items:center;height:100vh;margin:0">' + '<form id="f" method="post" enctype="multipart/form-data" action="https://lens.google.com/v3/upload?ep=ccm&amp;hl=' + Qt.locale().name.split("_")[0] + '&amp;st=' + ts + '">' + '<input type="file" name="encoded_image" id="i" hidden></form><p>Google Lens…</p><script>' + 'const b = atob("' + b64 + '"), a = new Uint8Array(b.length);' + 'for (let k = 0; k < b.length; k++) a[k] = b.charCodeAt(k);' + 'const dt = new DataTransfer(); dt.items.add(new File([a], "circle.png", {type: "' + mime + '"}));' + 'document.getElementById("i").files = dt.files; document.getElementById("f").submit();</script>';
     }

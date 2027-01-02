@@ -11,7 +11,7 @@ BarPopup {
     id: root
 
     title: Theme.relic ? I18n.t("Календарь", "Calendar") : I18n.exe(I18n.t("календарь", "calendar"))
-    panelId: "calendar"                  // `angelos panel calendar`, a gesture (services/Gestures)
+    panelId: "calendar"                  // `mephisto panel calendar`, a gesture (services/Gestures)
     icon: "calendar"
     contentWidth: Theme.u * 170
     contentHeight: Theme.u * (Theme.mosaic ? 255 : 270)

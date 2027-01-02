@@ -1,5 +1,5 @@
 // MephistoOS: the downloads in progress, to the Halo (services/Downloads) through the native host
-// org.angelos.downloads (scripts/browser-downloads-host.py). Only the file, the bytes and the
+// org.mephistoos.downloads (scripts/browser-downloads-host.py). Only the file, the bytes and the
 // state go out — no address. Once a second while something downloads; the port is let go when
 // nothing does (the host then writes an empty list and ends).
 let port = null;
@@ -9,7 +9,7 @@ function connect() {
   if (port)
     return port;
   try {
-    port = chrome.runtime.connectNative("org.angelos.downloads");
+    port = chrome.runtime.connectNative("org.mephistoos.downloads");
     port.onDisconnect.addListener(() => { port = null; });
   } catch (e) {
     port = null;

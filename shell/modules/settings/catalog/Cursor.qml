@@ -103,7 +103,7 @@ CatPage {
                 }
                 PxButton {
                     compact: true
-                    visible: card.modelData.id === "angelos" && !!card.modelData.installed
+                    visible: card.modelData.id === "mephistoos" && !!card.modelData.installed
                     enabled: !Cursors.busy
                     icon: "palette"
                     text: I18n.t("Под акцент", "Match accent")
@@ -111,7 +111,7 @@ CatPage {
                         if (card.current)
                             Cursors.recolor();
                         else
-                            Cursors.install("angelos", false);
+                            Cursors.install("mephistoos", false);
                     }
                 }
             }

@@ -239,7 +239,7 @@ cd ~/MephistoOS
 bash install-one-command.sh --dry-run
 ```
 
-Options: `--help`, `--dry-run`, `--skip-packages`, `--install-dir DIR`, `--no-session`, `--no-input-group`, `--enable-sddm`, `--import-angelos`.
+Options: `--help`, `--dry-run`, `--skip-packages`, `--install-dir DIR`, `--no-session`, `--no-input-group`, `--enable-sddm`.
 
 </details>
 
@@ -289,11 +289,11 @@ mephisto log            the shell's log
 - **The config stays valid**: every write is checked by Umbriel, with a backup and a rollback ([`adapter/toml_txn.py`](adapter/toml_txn.py)).
 - **Nothing else is touched**: its own files live in `~/.config/mephistoos` and `~/.local/state/mephistoos`.
 
-More: [plugins](docs/PLUGINS.md) · [compared with AngelOS](PARITY.md) · [work log](PROGRESS.md) (the last two in Russian).
+More: [plugins](docs/PLUGINS.md) · [compared with the original project](PARITY.md) · [work log](PROGRESS.md) (the last two in Russian).
 
 ## 📜 Licenses
 
-The core is under [MIT](LICENSE), the Serpantinum theme's module (`shell/modules/serp/`) under **AGPL-3.0**. MephistoOS grew out of [AngelOS-Dotfiles](https://github.com/MixaDoDs/AngelOS-Dotfiles); every author and part is listed in [CREDITS.md](CREDITS.md) and [THIRD-PARTY.md](THIRD-PARTY.md).
+The core is under [MIT](LICENSE), the Serpantinum theme's module (`shell/modules/serp/`) under **AGPL-3.0**. MephistoOS grew out of another project: it, every author and part are listed in [CREDITS.md](CREDITS.md) and [THIRD-PARTY.md](THIRD-PARTY.md).
 
 <div align="center">
 <sub>The pictures in the search shot belong to their authors on wallhaven.cc.</sub>

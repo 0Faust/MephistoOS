@@ -16,7 +16,7 @@ Image {
     property string name: "heart"
     property var bitmap: null   // optional custom rows, overrides `name`
     property int pixel: Theme.u
-    // a fractional art pixel when the size has to match something exactly (AngelLogo's
+    // a fractional art pixel when the size has to match something exactly (MephistoLogo's
     // pixel wordmarks next to text); 0 = `pixel`
     property real exactPixel: 0
     readonly property real _px: exactPixel > 0 ? exactPixel : pixel
@@ -36,7 +36,7 @@ Image {
     // cell, in the box of ours — at most a third larger; smaller than that, or a name the set
     // lacks, and it is ours (a custom `bitmap` too)
     property string iconStyle: Theme.iconStyle
-    readonly property string _style: iconStyle === "angelos" ? "mephisto" : iconStyle
+    readonly property string _style: iconStyle
     readonly property var _alt: {
         if ((bitmap && bitmap.length) || _style === "mephisto")
             return null;

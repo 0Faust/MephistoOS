@@ -7,7 +7,7 @@
   folder-tint.py status           JSON {"base", "theme", "tint"}
 
 Pixora (CC BY 4.0, tsora1603) draws its folders in three colours: #E3C896 body, #AB947A shade,
-#3E3546 ink. A tinted copy of its folder icons goes into ~/.local/share/icons/angelos-folders-a
+#3E3546 ink. A tinted copy of its folder icons goes into ~/.local/share/icons/mephistoos-folders-a
 (or -b: the name swaps on every change, so GTK apps reload the theme live), inheriting the Pixora
 in use, and becomes the icon theme (gtk-3.0/gtk-4.0 settings.ini, gsettings). "pixora" puts the
 Pixora theme back. Another icon theme than Pixora (Golden Gate's, the user's own) is left alone.
@@ -29,7 +29,7 @@ HOME = Path.home()
 ICONS = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share") / "icons"
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config")
 INIS = [CONFIG / "gtk-3.0/settings.ini", CONFIG / "gtk-4.0/settings.ini"]
-OURS = ("angelos-folders-a", "angelos-folders-b")
+OURS = ("mephistoos-folders-a", "mephistoos-folders-b")
 BASES = ("pixora", "pixora-dark")
 BODY, SHADE = "E3C896", "AB947A"
 SHADES = ("A48875", "A48675", "9E7C71")   # the few in-between pixels of some folders
@@ -189,7 +189,7 @@ def mac_icons(pal):  # Golden Gate → «значки MacTahoe» (палитра
         return True
 
 
-MAC_OURS = ("angelos-folders-mac-a", "angelos-folders-mac-b")
+MAC_OURS = ("mephistoos-folders-mac-a", "mephistoos-folders-mac-b")
 
 
 def mac_qt(name):
@@ -204,9 +204,9 @@ def mac_qt(name):
 
 def mac_folders(palette):
     """Golden Gate without MacTahoe's icons — the user's Pixora with its folders in
-    Golden Gate's colours, the pixel theme's logic: a tinted copy in angelos-folders-mac-a/-b (the name
+    Golden Gate's colours, the pixel theme's logic: a tinted copy in mephistoos-folders-mac-a/-b (the name
     swaps on every change, so GTK apps reload live), the icon theme for GTK, Qt and Strata. The pixel
-    theme's own angelos-folders-a/-b stay as they are for when it comes back"""
+    theme's own mephistoos-folders-a/-b stay as they are for when it comes back"""
     gg = Path(os.environ.get("MEPHISTO_STATE_DIR") or (HOME / ".local/state/mephistoos")) / "goldengate-before.json"
     own = (json.loads(gg.read_text())["gsettings"].get("icon-theme") or "").strip("'") if gg.exists() else current()
     base = base_of(own)
@@ -225,7 +225,7 @@ def mac_folders(palette):
         return f"Golden Gate: folders as Pixora draws them ({base})"
     fill = (palette.get("folderFill") or "#" + BODY).lstrip("#")[:6]
     shade = (palette.get("folderShade") or "#" + SHADE).lstrip("#")[:6]
-    stamp = ICONS / ".angelos-folders-mac"
+    stamp = ICONS / ".mephistoos-folders-mac"
     want = f"{base} {fill} {shade}"
     if cur in MAC_OURS and stamp.is_file() and stamp.read_text() == want and theme_dirs(cur):
         mac_qt(cur)
@@ -267,7 +267,7 @@ def apply(palette):
         return f"folders as Pixora draws them ({base})"
     fill = (palette.get("folderFill") or "#" + BODY).lstrip("#")[:6]
     shade = (palette.get("folderShade") or "#" + SHADE).lstrip("#")[:6]
-    stamp = ICONS / ".angelos-folders"
+    stamp = ICONS / ".mephistoos-folders"
     want = f"{base} {fill} {shade}"
     if cur in OURS and stamp.is_file() and stamp.read_text() == want and theme_dirs(cur):
         strata_icons([cur, base])

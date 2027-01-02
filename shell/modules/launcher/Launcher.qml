@@ -253,7 +253,7 @@ PanelWindow {
             activate(results[Math.min(current, results.length - 1)]);
     }
 
-    // scripting: `angelos launcherText <text>` types into the open launcher
+    // scripting: `mephisto launcherText <text>` types into the open launcher
     Connections {
         target: Shell
         function onLauncherTextChanged() {

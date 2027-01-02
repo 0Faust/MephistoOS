@@ -723,7 +723,7 @@ Singleton {
     property int iconRev: 0
     function iconPath(name, check) {
         const p = Quickshell.iconPath(name, check);
-        return p && iconRev && !p.includes("?") ? p + "?fallback=angelos-rev-" + iconRev : p;
+        return p && iconRev && !p.includes("?") ? p + "?fallback=mephistoos-rev-" + iconRev : p;
     }
     // Relic and Mephisto always use crisp pixel glyphs; other skins keep the user's choice.
     // the painted chrome (widgets/SkinPlate, art/chrome): a set of plates for each of the pixel
@@ -732,7 +732,7 @@ Singleton {
     readonly property int plateScale: Math.max(1, Math.round(u / 2))
     // the painted icons (assets/icons, art/icons): a set for each of the pixel looks; "" = none
     readonly property string iconArt: smooth ? "" : mephisto ? "mephisto" : relic ? "relic" : iconStyle === "mephisto" ? "classic" : ""
-    readonly property string iconStyle: (relic || mephisto || smooth) ? "mephisto" : (Config.appearance.iconStyle === "angelos" ? "mephisto" : Config.appearance.iconStyle || "mephisto")
+    readonly property string iconStyle: (relic || mephisto || smooth) ? "mephisto" : (Config.appearance.iconStyle || "mephisto")
     // the shell's own windows and menus (PxWindow, MenuLook)
     readonly property color popShadow: Qt.alpha(shadow, shadowAlpha)
     readonly property var ansi: base.ansi

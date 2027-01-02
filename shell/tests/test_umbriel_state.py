@@ -101,8 +101,6 @@ class NoNiri(unittest.TestCase):
     ALLOWED = {
         "shell/modules/capture/LiveCropOverlays.qml",   # LiveCrops.supported is false
         "shell/modules/capture/WindowCropFeed.qml",     # same
-        "shell/scripts/switch.py",                      # AngelOS's own switcher, nothing starts it
-        "shell/scripts/fork-sync-upstream.sh",          # the owner's tool: checks AngelOS's own niri config
         "shell/plugins/claude-companion/shim/mephistoos-mcp.py",   # niri, Hyprland and Sway by name
     }
     CALL = re.compile(r"""["']niri["'],\s*["'](msg|validate|window-crop|--version)|NIRI_SOCKET["']|niri\.service["']|\bniri (msg|validate|--version)[ )]""")

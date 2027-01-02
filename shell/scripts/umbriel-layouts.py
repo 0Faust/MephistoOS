@@ -23,7 +23,7 @@ LAYOUTS_FILE = STATE_DIR / "layouts.json"
 RUNTIME_DIR = Path(os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}")
 ADAPTER_STATE = Path(os.environ.get("MEPHISTO_ADAPTER_DIR") or (RUNTIME_DIR / "mephistoos-adapter")) / "state.json"
 
-SKIP_APPS = {"org.quickshell", "quickshell", "mephistoos", "angelos"}
+SKIP_APPS = {"org.quickshell", "quickshell", "mephistoos"}
 
 
 def _load_all() -> dict[str, list[dict]]:

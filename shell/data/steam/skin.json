@@ -15,9 +15,9 @@
       "MatchRegexString": ".*",
       "TargetCss": [
         "colors.css",
-        "angelos.css"
+        "mephistoos.css"
       ],
-      "TargetJs": "angelos.js"
+      "TargetJs": "mephistoos.js"
     }
   ]
 }

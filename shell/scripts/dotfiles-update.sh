@@ -371,8 +371,6 @@ if [[ -e "$CONF/systemd/user/kit-update.path" || -L "$HOME/.local/bin/kit" || -d
   done
   # the reverted, original niri-game-mode: start it again so game detection is fixed now
   systemctl --user restart niri-game-mode.service >/dev/null 2>&1 || true
-  # what the patches kept beside it: the original and the installer's copies
-  rm -f "$HOME/.local/bin/niri-game-mode.angelos-orig" "$HOME"/.local/bin/niri-game-mode.bak.*
 fi
 
 STAGE=install
@@ -399,10 +397,6 @@ if ((kit_found)); then
   STAGE=pc-kit-cleanup
   say "$(_ "removing the old pc-kit" "удаляю старый pc-kit")"
   rm -rf -- "$kit"
-  for f in services/SerpKit.qml modules/serp/panels/SerpKitPanel.qml \
-           modules/serp/panels/SerpKitTree.qml modules/serp/settings/PageKit.qml; do
-    rm -f -- "$CONF/quickshell/angelos/$f"
-  done
 fi
 
 STAGE=umbriel-validate
@@ -425,13 +419,6 @@ if [[ -f "$PWD/shell/scripts/qml-check.sh" && -S "${XDG_RUNTIME_DIR:-/run/user/$
 fi
 
 trap - ERR
-# Keep at most the 2 newest *.bak.<stamp> backup sets in the old ~/.config/quickshell/angelos layout
-mapfile -t _bak_stamps < <(find "$CONF/quickshell/angelos" -type f -name '*.bak.[0-9]*' 2>/dev/null | sed -n 's/.*\.bak\.\([0-9][0-9]*-[0-9][0-9]*\).*/\1/p' | sort -u -r)
-if ((${#_bak_stamps[@]} > 2)); then
-  for _old_stamp in "${_bak_stamps[@]:2}"; do
-    find "$CONF/quickshell/angelos" -type f -name "*.bak.${_old_stamp}" -delete 2>/dev/null || true
-  done
-fi
 python3 "$TXN" finish "$B" --status ok --stage "done" 2>&1 || say "$(_ "could not record the outcome in $B" "не удалось записать итог в $B")"
 say "$(_ "done ♡" "готово ♡")"
 printf 'UPDATED %s %s %s\n' "$old" "$new" "$(git rev-list --count "$old..$new" 2>/dev/null || echo 0)"

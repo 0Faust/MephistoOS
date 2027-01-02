@@ -5,7 +5,7 @@
   spotify-theme.py build PALETTE.json   write the extension for the palette and register it
 
 Spicetify only: without it nothing is installed. The colours go in as a Spicetify extension,
-~/.config/spicetify/Extensions/angelos-colors.js, a stylesheet of --spice-* variables with
+~/.config/spicetify/Extensions/mephistoos-colors.js, a stylesheet of --spice-* variables with
 !important — over the theme's color.ini and over the inline colours a theme like Vantagraph
 Custom sets from its own editor. Spotify is never restarted (the music would stop): `spicetify
 … -n`, the colours show from Spotify's next start (or Ctrl+Shift+R). The colours are
@@ -21,7 +21,7 @@ from pathlib import Path
 HOME = Path.home()
 SHELL = Path(__file__).resolve().parent.parent
 SPICE_DIR = HOME / ".config/spicetify"
-EXT_NAME = "angelos-colors.js"
+EXT_NAME = "mephistoos-colors.js"
 EXT = SPICE_DIR / "Extensions" / EXT_NAME
 MARK = "written by MephistoOS"
 
@@ -72,11 +72,11 @@ def extension(pal):
         lines.append("--spice-%s:#%02x%02x%02x!important;--spice-rgb-%s:%d,%d,%d!important;" % (name, r, g, b, name, r, g, b))
     css = ":root{" + "".join(lines) + "}"
     mode = "dark" if s["dark"] else "light"
-    return ("// angelos-colors.js — %s (%s). Rewritten on every palette change.\n"
-            "(function angelosColors() {\n"
-            "  if (!document.head) { setTimeout(angelosColors, 100); return; }\n"
-            "  let el = document.getElementById(\"angelos-colors\");\n"
-            "  if (!el) { el = document.createElement(\"style\"); el.id = \"angelos-colors\"; document.head.appendChild(el); }\n"
+    return ("// mephistoos-colors.js — %s (%s). Rewritten on every palette change.\n"
+            "(function mephistoosColors() {\n"
+            "  if (!document.head) { setTimeout(mephistoosColors, 100); return; }\n"
+            "  let el = document.getElementById(\"mephistoos-colors\");\n"
+            "  if (!el) { el = document.createElement(\"style\"); el.id = \"mephistoos-colors\"; document.head.appendChild(el); }\n"
             "  el.textContent = %s;\n"
             "})();\n") % (MARK, mode, json.dumps(css))
 

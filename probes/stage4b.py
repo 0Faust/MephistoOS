@@ -35,7 +35,7 @@ def main():
     shell_log = Path(os.environ.get("MEPHISTO_SHELL_LOG", ""))
 
     def shell_call(*args):
-        return run("qs", "-p", shell_dir, "ipc", "call", "angelos", *args).decode("utf-8", errors="replace").strip()
+        return run("qs", "-p", shell_dir, "ipc", "call", "mephistoos", *args).decode("utf-8", errors="replace").strip()
 
     def settings_status():
         return json.loads(shell_call("settingsStatus"))

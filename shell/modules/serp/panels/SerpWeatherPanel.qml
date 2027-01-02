@@ -7,7 +7,7 @@ import qs.services
 import qs.modules.serp
 
 // serp-skin: the weather (Serpantinum's weather faces and the dashboard's weather column) over
-// angelOS's services/Weather (Open-Meteo: now {temp, feels, code, wind, day, max, min, at}). The
+// MephistoOS's services/Weather (Open-Meteo: now {temp, feels, code, wind, day, max, min, at}). The
 // hero: the big temperature, the words, the place, over a little animated sky of the weather's
 // kind (SerpWeatherScene). Then the tiles (feels like, wind, min, max), today's min…max bar with
 // where it is now, when it was asked and «Обновить». The service has no hourly or daily forecast,

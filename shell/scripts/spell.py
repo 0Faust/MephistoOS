@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Spelling for the shell's own text fields (services/Spell, widgets/PxSpell, Settings → Devices →
-Spelling, `angelos spell`): which words are misspelt, what they could have been, and the
+Spelling, `mephisto spell`): which words are misspelt, what they could have been, and the
 dictionaries themselves — downloaded per language into the user's own folder, no root.
 
   spell.py langs                 JSON {"engine": bool, "installed": [{code, ru, en, source, script}],

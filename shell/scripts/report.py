@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pack what a bug report needs into one archive: `angelos report`.
+"""Pack what a bug report needs into one archive: `mephisto report`.
 
   report.py [--out DIR] [--open] [--json]
 

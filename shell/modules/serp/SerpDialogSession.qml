@@ -13,7 +13,7 @@ SerpDialog {
 
     property var host: null
     readonly property var actions: host ? host.actions : []
-    // angelOS's pixel icons → the skin's line icons
+    // MephistoOS's pixel icons → the skin's line icons
     readonly property var lines: ({
             "lock": "lock",
             "idle": "sparkles",

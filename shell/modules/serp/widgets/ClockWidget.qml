@@ -7,7 +7,7 @@ import qs.services
 import qs.modules.serp
 import "."
 
-// serp-skin: the desktop clock in Serpantinum's face (angelOS's modules/desktop/widgets/
+// serp-skin: the desktop clock in Serpantinum's face (MephistoOS's modules/desktop/widgets/
 // ClockWidget, same settings and data). Stands still while nobody can see the desk.
 //   S  the time, the short date and the degrees under it
 //   M  a big Black HH:mm in the accent (seconds small beside it), the date, the weather pill

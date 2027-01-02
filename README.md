@@ -237,7 +237,7 @@ cd ~/MephistoOS
 bash install-one-command.sh --dry-run
 ```
 
-Параметры: `--help`, `--dry-run`, `--skip-packages`, `--install-dir DIR`, `--no-session`, `--no-input-group`, `--enable-sddm`, `--import-angelos`.
+Параметры: `--help`, `--dry-run`, `--skip-packages`, `--install-dir DIR`, `--no-session`, `--no-input-group`, `--enable-sddm`.
 
 </details>
 
@@ -287,11 +287,11 @@ mephisto log            журнал оболочки
 - **Настройки не ломаются**: каждая запись проходит проверку Umbriel, есть резервная копия и откат ([`adapter/toml_txn.py`](adapter/toml_txn.py)).
 - **Чужое не трогается**: всё своё лежит в `~/.config/mephistoos` и `~/.local/state/mephistoos`.
 
-Подробнее: [плагины](docs/PLUGINS.md) · [сравнение с AngelOS](PARITY.md) · [журнал работ](PROGRESS.md).
+Подробнее: [плагины](docs/PLUGINS.md) · [сверка с исходным проектом](PARITY.md) · [журнал работ](PROGRESS.md).
 
 ## 📜 Лицензии
 
-Основа под [MIT](LICENSE), модуль темы Serpantinum (`shell/modules/serp/`) под **AGPL-3.0**. MephistoOS выросла из [AngelOS-Dotfiles](https://github.com/MixaDoDs/AngelOS-Dotfiles); все авторы и части перечислены в [CREDITS.md](CREDITS.md) и [THIRD-PARTY.md](THIRD-PARTY.md).
+Основа под [MIT](LICENSE), модуль темы Serpantinum (`shell/modules/serp/`) под **AGPL-3.0**. MephistoOS выросла из другого проекта: он, все авторы и части перечислены в [CREDITS.md](CREDITS.md) и [THIRD-PARTY.md](THIRD-PARTY.md).
 
 <div align="center">
 <sub>Картинки на снимке поиска принадлежат их авторам на wallhaven.cc.</sub>

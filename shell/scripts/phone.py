@@ -29,7 +29,7 @@ from gi.repository import Gio, GLib
 
 KDC = "org.kde.kdeconnect"
 ROOT = "/modules/kdeconnect"
-MIC_SINK = "angelos_phone_mic"
+MIC_SINK = "mephistoos_phone_mic"
 
 
 def say(obj):
@@ -279,7 +279,7 @@ class Phone:
         if self.mic_modules:
             return
         for args in (["module-null-sink", f"sink_name={MIC_SINK}", "sink_properties=device.description=Phone-mic-out"],
-                     ["module-remap-source", f"master={MIC_SINK}.monitor", "source_name=angelos_phone_mic_src", "source_properties=device.description=Микрофон_телефона"]):
+                     ["module-remap-source", f"master={MIC_SINK}.monitor", "source_name=mephistoos_phone_mic_src", "source_properties=device.description=Микрофон_телефона"]):
             code, out = run(["pactl", "load-module"] + args, 5)
             if code == 0 and out.strip().isdigit():
                 self.mic_modules.append(out.strip())

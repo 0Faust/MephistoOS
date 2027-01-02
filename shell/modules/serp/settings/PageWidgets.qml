@@ -2,7 +2,7 @@ import QtQuick
 import qs.services
 import qs.modules.serp
 
-// serp-skin settings: Виджеты — angelOS's widgets wear the skin's look; adding / removing them is angelOS's
+// serp-skin settings: Виджеты — MephistoOS's widgets wear the skin's look; adding / removing them is MephistoOS's
 SPage {
     title: "Виджеты"
     subtitle: "Что живёт на рабочем столе"

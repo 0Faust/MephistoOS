@@ -11,10 +11,10 @@
       the frames for Settings' preview, as JSON: [{"ms", "lines": [[line, col, runs], …]}, …]
       — only the lines that differ from the still picture (runs as fastfetch_style's preview)
 
-The spec is written by scripts/fastfetch_style.py next to the config (angelos-anim.json):
+The spec is written by scripts/fastfetch_style.py next to the config (mephistoos-anim.json):
 {"seconds", "print", "layers": [{"rows", "pal",
 "line", "col", "k" (the scale), "bg", "fx", "frames"}], "texts": [{"line", "col", "every",
-"on", "off"}]}. The fish function in ~/.config/fish/conf.d/angelos-fastfetch.fish pipes
+"on", "off"}]}. The fish function in ~/.config/fish/conf.d/mephistoos-fastfetch.fish pipes
 fastfetch through this when it greets a new terminal.
 """
 import json

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""angelOS: Discord always with Vencord (CachyOS only). An update of Discord brings a clean
+"""MephistoOS: Discord always with Vencord (CachyOS only). An update of Discord brings a clean
 app.asar back; this puts Vencord in again, by itself:
 
-  angelos-vencord status   JSON: every Discord found here and its state, and this user's Vencord
-  angelos-vencord patch    root: the system's Discords (pacman's /opt/discord*, system Flatpak).
+  mephistoos-vencord status   JSON: every Discord found here and its state, and this user's Vencord
+  mephistoos-vencord patch    root: the system's Discords (pacman's /opt/discord*, system Flatpak).
                            A user: their own Vencord (~/.config/Vencord/dist, downloaded when it
                            is missing), the Flatpak Discord let in to it, their Flatpak Discords
-  angelos-vencord forget   root, pacman's hook before a Discord is removed: the paths of its
+  mephistoos-vencord forget   root, pacman's hook before a Discord is removed: the paths of its
                            app.asar on stdin; the original we put aside (_app.asar) goes with it
 
 Patching is what Vencord's own installer does: app.asar → _app.asar (a rename: Flatpak's files
@@ -17,10 +17,10 @@ in to it — the plain Discord starts, never a broken one. A Discord patched by 
 (Vencord's installer, Equicord, OpenAsar under Vencord) is left as it is. Vencord updates its
 dist itself; this only brings it when it is missing.
 
-Started by pacman's hook (/etc/pacman.d/hooks/angelos-vencord.hook), by a path unit on the
+Started by pacman's hook (/etc/pacman.d/hooks/mephistoos-vencord.hook), by a path unit on the
 Flatpak's deploy folder and by a timer, both as root and as the user (extras/vencord/install.sh,
-~/.config/systemd/user/angelos-vencord.*). On other systems than CachyOS it does nothing.
-ANGELOS_SYSROOT=dir: the system's folders under dir (tests); ANGELOS_VENCORD_URL: where the
+~/.config/systemd/user/mephistoos-vencord.*). On other systems than CachyOS it does nothing.
+MEPHISTO_SYSROOT=dir: the system's folders under dir (tests); MEPHISTO_VENCORD_URL: where the
 dist files are downloaded from (tests).
 """
 import glob
@@ -33,18 +33,18 @@ import sys
 import tempfile
 import urllib.request
 
-ROOT = os.environ.get("ANGELOS_SYSROOT", "")
+ROOT = os.environ.get("MEPHISTO_SYSROOT", "")
 HOME = os.path.expanduser("~")
 DIST = os.path.join(HOME, ".config/Vencord/dist")
-URL = os.environ.get("ANGELOS_VENCORD_URL", "https://github.com/Vendicated/Vencord/releases/download/devbuild")
+URL = os.environ.get("MEPHISTO_VENCORD_URL", "https://github.com/Vendicated/Vencord/releases/download/devbuild")
 FILES = ["patcher.js", "preload.js", "renderer.js", "renderer.css",
          "patcher.js.LEGAL.txt", "renderer.js.LEGAL.txt"]
 FLATPAKS = ["com.discordapp.Discord", "com.discordapp.DiscordCanary"]
-MARK = "angelOS"
+MARK = "MephistoOS"
 # Vencord of whoever starts it; the plain Discord without one (what Vencord's patcher.js does
 # to start the original, too)
 SHIM = (
-    "// angelOS (angelos-vencord): Vencord of whoever starts Discord; without it, plain Discord\n"
+    "// MephistoOS (mephistoos-vencord): Vencord of whoever starts Discord; without it, plain Discord\n"
     'const p=require("path"),f=require("fs"),v=p.join(require("os").homedir(),".config","Vencord","dist","patcher.js");\n'
     'if(f.existsSync(v))require(v);else{const a=p.join(__dirname,"..","_app.asar"),'
     'm=p.join(a,require(p.join(a,"package.json")).main);'
@@ -99,7 +99,8 @@ def state(res):
         return "clean"
     if not os.path.exists(orig):
         return "broken"
-    return "ours" if MARK in idx else "patched"
+    # the loader of an older version carries the shell's old name: the sentence is the same
+    return "ours" if "Vencord of whoever starts Discord" in idx else "patched"
 
 
 def system_discords():
@@ -194,7 +195,7 @@ def flatpak_override(app):
 def cmd_status():
     clients = [dict(c, state=state(c["path"])) for c in system_discords() + user_discords()]
     print(json.dumps({"cachyos": cachyos(), "dist": dist_ok(), "clients": clients,
-                      "root": os.path.isfile(ROOT + "/usr/local/libexec/angelos-vencord")}, indent=1))
+                      "root": os.path.isfile(ROOT + "/usr/local/libexec/mephistoos-vencord")}, indent=1))
     return 0
 
 
@@ -237,7 +238,7 @@ def cmd_patch():
         left = [c["path"] for c in system_discords() if state(c["path"]) == "clean"]
         if left:
             print("without Vencord, the system's part fixes it (sudo sh "
-                  "~/.config/quickshell/angelos/extras/vencord/install.sh): " + ", ".join(left), file=sys.stderr)
+                  "~/MephistoOS/shell/extras/vencord/install.sh): " + ", ".join(left), file=sys.stderr)
     return rc
 
 

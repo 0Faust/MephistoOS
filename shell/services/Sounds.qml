@@ -511,7 +511,7 @@ Singleton {
         }
     }
 
-    // ---- Golden Gate: logged in (once a session: a marker in $XDG_RUNTIME_DIR, so `angelos
+    // ---- Golden Gate: logged in (once a session: a marker in $XDG_RUNTIME_DIR, so `mephistoos
     // restart` and crash restarts stay quiet, and a skin switched on later doesn't chime) ----
     readonly property bool loginWanted: Config.ready && !Shell.dev && mac && Config.mac.sounds
     property bool loginAsked: false

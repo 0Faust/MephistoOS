@@ -268,7 +268,7 @@ class Recovery:
             "fallback-failed": ("Рабочая копия тоже не запустилась.", "The last working copy also failed."),
         }
         print(states[incident["action"]][lang])
-        print(("Подробности: angelos recovery --log", "Details: angelos recovery --log")[lang])
+        print(("Подробности: mephisto recovery --log", "Details: mephisto recovery --log")[lang])
 
 
 def reason_text(incident, lang):

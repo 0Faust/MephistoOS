@@ -9,7 +9,7 @@ import "Links.js" as Links
 import "CircleLearn.js" as Learn
 
 // The screenshot, Pixel-like (modules/circle/CircleOverlay + CircleCanvas, scripts/circle.py): the
-// screenshot key / `angelos capture` freezes the focused screen (grim, with the pointer when
+// screenshot key / `mephisto capture` freezes the focused screen (grim, with the pointer when
 // Config.capture.shotCursor), the areas on it light up (windows, pictures, blocks of text:
 // scripts/capture_regions.py) and the words (the whole frame is read at once: Live Text).
 // Three ways to pick (mode): auto — a tap picks a line of text or an area, a loop picks a piece;

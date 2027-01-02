@@ -10,7 +10,7 @@ import qs.config
 // same list Settings → Keyboard edits, so it never goes stale.
 //   hold  Meta held alone for Config.bar.keySheetHoldMs (scripts/meta-tap.py via MetaTap): a quick
 //         look, gone when Meta is let go or used in a shortcut
-//   open  Mod+/ (`angelos keysheet`): it stays, with a search, until Esc or a click outside
+//   open  Mod+/ (`mephisto keysheet`): it stays, with a search, until Esc or a click outside
 Singleton {
     id: root
 

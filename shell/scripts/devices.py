@@ -259,7 +259,7 @@ def with_session(args, fn):
     connected, _, _ = scan()
     dev = pick(connected, getattr(args, "id", None))
     if not dev:
-        print("Устройство не найдено. `angelos devices list` покажет подключённые.", file=sys.stderr)
+        print("Устройство не найдено. `mephisto devices list` покажет подключённые.", file=sys.stderr)
         return 2
     if dev["access"] != "ok":
         m = message(dev["access"])
@@ -314,7 +314,7 @@ def cmd_check(args):
 
 def main(argv):
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
-    ap = argparse.ArgumentParser(prog="angelos devices", description="mice set up from the shell")
+    ap = argparse.ArgumentParser(prog="mephisto devices", description="mice set up from the shell")
     sub = ap.add_subparsers(dest="cmd")
     p = sub.add_parser("list")
     p.add_argument("--json", action="store_true")

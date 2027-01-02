@@ -91,7 +91,7 @@ Singleton {
     ]
     readonly property string style: styles.some(s => s.id === Config.bar.fastfetchStyle) ? Config.bar.fastfetchStyle : "compact"
     // how long its picture moves in a new terminal (the same pixels, alive: wings, halo, glint,
-    // sparkles; scripts/fastfetch_anim.py through ~/.config/fish/conf.d/angelos-fastfetch.fish)
+    // sparkles; scripts/fastfetch_anim.py through ~/.config/fish/conf.d/mephistoos-fastfetch.fish)
     readonly property real animSeconds: Motion.still ? 0 : ({
             "off": 0,
             "short": 2.5,

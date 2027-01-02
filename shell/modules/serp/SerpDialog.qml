@@ -4,7 +4,7 @@ import QtQuick
 import qs.config
 import qs.services
 
-// serp-skin: the face of an angelOS dialog in Serpantinum's look — a centred card of liquid glass
+// serp-skin: the face of an MephistoOS dialog in Serpantinum's look — a centred card of liquid glass
 // (frosted hard, tinted ≥ 0.75: text over any wallpaper), an icon and a bold title, the body, what
 // the dialog adds of its own (children), a dim note and a row of pills. It decides nothing: the
 // dialog's own window keeps its keys and its functions (hunks/dialogs.py hides its pixel frame

@@ -184,7 +184,7 @@ Singleton {
         return b ? Keybinds.pretty(b.key) : "";
     }
     function callOf(action) {
-        const m = String(action).match(/(?:ipc call (?:angelos|mephistoos)|bin\/(?:angelos|mephisto)) (\S+)/);
+        const m = String(action).match(/(?:ipc call mephistoos|bin\/mephisto) (\S+)/);
         return m ? m[1].replace(/"$/, "") : "";
     }
     function runBind(action) {

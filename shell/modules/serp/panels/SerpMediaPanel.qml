@@ -10,8 +10,8 @@ import qs.modules.desktop
 // serp-skin: Serpantinum's music popup (its MusicPopup / MusicCover / MusicTrackControls) as a
 // panel's content: the cover blurred behind the card, a spinning vinyl with the cover in its middle
 // and the song's spectrum around it, the title, the source, a wavy seek bar and the buttons, and the
-// synced lyrics under them. Everything comes from angelOS's Lyrics (the now-playing hub); the
-// spectrum is angelOS's MusicSpectrum (one shared cava), running only while the panel is shown.
+// synced lyrics under them. Everything comes from MephistoOS's Lyrics (the now-playing hub); the
+// spectrum is MephistoOS's MusicSpectrum (one shared cava), running only while the panel is shown.
 Item {
     id: root
     property string screenName

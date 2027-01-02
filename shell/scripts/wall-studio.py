@@ -108,7 +108,7 @@ def new(path, folder, mode, screen):
     picture.save(out / "reference" / "neutral.png")
     w, h = picture.size
     scene = {
-        "schema": "angelos.layered-scene.v1",
+        "schema": "mephistoos.layered-scene.v1",
         "title": out.name,
         "logical_canvas": {"width": w, "height": h},
         "neutral_pose": {"reference": "reference/neutral.png"},

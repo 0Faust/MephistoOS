@@ -47,7 +47,7 @@ def argv_in(term, folder):
     return [term]
 
 
-class AngelosOpenTerminal(GObject.GObject, Nautilus.MenuProvider):
+class MephistoOpenTerminal(GObject.GObject, Nautilus.MenuProvider):
     @staticmethod
     def folder(file):
         uri = file.get_uri()
@@ -65,7 +65,7 @@ class AngelosOpenTerminal(GObject.GObject, Nautilus.MenuProvider):
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     def item(self, name, file):
-        item = Nautilus.MenuItem(name="AngelosOpenTerminal::" + name, label="Открыть в терминале")
+        item = Nautilus.MenuItem(name="MephistoOpenTerminal::" + name, label="Открыть в терминале")
         item.connect("activate", self.open, file)
         return [item]
 

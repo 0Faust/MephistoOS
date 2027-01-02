@@ -5,7 +5,7 @@ import Quickshell.Bluetooth
 import qs.services
 import qs.modules.serp
 
-// serp-skin: Serpantinum's network popup re-made for angelOS (services/Wifi through
+// serp-skin: Serpantinum's network popup re-made for MephistoOS (services/Wifi through
 // NetworkManager, services/Bt through BlueZ). Its signature orbit — this PC in the middle, the
 // networks / devices circling it on tilted rings (the strongest closest), the connected one tied
 // by a line of the accent — next to a plain list one can scan; a node or a row picks one and the

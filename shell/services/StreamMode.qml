@@ -8,7 +8,7 @@ import qs.config
 // Stream mode: while OBS streams (obs-websocket, scripts/obs-watch.py) or when
 // switched on by hand, MephistoOS keeps out of the picture: its sounds stay quiet, Do not disturb is on, and sparkles and
 // the loading screen skip the streamed screens.
-// Settings → Y2K → Stream mode; `angelos stream on|off|auto`.
+// Settings → Y2K → Stream mode; `mephisto stream on|off|auto`.
 Singleton {
     id: root
 

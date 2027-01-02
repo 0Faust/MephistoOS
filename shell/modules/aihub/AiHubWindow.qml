@@ -7,7 +7,7 @@ import qs.config
 import qs.services
 import qs.widgets
 
-// AI Command Hub overlay (Mod+Ctrl+A, `angelos aihub`): unified dashboard for
+// AI Command Hub overlay (Mod+Ctrl+A, `mephisto aihub`): unified dashboard for
 // OpenCode, Codex, Claude, Celestia, and live Niri AI sessions.
 Scope {
     // kept a while after it closes: a quick reopen has nothing to build

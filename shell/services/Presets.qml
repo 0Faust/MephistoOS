@@ -5,7 +5,7 @@ import Quickshell
 import Quickshell.Io
 import qs.config
 
-// Presets of settings (Settings → Presets, `angelos preset`): a desktop that fits in one click,
+// Presets of settings (Settings → Presets, `mephisto preset`): a desktop that fits in one click,
 // so nobody has to walk a hundred switches to get there.
 //  - the author's (data/presets.json): a few whole moods. They share one list of settings — every
 //    key any of them names; a preset puts each key of the list to its own value, the rest of the
@@ -185,16 +185,16 @@ Singleton {
             // a name of the user's works too
             const p = find(rest) || own.find(x => x.name === rest);
             if (!p)
-                return "no such preset: " + rest + " (angelos preset list)";
-            return "applied " + p.id + ": " + apply(p.id) + " settings changed (angelos preset undo)";
+                return "no such preset: " + rest + " (mephisto preset list)";
+            return "applied " + p.id + ": " + apply(p.id) + " settings changed (mephisto preset undo)";
         }
         if (cmd === "undo")
             return undo() ? "undone" : "nothing to undo";
         if (cmd === "save")
-            return rest ? "saved " + save(rest) : "angelos preset save NAME";
+            return rest ? "saved " + save(rest) : "mephisto preset save NAME";
         if (cmd === "delete")
             return remove(rest) || remove("my-" + slug(rest)) ? "deleted" : "no such preset of yours: " + rest;
-        return "angelos preset [list] | show ID | apply ID | undo | save NAME | delete ID — presets of settings (Settings → Presets)";
+        return "mephisto preset [list] | show ID | apply ID | undo | save NAME | delete ID — presets of settings (Settings → Presets)";
     }
 
     FileView {

@@ -35,7 +35,6 @@ def settings():
     candidates = [os.path.join(cfg_dir, "settings.json")] if cfg_dir else []
     base = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
     candidates.append(os.path.join(base, "mephistoos/settings.json"))
-    candidates.append(os.path.join(base, "angelos/settings.json"))
     for path in candidates:
         try:
             with open(path) as f:

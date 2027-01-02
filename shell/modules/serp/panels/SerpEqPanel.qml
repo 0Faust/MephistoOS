@@ -5,7 +5,7 @@ import QtQuick.Layouts
 import qs.services
 import qs.modules.serp
 
-// serp-skin: angelOS's equalizer (services/Eq: EasyEffects through scripts/eq-bridge.py, the same
+// serp-skin: MephistoOS's equalizer (services/Eq: EasyEffects through scripts/eq-bridge.py, the same
 // one the classic bar's EQ face drives) in Serpantinum's look — Serpantinum's music popup has its
 // 10 vertical bands too. On / off, the presets, the ten bands (−12…+12 dB, drag or wheel, half a
 // dB a step) over the live spectrum, and the route: the sound through the EQ or straight.

@@ -2,7 +2,7 @@ import QtQuick
 import qs.config
 import qs.services
 
-// serp-skin: «angelOS is updated» (modules/settings/UpdatePrompt) in Serpantinum's look. `host`
+// serp-skin: «MephistoOS is updated» (modules/settings/UpdatePrompt) in Serpantinum's look. `host`
 // is the prompt's window: its pick (current: 0 later, 1 restart) and answer(restart).
 SerpDialog {
     id: root

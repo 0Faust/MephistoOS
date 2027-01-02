@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// How much moves on screen (Settings → Appearance → Motion, the setup wizard, `angelos motion`):
+// How much moves on screen (Settings → Appearance → Motion, the setup wizard, `mephisto motion`):
 // one setting instead of three (C4).
 //   full   everything as designed
 //   calm   accessibility: no flashes, no screen shaking, no sudden loud sounds ; the rest moves gently

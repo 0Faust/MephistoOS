@@ -1,5 +1,5 @@
-// angelOS open: the window drops in from above with a slight tilt and bounces on its spot.
-float angelos_bounce(float p) {
+// MephistoOS open: the window drops in from above with a slight tilt and bounces on its spot.
+float mephistoos_bounce(float p) {
     float n = 7.5625;
     float d = 2.75;
     if (p < 1.0 / d)
@@ -18,7 +18,7 @@ float angelos_bounce(float p) {
 
 vec4 open_color(vec3 coords_geo, vec3 size_geo) {
     float p = niri_clamped_progress;
-    float e = angelos_bounce(p);
+    float e = mephistoos_bounce(p);
     // rotate about the bottom middle, the tilt straightens as it lands
     vec2 coords = (coords_geo.xy - vec2(0.5, 1.0)) * size_geo.xy;
     coords.y += (1.0 - e) * min(size_geo.y * 0.6, 420.0);

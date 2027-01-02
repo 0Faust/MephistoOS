@@ -18,7 +18,7 @@ Singleton {
 
     property var waiting: []
     readonly property string conf: Quickshell.env("HOME") + "/.cache/mephistoos/cava-livebeat.conf"
-    readonly property string fifo: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/angelos-cava-livebeat.fifo"
+    readonly property string fifo: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/mephistoos-cava-livebeat.fifo"
 
     property int feeders: 0
     readonly property bool listening: proc.running     // its own cava (the self-test asks)

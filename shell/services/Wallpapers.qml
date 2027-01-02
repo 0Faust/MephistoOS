@@ -854,7 +854,7 @@ Singleton {
     }
 
     // the login screen (SDDM, extras/sddm) shows these wallpapers too: the landscape
-    // screen's on landscape screens, the portrait one's on portrait ones; `angelos sddm
+    // screen's on landscape screens, the portrait one's on portrait ones; `mephisto sddm
     // walls` puts them into the installed theme (its walls/ is ours, no password); a wallpaper
     // with a tall file gives it to portrait screens even when no screen here stands tall
     function loginWalls() {

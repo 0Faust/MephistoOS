@@ -3,11 +3,11 @@
 
   fastfetch_style.py apply --style STYLE --emblem-rows JSON --emblem-palette JSON --colors JSON
       writes ~/.config/fastfetch/config.jsonc in that style, its picture in
-      ~/.config/fastfetch/angelos-logo.txt. Only a config MephistoOS wrote (or the one the
+      ~/.config/fastfetch/mephistoos-logo.txt. Only a config MephistoOS wrote (or the one the
       dotfiles shipped) is replaced; the first time, the one that was there is kept as
-      config.before-angelos.jsonc. A config of the user's own is left alone.
+      config.before-mephistoos.jsonc. A config of the user's own is left alone.
   fastfetch_style.py restore
-      puts config.before-angelos.jsonc back (the style "own")
+      puts config.before-mephistoos.jsonc back (the style "own")
   fastfetch_style.py preview --style STYLE [same options]
       runs fastfetch in that style (in a temporary folder) and prints what the terminal
       would show as JSON: {"cols", "lines": [[[text, fg, bg, bold], …], …]}
@@ -42,16 +42,16 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 FF_DIR = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "fastfetch"
 CONFIG = FF_DIR / "config.jsonc"
-LOGO = FF_DIR / "angelos-logo.txt"
-BEFORE = FF_DIR / "config.before-angelos.jsonc"
-ANIM = FF_DIR / "angelos-anim.json"            # what moves (scripts/fastfetch_anim.py)
-FISH = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "fish" / "conf.d" / "angelos-fastfetch.fish"
+LOGO = FF_DIR / "mephistoos-logo.txt"
+BEFORE = FF_DIR / "config.before-mephistoos.jsonc"
+ANIM = FF_DIR / "mephistoos-anim.json"            # what moves (scripts/fastfetch_anim.py)
+FISH = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "fish" / "conf.d" / "mephistoos-fastfetch.fish"
 FISH_HOOK = r"""# MephistoOS: fastfetch's picture moves for a moment when it greets a new terminal
 # (Settings → System → fastfetch → Animation: scripts/fastfetch_anim.py). Written by
-# scripts/fastfetch_style.py; without angelos-anim.json fastfetch is plain.
+# scripts/fastfetch_style.py; without mephistoos-anim.json fastfetch is plain.
 status is-interactive; or return
 function fastfetch --wraps fastfetch --description 'fastfetch (MephistoOS: its picture moves for a moment)'
-    set -l spec (set -q XDG_CONFIG_HOME; and echo $XDG_CONFIG_HOME; or echo $HOME/.config)/fastfetch/angelos-anim.json
+    set -l spec (set -q XDG_CONFIG_HOME; and echo $XDG_CONFIG_HOME; or echo $HOME/.config)/fastfetch/mephistoos-anim.json
     if test (count $argv) -eq 0; and test -f $spec; and test -f {anim}; and isatty stdin; and isatty stdout
         command fastfetch --pipe false | python3 {anim} $spec
     else
@@ -711,7 +711,7 @@ def render_all(style, colors, emblem_rows, emblem_pal, logo_path, emblem="", sec
     else:
         pic = picture(style, emblem_rows, emblem_pal, colors, emblem)
         cfg = config(style, colors, (logo_path, pic[1], pic[2]) if pic else None)
-    head = "%s %s\n// Written by MephistoOS (Settings → System → fastfetch). Pick \"own\" there and this file\n// is yours again (the one you had first is config.before-angelos.jsonc).\n" % (MARK, style)
+    head = "%s %s\n// Written by MephistoOS (Settings → System → fastfetch). Pick \"own\" there and this file\n// is yours again (the one you had first is config.before-mephistoos.jsonc).\n" % (MARK, style)
     spec = None
     if pic and seconds > 0 and (pic[3]["layers"] or pic[3]["texts"]):
         pad = cfg["logo"].get("padding", {})

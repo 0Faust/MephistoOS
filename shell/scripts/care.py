@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """«Обслуживание» (Device Care) for MephistoOS: one button that looks the computer over and cleans
-what is safe to clean (services/Care, Settings → System → Maintenance, `angelos care`).
+what is safe to clean (services/Care, Settings → System → Maintenance, `mephisto care`).
 
   care.py scan            JSON {"items": [...], "checks": [...], "score": 0-100}
                           items: what can be cleaned, with the bytes it frees (nothing changes)
@@ -37,7 +37,7 @@ JOURNAL_KEEP = 500 * 1024 * 1024
 # caches that fill themselves again — their files older than OLD go (content-addressed: a missing
 # one is fetched or built next time). Not here on purpose: huggingface (models), spotify (music
 # kept offline), nvidia / mesa / steam / dxvk (game shaders: CS2 compiles 3 minutes), wine,
-# browsers (Helium, Firefox: they hold their own), angelos, quickshell.
+# browsers (Helium, Firefox: they hold their own), mephistoos, quickshell.
 DEV_CACHES = [CACHE / "pip", CACHE / "go-build", CACHE / "bun/install/cache", CACHE / "yay", CACHE / "paru/clone",
               HOME / ".npm/_cacache", CACHE / "pnpm", CACHE / "electron", CACHE / "node-gyp", CACHE / "typescript",
               HOME / ".cargo/registry/cache"]

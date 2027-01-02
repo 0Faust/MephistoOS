@@ -5,7 +5,7 @@ import QtQuick
 import Quickshell
 import qs.config
 
-// AI Command Hub (Mod+Ctrl+A, `angelos aihub`): unified full overlay for all AI
+// AI Command Hub (Mod+Ctrl+A, `mephisto aihub`): unified full overlay for all AI
 // companions (OpenCode, Codex, Claude, Celestia, Open LLM) plus live Niri AI windows.
 Singleton {
     id: root

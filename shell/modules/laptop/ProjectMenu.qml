@@ -7,7 +7,7 @@ import qs.config
 import qs.services
 import qs.widgets
 
-// The screens menu (Mod+P, a laptop's display key — cfg/angelos-laptop.kdl), as Win+P: only the
+// The screens menu (Mod+P, a laptop's display key — cfg/mephistoos-laptop.kdl), as Win+P: only the
 // laptop's panel, the same picture on both (wl-mirror, when installed), both side by side, only
 // the other screen. The key again moves to the next choice; Enter or a click takes it. Applied
 // with `niri msg output … on|off` for this session; Settings → Display keeps a layout for good.

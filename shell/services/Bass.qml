@@ -246,7 +246,7 @@ Singleton {
         wantedGate.restart()
 
     readonly property string conf: Quickshell.env("HOME") + "/.cache/mephistoos/cava-halo-bass.conf"
-    readonly property string fifo: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/angelos-cava-halo-bass.fifo"
+    readonly property string fifo: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/mephistoos-cava-halo-bass.fifo"
     // nine bands at the same edges as the eight of before (40…6000 Hz, the kick's tuned on them) and
     // one more to 11 kHz for the hats: 44.1 kHz, 22 kHz stops at 11
     readonly property string confText: ["[general]", "bars = 9", "framerate = " + (Motion.calm ? 15 : 30), "autosens = 1", "lower_cutoff_freq = 40", "higher_cutoff_freq = 11220", "[input]", "method = fifo", "source = " + fifo, "sample_rate = 44100", "sample_bits = 16", "[output]", "method = raw", "raw_target = /dev/stdout", "data_format = ascii", "ascii_max_range = 1000", "bar_delimiter = 59", "frame_delimiter = 10", "channels = mono", "[smoothing]", "noise_reduction = 15", ""].join("\n")

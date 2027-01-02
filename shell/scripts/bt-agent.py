@@ -17,7 +17,7 @@ from gi.repository import Gio, GLib
 
 warnings.simplefilter("ignore", DeprecationWarning)   # register_object: the closure API is not in every PyGObject
 
-AGENT_PATH = "/org/angelos/BluetoothAgent"
+AGENT_PATH = "/org/mephistoos/BluetoothAgent"
 XML = """<node><interface name="org.bluez.Agent1">
 <method name="Release"/>
 <method name="RequestPinCode"><arg type="o" direction="in"/><arg type="s" direction="out"/></method>

@@ -13,7 +13,7 @@ Singleton {
         if (!scan.running)
             scan.running = true;
     }
-    readonly property string taskmgrId: "angelos.taskmgr"
+    readonly property string taskmgrId: "mephistoos.taskmgr"
     function launchMonitor() {
         if (Config.system.monitor === "custom") {
             const program = Config.system.monitorProgram.trim();
@@ -26,7 +26,7 @@ Singleton {
             Shell.exec(m.terminal ? Shell.terminalArgv([m.value], taskmgrId) : [m.value]);
     }
 
-    // ---- the task manager always floats at a set size (niri rule in cfg/angelos-windows.kdl) ----
+    // ---- the task manager always floats at a set size (niri rule in cfg/mephistoos-windows.kdl) ----
     readonly property var sizes: ({
             "compact": ["fixed 900", "fixed 560"],
             "medium": ["fixed 1200", "fixed 760"],

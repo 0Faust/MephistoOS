@@ -2,7 +2,7 @@
 """The MephistoOS palette for KDE's apps (EasyEffects): the render hook "kde-colors" (templates.json).
 
 Kirigami apps take their colours from a KDE colour scheme, not from qt6ct; with none they are
-light Breeze whatever the theme. This turns qt6ct's colours (colors/angelos.conf, written by
+light Breeze whatever the theme. This turns qt6ct's colours (colors/mephistoos.conf, written by
 qt-theme.py just before, when Qt apps are themed) into ~/.local/share/color-schemes/MephistoOS.colors
 and points EasyEffects (~/.config/easyeffectsrc) at it. Nothing to do without EasyEffects or
 without qt6ct's colours. After frostpix's pc-kit.
@@ -15,7 +15,7 @@ import shutil
 from pathlib import Path
 
 HOME = Path.home()
-SRC = HOME / ".config/qt6ct/colors/angelos.conf"
+SRC = HOME / ".config/qt6ct/colors/mephistoos.conf"
 DST = HOME / ".local/share/color-schemes/MephistoOS.colors"
 # QPalette roles in qt6ct's order
 ROLES = ["WindowText", "Button", "Light", "Midlight", "Dark", "Mid", "Text", "BrightText",

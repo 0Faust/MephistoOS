@@ -36,7 +36,7 @@ if has_cachyos && has_multilib; then
 fi
 ((EUID == 0)) || exec sudo --preserve-env=MEPHISTO_LANG -- bash "$0" "$@"
 
-cp -- "$CONF" "$CONF.angelos-$(date +%Y%m%d-%H%M%S).bak"
+cp -- "$CONF" "$CONF.mephistoos-$(date +%Y%m%d-%H%M%S).bak"
 
 if ! has_multilib; then
   say "enabling [multilib] (Steam and 32-bit libraries)" "включаю [multilib] (Steam и 32-битные библиотеки)"

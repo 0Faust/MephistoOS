@@ -11,7 +11,7 @@
   nautilus-setup.py mediafix [FILE…]     -> run mediafix in the MephistoOS terminal
 
 Why a restart: Nautilus loads its python extensions and the GTK 4 user CSS
-(~/.config/gtk-4.0/gtk.css → angelos.css) once, when it starts, and it keeps
+(~/.config/gtk-4.0/gtk.css → mephistoos.css) once, when it starts, and it keeps
 running in the background (D-Bus activation: the file chooser portal, «show in
 folder»). The gsettings keys reach it at once, but the folder view, zoom and the
 like only show in new windows. So `apply` says {"restart": true} when Nautilus is

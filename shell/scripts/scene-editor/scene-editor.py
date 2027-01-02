@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""MephistoOS scene editor: which parts of a wallpaper come alive (`angelos scene edit [picture]`).
+"""MephistoOS scene editor: which parts of a wallpaper come alive (`mephisto scene edit [picture]`).
 
   scene-editor.py [PICTURE] [--port 0] [--no-open] [--stay]
 
 A small local server on 127.0.0.1 behind the editor. The editor itself is a window of the shell
-(SceneEditorWindow.qml, `angelos scene edit`, services/SceneEditor): it starts this server
+(SceneEditorWindow.qml, `mephisto scene edit`, services/SceneEditor): it starts this server
 with --no-open and talks to it. The same thing as a page in a browser window is still here
-(`angelos scene web`: Helium/Chromium `--app`, else the default browser). The editor paints the live
+(`mephisto scene web`: Helium/Chromium `--app`, else the default browser). The editor paints the live
 wallpaper's layers over the picture (sky, cloud, water …: what moves there), switches effects
 off, puts the rare events' places and extra lights, and hands requests to Claude ("Отдать
 Claude": a note and the regions). Everything goes through scene_core: <picture>.scene.json,

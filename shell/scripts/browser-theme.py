@@ -54,7 +54,7 @@ HOME = Path.home()
 DATA = Path(os.environ.get("MEPHISTO_DATA_DIR") or (HOME / ".local/share/mephistoos"))
 STATE = DATA / "browsers"
 THEME = DATA / "helium/theme"                    # Chromium's theme extension (path kept: loaded copies point here)
-FF_CSS = STATE / "firefox/angelos-theme.css"     # Firefox's userChrome part, linked into the profile
+FF_CSS = STATE / "firefox/mephistoos-theme.css"     # Firefox's userChrome part, linked into the profile
 MARK_BEGIN, MARK_END = "MephistoOS begin", "MephistoOS end"
 
 def test_profile(name):
@@ -407,7 +407,7 @@ def read_json(path, default):
 
 def write_json(path, data, compact=False):
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(path.name + ".angelos-tmp")
+    tmp = path.with_name(path.name + ".mephistoos-tmp")
     tmp.write_text(json.dumps(data, separators=(",", ":")) if compact else json.dumps(data, indent=1, ensure_ascii=False) + "\n")
     tmp.replace(path)
 
@@ -424,7 +424,7 @@ CHROMIUM_GTK = [
     ("browser.theme.is_grayscale2", DELETE),
     ("browser.theme.color_scheme2", 0),           # dark or light from the system
 ]
-MISSING = "__angelos_missing__"
+MISSING = "__mephistoos_missing__"
 
 
 def dig(d, path, create=False):
@@ -488,7 +488,7 @@ def flags_set(b, on):
         backup(b["id"], [path])
     if new:
         path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = path.with_name(path.name + ".angelos-tmp")
+        tmp = path.with_name(path.name + ".mephistoos-tmp")
         tmp.write_text(new)
         tmp.replace(path)
     else:
@@ -549,7 +549,7 @@ def chromium_edit(b, bid, on):
 
 
 # Firefox: a marked block in user.js (the pref that lets userChrome.css load) and one at the
-# top of chrome/userChrome.css that imports our file, linked in as chrome/angelos-theme.css
+# top of chrome/userChrome.css that imports our file, linked in as chrome/mephistoos-theme.css
 FF_PREF = 'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);'
 
 
@@ -570,7 +570,7 @@ def strip_block(text, comment):
 
 def css_with_import(text):
     """@import must come before every other rule (only @charset/@layer may precede it)."""
-    block = "/* %s */\n@import url(\"angelos-theme.css\");\n/* %s */\n" % (MARK_BEGIN, MARK_END)
+    block = "/* %s */\n@import url(\"mephistoos-theme.css\");\n/* %s */\n" % (MARK_BEGIN, MARK_END)
     lines = strip_block(text, "/* %s */").splitlines(keepends=True)
     at = 1 if lines and lines[0].lstrip().lower().startswith("@charset") else 0
     return "".join(lines[:at]) + block + "".join(lines[at:])
@@ -587,7 +587,7 @@ def firefox_status(b):
                 theme_id = line.split(",", 1)[1].strip().rstrip(");").strip().strip('"')
     except OSError:
         pass
-    link = prof / "chrome/angelos-theme.css"
+    link = prof / "chrome/mephistoos-theme.css"
     on = link.is_symlink() and MARK_BEGIN in (read_text(prof / "chrome/userChrome.css")) and FF_PREF in read_text(prof / "user.js")
     return {"profile": True, "live": theme_id == "default-theme@mozilla.org", "themeId": theme_id,
             "static": on, "theme": str(FF_CSS), "profileDir": str(prof)}
@@ -605,7 +605,7 @@ def firefox_edit(b, bid, on):
     if not prof:
         raise RuntimeError("no Firefox profile yet: start Firefox once")
     chrome = prof / "chrome"
-    ujs, uc, link = prof / "user.js", chrome / "userChrome.css", chrome / "angelos-theme.css"
+    ujs, uc, link = prof / "user.js", chrome / "userChrome.css", chrome / "mephistoos-theme.css"
     undo = load_undo(bid, prof)
     if not on and not undo and not link.is_symlink():
         return {"nothing": True}
@@ -646,7 +646,7 @@ def firefox_edit(b, bid, on):
 # ── commands ─────────────────────────────────────────────────────────────────
 
 def waiter_unit(bid):
-    return "angelos-browser-" + bid
+    return "mephistoos-browser-" + bid
 
 
 def status():

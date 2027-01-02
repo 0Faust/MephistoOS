@@ -155,7 +155,7 @@ Item {
         anchors.centerIn: parent
         spacing: Theme.u * 10
 
-        AngelLogo {
+        MephistoLogo {
             visible: Config.lock.logo
             anchors.horizontalCenter: parent.horizontalCenter
             pixel: Theme.u * 2

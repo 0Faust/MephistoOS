@@ -181,7 +181,7 @@ Singleton {
         saveTimer.stop();
         _write();
     }
-    // the shell going away (shell.qml's teardown: `angelos restart`/stop go through `qs kill`, so
+    // the shell going away (shell.qml's teardown: `mephisto restart`/stop go through `qs kill`, so
     // do the unit's ExecStop and Quickshell.reload): a change still in the debounce — or a value
     // changed in place, which never notifies — is written now; the next start read the file from
     // before it. A singleton's own Component.onDestruction never runs. Unchanged text isn't rewritten

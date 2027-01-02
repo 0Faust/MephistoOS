@@ -175,7 +175,7 @@ Singleton {
             if (!root.watching || !info)
                 return;
             const name = String(info.appName || "").trim();
-            if (name && !/screenshot|скриншот|angelos/i.test(name))
+            if (name && !/screenshot|скриншот|mephistoos/i.test(name))
                 root.notified = root.notified.concat([name]).slice(-12);
         }
     }

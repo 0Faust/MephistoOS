@@ -30,7 +30,7 @@ Singleton {
     property var outputs: []
     property var casts: []
 
-    readonly property string hiddenPrefix: "angelos-minimized-"
+    readonly property string hiddenPrefix: "mephistoos-minimized-"
     readonly property string plateTitle: "MephistoOS · Privacy для OBS"
     property int plateWindowId: -1
     property int plateWindowWs: -1

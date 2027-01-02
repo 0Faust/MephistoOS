@@ -68,7 +68,7 @@ Variants {
 
             // The reference's winged MephistoOS wordmark is a real pixel widget
             // over the wallpaper. No letters are embedded in the cathedral PNG.
-            AngelLogo {
+            MephistoLogo {
                 visible: Theme.relic
                 x: Theme.u * 12
                 y: Theme.u * 9

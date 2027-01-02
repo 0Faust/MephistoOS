@@ -163,7 +163,7 @@ def main(argv: list[str]) -> int:
             except ValueError:
                 pass
 
-    intel_mod = load_mod("angelos_gpu_intel", "gpu-intel-read.py")
+    intel_mod = load_mod("mephistoos_gpu_intel", "gpu-intel-read.py")
     has_nvsmi = shutil.which("nvidia-smi") is not None
     nv_pm = find_nvidia_pm() if has_nvsmi else ""
     gpu_state: dict = {}

@@ -1,2 +1,2 @@
-# angelOS lock screen: plain password check, no session/account stacks
+# MephistoOS lock screen: plain password check, no session/account stacks
 auth required pam_unix.so

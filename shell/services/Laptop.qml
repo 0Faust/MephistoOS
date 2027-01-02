@@ -166,7 +166,7 @@ Singleton {
         }
     }
 
-    // ---- the keys and switches in niri (cfg/angelos-laptop.kdl, scripts/laptop-config.py) ----
+    // ---- the keys and switches in niri (cfg/mephistoos-laptop.kdl, scripts/laptop-config.py) ----
     // written once the probe knows the machine: the keys wherever asked (Mod+P is a desktop's
     // with two screens too), the lid and tablet switches only on a laptop
     property var keysSkipped: []
@@ -204,7 +204,7 @@ Singleton {
         }
     }
 
-    // ---- the lid (niri's switch-events → `angelos laptop lid close|open`) ----
+    // ---- the lid (niri's switch-events → `mephisto laptop lid close|open`) ----
     // logind suspends on its own (HandleLidSwitch=suspend, not when docked): left to it while
     // that is what is asked; anything else and MephistoOS holds the lid's inhibitor and acts itself
     property bool lidClosed: false
@@ -351,7 +351,7 @@ Singleton {
         flag("laptop", on ? I18n.t("режим планшета", "tablet mode") : I18n.t("режим ноутбука", "laptop mode"));
     }
 
-    // ---- `angelos laptop …` (modules/Ipc) ----
+    // ---- `mephisto laptop …` (modules/Ipc) ----
     function ipc(line) {
         const a = String(line || "").trim().split(/\s+/);
         switch (a[0]) {

@@ -6,25 +6,25 @@ usage: gtk-live.py PALETTE.json      (run by render-templates.py, entry "gtk-liv
 GTK reads the user's gtk.css once per app, but reloads its *theme* whenever the theme
 name changes. So, with Config.decor.gtkButtons on (palette key decorGtk), the palette
 and the window buttons live in a theme of their own: adw-gtk3(-dark) underneath, the
-MephistoOS colours (~/.config/gtk-3.0/angelos.css, rendered just before) and the
+MephistoOS colours (~/.config/gtk-3.0/mephistoos.css, rendered just before) and the
 decorations (templates/gtk3-decor.css: the buttons as angel-niri draws its title bars — the
 glyphs × _ □ over a shadow, a plate under the pointer, red under ×, or keys
 (templates/gtk-decor-keys.css after it, palette key decorKeys); the header in the menu
 colour) on top. Two copies, MephistoOS-a and MephistoOS-b, take
 turns: the new look goes into the one not in use and gtk-theme switches to it, so open
 GTK 3 apps — and Helium/Chromium set to the "GTK" theme, its title bar buttons
-included — change at once. The user's own gtk-3.0/angelos.css becomes a stub then (it
+included — change at once. The user's own gtk-3.0/mephistoos.css becomes a stub then (it
 would outrank the theme with stale colours). GTK 4 / libadwaita ignores themes: it gets
-~/.config/gtk-4.0/angelos-decor.css (templates/gtk4-decor.css), read when an app starts.
+~/.config/gtk-4.0/mephistoos-decor.css (templates/gtk4-decor.css), read when an app starts.
 Off: gtk-theme goes back to adw-gtk3(-dark), the stub and the GTK 4 file are emptied.
 Also sets the title bar buttons (org.gnome.desktop.wm.preferences button-layout and
 gtk-decoration-layout in gtk-3.0/gtk-4.0 settings.ini) to decorButtons, e.g. "maximize,close".
 The Golden Gate skin (palette key skin "goldengate"): the decorations are macOS's traffic lights
 (templates/gtk3-decor-mac.css, gtk4-decor-mac.css) on the leading side, close,minimize,maximize:
-– all three lit, their glyphs angelos-assets/mac-{close,minimize,maximize}.svg; off again, the leading
+– all three lit, their glyphs mephistoos-assets/mac-{close,minimize,maximize}.svg; off again, the leading
 side goes back.
 Always (on or off): the pixel frames the palette CSS draws its buttons, fields and menus with
-(templates/gtk3.css, gtk4.css → angelos-assets/frame-raised.svg, frame-sunken.svg next to each CSS):
+(templates/gtk3.css, gtk4.css → mephistoos-assets/frame-raised.svg, frame-sunken.svg next to each CSS):
 the outline in the palette's edge colour with stepped corners, and the bevel.
 """
 import hashlib
@@ -44,7 +44,7 @@ GTK4 = HOME / ".config/gtk-4.0"
 # MephistoOS's pictures (frames, window buttons, the Mac lights' glyphs) in a folder of its own next to
 # each CSS: assets/ is a common name: adw-gtk3's old setup links ~/.config/gtk-*.0/assets to the
 # system theme's, not ours to write in (01.11: a PermissionError there ended the whole render)
-ASSETS = "angelos-assets"
+ASSETS = "mephistoos-assets"
 STUB = "/* MephistoOS: the colours live in the MephistoOS-a/b GTK theme now (gtk-live.py) */\n"
 
 # angel-niri's CELL_GLYPHS (src/stacking_title.rs): one look for both
@@ -163,7 +163,7 @@ def write(path, text):
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists() and path.read_text() == text:
         return False
-    tmp = path.with_name(path.name + ".angelos-tmp")
+    tmp = path.with_name(path.name + ".mephistoos-tmp")
     tmp.write_text(text)
     tmp.replace(path)
     return True
@@ -269,7 +269,7 @@ def version_gtk4():
     only when a widget first needs them. With the same file names rewritten in place, a Nautilus
     started before a theme change drew the old colours with the new frames — here and there, as
     new kinds of widgets came up. So the GTK 4 pictures live in a folder named after their
-    content (angelos-assets/v-<hash>/) and the CSS points there: an app keeps its whole old look until it
+    content (mephistoos-assets/v-<hash>/) and the CSS points there: an app keeps its whole old look until it
     starts again (services/NautilusSetup restarts Nautilus once none of its windows is open)."""
     src = GTK4 / ASSETS
     files = sorted(f for f in src.glob("*.svg") if f.is_file())
@@ -285,9 +285,9 @@ def version_gtk4():
             shutil.copy2(f, tmp / f.name)
         os.replace(tmp, dest)
     os.utime(dest)
-    # (also the plain assets/ of a CSS rendered before angelos-assets/: it moves over)
-    rx = re.compile(r"""url\(\s*(["']?)(?:angelos-)?assets/(?:v-[0-9a-f]+/)?([\w.-]+\.svg)\1\s*\)""")
-    for css in (GTK4 / "angelos.css", GTK4 / "angelos-decor.css"):
+    # (also the plain assets/ of a CSS rendered before mephistoos-assets/: it moves over)
+    rx = re.compile(r"""url\(\s*(["']?)(?:mephistoos-)?assets/(?:v-[0-9a-f]+/)?([\w.-]+\.svg)\1\s*\)""")
+    for css in (GTK4 / "mephistoos.css", GTK4 / "mephistoos-decor.css"):
         if css.exists():
             text = css.read_text()
             fixed = rx.sub(lambda m: 'url("%s/v-%s/%s")' % (ASSETS, h, m.group(2)), text)
@@ -343,29 +343,29 @@ def live(pal):
         # back to the plain theme; the user's palette CSS comes back with the next render
         if current.startswith("MephistoOS-"):
             gsettings("org.gnome.desktop.interface", "gtk-theme", base)
-        step("decor gtk-4.0", write, GTK4 / "angelos-decor.css", "/* MephistoOS window buttons: off */\n")
+        step("decor gtk-4.0", write, GTK4 / "mephistoos-decor.css", "/* MephistoOS window buttons: off */\n")
         step("versions gtk-4.0", version_gtk4)
-        if (GTK3 / "angelos.css").exists() and (GTK3 / "angelos.css").read_text() == STUB:
+        if (GTK3 / "mephistoos.css").exists() and (GTK3 / "mephistoos.css").read_text() == STUB:
             print("gtk3 palette stub stays until the next render")
         step("button layout", button_layout, pal, mac)
         print(json.dumps({"live": False, "theme": base if current.startswith("MephistoOS-") else current}))
         return
 
     # GTK 4 / libadwaita: the decorations next to its user CSS
-    step("decor gtk-4.0", write, GTK4 / "angelos-decor.css", render(decor4_tpl.read_text(), pal) + keys_css)
+    step("decor gtk-4.0", write, GTK4 / "mephistoos-decor.css", render(decor4_tpl.read_text(), pal) + keys_css)
     step("buttons gtk-4.0", assets, GTK4, pal)
     step("versions gtk-4.0", version_gtk4)
 
     # GTK 3 (and Chromium's GTK mode): the live theme
-    palette_css = (GTK3 / "angelos.css").read_text() if (GTK3 / "angelos.css").exists() else ""
+    palette_css = (GTK3 / "mephistoos.css").read_text() if (GTK3 / "mephistoos.css").exists() else ""
     if palette_css == STUB:
         palette_css = ""
     decor3 = render(decor3_tpl.read_text(), pal) + keys_css
     css3 = '@import url("file://%s/gtk-3.0/gtk.css");\n\n%s\n%s' % (base_dir, palette_css, decor3)
     # inlined below the theme's own @import: an @import further down would be dropped
-    palette4 = (GTK4 / "angelos.css").read_text() if (GTK4 / "angelos.css").exists() else ""
+    palette4 = (GTK4 / "mephistoos.css").read_text() if (GTK4 / "mephistoos.css").exists() else ""
     palette4 = "\n".join(l for l in palette4.splitlines() if not l.lstrip().startswith("@import"))
-    palette4 = re.sub(r"(?:angelos-)?assets/v-[0-9a-f]+/", ASSETS + "/", palette4)   # the theme's own are plain
+    palette4 = re.sub(r"(?:mephistoos-)?assets/v-[0-9a-f]+/", ASSETS + "/", palette4)   # the theme's own are plain
     css4 = '@import url("file://%s/gtk-4.0/gtk.css");\n\n%s\n%s' % (base_dir, palette4, render(decor4_tpl.read_text(), pal) + keys_css)
     in_use = THEMES / current if current in ("MephistoOS-a", "MephistoOS-b") else None
     if palette_css and in_use and (in_use / "gtk-3.0/gtk.css").exists() and (in_use / "gtk-3.0/gtk.css").read_text() == css3:
@@ -390,7 +390,7 @@ def live(pal):
         print(json.dumps({"live": True, "theme": name, "changed": True}))
     # the palette now comes with the theme: the user CSS would outrank it with stale colours
     if palette_css and "theme " + ("MephistoOS-b" if current == "MephistoOS-a" else "MephistoOS-a") not in FAILED:
-        step("palette stub gtk-3.0", write, GTK3 / "angelos.css", STUB)
+        step("palette stub gtk-3.0", write, GTK3 / "mephistoos.css", STUB)
     step("button layout", button_layout, pal, mac)
 
 

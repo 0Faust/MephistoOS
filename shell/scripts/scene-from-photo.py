@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A layered scene (widgets/SceneWall, scene.json angelos.layered-scene.v1) made from any picture by
+"""A layered scene (widgets/SceneWall, scene.json mephistoos.layered-scene.v1) made from any picture by
 neural networks (services/SceneMaker, Settings → Wallpaper → «Depth from the picture»), for
 wallpapers that come without a hand-made pack:
 
@@ -213,7 +213,7 @@ def make(src, out, W, H, mode):
             layer(f"slice{i}", rgba(m), i * 10, [i * 10, i * 5], f"Слой {i + 1}")
 
     scene = {
-        "schema": "angelos.layered-scene.v1",
+        "schema": "mephistoos.layered-scene.v1",
         "title": os.path.splitext(os.path.basename(src))[0],
         "logical_canvas": {"width": cw, "height": ch},
         "neutral_pose": {"reference": "reference/neutral.png"},

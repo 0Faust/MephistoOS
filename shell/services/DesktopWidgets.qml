@@ -85,7 +85,7 @@ Singleton {
     // mephistoos-desktop, which slides with the workspaces. The input copy only
     // shows over the face while a button in it is hovered or pressed, or in a
     // drag / edit mode; then it steps aside for a switch:
-    //   a switch the shell starts (workspace keys via `angelos ws`, the bar):
+    //   a switch the shell starts (workspace keys via `mephisto ws`, the bar):
     //   prepareSwitch() hides it and waits for that frame before niri moves;
     //   a switch niri starts by itself: onWorkspaceActivated, a few frames late —
     //   only ever with the pointer on a widget's button.

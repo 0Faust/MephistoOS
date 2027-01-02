@@ -96,7 +96,7 @@ APPS_ROOT = Path(__file__).resolve().parent / "apps-root.py"
 APPS_SUDO = Path(__file__).resolve().parent / "apps-sudo"
 STATE = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "mephistoos/apps.json"
 # the base package lists of the dotfiles repository an update brings in (install.sh's full profile)
-BASE_LISTS = ("pacman.txt", "angelos.txt", "tools.txt", "fish.txt")
+BASE_LISTS = ("pacman.txt", "mephistoos.txt", "tools.txt", "fish.txt")
 RU = (os.environ.get("MEPHISTO_LANG") or os.environ.get("LANG", "ru")).startswith("ru")
 
 
@@ -597,7 +597,7 @@ def github_install(a):
         return archive_install(a)
     base = f"https://github.com/{g['repo']}/releases/latest/download/"
     say(t(f"с GitHub ({g['repo']}): ", f"from GitHub ({g['repo']}): ") + g["asset"])
-    with tempfile.TemporaryDirectory(prefix="angelos-app-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="mephistoos-app-") as tmp:
         dest = Path(tmp) / g["asset"]
         try:
             with urllib.request.urlopen(base + g["sums"], timeout=30) as r:
@@ -656,7 +656,7 @@ def archive_install(a):
         say(t(f"в релизе {g['repo']} нет архива для {target}", f"{g['repo']}'s release has no archive for {target}"))
         return False
     say(t(f"с GitHub ({g['repo']}): ", f"from GitHub ({g['repo']}): ") + name)
-    with tempfile.TemporaryDirectory(prefix="angelos-app-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="mephistoos-app-") as tmp:
         dest = Path(tmp) / name
         try:
             with urllib.request.urlopen(assets[name + ".sha256"], timeout=30) as r:
@@ -682,7 +682,7 @@ def archive_install(a):
         top, data = found[0].parent, Path.home() / ".local/share"
         binary = archive_bin(a)
         binary.parent.mkdir(parents=True, exist_ok=True)
-        new = binary.with_name(f".{binary.name}.angelos-new")
+        new = binary.with_name(f".{binary.name}.mephistoos-new")
         shutil.copyfile(found[0], new)
         new.chmod(0o755)
         new.replace(binary)  # never a half-written binary, even under a running copy
@@ -817,7 +817,7 @@ def start_root():
         return None, None
     if not shutil.which("pkexec"):
         return None, t("нет pkexec (polkit)", "no pkexec (polkit)")
-    d = tempfile.mkdtemp(prefix="angelos-root-")
+    d = tempfile.mkdtemp(prefix="mephistoos-root-")
     sock = os.path.join(d, "sock")
     # pkexec refuses to run when $SHELL is not in /etc/shells (a wrapper in ~/.local/bin)
     p = subprocess.Popen(["pkexec", sys.executable, str(APPS_ROOT), str(os.getuid()), sock],

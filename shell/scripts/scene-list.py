@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The layered scenes in wallpaper folders (widgets/SceneWall): every <scene>/scene.json of
-schema angelos.layered-scene.* / angelos.editable-scene.* one to three folders down, printed as "<scene dir>\t<its neutral
+schema mephistoos.layered-scene.* / mephistoos.editable-scene.* one to three folders down, printed as "<scene dir>\t<its neutral
 reference picture>\t<its night's neutral picture, or nothing>". The picture stands for the scene wherever a
 still is shown (thumbnails, the lock and login screens); the desktop draws the scene itself, and at
 night (scripts/scene-night.py) its night's still before the scene takes over.
@@ -19,6 +19,6 @@ for p in sorted(found.values()):
     except (OSError, ValueError, KeyError, TypeError):
         continue
     schema = str(s.get("schema", ""))
-    if schema.startswith(("angelos.layered-scene.", "angelos.editable-scene.")) and ref.is_file():
+    if schema.startswith(("mephistoos.layered-scene.", "mephistoos.editable-scene.")) and ref.is_file():
         night = p.parent / s["night"]["neutral"] if isinstance(s.get("night"), dict) and s["night"].get("neutral") else None
         print(f"{p.parent}\t{ref}\t{night if night and night.is_file() else ''}")

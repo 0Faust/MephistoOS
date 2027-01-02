@@ -13,7 +13,7 @@ import qs.config
 //   keys (niri, Settings → Keyboard and mouse): Mod+Alt+= closer (opens it),
 //   Mod+Alt+- farther (closes at 1×), Mod+Alt+0 / Esc / right click close.
 //   inside: wheel = zoom, Shift+wheel = size, left click / R = new picture.
-// `angelos lens in|out|close|toggle|refresh [screen]`
+// `mephisto lens in|out|close|toggle|refresh [screen]`
 Singleton {
     id: root
 

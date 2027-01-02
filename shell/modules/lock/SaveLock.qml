@@ -418,7 +418,7 @@ Item {
         z: -1
     }
 
-    // `angelos lockPreviewTry <text>`: types it in, key by key, then presses Enter
+    // `mephisto lockPreviewTry <text>`: types it in, key by key, then presses Enter
     Timer {
         id: demoKeys
         interval: 85

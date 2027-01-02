@@ -9,14 +9,14 @@ import qs.config
 
 // Mono audio (Settings → Sound, issue #177): one switch for every output, like the accessibility
 // switch in Windows, macOS and GNOME. A one-channel twin (pipewire-pulse module-remap-sink
-// "angelos_mono") over the chosen device is made the default: stereo is mixed down into it and
+// "mephistoos_mono") over the chosen device is made the default: stereo is mixed down into it and
 // played on both of the device's channels. services/Audio hides the twin and shows the device
 // behind it, so the volume, the device lists and the OSD stay on the real device. Picking another
 // device moves the twin there; switching off puts the device back as the default.
 Singleton {
     id: root
 
-    readonly property string twinName: "angelos_mono"
+    readonly property string twinName: "mephistoos_mono"
     readonly property bool on: Config.audio.mono
     readonly property PwNode twin: Pipewire.nodes.values.find(n => n.name === twinName) || null
     // the device under the twin: its loopback's target (pipewire-pulse keeps no props of ours)

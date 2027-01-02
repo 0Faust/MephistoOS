@@ -58,7 +58,7 @@ SPage {
                     }
                 }
                 PillButton {
-                    rowKey: "angelos"
+                    rowKey: "mephistoos"
                     primary: true
                     icon: "settings"
                     label: "Настройки MephistoOS"

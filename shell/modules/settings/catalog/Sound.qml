@@ -221,11 +221,11 @@ CatPage {
                     "value": "off"
                 }
             ]
-            currentValue: Config.voxtype.indicator === "angelos" ? "mephisto" : Config.voxtype.indicator
+            currentValue: Config.voxtype.indicator
             onActivated: v => Config.voxtype.indicator = v
         }
         CatCustom {
-            present: Config.voxtype.indicator === "mephisto" || Config.voxtype.indicator === "angelos"
+            present: Config.voxtype.indicator === "mephisto"
             label: I18n.t("Где показывать", "Position")
             CatBox {
                 PxPositionPicker {

@@ -290,7 +290,7 @@ Singleton {
         "Монитор для сферы": "Orb display",
         "пусто = на всех": "Empty = all displays",
         "Скорость дыхания": "Breathing speed",
-        "Подключать MCP «angelos»": "Connect MephistoOS MCP",
+        "Подключать MCP «mephistoos»": "Connect MephistoOS MCP",
         "сессии из лаунчера видят окна, музыку, могут менять тему/обои": "Launcher sessions can see windows and music, and change the theme or wallpaper",
         "Хуки Claude Code (необязательно)": "Claude Code hooks (optional)",
         "Подключить": "Connect",

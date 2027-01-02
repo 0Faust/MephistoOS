@@ -430,7 +430,7 @@ def cdp_reader():
         module = None
         if path.is_file():
             try:
-                spec = importlib.util.spec_from_file_location("angelos_discord_voice_cdp", path)
+                spec = importlib.util.spec_from_file_location("mephistoos_discord_voice_cdp", path)
                 module = importlib.util.module_from_spec(spec)
                 spec.loader.exec_module(module)
             except Exception as exc:          # a broken bridge must not take the RPC path down with it

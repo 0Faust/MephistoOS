@@ -12,7 +12,7 @@ import qs.widgets
 // is, each one with its state, the output's last lines; «Ещё раз» for what didn't make it. The
 // admin password is asked once (pkexec → the shell's polkit dialog). The desktop is not held:
 // closed while it runs, the install goes on and says how it ended.
-// Opens from the «Как у автора» notification's «Поставить», Settings → Updates, `angelos apps`.
+// Opens from the «Как у автора» notification's «Поставить», Settings → Updates, `mephisto apps`.
 PanelWindow {
     id: win
 

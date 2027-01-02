@@ -31,7 +31,7 @@ Column {
         Rectangle {
             id: card
             required property var modelData
-            readonly property bool chosen: ((Config.appearance.iconStyle === "angelos" ? "mephisto" : Config.appearance.iconStyle) || "mephisto") === modelData.value
+            readonly property bool chosen: (Config.appearance.iconStyle || "mephisto") === modelData.value
             width: root.width
             height: cardCol.implicitHeight + Theme.u * 6
             color: chosen ? Theme.mix(Theme.face, Theme.accent, 0.2) : (hover.hovered ? Theme.mix(Theme.face, Theme.accent, 0.08) : Theme.face)

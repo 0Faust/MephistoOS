@@ -201,7 +201,7 @@ Singleton {
     }
 
     // ---- the browsers: their extension's word on the sizes ----
-    readonly property string bridgeFile: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/angelos-browser-downloads.json"
+    readonly property string bridgeFile: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/mephistoos-browser-downloads.json"
     property var fromBrowser: []        // [{file, received, total, paused}], fresh ones only
     FileView {
         id: bridge

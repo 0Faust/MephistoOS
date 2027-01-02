@@ -6,7 +6,7 @@ import qs.config
 
 // One clock for what moves on the desk: the live wallpaper's scene (widgets/LiveWall) and the
 // music spectrum (modules/desktop/MusicSpectrum) share their screen's wallpaper window, so two
-// clocks out of phase drew a frame for each — 24 + 30 a second on a 200 Hz screen (angelos perf:
+// clocks out of phase drew a frame for each — 24 + 30 a second on a 200 Hz screen (mephisto perf:
 // 46 frames a second instead of 24). On one clock the window draws once a tick: the scene at
 // Config.wallpaper.liveFps, and while a spectrum is live at least the spectrum's 20. On a
 // laptop's battery never more than 24 (#60): the window holds every desktop widget too, so the

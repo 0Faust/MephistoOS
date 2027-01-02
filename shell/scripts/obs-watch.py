@@ -134,17 +134,17 @@ def session(port, password, state):
     ws.send({"op": 1, "d": ident})
     state["up"] = True
     say("up")
-    ws.send({"op": 6, "d": {"requestType": "GetStreamStatus", "requestId": "angelos-stream"}})
-    ws.send({"op": 6, "d": {"requestType": "GetRecordStatus", "requestId": "angelos-record"}})
+    ws.send({"op": 6, "d": {"requestType": "GetStreamStatus", "requestId": "mephistoos-stream"}})
+    ws.send({"op": 6, "d": {"requestType": "GetRecordStatus", "requestId": "mephistoos-record"}})
     while True:
         if not ws.pending(60):
             continue
         msg = ws.recv()
         op, d = msg.get("op"), msg.get("d") or {}
         live = rec = None
-        if op == 7 and d.get("requestId") == "angelos-stream":
+        if op == 7 and d.get("requestId") == "mephistoos-stream":
             live = bool((d.get("responseData") or {}).get("outputActive"))
-        elif op == 7 and d.get("requestId") == "angelos-record":
+        elif op == 7 and d.get("requestId") == "mephistoos-record":
             rec = bool((d.get("responseData") or {}).get("outputActive"))
         elif op == 5 and d.get("eventType") == "StreamStateChanged":
             live = bool((d.get("eventData") or {}).get("outputActive"))

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Apps started at login (Settings → Apps → Autostart, `angelos autostart`).
+"""Apps started at login (Settings → Apps → Autostart, `mephisto autostart`).
 
 The freedesktop way: ~/.config/autostart/*.desktop (the user's) over /etc/xdg/autostart (the
 system's); systemd's xdg-autostart generator starts them with the session (niri.service wants
@@ -182,7 +182,7 @@ def add_command(name, argv):
     except (ValueError, IndexError):
         sys.exit(f"the command can't be read: {cmd}")
     slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-") or re.sub(r"[^A-Za-z0-9]+", "-", os.path.basename(first)).strip("-") or "command"
-    fid = f"angelos-{slug}.desktop"
+    fid = f"mephistoos-{slug}.desktop"
     write(fid, ["[Desktop Entry]", "Type=Application", f"Name={name}", f"Exec={cmd}", f"{MARK}=true"])
     return fid
 

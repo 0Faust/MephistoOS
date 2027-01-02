@@ -1,9 +1,11 @@
 """The story AngelOS came with is gone: its names and files must not come back, and the saves of
 people who played it are kept aside."""
 import importlib.util
+import io
 import json
 import os
 import re
+import shutil
 import stat
 import subprocess
 import sys
@@ -57,6 +59,105 @@ class Gone(unittest.TestCase):
 
     def test_gone_paths_absent(self):
         self.assertEqual([p for p in sorted(GONE_PATHS) if (SHELL / p).exists()], [])
+
+
+# where the old name may stand: the licence, the credits, the record of what was, and the list
+# the installed files are renamed by
+ALLOWED_OLD_NAME = {
+    "LICENSE", "CREDITS.md", "THIRD-PARTY.md", "CHANGELOG.md", "PROGRESS.md", "PARITY.md", "audit/", "docs/superpowers/",
+    "shell/data/old-names.json", "shell/tests/test_no_legacy.py", "shell/tests/test_rename_installed.py",
+    ".agents/skills/mephistoos/SKILL.md",
+}
+
+
+class OldName(unittest.TestCase):
+    def test_old_name_only_where_allowed(self):
+        listed = subprocess.run(["git", "ls-files", "-co", "--exclude-standard"], cwd=SHELL.parent, capture_output=True, text=True)
+        if listed.returncode:
+            self.skipTest("not a git checkout")
+        found = []
+        for rel in listed.stdout.splitlines():
+            path = SHELL.parent / rel
+            if rel.startswith(tuple(ALLOWED_OLD_NAME)) or not path.is_file():
+                continue
+            if "angelos" in rel.lower():
+                found.append(rel)
+            data = path.read_bytes()
+            if b"\0" in data and path.suffix != ".qsb":
+                continue
+            for number, line in enumerate(data.split(b"\n"), 1):
+                if b"angelos" in line.lower():
+                    found.append(f"{rel}:{number}: {line.strip()[:90].decode(errors='replace')}")
+        self.assertEqual(found, [], f"{len(found)} left")
+
+    @unittest.skipUnless(shutil.which("node"), "node runs the shell's .js")
+    def test_plugin_command_translated(self):
+        js = (SHELL / "services/PluginCommand.js").read_text(encoding="utf-8").replace(".pragma library", "")
+        js += """
+const names = JSON.parse(process.argv[1]), dir = "/opt/Mephisto OS/shell";
+console.log(JSON.stringify(JSON.parse(process.argv[2]).map(c => command(c, names, dir))));"""
+        names = json.loads((SHELL / "data/old-names.json").read_text(encoding="utf-8"))["shell"]
+        here = "qs -p '/opt/Mephisto OS/shell' ipc call "
+        cases = {
+            "qs -c angelos ipc call opencode resume": here + "opencode resume",
+            "sleep 1; qs -c angelos ipc call x say \"it's a 'test'\" && true": "sleep 1; " + here + "x say \"it's a 'test'\" && true",
+            "quickshell --config angelos ipc call a b": here + "a b",
+            "qs -c mine ipc call a b": "qs -c mine ipc call a b",
+            "echo qs -c angelos2 ipc call": "echo qs -c angelos2 ipc call",
+            "notify-send hi": "notify-send hi",
+        }
+        out = subprocess.run(["node", "-e", js, json.dumps(names), json.dumps(list(cases))], capture_output=True, text=True)
+        self.assertEqual(out.stderr, "")
+        self.assertEqual(json.loads(out.stdout), list(cases.values()))
+
+
+class OldSaves(unittest.TestCase):
+    """What people kept under the old name is still found."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.home = Path(self.tmp.name)
+        self.env = {"HOME": str(self.home), "PATH": f"{self.home}/bin:/usr/bin:/bin", "MEPHISTO_LANG": "en"}
+        (self.home / "bin").mkdir()
+
+    def test_old_recovery_file_restored(self):
+        save = self.home / "save.tar.gz"
+        with tarfile.open(save, "w:gz") as tar:
+            for name, text in {"angelos-recovery.json": '{"angelos": "recovery", "files": []}',
+                               ".config/mephistoos/settings.json": '{"y2k": {"soundVolume": 0.3}}'}.items():
+                info = tarfile.TarInfo(name)
+                info.size = len(text)
+                tar.addfile(info, io.BytesIO(text.encode()))
+        ran = subprocess.run([sys.executable, str(SHELL / "scripts/recovery.py"), "import", str(save)], env=self.env, capture_output=True, text=True)
+        self.assertEqual(ran.returncode, 0, ran.stderr)
+        self.assertEqual(json.loads((self.home / ".config/mephistoos/settings.json").read_text()), {"sfx": {"soundVolume": 0.3}})
+
+    def test_old_keyring_entry_found_and_cleared(self):
+        tool = self.home / "bin/secret-tool"
+        tool.write_text("""#!/bin/sh
+echo "$*" >> "$HOME/calls"
+[ "$1" = lookup ] && { [ "$3" = angelos-vault ] && echo kept || exit 1; }
+exit 0
+""")
+        tool.chmod(0o755)
+        code = f"import sys; sys.path.insert(0, {str(SHELL / 'scripts')!r}); import vault_support as v; " \
+               "print(v.keyring('lookup', 'rbw', 'x')); v.keyring('clear', 'rbw', 'x'); v.keyring('store', 'rbw', 'x', 'new')"
+        ran = subprocess.run([sys.executable, "-c", code], env=self.env, capture_output=True, text=True)
+        self.assertEqual(ran.stdout.strip(), "(True, 'kept\\n')", ran.stderr)
+        calls = (self.home / "calls").read_text()
+        self.assertIn("clear service angelos-vault", calls)
+        self.assertIn("clear service mephistoos-vault", calls)
+        self.assertNotIn("store --label MephistoOS: x service angelos-vault", calls)
+
+    def test_saved_values_renamed(self):
+        config = self.home / ".config/mephistoos"
+        config.mkdir(parents=True)
+        (config / "settings.json").write_text(json.dumps({
+            "appearance": {"iconStyle": "angelos"}, "bar": {"startLabel": "angelOS"}, "cursor": {"theme": "angelOS-Glitter", "size": 32}}))
+        subprocess.run([sys.executable, str(SHELL / "scripts/settings-move.py")], env=self.env, check=True)
+        self.assertEqual(json.loads((config / "settings.json").read_text()), {
+            "appearance": {"iconStyle": "mephisto"}, "bar": {"startLabel": "MephistoOS"}, "cursor": {"theme": "MephistoOS-Glitter", "size": 32}})
 
 
 class OldPlugins(unittest.TestCase):

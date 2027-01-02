@@ -14,8 +14,8 @@ import qs.widgets
 // Everything is written to <picture>.scene.json (scripts/live-wall.py reads it) through the
 // editor's server (SceneModel → scene-editor.py → scene_core); Claude changes the same file
 // over MCP (scene-mcp.py) and the window picks that up by itself.
-// Opened by `angelos scene edit [picture]`, «Пуск», Settings → Wallpaper → Alive, Dotfiles →
-// «Анимация…». The «Claude» tab is the author's only (SceneEditor.claude). The old page in a browser window: `angelos scene web`.
+// Opened by `mephisto scene edit [picture]`, «Пуск», Settings → Wallpaper → Alive, Dotfiles →
+// «Анимация…». The «Claude» tab is the author's only (SceneEditor.claude). The old page in a browser window: `mephisto scene web`.
 FloatingWindow {
     id: root
 
@@ -834,7 +834,7 @@ FloatingWindow {
                             width: panel.width
                             spacing: Theme.u * 3
                             Hint {
-                                text: I18n.t("Обведи места и напиши, что сделать. Claude видит запрос через MCP (angelos-scene), правит ту же сцену — изменения появятся здесь сами.", "Mark the places and write what to do. Claude sees the request over MCP (angelos-scene) and changes the same scene: what it does shows up here by itself.")
+                                text: I18n.t("Обведи места и напиши, что сделать. Claude видит запрос через MCP (mephistoos-scene), правит ту же сцену — изменения появятся здесь сами.", "Mark the places and write what to do. Claude sees the request over MCP (mephistoos-scene) and changes the same scene: what it does shows up here by itself.")
                             }
                             Flow {
                                 width: panel.width

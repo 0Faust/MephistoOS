@@ -26,7 +26,7 @@ Scope {
                 bottom: true
             }
             WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.namespace: LiveCrops.interactiveSupported ? "angelos-live-crop-picker" : "angelos-window-crop-picker"
+            WlrLayershell.namespace: LiveCrops.interactiveSupported ? "mephistoos-live-crop-picker" : "mephistoos-window-crop-picker"
             // takes input: the user is selecting a rectangle, and Escape cancels it.
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 

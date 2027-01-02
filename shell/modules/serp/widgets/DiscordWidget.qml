@@ -7,7 +7,7 @@ import qs.services
 import qs.modules.serp
 import "."
 
-// serp-skin: angelOS's Discord widget (modules/desktop/widgets/DiscordWidget, services/
+// serp-skin: MephistoOS's Discord widget (modules/desktop/widgets/DiscordWidget, services/
 // DiscordVoice) in Serpantinum's face, same sizes and data:
 //   S  the faces in a row (up to six, then +N)
 //   M  a face and a name a line, a green ring around whoever speaks

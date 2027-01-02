@@ -7,7 +7,7 @@ import Quickshell.Io
 import qs.config
 
 // Spelling in the shell's own text fields (widgets/PxSpell: notes, replies to notifications),
-// Settings → Devices → Spelling, `angelos spell`. scripts/spell.py does the work with
+// Settings → Devices → Spelling, `mephisto spell`. scripts/spell.py does the work with
 // libhunspell: this keeps one of it running while somebody types (it lets go of the
 // dictionaries two minutes after the last question), and downloads or deletes the
 // dictionaries, one per language, into ~/.local/share/mephistoos/spell.
@@ -221,7 +221,7 @@ Singleton {
         onTriggered: server.running = false
     }
 
-    // `angelos spell …`
+    // `mephisto spell …`
     function ipc(line) {
         const words = String(line || "").trim().split(/\s+/).filter(w => w);
         const cmd = words[0] || "status";
@@ -263,6 +263,6 @@ Singleton {
             Shell.openSettings("spell");
             return "ok";
         }
-        return "angelos spell [status] | on | off | install CODE | remove CODE | learn WORD | forget WORD | refresh | open — spelling in notes and replies (Settings → Devices → Spelling); languages: ru, en, uk, de, fr…";
+        return "mephisto spell [status] | on | off | install CODE | remove CODE | learn WORD | forget WORD | refresh | open — spelling in notes and replies (Settings → Devices → Spelling); languages: ru, en, uk, de, fr…";
     }
 }

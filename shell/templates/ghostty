@@ -1,4 +1,4 @@
-# angelOS {{flavor}} / {{mode}}
+# MephistoOS {{flavor}} / {{mode}}
 background = {{bg}}
 foreground = {{fg}}
 cursor-color = {{accent}}

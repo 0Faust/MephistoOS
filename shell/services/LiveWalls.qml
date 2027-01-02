@@ -13,7 +13,7 @@ import qs.config
 // it shows the scene upside down), a waterfall streams down, the picture's own lights twinkle.
 // Per picture the finding can be corrected: Config.wallpaper.liveOverrides[path] =
 // {sky: "auto"|"on"|"off", water: "auto"|"on"|"off", axis: 0..1 (the waterline)}.
-// `angelos liveWall status|on|off|analyze|glint|pebble|gust|eye|rings|blink` (the events: that one
+// `mephisto liveWall status|on|off|analyze|glint|pebble|gust|eye|rings|blink` (the events: that one
 // now, on every screen whose scene has it)
 Singleton {
     id: root
@@ -123,7 +123,7 @@ Singleton {
             "alive": (hasSky && night >= 0.3) || hasWater || (i.lights || 0) > 0 || !!i.extras
         };
     }
-    // one line for Settings and `angelos liveWall status`
+    // one line for Settings and `mephisto liveWall status`
     function describe(path) {
         const i = info(path);
         if (!path)

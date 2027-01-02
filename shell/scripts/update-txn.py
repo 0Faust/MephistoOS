@@ -39,7 +39,7 @@ VERSION = 1
 MANIFEST = "installed-files.sha256"
 # what the installer installs (install.sh: install_configs, install_assets)
 REPO_ROOTS = (".config/", ".local/bin/", ".local/share/", "Pictures/")
-# written by install_shell, switch.py and render-templates.py besides the repository's files
+# written by install_shell and render-templates.py besides the repository's files
 EXTRAS = [
     ".local/bin/mephisto", ".config/mephistoos/active", ".config/mephistoos/dotfiles-source",
     ".config/mephistoos/umbriel-desktop.toml",
@@ -47,7 +47,7 @@ EXTRAS = [
     ".config/niri/config.kdl", ".config/niri/cfg/autostart.kdl", ".config/niri/cfg/keybinds.kdl",
     ".config/niri/cfg/keybinds-common.kdl", ".config/niri/cfg/keybinds-pixel.kdl", ".config/niri/cfg/keybinds-macos.kdl",
     ".config/niri/cfg/keybinds-desktop10.kdl",
-    ".config/niri/cfg/rules.kdl", ".config/niri/angelos.kdl",
+    ".config/niri/cfg/rules.kdl", ".config/niri/mephistoos.kdl",
     ".config/kitty/kitty.conf", ".config/foot/foot.ini", ".config/alacritty/alacritty.toml",
     ".config/gtk-3.0/gtk.css", ".config/gtk-4.0/gtk.css",
     # the user's own layer, made by the installer once (install.sh user_layer)
@@ -296,7 +296,7 @@ def put(path, s, source):
             os.unlink(path)
         return
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    tmp = f"{path}.angelos-restore"
+    tmp = f"{path}.mephistoos-restore"
     if os.path.lexists(tmp):
         os.unlink(tmp)
     if s["kind"] == "link":

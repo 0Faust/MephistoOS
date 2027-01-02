@@ -19,7 +19,7 @@ layer per art pixel
        that twinkle, on the water glints that shimmer
 
 Hints the author ships next to a picture (<name>.scene.json) say what a look cannot be sure of
-(the scene editor writes them: scripts/scene-editor, `angelos scene edit`; every key optional):
+(the scene editor writes them: scripts/scene-editor, `mephisto scene edit`; every key optional):
     {"rings": [[cx, cy, rx, ry, t], …]}   a ring in the sky, roughly: centre and radii in the
                                           picture's 0…1, t its half-thickness over the radius.
                                           Its stone is found in that band (fine texture, not a

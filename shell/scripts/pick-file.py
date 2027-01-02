@@ -70,7 +70,7 @@ def portal(title, name, patterns):
     except GLib.Error as e:
         print(f"portal: {e.message}", file=sys.stderr)
         return None
-    token = f"angelos_pick_{os.getpid()}"
+    token = f"mephistoos_pick_{os.getpid()}"
     expected = "/org/freedesktop/portal/desktop/request/%s/%s" % (bus.get_unique_name()[1:].replace(".", "_"), token)
     loop = GLib.MainLoop()
     state = {"handle": expected}

@@ -12,7 +12,7 @@ from pathlib import Path
 
 # (command, label, runs in a terminal, app-id of its window). Terminal monitors
 # get TASKMGR_ID as their terminal's app-id, so niri can float them.
-TASKMGR_ID = "angelos.taskmgr"
+TASKMGR_ID = "mephistoos.taskmgr"
 MONITORS = [
     ("btop", "btop", True, TASKMGR_ID),
     ("missioncenter", "Mission Center", False, "io.missioncenter.MissionCenter"),

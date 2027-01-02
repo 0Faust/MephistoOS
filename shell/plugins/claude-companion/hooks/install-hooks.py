@@ -76,7 +76,7 @@ def main():
         for ev, pulse in EVENTS.items():
             hooks.setdefault(ev, []).append({"matcher": "*", "hooks": [{"type": "command", "command": f"python3 {HOOK} {pulse}"}]})
     SETTINGS.parent.mkdir(parents=True, exist_ok=True)
-    tmp = SETTINGS.with_suffix(".json.angelos-tmp")
+    tmp = SETTINGS.with_suffix(".json.mephistoos-tmp")
     tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
     tmp.replace(SETTINGS)
     print(("хуки подключены" if cmd == "install" else "хуки убраны") + f" (бэкап: {b})")

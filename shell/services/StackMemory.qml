@@ -390,7 +390,7 @@ Singleton {
 
     FileView {
         id: store
-        path: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/angelos-stack-memory.json"
+        path: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/mephistoos-stack-memory.json"
         printErrors: false
         onLoaded: {
             try {

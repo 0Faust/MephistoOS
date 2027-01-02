@@ -103,7 +103,7 @@ def first_line_version(cmd):
     return m.group(0) if m else ""
 
 
-def angelos_version():
+def mephistoos_version():
     rel = read_json(SHELL_DIR / "data/release.json", {})
     info = {"release": rel.get("version"), "codename": ""}
     src = {}
@@ -188,7 +188,7 @@ def report(rid):
     return {
         "v": 1,
         "id": rid,
-        "angelos": angelos_version(),
+        "mephistoos": mephistoos_version(),
         "quickshell": first_line_version([qs, "--version"]),
         "qt": qt_version(),
         "umbriel": first_line_version(["umbriel", "--version"]),
@@ -209,7 +209,7 @@ def report(rid):
 
 
 def version_key(r):
-    return "%s|%s|%s" % (r["angelos"].get("release"), r["angelos"].get("commit", ""), r["quickshell"])
+    return "%s|%s|%s" % (r["mephistoos"].get("release"), r["mephistoos"].get("commit", ""), r["quickshell"])
 
 
 # ---- the relay ----

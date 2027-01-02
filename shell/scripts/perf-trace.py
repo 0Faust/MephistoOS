@@ -5,7 +5,7 @@ usage: perf-trace.py TRACE.qtd [--top N] [--json]
 
 Prints, for the recorded span: frames rendered a second (all windows together), and the
 signal handlers, bindings and JavaScript functions that took the most time, each with its
-file:line and how often it ran a second. `angelos perf --profile` records the trace
+file:line and how often it ran a second. `mephisto perf --profile` records the trace
 (scripts/perf.py) from a shell started with a QML debug port (MEPHISTO_QML_DEBUG=port).
 """
 import json

@@ -141,7 +141,7 @@ def keyboards(evdev):
             continue
         keys = d.capabilities().get(evdev.ecodes.EV_KEY, [])
         # a keyboard: letters and Enter (mice, power buttons, the virtual copies of key-cast-likes no)
-        if evdev.ecodes.KEY_A in keys and evdev.ecodes.KEY_ENTER in keys and "angelos" not in (d.name or "").lower():
+        if evdev.ecodes.KEY_A in keys and evdev.ecodes.KEY_ENTER in keys and "mephistoos" not in (d.name or "").lower():
             out.append(d)
         else:
             d.close()
@@ -201,7 +201,7 @@ def taps_only_main():
     def is_kbd(event_dir):
         try:
             name = open(os.path.join(event_dir, "device/name")).read().strip().lower()
-            if "angelos" in name:
+            if "mephistoos" in name:
                 return False
             words = open(os.path.join(event_dir, "device/capabilities/key")).read().split()
         except OSError:

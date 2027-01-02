@@ -7,7 +7,7 @@ import qs.widgets
 import qs.modules.serp
 import "../../../widgets/MacIcons.js" as MacIcons
 
-// serp-skin settings: one row of angelOS's settings catalog (CatalogPage's Entry, kinds toggle,
+// serp-skin settings: one row of MephistoOS's settings catalog (CatalogPage's Entry, kinds toggle,
 // choice, slider, spin and a labelled button) drawn as Serpantinum's SettingsRow — a soft card,
 // a 32 px icon box, the title and its hint, the control on the right (under the texts when it
 // doesn't fit beside them). Bound both ways to the entry as CatalogPage's own rows are: the

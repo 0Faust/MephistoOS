@@ -7,7 +7,7 @@
                                           dotfiles' mimeapps.list names the author's Helium) gives
                                           way to an installed browser first, "" when there is none
   default-apps.py open-browser         -> start it (Mod+B): Helium with its own profile, else `gio launch`
-  default-apps.py open-files [DIR]     -> the default file manager on DIR (Mod+E, `angelos files`; home)
+  default-apps.py open-files [DIR]     -> the default file manager on DIR (Mod+E, `mephisto files`; home)
 
 The file manager also answers «show in folder» (org.freedesktop.FileManager1, browsers and GTK
 apps): one that ships no D-Bus service of its own (Strata, installed per user) gets MephistoOS's in

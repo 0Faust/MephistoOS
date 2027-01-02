@@ -10,7 +10,7 @@ import qs.widgets
 // top of the main screen's desktop and sways a little. Pull its handle (drag it down, or click)
 // and it unrolls into the list; «Прочитано» rolls it up and the wire takes it away for good
 // (Config.updates.paperSeen). Only the paper takes the pointer: the desktop around it stays the
-// desktop. `angelos paper` hangs it again.
+// desktop. `mephisto paper` hangs it again.
 Item {
     id: root
 

@@ -44,7 +44,7 @@ Scope {
             return I18n.t("Пароли не совпадают.", "The passwords differ.");
         return "";
     }
-    property var disks: []                  // angelos-install-disk list: whole disks only
+    property var disks: []                  // mephistoos-install-disk list: whole disks only
     property string disk: ""
     readonly property var diskInfo: disks.find(d => d.path === disk && !blocker(d)) || null
     // why a disk can't be picked ("" = it can): too small, or something on it is in use (the stick this runs from)
@@ -245,7 +245,7 @@ Scope {
             "base": I18n.t("ставлю основу системы", "installing the base system"),
             "system": I18n.t("язык, время, имя компьютера", "language, time, the computer's name"),
             "user": I18n.t("создаю героя", "creating the hero"),
-            "angelos": I18n.t("ставлю MephistoOS и программы", "installing MephistoOS and its programs"),
+            "mephistoos": I18n.t("ставлю MephistoOS и программы", "installing MephistoOS and its programs"),
             "gpu": I18n.t("драйвер видеокарты", "the graphics driver"),
             "boot": I18n.t("загрузчик", "the boot loader"),
             "done": I18n.t("готово", "done")

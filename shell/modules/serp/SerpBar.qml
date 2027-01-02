@@ -10,7 +10,7 @@ import qs.widgets
 import qs.modules.bar
 
 // serp-skin: Serpantinum's top bar — floating islands over the wallpaper. Leading: the emblem
-// (Start), the desks as pills, now playing. Centre: angelOS's Halo when it is on, else the clock
+// (Start), the desks as pills, now playing. Centre: MephistoOS's Halo when it is on, else the clock
 // island (hours big, minutes over seconds, the weather). Trailing: tray, input, network, sound,
 // battery, notifications, quick actions. The islands open the skin's panels (Serp.panel).
 PanelWindow {
@@ -179,7 +179,7 @@ PanelWindow {
             SButton {
                 id: startBtn
                 readonly property bool showWord: !win.vertical && Config.bar.logoText !== false
-                readonly property string startWord: Config.bar.startLabel && Config.bar.startLabel !== "MephistoOS" && Config.bar.startLabel !== "angelOS" ? Config.bar.startLabel : I18n.t("Пуск", "Start")
+                readonly property string startWord: Config.bar.startLabel && Config.bar.startLabel !== "MephistoOS" ? Config.bar.startLabel : I18n.t("Пуск", "Start")
                 anchors.verticalCenter: parent.verticalCenter
                 active: Shell.startScreen === win.screenName
                 radius: Math.min(Serp.radius, height / 2)
@@ -261,7 +261,7 @@ PanelWindow {
                 Component.onDestruction: Shell.unregisterStartButton(win.screenName, startBtn)
             }
 
-            // angelOS's clean desk 0 (angel-niri, Niri.zeroDesk): a faint "+" before the pills, lit
+            // MephistoOS's clean desk 0 (angel-niri, Niri.zeroDesk): a faint "+" before the pills, lit
             // while it is the one shown; a window put there makes it desk 1
             SButton {
                 id: zeroBtn
@@ -730,7 +730,7 @@ PanelWindow {
             spacing: Serp.px(1)
 
             // the plugins' bar widgets (Селестия, the CPU cat, the privacy eye…), in the bar layout's
-            // order, drawn the way the classic bar draws them (angelOS's pixel look); not mac-eq —
+            // order, drawn the way the classic bar draws them (MephistoOS's pixel look); not mac-eq —
             // the equalizer has its own button here
             Repeater {
                 model: BarLayout.all.filter(id => id.startsWith("plugin:") && id !== "plugin:mac-eq")
@@ -767,7 +767,7 @@ PanelWindow {
                     }
                 }
             }
-            // the tray, as angelOS's: the icons pinned to the bar stand right here (right click →
+            // the tray, as MephistoOS's: the icons pinned to the bar stand right here (right click →
             // «На панель» / «Убрать с панели»: tray-pin's BarLayout, shared with the classic bar),
             // the rest live in the orb next to them
             Repeater {
@@ -1158,7 +1158,7 @@ PanelWindow {
                     color: Serp.isOpen("ai", win.screenName) || AiHub.open ? Serp.accent : Serp.text
                 }
             }
-            // angelOS's equalizer (EasyEffects): its panel; the accent while it is on
+            // MephistoOS's equalizer (EasyEffects): its panel; the accent while it is on
             SButton {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: Eq.offered

@@ -24,10 +24,10 @@ Singleton {
     readonly property string pick: ((bySkin ? skinEntry : pinned ? ownSet(pinned) : null) || Config.cursor).theme
     readonly property string theme: (isGone(pick) ? "" : pick) || Quickshell.env("XCURSOR_THEME") || ""
     readonly property int size: pick ? Config.cursor.size : (parseInt(Quickshell.env("XCURSOR_SIZE")) || 24)
-    // names this shell no longer makes (the story's): whoever still has one
-    // on gets the one picked (wanted)
+    // a set of ours from before, under a name this shell no longer makes: whoever still has one on
+    // gets the one picked (wanted)
     function isGone(name) {
-        return /^angelOS-(Hell|Circle-|Frost)/.test(name || "");
+        return /^\w+OS-/.test(name || "") && catalog.length > 0 && !catalog.some(e => e.theme === name);
     }
     onThemeChanged: if (pick && _listed) {
         _attempt = "";
@@ -41,7 +41,7 @@ Singleton {
             "skin-mephisto": "пепел и угли",
             "skin-serp": "мягкий, в цвет обоев",
             "skin-mosaic": "простой и плоский, в цвет обоев",
-            "angelos": "пиксельные курсоры в цветах MephistoOS",
+            "mephistoos": "пиксельные курсоры в цветах MephistoOS",
             "glitter": "MephistoOS Pixel с мерцающими блёстками",
             "mephisto": "кованое железо и угли, 8 бит",
             "pixel-amethyst": "сиреневый 8-битный набор",
@@ -136,7 +136,7 @@ Singleton {
     }
     // MephistoOS Pixel follows the accent: rebuild, then make niri reload the files
     function recolor() {
-        install("angelos", true);
+        install("mephistoos", true);
     }
 
     // What should be on the system now. Runs after every listing, so it only ever acts on fresh status.
@@ -173,7 +173,7 @@ Singleton {
                 "size": sz
             };
         // (a Glitter without its sparkle was Pixel for a while)
-        if (!isGone(now) && !(now === "angelOS-Pixel" && theme === "angelOS-Glitter"))
+        if (!isGone(now) && !(now === "MephistoOS-Pixel" && theme === "MephistoOS-Glitter"))
             return null;
         if (pick && !isGone(pick))
             return {

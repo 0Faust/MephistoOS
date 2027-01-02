@@ -176,7 +176,7 @@ class AuroraSession:
         if self.backup_file or self.find_backup():
             return self.backup_file
         st = self.state or self.load()
-        out = {"format": "angelos-device-backup", "version": 1, "device": self.desc["id"], "family": self.family,
+        out = {"format": "mephistoos-device-backup", "version": 1, "device": self.desc["id"], "family": self.family,
                "firmware": st["firmware"], "profile": st["profile"], "taken": time.strftime("%Y-%m-%dT%H:%M:%S"),
                "settings": {k: st[k] for k in self.SAVED}}
         try:
@@ -200,7 +200,7 @@ class AuroraSession:
         try:
             saved = json.loads(Path(path).read_text())
             settings = saved["settings"]
-            if saved.get("format") != "angelos-device-backup" or saved.get("device") != self.desc["id"]:
+            if not str(saved.get("format")).endswith("-device-backup") or saved.get("device") != self.desc["id"]:
                 raise ValueError("not a backup of this device")
         except (OSError, ValueError, KeyError) as e:
             raise DeviceError("nobackup", "the backup cannot be read: %s" % e) from None

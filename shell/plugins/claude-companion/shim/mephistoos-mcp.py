@@ -28,7 +28,7 @@ import tempfile
 import time
 
 PROTOCOL_VERSION = "2024-11-05"
-SERVER_INFO = {"name": "angelos-mcp", "version": "0.1.0"}
+SERVER_INFO = {"name": "mephistoos-mcp", "version": "0.1.0"}
 
 
 def sh(args, timeout=5):
@@ -235,7 +235,7 @@ def _remember(a):
     inbox = os.path.join(mem, "inbox")
     body = (
         f"---\nrouted: global\ntopic: {slug}\n"
-        f"date: {datetime.date.today()}\nsource: angelos-mcp/remember\n---\n\n"
+        f"date: {datetime.date.today()}\nsource: mephistoos-mcp/remember\n---\n\n"
         f"{text}\n"
     )
     try:

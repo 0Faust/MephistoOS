@@ -8,7 +8,7 @@ import qs.services
 import qs.widgets
 import "../../widgets/MacIcons.js" as MacIcons
 
-// serp-skin: Serpantinum's OSD in place of angelOS's (modules/osd/Osd.qml) — the same triggers:
+// serp-skin: Serpantinum's OSD in place of MephistoOS's (modules/osd/Osd.qml) — the same triggers:
 // volume, the microphone, the backlight, the keyboard's light (a meter card: icon in a box, a thick
 // bar, the value), the layout, the laptop's switch keys, the "Desk N" of Desktop and the
 // Strip/Desktop toast (a compact card), the first-time Desktop keys (a bigger card, a click hides
@@ -119,7 +119,7 @@ PanelWindow {
         }
     }
 
-    // angelOS's pixel names (Laptop.flag, the toasts) → Lucide
+    // MephistoOS's pixel names (Laptop.flag, the toasts) → Lucide
     function lucide(n) {
         const map = {
             "touchpad": "mouse",

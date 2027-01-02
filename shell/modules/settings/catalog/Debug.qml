@@ -9,7 +9,7 @@ import qs.modules.settings.kit
 // The owner's debug page (Author → Debug, tree.json "owner": true): the layered wallpaper's
 // night run by hand (services/SceneDebug: the meteor's timeline, its speed and colour, the hour of
 // the day), what its sounds hear and decide (services/SceneSound), and the checks that used to
-// live only behind `angelos …` commands. Nothing here is saved: a restart gives the clock back.
+// live only behind `mephisto …` commands. Nothing here is saved: a restart gives the clock back.
 CatPage {
     id: page
     heading: I18n.t("Отладка", "Debug")

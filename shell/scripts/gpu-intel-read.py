@@ -28,7 +28,7 @@ def _intel_sysfs_load(card: Path) -> float:
     return round(max(0.0, min(100.0, (act - rpn) / (rp0 - rpn) * 100.0)), 1)
 
 
-def read_sample(drm=Path('/sys/class/drm'), state=Path('/run/angelos-gpu-intel/state'), now=None):
+def read_sample(drm=Path('/sys/class/drm'), state=Path('/run/mephistoos-gpu-intel/state'), now=None):
     cards = []
     intel_card = None
     for path in sorted(drm.glob('card[0-9]*')):

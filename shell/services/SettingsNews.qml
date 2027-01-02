@@ -160,7 +160,7 @@ Singleton {
             save();
         }
     }
-    // tests and `angelos settingsNews`: forget one id (it shows as new again) / see all
+    // tests and `mephisto settingsNews`: forget one id (it shows as new again) / see all
     function forget(id) {
         const m = Object.assign({}, seen);
         delete m[id];

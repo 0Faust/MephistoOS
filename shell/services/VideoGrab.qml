@@ -11,7 +11,7 @@ import qs.config
 //    beside it as «<name> (Discord).mp4», onto the shelf and into the clipboard as a file;
 //  · edit(): for editing — extras/mediafix (the video as it is, PCM sound) into ~/Videos/MediaFix;
 //    wav(): the sound alone, PCM, beside it; estimate(): what the squeeze would make (`guess`);
-//  · grab(): one link through yt-dlp (the clipboard's ⇩, `angelos grab <url>`) into ~/Downloads.
+//  · grab(): one link through yt-dlp (the clipboard's ⇩, `mephisto grab <url>`) into ~/Downloads.
 // How far it is goes into services/Downloads (the Halo's capsule), a failure into a notification
 // (a newer yt-dlp offered when it may help). One job at a time; during a game (Shell.gaming)
 // squeezing waits for its end: the game's FPS first.
@@ -31,7 +31,7 @@ Singleton {
     function isVideo(path) {
         return videoRe.test(String(path || ""));
     }
-    // the clipboard's ⇩ only on the sites people take a clip from (`angelos grab` takes any link)
+    // the clipboard's ⇩ only on the sites people take a clip from (`mephisto grab` takes any link)
     readonly property var siteRe: /^https?:\/\/([^/]*\.)?(youtube\.com|youtu\.be|twitch\.tv|kick\.com|vk\.com|vkvideo\.ru|rutube\.ru|dzen\.ru|ok\.ru|tiktok\.com|instagram\.com|x\.com|twitter\.com|reddit\.com|redd\.it|vimeo\.com|coub\.com|bilibili\.com|streamable\.com|medal\.tv|dailymotion\.com|t\.me)\//i
     function grabbable(url) {
         return siteRe.test(String(url || ""));

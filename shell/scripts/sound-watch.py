@@ -19,7 +19,7 @@ RATE = 8000     # enough to tell sound from silence, and cheap
 FLOOR = 100     # peak of 32768, about -50 dB: under it is silence
 HOLD = 2.0      # s a sound counts for after it stops: a gap between songs isn't silence
 SCAN = 3.0      # s between looks for new streams
-OWN = ("quickshell", "pw-play", "pw-cat", "angelos-sfx")  # the same list as Audio.isAppStream
+OWN = ("quickshell", "pw-play", "pw-cat", "mephistoos-sfx")  # the same list as Audio.isAppStream
 
 
 def is_app_stream(s):
@@ -52,7 +52,7 @@ def die_with_parent():
 
 def listen(index):
     return subprocess.Popen(["parec", "--monitor-stream=%d" % index, "--rate=%d" % RATE, "--channels=1", "--format=s16le", "--latency-msec=500",
-                             "--client-name=angelos-sound-watch", "--property=node.name=angelos-sound-watch"],
+                             "--client-name=mephistoos-sound-watch", "--property=node.name=mephistoos-sound-watch"],
                             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, preexec_fn=die_with_parent)
 
 
@@ -95,10 +95,10 @@ def selftest():
     app = {"corked": False, "properties": {"application.name": "Spotify", "media.name": "Spotify"}}
     assert is_app_stream(app)
     assert not is_app_stream({**app, "corked": True})
-    assert not is_app_stream({"properties": {"application.name": "angelos-sfx"}})
+    assert not is_app_stream({"properties": {"application.name": "mephistoos-sfx"}})
     assert not is_app_stream({"properties": {"node.virtual": "true"}})
     assert not is_app_stream({"properties": {"node.link-group": "loopback-1"}})
-    assert not is_app_stream({"properties": {"application.name": "x", "media.name": "/a/angelos/sounds/b.ogg"}})
+    assert not is_app_stream({"properties": {"application.name": "x", "media.name": "/a/mephistoos/sounds/b.ogg"}})
     assert peak(array.array("h", [0, -500, 20]).tobytes()) == 500
     assert peak(b"") == 0 and peak(b"\x01") == 0
     print("ok")

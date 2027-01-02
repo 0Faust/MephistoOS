@@ -21,8 +21,8 @@ Item {
     readonly property bool mephistoLook: Theme.mephisto
     readonly property bool cozyStart: !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic
     readonly property bool showWord: !small && Config.bar.logoText !== false
-    readonly property string labelText: Config.bar.startLabel && Config.bar.startLabel !== "MephistoOS" && Config.bar.startLabel !== "angelOS" ? Config.bar.startLabel : I18n.t("Пуск", "Start")
-    readonly property string lowerLabel: Config.bar.startLabel && Config.bar.startLabel !== "MephistoOS" && Config.bar.startLabel !== "angelOS" ? Config.bar.startLabel : I18n.t("пуск", "start")
+    readonly property string labelText: Config.bar.startLabel && Config.bar.startLabel !== "MephistoOS" ? Config.bar.startLabel : I18n.t("Пуск", "Start")
+    readonly property string lowerLabel: Config.bar.startLabel && Config.bar.startLabel !== "MephistoOS" ? Config.bar.startLabel : I18n.t("пуск", "start")
 
     // Mosaic: the button and the search box beside it, as on Windows 10's taskbar; both open
     // Start, which takes the keyboard to its own search
@@ -205,7 +205,7 @@ Item {
         // Right bay: Recessed brushed-graphite control plate label (32-bit hardware silkscreen "ПУСК"/"START")
         Item {
             id: labelBay
-            readonly property bool customLabel: !!(Config.bar.startLabel && Config.bar.startLabel !== "MephistoOS" && Config.bar.startLabel !== "angelOS")
+            readonly property bool customLabel: !!(Config.bar.startLabel && Config.bar.startLabel !== "MephistoOS")
             readonly property string labelLang: I18n.t("ru", "en")
             readonly property int spriteW: labelLang === "ru" ? 45 : 56
             readonly property int spriteH: 13
@@ -622,7 +622,7 @@ Item {
         checked: root.open
         compact: root.small
 
-        AngelLogo {
+        MephistoLogo {
             id: logo
             anchors.centerIn: parent
             anchors.horizontalCenterOffset: btn.down ? Theme.u : 0
@@ -723,7 +723,7 @@ Item {
             y: Math.floor((cap.height - height) / 2 / cap.u) * cap.u + (cap.down ? cap.u : 0)
             spacing: cap.u * 2
 
-            AngelLogo {
+            MephistoLogo {
                 visible: !cap.relic && !cap.mephisto
                 anchors.verticalCenter: parent.verticalCenter
                 emblemOnly: true

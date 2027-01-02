@@ -18,6 +18,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from old_names import OLD  # noqa: E402
+
 CONFIG = Path(os.environ.get("MEPHISTO_CONFIG_DIR") or Path.home() / ".config/mephistoos")
 COPY = "settings.json.before-story-removal"
 # section now: {its key in "y2k": its key now}
@@ -28,7 +31,7 @@ MOVED = {
     "desktop": {"sparkles": "sparkles", "sparkleScreens": "sparkleScreens"},
 }
 # cursor sets that are not made any more, and the keys that went with them
-GONE_CURSOR = re.compile(r"^angelOS-(Hell|Circle-|Frost)")
+GONE_CURSOR = re.compile(OLD["goneCursors"])
 CURSOR_KEYS = ("hell", "hellPick", "hellByCircle", "beforeHell", "beforeHellSize")
 
 
@@ -61,6 +64,13 @@ def move(data):
                 cursor["size"] = cursor["beforeHellSize"]
         for k in CURSOR_KEYS:
             cursor.pop(k, None)
+    # what was saved under the shell's old name
+    for key, names in OLD["settings"].items():
+        section, name = key.split(".")
+        there = data.get(section)
+        if isinstance(there, dict) and isinstance(there.get(name), str) and there[name] in names:
+            there[name] = names[there[name]]
+            changed = True
     return changed
 
 

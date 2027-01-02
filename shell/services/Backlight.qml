@@ -9,7 +9,7 @@ import qs.config
 
 // The laptop panel's backlight and the keyboard's light (/sys/class/backlight, …/leds/*kbd_backlight),
 // set through logind (Session.SetBrightness: the session's owner may, no root, no brightnessctl).
-// The brightness keys (cfg/angelos-laptop.kdl → `angelos brightness up|down`), the OSD, the
+// The brightness keys (cfg/mephistoos-laptop.kdl → `mephisto brightness up|down`), the OSD, the
 // sliders (Settings → Display, the battery panel), and the dimming 30 s before the screens go
 // off, lock or sleep (Settings → Power). Levels are perceived ones (the square root of the raw
 // value): the keys' steps feel even, finer at the dark end. A desktop has none of it (`available`).

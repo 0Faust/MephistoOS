@@ -8,7 +8,7 @@ import qs.services
 import qs.widgets
 import qs.modules.serp
 
-// serp-skin: Serpantinum's system panel (syspanel) with angelOS inside — you, the
+// serp-skin: Serpantinum's system panel (syspanel) with MephistoOS inside — you, the
 // sound / mic / brightness sliders, five quick tiles (Wi-Fi, Bluetooth, Do not disturb, Stay awake,
 // Eco), the Wi-Fi networks when asked, the latest notifications, and the power row (hold to
 // confirm). Rows slide in one after another (0/30/55/80/105/130 ms).

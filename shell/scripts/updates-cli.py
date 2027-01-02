@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""`angelos updates` — Settings → Updates from a terminal.
+"""`mephisto updates` — Settings → Updates from a terminal.
 
-  angelos updates [status] [--json]   where things stand (the repository, what's new, the last attempt)
-  angelos updates check               fetch and say what's new
-  angelos updates update              update, the log as it goes, then the outcome (exit 1 on a failure)
+  mephisto updates [status] [--json]   where things stand (the repository, what's new, the last attempt)
+  mephisto updates check               fetch and say what's new
+  mephisto updates update              update, the log as it goes, then the outcome (exit 1 on a failure)
 
 With MephistoOS running, the shell does the work (as its Updates page does, so the page, the
 restart question and the record agree) and this follows it over IPC until the run ends.
@@ -77,7 +77,7 @@ def summary(s):
         if s.get("backup"):
             lines.append(t("Снимок: ", "Snapshot: ") + s["backup"])
     if s.get("needsRestart"):
-        lines.append(t("Новая версия на диске, работает прошлая: angelos restart", "The new version is on disk, the old one runs: angelos restart"))
+        lines.append(t("Новая версия на диске, работает прошлая: mephisto restart", "The new version is on disk, the old one runs: mephisto restart"))
     return "\n".join(lines)
 
 
@@ -163,8 +163,8 @@ def direct(args):
         return 0
     r = subprocess.run(["bash", SCRIPT, found])
     if r.returncode == 0:
-        print(t("Обновлено. Работающая оболочка (если есть) ещё прошлая: angelos restart",
-                "Updated. A running shell (if any) is still the old one: angelos restart"))
+        print(t("Обновлено. Работающая оболочка (если есть) ещё прошлая: mephisto restart",
+                "Updated. A running shell (if any) is still the old one: mephisto restart"))
     return r.returncode
 
 
@@ -175,8 +175,8 @@ def main(argv):
     if cmd == "status":
         s = status()
         if s is None:
-            print(t("MephistoOS не отвечает — `angelos updates check` проверит и без него.",
-                    "MephistoOS doesn't answer — `angelos updates check` works without it."), file=sys.stderr)
+            print(t("MephistoOS не отвечает — `mephisto updates check` проверит и без него.",
+                    "MephistoOS doesn't answer — `mephisto updates check` works without it."), file=sys.stderr)
             return 1
         print(json.dumps(s, ensure_ascii=False, indent=1) if as_json else summary(s))
         return 0
@@ -194,8 +194,8 @@ def main(argv):
             print(summary(s))
         if cmd == "update":
             if s.get("lastRun") == "ok":
-                print(t("✓ Обновление установлено. Оболочка спросит о перезапуске (или: angelos restart).",
-                        "✓ The update is installed. The shell asks about a restart (or: angelos restart)."))
+                print(t("✓ Обновление установлено. Оболочка спросит о перезапуске (или: mephisto restart).",
+                        "✓ The update is installed. The shell asks about a restart (or: mephisto restart)."))
                 return 0
             return 1
         return 1 if s.get("error") else 0

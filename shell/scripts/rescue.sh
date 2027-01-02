@@ -2,7 +2,7 @@
 # MephistoOS rescue: the shell could not start (a broken update, Quickshell built against another
 # Qt, a file cut short). systemd tries five times in a minute and gives up — the desk stays
 # bare, and nothing on it says why. `bin/mephisto reap` opens this in a terminal after the last
-# try (`angelos rescue` by hand): the reason from the log, another try, the way back to before
+# try (`mephisto rescue` by hand): the reason from the log, another try, the way back to before
 # the last update (the snapshot Settings → Updates takes), the log, a report.
 #   rescue.sh [--why]        --why: only print the reason and leave
 # Environment (tests): MEPHISTO_UNIT, MEPHISTO_RESCUE_LOG (a file read instead of the journal),
@@ -12,7 +12,7 @@ SHELL_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 CONF_DIR="${MEPHISTO_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/mephistoos}"
 RUN_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/mephistoos"
 UNIT="${MEPHISTO_UNIT:-mephistoos.service}"
-ANGELOS="$SHELL_DIR/bin/mephisto"
+MEPHISTO="$SHELL_DIR/bin/mephisto"
 
 # the language of the shell (settings.json), of the system when it was never picked
 lang="${MEPHISTO_LANG:-}"
@@ -43,15 +43,15 @@ why() {
 hint() {
   local w="$1" snap="$2"
   if grep -qE 'error while loading shared libraries|symbol lookup error|cannot open shared object|Cannot mix incompatible Qt|was built against' <<<"$w"; then
-    say "Похоже, Quickshell и Qt разошлись версиями (так бывает после частичного обновления системы). Помогает: обновить систему целиком — sudo pacman -Syu в терминале, — затем «angelos updates update» и пункт 1." \
-        "Quickshell and Qt look out of step (it happens after a partial system update). What helps: update the whole system — sudo pacman -Syu in a terminal — then 'angelos updates update' and item 1."
+    say "Похоже, Quickshell и Qt разошлись версиями (так бывает после частичного обновления системы). Помогает: обновить систему целиком — sudo pacman -Syu в терминале, — затем «mephisto updates update» и пункт 1." \
+        "Quickshell and Qt look out of step (it happens after a partial system update). What helps: update the whole system — sudo pacman -Syu in a terminal — then 'mephisto updates update' and item 1."
   elif grep -qE 'Failed to load configuration|caused by' <<<"$w"; then
     if [[ -n "$snap" ]]; then
       say "Оболочка не смогла прочитать собственные файлы: обновление прервалось или файл изменён. Помогает пункт 2 — вернуть как было до обновления." \
           "The shell could not read its own files: an update was cut short or a file was changed. Item 2 helps: put things back as they were before the update."
     else
-      say "Оболочка не смогла прочитать собственные файлы: обновление прервалось или файл изменён. Помогает поставить их заново: «angelos updates update» в терминале, затем пункт 1." \
-          "The shell could not read its own files: an update was cut short or a file was changed. Installing them again helps: 'angelos updates update' in a terminal, then item 1."
+      say "Оболочка не смогла прочитать собственные файлы: обновление прервалось или файл изменён. Помогает поставить их заново: «mephisto updates update» в терминале, затем пункт 1." \
+          "The shell could not read its own files: an update was cut short or a file was changed. Installing them again helps: 'mephisto updates update' in a terminal, then item 1."
     fi
   elif [[ -z "$w" ]]; then
     say "В журнале нет явной ошибки. Попробуй запустить ещё раз (пункт 1)." \
@@ -81,7 +81,7 @@ pause() { printf '\n'; read -r -p "  $(_ "Enter — дальше" "Enter to go o
 try_start() {
   printf '\n'
   say "Запускаю…" "Starting…"
-  "$ANGELOS" restart >/dev/null 2>&1
+  "$MEPHISTO" restart >/dev/null 2>&1
   # a start that fails does so within a second or two, five times over
   for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do
     sleep 1
@@ -147,7 +147,7 @@ while :; do
           pause ;;
       esac ;;
     3) show_log ;;
-    4) printf '\n'; "$ANGELOS" report 2>&1 | sed 's/^/    /'; pause ;;
+    4) printf '\n'; "$MEPHISTO" report 2>&1 | sed 's/^/    /'; pause ;;
     q|Q|й|Й) exit 0 ;;
   esac
 done

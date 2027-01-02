@@ -56,9 +56,6 @@ reload_umbriel() {
     local config_toml
     config_toml="$(desktop_toml)"
     local privacy_json="$MEPHISTO_CONFIG_DIR/privacy.json"
-    if [[ ! -f "$privacy_json" && -f "$HOME/.config/angelos/privacy.json" ]]; then
-        privacy_json="$HOME/.config/angelos/privacy.json"
-    fi
     local tmp_toml="$RUNTIME_DIR/.mephistoos-umbriel.tmp.toml"
     local private_apps
     private_apps="$(python3 "$REPO/session/preview_policy.py" --when-enabled "$privacy_json" "$config_toml" "$tmp_toml")"
@@ -140,9 +137,6 @@ restart_shell() {
 
     # Refresh MEPHISTO_PRIVATE_APPS from current privacy.json.
     local privacy_json="$MEPHISTO_CONFIG_DIR/privacy.json"
-    if [[ ! -f "$privacy_json" && -f "$HOME/.config/angelos/privacy.json" ]]; then
-        privacy_json="$HOME/.config/angelos/privacy.json"
-    fi
     local tmp_toml="$RUNTIME_DIR/.mephistoos-priv.tmp.toml"
     local config_toml
     config_toml="$(desktop_toml)"

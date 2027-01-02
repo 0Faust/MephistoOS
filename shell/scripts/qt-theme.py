@@ -5,13 +5,13 @@ usage: qt-theme.py PALETTE.json
        qt-theme.py --status        JSON: {"on", "platformTheme", "niri", "qt6ct"}
 
 On (palette key qtStyle): qt6ct carries the look — a colour scheme from the palette
-(~/.config/qt6ct/colors/angelos.conf), a pixel stylesheet (~/.config/qt6ct/qss/angelos.qss: the MephistoOS
+(~/.config/qt6ct/colors/mephistoos.conf), a pixel stylesheet (~/.config/qt6ct/qss/mephistoos.qss: the MephistoOS
 pixel frame on buttons and fields — a 2 px outline with corners stepped in by one art pixel and
 a 2 px bevel, the same frame GTK gets (templates/gtk3.css); the accent for selections) and
 Fusion underneath. The frames are small nine-slice PNGs next to the stylesheet; the stylesheet
 names a hash of them, so new frames change its text and qt6ct reloads it.
 qt6ct watches its folder — only the folder itself, not qss/ or colors/ — so after a change a
-stamp is written there (.angelos-stamp) and running Qt apps take the new look on the fly
+stamp is written there (.mephistoos-stamp) and running Qt apps take the new look on the fly
 (qt6ct waits 3 s). Telegram draws its own fields: the stylesheet
 leaves them to it (its theme follows MephistoOS too, scripts/telegram-theme.py).
 Apps only use qt6ct with QT_QPA_PLATFORMTHEME=qt6ct: this sets it in niri's environment
@@ -40,8 +40,8 @@ from pathlib import Path
 HOME = Path.home()
 QT6CT = HOME / ".config/qt6ct"
 CONF = QT6CT / "qt6ct.conf"
-SCHEME = QT6CT / "colors/angelos.conf"
-QSS = QT6CT / "qss/angelos.qss"
+SCHEME = QT6CT / "colors/mephistoos.conf"
+QSS = QT6CT / "qss/mephistoos.qss"
 NIRI = HOME / ".config/niri/cfg/misc.kdl"
 MARK = "// MephistoOS qt: was "
 BACKUPS = Path(os.environ.get("MEPHISTO_STATE_DIR") or (HOME / ".local/state/mephistoos")) / "backups"
@@ -51,7 +51,7 @@ def write(path, text):
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists() and path.read_text() == text:
         return False
-    tmp = path.with_name(path.name + ".angelos-tmp")
+    tmp = path.with_name(path.name + ".mephistoos-tmp")
     tmp.write_text(text)
     tmp.replace(path)
     return True
@@ -122,7 +122,7 @@ def frames(p):
     out, h = {}, hashlib.sha1()
     for kind, (ln, sunken) in want.items():
         data = frame_png(ln, bg, sunken)
-        f = QSS.parent / ("angelos-frame-%s.png" % kind)
+        f = QSS.parent / ("mephistoos-frame-%s.png" % kind)
         if not f.exists() or f.read_bytes() != data:
             f.parent.mkdir(parents=True, exist_ok=True)
             f.write_bytes(data)
@@ -382,7 +382,7 @@ Ui--RpWidget QTextEdit, Ui--RpWidget QLineEdit, Ui--MaskedInputField {
 def backup_conf():
     if not CONF.exists():
         return
-    flag = QT6CT / ".angelos-backup"
+    flag = QT6CT / ".mephistoos-backup"
     if flag.exists():
         return
     d = BACKUPS / (time.strftime("%Y%m%d-%H%M%S") + "-qt6ct")
@@ -406,7 +406,7 @@ def set_conf(on, mac=False, mac_ic=True, d10=False):
     cp.optionxform = str
     if CONF.exists():
         cp.read(CONF)
-    keep = QT6CT / ".angelos-before.json"
+    keep = QT6CT / ".mephistoos-before.json"
     for s in ("Appearance", "Interface"):
         if not cp.has_section(s):
             cp.add_section(s)
@@ -416,7 +416,7 @@ def set_conf(on, mac=False, mac_ic=True, d10=False):
     # the Golden Gate skin: macOS's fonts and icons too (kept apart, so leaving the skin gives
     # them back while the pixel style may stay on); Desktop 10: Windows' fonts (Inter for Segoe
     # UI, Cascadia Mono), its icons are desktop10-icons.py's
-    keep_mac = QT6CT / ".angelos-mac-before.json"
+    keep_mac = QT6CT / ".mephistoos-mac-before.json"
     mac_want = {}
     if mac or d10:
         if not cp.has_section("Fonts"):
@@ -438,7 +438,7 @@ def set_conf(on, mac=False, mac_ic=True, d10=False):
                 cur = subprocess.run(["gsettings", "get", "org.gnome.desktop.interface", "icon-theme"], capture_output=True, text=True).stdout.strip().strip("'")
             except OSError:
                 cur = ""
-            if cur.startswith("angelos-folders-mac-") or cur in ("pixora", "pixora-dark"):
+            if cur.startswith("mephistoos-folders-mac-") or cur in ("pixora", "pixora-dark"):
                 prev = cur
             if prev:
                 mac_want[("Appearance", "icon_theme")] = prev
@@ -588,7 +588,7 @@ def main():
     changed = write(QSS, stylesheet_mac(p) if mac else stylesheet_d10(p) if d10 else stylesheet(p, frames(p))) or changed
     # qt6ct reloads on a change in its folder only: a stamp there tells running apps
     if changed:
-        write(QT6CT / ".angelos-stamp", hashlib.sha1((SCHEME.read_text() + QSS.read_text()).encode()).hexdigest() + "\n")
+        write(QT6CT / ".mephistoos-stamp", hashlib.sha1((SCHEME.read_text() + QSS.read_text()).encode()).hexdigest() + "\n")
     set_conf(True, mac, mac_icons(pal), d10)
     if niri_env(True) == "set":
         session_env("qt6ct")

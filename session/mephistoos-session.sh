@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Launch a standalone bare-metal MephistoOS session on Umbriel.
-# Keeps ~/.config/angelos untouched by storing MephistoOS settings in ~/.config/mephistoos.
+# Settings live in ~/.config/mephistoos.
 set -euo pipefail
 
 SCRIPT_PATH="$(realpath "${BASH_SOURCE[0]}")"
@@ -76,27 +76,6 @@ org.freedesktop.impl.portal.Screenshot=umbriel
 EOF
 fi
 
-# Seed ~/.config/mephistoos once from ~/.config/angelos (read-only source, no secrets).
-if [[ ! -f "$MEPHISTO_CONFIG_DIR/settings.json" && -d "$HOME/.config/angelos" ]]; then
-    SEED_TMP="$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/mephisto-seed.XXXXXX")"
-    if python3 "$REPO/session/copy_config.py" "$HOME" "$SEED_TMP" >>"$LOG_DIR/session.log" 2>&1; then
-        cp -Rn "$SEED_TMP/.config/angelos/." "$MEPHISTO_CONFIG_DIR/" 2>/dev/null || true
-        if [[ -d "$SEED_TMP/.local/share/fonts" ]]; then
-            mkdir -p "$HOME/.local/share/fonts"
-            cp -Rn "$SEED_TMP/.local/share/fonts/." "$HOME/.local/share/fonts/" 2>/dev/null || true
-        fi
-        if [[ -d "$SEED_TMP/.local/state/angelos" ]]; then
-            mkdir -p "$MEPHISTO_STATE_DIR"
-            cp -Rn "$SEED_TMP/.local/state/angelos/." "$MEPHISTO_STATE_DIR/" 2>/dev/null || true
-        fi
-        if [[ -f "$SEED_TMP/.cache/angelos/weather.json" ]]; then
-            mkdir -p "$MEPHISTO_CACHE_DIR"
-            cp -n "$SEED_TMP/.cache/angelos/weather.json" "$MEPHISTO_CACHE_DIR/weather.json" 2>/dev/null || true
-        fi
-    fi
-    rm -rf "$SEED_TMP"
-fi
-
 # Built-in plugins load from the repository: untouched old copies in the user folder would hide updates.
 mkdir -p "$MEPHISTO_CONFIG_DIR/plugins"
 # the removed story's saves, once, before the new shell writes its files without them
@@ -108,9 +87,6 @@ python3 "$REPO/shell/scripts/plugin-copies.py" retire >>"$LOG_DIR/session.log" 2
 RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 RUNTIME_TOML="$RUNTIME_DIR/mephistoos-umbriel.toml"
 PRIVACY_JSON="$MEPHISTO_CONFIG_DIR/privacy.json"
-if [[ ! -f "$PRIVACY_JSON" && -f "$HOME/.config/angelos/privacy.json" ]]; then
-    PRIVACY_JSON="$HOME/.config/angelos/privacy.json"
-fi
 PRIVATE_APPS="$(python3 "$REPO/session/preview_policy.py" --when-enabled "$PRIVACY_JSON" "$CONFIG_TOML" "$RUNTIME_TOML")"
 export MEPHISTO_PRIVATE_APPS="$PRIVATE_APPS"
 

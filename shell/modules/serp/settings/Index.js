@@ -13,7 +13,7 @@ var pages = {
 var items = [
     { page: "welcome", key: "", title: "Добро пожаловать", words: "привет начало serpantinum" },
     { page: "welcome", key: "classic", title: "Вернуться на Classic", words: "скин выключить обычный классика" },
-    { page: "welcome", key: "angelos", title: "Настройки MephistoOS", words: "система параметры" },
+    { page: "welcome", key: "mephistoos", title: "Настройки MephistoOS", words: "система параметры" },
     { page: "theme", key: "wall", title: "Обои", words: "картинка фон wallpaper" },
     { page: "theme", key: "font", title: "Шрифт", words: "font моно текст гарнитура" },
     { page: "theme", key: "radius", title: "Скругление", words: "углы радиус radius" },
