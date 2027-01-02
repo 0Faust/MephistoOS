@@ -1,15 +1,17 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Window
 import Quickshell
+import Quickshell.Widgets
 import qs.config
 import qs.services
 import qs.widgets
 
 // The Mosaic lock (Settings → Lock → Look): the wallpaper under an even veil, a light clock in
-// the lower left corner, and in the middle a round portrait, the name and one rounded field with
-// the button in it. Line icons, a smooth font, the accent of the theme in use. The login screen
+// the lower left corner, and in the middle a card of frosted glass: a round portrait, the name and
+// one rounded field with the button in it. Lower right: what is next (MosaicLockNext). Line icons, a smooth font, the accent of the theme in use. The login screen
 // has the same look (extras/sddm/mephistoos/MosaicLook.qml).
 Item {
     id: root
@@ -53,6 +55,7 @@ Item {
         color: "#16171b"
     }
     Image {
+        id: wallpaper
         anchors.fill: parent
         source: root.wall ? "file://" + Wallpapers.display(root.wall) : ""
         fillMode: Image.PreserveAspectCrop
@@ -160,12 +163,78 @@ Item {
         }
     }
 
+    MosaicLockNext {
+        opacity: 1 - root.leaving
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.rightMargin: root.margin
+        anchors.bottomMargin: Math.round(44 * root.s)
+        // a standing screen: no room beside the clock
+        visible: root.primary && root.width > root.height && Config.lock.notifs && !StreamMode.onAir
+        now: root.now
+        s: root.s
+        accent: root.accent
+    }
+
+    // the card behind the middle: the wallpaper under it, blurred once, and a dark tint
+    ClippingRectangle {
+        id: glass
+        visible: root.primary
+        x: Math.round((root.width - width) / 2) + middle.shakeX
+        y: middle.y - Math.round(34 * root.k)
+        width: Math.min(root.width - 24, field.width + Math.round(88 * root.k))
+        height: middle.height + Math.round(50 * root.k)
+        radius: 16
+        opacity: 1 - root.leaving
+        color: "#24262d"
+        readonly property int spare: 48      // wallpaper around the card, so the blur's edge is outside it
+        ShaderEffectSource {
+            id: piece
+            visible: false
+            width: glass.width + glass.spare * 2
+            height: glass.height + glass.spare * 2
+            sourceItem: wallpaper
+            // where it rests: the shake and the goodbye don't draw it anew
+            sourceRect: Qt.rect(Math.round((root.width - glass.width) / 2) - glass.spare, middle.restY - Math.round(34 * root.k) - glass.spare, width, height)
+            textureSize: Qt.size(Math.ceil(width / 2), Math.ceil(height / 2))
+        }
+        MultiEffect {
+            x: -glass.spare
+            y: -glass.spare
+            width: piece.width
+            height: piece.height
+            source: piece
+            autoPaddingEnabled: false
+            blurEnabled: true
+            blur: 1
+            blurMax: 48
+            saturation: 0.2
+        }
+        Rectangle {
+            anchors.fill: parent
+            color: Qt.rgba(0.07, 0.075, 0.09, 0.5)
+        }
+    }
+    Rectangle {
+        visible: glass.visible
+        x: glass.x
+        y: glass.y
+        width: glass.width
+        height: glass.height
+        radius: glass.radius
+        opacity: glass.opacity
+        color: "transparent"
+        border.width: 1
+        border.color: Qt.rgba(1, 1, 1, 0.16)
+    }
+
     // ---- the middle: who, and the field ----
     Column {
         id: middle
         visible: root.primary
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.round((root.height - height) * 0.46) - Math.round(24 * root.s * root.leaving)
+        readonly property int restY: Math.round((root.height - height) * 0.46)
+        y: restY - Math.round(24 * root.s * root.leaving)
         opacity: 1 - root.leaving
         spacing: 0
         property real shakeX: 0

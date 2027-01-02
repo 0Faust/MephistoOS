@@ -19,10 +19,8 @@ Column {
         PxText {
             anchors.verticalCenter: parent.verticalCenter
             kind: "title"
-            color: Theme.relic ? Theme.relicGold : Theme.text
+            color: Theme.text
             text: I18n.t("Уведомления", "Notifications")
-            fontSizeMode: Theme.mephisto ? Text.HorizontalFit : Text.FixedSize
-            minimumPixelSize: Theme.sizeBody
             elide: Text.ElideRight
             width: Math.max(0, parent.width - grpToggle.width - dnd.width - clear.width - Theme.u * 6)
         }
@@ -65,36 +63,14 @@ Column {
         onTextChanged: body.panel.notifQuery = text
     }
 
-    PxBox {
+    Item {
         width: parent.width
         height: parent.height - y
-        flat: true
-        outline: !Theme.relic
-        edgeColor: Theme.edge
-        color: Theme.relic ? Qt.alpha(Theme.sunken, 0.72) : Theme.well
-
-        Rectangle {
-            visible: !Theme.relic && !Theme.mosaic
-            color: Qt.rgba(0, 0, 0, 0)
-            border.width: 1
-            border.color: Qt.alpha(Theme.text, 0.20)
-            anchors {
-                fill: parent
-                margins: 1
-            }
-        }
-        Rectangle {
-            visible: Theme.relic
-            anchors.fill: parent
-            color: Qt.rgba(0, 0, 0, 0)
-            border.width: Theme.u
-            border.color: Theme.relicBronze
-        }
 
         PxScroll {
             anchors.fill: parent
-            anchors.margins: Theme.u * 2
             contentHeight: list.implicitHeight
+            compactScrollbar: true
 
             Column {
                 id: list
@@ -106,17 +82,6 @@ Column {
                     topPadding: Theme.u * 6
                     bottomPadding: Theme.u * 6
                     spacing: Theme.u * 3
-                    Image {
-                        visible: !Theme.relic && !Theme.mephisto && !Theme.zine && !Theme.mosaic && Theme.dark
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        width: Theme.u * 24
-                        height: Theme.u * 24
-                        source: visible ? Qt.resolvedUrl("../../assets/classic/notif_bell.png") : ""
-                        sourceSize: Qt.size(48, 48)
-                        smooth: false
-                        mipmap: false
-                        opacity: 0.85
-                    }
                     PxText {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: Notifs.history.length === 0 ? I18n.t("никто не пишет…", "No activity…") : I18n.t("ничего не найдено", "No matches")
@@ -139,9 +104,7 @@ Column {
                             visible: grp.multi
                             anchors.fill: parent
                             radius: Theme.radius
-                            color: Theme.relic ? Qt.alpha(Theme.face, 0.55) : Qt.alpha(Theme.face, 0.45)
-                            border.width: Theme.mosaic ? 0 : Theme.u
-                            border.color: Theme.relic ? Qt.alpha(Theme.relicBronze, 0.65) : Theme.edge
+                            color: Theme.card
                         }
 
                         Column {
@@ -159,7 +122,8 @@ Column {
                                 height: Math.max(Theme.u * 11, ghRow.implicitHeight)
                                 Rectangle {
                                     anchors.fill: parent
-                                    color: ghMa.containsMouse ? (Theme.relic ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.18) : Theme.mix(Theme.face, Theme.accent, 0.14)) : "transparent"
+                                    radius: Theme.radius - 2
+                                    color: ghMa.containsMouse ? Qt.alpha(Theme.accent, 0.12) : "transparent"
                                 }
                                 MouseArea {
                                     id: ghMa
@@ -186,20 +150,20 @@ Column {
                                         elide: Text.ElideRight
                                         font.bold: true
                                         kind: "tiny"
-                                        color: Theme.relic ? Theme.relicGold : Theme.text
+                                        color: Theme.text
                                         text: grp.modelData.appName
                                     }
                                     Rectangle {
                                         anchors.verticalCenter: parent.verticalCenter
                                         width: cntTxt.implicitWidth + Theme.u * 4
                                         height: cntTxt.implicitHeight + Theme.u
-                                        radius: Theme.smooth ? height / 2 : 0
-                                        color: Theme.relic ? Theme.relicCrimson : Theme.accent
+                                        radius: height / 2
+                                        color: Theme.accent
                                         PxText {
                                             id: cntTxt
                                             anchors.centerIn: parent
                                             kind: "tiny"
-                                            color: Theme.relic ? "#f4e6cf" : Theme.desk
+                                            color: Theme.selectText
                                             text: String(grp.items.length)
                                         }
                                     }
@@ -239,9 +203,14 @@ Column {
                                     height: ghCol.implicitHeight + Theme.u * 5
                                     Rectangle {
                                         anchors.fill: parent
-                                        color: ghm.containsMouse ? (Theme.relic ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.2) : Theme.mix(Theme.face, Theme.accent, 0.12)) : (!grp.multi && Theme.relic ? Qt.alpha(Theme.face, 0.55) : "transparent")
-                                        border.width: !grp.multi && Theme.relic ? Theme.u : 0
-                                        border.color: ghm.containsMouse ? Theme.relicGold : Qt.alpha(Theme.relicBronze, 0.45)
+                                        radius: grp.multi ? Theme.radius - 2 : Theme.radius
+                                        color: grp.multi ? "transparent" : Theme.card
+                                    }
+                                    Rectangle {
+                                        anchors.fill: parent
+                                        visible: ghm.containsMouse
+                                        radius: grp.multi ? Theme.radius - 2 : Theme.radius
+                                        color: Qt.alpha(Theme.accent, 0.12)
                                     }
                                     MouseArea {
                                         id: ghm
@@ -318,7 +287,7 @@ Column {
                                     x: Theme.u * 2
                                     anchors.verticalCenter: parent.verticalCenter
                                     kind: "tiny"
-                                    color: Theme.relic ? Theme.relicGold : Theme.accent
+                                    color: Theme.accent
                                     text: I18n.t("Ещё ", "+ ") + (grp.items.length - 1) + I18n.t(" · развернуть", " more · expand")
                                 }
                                 MouseArea {
@@ -339,9 +308,14 @@ Column {
                         height: hcol.implicitHeight + Theme.u * 6
                         Rectangle {
                             anchors.fill: parent
-                            color: hm.containsMouse ? (Theme.relic ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.2) : Theme.mix(Theme.face, Theme.accent, 0.12)) : (Theme.relic ? Qt.alpha(Theme.face, 0.55) : "transparent")
-                            border.width: Theme.relic ? Theme.u : 0
-                            border.color: hm.containsMouse ? Theme.relicGold : Qt.alpha(Theme.relicBronze, 0.45)
+                            radius: Theme.radius
+                            color: Theme.card
+                        }
+                        Rectangle {
+                            anchors.fill: parent
+                            visible: hm.containsMouse
+                            radius: Theme.radius
+                            color: Qt.alpha(Theme.accent, 0.12)
                         }
                         AppIcon {
                             id: hicon

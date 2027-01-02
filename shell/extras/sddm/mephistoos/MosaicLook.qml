@@ -94,6 +94,19 @@ Item {
         }
     }
 
+    // the card behind the middle, as on the lock
+    Rectangle {
+        visible: root.primary
+        x: Math.round((root.width - width) / 2) + center.shakeX
+        y: center.y - Math.round(34 * root.s)
+        width: Math.min(root.width - 24, field.width + Math.round(88 * root.s))
+        height: center.height + Math.round(50 * root.s)
+        radius: 16
+        color: Qt.rgba(0.07, 0.075, 0.09, 0.56)
+        border.width: 1
+        border.color: Qt.rgba(1, 1, 1, 0.16)
+    }
+
     // ---- who, and the field ----
     Column {
         id: center

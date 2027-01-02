@@ -84,15 +84,9 @@ Item {
             Words {
                 dim: true
                 kind: "tiny"
-                text: line.e ? root.dayOf(line.e.at) : ""
+                text: line.e ? CalendarEvents.dayText(line.e.at, tick.date) : ""
             }
         }
-    }
-    function dayOf(ms) {
-        const d = new Date(ms), now = tick.date;
-        const days = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
-        const day = days === 0 ? I18n.t("сегодня", "today") : days === 1 ? I18n.t("завтра", "tomorrow") : I18n.locale.toString(d, days < 7 ? "dddd" : I18n.english ? "MMMM d" : "d MMMM");
-        return day + ", " + I18n.time(d, false);
     }
     function till(ms) {
         const min = Math.max(0, Math.round((ms - tick.date.getTime()) / 60000));

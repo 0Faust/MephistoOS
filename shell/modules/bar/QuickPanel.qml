@@ -12,6 +12,9 @@ BarPopup {
     id: root
 
     property int activeTab: 0
+    // Mosaic opens with the tiles, the sliders and the music; the rest behind «More»
+    property bool more: false
+    readonly property bool full: !Theme.mosaic || more
 
     readonly property int gap: Theme.u * 2
     readonly property int cardPad: Theme.u * 4
@@ -25,8 +28,10 @@ BarPopup {
     icon: "sparkle"
     contentWidth: Theme.u * 204
     contentHeight: col.implicitHeight
-    onVisibleChanged: if (visible)
-        ScreenTime.refresh()
+    onVisibleChanged: if (visible) {
+        more = false;
+        ScreenTime.refresh();
+    }
 
     // Reusable Hi-Bit Control Tile: sculpted 16-bit keycap, 28x28 Hi-Bit icon, hardware LED & 2px accent bar
     component ControlTile: Item {
@@ -186,6 +191,7 @@ BarPopup {
 
         // ---- 1. Live Telemetry & Instant Utility Header ----
         Item {
+            visible: !Theme.mosaic   // MosaicQuickExtras has them in its row
             width: parent.width
             height: root.btnH
 
@@ -389,10 +395,11 @@ BarPopup {
         // ---- 3. Audio (Volume + Mic Mute) & Brightness Card ----
         PxBox {
             width: parent.width
-            height: slidersCol.implicitHeight + root.cardPad * 2 + inset * 2
+            height: slidersCol.implicitHeight + slidersCol.y * 2 + inset * 2
             flat: Theme.plates === ""
             edgeColor: Theme.edge
-            color: root.cardBg
+            color: Theme.mosaic ? "transparent" : root.cardBg
+            outline: !Theme.mosaic
 
 
             Rectangle {
@@ -408,9 +415,9 @@ BarPopup {
 
             Column {
                 id: slidersCol
-                x: root.cardPad
-                y: root.cardPad
-                width: parent.width - root.cardPad * 2
+                x: Theme.mosaic ? 0 : root.cardPad
+                y: Theme.mosaic ? 0 : root.cardPad
+                width: parent.width - x * 2
                 spacing: Theme.u * 3
 
                 // Volume + inline Mic Mute
@@ -419,6 +426,7 @@ BarPopup {
                     spacing: Theme.u * 2
 
                     Item {
+                        visible: !Theme.mosaic
                         width: parent.width
                         height: volLbl.implicitHeight
                         PxText {
@@ -480,7 +488,7 @@ BarPopup {
                 }
 
                 Rectangle {
-                    visible: Backlight.available
+                    visible: Backlight.available && !Theme.mosaic
                     width: parent.width
                     height: 1
                     color: root.dividerColor
@@ -493,6 +501,7 @@ BarPopup {
                     spacing: Theme.u * 2
 
                     Item {
+                        visible: !Theme.mosaic
                         width: parent.width
                         height: briLbl.implicitHeight
                         PxText {
@@ -526,7 +535,8 @@ BarPopup {
                         }
 
                         PxSlider {
-                            width: parent.width - root.btnH - parent.spacing
+                            // in Mosaic as long as the volume's, which has the microphone beside it
+                            width: parent.width - (root.btnH + parent.spacing) * (Theme.mosaic ? 2 : 1)
                             from: 0.05
                             to: 1.0
                             value: Backlight.level
@@ -539,9 +549,19 @@ BarPopup {
             }
         }
 
+        Loader {
+            width: parent.width
+            active: Theme.mosaic
+            visible: active
+            sourceComponent: MosaicQuickExtras {
+                panel: root
+            }
+        }
+
         // ---- 4. Tabbed Control Deck (System / Focus / GPU FX) ----
         Row {
             id: tabRow
+            visible: root.full
             width: parent.width
             spacing: root.gap
             readonly property real tabW: Math.floor((width - spacing * 2) / 3)
@@ -578,6 +598,7 @@ BarPopup {
         }
 
         PxBox {
+            visible: root.full
             width: parent.width
             height: deckContainer.implicitHeight + root.cardPad * 2 + inset * 2
             flat: Theme.plates === ""
@@ -1064,6 +1085,7 @@ BarPopup {
         // ---- 5. Compact Footer ----
         Row {
             id: footerRow
+            visible: root.full
             width: parent.width
             spacing: root.gap
             readonly property real mainW: Math.floor((width - spacing * 3) * 0.34)

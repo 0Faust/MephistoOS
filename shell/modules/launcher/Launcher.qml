@@ -349,7 +349,7 @@ PanelWindow {
     // ---- the panel: a ribbon, the big field, results and details, the key hints ----
     Item {
         id: dialog
-        width: Math.min(Theme.u * 320, win.width - Theme.u * 20)
+        width: Math.min(Theme.u * (Theme.mosaic ? 260 : 320), win.width - Theme.u * 20)
         height: Math.min(Theme.u * Math.round(236 + (Theme.fs - 1) * 68), win.height - Theme.u * 20)
         x: Math.round((win.width - width) / 2)
         // a little above the middle, like a search box
@@ -411,7 +411,7 @@ PanelWindow {
         // Serpantinum Specular Liquid Glass Launcher frame
         GlassPlate {
             visible: launcherFrame.serpLook
-            radius: 22
+            radius: Theme.mosaic ? Theme.radius : 22
             aurora: 1
             fill: Theme.plate(0.94)
             rim: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.16)
@@ -480,7 +480,7 @@ PanelWindow {
         Item {
             id: field
             x: Theme.u * 8
-            y: ribbon.y + ribbon.height + Theme.u * 6
+            y: Theme.mosaic ? Theme.u * 7 : ribbon.y + ribbon.height + Theme.u * 6
             width: parent.width - Theme.u * 16
             height: Math.max(Theme.u * 22, input.implicitHeight + Theme.u * 6)
             property alias text: input.text
@@ -664,9 +664,10 @@ PanelWindow {
             x: Theme.u * 8
             y: modePills.visible ? modePills.y + modePills.height + Theme.u * 3 : field.y + field.height + Theme.u * 6
             width: parent.width - Theme.u * 16
-            height: hints.y - y - Theme.u * 5
-            readonly property bool split: width > Theme.u * 220
-            readonly property int rowHeight: Math.max(Theme.u * 17, (Theme.sizeBody + Theme.u) * (split ? 1 : 2))
+            height: (hints.visible ? hints.y - Theme.u * 5 : parent.height - Theme.u * 6) - y
+            // Mosaic: one list, the details only beside files (their pictures)
+            readonly property bool split: Theme.mosaic ? win.results.some(r => r.builtin === "file") : width > Theme.u * 220
+            readonly property int rowHeight: Math.max(Theme.u * 17, (Theme.sizeBody + Theme.u) * (split && !Theme.mosaic ? 1 : 2))
             // the master password's pane stands here meanwhile
             visible: win.unlockFor === ""
 
@@ -679,7 +680,7 @@ PanelWindow {
                 outline: !launcherFrame.serpLook
                 color: launcherFrame.serpLook ? Qt.rgba(0, 0, 0, 0) : Qt.alpha(Theme.sunken, 0.82)
                 Rectangle {
-                    visible: launcherFrame.serpLook
+                    visible: launcherFrame.serpLook && !Theme.mosaic
                     radius: 14
                     color: Qt.rgba(Theme.sunken.r, Theme.sunken.g, Theme.sunken.b, 0.52)
                     border.width: 1
@@ -709,7 +710,7 @@ PanelWindow {
                     readonly property bool darkHighlight: serpSelect
                     readonly property color pickInk: launcherFrame.plated ? "#fff6e0" : darkHighlight ? Theme.text : Theme.selectText
                     anchors.fill: parent
-                    anchors.margins: Theme.u * 3
+                    anchors.margins: Theme.mosaic ? 0 : Theme.u * 3
                     clip: true
                     model: win.results
                     boundsBehavior: Flickable.StopAtBounds
@@ -806,7 +807,7 @@ PanelWindow {
                             }
                             PxText {
                                 width: parent.width
-                                visible: text !== "" && !body.split
+                                visible: text !== "" && (Theme.mosaic ? !item.isApp : !body.split)
                                 text: win.subtitleOf(item.modelData)
                                 elide: Text.ElideRight
                                 color: item.sel ? (launcherFrame.plated ? "#e0cfae" : list.darkHighlight ? Theme.textDim : Theme.selectText) : Theme.textDim
@@ -814,13 +815,13 @@ PanelWindow {
                         }
                         Rectangle {
                             id: badge
-                            readonly property string kindText: item.isApp ? "" : win.kindOf(item.modelData)
+                            readonly property string kindText: Theme.mosaic && item.sel ? "Enter" : item.isApp && !Theme.mosaic ? "" : win.kindOf(item.modelData)
                             visible: badge.kindText !== ""   // «badge.»: an id of this name lives in the details pane
                             width: Math.min(badgeText.implicitWidth + (list.serpSelect ? 12 : 0), parent.width / 3)
                             height: badgeText.implicitHeight + (list.serpSelect ? 4 : 0)
                             radius: list.serpSelect ? height / 2 : 0
-                            color: list.serpSelect ? (item.sel ? Qt.alpha(Theme.accent, 0.18) : Qt.rgba(0, 0, 0, 0.30)) : Qt.rgba(0, 0, 0, 0)
-                            border.width: list.serpSelect ? 1 : 0
+                            color: Theme.mosaic ? "transparent" : list.serpSelect ? (item.sel ? Qt.alpha(Theme.accent, 0.18) : Qt.rgba(0, 0, 0, 0.30)) : Qt.rgba(0, 0, 0, 0)
+                            border.width: list.serpSelect && !Theme.mosaic ? 1 : 0
                             border.color: item.sel ? Qt.alpha(Theme.accent, 0.55) : Qt.rgba(1, 1, 1, 0.10)
                             anchors {
                                 right: parent.right
@@ -1095,6 +1096,7 @@ PanelWindow {
         // Navigation and search shortcuts get their own lines. Each can wrap on a narrow screen.
         Column {
             id: hints
+            visible: !Theme.mosaic
             x: Theme.mephisto ? Theme.u * 10 : Theme.u * 8
             y: parent.height - height - (Theme.mephisto ? Theme.u * 8 : Theme.u * 6)
             width: parent.width - x * 2

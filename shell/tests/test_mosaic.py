@@ -172,7 +172,7 @@ class Names(unittest.TestCase):
 
     def test_adapter_knows_it(self):
         text = (REPO / "adapter/mephisto_adapter.py").read_text()
-        self.assertEqual(text.count('"mosaic"'), 5)   # THEMES, the borders, the tabs, the overview, the accent
+        self.assertEqual(text.count('"mosaic"'), 6)   # THEMES, the blur behind panels, the borders, the tabs, the overview, the accent
 
     def test_lock_and_login_know_the_look(self):
         """The Mosaic lock and login are offered, shown, and built with the icons they draw."""
@@ -230,6 +230,21 @@ class Names(unittest.TestCase):
             self.assertIn(f'"{name}"', mission)
         self.assertNotIn("monocle", mission.lower())
         self.assertRegex((SHELL / "services/Niri.qml").read_text(), r'"layout": ')
+
+    def test_quick_settings_keep_every_action(self):
+        # Mosaic hides the header of the quick panel: its row under the sliders must do the same
+        header, rest = (SHELL / "modules/bar/QuickPanel.qml").read_text().split("// ---- 2. Hero", 1)
+        mine = (SHELL / "modules/bar/MosaicQuickExtras.qml").read_text()
+        for act in re.findall(r"(\w+\.\w+)\(\);", header.split("// ---- 1. Live", 1)[1]):
+            self.assertIn(act + "()", mine, act)
+        self.assertEqual(rest.count("visible: root.full\n"), 3)     # tabs, their deck, the footer: behind «More»
+
+    def test_lock_shows_what_is_next_only_when_allowed(self):
+        lock = (SHELL / "modules/lock/MosaicLock.qml").read_text()
+        block = lock.split("MosaicLockNext {", 1)[1].split("\n    }\n", 1)[0]
+        self.assertIn("Config.lock.notifs", block)
+        self.assertIn("!StreamMode.onAir", block)
+        self.assertIn("Config.lock.notifsText ? root.event.text", (SHELL / "modules/lock/MosaicLockNext.qml").read_text())
 
     def test_bar_panels_have_their_own_drawing(self):
         """Battery and equalizer: the Mosaic panel is built only in Mosaic, the old one hides there."""

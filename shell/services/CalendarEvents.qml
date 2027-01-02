@@ -48,6 +48,25 @@ Singleton {
             filePath, serialized]);
     }
 
+    // «сегодня, 18:00»: how the tiles and the lock say when
+    function dayText(ms, now) {
+        const d = new Date(ms);
+        const days = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
+        const day = days === 0 ? I18n.t("сегодня", "today") : days === 1 ? I18n.t("завтра", "tomorrow") : I18n.locale.toString(d, days < 7 ? "dddd" : I18n.english ? "MMMM d" : "d MMMM");
+        return day + ", " + I18n.time(d, false);
+    }
+
+    // the days of `month` that have something: {2: ["18:00 Прогулка"]}
+    function inMonth(month) {
+        const out = {};
+        for (const e of upcoming()) {
+            const d = new Date(e.at);
+            if (d.getMonth() === month.getMonth() && d.getFullYear() === month.getFullYear())
+                out[d.getDate()] = (out[d.getDate()] || []).concat(I18n.time(d, false) + " " + e.text);
+        }
+        return out;
+    }
+
     function upcoming() {
         const now = Date.now();
         return _list().filter(it => it && !it.done && it.at >= now - 60000).sort((a, b) => a.at - b.at);
