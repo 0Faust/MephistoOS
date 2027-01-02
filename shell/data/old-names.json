@@ -2,6 +2,10 @@
   "shell": [
     "angelos"
   ],
+  "names": {
+    "angelos": "mephistoos",
+    "angelOS": "MephistoOS"
+  },
   "recoveryRepos": [
     "angelos-save"
   ],
@@ -25,5 +29,298 @@
       "angelOS-Pixel": "MephistoOS-Pixel",
       "angelOS-Glitter": "MephistoOS-Glitter"
     }
+  },
+  "files": [
+    {
+      "marked": [
+        ".config/gtk-3.0/angelos.css",
+        ".config/gtk-3.0/angelos-decor.css"
+      ],
+      "plain": [
+        ".config/gtk-3.0/angelos-assets"
+      ],
+      "edit": [
+        ".config/gtk-3.0/gtk.css"
+      ]
+    },
+    {
+      "marked": [
+        ".config/gtk-4.0/angelos.css",
+        ".config/gtk-4.0/angelos-decor.css"
+      ],
+      "plain": [
+        ".config/gtk-4.0/angelos-assets"
+      ],
+      "edit": [
+        ".config/gtk-4.0/gtk.css"
+      ]
+    },
+    {
+      "marked": [
+        ".config/foot/themes/angelos"
+      ],
+      "edit": [
+        ".config/foot/foot.ini"
+      ],
+      "words": [
+        "themes/angelos"
+      ]
+    },
+    {
+      "marked": [
+        ".config/alacritty/themes/angelos.toml"
+      ],
+      "edit": [
+        ".config/alacritty/alacritty.toml"
+      ]
+    },
+    {
+      "marked": [
+        ".config/ghostty/themes/angelos"
+      ],
+      "edit": [
+        ".config/ghostty/config",
+        ".config/ghostty/config.ghostty"
+      ],
+      "words": [
+        "theme = angelos",
+        "theme=angelos",
+        "themes/angelos"
+      ]
+    },
+    {
+      "marked": [
+        ".config/kitty/themes/angelos.conf"
+      ],
+      "edit": [
+        ".config/kitty/kitty.conf"
+      ]
+    },
+    {
+      "marked": [
+        ".config/strata/themes/angelos.toml"
+      ],
+      "edit": [
+        ".config/strata/settings.toml"
+      ],
+      "words": [
+        "theme = \"angelos\""
+      ]
+    },
+    {
+      "plain": [
+        ".config/strata/actions/angelos-*"
+      ],
+      "edit": [
+        ".config/strata/actions/mephistoos-*/action.toml"
+      ]
+    },
+    {
+      "marked": [
+        ".config/qt6ct/colors/angelos.conf",
+        ".config/qt6ct/qss/angelos.qss"
+      ],
+      "plain": [
+        ".config/qt6ct/qss/angelos-frame-*.png",
+        ".config/qt6ct/.angelos-*"
+      ],
+      "edit": [
+        ".config/qt6ct/qt6ct.conf"
+      ]
+    },
+    {
+      "marked": [
+        ".config/fish/conf.d/angelos-fastfetch.fish"
+      ],
+      "plain": [
+        ".config/fastfetch/angelos-logo.txt",
+        ".config/fastfetch/.angelos-logo",
+        ".config/fastfetch/angelos-anim.json",
+        ".config/fastfetch/config.before-angelos.jsonc"
+      ],
+      "edit": [
+        ".config/fastfetch/config.jsonc"
+      ]
+    },
+    {
+      "marked": [
+        ".local/share/mephistoos/browsers/firefox/angelos-theme.css"
+      ]
+    },
+    {
+      "links": [
+        ".mozilla/firefox/*/chrome/angelos-theme.css"
+      ],
+      "edit": [
+        ".mozilla/firefox/*/chrome/userChrome.css"
+      ]
+    },
+    {
+      "links": [
+        ".config/mozilla/firefox/*/chrome/angelos-theme.css"
+      ],
+      "edit": [
+        ".config/mozilla/firefox/*/chrome/userChrome.css"
+      ]
+    },
+    {
+      "links": [
+        ".zen/*/chrome/angelos-theme.css"
+      ],
+      "edit": [
+        ".zen/*/chrome/userChrome.css"
+      ]
+    },
+    {
+      "links": [
+        ".librewolf/*/chrome/angelos-theme.css"
+      ],
+      "edit": [
+        ".librewolf/*/chrome/userChrome.css"
+      ]
+    },
+    {
+      "plain": [
+        ".mozilla/native-messaging-hosts/org.angelos.downloads.json",
+        ".config/mozilla/native-messaging-hosts/org.angelos.downloads.json",
+        ".config/*/NativeMessagingHosts/org.angelos.downloads.json",
+        ".config/*/*/NativeMessagingHosts/org.angelos.downloads.json"
+      ],
+      "edit": [
+        ".mozilla/native-messaging-hosts/org.mephistoos.downloads.json",
+        ".config/mozilla/native-messaging-hosts/org.mephistoos.downloads.json",
+        ".config/*/NativeMessagingHosts/org.mephistoos.downloads.json",
+        ".config/*/*/NativeMessagingHosts/org.mephistoos.downloads.json",
+        ".local/share/mephistoos/browser-downloads/bg.js",
+        ".local/share/mephistoos/browser-downloads/manifest.json"
+      ],
+      "words": [
+        "org.angelos.downloads",
+        "downloads@angelos"
+      ]
+    },
+    {
+      "plain": [
+        ".local/share/icons/angelOS-Pixel",
+        ".local/share/icons/angelOS-Glitter",
+        ".local/share/icons/angelos-folders-*",
+        ".local/share/icons/.angelos-folders*"
+      ],
+      "edit": [
+        ".local/share/icons/MephistoOS-*/index.theme",
+        ".local/share/icons/mephistoos-folders-*/index.theme",
+        ".local/share/icons/default/index.theme",
+        ".icons/default/index.theme",
+        ".config/gtk-3.0/settings.ini",
+        ".config/gtk-4.0/settings.ini"
+      ],
+      "words": [
+        "angelOS Pixel",
+        "angelOS Glitter"
+      ]
+    },
+    {
+      "links": [
+        ".icons/angelOS-Pixel",
+        ".icons/angelOS-Glitter"
+      ]
+    },
+    {
+      "join": [
+        ".local/share/fonts/angelos"
+      ]
+    },
+    {
+      "marked": [
+        ".config/autostart/angelos-*.desktop"
+      ]
+    },
+    {
+      "marked": [
+        ".config/spicetify/Extensions/angelos-colors.js"
+      ],
+      "edit": [
+        ".config/spicetify/config-xpui.ini"
+      ]
+    },
+    {
+      "plain": [
+        ".local/share/Steam/millennium/themes/MephistoOS/.angelos",
+        ".local/share/Steam/millennium/themes/MephistoOS/angelos.css",
+        ".local/share/Steam/millennium/themes/MephistoOS/angelos.js"
+      ],
+      "edit": [
+        ".local/share/Steam/millennium/themes/MephistoOS/skin.json",
+        ".local/share/Steam/millennium/themes/MephistoOS/webkit.css",
+        ".local/share/Steam/millennium/themes/MephistoOS/mephistoos.css",
+        ".local/share/Steam/millennium/themes/MephistoOS/mephistoos.js"
+      ]
+    },
+    {
+      "plain": [
+        ".var/app/com.valvesoftware.Steam/.local/share/Steam/millennium/themes/MephistoOS/.angelos",
+        ".var/app/com.valvesoftware.Steam/.local/share/Steam/millennium/themes/MephistoOS/angelos.css",
+        ".var/app/com.valvesoftware.Steam/.local/share/Steam/millennium/themes/MephistoOS/angelos.js"
+      ],
+      "edit": [
+        ".var/app/com.valvesoftware.Steam/.local/share/Steam/millennium/themes/MephistoOS/skin.json",
+        ".var/app/com.valvesoftware.Steam/.local/share/Steam/millennium/themes/MephistoOS/webkit.css",
+        ".var/app/com.valvesoftware.Steam/.local/share/Steam/millennium/themes/MephistoOS/mephistoos.css",
+        ".var/app/com.valvesoftware.Steam/.local/share/Steam/millennium/themes/MephistoOS/mephistoos.js"
+      ]
+    },
+    {
+      "plain": [
+        ".local/share/mephistoos/steam/MephistoOS/.angelos",
+        ".local/share/mephistoos/steam/MephistoOS/angelos.css",
+        ".local/share/mephistoos/steam/MephistoOS/angelos.js"
+      ]
+    },
+    {
+      "plain": [
+        ".config/millennium/config.json.angelos-before",
+        ".config/*/settings/settings.json.angelos-before"
+      ]
+    },
+    {
+      "edit": [
+        ".config/mephistoos/umbriel-desktop.toml"
+      ],
+      "words": [
+        "angelos.taskmgr",
+        "angelos\\\\.taskmgr"
+      ]
+    },
+    {
+      "drop": [
+        ".config/fish/conf.d/angelos-realm.fish",
+        ".config/fish/conf.d/mephistoos-realm.fish"
+      ],
+      "when": "MephistoOS: the terminal in hell"
+    },
+    {
+      "drop": [
+        ".cache/mephistoos/cursor-angelOS-*.png",
+        ".cache/mephistoos/cursors/angelOS-*.png"
+      ],
+      "when": ""
+    },
+    {
+      "marked": [
+        ".config/environment.d/angelos-strata-icons.conf"
+      ],
+      "when": "^G_RESOURCE_OVERLAYS=/io/github/lgse/Strata/"
+    }
+  ],
+  "filesMarker": "MephistoOS|angelOS",
+  "gsettings": [
+    "icon-theme",
+    "cursor-theme"
+  ],
+  "filesLeft": {
+    "/etc/pacman.d/hooks/angelos-vencord.hook": "Discord: turn the patch off and on again",
+    "/etc/modules-load.d/angelos-phonecam.conf": "the phone camera at start-up",
+    "/etc/modprobe.d/angelos-phonecam.conf": "the phone camera at start-up",
+    "/usr/local/lib/angelos": "GPU clocks"
   }
 }

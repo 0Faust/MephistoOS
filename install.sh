@@ -242,6 +242,10 @@ fi
 # where a copy hides every later update: move the untouched ones aside, keep the edited ones.
 MEPHISTO_CONFIG_DIR="$CONFIG_DIR" python3 "$REPO/shell/scripts/plugin-copies.py" retire || true
 
+# 6. Files an older version installed under the old name (app colours, fonts, cursors) follow the new one;
+# the ones changed by hand stay and are listed by `mephisto doctor`.
+MEPHISTO_CONFIG_DIR="$CONFIG_DIR" python3 "$REPO/shell/scripts/rename-installed.py" apply >/dev/null || true
+
 # An update runs this without a terminal: no sudo when there is nothing to change.
 if [[ "$NO_SESSION" -eq 0 && "$(realpath -m /usr/local/bin/mephistoos-session)" == "$SESSION_SCRIPT" ]] \
     && cmp -s "$REPO/session/mephistoos.desktop" /usr/share/wayland-sessions/mephistoos.desktop; then

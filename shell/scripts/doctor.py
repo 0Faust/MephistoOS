@@ -280,6 +280,23 @@ def check_plugins() -> dict:
     return {"ok": not parts, "level": "warn" if parts else "ok", "detail": " · ".join(parts) or "no copies of built-in plugins"}
 
 
+def check_old_names() -> dict:
+    """Files installed under the shell's old name: the ones it can't rename by itself."""
+    rc, out = run([sys.executable, str(REPO_ROOT / "shell/scripts/rename-installed.py"), "plan"])
+    try:
+        found = json.loads(out) if rc == 0 else None
+    except ValueError:
+        found = None
+    if found is None:
+        return {"ok": True, "level": "warn", "detail": "files of the old name not checked"}
+    parts = []
+    if found["moved"] or found["removed"]:
+        parts.append(f"{len(found['moved']) + len(found['removed'])} file(s) of the old name, renamed by `mephisto restart`")
+    if found["kept"]:
+        parts.append("left under the old name: " + "; ".join(found["kept"]))
+    return {"ok": not parts, "level": "warn" if parts else "ok", "detail": " · ".join(parts) or "no files of the old name"}
+
+
 def check_repo() -> dict:
     if not (REPO_ROOT / ".git").exists():
         return {"ok": True, "level": "ok", "detail": "no local git repo"}
@@ -451,6 +468,7 @@ def main() -> int:
             ("sddm", check_sddm()),
             ("settings", check_settings()),
             ("plugins", check_plugins()),
+            ("old names", check_old_names()),
             ("log", check_journal()),
             ("repo", check_repo()),
         ]

@@ -81,6 +81,8 @@ mkdir -p "$MEPHISTO_CONFIG_DIR/plugins"
 # the removed story's saves, once, before the new shell writes its files without them
 python3 "$REPO/shell/scripts/story-archive.py" once >/dev/null 2>&1 || true
 python3 "$REPO/shell/scripts/settings-move.py" >>"$LOG_DIR/session.log" 2>&1 || true
+# files installed under the old name
+python3 "$REPO/shell/scripts/rename-installed.py" apply >>"$LOG_DIR/session.log" 2>&1 || true
 python3 "$REPO/shell/scripts/plugin-copies.py" retire >>"$LOG_DIR/session.log" 2>&1 || true
 
 # Generate runtime Umbriel config with privacy block_capture rules.
