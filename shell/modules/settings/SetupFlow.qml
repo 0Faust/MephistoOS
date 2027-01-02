@@ -319,6 +319,8 @@ Scope {
     }
     Process {
         id: installProc
+        // the log in the wizard's language, whatever the system's is
+        environment: ({"MEPHISTO_LANG": I18n.english ? "en" : "ru"})
         stdout: SplitParser {
             onRead: line => {
                 if (line.startsWith("EV ")) {
@@ -331,6 +333,11 @@ Scope {
                 const clean = line.replace(/\x1b\[[0-9;]*[A-Za-z]/g, "").replace(/\r/g, "").trim();
                 if (!clean)
                     return;
+                // pacman prints its question and answers it itself, then downloads without a word
+                if (/\[[^\]\s]\/[^\]\s]\]$/.test(clean)) {
+                    setupInstall.status = I18n.t("качаю пакеты, большие идут несколько минут", "downloading packages, the big ones take minutes");
+                    return;
+                }
                 setupInstall.log = setupInstall.log.concat([clean]).slice(-120);
                 if (setupInstall.running && !clean.startsWith("»"))
                     setupInstall.status = clean;
