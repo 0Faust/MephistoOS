@@ -147,7 +147,8 @@ Singleton {
             "is_focused": !!ws.focused,
             "is_urgent": !!ws.urgent,
             "layout": ws.layout || "",
-            "window_count": ws.window_count || 0
+            "window_count": ws.window_count || 0,
+            "active_window_id": ws.focused_window ? _alias(ws.focused_window) : null
         };
     }
 
@@ -165,6 +166,7 @@ Singleton {
             "is_focused": !!w.active,
             "is_floating": !!w.floating,
             "is_minimized": !!w.minimized,
+            "is_fullscreen": !!w.fullscreen,
             "is_tabbed": !!w.tabbed,
             "is_urgent": !!w.urgent,
             "is_on_top": !!w.pinned,

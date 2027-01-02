@@ -26,7 +26,7 @@ PanelWindow {
     readonly property int margin: Serp.px(8)
     readonly property int slabH: size + pad * 2
     readonly property bool autohide: Serp.dockAutohideOn
-    readonly property bool fullscreen: Shell.fullscreenOn(screenName)
+    readonly property bool fullscreen: Shell.gameOrFullOn(screenName)
     property bool hover: false
     readonly property bool shown: items.length > 0 && !fullscreen && (!autohide || hover || menu.visible)
 

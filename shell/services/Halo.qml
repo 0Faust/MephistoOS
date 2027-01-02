@@ -146,7 +146,7 @@ Singleton {
     // over a game only when asked ("notify"): "timer" took them and showed nothing
     readonly property bool takesNotifications: Config.ready && Config.halo.notify !== false && seenSomewhere && !(gameOn && Config.halo.overFullscreen !== "notify")
     // somewhere a full-screen window (the Halo's screens): it hides there
-    readonly property bool gameOn: Shell.screens.some(s => on(s.name) && Shell.fullscreenOn(s.name))
+    readonly property bool gameOn: Shell.screens.some(s => on(s.name) && Shell.gameOrFullOn(s.name))
     Connections {
         target: Notifs
         function onArrived(info) {
@@ -165,7 +165,7 @@ Singleton {
     }
     // volume / mic / brightness / the keyboard's light: a bar a moment
     function takesOsd(kind, screen) {
-        return Config.ready && !!Config.halo.enabled && Config.halo.osd !== false && ["volume", "mic", "brightness", "kbd"].includes(kind) && seen(screen) && !Shell.fullscreenOn(screen);
+        return Config.ready && !!Config.halo.enabled && Config.halo.osd !== false && ["volume", "mic", "brightness", "kbd"].includes(kind) && seen(screen) && !Shell.gameOrFullOn(screen);
     }
     Connections {
         target: Audio

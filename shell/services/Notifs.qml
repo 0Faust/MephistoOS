@@ -356,7 +356,7 @@ Singleton {
             // a fullscreen game or film where the cards would stand: nothing over it, the bell
             // keeps it (the owner, 16.10; Windows' focus assist in games) — but a critical one
             const at = root.popupTarget;
-            const overGame = n.urgency !== NotificationUrgency.Critical && !!at && Shell.fullscreenOn(at.name);
+            const overGame = n.urgency !== NotificationUrgency.Critical && !!at && Shell.gameOrFullOn(at.name);
             if (!dnd && !toHalo && !overGame)
                 root.popups = root.popups.concat([n]).slice(-Config.notifications.maxPopups);
             n.closed.connect(() => root.dismissPopup(n));

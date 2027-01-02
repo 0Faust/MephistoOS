@@ -406,18 +406,25 @@ Singleton {
         if (Object.keys(desktopPeek).length)
             desktopPeek = ({});
     }
+    // the window in front on this screen's desk; null on an empty one
+    function frontWindow(name) {
+        const ws = Niri.activeWorkspace(name);
+        return ws && Niri.windows.find(w => w.id === ws.active_window_id && !w.is_minimized) || null;
+    }
     // a window covers the whole screen on its active workspace (a game, a video)
     function fullscreenOn(name) {
-        if (isDesktopPeek(name))
-            return false;
         const s = screenByName(name);
-        const ws = Niri.activeWorkspace(name);
-        if (!s || !ws || ws.active_window_id === null || ws.active_window_id === undefined)
+        const w = isDesktopPeek(name) ? null : frontWindow(name);
+        if (!s || !w)
             return false;
-        const w = Niri.windows.find(x => x.id === ws.active_window_id);
         const l = Niri.layoutOf(w);
         const size = l ? l.window_size : null;
-        return !!size && size[0] >= s.width && size[1] >= s.height;
+        return w.is_fullscreen || !!size && size[0] >= s.width && size[1] >= s.height;
+    }
+    // the same, or a game in front that is not full-screen (in a window, maximized): what comes
+    // out at the screen's edges stays away from it
+    function gameOrFullOn(name) {
+        return fullscreenOn(name) || _isGameWindow(frontWindow(name));
     }
     // nobody looks at this screen: locked, the first-run wizard over it, the idle screen over
     // it, or a fullscreen window on top. Timers that only animate things (cava, clocks,

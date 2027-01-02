@@ -119,5 +119,36 @@ class NoNiri(unittest.TestCase):
         self.assertEqual(found, [], "\n".join(found))
 
 
+class WindowInFront(unittest.TestCase):
+    """The shell asks a desk for its active window and a window for its full screen: since the move
+    to Umbriel nobody filled them in, and no full-screen window was ever noticed."""
+
+    SHELL = Path(__file__).resolve().parents[1]
+
+    def text(self, rel):
+        return (self.SHELL / rel).read_text(encoding="utf-8")
+
+    def body(self, rel, name):
+        src = self.text(rel)
+        start = src.index(f"function {name}(")
+        return src[start:src.index("\n    }\n", start)]
+
+    def test_a_desk_names_its_active_window(self):
+        self.assertIn('"active_window_id": ws.focused_window ? _alias(ws.focused_window) : null',
+                      self.body("services/Niri.qml", "_mapWorkspace"))
+
+    def test_a_window_tells_its_full_screen(self):
+        self.assertIn('"is_fullscreen": !!w.fullscreen', self.body("services/Niri.qml", "_mapWindow"))
+        self.assertIn("is_fullscreen", self.body("services/Shell.qml", "fullscreenOn"))
+
+    def test_a_game_in_front_counts_without_full_screen(self):
+        self.assertIn("fullscreenOn(name) || _isGameWindow(frontWindow(name))",
+                      self.body("services/Shell.qml", "gameOrFullOn"))
+        for rel in ("modules/halo/HaloWindow.qml", "services/Halo.qml", "modules/serp/SerpDock.qml", "services/Notifs.qml"):
+            src = self.text(rel)
+            self.assertIn("Shell.gameOrFullOn(", src, rel)
+            self.assertNotIn("Shell.fullscreenOn(", src, rel)
+
+
 if __name__ == "__main__":
     unittest.main()
