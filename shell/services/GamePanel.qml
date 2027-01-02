@@ -82,6 +82,7 @@ Singleton {
             "node": n,
             "app": String(p["application.name"] || ""),
             "binary": String(p["application.process.binary"] || ""),
+            "role": String(p["media.role"] || ""),
             "pid": Number(p["application.process.id"] || 0)
         };
     }) : []

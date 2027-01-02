@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -88,6 +89,42 @@ class LaunchLine(unittest.TestCase):
 
     def test_an_unreadable_line_is_left_alone(self):
         self.assertIsNone(gt.frames_line('FOO="a %command%'))
+
+
+class RecordScript(unittest.TestCase):
+    """mephisto-record-region.sh with a stand-in recorder"""
+
+    def record(self, body, **env):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        d = Path(tmp.name)
+        for name, text in (("wf-recorder", body), ("notify-send", 'echo "$@" >> "$OUT/told"'), ("qs", ""), ("pactl", ""), ("pkill", "")):
+            f = d / "bin" / name
+            f.parent.mkdir(exist_ok=True)
+            f.write_text("#!/bin/sh\n" + text + "\n")
+            f.chmod(0o755)
+        (d / "settings.json").write_text('{"capture": {"recordDir": "%s/rec"}}' % d)
+        # only what the script needs, so that a real gpu-screen-recorder is not found
+        for tool in ("bash", "env", "python3", "mkdir", "date", "rm", "cat", "tail", "head", "tr", "cut", "sleep", "wc", "dirname", "basename", "mktemp"):
+            (d / "bin" / tool).symlink_to(next(p for p in (Path(x) / tool for x in ("/usr/bin", "/bin")) if p.exists())) if not (d / "bin" / tool).exists() else None
+        r = subprocess.run(["bash", str(SCRIPTS / "mephisto-record-region.sh"), "--geometry", "0,0 100x50"], capture_output=True, text=True, timeout=20,
+                           env={"PATH": str(d / "bin"), "HOME": str(d), "OUT": str(d), "XDG_RUNTIME_DIR": str(d), "MEPHISTO_CONFIG_DIR": str(d), **env})
+        told = (d / "told").read_text() if (d / "told").exists() else ""
+        args = (d / "args").read_text() if (d / "args").exists() else ""
+        return r, told, args, d
+
+    def test_a_recorder_that_dies_is_no_recording(self):
+        r, told, _, d = self.record("echo no device >&2; exit 1")
+        self.assertEqual(r.returncode, 1, r.stderr)
+        self.assertIn("Запись не началась", told)
+        self.assertFalse((d / "niri-record-region.pid").exists())
+
+    @unittest.skipUnless(list(Path("/dev/dri").glob("renderD*")), "needs a render node")
+    def test_the_hidden_nvidia_card_is_not_asked(self):
+        r, told, args, _ = self.record('echo "$@" > "$OUT/args"; exec sleep 3', CUDA_VISIBLE_DEVICES="")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("h264_vaapi", args)
+        self.assertIn("-g 0,0 100x50", args)
 
 
 if __name__ == "__main__":

@@ -40,10 +40,15 @@ FPS="${NIRI_RECORD_FPS:-${CAP[1]:-60}}"
 AUDIO="${CAP[2]:-none}"
 CODEC="${CAP[3]:-auto}"
 if [[ "$CODEC" == auto ]]; then
-  if [[ -e /proc/driver/nvidia/version ]]; then CODEC=nvenc
+  # the session keeps the NVIDIA card hidden (CUDA_VISIBLE_DEVICES="", it sleeps): the screen is
+  # drawn by the other one, and that one encodes
+  if [[ -n "${CUDA_VISIBLE_DEVICES+x}" && -z "$CUDA_VISIBLE_DEVICES" ]] && compgen -G "/dev/dri/renderD*" >/dev/null; then CODEC=vaapi
+  elif [[ -e /proc/driver/nvidia/version ]]; then CODEC=nvenc
   elif compgen -G "/dev/dri/renderD*" >/dev/null; then CODEC=vaapi
   else CODEC=x264; fi
 fi
+# asked for by name: shown to the encoder again
+[[ "$CODEC" == nvenc && -z "${CUDA_VISIBLE_DEVICES-}" ]] && unset CUDA_VISIBLE_DEVICES
 case "$CODEC" in
   # no GOP of its own: with these settings NVENC wrote one keyframe for the whole file and
   # every seek decoded from the start (#73): one a second
@@ -226,6 +231,16 @@ printf '%s\n' "$geom" >"$GEOM"
 rm -f "$PARTS" "$PAUSED" "$ACC"
 : >/tmp/niri-record-region.log
 start_piece "$outfile"
+# an encoder that can't start dies at once: said, not shown as a recording
+sleep 0.7
+if ! kill -0 "$(<"$PIDFILE")" 2>/dev/null; then
+  why=$(tail -n 1 /tmp/niri-record-region.log | tr -d '<>&' | cut -c1-160)
+  stop_overlay
+  rm -f "$PIDFILE" "$PARTS" "$ACC" "$GEOM" "$OUTFILE_META"
+  tell_shell
+  notify -u critical "Запись не началась" "${CODEC_LABEL}: ${why}"
+  exit 1
+fi
 tell_shell
 
 notify "Запись ${FPS} fps · ${CODEC_LABEL}" "Meta+Shift+R — стоп · ${outfile##*/}"

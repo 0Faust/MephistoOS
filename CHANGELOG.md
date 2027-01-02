@@ -21,6 +21,7 @@ All notable changes to MephistoOS are documented in this file.
 
 ### Fixed
 - **The Halo came out over games and films.** Since the move to Umbriel the shell had not noticed full-screen windows at all. Now it does again: over them the Halo, notification cards and volume bars stay away, sounds are quiet, the screen does not go to sleep and the live wallpaper rests (each as set in Settings). A game in a window or maximized keeps the Halo, Serpantinum's dock and the cards away too.
+- **Screen recording on laptops with two video cards** never started and said nothing: it asked the NVIDIA card the session keeps asleep. Now the card that draws the screen encodes, and a recording that can't start says so.
 - **«f name» in the launcher** found files but showed blank rows.
 - **A panel opened by a key or a gesture while the taskbar is hidden** was covered by the bar as it came out.
 - **A right click between the tiles** closed Start.

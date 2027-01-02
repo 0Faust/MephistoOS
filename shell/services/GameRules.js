@@ -74,12 +74,12 @@ function missedApps(apps) {
     return out.concat(names.length > 3 ? ["+" + (names.length - 3)] : []).join(", ");
 }
 
-// ---- the panel's two sliders: streams as {app, binary, pid} ----
+// ---- the panel's two sliders: streams as {app, binary, pid, role} ----
 const VOICE = /discord|vesktop|webcord|legcord|webrtc voiceengine|teamspeak|ts3client|mumble|telegram|skype|zoom|element|signal/i;
 function voiceStreams(streams) {
     return streams.filter(s => VOICE.test(s.app) || VOICE.test(s.binary));
 }
-// the game's own: its processes, else a name alike, else what Wine plays
+// the game's own: its processes, else a name alike, else what says it is a game (SDL) or plays through Wine
 function gameStreams(streams, pids, appId) {
     const voice = voiceStreams(streams);
     const rest = streams.filter(s => !voice.includes(s));
@@ -88,5 +88,5 @@ function gameStreams(streams, pids, appId) {
         return own;
     const id = String(appId || "").toLowerCase();
     const named = rest.filter(s => id && [s.app, s.binary].some(x => String(x || "").toLowerCase() === id));
-    return named.length ? named : rest.filter(s => /^wine/i.test(s.binary) || namesOf(s.app).last === "exe");
+    return named.length ? named : rest.filter(s => s.role === "Game" || /^wine/i.test(s.binary) || namesOf(s.app).last === "exe");
 }

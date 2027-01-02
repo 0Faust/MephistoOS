@@ -63,6 +63,8 @@ class Rules(unittest.TestCase):
         js = json.dumps(streams)
         got = self.run_js(f'[voiceStreams({js}).map(s=>s.id), gameStreams({js},[77],"steam_app_1").map(s=>s.id), gameStreams({js},[],"steam_app_1").map(s=>s.id), gameStreams({js},[],"spotify").map(s=>s.id), gameStreams({js}.slice(0,1),[5],"x").map(s=>s.id)]')
         self.assertEqual(got, [[1, 4], [2], [2], [5], []])
+        sdl = json.dumps([{"app": "celeste", "binary": "", "pid": 0, "role": "Game"}, {"app": "mpv", "binary": "mpv", "pid": 4, "role": "Movie"}])
+        self.assertEqual(self.run_js(f'gameStreams({sdl},[7],"steam_app_1").map(s=>s.app)'), ["celeste"])
 
     def test_calls(self):
         got = self.run_js('[isCall({category:"call.incoming"},[]), isCall({},["answer","decline"]), isCall({category:"im.received"},["default"]), isCall(null,null)]')
