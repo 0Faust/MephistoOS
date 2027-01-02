@@ -126,7 +126,8 @@ fi
 
 # Remember the sockets that already exist, so a stale or another session's one is not picked. By file,
 # not by name: after a session that broke off Umbriel makes a new socket under the same name.
-socket_id() { stat -c '%n %i %Z' "$1" 2>/dev/null || true; }
+# (%z, to the nanosecond: ext4 gives the new file the old one's number at once.)
+socket_id() { stat -c '%n %i %z' "$1" 2>/dev/null || true; }
 BEFORE_SOCKS="$(for c in "$RUNTIME_DIR"/umbriel-*.sock; do [[ -S "$c" ]] && socket_id "$c"; done || true)"
 
 if [[ -n "$UMBRIEL_LD" ]]; then
