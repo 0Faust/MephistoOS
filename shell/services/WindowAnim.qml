@@ -5,7 +5,7 @@ import Quickshell
 import Quickshell.Io
 import qs.config
 
-// niri's window open and close animations: its own, off, or an MephistoOS shader
+// niri's window open and close animations: its own, off, or a MephistoOS shader
 // (shaders/open/*.glsl, shaders/close/*.glsl), each at its own speed —
 // written into cfg/animation.kdl by scripts/window-anim.py (backed up, validated), in the
 // theme's accents — templates.json's "window-anim" writes them again when the theme changes.

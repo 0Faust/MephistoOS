@@ -1,7 +1,7 @@
 import QtQuick
 import "Icons.js" as Icons
 
-// An MephistoOS pixel icon (Icons.js), painted cell by cell.
+// A MephistoOS pixel icon (Icons.js), painted cell by cell.
 Canvas {
     id: root
 

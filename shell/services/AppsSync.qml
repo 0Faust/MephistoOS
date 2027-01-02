@@ -71,7 +71,7 @@ Singleton {
         let list = parts.concat(apps).map(i => app(i, true));
         if (fish)
             list.push(row("fish", "fish вместо bash", "fish instead of bash", "оболочка терминала как у автора: prompt pure, fastfetch, eza", "the terminal's shell as the author has it: the pure prompt, fastfetch, eza", "terminal", true, true));
-        list = list.concat(packages.map(n => row("pkg:" + n, n, n, "системный пакет MephistoOS", "an MephistoOS system package", "package", true, true)));
+        list = list.concat(packages.map(n => row("pkg:" + n, n, n, "системный пакет MephistoOS", "a MephistoOS system package", "package", true, true)));
         // a system that never picked: the author's other apps, shown unticked
         offer = list.concat(suggest.map(i => app(i, false)));
     }

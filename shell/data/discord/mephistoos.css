@@ -425,7 +425,7 @@ rect[mask^="url(#svg-mask-status"] {
 }
 
 /* ---- the window ---- */
-/* the top strip: an MephistoOS title bar */
+/* the top strip: a MephistoOS title bar */
 .bar_c38106,
 [class^="bar_"]:has(> [class*="trailing_"]) {
     background: linear-gradient(90deg, var(--ao-title1), var(--ao-title2)) !important;
@@ -586,7 +586,7 @@ textarea {
 [role="menu"] [role="menuitemradio"]:is(:hover, [class*="focused_"]) * {
     color: inherit !important;
 }
-/* a modal's head: an MephistoOS title bar */
+/* a modal's head: a MephistoOS title bar */
 [role="dialog"] > [class*="header_"]:first-child,
 [role="dialog"] [class*="modalHeader"],
 [class*="modal_"] > [class*="header_"]:first-child {

@@ -513,7 +513,7 @@ Singleton {
         if (head === Config.updates.notifiedFor)
             return;
         Config.updates.notifiedFor = head;
-        Quickshell.execDetached(["notify-send", "-a", "MephistoOS", "-i", "system-software-update", I18n.t("Доступно обновление MephistoOS", "An MephistoOS update is available"), I18n.t("Новых изменений: ", "New changes: ") + behind + I18n.t(". Настройки → Обновления.", ". Settings → Updates.")]);
+        Quickshell.execDetached(["notify-send", "-a", "MephistoOS", "-i", "system-software-update", I18n.t("Доступно обновление MephistoOS", "A MephistoOS update is available"), I18n.t("Новых изменений: ", "New changes: ") + behind + I18n.t(". Настройки → Обновления.", ". Settings → Updates.")]);
     }
     Timer {
         interval: 90 * 1000

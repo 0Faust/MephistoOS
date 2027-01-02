@@ -192,7 +192,7 @@ def build(out: Path, wallpaper, palette_name, tall=None, look="mephisto"):
     if out.exists():
         # only ever a theme this script built (or an empty folder)
         if any(out.iterdir()) and not (out / "Main.qml").is_file():
-            sys.exit(f"{out} is not an MephistoOS theme folder; not touching it")
+            sys.exit(f"{out} is not a MephistoOS theme folder; not touching it")
         shutil.rmtree(out)
     shutil.copytree(SRC, out)
     # SRC contains only the selectable MephistoOS login looks and their shared pieces.

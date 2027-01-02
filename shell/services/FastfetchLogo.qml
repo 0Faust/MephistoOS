@@ -46,7 +46,7 @@ Singleton {
         {
             "id": "receipt",
             "name": I18n.t("Чек", "Receipt"),
-            "hint": I18n.t("чек магазина MephistoOS: железо, сетап по ценам и ИТОГО", "an MephistoOS store receipt: the hardware, the gear priced and the TOTAL")
+            "hint": I18n.t("чек магазина MephistoOS: железо, сетап по ценам и ИТОГО", "a MephistoOS store receipt: the hardware, the gear priced and the TOTAL")
         },
         {
             "id": "passport",

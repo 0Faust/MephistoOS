@@ -34,7 +34,7 @@ the theme active is started as it is, no port.
 
 The look (data/discord/mephistoos.css on the --ao-* variables written here): corners a little
 round everywhere (--ao-r), squared-off avatars and server icons, Win98 bevels, hard pixel shadows, the window's top
-strip like an MephistoOS title bar, pixel fonts, faint pixel hearts behind the chat.
+strip like a MephistoOS title bar, pixel fonts, faint pixel hearts behind the chat.
 """
 import base64
 import hashlib

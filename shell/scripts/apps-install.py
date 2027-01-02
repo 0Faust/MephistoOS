@@ -506,7 +506,7 @@ def sync(repo, wait=True):
                         "fish — the shell as the author has it (the pure prompt, fastfetch, eza) instead of bash"))
         items.append(("fish", ""))
     for name in p["packages"]:
-        labels.append(f"{name} — {t('системный пакет MephistoOS', 'an MephistoOS system package')}")
+        labels.append(f"{name} — {t('системный пакет MephistoOS', 'a MephistoOS system package')}")
         items.append(("pkg", name))
     if not items:
         say(t("ничего нового — всё как у автора ♡", "nothing new: everything is as the author has it ♡"))

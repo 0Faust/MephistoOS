@@ -215,7 +215,7 @@ CatPage {
         }
         CatToggle {
             label: I18n.t("Просмотр по пробелу", "Quick Look on Space")
-            hint: !Config.quicklook.enabled ? I18n.t("выключено", "off") : QuickLook.nameOurs ? I18n.t("пробел на файле в Nautilus — окно MephistoOS с картинкой, видео, текстом, PDF", "Space on a file in Nautilus opens it in an MephistoOS window: pictures, video, text, PDF") : I18n.t("пробел занят другим просмотрщиком (sushi?)", "Space is taken by another previewer (sushi?)")
+            hint: !Config.quicklook.enabled ? I18n.t("выключено", "off") : QuickLook.nameOurs ? I18n.t("пробел на файле в Nautilus — окно MephistoOS с картинкой, видео, текстом, PDF", "Space on a file in Nautilus opens it in a MephistoOS window: pictures, video, text, PDF") : I18n.t("пробел занят другим просмотрщиком (sushi?)", "Space is taken by another previewer (sushi?)")
             checked: Config.quicklook.enabled
             onToggled: v => Config.quicklook.enabled = v
         }

@@ -17,7 +17,7 @@
 The styles (pictures are half blocks: one character is two square pixels). Each shows the
 gear with its price (scripts/gear.py): that's what people giggle at, never leave it out.
   compact  the emblem of Settings → Bar → Logo at twice the size, short lines, the gear priced
-  receipt  an MephistoOS store receipt: the paper (with the emblem) is the logo, the readings are
+  receipt  a MephistoOS store receipt: the paper (with the emblem) is the logo, the readings are
            printed onto it (each paper line leaves the cursor at its margin), ИТОГО at the end
   stream   the emblem on a LIVE webcam, the readings as the chat, the gear as superchats
   window   the emblem and the readings in a Y2K window frame
