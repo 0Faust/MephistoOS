@@ -239,6 +239,22 @@ outer = "#1A1720FF"
 in_capture = true
 max_fps = 144
 
+# the theme's own animations (adapter/toml_txn.py puts the shaders there)
+[effects.preset.theme_win_in]
+kind = "animation"
+shader = "shaders/theme_win_in/shader.glsl"
+palette = true
+
+[effects.preset.theme_win_out]
+kind = "animation"
+shader = "shaders/theme_win_out/shader.glsl"
+palette = true
+
+[effects.preset.theme_ws]
+kind = "animation"
+shader = "shaders/theme_ws/shader.glsl"
+palette = true
+
 [effects.preset.mephisto_burn]
 kind = "animation"
 shader = "shaders/mephisto_burn/shader.glsl"
@@ -368,23 +384,23 @@ blur_ignore_alpha = 0.05
 [animation.workspaces]
 enabled = true
 style = "reveal"
-effect = "mephisto_burn"
-duration_ms = 200
-curve = "silk"
+effect = "theme_ws"
+duration_ms = 460
+curve = "linear"
 
 [animation.windows_in]
 enabled = true
 style = "fade"
-effect = "mephisto_win_in"
-duration_ms = 165
-curve = "silk"
+effect = "theme_win_in"
+duration_ms = 340
+curve = "linear"
 
 [animation.windows_out]
 enabled = true
 style = "fade"
-effect = "mephisto_win_out"
-duration_ms = 160
-curve = "ease-in-out-sine"
+effect = "theme_win_out"
+duration_ms = 280
+curve = "linear"
 
 [input.focus]
 follows_mouse = "sloppy"

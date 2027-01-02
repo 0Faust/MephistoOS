@@ -20,14 +20,22 @@ import toml_txn
 TARGET = toml_txn.desktop_toml_path()
 SECTIONS = {"open": "animation.windows_in", "close": "animation.windows_out"}
 PRESETS = {
-    "open": ["classic", "mephisto", "default", "off", "popin", "zoom", "slide", "fade"],
-    "close": ["classic", "mephisto", "default", "off", "fade", "slide", "popin", "zoom"],
+    "open": ["theme", *toml_txn.THEME_ANIMS, "default", "off", "popin", "zoom", "slide", "fade"],
+    "close": ["theme", *toml_txn.THEME_ANIMS, "default", "off", "fade", "slide", "popin", "zoom"],
 }
 BASE_MS = {"open": 220, "close": 210}
+SHADER_MS = {"open": 340, "close": 280}
+# the theme's own shaders keep their own easing, the timeline under them is linear
 SHADER_EFFECTS = {
-    "classic": {"open": "classic_win_in", "close": "classic_win_out"},
-    "mephisto": {"open": "mephisto_win_in", "close": "mephisto_win_out"},
+    "theme": {"open": "theme_win_in", "close": "theme_win_out"},
+    **{name: {"open": f"{name}_win_in", "close": f"{name}_win_out"} for name in toml_txn.THEME_ANIMS},
 }
+
+
+def shader_file(preset: str, kind: str) -> str:
+    role = "win_in" if kind == "open" else "win_out"
+    name = f"theme_{role}" if preset == "theme" else toml_txn.THEME_ANIMS[preset][role]
+    return f"shaders/{name}/shader.glsl"
 
 
 def clamp_speed(speed: float) -> float:
@@ -42,12 +50,11 @@ def read_state() -> dict:
         sec = anim.get(key) or {}
         if sec.get("enabled") is False:
             out[kind] = {"preset": "off", "speed": 1.0, "ms": 0}
-        elif str(sec.get("effect", "")) in (SHADER_EFFECTS["classic"][kind], SHADER_EFFECTS["mephisto"][kind]):
-            eff = str(sec.get("effect", ""))
-            preset_name = "classic" if eff == SHADER_EFFECTS["classic"][kind] else "mephisto"
-            ms = int(sec.get("duration_ms", BASE_MS[kind]))
-            speed = round(BASE_MS[kind] / max(1, ms), 2)
-            out[kind] = {"preset": preset_name, "speed": speed, "ms": ms}
+        elif name := next((p for p, e in SHADER_EFFECTS.items() if e[kind] == sec.get("effect")), ""):
+            ms = int(sec.get("duration_ms", SHADER_MS[kind]))
+            speed = round(SHADER_MS[kind] / max(1, ms), 2)
+            # written before the themes had their own: a curve of its own under the old shaders
+            out[kind] = {"preset": name, "speed": speed, "ms": ms, "stale": sec.get("curve") != "linear"}
         else:
             style = str(sec.get("style", "default"))
             if style not in PRESETS[kind]:
@@ -65,10 +72,8 @@ def set_anim(kind: str, preset: str, speed: float = 1.0) -> str:
     if preset == "off":
         updates: dict[str, object] = {"enabled": False, "effect": None}
     elif preset in SHADER_EFFECTS:
-        curve = "ease-out-cubic" if kind == "open" else "ease-in-out-sine"
-        style = "fade"
-        ms = max(80, round(BASE_MS[kind] / sp))
-        updates = {"enabled": True, "style": style, "effect": SHADER_EFFECTS[preset][kind], "curve": curve, "duration_ms": ms}
+        ms = max(80, round(SHADER_MS[kind] / sp))
+        updates = {"enabled": True, "style": "fade", "effect": SHADER_EFFECTS[preset][kind], "curve": "linear", "duration_ms": ms}
     else:
         style = preset if preset in ("popin", "zoom", "slide", "fade") else ("popin" if kind == "open" else "fade")
         curve = "ease-out-cubic" if kind == "open" else "ease-out-quad"
@@ -81,7 +86,7 @@ def set_anim(kind: str, preset: str, speed: float = 1.0) -> str:
         updated = toml_txn.upsert_section_keys(
             updated,
             f"effects.preset.{eff_name}",
-            {"kind": "animation", "shader": f"shaders/{eff_name}/shader.glsl", "palette": True},
+            {"kind": "animation", "shader": shader_file(preset, kind), "palette": True},
         )
     updated = toml_txn.upsert_section_keys(updated, SECTIONS[kind], updates)
     if updated == text:

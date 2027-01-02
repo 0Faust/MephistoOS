@@ -7,6 +7,10 @@ import qs.widgets
 Scene {
     id: root
 
+    // the themes' own: Classic's is the pixels, Mosaic's the plain one, the rest have a cover
+    readonly property string own: cover.own(variant)
+    readonly property string look: own === "classic" ? "pixel" : own === "mosaic" ? "default" : own
+
     readonly property real k: seg(0.3, 0.72)          // animation progress
     readonly property bool closing: t >= 0.3
     readonly property rect r: Qt.rect(width * 0.26, height * 0.1, width * 0.44, height * 0.55)
@@ -35,10 +39,13 @@ Scene {
         opacity: {
             if (!root.closing)
                 return 1;
-            switch (root.variant) {
+            switch (root.look) {
             case "off":
                 return 0;
             case "pixel":
+            case "relic":
+            case "mephisto":
+            case "serp":
                 return 1;
             case "crt":
                 return root.k < 0.9 ? 1 : 1 - (root.k - 0.9) * 10;
@@ -48,9 +55,9 @@ Scene {
                 return 1 - root.k;
             }
         }
-        visible: opacity > 0 && (root.variant !== "glitch" || !root.closing) && root.k < 1
+        visible: opacity > 0 && (root.look !== "glitch" || !root.closing) && root.k < 1
         transformOrigin: Item.Center
-        rotation: root.variant === "fall" ? root.k * 28 : 0
+        rotation: root.look === "fall" ? root.k * 28 : 0
         transform: [
             Scale {
                 origin.x: holder.width / 2
@@ -58,38 +65,38 @@ Scene {
                 xScale: {
                     if (!root.closing)
                         return 1;
-                    if (root.variant === "crt")
+                    if (root.look === "crt")
                         return root.k < 0.55 ? 1 : Math.max(0.02, 1 - (root.k - 0.55) / 0.35);
-                    if (root.variant === "default")
+                    if (root.look === "default")
                         return 1 - 0.15 * root.k;
-                    if (root.variant === "heart")
+                    if (root.look === "heart")
                         return 1 - root.k;
-                    if (root.variant === "minimize")
+                    if (root.look === "minimize")
                         return 1 - 0.85 * root.ease(root.k);
                     return 1;
                 }
                 yScale: {
                     if (!root.closing)
                         return 1;
-                    if (root.variant === "crt")
+                    if (root.look === "crt")
                         return Math.max(0.03, 1 - root.k / 0.55);
-                    if (root.variant === "default")
+                    if (root.look === "default")
                         return 1 - 0.15 * root.k;
-                    if (root.variant === "heart")
+                    if (root.look === "heart")
                         return 1 - root.k;
-                    if (root.variant === "minimize")
+                    if (root.look === "minimize")
                         return 1 - 0.85 * root.ease(root.k);
                     return 1;
                 }
             },
             Translate {
-                x: root.variant === "minimize" && root.closing ? (bar.buttonPoint(0).x - root.r.x - root.r.width / 2) * root.ease(root.k) : 0
+                x: root.look === "minimize" && root.closing ? (bar.buttonPoint(0).x - root.r.x - root.r.width / 2) * root.ease(root.k) : 0
                 y: {
                     if (!root.closing)
                         return 0;
-                    if (root.variant === "fall")
+                    if (root.look === "fall")
                         return root.k * root.k * root.height * 1.1;
-                    if (root.variant === "minimize")
+                    if (root.look === "minimize")
                         return (bar.buttonPoint(0).y - root.r.y - root.r.height / 2) * root.ease(root.k);
                     return 0;
                 }
@@ -100,17 +107,23 @@ Scene {
             anchors.fill: parent
             closeHot: root.t > 0.2 && root.t < 0.32
         }
+        ThemeCover {
+            id: cover
+            anchors.fill: parent
+            look: root.own
+            open: root.closing ? 1 - root.ease(root.k) : 1
+        }
         // old TV: the picture burns white while it folds
         Rectangle {
             anchors.fill: parent
             color: "#ffffff"
-            opacity: root.variant === "crt" && root.closing ? Math.min(1, root.k * 1.6) : 0
+            opacity: root.look === "crt" && root.closing ? Math.min(1, root.k * 1.6) : 0
         }
         // pixels: holes open in random order
         Grid {
             anchors.fill: parent
             columns: 10
-            visible: root.variant === "pixel" && root.closing
+            visible: root.look === "pixel" && root.closing
             Repeater {
                 model: 70
                 Rectangle {
@@ -130,7 +143,7 @@ Scene {
         Item {
             required property int index
             readonly property int frame: Math.floor(root.t * 40)
-            visible: root.variant === "glitch" && root.closing && root.k < 0.95 && (root.k < 0.6 || root.rnd(index + frame) > root.k)
+            visible: root.look === "glitch" && root.closing && root.k < 0.95 && (root.k < 0.6 || root.rnd(index + frame) > root.k)
             x: root.r.x + (root.rnd(index * 7 + frame) - 0.5) * root.r.width * 0.35 * Math.sin(root.k * Math.PI)
             y: root.r.y + index * root.r.height / 6
             width: root.r.width
@@ -151,7 +164,7 @@ Scene {
 
     // heart: the window shrinks into a heart that pops into sparkles
     PxIcon {
-        visible: root.variant === "heart" && root.closing && root.k < 0.85
+        visible: root.look === "heart" && root.closing && root.k < 0.85
         name: "heart"
         pixel: Math.max(1, Math.round(Theme.u * (0.5 + root.k * 2.5)))
         x: root.r.x + root.r.width / 2 - width / 2
@@ -163,7 +176,7 @@ Scene {
             required property int index
             readonly property real a: index / 8 * Math.PI * 2
             readonly property real d: root.seg(0.6, 0.85) * root.r.width * 0.6
-            visible: root.variant === "heart" && root.k > 0.6 && root.k < 1
+            visible: root.look === "heart" && root.k > 0.6 && root.k < 1
             name: "sparkle"
             pixel: 1
             x: root.r.x + root.r.width / 2 + Math.cos(a) * d

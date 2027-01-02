@@ -198,7 +198,7 @@ JsonAdapter {
         property bool indicator: false      // heart strip on the right edge
         property int popupMs: 650
         property bool phrases: true
-        property string switchFx: "soft"    // services/WorkspaceAnim.styles: soft | dash | spring | snap | zoom | card | wipe | fade | dissolve | realm | glitch | crt | instant
+        property string switchFx: "theme"   // services/WorkspaceAnim.styles: theme | classic | relic | burn | serp | mosaic | soft | dash | spring | snap | zoom | card | wipe | fade | dissolve | realm | glitch | crt | instant
         property string heartAnim: "smart"  // hearts/icons indicator: smart | collide | ender | hop | worm | pixel | beat | sparkle | drop | glitch | slide | off
         property string sprite: "heart"     // the desk sprite on the bar/strip/popup: heart | star | cd
         property real heartSpeed: 1.0       // × speed of the indicator animation (2 = twice as fast)

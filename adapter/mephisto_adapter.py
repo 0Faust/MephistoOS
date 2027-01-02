@@ -39,6 +39,9 @@ import tomllib
 from pathlib import Path
 from typing import Any
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import toml_txn  # noqa: E402
+
 EVENTS = ["windows", "workspaces", "outputs", "theme", "keyboard_layout", "submap", "screencast"]
 THEMES = ("classic", "relic", "mephisto", "serp", "mosaic")
 DEFAULT_ACCENT = "#5B9BD5"   # Mosaic's borders until the shell sends the wallpaper's colour
@@ -458,6 +461,15 @@ class Adapter:
             await self._request({"cmd": "config-set", "args": ["appearance.corner_radius", "16" if self.theme == "serp" else str(configured_corners())]})
         except (TimeoutError, RuntimeError, OSError, ValueError) as error:
             log(f"corner radius not set: {error}")
+        # the windows and the desks move as the theme does, where "As the theme" is picked
+        config_dir = Path(os.environ.get("MEPHISTO_CONFIG_DIR") or (Path.home() / ".config" / "mephistoos"))
+        toml_txn.use_theme_shaders(config_dir, self.theme)
+        # those shaders take the wallpaper's accent in the themes that do
+        key = "colors.accent_primary"
+        try:
+            await self._request({"cmd": "config-set", "args": [key, f'"{self.accent}"']} if self.theme in ("mosaic", "serp") else {"cmd": "config-unset", "args": [key]})
+        except (TimeoutError, RuntimeError, OSError, ValueError) as error:
+            log(f"accent not set: {error}")
         # Mosaic's panels are glass: their own requests for a blur are heard while it is on. Elsewhere
         # the config file decides (the session's says no: nothing there needs it)
         key = "appearance.blur.client_requests"

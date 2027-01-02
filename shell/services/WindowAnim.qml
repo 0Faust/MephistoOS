@@ -15,14 +15,34 @@ Singleton {
 
     readonly property var openStyles: [
         {
+            "id": "theme",
+            "label": I18n.t("По теме", "As the theme"),
+            "hint": I18n.t("у каждой темы своя, меняется вместе с ней", "every theme has its own, it changes along with the theme")
+        },
+        {
             "id": "classic",
-            "label": I18n.t("Классик · Пиксельная мозаика", "Classic · Pixel Mosaic"),
-            "hint": I18n.t("окно мягко собирается из 10px пиксельных блоков с тёплой латунной подсветкой (шейдер Umbriel, 144 Гц)", "assembles smoothly from 10px pixel mosaic tiles with a warm brass/accent glint (native Umbriel shader)")
+            "label": I18n.t("Классика · из пикселей", "Classic · out of pixels"),
+            "hint": I18n.t("окно собирается из крупных пикселей в чёткую картинку", "the window gathers from coarse pixels into a sharp picture")
+        },
+        {
+            "id": "relic",
+            "label": I18n.t("Реликварий · створки", "Relic · altar wings"),
+            "hint": I18n.t("золотой шов, и створки алтаря расходятся", "a golden seam, then the altar's wings part")
         },
         {
             "id": "mephisto",
-            "label": I18n.t("Мефисто · Огненная вспышка", "Mephisto · Infernal Forge"),
-            "hint": I18n.t("окно вспыхивает из обсидиана и раскалённых углей (нативный шейдер Umbriel, 144 Гц)", "forges into view from obsidian and glowing embers (native Umbriel shader, 144 Hz)")
+            "label": I18n.t("Мефистофель · трещина", "Mephisto · the crack"),
+            "hint": I18n.t("по экрану бежит лавовая трещина и раскрывается в окно", "a crack of lava runs across and opens into the window")
+        },
+        {
+            "id": "serp",
+            "label": I18n.t("Серпантинум · капсула", "Serpantinum · capsule"),
+            "hint": I18n.t("окно вырастает из капсулы, как островок", "the window grows out of a capsule, as the islands do")
+        },
+        {
+            "id": "mosaic",
+            "label": I18n.t("Мозаика · всплытие", "Mosaic · float up"),
+            "hint": I18n.t("спокойно всплывает, по краю гаснет свет цвета обоев", "floats up calmly, a light of the wallpaper's colour goes out along its edge")
         },
         {
             "id": "default",
@@ -87,14 +107,34 @@ Singleton {
     ]
     readonly property var closeStyles: [
         {
+            "id": "theme",
+            "label": I18n.t("По теме", "As the theme"),
+            "hint": I18n.t("у каждой темы своя, меняется вместе с ней", "every theme has its own, it changes along with the theme")
+        },
+        {
             "id": "classic",
-            "label": I18n.t("Классик · Пиксельная мозаика", "Classic · Pixel Mosaic"),
-            "hint": I18n.t("окно мягко рассыпается 10px пиксельными блоками с тёплой латунной подсветкой (шейдер Umbriel, 144 Гц)", "dissolves smoothly into 10px pixel mosaic tiles with a warm brass/amethyst glint (native Umbriel shader)")
+            "label": I18n.t("Классика · в пиксели", "Classic · into pixels"),
+            "hint": I18n.t("окно грубеет до крупных пикселей и гаснет по клеткам", "the window coarsens into big pixels and goes out cell by cell")
+        },
+        {
+            "id": "relic",
+            "label": I18n.t("Реликварий · створки", "Relic · altar wings"),
+            "hint": I18n.t("створки алтаря сходятся, золотой шов гаснет", "the altar's wings meet, the golden seam goes out")
         },
         {
             "id": "mephisto",
-            "label": I18n.t("Мефисто · Сгорание в пепел", "Mephisto · Infernal Burn"),
-            "hint": I18n.t("окно сгорает с багрово-золотой огненной кромкой (нативный шейдер Umbriel, 144 Гц)", "burns away with a molten crimson-gold edge (native Umbriel shader, 144 Hz)")
+            "label": I18n.t("Мефистофель · сгорание", "Mephisto · burnt"),
+            "hint": I18n.t("окно сгорает, как лист бумаги, от краёв к середине", "the window burns like a sheet of paper, from its edges to the middle")
+        },
+        {
+            "id": "serp",
+            "label": I18n.t("Серпантинум · капсула", "Serpantinum · capsule"),
+            "hint": I18n.t("окно стягивается в капсулу", "the window draws together into a capsule")
+        },
+        {
+            "id": "mosaic",
+            "label": I18n.t("Мозаика · погружение", "Mosaic · sink"),
+            "hint": I18n.t("окно чуть отходит и тает", "the window moves off a little and melts")
         },
         {
             "id": "default",
@@ -162,6 +202,7 @@ Singleton {
     property string log: ""
     readonly property bool busy: writer.running || queue.length > 0
     property var queue: []
+    property var moved: ({})
 
     function styles(kind) {
         return kind === "open" ? openStyles : closeStyles;
@@ -222,6 +263,12 @@ Singleton {
                             "open": r.open,
                             "close": r.close
                         };
+                    // the shaders of earlier versions did not follow the theme: once, both do
+                    for (const kind of ["open", "close"])
+                        if (r[kind] && r[kind].stale && !root.moved[kind]) {
+                            root.moved[kind] = true;
+                            root.pick(kind, "theme", 1);
+                        }
                 } catch (e) {}
             }
         }

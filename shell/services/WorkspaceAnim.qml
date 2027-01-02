@@ -23,16 +23,40 @@ Singleton {
     // `fx` is the shader's mode (shaders/ws_transition.frag), `ms` its length at speed 1
     readonly property var styles: [
         {
+            "id": "theme",
+            "niri": "theme",
+            "label": I18n.t("По теме", "As the theme"),
+            "hint": I18n.t("у каждой темы своя, меняется вместе с ней", "every theme has its own, it changes along with the theme")
+        },
+        {
             "id": "classic",
             "niri": "classic",
-            "label": I18n.t("Классик · Пиксельная мозаика", "Classic · Pixel Mosaic"),
-            "hint": I18n.t("волна 16px пиксельных плиток перелистывает столы с тёплым латунно-аметистовым бликом (шейдер Umbriel, 240 мс)", "a directional wave of 16px pixel mosaic tiles flips desks with a warm brass & amethyst glint (native Umbriel shader, 240 ms)")
+            "label": I18n.t("Классика · растр", "Classic · dither"),
+            "hint": I18n.t("столы сменяются полем крупных пикселей, как в старых играх", "the desks change through a field of big pixels, as in old games")
+        },
+        {
+            "id": "relic",
+            "niri": "relic",
+            "label": I18n.t("Реликварий · створки", "Relic · altar wings"),
+            "hint": I18n.t("стол распахивается, как створки алтаря, назад — закрывается", "the desk swings open like an altar's wings, going back they close")
         },
         {
             "id": "burn",
             "niri": "burn",
-            "label": I18n.t("Договор сгорает", "Burning contract"),
-            "hint": I18n.t("рваный пиксельный фронт огня с угольками и пеплом (шейдер Umbriel, 300 мс)", "jagged pixel fire front with embers and ash (native Umbriel shader, 300 ms)")
+            "label": I18n.t("Мефистофель · прогорает", "Mephisto · burnt through"),
+            "hint": I18n.t("прежний стол прогорает насквозь, с углём и искрами", "the old desk burns through, with char and sparks")
+        },
+        {
+            "id": "serp",
+            "niri": "serp",
+            "label": I18n.t("Серпантинум · змея", "Serpantinum · the serpent"),
+            "hint": I18n.t("по экрану проползает змея, за ней новый стол", "a serpent crosses the screen, the new desk behind it")
+        },
+        {
+            "id": "mosaic",
+            "niri": "mosaic",
+            "label": I18n.t("Мозаика · лист стекла", "Mosaic · a sheet of glass"),
+            "hint": I18n.t("новый стол наезжает листом стекла, прежний отходит вглубь", "the new desk slides over like a sheet of glass, the old one moves back")
         },
         {
             "id": "soft",
@@ -150,6 +174,7 @@ Singleton {
     property real slowdown: 1            // animations { slowdown } in cfg/animation.kdl
     property real niriSpeed: 1           // the speed that file was written with
     property int niriMs: 0               // its workspace-switch duration-ms
+    property bool oldShader: false       // a theme's shader of an earlier version: it did not follow the theme
     property bool niriStale: false       // the preset's earlier curve: written anew once
     // Settings → Workspaces → Switch speed (×): niri's slides and the captured effects
     readonly property real speed: Math.max(0.25, Math.min(4, Config.workspaces.switchSpeed > 0 ? Config.workspaces.switchSpeed : 1))
@@ -210,6 +235,16 @@ Singleton {
     property bool routeSynced: false     // once per start: a failed write must not loop
     function syncRoute() {
         readDone = true;
+        if (Config.ready && !routeSynced && !Shell.dev) {
+            if (oldShader) {
+                routeSynced = true;
+                pick("theme");
+                return;
+            }
+            // picked before the themes had their own, kept only in Umbriel's file
+            if (current.id === "theme" && niriPreset !== "theme" && niriPreset !== "instant" && styles.some(x => x.id === niriPreset))
+                Config.workspaces.switchFx = niriPreset;
+        }
         if (Config.ready && !routeSynced && (routed !== wantsRoute(current) || !speedSynced(current) || niriStale) && current.niri === niriPreset) {
             routeSynced = true;
             reapply();
@@ -456,6 +491,7 @@ Singleton {
                     root.niriMs = r.ms > 0 ? r.ms : 0;
                     root.routed = !!r.routed;
                     root.niriStale = !!r.stale;
+                    root.oldShader = !!r.old;
                     root.slowdown = r.slowdown > 0 ? r.slowdown : 1;
                     // one-time move from the old style names
                     if (root.legacy[Config.workspaces.switchFx])

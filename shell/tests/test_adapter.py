@@ -259,7 +259,9 @@ class AdapterTests(unittest.TestCase):
         for theme, want in (("mosaic", {"cmd": "config-set", "args": [key, "true"]}), ("serp", {"cmd": "config-unset", "args": [key]})):
             sent.clear()
             self.adapter.theme = theme
-            asyncio.run(ma.Adapter._apply_borders(self.adapter))
+            with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"MEPHISTO_CONFIG_DIR": d}):
+                asyncio.run(ma.Adapter._apply_borders(self.adapter))
+                self.assertTrue((Path(d) / "shaders/theme_ws/shader.glsl").is_file())
             self.assertEqual([r for r in sent if key in r["args"]], [want])
 
     def test_umbriel_1_1_full_parity_actions_and_inspect(self):

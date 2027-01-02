@@ -8,6 +8,10 @@ import qs.widgets
 Scene {
     id: root
 
+    // the themes' own: Classic's is the pixels, Mosaic's the plain one, the rest have a cover
+    readonly property string own: cover.own(variant)
+    readonly property string look: own === "classic" ? "pixel" : own === "mosaic" ? "default" : own
+
     readonly property real k: seg(0.22, 0.62)          // animation progress
     readonly property bool opening: t >= 0.22
     readonly property bool shown: k >= 1
@@ -50,11 +54,11 @@ Scene {
         y: root.r.y
         width: root.r.width
         height: root.r.height
-        visible: root.opening && root.variant !== "glitch" || root.shown
+        visible: root.opening && root.look !== "glitch" || root.shown
         opacity: {
             if (!root.opening)
                 return 0;
-            switch (root.variant) {
+            switch (root.look) {
             case "off":
                 return 1;
             case "pixel":
@@ -70,14 +74,14 @@ Scene {
                 return Math.min(1, root.k / 0.2);
             }
         }
-        rotation: root.variant === "drop" ? (1 - root.bounce(root.k)) * 6 : root.variant === "cd" ? (1 - root.outCubic(root.k)) * -140 : 0
+        rotation: root.look === "drop" ? (1 - root.bounce(root.k)) * 6 : root.look === "cd" ? (1 - root.outCubic(root.k)) * -140 : 0
         transform: [
             Scale {
                 origin.x: holder.width / 2
                 origin.y: holder.height / 2
                 xScale: {
                     const k = root.k;
-                    switch (root.variant) {
+                    switch (root.look) {
                     case "default":
                         return 0.85 + 0.15 * root.outCubic(k);
                     case "pop":
@@ -94,7 +98,7 @@ Scene {
                 }
                 yScale: {
                     const k = root.k;
-                    switch (root.variant) {
+                    switch (root.look) {
                     case "default":
                         return 0.85 + 0.15 * root.outCubic(k);
                     case "pop":
@@ -111,11 +115,11 @@ Scene {
                 }
             },
             Translate {
-                x: root.variant === "rise" ? (root.start.x - root.r.x - root.r.width / 2) * (1 - root.outCubic(root.k)) : 0
+                x: root.look === "rise" ? (root.start.x - root.r.x - root.r.width / 2) * (1 - root.outCubic(root.k)) : 0
                 y: {
-                    if (root.variant === "drop")
+                    if (root.look === "drop")
                         return -(1 - root.bounce(root.k)) * root.height * 0.6;
-                    if (root.variant === "rise")
+                    if (root.look === "rise")
                         return (root.start.y - root.r.y - root.r.height / 2) * (1 - root.outCubic(root.k));
                     return 0;
                 }
@@ -125,11 +129,17 @@ Scene {
         MiniWindow {
             anchors.fill: parent
         }
+        ThemeCover {
+            id: cover
+            anchors.fill: parent
+            look: root.own
+            open: root.outCubic(root.k)
+        }
         // old TV: the tube glows white, the picture comes through
         Rectangle {
             anchors.fill: parent
             color: "#ffffff"
-            opacity: root.variant === "crt" ? 1 - Math.max(0, Math.min(1, (root.k - 0.35) / 0.5)) : 0
+            opacity: root.look === "crt" ? 1 - Math.max(0, Math.min(1, (root.k - 0.35) / 0.5)) : 0
         }
         // bubble: a pink-to-cyan rim that fades
         Rectangle {
@@ -137,13 +147,13 @@ Scene {
             color: "transparent"
             border.width: Math.max(2, Theme.u)
             border.color: Theme.mix(Theme.accent, Theme.accent2, 0.5)
-            opacity: root.variant === "pop" ? 1 - Math.max(0, Math.min(1, (root.k - 0.35) / 0.55)) : 0
+            opacity: root.look === "pop" ? 1 - Math.max(0, Math.min(1, (root.k - 0.35) / 0.55)) : 0
         }
         // pixels: blocks arrive in random order, flashing pink
         Grid {
             anchors.fill: parent
             columns: 10
-            visible: root.variant === "pixel" && !root.shown
+            visible: root.look === "pixel" && !root.shown
             Repeater {
                 model: 70
                 Rectangle {
@@ -161,14 +171,14 @@ Scene {
         Rectangle {
             anchors.fill: parent
             color: Theme.desk
-            visible: (root.variant === "heart" || root.variant === "star") && !root.shown
+            visible: (root.look === "heart" || root.look === "star") && !root.shown
             opacity: 1 - root.seg(0.5, 0.6)
         }
     }
 
     PxIcon {
-        visible: (root.variant === "heart" || root.variant === "star") && root.opening && !root.shown
-        name: root.variant === "star" ? "sparkleStar" : "heart"
+        visible: (root.look === "heart" || root.look === "star") && root.opening && !root.shown
+        name: root.look === "star" ? "sparkleStar" : "heart"
         pixel: Math.max(1, Math.round(Theme.u * (0.4 + root.outCubic(root.k) * 3.2)))
         x: root.r.x + root.r.width / 2 - width / 2
         y: root.r.y + root.r.height / 2 - height / 2
@@ -176,7 +186,7 @@ Scene {
     }
     // CD: a rainbow sheen spinning over the disc
     PxIcon {
-        visible: root.variant === "cd" && root.opening && root.k < 0.95
+        visible: root.look === "cd" && root.opening && root.k < 0.95
         name: "cd"
         pixel: Math.max(1, Math.round(Theme.u * 2))
         x: root.r.x + root.r.width / 2 - width / 2
@@ -191,7 +201,7 @@ Scene {
         Item {
             required property int index
             readonly property int frame: Math.floor(root.t * 40)
-            visible: root.variant === "glitch" && root.opening && !root.shown && (root.k > 0.4 || root.rnd(index + frame) < root.k + 0.2)
+            visible: root.look === "glitch" && root.opening && !root.shown && (root.k > 0.4 || root.rnd(index + frame) < root.k + 0.2)
             x: root.r.x + (root.rnd(index * 7 + frame) - 0.5) * root.r.width * 0.35 * (1 - root.k)
             y: root.r.y + index * root.r.height / 6
             width: root.r.width

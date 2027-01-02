@@ -4,12 +4,17 @@ import QtQuick
 import qs.config
 
 // Workspace switch transitions (services/WorkspaceAnim), all going down (the
-// new desk comes from below): soft | dash | spring | snap | zoom | card | wipe |
+// new desk comes from below): theme | classic | relic | burn | serp | mosaic | soft | dash | spring | snap | zoom | card | wipe |
 // fade | dissolve | realm | glitch | crt | instant. Two little desks drawn as a
 // grid of art pixels; each cell shows the old or the new desk depending on the style.
 Scene {
     id: root
 
+    readonly property string own: themes.own(variant)
+    readonly property string look: own === "mephisto" ? "burn" : own
+    ThemeCover {
+        id: themes
+    }
     readonly property int cols: 28
     readonly property int rows: 16
     readonly property real k: seg(0.2, 0.75)          // 0..1 through the switch
@@ -42,7 +47,41 @@ Scene {
     function cell(i, j) {
         const u = (i + 0.5) / cols, v = (j + 0.5) / rows;
         const p = steps(k, 10);
-        switch (variant) {
+        switch (look) {
+        case "classic":
+            {
+                const b = (hash(i % 4, j % 4) + (1 - v) * 1.2) / 2.2, f = p * 1.15;
+                return b > f ? old(u, v) : f - b < 0.07 ? Theme.accent : neu(u, v);
+            }
+        case "relic":
+            {
+                const w = Math.cos(ease(p) * Math.PI / 2) / 2, side = Math.min(u, 1 - u);
+                if (side > w)
+                    return neu(u, v);
+                if (w - side < 0.045 && p > 0)
+                    return "#e5b34b";
+                const x = side / Math.max(w, 0.01) * 0.5;
+                return Theme.mix(old(u < 0.5 ? x : 1 - x, v), "#000000", 0.6 * ease(p));
+            }
+        case "burn":
+            {
+                const d = 1 - v + (hash(i >> 1, 3) - 0.5) * 0.3 - ease(p) * 1.4 + 0.2;
+                return d < 0 ? neu(u, v) : d < 0.07 ? "#ffc46a" : d < 0.14 ? "#d4481a" : d < 0.22 ? "#1c0f0d" : old(u, v);
+            }
+        case "serp":
+            {
+                const d = 1 - v - (ease(p) * 1.7 - 0.35) - 0.13 * Math.sin(u * 9 + p * 5);
+                if (Math.abs(d) < 0.11)
+                    return Theme.mix(Theme.accent, "#000000", Math.abs(d) > 0.07 ? 0.6 : (i + j) % 2 ? 0.35 : 0.1);
+                return d > 0 ? old(u, v) : neu(u, v);
+            }
+        case "mosaic":
+            {
+                const e = 1 - Math.pow(1 - p, 3);
+                if (v > 1 - e)
+                    return v - (1 - e) < 0.05 && e < 1 ? Theme.accent : neu(u, v - (1 - e));
+                return Theme.mix(old(u, Math.min(1, v + e * 0.22)), "#000000", 0.45 * e);
+            }
         case "dash":
             return slide(u, v, p < 0.4 ? p * 0.25 : 0.1 + (p - 0.4) / 0.6 * 0.9);
         case "spring":

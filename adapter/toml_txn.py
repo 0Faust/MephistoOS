@@ -63,6 +63,49 @@ def sync_shaders(config_dir: Path) -> None:
                 shutil.copy2(item, dest)
         except OSError:
             pass
+    use_theme_shaders(config_dir)
+
+
+# What a theme plays when a window opens, closes and when the desks change. "As the theme"
+# (presets theme_win_in, theme_win_out, theme_ws) is a copy of the theme's own shaders, put in
+# anew when the theme changes: Umbriel watches the files and takes them for the next animation.
+THEME_ANIMS = {
+    "classic": {"win_in": "classic_win_in", "win_out": "classic_win_out", "ws": "classic_ws_switch"},
+    "relic": {"win_in": "relic_win", "win_out": "relic_win", "ws": "relic_ws"},
+    "mephisto": {"win_in": "mephisto_win_in", "win_out": "mephisto_win_out", "ws": "mephisto_burn"},
+    "serp": {"win_in": "serp_win", "win_out": "serp_win", "ws": "serp_ws"},
+    "mosaic": {"win_in": "mosaic_win", "win_out": "mosaic_win", "ws": "mosaic_ws"},
+}
+
+
+def saved_theme() -> str:
+    """The theme the adapter keeps (state/theme.json)."""
+    state = Path(os.environ.get("MEPHISTO_STATE_DIR") or (Path.home() / ".local" / "state" / "mephistoos"))
+    try:
+        theme = json.loads((state / "theme.json").read_text(encoding="utf-8")).get("theme")
+    except (OSError, ValueError, AttributeError):
+        theme = None
+    return theme if theme in THEME_ANIMS else "classic"
+
+
+def use_theme_shaders(config_dir: Path, theme: str | None = None) -> bool:
+    """Put the theme's shaders where the theme_* presets look. True when something changed."""
+    changed = False
+    for role, name in THEME_ANIMS.get(theme or saved_theme(), THEME_ANIMS["classic"]).items():
+        source = REPO_ROOT / "session" / "shaders" / name / "shader.glsl"
+        dest = config_dir / "shaders" / f"theme_{role}" / "shader.glsl"
+        tmp = dest.with_suffix(f".{os.getpid()}.tmp")
+        try:
+            text = source.read_bytes()
+            if dest.is_file() and dest.read_bytes() == text:
+                continue
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            tmp.write_bytes(text)
+            os.replace(tmp, dest)
+            changed = True
+        except OSError:
+            tmp.unlink(missing_ok=True)
+    return changed
 
 
 def desktop_toml_path() -> Path:

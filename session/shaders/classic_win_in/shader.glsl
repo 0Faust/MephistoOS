@@ -1,76 +1,32 @@
-// MephistoOS Classic Hi-Bit window open: 144Hz 10px pixel-mosaic assembly with warm brass/accent glint.
-float c_hash(vec2 p) {
-  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
-  p3 += dot(p3, p3.yzx + 33.33);
-  return fract((p3.x + p3.y) * p3.z);
-}
+// Classic, a window opens or closes: it comes out of coarse pixels (32, 16, 8, 4) into the sharp
+// picture and goes back into them, its cells switched on and off by an ordered dither.
+float bayer2(vec2 a) { a = floor(a); return fract(a.x / 2.0 + a.y * a.y * 0.75); }
+float bayer4(vec2 a) { return bayer2(0.5 * a) * 0.25 + bayer2(a); }
 
 vec4 animation(vec2 uv) {
-  float p = umbriel_clamped_progress;
+  bool opening = umbriel_direction > 0.0;
+  float t = umbriel_clamped_progress;
+  float v = opening ? t : 1.0 - t;            // how much of a window there is
+  if (v >= 0.995) return umbriel_sample(uv);
+  if (v <= 0.005) return vec4(0.0);
 
-  // Subtle crisp scale-in (0.96 -> 1.0)
-  float sc = mix(0.96, 1.0, p);
-  vec2 suv = (uv - 0.5) / sc + 0.5;
-  if (suv.x < 0.0 || suv.x > 1.0 || suv.y < 0.0 || suv.y > 1.0) {
-    return vec4(0.0);
-  }
+  float grow = mix(0.9, 1.0, 1.0 - pow(1.0 - v, 3.0));
+  vec2 at = (uv - 0.5) / grow + 0.5;
+  if (at.x < 0.0 || at.x > 1.0 || at.y < 0.0 || at.y > 1.0) return vec4(0.0);
 
-  // Fast-path once fully assembled
-  if (p > 0.985) {
-    return umbriel_sample(suv);
-  }
+  vec2 size = max(umbriel_size, vec2(1.0));
+  float cell = v < 0.28 ? 32.0 : v < 0.48 ? 16.0 : v < 0.66 ? 8.0 : v < 0.82 ? 4.0 : 1.0;
+  vec2 mid = cell > 1.0 ? min((floor(at * size / cell) + 0.5) * cell / size, vec2(0.999)) : at;
+  vec4 col = umbriel_sample(mid);
 
-  vec2 sz = max(umbriel_size, vec2(1.0));
-  float tilePx = 10.0;
-  vec2 tileIdx = floor(suv * sz / tilePx);
-  vec2 tileCenterUv = clamp((tileIdx + 0.5) * tilePx / sz, vec2(0.001), vec2(0.999));
-
-  // Center-outward radial wave + organic per-tile jitter
-  float seed = floor(umbriel_random_seed.x * 97.0) + floor(umbriel_random_seed.y * 53.0) * 0.13;
-  float rad = length((tileCenterUv - 0.5) * 1.414);
-  float rnd = c_hash(tileIdx + seed);
-  float threshold = clamp(rad * 0.42 + rnd * 0.36, 0.0, 0.76);
-
-  // Per-tile local reveal progress (0 -> 1 over 0.24 window)
-  float tileP = clamp((p - threshold) / 0.24, 0.0, 1.0);
-  if (tileP <= 0.001) {
-    return vec4(0.0);
-  }
-  if (tileP >= 0.999) {
-    return umbriel_sample(suv);
-  }
-
-  vec4 winCol = umbriel_sample(suv);
-  if (winCol.a < 0.01) {
-    return vec4(0.0);
-  }
-
-  // Blend from blocky mosaic tile sample into sharp pixel content
-  vec4 blockCol = umbriel_sample(tileCenterUv);
-  vec3 baseRgb = mix(blockCol.rgb, winCol.rgb, smoothstep(0.25, 0.95, tileP));
-
-  // Warm antique-brass / wallpaper-adaptive accent glint as each tile snaps in
-  vec3 brass = vec3(0.94, 0.77, 0.38);
-  vec3 ivory = vec3(1.0, 0.95, 0.82);
-  vec3 accent = brass;
-  if (umbriel_palette_count > 0) {
-    vec3 pal = umbriel_palette_at(0.0).rgb;
-    float mx = max(pal.r, max(pal.g, pal.b));
-    float mn = min(pal.r, min(pal.g, pal.b));
-    if ((mx - mn) > 0.08) {
-      accent = mix(pal, brass, 0.40);
-    }
-  }
-
-  // Subtle 1px inner pixel highlight on forming tiles
-  vec2 localPx = mod(suv * sz, tilePx);
-  float isRim = step(localPx.x, 1.2) + step(localPx.y, 1.2);
-  float rim = clamp(isRim, 0.0, 1.0);
-
-  float pop = smoothstep(0.0, 0.45, tileP);
-  float flash = sin(tileP * 3.14159) * 0.42;
-  vec3 col = mix(baseRgb, mix(accent, ivory, 0.35 + 0.45 * rim) * winCol.a, flash);
-
-  float a = winCol.a * pop;
-  return vec4(col * pop, a);
+  // the cells come from the middle outwards, each at its own turn of the dither
+  vec2 grid = floor(at * size / 16.0);
+  vec2 away = ((grid + 0.5) * 16.0 / size - 0.5) * 2.0;
+  float turn = bayer4(grid) * 0.3 + min(length(away) / 1.414, 1.0) * 0.28;
+  float born = v - turn;
+  if (born < 0.0) return vec4(0.0);
+  // a fresh cell is lavender for a moment
+  float fresh = 1.0 - clamp(born / 0.12, 0.0, 1.0);
+  col.rgb = mix(col.rgb, vec3(0.79, 0.62, 0.80) * col.a, 0.55 * fresh);
+  return col;
 }
