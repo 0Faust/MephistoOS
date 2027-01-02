@@ -2,7 +2,7 @@ import QtQuick
 import qs.config
 import qs.services
 
-// The sidebar's quick toggles, the same for its two looks: the panel's grid (SidebarPanel) and
+// The sidebar's quick toggles (SidebarPanel, SerpSidebarPanel):
 // {id, icon, label, on?, act, show?}
 QtObject {
     id: root
@@ -73,7 +73,7 @@ QtObject {
             "icon": "plane",
             "label": I18n.t("Отправить", "Quick Share"),
             "act": () => {
-                Sidebar.hide();
+                Sidebar.open = false;
                 QuickShare.share([], "");
             }
         },
@@ -103,7 +103,7 @@ QtObject {
             "icon": "image",
             "label": I18n.t("Скриншот", "Screenshot"),
             "act": () => {
-                Sidebar.hide();
+                Sidebar.open = false;
                 Capture.screenshot();
             }
         },
@@ -112,7 +112,7 @@ QtObject {
             "icon": "play",
             "label": I18n.t("Запись", "Record"),
             "act": () => {
-                Sidebar.hide();
+                Sidebar.open = false;
                 Capture.record();
             }
         },
@@ -121,7 +121,7 @@ QtObject {
             "icon": "moon",
             "label": I18n.t("Заставка", "Idle"),
             "act": () => {
-                Sidebar.hide();
+                Sidebar.open = false;
                 Idle.start();
             }
         }

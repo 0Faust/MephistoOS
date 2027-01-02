@@ -54,16 +54,16 @@ Scope {
                     anchors.fill: parent
                     flat: painted
                     outline: !painted
-                    prominent: Sidebar.open || Sidebar.shown || tabMouse.containsMouse
-                    color: Theme.relic ? (Sidebar.open || Sidebar.shown ? Theme.relicCrimson : tabMouse.containsMouse ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.45) : Theme.desk) : (Sidebar.open || Sidebar.shown ? Theme.accent : tabMouse.containsMouse ? Theme.mix(Theme.face, Theme.accent, 0.3) : Theme.panel)
+                    prominent: Sidebar.open || tabMouse.containsMouse
+                    color: Theme.relic ? (Sidebar.open ? Theme.relicCrimson : tabMouse.containsMouse ? Theme.mix(Theme.faceAlt, Theme.relicCrimson, 0.45) : Theme.desk) : (Sidebar.open ? Theme.accent : tabMouse.containsMouse ? Theme.mix(Theme.face, Theme.accent, 0.3) : Theme.panel)
                     edgeColor: Theme.relic ? Theme.edge : Theme.menuBorder
                     // Classic 16-bit Pixelorama 9-slice edge pull-tab
                     SkinPlate {
                         visible: sidebarTabBox.painted
                         anchors.fill: parent
-                        plate: tabMouse.pressed ? "keyDown" : (Sidebar.open || Sidebar.shown || tabMouse.containsMouse) ? "keyHover" : "key"
+                        plate: tabMouse.pressed ? "keyDown" : (Sidebar.open || tabMouse.containsMouse) ? "keyHover" : "key"
                         Rectangle {
-                            visible: Sidebar.open || Sidebar.shown || tabMouse.containsMouse
+                            visible: Sidebar.open || tabMouse.containsMouse
                             width: scope.vertical ? Theme.u : parent.width - 4
                             height: scope.vertical ? parent.height - 4 : Theme.u
                             x: scope.edge === "right" ? 1 : scope.vertical ? parent.width - Theme.u - 1 : 2
@@ -84,21 +84,21 @@ Scope {
                         tail: Theme.u
                         head: width - Theme.u * 2
                         tongue: tabMouse.containsMouse ? 1 : 0
-                        toneB: Sidebar.open || Sidebar.shown ? Theme.selectText : Theme.accent
+                        toneB: Sidebar.open ? Theme.selectText : Theme.accent
                     }
                     PxIcon {
                         visible: !Theme.relic && !Theme.serp
                         anchors.centerIn: parent
                         name: tabMouse.pressed && Sidebar.dragging ? "sparkle" : "heart"
-                        fill: !sidebarTabBox.painted && (Sidebar.open || Sidebar.shown) ? "#ffffff" : Theme.accent
+                        fill: !sidebarTabBox.painted && (Sidebar.open) ? "#ffffff" : Theme.accent
                     }
                     RelicCross {
                         visible: Theme.relic
                         anchors.centerIn: parent
                         pixel: 1
-                        animated: Sidebar.open || Sidebar.shown
-                        gilt: Sidebar.open || Sidebar.shown ? "#ffe39e" : Theme.relicGold
-                        shade: Sidebar.open || Sidebar.shown ? "#5a0b15" : Theme.relicCrimson
+                        animated: Sidebar.open
+                        gilt: Sidebar.open ? "#ffe39e" : Theme.relicGold
+                        shade: Sidebar.open ? "#5a0b15" : Theme.relicCrimson
                     }
                 }
                 Image {
@@ -110,7 +110,7 @@ Scope {
                     smooth: false
                     mipmap: false
                     fillMode: Image.Stretch
-                    opacity: (Sidebar.open || Sidebar.shown || tabMouse.containsMouse) ? 1.0 : 0.92
+                    opacity: (Sidebar.open || tabMouse.containsMouse) ? 1.0 : 0.92
                 }
                 MouseArea {
                     id: tabMouse
@@ -239,7 +239,7 @@ Scope {
                 BackgroundEffect.blurRegion: Config.appearance.blur && !Serp.on && panelWin.shown ? blurRegion : null
                 Region {
                     id: blurRegion
-                    item: panelLoader.item
+                    item: panelLoader.item ? panelLoader.item.panel || panelLoader.item : null
                 }
 
                 MouseArea {
@@ -271,17 +271,22 @@ Scope {
                 }
                 Component {
                     id: classicSidebarComp
-                    SidebarPanel {
-                        focus: true
-                        height: Math.min(implicitHeight, panelWin.height - Theme.u * 8)
-                        readonly property real restX: scope.edge === "left" ? panelWin.gap : scope.edge === "right" ? panelWin.width - width - panelWin.gap : Math.max(Theme.u * 4, Math.min(panelWin.width - width - Theme.u * 4, panelWin.anchorAlong - width / 2))
-                        readonly property real restY: scope.edge === "top" ? panelWin.gap : scope.edge === "bottom" ? panelWin.height - height - panelWin.gap : Math.max(Theme.u * 4, Math.min(panelWin.height - height - Theme.u * 4, panelWin.anchorAlong - height / 2))
-                        x: restX + (scope.edge === "left" ? -1 : scope.edge === "right" ? 1 : 0) * panelWin.slideAt * (width + panelWin.gap)
-                        y: restY + (scope.edge === "top" ? -1 : scope.edge === "bottom" ? 1 : 0) * panelWin.slideAt * (height + panelWin.gap)
-                        Keys.onEscapePressed: Sidebar.open = false
-                        MouseArea {
-                            anchors.fill: parent
-                            z: -1
+                    // the panel keeps its own size inside: a Loader with a size gives it to its root
+                    Item {
+                        property alias panel: sidePanel
+                        SidebarPanel {
+                            id: sidePanel
+                            focus: true
+                            height: Math.min(implicitHeight, panelWin.height - Theme.u * 8)
+                            readonly property real restX: scope.edge === "left" ? panelWin.gap : scope.edge === "right" ? panelWin.width - width - panelWin.gap : Math.max(Theme.u * 4, Math.min(panelWin.width - width - Theme.u * 4, panelWin.anchorAlong - width / 2))
+                            readonly property real restY: scope.edge === "top" ? panelWin.gap : scope.edge === "bottom" ? panelWin.height - height - panelWin.gap : Math.max(Theme.u * 4, Math.min(panelWin.height - height - Theme.u * 4, panelWin.anchorAlong - height / 2))
+                            x: restX + (scope.edge === "left" ? -1 : scope.edge === "right" ? 1 : 0) * panelWin.slideAt * (width + panelWin.gap)
+                            y: restY + (scope.edge === "top" ? -1 : scope.edge === "bottom" ? 1 : 0) * panelWin.slideAt * (height + panelWin.gap)
+                            Keys.onEscapePressed: Sidebar.open = false
+                            MouseArea {
+                                anchors.fill: parent
+                                z: -1
+                            }
                         }
                     }
                 }
