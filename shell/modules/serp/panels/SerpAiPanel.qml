@@ -12,6 +12,9 @@ Item {
     property string screenName: ""
     property real progress: 1
 
+    Component.onCompleted: AiAgents.viewers++
+    Component.onDestruction: AiAgents.viewers--
+
     Rectangle {
         anchors.fill: parent
         radius: Math.min(Serp.radius * 1.4, 24)
@@ -76,6 +79,103 @@ Item {
                         name: "x"
                         size: Serp.px(13)
                         color: Serp.subtext0
+                    }
+                }
+            }
+        }
+
+        Rectangle {
+            width: parent.width
+            height: 1
+            color: Serp.line
+        }
+
+        // what the agents are doing now (services/AiAgents)
+        SText {
+            text: I18n.t("Сейчас", "Now")
+            size: Serp.px(11)
+            color: Serp.subtext0
+        }
+        SText {
+            visible: AiAgents.agents.length === 0
+            height: Serp.px(20)
+            text: I18n.t("Агенты не работают", "No agents running")
+            size: Serp.px(12)
+        }
+        ListView {
+            id: nowList
+            visible: count > 0
+            width: parent.width
+            height: Math.min(count, 4) * Serp.px(52) - Serp.px(6)
+            spacing: Serp.px(6)
+            clip: count > 4
+            boundsBehavior: Flickable.StopAtBounds
+            model: AiAgents.agents
+            delegate: Rectangle {
+                id: agentRow
+                required property var modelData
+                readonly property int window: AiAgents.windowOf(modelData)
+                readonly property color tone: ({
+                        "waiting": Serp.peach,
+                        "error": Serp.red,
+                        "working": Serp.accent,
+                        "done": Serp.green
+                    })[modelData.state] || Serp.subtext0
+                width: nowList.width
+                height: Serp.px(46)
+                radius: Serp.radiusSmall
+                color: Qt.alpha(Serp.surface0, Serp.glassOn ? 0.55 : 0.85)
+                border.width: 1
+                border.color: modelData.state === "waiting" || modelData.state === "error" ? Qt.alpha(tone, 0.7) : Qt.alpha(Serp.text, 0.08)
+                SIcon {
+                    id: agentSign
+                    anchors.left: parent.left
+                    anchors.leftMargin: Serp.px(10)
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: ({
+                            "waiting": "circle-help",
+                            "error": "info",
+                            "working": "activity",
+                            "done": "check",
+                            "stopped": "x"
+                        })[agentRow.modelData.state] || "terminal"
+                    size: Serp.px(15)
+                    color: agentRow.tone
+                }
+                Column {
+                    anchors.left: agentSign.right
+                    anchors.leftMargin: Serp.px(10)
+                    anchors.right: toWindow.visible ? toWindow.left : parent.right
+                    anchors.rightMargin: Serp.px(8)
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: Serp.px(2)
+                    SText {
+                        width: parent.width
+                        text: AiAgents.nameOf(agentRow.modelData.agent) + (agentRow.modelData.project ? " · " + agentRow.modelData.project : "")
+                        size: Serp.px(12)
+                        bold: true
+                    }
+                    SText {
+                        width: parent.width
+                        text: [AiAgents.stateText(agentRow.modelData), AiAgents.timeText(agentRow.modelData)].filter(s => s).join(" · ")
+                        size: Serp.px(11)
+                        color: Serp.subtext0
+                    }
+                }
+                SButton {
+                    id: toWindow
+                    visible: agentRow.window >= 0
+                    anchors.right: parent.right
+                    anchors.rightMargin: Serp.px(8)
+                    anchors.verticalCenter: parent.verticalCenter
+                    flat: false
+                    onClicked: {
+                        Serp.closePanel();
+                        AiAgents.goTo(agentRow.modelData);
+                    }
+                    SText {
+                        text: I18n.t("К окну", "Go to window")
+                        size: Serp.px(11)
                     }
                 }
             }

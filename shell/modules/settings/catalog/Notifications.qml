@@ -19,6 +19,12 @@ CatPage {
             checked: Config.notifications.dnd
             onToggled: c => Config.notifications.dnd = c
         }
+        CatToggle {
+            label: I18n.t("От агентов ИИ", "From AI agents")
+            hint: I18n.t("Claude Code, Codex, OpenCode и Antigravity: когда закончил или ждёт ответа", "Claude Code, Codex, OpenCode and Antigravity: when one has finished or waits for an answer")
+            checked: Config.ai.notify
+            onToggled: c => Config.ai.notify = c
+        }
         // one place for where they show: the Halo's pill (services/Halo: halo.notify) or the corner
         CatChoice {
             present: !!Config.halo.enabled

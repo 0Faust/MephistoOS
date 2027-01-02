@@ -229,7 +229,7 @@ PanelWindow {
             },
             "ai": {
                 "w": Serp.px(360),
-                "h": Serp.px(235),
+                "h": Serp.px(286) + (AiAgents.agents.length ? Math.min(AiAgents.agents.length, 4) * Serp.px(52) - Serp.px(6) : Serp.px(20)),
                 "x": win.width - Serp.px(360) - win.padRight,
                 "from": "top"
             }

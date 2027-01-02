@@ -161,6 +161,7 @@ Singleton {
             "workspace_id": _wsAlias(w.workspace || ""),
             "app_id": w.app_id || "",
             "title": w.title || "",
+            "pid": w.pid || 0,
             "is_focused": !!w.active,
             "is_floating": !!w.floating,
             "is_minimized": !!w.minimized,

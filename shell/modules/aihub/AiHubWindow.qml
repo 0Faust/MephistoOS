@@ -157,11 +157,23 @@ Scope {
                     }
                 }
 
+                AiAgentList {
+                    id: agentsNow
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: head.bottom
+                    anchors.leftMargin: sheet.serpSheet ? 14 : win.u * 5
+                    anchors.rightMargin: sheet.serpSheet ? 14 : win.u * 5
+                    anchors.topMargin: win.u * 4
+                    maxHeight: win.u * 62
+                    onJumped: AiHub.close()
+                }
+
                 // Left rail: AI plugins + live Niri AI windows (all clipped & elided)
                 PxBox {
                     id: rail
                     anchors.left: parent.left
-                    anchors.top: head.bottom
+                    anchors.top: agentsNow.bottom
                     anchors.bottom: parent.bottom
                     anchors.leftMargin: sheet.serpSheet ? 14 : win.u * 5
                     anchors.topMargin: sheet.serpSheet ? 12 : win.u * 4
@@ -283,10 +295,10 @@ Scope {
                             PxText {
                                 kind: "tiny"
                                 dim: true
-                                text: I18n.t("Открытые окна ИИ", "Open AI windows") + " (" + AiHub.aiWindows.length + ")"
+                                text: I18n.t("Другие окна ИИ", "Other AI windows") + " (" + AiAgents.otherWindows.length + ")"
                             }
                             Repeater {
-                                model: AiHub.aiWindows.slice(0, 8)
+                                model: AiAgents.otherWindows.slice(0, 8)
                                 Rectangle {
                                     id: winRow
                                     required property var modelData
@@ -325,12 +337,12 @@ Scope {
                                 }
                             }
                             PxText {
-                                visible: AiHub.aiWindows.length === 0
+                                visible: AiAgents.otherWindows.length === 0
                                 width: parent.width
                                 wrapMode: Text.Wrap
                                 kind: "tiny"
                                 dim: true
-                                text: I18n.t("Сейчас нет открытых ИИ-окон", "No open AI windows right now")
+                                text: I18n.t("Других нет", "No others")
                             }
                         }
                     }
@@ -341,7 +353,7 @@ Scope {
                     id: mainBox
                     anchors.left: rail.right
                     anchors.right: parent.right
-                    anchors.top: head.bottom
+                    anchors.top: agentsNow.bottom
                     anchors.bottom: parent.bottom
                     anchors.leftMargin: sheet.serpSheet ? 10 : win.u * 4
                     anchors.rightMargin: sheet.serpSheet ? 14 : win.u * 5

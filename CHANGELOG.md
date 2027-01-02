@@ -5,6 +5,7 @@ All notable changes to MephistoOS are documented in this file.
 ## [Unreleased]
 
 ### Added
+- **The AI centre shows what the agents are doing now**: Claude Code, Codex, OpenCode, Antigravity and freebuff, each with its project, how long it has worked and a button to its window. A notification comes when one has finished (after more than 20 seconds of work) or waits for your answer; a click opens its window. Off in Settings → Notifications. For Claude Code and Codex the button “Exact” adds a few lines to their own settings, after showing what and where, so that “waiting for you” is known at once; it takes them out again too.
 - **A cursor of its own for every theme**, changing with it: ordinary clean shapes, smooth at every size, in the theme's colours. Ivory (Classic), gold (Relic), ember (Mephisto), the wallpaper's colour (Serpantinum and Mosaic). Each comes light and dark, as the appearance is, or always the one you like. Settings → Cursor turns this off or keeps one set for all themes; a cursor you had picked before stays.
 
 ### Removed

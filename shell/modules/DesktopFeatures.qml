@@ -218,6 +218,7 @@ Scope {
             MetaTap.status; // Meta tap → Start menu
             AltTab.active; // Alt+Tab: windows in MRU order
             Gestures.status; // touchpad gestures
+            AiAgents.viewers; // the AI agents' notifications
             Power.percent; // battery: alerts, eco mode, idle on battery
             Backlight.available; // backlight keys and dimming before idle
             SceneSound.on; // layered wallpaper sounds

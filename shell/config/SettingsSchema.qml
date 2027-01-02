@@ -989,6 +989,11 @@ JsonAdapter {
         property int autoNightEnd: 7           // end hour (0..23)
     }
 
+    // the AI agents (services/AiAgents)
+    property JsonObject ai: JsonObject {
+        property bool notify: true          // a notification when an agent has finished or waits for an answer
+    }
+
     // what the right-click menus hold besides the desktop's (services/DeskMenu)
     property JsonObject menus: JsonObject {
         // panel | task | widget → {quick: [ids], items: [ids]}; missing = DeskMenu.defaults

@@ -403,6 +403,12 @@ IpcHandler {
     function aihub(): void {
         AiHub.toggle();
     }
+    // what the AI agents are doing, as JSON (services/AiAgents)
+    function agents(): string {
+        return JSON.stringify(AiAgents.agents.map(a => Object.assign({
+            "window": AiAgents.windowOf(a)
+        }, a)));
+    }
     // Niri projects & workspaces hub: Mod+Ctrl+S
     function projects(): void {
         ProjectsHub.toggle();
