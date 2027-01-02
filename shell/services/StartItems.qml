@@ -97,7 +97,7 @@ Singleton {
     // Config.bar.startButtons (Settings → Start buttons: modules/settings/StartButtonsEditor).
     // id → {icon, label (short: the tooltip, the shelf), row (the longer label in a list), run}.
     // `run` does it at once: the caller closes Start first (sleep closes every menu itself).
-    readonly property var buttonIds: ["downloads", "lock", "sleep", "power", "reboot", "logout", "settings", "home", "terminal", "updates", "idle"]
+    readonly property var buttonIds: ["downloads", "lock", "sleep", "power", "poweroff", "reboot", "logout", "settings", "home", "terminal", "updates", "idle"]
     readonly property var buttons: ({
             "downloads": {
                 "icon": "download",
@@ -121,6 +121,12 @@ Singleton {
                 "label": I18n.t("Питание", "Power"),
                 "row": I18n.t("Выход, перезагрузка, выключение…", "Log out, restart, power off…"),
                 "run": () => Shell.sessionOpen = true
+            },
+            "poweroff": {
+                "icon": "power",
+                "label": I18n.t("Выключить", "Shut down"),
+                "row": I18n.t("Выключить компьютер", "Shut down the computer"),
+                "run": () => Shell.sessionAction("poweroff")
             },
             "reboot": {
                 "icon": "refresh",

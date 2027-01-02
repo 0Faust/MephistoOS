@@ -219,5 +219,29 @@ class ScriptsAndPaths(unittest.TestCase):
         self.assertEqual(size("relic/halo_plaque.png")[1], 34)
 
 
+class PowerActionsInSearch(unittest.TestCase):
+    """People type «откл», «рестарт», "shutdown": every power action answers to such words."""
+
+    WORDS = {
+        "poweroff": ("откл", "выключить", "shutdown"),
+        "reboot": ("перезагр", "рестарт", "restart"),
+        "sleep": ("сон", "усыпить", "suspend"),
+        "logout": ("выйти", "log out"),
+        "lock": ("заблок", "lock"),
+    }
+
+    def test_power_actions_have_words(self):
+        start = (SHELL / "services/StartItems.qml").read_text(encoding="utf-8")
+        self.assertRegex(start, r'"poweroff": \{[^}]*Shell\.sessionAction\("poweroff"\)')
+        search = (SHELL / "services/Search.qml").read_text(encoding="utf-8")
+        table = re.search(r"powerWords: \(\{(.*?)\}\)", search, re.S)
+        self.assertIsNotNone(table)
+        for action, words in self.WORDS.items():
+            line = re.search(rf'"{action}": "([^"]*)"', table.group(1))
+            self.assertIsNotNone(line, action)
+            for word in words:
+                self.assertIn(word, line.group(1))
+
+
 if __name__ == "__main__":
     unittest.main()

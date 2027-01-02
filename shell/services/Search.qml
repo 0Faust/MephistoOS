@@ -199,19 +199,29 @@ Singleton {
         interval: 180
         onTriggered: Quickshell.execDetached(run)
     }
+    // what people type for the power actions besides their titles (lower case, both languages
+    // at once: the words are typed in either, whatever the shell speaks)
+    readonly property var powerWords: ({
+            "poweroff": "выключить выключение отключить отключение завершение работы shutdown shut down power off poweroff turn off",
+            "reboot": "перезагрузить перезагрузка рестарт перезапуск restart reboot",
+            "sleep": "сон спать усыпить спящий режим sleep suspend",
+            "logout": "выйти выход из системы завершить сеанс log out logout sign out exit",
+            "lock": "заблокировать блокировка экрана замок lock screen"
+        })
     readonly property var actions: {
         const out = [];
         const calls = {
             "lock": "lock",
             "power": "session"
         };
-        for (const id of ["lock", "sleep", "reboot", "logout", "power", "idle"]) {
+        for (const id of ["lock", "sleep", "poweroff", "reboot", "logout", "power", "idle"]) {
             const b = StartItems.buttons[id];
             out.push({
                 "id": "act:" + id,
                 "title": b.row || b.label,
                 "icon": b.icon,
                 "key": calls[id] ? keyOf(calls[id]) : "",
+                "also": powerWords[id] || "",
                 "run": b.run
             });
         }
@@ -702,7 +712,7 @@ Singleton {
         // actions, with their key: searching teaches it
         if (q.length >= 2)
             for (const a of actions) {
-                const sc = best(a.words, vs);
+                const sc = Math.max(best(a.words, vs), a.also ? best(a.also, vs) * 0.98 : 0);
                 if (sc >= 0.6)
                     rows.push(row("action", a.id, a.title, (a.key ? a.key + " · " : "") + I18n.t("действие", "action"), a.icon, sc * 0.9 + (bonus[a.id] || 0), () => {
                         root.chosen(a.id);
