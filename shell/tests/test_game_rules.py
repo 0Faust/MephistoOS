@@ -55,6 +55,15 @@ class Rules(unittest.TestCase):
     def test_an_unknown_exe_only_when_big(self):
         self.verdicts([("TheGame.exe", {"big": True}, True), ("setup.exe", {"big": False}, False), ("TheGame.exe", {"origin": "faugus"}, True)])
 
+    def test_whose_sound_it_is(self):
+        streams = [
+            {"id": 1, "app": "Discord", "binary": "Discord", "pid": 5}, {"id": 2, "app": "TheGame.exe", "binary": "wine64-preloader", "pid": 77},
+            {"id": 3, "app": "Firefox", "binary": "firefox", "pid": 6}, {"id": 4, "app": "WEBRTC VoiceEngine", "binary": "vesktop.bin", "pid": 8},
+            {"id": 5, "app": "Spotify", "binary": "spotify", "pid": 9}]
+        js = json.dumps(streams)
+        got = self.run_js(f'[voiceStreams({js}).map(s=>s.id), gameStreams({js},[77],"steam_app_1").map(s=>s.id), gameStreams({js},[],"steam_app_1").map(s=>s.id), gameStreams({js},[],"spotify").map(s=>s.id), gameStreams({js}.slice(0,1),[5],"x").map(s=>s.id)]')
+        self.assertEqual(got, [[1, 4], [2], [2], [5], []])
+
     def test_calls(self):
         got = self.run_js('[isCall({category:"call.incoming"},[]), isCall({},["answer","decline"]), isCall({category:"im.received"},["default"]), isCall(null,null)]')
         self.assertEqual(got, [True, True, False, False])

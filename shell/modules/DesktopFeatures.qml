@@ -8,6 +8,7 @@ import qs.modules.aihub
 import qs.modules.capture
 import qs.modules.chalk
 import qs.modules.convert
+import qs.modules.gametune
 import qs.modules.idle
 import qs.modules.installer
 import qs.modules.keysheet
@@ -95,6 +96,7 @@ Scope {
     WallPickerWindow {}
     SkinPickerWindow {}
     ModesWindow {}
+    GamePanelWindow {}
     AiHubWindow {}
     ProjectsWindow {}
     ThemeStudioWindow {}

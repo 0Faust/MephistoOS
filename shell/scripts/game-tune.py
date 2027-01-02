@@ -18,6 +18,7 @@ usage: game-tune.py list                 JSON: Steam, its Proton builds, every i
        game-tune.py bench next           read the last run's log, switch to the next Proton
        game-tune.py bench finish [KEEP]  end: keep that Proton (or put back what it had)
        game-tune.py seen APPID           its note was shown (list marks new games "fresh")
+       game-tune.py frames APPID         MangoHud counts its frames for the game panel (not shown)
        game-tune.py context APPID        a Markdown page about the game for the helper agent
 
 Where the suggestion comes from, first that has one: data/game-profiles.json (checked by hand),
@@ -822,6 +823,51 @@ def split_line(line):
     return env, wraps, words[i + 1:]
 
 
+# ---------------------------------------------------------------- frames for the game panel
+# MangoHud inside the game listens on a socket and writes the frame times only while the panel is
+# open (scripts/game-stats.py). Its picture stays off, unless the user shows it already.
+FRAMES = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "mephistoos" / "frames"
+FRAMES_SOCKET = "mephisto-mh-"
+
+
+def has_frames(line):
+    return FRAMES_SOCKET in (line or "")
+
+
+def frames_line(line):
+    """the launch line with the frames on; None when it can't be read"""
+    if has_frames(line):
+        return line
+    parts = split_line(line)
+    if parts is None:
+        return None
+    env, wraps, args = parts
+    shown = env.get("MANGOHUD") == "1" or "mangohud" in wraps
+    own = env.pop("MANGOHUD_CONFIG", "")
+    env.pop("MANGOHUD", None)
+    first = own or ("read_cfg" if shown else "no_display")
+    add = {"MANGOHUD": "1", "MANGOHUD_CONFIG": "%s,control=%s%%p,log_interval=0,output_folder=%s" % (first, FRAMES_SOCKET, FRAMES)}
+    words = ["%s=%s" % (k, shlex.quote(v) if v else "") for k, v in {**add, **env}.items()]
+    return " ".join(words + [shlex.quote(w) for w in wraps] + ["%command%"] + [shlex.quote(a) for a in args])
+
+
+def frames_on(appid):
+    root = steam_root()
+    if not root:
+        return {"ok": False, "error": "no Steam"}, 1
+    waiting = load_json(STATE / "pending.json", {}).get(appid) or {}
+    now = waiting.get("options")
+    if now is None:
+        now = current(root)[1].get(appid, "")
+        if instant_state(root) != "off":
+            now = merge(now, run_line(appid))
+    line = frames_line(now)
+    if line is None:
+        return {"ok": False, "error": "launch options"}, 1
+    FRAMES.mkdir(parents=True, exist_ok=True)
+    return apply(appid, waiting.get("proton"), line)
+
+
 def run_line(appid):
     """what the switch adds to this game's start, as a launch line ("" = nothing)"""
     env = [x for x in (RUN / (appid + ".env")).read_text().splitlines() if x] if (RUN / (appid + ".env")).exists() else []
@@ -1313,13 +1359,15 @@ def main():
             STATE.mkdir(parents=True, exist_ok=True)
             (STATE / "known.json").write_text(json.dumps(known + [a[1]]))
         return 0
-    if cmd in ("apply", "undo", "context") and len(a) > 1:
+    if cmd in ("apply", "undo", "context", "frames") and len(a) > 1:
         appid = a[1]
         if not appid.isdigit():
             print(json.dumps({"ok": False, "error": "appid"}))
             return 1
         if cmd == "undo":
             r, code = undo_app(appid)
+        elif cmd == "frames":
+            r, code = frames_on(appid)
         elif cmd == "context":
             text, code = context(appid)
             print(text, end="")

@@ -17,6 +17,8 @@ SELECTOR="${SCRIPT_DIR}/mephisto-screenshot-region.py"
 # --stop: only stop a recording that runs (the Halo's stop button), never open the selector;
 # --pause: pause a running one, or go on with a paused one (the Halo)
 STOP_ONLY=0; [[ "${1:-}" == --stop ]] && STOP_ONLY=1
+# --geometry "X,Y WxH": record that, no selector and no frame drawn around it (the game panel)
+GIVEN=""; [[ "${1:-}" == --geometry ]] && GIVEN="${2:-}"
 PAUSE=0; [[ "${1:-}" == --pause ]] && PAUSE=1
 # MephistoOS Settings → System → Screenshots and recording (settings.json "capture"):
 # folder, frame rate, sound, codec — one line each
@@ -204,7 +206,8 @@ fi
 }
 
 # same rope UI as screenshots
-geom=$("$SELECTOR" --geometry) || exit 0
+geom="$GIVEN"
+[[ -n "$geom" ]] || geom=$("$SELECTOR" --geometry) || exit 0
 [[ -n "$geom" ]] || exit 0
 
 stamp=$(date +%Y%m%d-%H%M%S)
@@ -212,7 +215,7 @@ outfile="${OUTDIR}/mephisto-${stamp}.mp4"
 printf '%s\n' "$outfile" >"$OUTFILE_META"
 
 stop_overlay
-if [[ -x "$OVERLAY_BIN" ]]; then
+if [[ -z "$GIVEN" && -x "$OVERLAY_BIN" ]]; then
   "$OVERLAY_BIN" "$geom" >/tmp/mephisto-record-overlay.py.spawn.log 2>&1 &
   echo $! >"$OVERLAY_PIDFILE"
   disown || true

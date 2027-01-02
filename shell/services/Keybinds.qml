@@ -236,6 +236,12 @@ Singleton {
             "icon": "palette"
         },
         {
+            "id": "gamepanel",
+            "label": I18n.t("Игровая панель", "Game panel"),
+            "call": "gamepanel",
+            "icon": "gamepad"
+        },
+        {
             "id": "modes",
             "label": I18n.t("Режимы системы", "System modes"),
             "call": "modes",

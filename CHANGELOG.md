@@ -12,6 +12,7 @@ All notable changes to MephistoOS are documented in this file.
 - **A cursor of its own for every theme**, changing with it: ordinary clean shapes, smooth at every size, in the theme's colours. Ivory (Classic), gold (Relic), ember (Mephisto), the wallpaper's colour (Serpantinum and Mosaic). Each comes light and dark, as the appearance is, or always the one you like. Settings → Cursor turns this off or keeps one set for all themes; a cursor you had picked before stays.
 
 - **The game mode works only while you play**: on when a game is in front, off 10 seconds after you leave it, however long its window stays open. On battery it doesn't raise the power. It knows games started by Steam, Heroic, Faugus and Lutris, no longer takes launchers for games, and your own word («a game» / «not a game») goes first: Settings → System & OS → Games.
+- **The game panel, Mod+G**: over the game, never by itself. Frames a second and the worst drops, temperatures, battery, the game's and the voice chat's volume apart, a screenshot, a recording of the whole screen, quiet, «this is (not) a game». Measured only while it is open. The frames need MangoHud in the game: one button turns it on for a Steam game, with a warning where there is anti-cheat.
 - **What came while you played**: notifications stay off the game, one card after it tells how many there were and from whom. Urgent ones and calls show at once. A hidden taskbar and the sidebar's tab don't come out to the pointer over a game either.
 
 ### Removed

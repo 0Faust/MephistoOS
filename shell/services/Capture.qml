@@ -314,6 +314,10 @@ Singleton {
     function record() {
         launch(recordTool, 'notify-send -a MephistoOS "' + I18n.t("Запись экрана не установлена: нет mephisto-record-region", "Screen recording isn't installed: mephisto-record-region is missing") + '"');
     }
+    // the whole screen at once, no region to draw (the game panel)
+    function recordScreen(s) {
+        launch(recordTool, "true", ["--geometry", s.x + "," + s.y + " " + s.width + "x" + s.height]);
+    }
     // each call its own timer: one shared, a second call within 220 ms dropped the first
     function launch(tool, fallback, args) {
         later.createObject(root, {

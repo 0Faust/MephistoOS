@@ -430,7 +430,7 @@ CatPage {
         CatCustom {
             id: gameApps
             // the open windows and everything already decided
-            readonly property var ids: [...new Set((Niri.windows || []).map(w => String(w.app_id || "").toLowerCase()).filter(a => a && a !== "org.quickshell").concat(Object.keys(Config.gaming.apps || {})))].sort()
+            readonly property var ids: [...new Set((Niri.windows || []).map(w => GameWatch.idOf(w).toLowerCase()).filter(a => a && a !== "org.quickshell").concat(Object.keys(Config.gaming.apps || {})))].sort()
             present: ids.length > 0
             label: I18n.t("Что считать игрой", "What counts as a game")
             hint: I18n.t("Открытые сейчас программы и те, для которых выбор уже сделан.", "The programs open now and those you have already decided on.")

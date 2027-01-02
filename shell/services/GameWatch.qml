@@ -32,11 +32,15 @@ Singleton {
         Config.gaming.apps = next;
     }
 
+    // a window's name for the rules: some native games give no app id, only a title
+    function idOf(w) {
+        return w ? String(w.app_id || w.title || "") : "";
+    }
     function verdict(w, origin) {
         const s = Shell.screenByName(w.output);
         const size = (Niri.layoutOf(w) || {}).window_size;
-        return GameRules.verdict(w.app_id, {
-            "choice": choiceOf(w.app_id),
+        return GameRules.verdict(idOf(w), {
+            "choice": choiceOf(idOf(w)),
             "origin": origin,
             "title": w.title,
             "big": w.is_fullscreen || w.is_maximized || !!s && !!size && size[0] >= s.width && size[1] >= s.height
@@ -60,6 +64,16 @@ Singleton {
     // the mode itself, with its delay
     property bool active: false
     readonly property bool anyOpen: open.length > 0
+    property var since: ({})                 // raw window id -> ms, when the game was first seen
+    onOpenChanged: {
+        const ids = open.map(w => w.raw_id);
+        if (ids.length === Object.keys(since).length && ids.every(i => since[i]))
+            return;
+        const next = {};
+        for (const i of ids)
+            next[i] = since[i] || Date.now();
+        since = next;
+    }
     onFrontChanged: {
         if (front) {
             leave.stop();
@@ -84,7 +98,7 @@ Singleton {
         return JSON.stringify({
             "front": active,
             "battery": Power.discharging,
-            "apps": [...new Set(open.map(w => w.app_id))].sort()
+            "apps": [...new Set(open.map(w => w.app_id).filter(a => !!a))].sort()
         });
     }
     onPayloadChanged: later()
