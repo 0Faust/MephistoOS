@@ -122,8 +122,10 @@ if [[ -n "$UMBRIEL_LD" && -n "${LD_LIBRARY_PATH:-}" ]]; then
     UMBRIEL_LD="$UMBRIEL_LIB:$LD_LIBRARY_PATH"
 fi
 
-# Remember sockets that already exist so a stale or another session's socket is not picked.
-BEFORE_SOCKS="$(for c in "$RUNTIME_DIR"/umbriel-*.sock; do [[ -S "$c" ]] && printf '%s\n' "$c"; done || true)"
+# Remember the sockets that already exist, so a stale or another session's one is not picked. By file,
+# not by name: after a session that broke off Umbriel makes a new socket under the same name.
+socket_id() { stat -c '%n %i %Z' "$1" 2>/dev/null || true; }
+BEFORE_SOCKS="$(for c in "$RUNTIME_DIR"/umbriel-*.sock; do [[ -S "$c" ]] && socket_id "$c"; done || true)"
 
 if [[ -n "$UMBRIEL_LD" ]]; then
     env LD_LIBRARY_PATH="$UMBRIEL_LD" "$UMBRIEL" -c "$RUNTIME_TOML" >"$LOG_DIR/compositor.log" 2>&1 &
@@ -141,7 +143,7 @@ for _ in $(seq 1 120); do
     fi
     for candidate in "$RUNTIME_DIR"/umbriel-*.sock; do
         [[ -S "$candidate" ]] || continue
-        if [[ -n "$BEFORE_SOCKS" ]] && grep -Fxq "$candidate" <<<"$BEFORE_SOCKS"; then
+        if [[ -n "$BEFORE_SOCKS" ]] && grep -Fxq "$(socket_id "$candidate")" <<<"$BEFORE_SOCKS"; then
             continue
         fi
         SOCK="$candidate"

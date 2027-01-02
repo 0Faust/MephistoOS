@@ -15,6 +15,7 @@ All notable changes to MephistoOS are documented in this file.
 - **Alt+Tab for people outside the `input` group** (everyone after a fresh install): a quick tap left the switcher hanging and changed nothing. Now it picks the window by itself a moment after the last Tab, and the installer offers the group, with which letting Alt go picks at once. The «Umbriel's own» style, which switched Alt+Tab off, is gone.
 - **Installing on a fresh Arch**: the one-command installer stopped at «git missing» before it got to the packages that bring git.
 - **Classic's headings on a new machine** were set in an ordinary font: theirs can't be downloaded by a script. The installer brings Pixelify Sans, and the shell and the login screen use it where Pixeloid isn't.
+- **Logging in after a session that broke off**: the new one took the old one's leftover for a stranger's, waited 12 seconds and closed.
 - **Without a graphics card** (most virtual machines) the session closed right after the password: now the processor draws it.
 - **A browser's video keeps the screen awake** again, and only while it plays; «О системе» names the version that is installed.
 - **The Steam theme** was never put together: its script looked for a file by an old name.

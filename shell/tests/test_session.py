@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import socket
 import subprocess
 import tempfile
 import time
@@ -17,7 +18,10 @@ if sys.argv[1:2] == ["config"]:
     sys.exit(0)
 signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
 s = socket.socket(socket.AF_UNIX)
-s.bind(os.environ["XDG_RUNTIME_DIR"] + "/umbriel-wayland-7.sock")
+name = os.environ["XDG_RUNTIME_DIR"] + "/umbriel-wayland-7.sock"
+if os.path.exists(name):
+    os.unlink(name)
+s.bind(name)
 s.listen(20)
 print("Xwayland listening on DISPLAY=:77", flush=True)
 end = time.time() + 4
@@ -60,11 +64,21 @@ class Renderer(unittest.TestCase):
 
 class Session(unittest.TestCase):
     def test_nothing_survives_the_session(self):
+        self.check()
+
+    def test_socket_left_by_a_broken_session(self):
+        """Umbriel takes the same name again: that one is ours, not another session's"""
+        self.check(stale=True)
+
+    def check(self, stale=False):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             bin_dir = root / "bin"
             bin_dir.mkdir()
             (root / "run").mkdir(mode=0o700)
+            if stale:
+                with socket.socket(socket.AF_UNIX) as left:
+                    left.bind(str(root / "run/umbriel-wayland-7.sock"))
             for name, text in (("umbriel", UMBRIEL), ("qs", QS), ("dbus-update-activation-environment", "#!/bin/sh\n"),
                                ("systemctl", "#!/bin/sh\n")):
                 (bin_dir / name).write_text(text)
