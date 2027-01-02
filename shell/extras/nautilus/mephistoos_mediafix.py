@@ -10,7 +10,8 @@ from urllib.parse import unquote
 
 from gi.repository import GObject, Nautilus
 
-SHELL_DIR = os.path.join(os.environ.get("MEPHISTO_SHELL_DIR") or os.path.expanduser("~/.config/mephistoos"), "scripts")
+# the session says where the shell is; outside it the command leads there (shell/bin/mephisto)
+SHELL_DIR = os.environ.get("MEPHISTO_SHELL") or os.path.dirname(os.path.dirname(os.path.realpath(os.path.expanduser("~/.local/bin/mephisto"))))
 SETUP = os.path.join(SHELL_DIR, "scripts/nautilus-setup.py")
 VIDEO_EXTENSIONS = {".mp4", ".mkv", ".mov", ".avi", ".mxf", ".webm", ".ts", ".mts", ".m2ts",
                     ".flv", ".wmv", ".mpg", ".mpeg", ".m4v", ".3gp"}

@@ -215,6 +215,28 @@ restart_shell() {
     echo "mephisto: shell restarted (log: $LOG_DIR/shell.log)"
 }
 
+# Call a function of the shell by its name, with the words the way it takes them: one text for one
+# parameter, word by word for more. 3: the shell has no such function (or doesn't answer).
+shell_function() {
+    local name="$1" line params
+    shift
+    [[ "$name" =~ ^[A-Za-z][A-Za-z0-9_]*$ ]] || return 3
+    line="$(qs -p "$SHELL_DIR" ipc show 2>/dev/null | awk -v want="function $name(" '
+        /^target / { ours = ($2 == "mephistoos") }
+        ours && index($0, want) && !found { found = $0 }
+        END { print found }' || true)"
+    [[ -n "$line" ]] || return 3
+    params="${line#*(}"
+    params="${params%%)*}"
+    if [[ -z "$params" ]]; then
+        qs -p "$SHELL_DIR" ipc call mephistoos "$name"
+    elif [[ "$params" == *,* ]]; then
+        qs -p "$SHELL_DIR" ipc call mephistoos "$name" "$@"
+    else
+        qs -p "$SHELL_DIR" ipc call mephistoos "$name" "$*"
+    fi
+}
+
 cmd="${1:-help}"
 shift || true
 
@@ -241,6 +263,12 @@ Tools:
   doctor                  Check shell, adapter, Umbriel, services, and logs
   backup [create|list|restore <file>]  Backup/restore MephistoOS config & shaders
   setup [skip]            Finish or skip first-run setup
+  updates [check|update]  What is new, and the update itself
+  devices [list|info|check FILE|status]  Mice set up from the shell
+  quicklook FILE          Quick Look of a file
+  share FILE...           Send files to devices nearby
+  discord FILE...         Squeeze videos for Discord
+  <function> [args]       Any other function of the shell (as with ipc)
   help                    Show this help
 EOF
 }
@@ -318,6 +346,30 @@ case "$cmd" in
     setup)
         exec python3 "$REPO/shell/scripts/setup-cli.py" "$@"
         ;;
+    updates)
+        exec python3 "$REPO/shell/scripts/updates-cli.py" "$@"
+        ;;
+    devices)
+        case "${1:-}" in
+            ""|list|info|check|serve|schema|-*) exec python3 "$REPO/shell/scripts/devices.py" "$@" ;;
+            *) exec qs -p "$SHELL_DIR" ipc call mephistoos devices "$*" ;;
+        esac
+        ;;
+    quicklook|share|discord)
+        if [[ "$#" -eq 0 ]]; then
+            echo "usage: mephisto $cmd <file>…" >&2
+            exit 2
+        fi
+        files=()
+        for file in "$@"; do
+            files+=("$(realpath -s -- "$file")")
+        done
+        case "$cmd" in
+            quicklook) exec qs -p "$SHELL_DIR" ipc call mephistoos quicklook "${files[0]}" ;;
+            share) exec qs -p "$SHELL_DIR" ipc call mephistoos share "$(printf '%s\n' "${files[@]}")" ;;
+            discord) for file in "${files[@]}"; do qs -p "$SHELL_DIR" ipc call mephistoos discord "$file"; done ;;
+        esac
+        ;;
     log)
         [[ -f "$LOG_DIR/shell.log" ]] || { echo "No shell log yet: $LOG_DIR/shell.log" >&2; exit 1; }
         exec tail -n 60 -f "$LOG_DIR/shell.log"
@@ -336,6 +388,9 @@ case "$cmd" in
         usage
         ;;
     *)
+        code=0
+        shell_function "$cmd" "$@" || code=$?
+        [[ "$code" -eq 3 ]] || exit "$code"
         echo "Unknown command: $cmd" >&2
         usage >&2
         exit 2

@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.config
+import "CursorNames.js" as CursorNames
 
 // Cursor theme: one theme everywhere (niri, GTK, Qt, X11/XWayland, Steam, Flatpak).
 // scripts/cursors.py downloads/builds the themes and writes every config.
@@ -27,7 +28,13 @@ Singleton {
     // a set of ours from before, under a name this shell no longer makes: whoever still has one on
     // gets the one picked (wanted)
     function isGone(name) {
-        return /^\w+OS-/.test(name || "") && catalog.length > 0 && !catalog.some(e => e.theme === name);
+        return CursorNames.isGone(name, catalog.map(e => e.theme), _ourNames);
+    }
+    property var _ourNames: ({})
+    FileView {
+        path: Quickshell.shellDir + "/data/old-names.json"
+        blockLoading: true
+        onLoaded: root._ourNames = JSON.parse(text()).names
     }
     onThemeChanged: if (pick && _listed) {
         _attempt = "";

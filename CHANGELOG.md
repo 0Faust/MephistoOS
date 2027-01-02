@@ -16,6 +16,10 @@ All notable changes to MephistoOS are documented in this file.
 - **Installing on a fresh Arch**: the one-command installer stopped at «git missing» before it got to the packages that bring git.
 - **Classic's headings on a new machine** were set in an ordinary font: theirs can't be downloaded by a script. The installer brings Pixelify Sans, and the shell and the login screen use it where Pixeloid isn't.
 - **Logging in after a session that broke off**: the new one took the old one's leftover for a stranger's, waited 12 seconds and closed.
+- **Living wallpapers made before the rename** are recognised again.
+- **Settings of sounds, the boot screen and the sparkles** are moved whichever way the new version first starts; after a crash or a reload right after an update they could go back to the defaults.
+- **Commands the shell names but the terminal didn't know**: `mephisto updates`, `devices`, `quicklook`, `share`, `discord` and any other function of the shell. The file managers' menu items «Quick Look», «Squeeze for Discord» and «Send nearby» work.
+- **macOS cursor sets installed by hand** (macOS-BigSur and others) can be picked again.
 - **Two taskbars at once**: after `mephisto restart` the session could, once in a while, take the running shell for a missing one and start a second next to it.
 - **A wrong password** in the shell's password window is said, not just wiped. The setup wizard's install log is in the wizard's language, and pacman's question it answers itself is no longer shown.
 - **Apps from the AUR on a fresh Arch** (Spotify's theme and others) failed to build: the tools they are built with are installed first.
@@ -25,7 +29,7 @@ All notable changes to MephistoOS are documented in this file.
 - **The serpent on the Serpantinum bar** holds its head straight and creeps from desk to desk in one smooth motion, near or far.
 
 ### Changed
-- **MephistoOS goes by its own name everywhere**; AngelOS, which it grew out of, is thanked in `CREDITS.md`. Files installed under the old name (app colours for GTK, Qt and terminals, fonts, cursors, file manager actions) are renamed by themselves at the next start, together with the lines that read them. A file you changed or linked from elsewhere stays as it is, and `mephisto doctor` names it. Plugins written for the old name keep working; recovery saves and the password store are still found.
+- **MephistoOS goes by its own name everywhere**; AngelOS, which it grew out of, is thanked in `CREDITS.md`. Files installed under the old name (app colours for GTK, Qt and terminals, fonts, cursors, file manager actions) are renamed by themselves at the next start, together with the lines that read them. A file you changed or linked from elsewhere stays as it is, and `mephisto doctor` names it. An old file that has to go is put aside in `~/.local/state/mephistoos/backups/old-names-…`, not deleted. Plugins written for the old name keep working; recovery saves and the password store are still found.
 - **Settings of sounds, the boot screen and the sparkles** have sections of their own (`sfx`, `boot`, `desktop`). They move by themselves; the file as it was stays next to it as `settings.json.before-story-removal`.
 - **Dictation (Voxtype) no longer starts at login**: Mod+Shift+V brings it up, and two minutes after the last use it is unloaded.
 

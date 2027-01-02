@@ -237,8 +237,29 @@ Singleton {
         }
     }
     // never before the file is read: the adapter still holds the defaults then
+    // settings of before the story was removed: sections this schema doesn't know, and a write would
+    // drop them. The session and `mephisto restart` move them first (scripts/settings-move.py); a
+    // restart after a crash, a reload or an old file put back don't — then it is done here, and
+    // nothing is written until it is. Where the move fails (a full disk), nothing is written at all
+    property bool _unmoved: false
+    function _needsMove(s) {
+        return !!s && ("y2k" in s || "game" in s || (!!s.cursor && "beforeHell" in s.cursor));
+    }
+    Process {
+        id: mover
+        command: ["python3", Quickshell.shellDir + "/scripts/settings-move.py"]
+        environment: ({
+                "MEPHISTO_CONFIG_DIR": root.dir
+            })
+        onExited: code => {
+            if (code === 0)
+                file.reload();
+            else
+                console.warn("Config: the old settings could not be moved; changes are not saved");
+        }
+    }
     function _write() {
-        if (!ready || readOnly)
+        if (!ready || readOnly || _unmoved)
             return;
         _record();
         _wroteAt = Date.now();
@@ -335,6 +356,9 @@ Singleton {
                     rescue.keepNow();
                 root._firstLanguage(JSON.parse(file.text()));
             }
+            root._unmoved = !root.readOnly && rescue.valid(file.text()) && root._needsMove(JSON.parse(file.text()));
+            if (root._unmoved)
+                mover.running = true;
             // a new section declared in SettingsSchema but missing from the user's
             // settings.json stays undefined on the adapter; seed it from defaults so
             // Config.<section>.<key> works without optional-chaining in every consumer

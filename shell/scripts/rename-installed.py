@@ -16,6 +16,9 @@ the line that reads it). In a group:
     edit     files of the person's own or of others: only the names above and `words` change in them
     drop     leftovers nothing reads any more
 
+A file that goes ("removed") is put aside in ~/.local/state/mephistoos/backups/old-names-<time>: its
+header says it is ours, its other lines may be the person's.
+
 One file changed by hand, or a link to somewhere else, and its whole group stays as it was and is
 reported ("kept"). Links are never written through. The old shell's own folders (~/.config/<old>
 and its data, state and cache) are not touched here.
@@ -28,6 +31,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -47,6 +51,7 @@ class Rename:
         self.home, self.act = home, act
         self.moved, self.removed, self.kept = [], [], []
         self.coming = set()     # where the files of a plan will be
+        self.aside = home / ".local/state/mephistoos/backups" / time.strftime("old-names-%Y%m%d-%H%M%S")
 
     # ---- names -------------------------------------------------------------------------------
     def rel(self, path):
@@ -76,8 +81,13 @@ class Rename:
 
     def remove(self, path):
         self.removed.append(self.rel(path))
-        if self.act:
-            shutil.rmtree(path) if path.is_dir() and not path.is_symlink() else path.unlink()
+        if not self.act:
+            return
+        if path.is_symlink() or self.rel(path).startswith(".cache/"):
+            return path.unlink() if path.is_symlink() or not path.is_dir() else shutil.rmtree(path)
+        there = self.aside / self.rel(path)
+        there.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(path, there)
 
     def move(self, path, text=None):
         new = self.new(path)
@@ -212,7 +222,9 @@ class Rename:
                     there.parent.mkdir(parents=True, exist_ok=True)
                     path.rename(there)
             elif there.is_file() and path.is_file() and not path.is_symlink() and filecmp.cmp(path, there, shallow=False):
-                self.remove(path)
+                self.removed.append(self.rel(path))     # the very same file is in the new folder
+                if self.act:
+                    path.unlink()
             else:
                 left = True
                 self.keep(path, "differs from the one in the new folder")

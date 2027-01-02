@@ -156,6 +156,23 @@ class RenameInstalled(unittest.TestCase):
         self.assertEqual(out["removed"], [".config/fish/conf.d/angelos-realm.fish"])
         self.assertTrue(self.has(".config/fish/conf.d/mephistoos-realm.fish"))
 
+    def test_nothing_with_a_persons_lines_is_lost(self):
+        """the header is still ours, the lines below may not be: put aside, never deleted"""
+        self.gtk()
+        mine = "# MephistoOS: the terminal in hell (Settings)\nalias ll 'eza -la'\n"
+        self.put(".config/fish/conf.d/angelos-realm.fish", mine)
+        self.put(".config/gtk-4.0/mephistoos.css", "/* MephistoOS wallpaper / dark (GTK4) — generated */\n")
+        old = self.read(".config/gtk-4.0/angelos.css")
+        self.put(".config/strata/actions/angelos-open/action.toml", "# written by MephistoOS\nname = 'mine'\n")
+        self.put(".config/strata/actions/mephistoos-open/action.toml", "# written by MephistoOS\n")
+        self.run_it()
+        aside = [p for p in self.home.glob(".local/state/mephistoos/backups/old-names-*") if p.is_dir()]
+        self.assertEqual(len(aside), 1)
+        self.assertEqual((aside[0] / ".config/fish/conf.d/angelos-realm.fish").read_text(), mine)
+        self.assertEqual((aside[0] / ".config/gtk-4.0/angelos.css").read_text(), old)
+        self.assertIn("mine", (aside[0] / ".config/strata/actions/angelos-open/action.toml").read_text())
+        self.assertFalse(self.has(".config/fish/conf.d/angelos-realm.fish"))
+
     def test_second_backup_kept(self):
         """what the person had before the shell is never thrown away"""
         self.put(".config/fastfetch/config.before-angelos.jsonc", "first")

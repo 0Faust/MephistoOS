@@ -102,6 +102,8 @@ console.log(JSON.stringify(JSON.parse(process.argv[2]).map(c => command(c, names
             "qs -c angelos ipc call opencode resume": here + "opencode resume",
             "sleep 1; qs -c angelos ipc call x say \"it's a 'test'\" && true": "sleep 1; " + here + "x say \"it's a 'test'\" && true",
             "quickshell --config angelos ipc call a b": here + "a b",
+            "qs -c angelos ipc call angelos settings": here + "mephistoos settings",
+            "qs -c angelos ipc call angelos2 x": here + "angelos2 x",
             "qs -c mine ipc call a b": "qs -c mine ipc call a b",
             "echo qs -c angelos2 ipc call": "echo qs -c angelos2 ipc call",
             "notify-send hi": "notify-send hi",
